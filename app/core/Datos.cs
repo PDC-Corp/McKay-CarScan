@@ -190,12 +190,70 @@ namespace McKayCarScan
             if (!double.IsNaN(temp) && temp >= 110)
                 h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Lo normal es entre 85 y 105 °C. Revisar refrigerante, electroventilador y termostato antes de seguir." });
 
+            // 6. Autochequeos detallados (modo 06): fallas que todavía no son un código
+            AgregarModo06(rv.Modo06, h, ci);
+
+            // 7. Lo que dicen los datos: mezcla, termostato
+            double rpmM = Valor(rv, 0x0C);
+            bool motorEnMarcha = !double.IsNaN(rpmM) && rpmM > 300;
+            if (motorEnMarcha)
+            {
+                double m1 = Suma(Valor(rv, 0x06), Valor(rv, 0x07)), m2 = Suma(Valor(rv, 0x08), Valor(rv, 0x09));
+                AgregarMezcla(h, m1, "banco 1", ci);
+                AgregarMezcla(h, m2, "banco 2", ci);
+                double seg = Valor(rv, 0x1F);
+                if (!double.IsNaN(temp) && !double.IsNaN(seg) && seg > 900 && temp < 70)
+                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "El motor no llega a temperatura ({0:N0} °C)", temp), Detalle = string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });
+            }
+
             // Resultado general: lo peor que apareció
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
             rv.Resultado = peor;
             rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? "Hay cosas para preguntar o revisar" : "No se encontraron problemas";
             h.Sort(delegate(Hallazgo a, Hallazgo b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
+        }
+
+        static double Suma(double a, double b)
+        {
+            if (double.IsNaN(a) && double.IsNaN(b)) return double.NaN;
+            return (double.IsNaN(a) ? 0 : a) + (double.IsNaN(b) ? 0 : b);
+        }
+
+        public static void AgregarMezcla(List<Hallazgo> h, double total, string banco, CultureInfo ci)
+        {
+            if (double.IsNaN(total)) return;
+            if (total > 15)
+                h.Add(new Hallazgo { Nivel = total > 25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora agrega mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da pobre y la corrige. Causas comunes: entrada de aire falsa (mangueras, juntas), caudalímetro sucio, poca presión de combustible o inyectores tapados." });
+            else if (total < -15)
+                h.Add(new Hallazgo { Nivel = total < -25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora saca mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da rica y la corrige. Causas comunes: inyectores que gotean, presión de combustible alta, sonda lambda o caudalímetro con lectura errónea, filtro de aire tapado." });
+        }
+
+        public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci)
+        {
+            if (lista == null || lista.Count == 0) return;
+            var cilindros = new SortedDictionary<int, double>();
+            var noPasan = new List<string>();
+            foreach (var p in lista)
+            {
+                if (p.EsConteoFallas)
+                {
+                    if (p.Cilindro > 0 && p.Valor > 0) { double v; cilindros.TryGetValue(p.Cilindro, out v); cilindros[p.Cilindro] = Math.Max(v, p.Valor); }
+                    continue;
+                }
+                if (!p.Pasa && !noPasan.Contains(p.Nombre)) noPasan.Add(p.Nombre);
+            }
+            if (cilindros.Count > 0)
+            {
+                var partes = new List<string>();
+                double max = 0;
+                foreach (var kv in cilindros) { partes.Add(string.Format(ci, "cilindro {0}: {1:N0}", kv.Key, kv.Value)); max = Math.Max(max, kv.Value); }
+                h.Add(new Hallazgo { Nivel = max >= 10 ? "problema" : "atencion", Titulo = "Hay fallas de encendido en " + (cilindros.Count == 1 ? "un cilindro" : cilindros.Count + " cilindros"), Detalle = "Lo cuenta la computadora aunque no haya un código guardado (" + string.Join(", ", partes.ToArray()) + "). Suele ser bujía, bobina o inyector de ese cilindro; si son muchas, puede ser compresión." });
+            }
+            if (noPasan.Count > 0)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite, aunque todavía no lo marcó como error: " + string.Join(", ", noPasan.ToArray()) + ". Si sigue así, el error va a aparecer después de algunos días de uso." });
+            if (cilindros.Count == 0 && noPasan.Count == 0)
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = string.Format("Las {0} pruebas que informa el auto (fallas de encendido, catalizador, sondas y otras) dan dentro del límite.", lista.Count) });
         }
 
         static double Valor(Revision rv, int pid)

@@ -20,6 +20,13 @@ namespace McKayCarScan
         public string Calibracion = "";
         public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
         public string CodigoFoto;
+        public Dictionary<int, List<byte[]>> Modo06 = new Dictionary<int, List<byte[]>>();
+        public void Prueba(int mid, int tid, int uas, int valor, int min, int max)
+        {
+            List<byte[]> l;
+            if (!Modo06.TryGetValue(mid, out l)) { l = new List<byte[]>(); Modo06[mid] = l; }
+            l.Add(new[] { (byte)mid, (byte)tid, (byte)uas, (byte)(valor >> 8 & 255), (byte)(valor & 255), (byte)(min >> 8 & 255), (byte)(min & 255), (byte)(max >> 8 & 255), (byte)(max & 255) });
+        }
     }
 
     public class AutoVirtual
@@ -29,6 +36,10 @@ namespace McKayCarScan
         public int Protocolo = 6;
         public string Voltaje = "14.1V";
         public int DemoraMs = 8;
+        public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
+        public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
+        public bool Calienta;                // la temperatura sube hasta recalentar (prueba de manejo)
+        int protocoloElegido;
         public List<EcuVirtual> Ecus = new List<EcuVirtual>();
         bool cabeceras = true;
         readonly Random azar = new Random(7);
@@ -40,6 +51,7 @@ namespace McKayCarScan
             new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
+            new[] { "manoso", "Peugeot 206 2008 (nafta) · no se detecta solo, adaptador trucho" },
             new[] { "sinrespuesta", "Adaptador enchufado con el contacto apagado" }
         };
 
@@ -75,6 +87,10 @@ namespace McKayCarScan
                     m.Pids[0x21] = W(860); m.Pids[0x31] = W(9120); m.Pids[0x30] = B(210); m.Pids[0x4D] = W(1540); m.Pids[0x4E] = W(16400);
                     m.Pids[0x07] = B(158); m.Pids[0x06] = B(141);
                     m.CodigoFoto = "P0171";
+                    m.Prueba(0x01, 0x01, 0x0A, 3900, 0, 7400);              // sonda B1S1 bien
+                    m.Prueba(0x21, 0x91, 0x01, 640, 0, 450);                // catalizador: no pasa
+                    for (int c = 1; c <= 4; c++) { m.Prueba(0xA1 + c, 0x0B, 0x24, c == 2 ? 12 : 0, 0, 65535); m.Prueba(0xA1 + c, 0x0C, 0x24, c == 2 ? 31 : 0, 0, 65535); }
+                    a.Calienta = true;
                     m.Foto[0x04] = B(60); m.Foto[0x05] = B(126); m.Foto[0x06] = B(150); m.Foto[0x07] = B(160); m.Foto[0x0C] = W(9200); m.Foto[0x0D] = B(78); m.Foto[0x0F] = B(70);
                     a.Ecus.Add(m);
                     break;
@@ -86,6 +102,8 @@ namespace McKayCarScan
                     m.Pids[0x51] = B(4); m.Pids[0x23] = W(3500);
                     m.Pids[0x21] = W(0); m.Pids[0x31] = W(14); m.Pids[0x30] = B(3); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(38);
                     m.Pids[0xA6] = L(1482503);
+                    m.Prueba(0xB0, 0x01, 0x14, 2100, 0, 6000);              // DPF bien
+                    for (int c = 1; c <= 4; c++) { m.Prueba(0xA1 + c, 0x0B, 0x24, c == 4 ? 6 : 0, 0, 65535); m.Prueba(0xA1 + c, 0x0C, 0x24, c == 4 ? 4 : 0, 0, 65535); }
                     m.Pids[0x05] = B(122); m.Pids[0x0C] = W(3000);
                     a.Ecus.Add(m);
                     var caja = new EcuVirtual { Id = "7E9" };
@@ -104,6 +122,16 @@ namespace McKayCarScan
                     m.Foto[0x05] = B(125); m.Foto[0x0C] = W(3600);
                     a.Ecus.Add(m);
                     break;
+                case "manoso":
+                    a.Nombre = "Peugeot 206 2008 (nafta)";
+                    a.Protocolo = 3; a.Voltaje = "13.9V"; a.Clon = true; a.SoloProtocoloFijo = true;
+                    m = new EcuVirtual { Id = "10" };
+                    m.Vin = "8AD2AKFWU8G012345";
+                    m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
+                    m.Pids[0x04] = B(45); m.Pids[0x05] = B(126); m.Pids[0x0C] = W(3400); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(64); m.Pids[0x11] = B(30); m.Pids[0x1C] = B(6);
+                    m.Pids[0x06] = B(128); m.Pids[0x07] = B(131); m.Pids[0x31] = W(30500); m.Pids[0x30] = B(255);
+                    a.Ecus.Add(m);
+                    break;
                 case "sinrespuesta":
                     a.Nombre = "Contacto apagado";
                     break;
@@ -114,6 +142,9 @@ namespace McKayCarScan
                     m.Vin = "9BWAB45U8FT012345"; m.Calibracion = "032906032BB";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
                     m.Pids[0x21] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(9000);
+                    m.Prueba(0x01, 0x01, 0x0A, 3700, 0, 7400);
+                    m.Prueba(0x21, 0x91, 0x01, 180, 0, 450);
+                    for (int c = 1; c <= 4; c++) { m.Prueba(0xA1 + c, 0x0B, 0x24, 0, 0, 65535); m.Prueba(0xA1 + c, 0x0C, 0x24, 0, 0, 65535); }
                     a.Ecus.Add(m);
                     break;
             }
@@ -128,10 +159,14 @@ namespace McKayCarScan
             if (c.Length == 0) return "\r>";
             if (c.StartsWith("AT"))
             {
-                if (c == "ATZ" || c == "ATWS") return "\r\rELM327 v1.5\r\r>";
-                if (c == "ATI") return "ELM327 v1.5\r\r>";
+                if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : "ELM327 v1.5") + "\r\r>"; }
+                if (c == "ATI") return (Clon ? "ELM327 v2.1" : "ELM327 v1.5") + "\r\r>";
+                if (c == "AT@1") return (Clon ? "?" : "OBDII to RS232 Interpreter") + "\r\r>";
+                if (c == "ATPPS") return (Clon ? "?" : "00:FF F  01:FF F  02:FF F  03:32 F") + "\r\r>";
+                if (Clon && (c == "ATR1" || c == "ATST32")) return "?\r\r>";
+                if (c.StartsWith("ATSP") && c.Length == 5) { protocoloElegido = Convert.ToInt32(c.Substring(4), 16); return "OK\r\r>"; }
                 if (c == "ATRV") return Voltaje + "\r\r>";
-                if (c == "ATDPN") return (Ecus.Count == 0 ? "0" : "A" + Protocolo.ToString("X")) + "\r\r>";
+                if (c == "ATDPN") return (Ecus.Count == 0 ? "0" : protocoloElegido > 0 ? protocoloElegido.ToString("X") : "A" + Protocolo.ToString("X")) + "\r\r>";
                 if (c == "ATDP") return Elm.NombreProtocolo(Protocolo) + "\r\r>";
                 if (c == "ATH0") cabeceras = false;
                 if (c == "ATH1") cabeceras = true;
@@ -140,6 +175,8 @@ namespace McKayCarScan
             byte[] pedido = Elm.Hex(c);
             if (pedido == null || pedido.Length == 0) return "?\r\r>";
             if (Ecus.Count == 0) return "SEARCHING...\rUNABLE TO CONNECT\r\r>";
+            if (SoloProtocoloFijo && protocoloElegido != Protocolo) return (protocoloElegido == 0 ? "SEARCHING...\r" : "BUS INIT: ...") + "UNABLE TO CONNECT\r\r>";
+            if (protocoloElegido != 0 && protocoloElegido != Protocolo) return "UNABLE TO CONNECT\r\r>";
             var sb = new StringBuilder();
             foreach (var e in Ecus)
             {
@@ -183,6 +220,26 @@ namespace McKayCarScan
                 if (e.Pids.Count == 0 && lista.Count == 0) return null;
                 return l.ToArray();
             }
+            if (modo == 0x06 && p.Length >= 2 && EsCan)
+            {
+                int mid = p[1];
+                if (mid % 0x20 == 0)
+                {
+                    uint bits = 0;
+                    foreach (int x in e.Modo06.Keys)
+                    {
+                        if (x > mid && x <= mid + 0x20) bits |= 1u << (32 - (x - mid));
+                        if (x > mid + 0x20) bits |= 1u;
+                    }
+                    if (bits == 0) return null;
+                    return B(0x46, mid, (int)(bits >> 24 & 255), (int)(bits >> 16 & 255), (int)(bits >> 8 & 255), (int)(bits & 255));
+                }
+                List<byte[]> l;
+                if (!e.Modo06.TryGetValue(mid, out l)) return null;
+                var r = new List<byte> { 0x46 };
+                foreach (var g in l) r.AddRange(g);
+                return r.ToArray();
+            }
             if (modo == 0x09 && p.Length >= 2)
             {
                 int pid = p[1];
@@ -212,7 +269,17 @@ namespace McKayCarScan
         byte[] Variar(int pid, byte[] d)
         {
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
-            if (pid == 0x0C) { int rpm = d[0] * 256 + d[1]; if (rpm == 0) return d; rpm = (int)(rpm + 120 * Math.Sin(s * 1.7) + azar.Next(-40, 40)); return W(rpm); }
+            double vel = Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);
+            if (pid == 0x0D) { if (d[0] == 0 && Id == "viejo") return d; return B((int)vel); }
+            if (pid == 0x0C)
+            {
+                int rpm = d[0] * 256 + d[1];
+                if (rpm == 0) return d;
+                double base4 = rpm + vel * 28 * 4;
+                int ruido = Calienta && vel < 1 ? 600 : 160;   // el Corolla con fallas tiene el ralentí inestable
+                return W((int)(base4 + azar.Next(-ruido, ruido)));
+            }
+            if (pid == 0x05 && Calienta) return B(Math.Min(151, d[0] + (int)(s / 2)));
             if (pid == 0x04 && d[0] > 0) return B(Math.Max(0, Math.Min(255, d[0] + azar.Next(-6, 6))));
             if (pid == 0x10) { int v = d[0] * 256 + d[1]; return W(v + azar.Next(-25, 25)); }
             if (pid == 0x06) return B(Math.Max(0, Math.Min(255, d[0] + azar.Next(-4, 4))));

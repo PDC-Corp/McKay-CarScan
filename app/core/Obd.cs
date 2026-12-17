@@ -61,6 +61,9 @@ namespace McKayCarScan
         public string Resultado = "ok";   // ok / atencion / problema
         public string ResultadoTexto = "";
         public List<string> NoSoportado = new List<string>();
+        public List<Prueba06> Modo06 = new List<Prueba06>();
+        public bool EsVirtual;
+        public string AvisoAdaptador = "";
     }
 
     public class Obd : IDisposable
@@ -70,6 +73,10 @@ namespace McKayCarScan
         public readonly Dictionary<string, string> NombreEcu = new Dictionary<string, string>();
         public bool Conectado;
         public string Voltaje = "";
+        public bool PosibleClon;
+        public string AvisoAdaptador = "";
+        public string Chip = "";
+        public bool EsVirtual { get { return elm.Canal is CanalVirtual; } }
 
         public Obd(ICanal canal) { elm = new Elm(canal); }
         public Elm Elm { get { return elm; } }
@@ -87,12 +94,30 @@ namespace McKayCarScan
             Thread.Sleep(300);
             elm.Comando("ATE0", 800);
             elm.Version = elm.ComandoTexto("ATI", 800);
+            avisar("Revisando el adaptador...", 15);
+            RevisarAdaptador();
             foreach (var c in new[] { "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" }) elm.Comando(c, 800);
             Voltaje = elm.ComandoTexto("ATRV", 800);
             avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
             var r = elm.Comando("0100", 15000);
-            bool ok = false;
-            foreach (var l in r) if (!Elm.EsError(l) && l.Replace(" ", "").IndexOf("4100", StringComparison.Ordinal) >= 0) ok = true;
+            bool ok = Contesto(r);
+            if (!ok)
+            {
+                // Plan B: algunos autos (sobre todo viejos o con adaptadores lentos) no se detectan solos.
+                // Se prueba protocolo por protocolo, con la espera más larga que permite el ELM327.
+                int[] orden = { 6, 8, 7, 9, 5, 4, 3, 2, 1 };
+                for (int i = 0; i < orden.Length && !ok; i++)
+                {
+                    int pr = orden[i];
+                    avisar(string.Format("El auto no se detectó solo. Probando protocolo {0} de 9: {1}...", i + 1, Elm.NombreProtocolo(pr)), 26 + i * 2);
+                    elm.Comando("ATSP" + pr.ToString("X"), 800);
+                    elm.Comando("ATSTFF", 800);
+                    r = elm.Comando("0100", pr <= 5 ? 9000 : 5000);
+                    ok = Contesto(r);
+                }
+                if (!ok) elm.Comando("ATSP0", 800);
+                else elm.Comando("ATST96", 800);   // se deja una espera más larga que la normal: este auto contesta lento
+            }
             if (!ok)
             {
                 string detalle = string.Join(" ", r.ToArray());
@@ -114,6 +139,33 @@ namespace McKayCarScan
             foreach (var m in elm.ArmarMensajes(r, "0100")) if (!NombreEcu.ContainsKey(m.Ecu)) NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu);
             Conectado = true;
             avisar("Conectado", 100);
+        }
+
+        static bool Contesto(List<string> r)
+        {
+            foreach (var l in r) if (!Elm.EsError(l) && l.Replace(" ", "").IndexOf("4100", StringComparison.Ordinal) >= 0) return true;
+            return false;
+        }
+
+        // Los clones baratos del ELM327 no tienen algunos comandos: si faltan, se avisa
+        void RevisarAdaptador()
+        {
+            string sti = elm.ComandoTexto("STI", 800);
+            if (sti.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0) { Chip = sti.Trim(); return; }   // chip genuino de OBD Solutions (OBDLink y otros)
+            var faltan = new List<string>();
+            foreach (var c in new[] { "AT@1", "ATPPS", "ATST32", "ATR1", "ATAT1" })
+            {
+                string t = elm.ComandoTexto(c, 1200).Trim();
+                if (t.Length == 0 || t == "?") faltan.Add(c);
+            }
+            bool v21 = elm.Version.IndexOf("v2.1", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (faltan.Count >= 2 || (faltan.Count >= 1 && v21))
+            {
+                PosibleClon = true;
+                AvisoAdaptador = "Parece un clon barato del ELM327: no tiene " + faltan.Count + " comandos que trae el original (" + string.Join(", ", faltan.ToArray()) + "). Puede fallar con algunos autos o cortar mensajes largos. Si algo no anda, probá con un vLinker FS u OBDLink.";
+            }
+            else if (faltan.Count == 1 || v21)
+                AvisoAdaptador = "El adaptador dice ser «" + elm.Version + "». Muchos clones se presentan así; por ahora contesta bien.";
         }
 
         void LeerSoportados(List<Mensaje> ms, int baseP)
@@ -158,7 +210,9 @@ namespace McKayCarScan
         public List<ValorPid> LeerPid(int pid)
         {
             var res = new List<ValorPid>();
-            foreach (var m in elm.Pedir("01" + pid.ToString("X2"), 1500))
+            var ms = elm.Pedir("01" + pid.ToString("X2"), 1500);
+            if (ms.Count == 0 && Soporta(pid)) { Thread.Sleep(150); ms = elm.Pedir("01" + pid.ToString("X2"), 3000); }   // reintento con más espera
+            foreach (var m in ms)
             {
                 if (m.Datos.Length < 3 || m.Datos[0] != 0x41 || m.Datos[1] != pid) continue;
                 var v = Pids.Decodificar(pid, Elm.Sub(m.Datos, 2, m.Datos.Length - 2), m.Ecu);
@@ -193,7 +247,9 @@ namespace McKayCarScan
         {
             var res = new List<CodigoLeido>();
             byte esperado = (byte)(Convert.ToByte(modo, 16) + 0x40);
-            foreach (var m in elm.Pedir(modo, 4000))
+            var ms = elm.Pedir(modo, 4000);
+            if (ms.Count == 0) { Thread.Sleep(200); ms = elm.Pedir(modo, 8000); }
+            foreach (var m in ms)
             {
                 if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
                 int desde = 1;
@@ -208,6 +264,30 @@ namespace McKayCarScan
                     if (repetido) continue;
                     res.Add(new CodigoLeido { Codigo = c, Tipo = tipo, Ecu = m.Ecu, Modulo = Modulo(m.Ecu), Info = CodigosDb.Buscar(c) });
                 }
+            }
+            return res;
+        }
+
+        public List<Prueba06> LeerModo06()
+        {
+            var res = new List<Prueba06>();
+            if (!elm.EsCan) return res;   // en K-line el modo 06 tiene otro formato y casi ningún auto lo usa
+            var mids = new List<int>();
+            for (int b = 0; b <= 0xE0; b += 0x20)
+            {
+                bool sigue = false;
+                foreach (var m in elm.Pedir("06" + b.ToString("X2"), 2000))
+                {
+                    if (m.Datos.Length < 6 || m.Datos[0] != 0x46 || m.Datos[1] != b) continue;
+                    for (int i = 0; i < 32; i++)
+                        if ((m.Datos[2 + i / 8] & (1 << (7 - i % 8))) != 0) { int mid = b + i + 1; if (mid % 0x20 != 0 && !mids.Contains(mid)) mids.Add(mid); if (mid == b + 0x20) sigue = true; }
+                }
+                if (!sigue) break;
+            }
+            foreach (int mid in mids)
+            {
+                foreach (var m in elm.Pedir("06" + mid.ToString("X2"), 2000))
+                    res.AddRange(Modo06.Desde(m.Datos));
             }
             return res;
         }
@@ -250,7 +330,7 @@ namespace McKayCarScan
         public Revision Revisar(Action<string, int> avisar, string patente, string kmTablero)
         {
             if (avisar == null) avisar = delegate { };
-            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto };
+            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, AvisoAdaptador = AvisoAdaptador };
             avisar("Leyendo la identificación del auto (VIN)...", 5);
             rv.Vin = LeerTextoModo9(0x02);
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
@@ -296,8 +376,11 @@ namespace McKayCarScan
             avisar("Mirando la foto del momento de la falla...", 80);
             if (Soporta(0x02) || HayGuardados(rv)) { try { rv.Foto = LeerFoto(); } catch { } }
 
-            avisar("Leyendo temperatura y otros datos...", 90);
-            foreach (int pid in new[] { 0x05, 0x0C, 0x42, 0x2F, 0x5C, 0x46 })
+            avisar("Leyendo los resultados de los autochequeos (fallas de encendido, catalizador, sondas)...", 84);
+            try { rv.Modo06 = LeerModo06(); } catch { }
+
+            avisar("Leyendo temperatura, mezcla y otros datos...", 90);
+            foreach (int pid in new[] { 0x05, 0x0C, 0x0D, 0x1F, 0x06, 0x07, 0x08, 0x09, 0x42, 0x2F, 0x5C, 0x46 })
             {
                 if (!Soporta(pid)) continue;
                 var v = LeerPidMotor(pid);

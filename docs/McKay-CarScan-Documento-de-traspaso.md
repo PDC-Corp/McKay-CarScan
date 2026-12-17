@@ -31,7 +31,9 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Obd.cs` | Conectar, leer y hacer la revisión completa. También decodifica el VIN (fabricante y año). |
 | `app/core/Datos.cs` | Base de códigos y el **semáforo**, en `Evaluador`. |
 | `app/core/Informe.cs` | Informe HTML, historial, tareas en segundo plano (`Tarea`) y la clase `Sesion`, que es la que llama la ventana. |
-| `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo y sin respuesta. |
+| `app/core/Modo06.cs` | Resultados de los autochequeos del modo 06 (solo CAN): nombres de los MID, escalas y si pasa o no. Las fallas de encendido se leen por cilindro (MID A2 a AD, TID 0B y 0C). |
+| `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
+| `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
 | `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
 | `ci/Probar.ps1` | Todas las pruebas (ver más abajo). |
@@ -57,6 +59,15 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el motor apagado, por debajo de 12,2 V da ámbar. |
 | Temperatura del motor | 110 °C o más da rojo. |
 
+### Compatibilidad
+- **Conexión:** si `ATSP0` no detecta el auto, se prueban los protocolos 6, 8, 7, 9, 5, 4, 3, 2 y 1 con `ATSTFF`. Cuando conecta queda `ATST96`.
+- **Reintentos:** se reintenta una vez con más espera los PIDs que el auto dice soportar y los códigos que no contestan.
+- **Clones:** se detectan con `STI` (los chips STN genuinos contestan) y con `AT@1`, `ATPPS`, `ATST32`, `ATR1` y `ATAT1`. Si faltan 2 o más, o 1 y el adaptador dice «v2.1», se avisa.
+
+### Auto virtual
+- `Obd.EsVirtual` es verdadero cuando el canal es `CanalVirtual`.
+- Se marca en la barra de título («MODO PRUEBA»), en la tarjeta del auto, en el resultado, en el informe HTML y PDF, y en el historial (columna 10 de `historial.tsv`).
+
 ## Pruebas
 
 Las pruebas corren en `windows-latest` en cada push y siguen estos pasos:
@@ -72,6 +83,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 
 ## Historial de versiones
 
+- **0.2.0 (dic-2026):** agrega el modo 06, el análisis de mezcla, termostato y carga, la prueba de manejo grabada, la conexión protocolo por protocolo con reintentos, la detección de clones y la marca bien visible de auto virtual.
 - **0.1.0 (dic-2026):** primera versión. Incluye conexión USB, Bluetooth, WiFi y virtual; revisión de auto usado con semáforo; códigos en español; datos en vivo; ficha del auto; foto del momento de la falla; historial; PDF; autos virtuales y pruebas.
 
 ## Pendientes y próximos pasos

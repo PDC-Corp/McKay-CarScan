@@ -1,0 +1,122 @@
+﻿// MCKAY CARSCAN - Modo 06: resultados de los autochequeos que hace la computadora del motor
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+// Sirve para ver problemas ANTES de que aparezca un código de falla (o aunque hayan borrado los errores):
+// fallas de encendido por cilindro, eficiencia del catalizador, sondas lambda, EGR, EVAP, filtro de partículas.
+// Formato según SAE J1979 / ISO 15031-5 (solo autos con CAN).
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace McKayCarScan
+{
+    public class Prueba06
+    {
+        public int Mid, Tid, Uas;
+        public double Valor, Min, Max;
+        public bool Pasa;
+        public string Nombre = "";
+        public string Detalle = "";
+        public int Cilindro;          // 1..12 en las pruebas de fallas de encendido (0 si no es de un cilindro)
+        public bool EsConteoFallas;   // TID 0B/0C de los cilindros: cuántas fallas de encendido hubo
+    }
+
+    public static class Modo06
+    {
+        public static string NombreMid(int mid)
+        {
+            if (mid >= 0x01 && mid <= 0x10) { int i = mid - 1; return string.Format("Sonda lambda banco {0} sensor {1}", i / 4 + 1, i % 4 + 1); }
+            if (mid >= 0x41 && mid <= 0x50) { int i = mid - 0x41; return string.Format("Calentador de la sonda banco {0} sensor {1}", i / 4 + 1, i % 4 + 1); }
+            if (mid >= 0xA2 && mid <= 0xAD) return "Fallas de encendido, cilindro " + (mid - 0xA1);
+            switch (mid)
+            {
+                case 0x21: return "Catalizador banco 1";
+                case 0x22: return "Catalizador banco 2";
+                case 0x23: return "Catalizador banco 3";
+                case 0x24: return "Catalizador banco 4";
+                case 0x31: return "EGR / VVT banco 1";
+                case 0x32: return "EGR / VVT banco 2";
+                case 0x35: return "VVT banco 1";
+                case 0x36: return "VVT banco 2";
+                case 0x39: return "EVAP: fuga de 0,150\"";
+                case 0x3A: return "EVAP: fuga de 0,090\"";
+                case 0x3B: return "EVAP: fuga de 0,040\"";
+                case 0x3C: return "EVAP: fuga de 0,020\"";
+                case 0x3D: return "EVAP: caudal de purga";
+                case 0x61: return "Catalizador calefaccionado banco 1";
+                case 0x62: return "Catalizador calefaccionado banco 2";
+                case 0x71: return "Aire secundario 1";
+                case 0x72: return "Aire secundario 2";
+                case 0x81: return "Sistema de combustible banco 1";
+                case 0x82: return "Sistema de combustible banco 2";
+                case 0x85: return "Presión del turbo banco 1";
+                case 0x86: return "Presión del turbo banco 2";
+                case 0x90: return "Sistema de NOx banco 1";
+                case 0x91: return "Sistema de NOx banco 2";
+                case 0x98: return "Catalizador de NOx / SCR banco 1";
+                case 0x99: return "Catalizador de NOx / SCR banco 2";
+                case 0xA1: return "Fallas de encendido (general)";
+                case 0xB0: return "Filtro de partículas (DPF) banco 1";
+                case 0xB1: return "Filtro de partículas (DPF) banco 2";
+                default: return "Autochequeo " + mid.ToString("X2");
+            }
+        }
+
+        // Escala de las unidades más comunes (UAS ID). Las que no están se muestran tal cual.
+        static double Escala(int uas, out string unidad)
+        {
+            unidad = "";
+            switch (uas & 0x7F)
+            {
+                case 0x01: return 1;
+                case 0x0A: unidad = "mV"; return 0.122;
+                case 0x0B: unidad = "V"; return 0.001;
+                case 0x0C: unidad = "V"; return 0.01;
+                case 0x0D: unidad = "mA"; return 0.00390625;
+                case 0x10: unidad = "ms"; return 1;
+                case 0x14: unidad = "kPa"; return 0.00390625;
+                case 0x16: unidad = "°C"; return 0.1;
+                case 0x24: unidad = "fallas"; return 1;
+                case 0x2F: unidad = "%"; return 0.01;
+                default: return 1;
+            }
+        }
+
+        public static List<Prueba06> Desde(byte[] d)
+        {
+            var r = new List<Prueba06>();
+            if (d == null || d.Length < 10 || d[0] != 0x46) return r;
+            for (int i = 1; i + 8 < d.Length; i += 9)
+            {
+                int mid = d[i], tid = d[i + 1], uas = d[i + 2];
+                bool conSigno = uas >= 0x80;
+                double v = Num(d[i + 3], d[i + 4], conSigno), mn = Num(d[i + 5], d[i + 6], conSigno), mx = Num(d[i + 7], d[i + 8], conSigno);
+                string unidad;
+                double esc = Escala(uas, out unidad);
+                var p = new Prueba06 { Mid = mid, Tid = tid, Uas = uas, Valor = v * esc, Min = mn * esc, Max = mx * esc, Pasa = v >= mn && v <= mx, Nombre = NombreMid(mid) };
+                if (mid >= 0xA2 && mid <= 0xAD) p.Cilindro = mid - 0xA1;
+                if ((mid >= 0xA1 && mid <= 0xAD) && (tid == 0x0B || tid == 0x0C))
+                {
+                    p.EsConteoFallas = true;
+                    p.Detalle = string.Format("{0:N0} fallas de encendido {1}", p.Valor, tid == 0x0C ? "en el último recorrido" : "(promedio de los últimos 10 recorridos)");
+                    p.Pasa = p.Valor == 0;
+                }
+                else
+                {
+                    var ci = new CultureInfo("es-AR");
+                    string u = unidad.Length > 0 ? " " + unidad : "";
+                    p.Detalle = string.Format(ci, "{0} (prueba {1:X2}): {2:0.###}{3}, límite {4:0.###} a {5:0.###}{3}", p.Pasa ? "Pasa" : "No pasa", tid, p.Valor, u, p.Min, p.Max);
+                }
+                r.Add(p);
+            }
+            return r;
+        }
+
+        static double Num(byte a, byte b, bool conSigno)
+        {
+            int v = a * 256 + b;
+            if (conSigno && v >= 0x8000) v -= 0x10000;
+            return v;
+        }
+    }
+}

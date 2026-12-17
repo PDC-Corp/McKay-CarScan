@@ -13,10 +13,11 @@ namespace McKayCarScan
     public class EntradaHistorial
     {
         public DateTime Fecha;
-        public string Patente, Vin, Marca, Anio, Resultado, ResultadoTexto, Archivo;
+        public string Patente, Vin, Marca, Anio, Resultado, ResultadoTexto, Archivo, Tipo = "revision";
         public int Codigos;
+        public bool EsVirtual;
         public string FechaTexto { get { return Fecha.ToString("dd/MM/yyyy HH:mm"); } }
-        public string Titulo { get { return (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
+        public string Titulo { get { return (EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
     }
 
     public static class Historial
@@ -32,7 +33,18 @@ namespace McKayCarScan
             string nombre = rv.Fecha.ToString("yyyyMMdd-HHmmss") + "-" + Seguro(rv.Patente.Length > 0 ? rv.Patente : (rv.Vin.Length > 0 ? rv.Vin : "auto")) + ".html";
             string ruta = Path.Combine(Carpeta, nombre);
             File.WriteAllText(ruta, Informe.Html(rv), new UTF8Encoding(true));
-            string linea = string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre });
+            string linea = string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsVirtual ? "1" : "0", "revision" });
+            File.AppendAllText(Indice, linea + Environment.NewLine, new UTF8Encoding(false));
+            return ruta;
+        }
+
+        public static string GuardarManejo(ResultadoManejo r)
+        {
+            Directory.CreateDirectory(Carpeta);
+            string nombre = r.Fecha.ToString("yyyyMMdd-HHmmss") + "-manejo-" + Seguro(r.Patente.Length > 0 ? r.Patente : "auto") + ".html";
+            string ruta = Path.Combine(Carpeta, nombre);
+            File.WriteAllText(ruta, Informe.HtmlManejo(r), new UTF8Encoding(true));
+            string linea = string.Join("\t", new[] { r.Fecha.ToString("o"), Limpio(r.Patente), "", Limpio(r.Auto), "", r.Resultado, Limpio(r.ResultadoTexto), r.CodigosNuevos.Count.ToString(), nombre, r.EsVirtual ? "1" : "0", "manejo" });
             File.AppendAllText(Indice, linea + Environment.NewLine, new UTF8Encoding(false));
             return ruta;
         }
@@ -55,7 +67,7 @@ namespace McKayCarScan
                 DateTime f;
                 if (!DateTime.TryParse(p[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f)) continue;
                 int n; int.TryParse(p[7], out n);
-                var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]) };
+                var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]), EsVirtual = p.Length > 9 && p[9] == "1", Tipo = p.Length > 10 ? p[10] : "revision" };
                 if (File.Exists(e.Archivo)) r.Add(e);
             }
             r.Sort(delegate(EntradaHistorial a, EntradaHistorial b) { return b.Fecha.CompareTo(a.Fecha); });
@@ -76,6 +88,8 @@ namespace McKayCarScan
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Revisión ").Append(E(rv.Patente.Length > 0 ? rv.Patente : rv.Vin)).Append(" - McKay CarScan</title>");
             sb.Append("<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}@media print{body{margin:10mm}}</style></head><body>");
             sb.Append("<h1>Revisión de auto usado</h1><div class=\"sub\">McKay CarScan · ").Append(rv.Fecha.ToString("dd/MM/yyyy HH:mm")).Append("</div>");
+            if (rv.EsVirtual) sb.Append(BannerVirtual);
+            if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"h\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Aviso sobre el adaptador</b>").Append(E(rv.AvisoAdaptador)).Append("</div>");
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
 
             sb.Append("<h2>El auto</h2><table>");
@@ -124,6 +138,12 @@ namespace McKayCarScan
                 foreach (var m in rv.Monitores.Lista) Fila(sb, m.Nombre, m.Completo ? "Completo" : "Sin terminar");
                 sb.Append("</table>");
             }
+            if (rv.Modo06.Count > 0)
+            {
+                sb.Append("<h2>Autochequeos detallados (modo 06)</h2><table>");
+                foreach (var p in rv.Modo06) Fila(sb, p.Nombre, p.Detalle);
+                sb.Append("</table>");
+            }
             if (rv.Foto != null)
             {
                 sb.Append("<h2>Foto del momento de la falla (").Append(E(rv.Foto.CodigoQueLaProvoco)).Append(")</h2><table>");
@@ -133,6 +153,39 @@ namespace McKayCarScan
             if (rv.Notas.Length > 0) sb.Append("<h2>Notas</h2><p>").Append(E(rv.Notas)).Append("</p>");
             sb.Append("<div class=\"pie\">Este informe muestra lo que las computadoras del auto informan por OBD-II. No reemplaza la revisión de un mecánico: hay fallas (mecánicas, de chapa, de módulos que no se leen por OBD) que no aparecen acá. Hecho con McKay CarScan.</div>");
             sb.Append("</body></html>");
+            return sb.ToString();
+        }
+
+        public const string BannerVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">PRUEBA CON UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
+        const string Estilo = "<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}@media print{body{margin:10mm}}</style>";
+
+        public static string HtmlManejo(ResultadoManejo r)
+        {
+            var ci = new CultureInfo("es-AR");
+            var sb = new StringBuilder();
+            sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Prueba de manejo - McKay CarScan</title>").Append(Estilo).Append("</head><body>");
+            sb.Append("<h1>Prueba de manejo</h1><div class=\"sub\">McKay CarScan · ").Append(r.Fecha.ToString("dd/MM/yyyy HH:mm")).Append(r.Patente.Length > 0 ? " · " + E(r.Patente) : "").Append(r.Auto.Length > 0 ? " · " + E(r.Auto) : "").Append("</div>");
+            if (r.EsVirtual) sb.Append(BannerVirtual);
+            sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(r.Resultado), Color(r.Resultado), E(r.ResultadoTexto));
+            sb.Append("<h2>El recorrido</h2><table>");
+            Fila(sb, "Duración", r.Minutos.ToString("N1", ci) + " min");
+            Fila(sb, "Distancia aproximada", r.KmAprox.ToString("N1", ci) + " km");
+            Fila(sb, "Velocidad máxima", r.VelMax.ToString("N0", ci) + " km/h");
+            Fila(sb, "Vueltas máximas", r.RpmMax.ToString("N0", ci) + " rpm");
+            Fila(sb, "Temperatura máxima del motor", double.IsNaN(r.TempMax) ? "" : r.TempMax.ToString("N0", ci) + " °C");
+            Fila(sb, "Tensión de carga", double.IsNaN(r.VoltMin) ? "" : r.VoltMin.ToString("N1", ci) + " a " + r.VoltMax.ToString("N1", ci) + " V");
+            Fila(sb, "Corrección de mezcla promedio", double.IsNaN(r.MezclaProm) ? "" : r.MezclaProm.ToString("+0.0;-0.0", ci) + " %");
+            Fila(sb, "Lecturas grabadas", r.Muestras.ToString("N0", ci));
+            sb.Append("</table><h2>Qué se encontró</h2>");
+            foreach (var h in r.Hallazgos)
+                sb.AppendFormat("<div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2}</b>{3}</div>", Fondo(h.Nivel), Color(h.Nivel), E(h.Titulo), E(h.Detalle));
+            if (r.Modo06.Count > 0)
+            {
+                sb.Append("<h2>Autochequeos detallados (modo 06)</h2><table>");
+                foreach (var p in r.Modo06) Fila(sb, p.Nombre, p.Detalle);
+                sb.Append("</table>");
+            }
+            sb.Append("<div class=\"pie\">Hecho con McKay CarScan. Lo que muestra es lo que la computadora del motor informa por OBD-II; no reemplaza la revisión de un mecánico.</div></body></html>");
             return sb.ToString();
         }
 
@@ -177,7 +230,7 @@ namespace McKayCarScan
     }
 
     // Lo que la ventana llama: une todo en pasos simples
-    public class Sesion
+    public partial class Sesion
     {
         public Obd Obd;
         public Revision Ultima;

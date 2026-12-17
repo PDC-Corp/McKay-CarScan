@@ -6,7 +6,11 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Datos en vivo** con gráficos, **ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
-- **Autos virtuales** para probarla sin auto.
+- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
+- **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
+- **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
+- **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
+- **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado, en el informe y en el historial.
 
 La app solo lee. No borra errores ni modifica el auto.
 

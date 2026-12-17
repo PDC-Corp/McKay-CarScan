@@ -81,6 +81,7 @@ $ui.txtVersion.Text = "Versión $Version · Base de códigos: $([McKayCarScan.Co
 $Ses = New-Object McKayCarScan.Sesion
 $script:Tarea = $null        # la tarea que está corriendo (conectar, revisar o leer errores)
 $script:TareaVivo = $null    # los datos en vivo
+$script:TareaManejo = $null  # la prueba de manejo que se está grabando
 $script:Revision = $null
 $script:CodigosLeidos = @()
 
@@ -164,13 +165,24 @@ function Update-EstadoAuto {
     if ($o -and $o.Conectado) {
         $nombre = if ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
         $ui.txtAutoNombre.Text = $nombre
-        $ui.txtAutoSub.Text = $o.Elm.Canal.Descripcion
-        $ui.bdAutoIco.Background = New-Pincel $Pal.OKT
-        $ui.txtAutoIco.Foreground = New-Pincel $Pal.OK
+        if ($o.EsVirtual) {
+            $ui.txtAutoSub.Text = 'Auto virtual (no es real)'
+            $ui.bdAutoIco.Background = New-Pincel $Pal.WARNT
+            $ui.txtAutoIco.Foreground = New-Pincel $Pal.WARN
+        } else {
+            $ui.txtAutoSub.Text = $o.Elm.Canal.Descripcion
+            $ui.bdAutoIco.Background = New-Pincel $Pal.OKT
+            $ui.txtAutoIco.Foreground = New-Pincel $Pal.OK
+        }
+        $ui.bxModoPrueba.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
+        $ui.txtConVirtual.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
+        $ui.txtConAviso.Text = $o.AvisoAdaptador
+        $ui.txtConAviso.Visibility = if ($o.AvisoAdaptador) { 'Visible' } else { 'Collapsed' }
         $ui.bxConectado.Visibility = 'Visible'
         $ui.btnDesconectar.Visibility = 'Visible'
         $mods = @($o.NombreEcu.GetEnumerator() | ForEach-Object { "$($_.Value) ($($_.Key))" }) -join ', '
-        $ui.txtConDetalle.Text = "Adaptador: $($o.Elm.Canal.Descripcion) · $($o.Elm.Version)`nProtocolo: $($o.Elm.ProtocoloTexto)`nComputadoras que contestaron: $mods`nBatería: $($o.Voltaje)"
+        $chip = if ($o.Chip) { $o.Chip } else { $o.Elm.Version }
+        $ui.txtConDetalle.Text = "Adaptador: $($o.Elm.Canal.Descripcion) · $chip`nProtocolo: $($o.Elm.ProtocoloTexto)`nComputadoras que contestaron: $mods`nBatería: $($o.Voltaje)"
     } else {
         $ui.txtAutoNombre.Text = 'Sin conectar'
         $ui.txtAutoSub.Text = 'Enchufá el adaptador'
@@ -178,6 +190,7 @@ function Update-EstadoAuto {
         $ui.txtAutoIco.Foreground = New-Pincel $Pal.MUTE
         $ui.bxConectado.Visibility = 'Collapsed'
         $ui.btnDesconectar.Visibility = 'Collapsed'
+        $ui.bxModoPrueba.Visibility = 'Collapsed'
     }
 }
 
@@ -218,7 +231,8 @@ function Show-Resultado($rv) {
     $ui.txtResTitulo.Text = $rv.ResultadoTexto
     $ui.txtResTitulo.Foreground = New-Pincel $nv.Tinta
     $auto = @($rv.Patente, "$($rv.Marca) $($rv.AnioModelo)".Trim(), $rv.Vin) | Where-Object { $_ }
-    $ui.txtResSub.Text = (@($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
+    $pre = if ($rv.EsVirtual) { @('AUTO VIRTUAL (prueba)') } else { @() }
+    $ui.txtResSub.Text = ($pre + @($auto) +$rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
     $ui.icHallazgos.ItemsSource = @(foreach ($h in $rv.Hallazgos) {
         $n = Get-Nivel $h.Nivel
         [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
@@ -386,6 +400,7 @@ $RelojVivo = New-Object System.Windows.Threading.DispatcherTimer
 $RelojVivo.Interval = [TimeSpan]::FromMilliseconds(400)
 $RelojVivo.Add_Tick({
     if ($script:TareaVivo -and $script:TareaVivo.Terminada -and $script:TareaVivo.Error) { $ui.txtVivoVacio.Text = $script:TareaVivo.Error; $ui.txtVivoVacio.Visibility = 'Visible'; Stop-Vivo; return }
+    if ($script:TareaManejo) { $ui.txtManejoEstado.Text = $script:TareaManejo.Paso }
     foreach ($idPid in @($script:Tiles.Keys)) {
         $tl = $script:Tiles[$idPid]
         $v = $Ses.ValorDe($idPid)
@@ -406,10 +421,11 @@ $RelojVivo.Add_Tick({
 })
 function Stop-Vivo {
     if ($script:TareaVivo) { $script:TareaVivo.Cancelada = $true; $script:TareaVivo.Esperar(3000); $script:TareaVivo = $null }
-    $RelojVivo.Stop()
+    if (-not $script:TareaManejo) { $RelojVivo.Stop() }
     $ui.txtVivoBtn.Text = 'Empezar'; $ui.txtVivoIco.Text = [string][char]0xE768
 }
 $ui.btnVivo.Add_Click({
+    if ($script:TareaManejo) { return }
     if ($script:TareaVivo) { Stop-Vivo; return }
     if (-not $Ses.Obd) { return }
     Update-PidsVivo
@@ -417,6 +433,52 @@ $ui.btnVivo.Add_Click({
     $RelojVivo.Start()
     $ui.txtVivoBtn.Text = 'Pausar'; $ui.txtVivoIco.Text = [string][char]0xE769
 })
+
+# Prueba de manejo: graba mientras se maneja y después analiza el recorrido
+function Show-Manejo($r) {
+    $nv = Get-Nivel $r.Resultado
+    $ui.txtManejoTitulo.Text = $(if ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
+    $ui.txtManejoTitulo.Foreground = New-Pincel $nv.Tinta
+    $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · guardada en el historial' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras)
+    $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono } })
+    $ui.btnManejoInforme.Visibility = if ($Ses.UltimoInformeManejo) { 'Visible' } else { 'Collapsed' }
+}
+function Stop-Manejo {
+    $t = $script:TareaManejo
+    if (-not $t) { return }
+    $t.Cancelada = $true; $t.Esperar(5000)
+    $script:TareaManejo = $null
+    $RelojVivo.Stop()
+    $ui.txtGrabarBtn.Text = 'Grabar prueba de manejo'; $ui.txtGrabarIco.Text = [string][char]0xE7C8
+    $ui.btnVivo.IsEnabled = $true
+    $ui.txtManejoTitulo.Text = 'Analizando la prueba de manejo...'
+    $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
+    Start-Tarea ($Ses.ManejoTerminar()) $ui.txtManejoEstado $ui.pbManejo {
+        param($t)
+        if ($t.Error) { $ui.txtManejoEstado.Text = $t.Error; return }
+        Show-Manejo $t.Resultado
+        Update-Historial
+    }
+}
+$ui.btnGrabar.Add_Click({
+    if ($script:TareaManejo) { Stop-Manejo; return }
+    if (-not $Ses.Obd) { $ui.txtVivoVacio.Text = 'Primero conectá el adaptador en «Inicio y conexión».'; $ui.txtVivoVacio.Visibility = 'Visible'; return }
+    if ($script:Tarea) { return }
+    Stop-Vivo
+    Update-PidsVivo
+    $script:TareaManejo = $Ses.ManejoIniciar($ui.txtPatente.Text.Trim())
+    $RelojVivo.Start()
+    $ui.bxManejo.Visibility = 'Visible'
+    $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'
+    $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.BAD
+    $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar».'
+    $ui.icManejo.ItemsSource = $null
+    $ui.btnManejoInforme.Visibility = 'Collapsed'
+    $ui.txtGrabarBtn.Text = 'Terminar y analizar'; $ui.txtGrabarIco.Text = [string][char]0xE71A
+    $ui.btnVivo.IsEnabled = $false
+    foreach ($b in 'btnConectar', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar') { $ui[$b].IsEnabled = $false }
+})
+$ui.btnManejoInforme.Add_Click({ if ($Ses.UltimoInformeManejo -and (Test-Path $Ses.UltimoInformeManejo)) { Start-Process $Ses.UltimoInformeManejo } })
 
 # --- Ficha del auto -----------------------------------------------------------------------------------------
 function Update-Ficha($rv) {
@@ -443,6 +505,11 @@ function Update-Ficha($rv) {
     )
     foreach ($v in $rv.Instantaneos) { $cont += [pscustomobject]@{ Nombre = $v.Nombre; Valor = $v.Texto } }
     $ui.icContadores.ItemsSource = $cont
+    $ui.icModo06.ItemsSource = @(foreach ($p in $rv.Modo06) {
+        $n = if ($p.Pasa) { $Nivel.ok } else { $Nivel.atencion }
+        [pscustomobject]@{ Nombre = $p.Nombre; Estado = $p.Detalle; Icono = $n.Icono; Tinta = $n.Tinta }
+    })
+    $ui.txtModo06.Text = if ($rv.Modo06.Count) { "Lo que midió la computadora en sus pruebas ($($rv.Modo06.Count)). Muestra fallas antes de que aparezca un código, aunque hayan borrado los errores." } else { 'Este auto no informa los autochequeos detallados (es normal en autos viejos o por K-line).' }
     $ui.icMonitores.ItemsSource = @(if ($rv.Monitores) {
         foreach ($m in $rv.Monitores.Lista) {
             $n = if ($m.Completo) { $Nivel.ok } else { $Nivel.atencion }
@@ -455,7 +522,7 @@ function Update-Ficha($rv) {
 function Update-Historial {
     $l = @(foreach ($e in [McKayCarScan.Historial]::Leer()) {
         $n = Get-Nivel $e.Resultado
-        [pscustomobject]@{ Titulo = $e.Titulo; Sub = "$($e.ResultadoTexto) · $($e.Codigos) código(s)"; FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
+        [pscustomobject]@{ Titulo = $e.Titulo; Sub = $(if ($e.Tipo -eq 'manejo') { $e.ResultadoTexto } else { "$($e.ResultadoTexto) · $($e.Codigos) código(s)" }); FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
     })
     $ui.lstHistorial.ItemsSource = $l
     $ui.txtHistVacio.Visibility = if ($l.Count) { 'Collapsed' } else { 'Visible' }
@@ -480,7 +547,7 @@ Lo que la app muestra es lo que las computadoras del auto informan por OBD-II. N
 Windows y Microsoft Edge son marcas de Microsoft. McKay CarScan no está afiliada a Microsoft ni a ninguna marca de autos.
 '@
 
-$Win.Add_Closing({ Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
+$Win.Add_Closing({ if ($script:TareaManejo) { $script:TareaManejo.Cancelada = $true }; Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
 Update-EstadoAuto
 Update-ListaVivo
 
@@ -571,6 +638,29 @@ try {
     Show-Pagina 'navInfo'
     Test-Que (@($ui.icFicha.ItemsSource | Where-Object { $_.Valor -eq '9BRBD48E2C2512345' }).Count -eq 1) 'La ficha muestra el VIN'
     Save-Captura '5-ficha'
+    Test-Que (@($ui.icModo06.ItemsSource).Count -ge 10) "La ficha muestra los autochequeos del modo 06 ($(@($ui.icModo06.ItemsSource).Count))"
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encendido*' }).Count -eq 1) 'Ve las fallas de encendido del cilindro 2 (modo 06)'
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Un autochequeo no pasa*' }).Count -eq 1) 'Ve que el catalizador no pasa (modo 06)'
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'La computadora agrega mucho combustible*' }).Count -ge 1) 'Detecta la mezcla pobre'
+    Test-Que ($rv.EsVirtual -and $ui.bxModoPrueba.Visibility -eq 'Visible' -and $ui.txtResSub.Text -like 'AUTO VIRTUAL*') 'Muestra bien claro que es un auto virtual'
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'PRUEBA CON UN AUTO VIRTUAL') 'El informe dice que es un auto virtual'
+    Save-Captura '5b-ficha-modo06'
+
+    Write-Host '--- Prueba de manejo (Corolla)'
+    Show-Pagina 'navVivo'
+    Invoke-Clic $ui.btnGrabar
+    Wait-Ui 9000
+    Test-Que ([bool]$script:TareaManejo -and $ui.txtManejoEstado.Text -like 'Grabando*') "Graba: $($ui.txtManejoEstado.Text)"
+    Save-Captura '4b-grabando'
+    Invoke-Clic $ui.btnGrabar
+    Wait-Tarea 60
+    $rm = $Ses.UltimoManejo
+    Test-Que ($rm -and $rm.Muestras -ge 10) "Analiza el recorrido ($($rm.Muestras) lecturas)"
+    Test-Que ($rm -and $rm.Resultado -eq 'problema') "La prueba de manejo da rojo en el auto con fallas ($($rm.Resultado))"
+    Test-Que (@($ui.icManejo.ItemsSource).Count -ge 3) 'Muestra lo que encontró en el recorrido'
+    Test-Que ($Ses.UltimoInformeManejo -and (Test-Path $Ses.UltimoInformeManejo)) 'Guarda el informe de la prueba de manejo'
+    Save-Captura '4c-manejo'
+    Show-Pagina 'navInfo'
     $pdf = Join-Path $Capturas 'informe-de-prueba.pdf'
     Test-Que (Save-Pdf $Ses.UltimoInforme $pdf) 'Arma el PDF del informe con Edge'
 
@@ -589,6 +679,15 @@ try {
     Test-Que ($Ses.Obd.Elm.Protocolo -eq 5) 'Habla K-line (KWP2000)'
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0130' }).Count -eq 1) 'Lee P0130 por K-line'
     Test-Que ($rv.Vin -eq '9BD17140T95301234') 'Lee el VIN por K-line'
+
+    Write-Host '--- Auto que no se detecta solo, con adaptador trucho (206)'
+    Connect-Virtual 'manoso'
+    Test-Que ([bool]$Ses.Obd) "Se conecta probando protocolo por protocolo $($ui.txtConError.Text)"
+    Test-Que ($Ses.Obd -and $Ses.Obd.Elm.Protocolo -eq 3) 'Encuentra ISO 9141-2'
+    Test-Que ($Ses.Obd -and $Ses.Obd.PosibleClon -and $ui.txtConAviso.Visibility -eq 'Visible') 'Avisa que el adaptador es un clon'
+    Save-Captura '1b-clon'
+    $rv = Invoke-Revision 'AD789GH' ''
+    Test-Que ($rv -and $rv.Vin -eq '8AD2AKFWU8G012345') 'Revisa el 206 por ISO 9141'
 
     Write-Host '--- Auto sano (Gol Trend)'
     Connect-Virtual 'sano'
