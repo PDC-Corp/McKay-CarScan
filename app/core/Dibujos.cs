@@ -210,7 +210,7 @@ namespace McKayCarScan
                 double v; fallas.TryGetValue(cil, out v);
                 return v >= 10 ? "problema" : v > 0 ? "atencion" : "ok";
             };
-            const double abajo = 110;
+            const double abajo = 150;
             var c = DibujarPlano(p, nivelDe, 0, abajo);
             // barras de fallas, cada una debajo de su cilindro
             double alto = 50, by = p.H + 26;
@@ -229,7 +229,7 @@ namespace McKayCarScan
             }
             var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático.", 12, Paleta.Mudo, false);
             nota.Width = p.W - 20; nota.TextWrapping = TextWrapping.Wrap;
-            En(c, nota, 10, p.H + abajo - 30);
+            En(c, nota, 10, p.H + abajo - 38);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
 
