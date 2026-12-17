@@ -500,9 +500,9 @@ namespace McKayCarScan
                     var ult = pl.Points[n - 1];
                     var p = new Ellipse { Width = 8, Height = 8, Fill = Paleta.P(s.Color) };
                     Canvas.SetLeft(p, ult.X - 4); Canvas.SetTop(p, ult.Y - 4); c.Children.Add(p);
-                    var tmx = new TextBlock { Text = "máx " + vmx.ToString("0.#"), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
+                    var tmx = new TextBlock { Text = "máx " + vmx.ToString(Math.Abs(vmx) >= 100 ? "N0" : "0.#"), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
                     Canvas.SetLeft(tmx, izq + w + 8); Canvas.SetTop(tmx, top - 2); c.Children.Add(tmx);
-                    var tmn = new TextBlock { Text = "mín " + vmn.ToString("0.#"), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
+                    var tmn = new TextBlock { Text = "mín " + vmn.ToString(Math.Abs(vmn) >= 100 ? "N0" : "0.#"), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
                     Canvas.SetLeft(tmn, izq + w + 8); Canvas.SetTop(tmn, top + ht - 12); c.Children.Add(tmn);
                 }
                 else

@@ -502,7 +502,7 @@ function Update-ListaVivo {
             [void]$ui.spVivoPids.Children.Add($th)
         }
         $cb = New-Object System.Windows.Controls.CheckBox
-        $tx = New-Object System.Windows.Controls.TextBlock; $tx.Text = $d.Nombre; $tx.TextWrapping = 'Wrap'
+        $tx = New-Object System.Windows.Controls.TextBlock; $tx.Text = $d.Nombre; $tx.TextWrapping = 'Wrap'; $tx.MaxWidth = 196
         $cb.Content = $tx; $cb.Tag = $d.Pid; $cb.Margin = '4,3'; $cb.ToolTip = $d.Nombre
         $cb.IsChecked = ($PorDefecto -contains $d.Pid)
         $cb.IsEnabled = [bool]$o
