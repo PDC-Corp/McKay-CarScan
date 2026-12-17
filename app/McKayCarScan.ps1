@@ -231,8 +231,8 @@ function Show-Resultado($rv) {
     $ui.txtResTitulo.Text = $rv.ResultadoTexto
     $ui.txtResTitulo.Foreground = New-Pincel $nv.Tinta
     $auto = @($rv.Patente, "$($rv.Marca) $($rv.AnioModelo)".Trim(), $rv.Vin) | Where-Object { $_ }
-    $pre = if ($rv.EsVirtual) { @('AUTO VIRTUAL (prueba)') } else { @() }
-    $ui.txtResSub.Text = ($pre + @($auto) +$rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
+    $pre = @(if ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
+    $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
     $ui.icHallazgos.ItemsSource = @(foreach ($h in $rv.Hallazgos) {
         $n = Get-Nivel $h.Nivel
         [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
@@ -585,6 +585,7 @@ function Save-Captura([string]$Nombre) {
     Write-Host "  (captura $Nombre)"
 }
 function Connect-Virtual([string]$Id) {
+    Show-Pagina 'navInicio'
     $ui.rbVirtual.IsChecked = $true
     foreach ($it in $ui.cbVirtual.Items) { if ($it.Tag -eq $Id) { $ui.cbVirtual.SelectedItem = $it } }
     Invoke-Clic $ui.btnConectar
