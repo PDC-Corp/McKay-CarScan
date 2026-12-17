@@ -193,6 +193,8 @@ namespace McKayCarScan
         {
             if (rv.Auto != null && rv.Auto.Reconocido && rv.Auto.Carroceria.Length > 0) return rv.Auto.Carroceria;
             string s = ((nombreAutoVirtual ?? "") + " " + rv.Marca).ToLowerInvariant();
+            foreach (var k in new[] { "saveiro", "strada", "oroch", "montana" }) if (s.Contains(k)) return "pickupchica";
+            foreach (var k in new[] { "kangoo", "partner", "berlingo", "fiorino" }) if (s.Contains(k)) return "utilitario";
             foreach (var k in new[] { "hilux", "ranger", "amarok", "s10", "frontier", "toro", "saveiro", "strada", "oroch", "navara", "l200", "maverick", "montana" }) if (s.Contains(k)) return "pickup";
             foreach (var k in new[] { "gol", "palio", "206", "208", "clio", "sandero", "onix", "etios", "fiesta", "corsa", "uno" }) if (s.Contains(k)) return "hatchback";
             return "auto";

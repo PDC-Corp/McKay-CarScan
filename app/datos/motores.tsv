@@ -102,8 +102,8 @@ Volkswagen	T-Cross	2019-2026	1.6 MSI (EA211)	nafta	4	linea	no	suv	https://en.wik
 Volkswagen	T-Cross	2019-2026	1.0 TSI (EA211)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_T-Cross
 Volkswagen	T-Cross	2019-2026	1.4 TSI (EA211, Highline)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_T-Cross
 Volkswagen	Taos	2021-2026	1.4 TSI (EA211)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_Taos
-Volkswagen	Saveiro	2005-2010	1.6 8v / 1.9 SD	nafta	4	linea	no	pickup	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Saveiro
-Volkswagen	Saveiro	2010-2026	1.6 8v (EA111) / 1.6 MSI (EA211)	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Volkswagen_Saveiro
+Volkswagen	Saveiro	2005-2010	1.6 8v / 1.9 SD	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Saveiro
+Volkswagen	Saveiro	2010-2026	1.6 8v (EA111) / 1.6 MSI (EA211)	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Volkswagen_Saveiro
 Volkswagen	Nivus	2021-2026	1.0 TSI (EA211)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_Nivus
 Volkswagen	Nivus	2024-2026	1.4 TSI (GTS)	nafta	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Nivus
 Peugeot	206	2005-2010	1.4 8v (TU3)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_206
@@ -130,10 +130,10 @@ Peugeot	3008	2010-2016	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedi
 Peugeot	3008	2010-2016	2.0 HDi (DW10)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Peugeot_3008
 Peugeot	3008	2017-2026	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Peugeot_3008
 Peugeot	3008	2017-2022	2.0 BlueHDi (DW10)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Peugeot_3008
-Peugeot	Partner	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Peugeot_Partner
-Peugeot	Partner	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Peugeot_Partner
-Peugeot	Partner	2005-2012	1.9 D (DW8)	diesel	4	linea	no	suv	https://en.wikipedia.org/wiki/PSA_DW_engine
-Peugeot	Partner	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/PSA_DV_engine
+Peugeot	Partner	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Peugeot_Partner
+Peugeot	Partner	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Peugeot_Partner
+Peugeot	Partner	2005-2012	1.9 D (DW8)	diesel	4	linea	no	utilitario	https://en.wikipedia.org/wiki/PSA_DW_engine
+Peugeot	Partner	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/PSA_DV_engine
 Citroën	C3	2005-2012	1.4 8v (TU3)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
 Citroën	C3	2005-2012	1.6 16v (TU5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
 Citroën	C3	2005-2010	1.4 HDi (DV4)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/PSA_DV_engine
@@ -150,10 +150,10 @@ Citroën	C4 Lounge	2013-2023	1.6 THP (Prince)	nafta	4	linea	si	sedan	https://en.
 Citroën	C4 Lounge	2013-2018	1.6 HDi (DV6)	diesel	4	linea	si	sedan	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_L
 Citroën	C4 Cactus	2018-2024	1.6 VTi (EC5)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Cactus
 Citroën	C4 Cactus	2018-2024	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Cactus
-Citroën	Berlingo	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
-Citroën	Berlingo	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
-Citroën	Berlingo	2005-2012	1.9 D (DW8)	diesel	4	linea	no	suv	https://en.wikipedia.org/wiki/PSA_DW_engine
-Citroën	Berlingo	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/PSA_DV_engine
+Citroën	Berlingo	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+Citroën	Berlingo	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+Citroën	Berlingo	2005-2012	1.9 D (DW8)	diesel	4	linea	no	utilitario	https://en.wikipedia.org/wiki/PSA_DW_engine
+Citroën	Berlingo	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/PSA_DV_engine
 Fiat	Palio	2005-2017	1.4 Fire	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Palio
 Fiat	Palio	2005-2010	1.8 8v (GM Powertrain)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Palio
 Fiat	Palio	2005-2010	1.3 JTD Multijet	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Fiat_Palio
@@ -173,11 +173,11 @@ Fiat	Argo	2017-2022	1.8 E.torQ	nafta	4	linea	no	hatchback	https://en.wikipedia.o
 Fiat	Toro	2016-2026	2.0 Multijet II	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Fiat_Toro
 Fiat	Toro	2016-2021	1.8 E.torQ	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Fiat_Toro
 Fiat	Toro	2022-2026	1.3 Turbo 270 (T270 Firefly)	nafta	4	linea	si	pickup	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
-Fiat	Strada	2005-2020	1.4 Fire	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Fiat_Strada
-Fiat	Strada	2008-2020	1.6 16v E.torQ	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Fiat_Strada
-Fiat	Strada	2005-2012	1.3 JTD Multijet / 1.7 TD	diesel	4	linea	si	pickup	INCIERTO https://en.wikipedia.org/wiki/Fiat_Strada
-Fiat	Strada	2020-2026	1.3 Firefly	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Fiat_Strada
-Fiat	Strada	2024-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	pickup	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
+Fiat	Strada	2005-2020	1.4 Fire	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2008-2020	1.6 16v E.torQ	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2005-2012	1.3 JTD Multijet / 1.7 TD	diesel	4	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2020-2026	1.3 Firefly	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2024-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	pickupchica	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
 Fiat	Pulse	2021-2026	1.3 Firefly	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
 Fiat	Pulse	2021-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
 Fiat	Pulse	2022-2026	1.3 Turbo 270 (Abarth)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
@@ -217,9 +217,9 @@ Renault	Duster	2011-2020	2.0 16v (F4R)	nafta	4	linea	no	suv	https://en.wikipedia
 Renault	Duster	2011-2015	1.5 dCi (K9K)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
 Renault	Duster	2021-2026	1.6 16v SCe (H4M)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Dacia_Duster
 Renault	Duster	2021-2026	1.3 TCe (H5H)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Dacia_Duster
-Renault	Kangoo	2005-2026	1.6 8v / 16v (K7M/K4M)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Renault_Kangoo
-Renault	Kangoo	2005-2026	1.5 dCi (K9K)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/Renault_Kangoo
-Renault	Kangoo	2005-2008	1.9 D (F8Q)	diesel	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Kangoo	2005-2026	1.6 8v / 16v (K7M/K4M)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Kangoo	2005-2026	1.5 dCi (K9K)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Kangoo	2005-2008	1.9 D (F8Q)	diesel	4	linea	no	utilitario	INCIERTO https://en.wikipedia.org/wiki/Renault_Kangoo
 Renault	Clio	2005-2016	1.2 16v (D4F, Clio Mio/II)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_Clio
 Renault	Clio	2005-2012	1.6 (K7M/K4M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_Clio
 Renault	Clio	2005-2012	1.5 dCi (K9K)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Renault_Clio
@@ -251,3 +251,18 @@ Honda	HR-V	2015-2022	1.8 i-VTEC (R18)	nafta	4	linea	no	suv	https://en.wikipedia.
 Honda	HR-V	2023-2026	1.5 i-VTEC (L15)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Honda_HR-V
 Honda	Fit	2005-2008	1.4 / 1.5 i-DSI/VTEC (L13/L15)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Honda_L_engine
 Honda	Fit	2009-2021	1.5 i-VTEC (L15)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Honda_Fit
+Toyota	Corolla Cross	2021-2026	2.0 Dynamic Force (M20A-FKS)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Toyota_Corolla_Cross
+Toyota	Corolla Cross	2021-2026	1.8 Hybrid (2ZR-FXE)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Toyota_Corolla_Cross
+Toyota	Yaris Cross	2025-2026	1.5 Hybrid (M15A-FXE)	nafta	3	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Toyota_Yaris_Cross
+Fiat	Mobi	2017-2026	1.0 Fire Evo 8v	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Fiat_Mobi
+Fiat	Fastback	2023-2026	1.0 Turbo 200 (T200 Firefly)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Fastback
+Fiat	Fastback	2023-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Fastback
+Renault	Oroch	2016-2026	1.6 16v (SCe)	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Oroch	2016-2022	2.0 16v (F4R)	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Oroch	2023-2026	1.3 TCe	nafta	4	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Chevrolet	Montana	2023-2026	1.2 Turbo	nafta	3	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Chevrolet_Montana
+Ford	Bronco Sport	2021-2026	1.5 EcoBoost	nafta	3	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Ford_Bronco_Sport
+Ford	Bronco Sport	2021-2026	2.0 EcoBoost	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Ford_Bronco_Sport
+Jeep	Commander	2022-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
+Jeep	Commander	2022-2026	2.0 Multijet diésel	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
+Citroën	C3 Aircross	2018-2026	1.6 VTi 16v (EC5)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Citro%C3%ABn_C3_Aircross

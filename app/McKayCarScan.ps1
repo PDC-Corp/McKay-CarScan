@@ -489,11 +489,21 @@ function Update-ListaVivo {
     $o = $Ses.Obd
     $ui.txtVivoVacio.Visibility = if ($o) { 'Collapsed' } else { 'Visible' }
     $ui.btnVivo.IsEnabled = [bool]$o
-    $defs = @([McKayCarScan.Pids]::Tabla.Values | Sort-Object Grupo, Nombre)
+    $orden = @('Motor', 'Combustible', 'Aire', 'Escape', 'Eléctrico', 'Diésel', 'Contadores')
+    $defs = @([McKayCarScan.Pids]::Tabla.Values | Sort-Object @{ e = { $i = [array]::IndexOf($orden, $_.Grupo); if ($i -lt 0) { 99 } else { $i } } }, Nombre)
+    $grupo = $null
     foreach ($d in $defs) {
         if ($o -and -not $o.Soporta($d.Pid)) { continue }
+        if ($d.Grupo -ne $grupo) {
+            $grupo = $d.Grupo
+            $th = New-Object System.Windows.Controls.TextBlock
+            $th.Text = $(switch ($grupo) { 'Contadores' { 'Errores, borrados y contadores' } 'Eléctrico' { 'Eléctrico' } default { $grupo } }).ToUpper()
+            $th.FontSize = 11; $th.FontWeight = 'SemiBold'; $th.Foreground = New-Pincel $Pal.MUTE; $th.Margin = '4,12,0,4'
+            [void]$ui.spVivoPids.Children.Add($th)
+        }
         $cb = New-Object System.Windows.Controls.CheckBox
-        $cb.Content = $d.Nombre; $cb.Tag = $d.Pid; $cb.Margin = '4,3'; $cb.ToolTip = $d.Grupo
+        $tx = New-Object System.Windows.Controls.TextBlock; $tx.Text = $d.Nombre; $tx.TextWrapping = 'Wrap'
+        $cb.Content = $tx; $cb.Tag = $d.Pid; $cb.Margin = '4,3'; $cb.ToolTip = $d.Nombre
         $cb.IsChecked = ($PorDefecto -contains $d.Pid)
         $cb.IsEnabled = [bool]$o
         $cb.Add_Click({ Update-PidsVivo })
@@ -523,8 +533,8 @@ function New-Relojes {
         $script:Relojes[$d[0]] = $r
     }
     $ui.ugRelojes.Columns = [Math]::Max(1, $script:Relojes.Count)
-    $script:GraficoVivo = New-Object McKayCarScan.GraficoLineas(620, 230)
-    $script:GraficoVivo.EjeX = 'Últimos 2 minutos aprox. (cada línea con su propia escala)'
+    $script:GraficoVivo = New-Object McKayCarScan.GraficoTiras(760)
+    $script:GraficoVivo.EjeX = 'hace 2 minutos aprox.'
     $ui.ccGraficoVivo.Content = $script:GraficoVivo
     $ui.ugRelojes.Visibility = 'Visible'; $ui.bxGraficoVivo.Visibility = 'Visible'
 }
@@ -532,9 +542,9 @@ function Update-Graficos {
     foreach ($k in @($script:Relojes.Keys)) { $v = $Ses.ValorDe($k); if ($v) { $script:Relojes[$k].Poner($v.Valor, $v.Texto) } }
     if (-not $script:GraficoVivo) { return }
     $series = New-Object 'System.Collections.Generic.List[McKayCarScan.Serie]'
-    foreach ($d in @(@(0x0C, 'RPM', '#4A9BE8', 0, 7000), @(0x0D, 'Velocidad', '#3CC48E', 0, 160), @(0x04, 'Carga', '#E5A84A', 0, 100))) {
+    foreach ($d in @(@(0x0C, 'Vueltas (RPM)', '#4A9BE8', 0, 7000), @(0x0D, 'Velocidad', '#3CC48E', 0, 160), @(0x04, 'Carga del motor', '#E5A84A', 0, 100), @(0x05, 'Temperatura', '#F2756A', 0, 130))) {
+        if ($Ses.Obd -and -not $Ses.Obd.Soporta($d[0])) { continue }
         $h = $Ses.HistoriaDe($d[0])
-        if ($h.Count -lt 2) { continue }
         $s = New-Object McKayCarScan.Serie
         $s.Nombre = $d[1]; $s.Color = $d[2]; $s.Min = $d[3]; $s.Max = $d[4]
         $v = $Ses.ValorDe($d[0]); if ($v) { $s.Valor = $v.Texto }
@@ -545,7 +555,7 @@ function Update-Graficos {
 }
 function Update-PidsVivo {
     $l = New-Object 'System.Collections.Generic.List[int]'
-    foreach ($cb in $ui.spVivoPids.Children) { if ($cb.IsChecked) { $l.Add([int]$cb.Tag) } }
+    foreach ($cb in $ui.spVivoPids.Children) { if ($cb -is [System.Windows.Controls.CheckBox] -and $cb.IsChecked) { $l.Add([int]$cb.Tag) } }
     # Los relojes y el gráfico siempre se leen (si el auto los informa)
     foreach ($p in 0x0C, 0x0D, 0x05, 0x42, 0x04) { if ($Ses.Obd -and $Ses.Obd.Soporta($p) -and -not $l.Contains($p)) { $l.Add($p) } }
     $Ses.PidsEnVivo = $l
@@ -559,17 +569,22 @@ function New-Tiles {
         if ($idPid -in 0x0C, 0x0D, 0x05, 0x42) { continue }
         $d = [McKayCarScan.Pids]::Tabla[$idPid]
         $card = New-Object System.Windows.Controls.ContentControl
-        $card.Style = $Win.FindResource('Card'); $card.Width = 250; $card.Margin = '0,0,14,14'; $card.Padding = '16,12'
+        $card.Style = $Win.FindResource('Card'); $card.Width = 232; $card.Margin = '0,0,14,14'; $card.Padding = '16,12'
         $sp = New-Object System.Windows.Controls.StackPanel
-        $t1 = New-Object System.Windows.Controls.TextBlock; $t1.Text = $d.Nombre; $t1.Foreground = New-Pincel $Pal.MUTE; $t1.FontSize = 12; $t1.TextTrimming = 'CharacterEllipsis'
+        $t1 = New-Object System.Windows.Controls.TextBlock; $t1.Text = $d.Nombre; $t1.Foreground = New-Pincel $Pal.MUTE; $t1.FontSize = 12.5; $t1.TextWrapping = 'Wrap'; $t1.Height = 34; $t1.ToolTip = $d.Nombre
+        $fila = New-Object System.Windows.Controls.StackPanel; $fila.Orientation = 'Horizontal'
         $t2 = New-Object System.Windows.Controls.TextBlock; $t2.Text = '—'; $t2.FontSize = 26; $t2.FontWeight = 'SemiBold'; $t2.FontFamily = 'Segoe UI Variable Display, Segoe UI'
-        $cv = New-Object System.Windows.Controls.Canvas; $cv.Height = 44; $cv.Margin = '0,6,0,0'; $cv.ClipToBounds = $true
-        $pl = New-Object System.Windows.Shapes.Polyline; $pl.Stroke = New-Pincel $Pal.ACC; $pl.StrokeThickness = 1.6
-        [void]$cv.Children.Add($pl)
-        foreach ($x in $t1, $t2, $cv) { [void]$sp.Children.Add($x) }
+        $t3 = New-Object System.Windows.Controls.TextBlock; $t3.Text = ''; $t3.FontSize = 13; $t3.Foreground = New-Pincel $Pal.MUTE; $t3.Margin = '6,0,0,5'; $t3.VerticalAlignment = 'Bottom'
+        [void]$fila.Children.Add($t2); [void]$fila.Children.Add($t3)
+        $cv = New-Object System.Windows.Controls.Canvas; $cv.Height = 40; $cv.Width = 200; $cv.Margin = '0,8,0,0'; $cv.ClipToBounds = $true
+        $fondo = New-Object System.Windows.Shapes.Rectangle; $fondo.Width = 200; $fondo.Height = 40; $fondo.RadiusX = 5; $fondo.RadiusY = 5; $fondo.Fill = New-Pincel $Pal.ACCT
+        $pl = New-Object System.Windows.Shapes.Polyline; $pl.Stroke = New-Pincel $Pal.ACC; $pl.StrokeThickness = 1.8; $pl.StrokeLineJoin = 'Round'
+        [void]$cv.Children.Add($fondo); [void]$cv.Children.Add($pl)
+        $t4 = New-Object System.Windows.Controls.TextBlock; $t4.FontSize = 11; $t4.Foreground = New-Pincel $Pal.MUTE; $t4.Margin = '0,4,0,0'; $t4.Text = 'Esperando datos...'
+        foreach ($x in $t1, $fila, $cv, $t4) { [void]$sp.Children.Add($x) }
         $card.Content = $sp
         [void]$ui.wpVivo.Children.Add($card)
-        $script:Tiles[$idPid] = @{ Valor = $t2; Linea = $pl; Def = $d }
+        $script:Tiles[$idPid] = @{ Valor = $t2; Unidad = $t3; Linea = $pl; Rango = $t4; Def = $d }
     }
 }
 $RelojVivo = New-Object System.Windows.Threading.DispatcherTimer
@@ -581,18 +596,23 @@ $RelojVivo.Add_Tick({
     foreach ($idPid in @($script:Tiles.Keys)) {
         $tl = $script:Tiles[$idPid]
         $v = $Ses.ValorDe($idPid)
-        if ($v) { $tl.Valor.Text = $v.Texto }
+        if ($v) {
+            $esp = $v.Texto.LastIndexOf(' ')
+            if ($esp -gt 0) { $tl.Valor.Text = $v.Texto.Substring(0, $esp); $tl.Unidad.Text = $v.Texto.Substring($esp + 1) } else { $tl.Valor.Text = $v.Texto; $tl.Unidad.Text = '' }
+        }
         $h = $Ses.HistoriaDe($idPid)
         if ($h.Count -lt 2) { continue }
-        # Escala según lo que se midió (con un margen), así se ven bien los cambios chicos
-        $min = ($h | Measure-Object -Minimum).Minimum
-        $max = ($h | Measure-Object -Maximum).Maximum
-        $margen = [Math]::Max(($max - $min) * 0.15, [Math]::Max(0.5, [Math]::Abs($max) * 0.02))
+        # Escala según lo que se midió (con un margen), así se ven bien los cambios chicos; la línea ocupa todo el ancho
+        $desde = [Math]::Max(0, $h.Count - 121)
+        $vent = @($h[$desde..($h.Count - 1)])
+        $min = ($vent | Measure-Object -Minimum).Minimum
+        $max = ($vent | Measure-Object -Maximum).Maximum
+        $tl.Rango.Text = "mín $([Math]::Round($min, 1))  ·  máx $([Math]::Round($max, 1))"
+        $margen = [Math]::Max(($max - $min) * 0.2, [Math]::Max(0.5, [Math]::Abs($max) * 0.03))
         $min -= $margen; $max += $margen
         $pts = New-Object System.Windows.Media.PointCollection
-        $ancho = 218.0; $paso = $ancho / 120
-        $desde = [Math]::Max(0, $h.Count - 121)
-        for ($i = $desde; $i -lt $h.Count; $i++) { $pts.Add((New-Object System.Windows.Point((($i - $desde) * $paso), (42 - 40 * ($h[$i] - $min) / ($max - $min))))) }
+        $n = $vent.Count
+        for ($i = 0; $i -lt $n; $i++) { $pts.Add((New-Object System.Windows.Point((4 + 192.0 * $i / ($n - 1)), (36 - 32 * ($vent[$i] - $min) / ($max - $min))))) }
         $tl.Linea.Points = $pts
     }
 })
@@ -843,6 +863,7 @@ try {
     $rpm = $Ses.ValorDe(0x0C)
     Test-Que ([bool]$rpm -and $rpm.Valor -gt 300) "Lee las RPM en vivo ($($rpm.Texto))"
     Test-Que ($script:Relojes.Count -eq 4 -and $ui.ugRelojes.Visibility -eq 'Visible') "Muestra los relojes ($($script:Relojes.Count))"
+    Test-Que ($script:GraficoVivo -is [McKayCarScan.GraficoTiras]) 'Muestra un gráfico por dato'
     Save-Captura '4-en-vivo'
     Invoke-Clic $ui.btnVivo
     Show-Pagina 'navInfo'
@@ -927,6 +948,10 @@ try {
     $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto('suv', $null)
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6e-suv'
+    foreach ($tipo in 'hatchback', 'sedan', 'pickupchica', 'utilitario') {
+        $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($tipo, $null)
+        Save-Captura "6g-forma-$tipo"
+    }
 
     Write-Host '--- Auto viejo por K-line (Palio)'
     Connect-Virtual 'viejo'

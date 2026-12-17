@@ -443,7 +443,7 @@
               </StackPanel>
             </Grid>
             <Grid Grid.Row="1" Margin="0,16,0,0">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <ContentControl Style="{StaticResource Card}" Padding="12,10">
                 <Grid>
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -471,7 +471,10 @@
                   </ContentControl>
                 <UniformGrid x:Name="ugRelojes" Columns="4" Margin="0,0,14,14" Visibility="Collapsed"/>
                 <ContentControl x:Name="bxGraficoVivo" Style="{StaticResource Card}" Margin="0,0,14,14" Visibility="Collapsed">
-                  <ContentControl x:Name="ccGraficoVivo" Height="230"/>
+                  <StackPanel>
+                    <TextBlock Text="Cómo vino variando" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <ContentControl x:Name="ccGraficoVivo"/>
+                  </StackPanel>
                 </ContentControl>
                 <Grid>
                   <WrapPanel x:Name="wpVivo"/>

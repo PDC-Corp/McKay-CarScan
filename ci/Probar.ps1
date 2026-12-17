@@ -73,6 +73,12 @@ Test-Que ($a.Cilindros -eq 6 -and $a.EnV) "Amarok de 6 cilindros es V6: $($a.Mot
 [McKayCarScan.Modelos]::Elegir('', 'AD222BB', 'Peugeot', '208', '', 'hatchback')
 $a = [McKayCarScan.Modelos]::Reconocer('', 'AD222BB', '', '2022', 'nafta', 0)
 Test-Que ($a.MotoresPosibles.Count -ge 2 -and -not $a.Motor) "208 2022 sin datos del motor: no elige uno al azar ($(@($a.MotoresPosibles) -join ' / '))"
+[McKayCarScan.Modelos]::Elegir('', 'AE333CC', 'Volkswagen', 'Saveiro', '', '')
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AE333CC', '', '2015', 'nafta', 0)
+Test-Que ($a.Carroceria -eq 'pickupchica') "La Saveiro se dibuja como pickup chica ($($a.Carroceria))"
+$a = [McKayCarScan.Modelos]::Reconocer('9BWAB45U8FT012345', '', '', '2015', 'nafta', 0)
+Test-Que ($a.Carroceria -eq 'hatchback') "El Gol Trend se dibuja como hatchback ($($a.Carroceria))"
+foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
 Write-Host '== 3. Motor contra ELM327-emulator'
