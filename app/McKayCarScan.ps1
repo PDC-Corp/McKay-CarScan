@@ -39,6 +39,7 @@ function Import-Motor {
 }
 Import-Motor
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Dibujos]::Carpeta = Join-Path $AppDir 'datos\dibujos'
 
 # --- Colores: tema Daedalus de McKay System (gris acero con luces de consola azules) ------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.

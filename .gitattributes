@@ -3,3 +3,4 @@
 *.xaml -text
 LEEME.txt -text
 *.tsv text eol=lf
+*.txt text eol=lf

@@ -37,158 +37,198 @@ namespace McKayCarScan
             return p;
         }
 
-        // ---------------------------------------------------------------- Auto ----
-        class Modelo { public double[] Perfil; public double[] Ruedas; public double[][] Ventanas; public double Dx, Dy; public double Largo; }
+        // ---------------------------------------------------------------- Planos (auto y motor) ----
+        // Los dibujos están en app\datos\dibujos\*.txt (los genera herramientas\dibujos\generar.py, que también hace la vista previa).
+        public static string Carpeta = "";
+        class Figura { public string Tipo, Estilo, Zona; public List<Point> Pts = new List<Point>(); }
+        class Plano { public double W = 800, H = 300; public List<Figura> Figs = new List<Figura>(); public List<Figura> Anclas = new List<Figura>(); }
+        static readonly Dictionary<string, Plano> planos = new Dictionary<string, Plano>();
 
-        static Modelo Forma(string tipo)
+        static Plano Cargar(string nombre)
         {
-            if (tipo == "pickup") return new Modelo
+            Plano p;
+            if (planos.TryGetValue(nombre, out p)) return p;
+            p = new Plano();
+            string f = System.IO.Path.Combine(Carpeta, nombre + ".txt");
+            if (System.IO.File.Exists(f))
             {
-                Perfil = new double[] { 0, -14, 0, -66, 170, -66, 172, -120, 188, -126, 290, -126, 330, -78, 408, -72, 420, -52, 418, -14 },
-                Ruedas = new double[] { 84, 4, 33, 338, 4, 33 },
-                Ventanas = new[] { new double[] { 184, -80, 184, -118, 232, -119, 232, -80 }, new double[] { 240, -80, 240, -119, 286, -119, 318, -80 } },
-                Dx = 62, Dy = -36, Largo = 420
-            };
-            if (tipo == "hatchback") return new Modelo
-            {
-                Perfil = new double[] { 0, -20, 3, -60, 24, -98, 60, -108, 246, -108, 302, -66, 376, -58, 388, -40, 386, -18 },
-                Ruedas = new double[] { 70, 0, 26, 306, 0, 26 },
-                Ventanas = new[] { new double[] { 34, -66, 52, -98, 120, -101, 120, -66 }, new double[] { 128, -66, 128, -101, 240, -102, 290, -66 } },
-                Dx = 58, Dy = -34, Largo = 388
-            };
-            return new Modelo
-            {
-                Perfil = new double[] { 0, -18, 2, -52, 30, -60, 95, -64, 140, -104, 262, -108, 318, -66, 392, -58, 404, -40, 402, -18 },
-                Ruedas = new double[] { 78, 0, 27, 322, 0, 27 },
-                Ventanas = new[] { new double[] { 104, -66, 144, -100, 196, -101, 196, -66 }, new double[] { 204, -66, 204, -101, 258, -102, 306, -66 } },
-                Dx = 58, Dy = -34, Largo = 404
-            };
+                var ci = CultureInfo.InvariantCulture;
+                foreach (var l0 in System.IO.File.ReadAllLines(f))
+                {
+                    var t = l0.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (t.Length == 0 || t[0].StartsWith("#")) continue;
+                    if (t[0] == "tam") { p.W = double.Parse(t[1], ci); p.H = double.Parse(t[2], ci); continue; }
+                    var fg = new Figura { Tipo = t[0] };
+                    int desde;
+                    if (t[0] == "ancla") { fg.Zona = t[1]; fg.Estilo = t[3]; desde = 2; }
+                    else { fg.Estilo = t[1]; fg.Zona = t[2]; desde = 3; }
+                    int hasta = t[0] == "ancla" ? 3 : t.Length;
+                    for (int k = desde; k < hasta; k++)
+                    {
+                        var xy = t[k].Split(',');
+                        fg.Pts.Add(new Point(double.Parse(xy[0], ci), double.Parse(xy[1], ci)));
+                    }
+                    if (t[0] == "ancla") p.Anclas.Add(fg); else p.Figs.Add(fg);
+                }
+            }
+            planos[nombre] = p;
+            return p;
         }
 
-        // Dónde va cada zona (x relativa al largo, y desde el piso) y hacia dónde sale la etiqueta
-        static readonly Dictionary<string, double[]> PosZona = new Dictionary<string, double[]>
+        static Shape Forma(Figura f)
         {
-            { "motor",   new double[] { 0.86, -62, 20, -70 } },
-            { "bateria", new double[] { 0.93, -46, 60, -30 } },
-            { "caja",    new double[] { 0.70, -22, 34, -78 } },
-            { "escape",  new double[] { 0.58, -4, 10, 52 } },
-            { "tanque",  new double[] { 0.30, -12, -40, 56 } },
-            { "frenos",  new double[] { 0.19, 0, -110, 40 } },
-            { "airbag",  new double[] { 0.60, -88, -60, -64 } },
-            { "red",     new double[] { 0.42, -70, -150, -60 } }
-        };
+            if (f.Tipo == "elipse")
+            {
+                var e = new Ellipse { Width = f.Pts[1].X * 2, Height = f.Pts[1].Y * 2 };
+                Canvas.SetLeft(e, f.Pts[0].X - f.Pts[1].X); Canvas.SetTop(e, f.Pts[0].Y - f.Pts[1].Y);
+                return e;
+            }
+            if (f.Tipo == "linea")
+            {
+                var pl = new Polyline { StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+                foreach (var q in f.Pts) pl.Points.Add(q);
+                return pl;
+            }
+            var pg = new Polygon { StrokeLineJoin = PenLineJoin.Round };
+            foreach (var q in f.Pts) pg.Points.Add(q);
+            return pg;
+        }
+
+        // Pinta una figura según su estilo; si es una pieza con zona y la zona tiene datos, va con el color del nivel
+        static void Estilo(Shape s, Figura f, string nivel)
+        {
+            string e = f.Estilo, AZ = Paleta.Azul, LI = Paleta.Linea;
+            Brush relleno = null, borde = null; double grosor = 1; DoubleCollection guiones = null;
+            if (e.StartsWith("cara:")) { double luz = double.Parse(e.Substring(5), CultureInfo.InvariantCulture); relleno = Paleta.P(AZ, 0.05 + 0.12 * luz); borde = Paleta.P(AZ, 0.55); }
+            else if (e.StartsWith("macizo-") || e.StartsWith("tapa-"))
+            {
+                string cara = e.Substring(e.IndexOf('-') + 1);
+                bool tapa = e.StartsWith("tapa-");
+                relleno = Paleta.P(cara == "techo" ? (tapa ? "#30506E" : "#2A3F55") : cara == "lado" ? (tapa ? "#203347" : "#1B2836") : (tapa ? "#284058" : "#223246"));
+                borde = Paleta.P(LI, 0.85); grosor = 1.2;
+            }
+            else switch (e)
+            {
+                case "sombra": relleno = new RadialGradientBrush(Color.FromArgb(140, 0, 0, 0), Color.FromArgb(0, 0, 0, 0)); break;
+                case "cuerpo-lejos": borde = Paleta.P(AZ, 0.4); grosor = 1.1; break;
+                case "cuerpo-cerca": relleno = Paleta.P(AZ, 0.09); borde = Paleta.P(LI, 0.95); grosor = 1.6; break;
+                case "vidrio": relleno = Paleta.P(AZ, 0.2); borde = Paleta.P(LI, 0.8); break;
+                case "detalle": borde = Paleta.P(LI, 0.55); grosor = 0.9; break;
+                case "detalle-lleno": relleno = Paleta.P(LI, 0.6); break;
+                case "faro": relleno = Paleta.P("#E6EAEE", 0.75); borde = Paleta.P(LI, 0.9); grosor = 0.8; break;
+                case "trasera": relleno = Paleta.P("#F2756A", 0.8); break;
+                case "rueda-lejos": borde = Paleta.P(AZ, 0.35); grosor = 1.1; break;
+                case "rueda": relleno = Paleta.P(Paleta.Fondo); borde = Paleta.P(LI); grosor = 1.6; break;
+                case "llanta": borde = Paleta.P(AZ, 0.7); break;
+                case "caño": borde = Paleta.P(AZ, 0.45); grosor = 2.2; break;
+                case "red": borde = Paleta.P(AZ, 0.35); guiones = new DoubleCollection { 3, 3 }; break;
+                case "polea": relleno = Paleta.P("#1B2836"); borde = Paleta.P(LI, 0.85); grosor = 1.2; break;
+                case "biela": borde = Paleta.P(LI, 0.7); grosor = 2; break;
+                default: relleno = Paleta.P(AZ, 0.08); borde = Paleta.P(AZ, 0.4); guiones = new DoubleCollection { 3, 2 }; break;   // pieza, cilindro, pistón
+            }
+            if (nivel != null && nivel != "info")
+            {
+                string col = Paleta.Nivel(nivel);
+                if (e == "caño" || e == "red") { borde = Paleta.P(col, 0.9); guiones = null; }
+                else { relleno = Paleta.P(col, e == "cilindro" ? 0.25 : e == "piston" ? 0.55 : 0.35); borde = Paleta.P(col); guiones = null; grosor = Math.Max(grosor, 1.2); }
+            }
+            s.Fill = relleno; s.Stroke = borde; s.StrokeThickness = grosor;
+            if (guiones != null) s.StrokeDashArray = guiones;
+        }
+
+        static Canvas DibujarPlano(Plano p, Func<string, string> nivelDe, double arriba, double abajoExtra)
+        {
+            var c = new Canvas { Width = p.W, Height = p.H + arriba + abajoExtra };
+            var capa = new Canvas { Width = p.W, Height = p.H };
+            Canvas.SetTop(capa, arriba);
+            c.Children.Add(capa);
+            foreach (var f in p.Figs)
+            {
+                var s = Forma(f);
+                Estilo(s, f, f.Zona == "-" ? null : nivelDe(f.Zona));
+                capa.Children.Add(s);
+            }
+            return c;
+        }
+
+        static void Brillo(Canvas c, double x, double y, string col, double r)
+        {
+            var cc = Paleta.C(col);
+            var e = new Ellipse { Width = r * 2, Height = r * 2, IsHitTestVisible = false, Fill = new RadialGradientBrush(Color.FromArgb(140, cc.R, cc.G, cc.B), Color.FromArgb(0, cc.R, cc.G, cc.B)) };
+            En(c, e, x - r, y - r);
+            En(c, new Ellipse { Width = 7, Height = 7, Fill = Paleta.P(col) }, x - 3.5, y - 3.5);
+        }
 
         public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas)
         {
-            var m = Forma(tipo);
-            double ox = 120, oy = 178;
-            var c = new Canvas { Width = m.Largo + 250, Height = 250, ClipToBounds = false };
-            var P = new List<Point>(); var F = new List<Point>();
-            for (int i = 0; i < m.Perfil.Length; i += 2) { var p = new Point(ox + m.Perfil[i], oy + m.Perfil[i + 1]); P.Add(p); F.Add(new Point(p.X + m.Dx, p.Y + m.Dy)); }
-
-            // sombra en el piso
-            var sombra = new Ellipse { Width = m.Largo + 120, Height = 46, Fill = new RadialGradientBrush(Color.FromArgb(150, 0, 0, 0), Color.FromArgb(0, 0, 0, 0)) };
-            En(c, sombra, ox - 40 + m.Dx / 2, oy - 18 + m.Dy / 2);
-            // grilla del piso (estilo consola)
-            for (int g = -4; g <= 4; g++)
+            string nombre = tipo == "pickup" ? "pickup" : tipo == "hatchback" ? "hatchback" : "sedan";
+            var p = Cargar(nombre);
+            var porId = new Dictionary<string, ZonaAuto>();
+            if (zonas != null) foreach (var z in zonas) porId[z.Id] = z;
+            Func<string, string> nivelDe = delegate(string id) { ZonaAuto z; return porId.TryGetValue(id, out z) ? z.Nivel : "info"; };
+            const double arriba = 40;
+            var c = DibujarPlano(p, nivelDe, arriba, 40);
+            // etiquetas: una fila arriba y otra abajo, ordenadas de izquierda a derecha para que no se pisen
+            foreach (var lado in new[] { "arriba", "abajo" })
             {
-                var l = new Line { X1 = ox - 60 + g * 0, Y1 = oy + 18 + g * 0, X2 = ox + m.Largo + 140, Y2 = oy + 18, Stroke = Paleta.P(Paleta.Azul, 0.06), StrokeThickness = 1 };
-                if (g == 0) c.Children.Add(l);
-            }
-
-            var linea = Paleta.P(Paleta.Linea); var lineaSuave = Paleta.P(Paleta.Azul, 0.45);
-            // ruedas lejanas
-            for (int i = 0; i < m.Ruedas.Length; i += 3)
-            {
-                double r = m.Ruedas[i + 2];
-                var e = new Ellipse { Width = r * 2, Height = r * 2, Stroke = lineaSuave, StrokeThickness = 1.2 };
-                En(c, e, ox + m.Ruedas[i] + m.Dx - r, oy + m.Ruedas[i + 1] + m.Dy - r);
-            }
-            c.Children.Add(Poli(F, null, lineaSuave, 1.2));
-            // caras de techo, capot y frentes
-            int n = P.Count;
-            for (int i = 0; i < n; i++)
-            {
-                Point a = P[i], b = P[(i + 1) % n];
-                double ex = b.X - a.X, ey = b.Y - a.Y, nx = ey, ny = -ex;
-                if (ny >= -0.01 && nx <= 0) continue;
-                double luz = Math.Max(0, (-ny * 0.8 + nx * 0.35) / Math.Max(1e-6, Math.Sqrt(nx * nx + ny * ny)));
-                c.Children.Add(Poli(new[] { a, b, F[(i + 1) % n], F[i] }, Paleta.P(Paleta.Azul, 0.06 + 0.12 * luz), Paleta.P(Paleta.Azul, 0.6), 1.1));
-            }
-            c.Children.Add(Poli(P, Paleta.P(Paleta.Azul, 0.10), linea, 1.7));
-            foreach (var v in m.Ventanas)
-            {
-                var pts = new List<Point>();
-                for (int i = 0; i < v.Length; i += 2) pts.Add(new Point(ox + v[i], oy + v[i + 1]));
-                c.Children.Add(Poli(pts, Paleta.P(Paleta.Azul, 0.20), Paleta.P(Paleta.Linea, 0.85), 1.1));
-            }
-            // línea de cintura, faro y luz trasera
-            c.Children.Add(new Line { X1 = ox + 8, Y1 = oy - 34, X2 = ox + m.Largo - 8, Y2 = oy - 34, Stroke = Paleta.P(Paleta.Azul, 0.35), StrokeThickness = 1 });
-            En(c, new Rectangle { Width = 15, Height = 7, Fill = Paleta.P("#E6EAEE", 0.75), RadiusX = 2, RadiusY = 2 }, ox + m.Largo - 18, oy - 52);
-            En(c, new Rectangle { Width = 7, Height = 9, Fill = Paleta.P("#F2756A", 0.85), RadiusX = 1, RadiusY = 1 }, ox + 3, oy - 52);
-            // ruedas cercanas
-            for (int i = 0; i < m.Ruedas.Length; i += 3)
-            {
-                double r = m.Ruedas[i + 2], x = ox + m.Ruedas[i], y = oy + m.Ruedas[i + 1];
-                En(c, new Ellipse { Width = r * 2, Height = r * 2, Fill = Paleta.P(Paleta.Fondo), Stroke = linea, StrokeThickness = 1.7 }, x - r, y - r);
-                En(c, new Ellipse { Width = r * 1.1, Height = r * 1.1, Stroke = Paleta.P(Paleta.Azul, 0.6), StrokeThickness = 1 }, x - r * 0.55, y - r * 0.55);
-            }
-
-            // zonas: brillo de color, punto y etiqueta (las grises van sin etiqueta: se explican en la lista)
-            if (zonas != null)
-                foreach (var z in zonas)
+                var grupo = new List<Figura>();
+                foreach (var a in p.Anclas) if (a.Estilo == lado && nivelDe(a.Zona) != "info") grupo.Add(a);
+                grupo.Sort(delegate(Figura a, Figura b) { return a.Pts[0].X.CompareTo(b.Pts[0].X); });
+                double xMin = 4, yFila = lado == "arriba" ? 4 : p.H + arriba + 40 - 30;
+                foreach (var a in grupo)
                 {
-                    double[] pz;
-                    if (!PosZona.TryGetValue(z.Id, out pz)) continue;
+                    var z = porId[a.Zona];
                     string col = Paleta.Nivel(z.Nivel);
-                    double x = ox + m.Largo * pz[0] + m.Dx * 0.5, y = oy + pz[1] + m.Dy * 0.5;
-                    if (z.Nivel != "info")
-                    {
-                        var cc = Paleta.C(col);
-                        var brillo = new Ellipse { Width = 84, Height = 84, IsHitTestVisible = false, Fill = new RadialGradientBrush(Color.FromArgb(z.Nivel == "ok" ? (byte)110 : (byte)190, cc.R, cc.G, cc.B), Color.FromArgb(0, cc.R, cc.G, cc.B)) };
-                        En(c, brillo, x - 42, y - 42);
-                    }
-                    En(c, new Ellipse { Width = 10, Height = 10, Fill = Paleta.P(col), ToolTip = z.Nombre + ": " + z.Detalle }, x - 5, y - 5);
-                    if (z.Nivel == "info") continue;
-                    double lx = x + pz[2], ly = y + pz[3];
-                    c.Children.Add(new Line { X1 = x, Y1 = y, X2 = lx + 4, Y2 = ly + 11, Stroke = Paleta.P(col), StrokeThickness = 1.2 });
-                    var et = new Border { Background = Paleta.P(Paleta.Tarjeta, 0.95), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 3), ToolTip = z.Detalle };
-                    et.Child = T(z.Nombre, 14, col, true);
-                    En(c, et, lx - 2, ly);
+                    double x = a.Pts[0].X, y = a.Pts[0].Y + arriba;
+                    Brillo(c, x, y, col, 34);
+                    var t = T(z.Nombre, 13, col, true);
+                    var et = new Border { Background = Paleta.P(Paleta.Tarjeta, 0.95), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 8, 4), Child = t, ToolTip = z.Detalle };
+                    et.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    double w = et.DesiredSize.Width, h = et.DesiredSize.Height;
+                    double lx = Math.Min(Math.Max(x - w / 2, xMin), p.W - w - 4);
+                    xMin = lx + w + 8;
+                    double ly = lado == "arriba" ? yFila : yFila;
+                    c.Children.Add(new Line { X1 = x, Y1 = y, X2 = lx + w / 2, Y2 = lado == "arriba" ? ly + h : ly, Stroke = Paleta.P(col, 0.9), StrokeThickness = 1.1 });
+                    En(c, et, lx, ly);
                 }
+            }
             return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both };
         }
 
         // ---------------------------------------------------------------- Motor ----
         public static FrameworkElement Motor(int cilindros, IDictionary<int, double> fallas)
         {
-            if (cilindros < 3) cilindros = 4;
-            int filas = cilindros > 6 ? 2 : 1;
-            int porFila = filas == 2 ? (cilindros + 1) / 2 : cilindros;
-            double paso = 56, w = 30 + porFila * paso, h = 80, dx = 40, dy = -24, ox = 30, oy = 130;
-            var c = new Canvas { Width = Math.Max(300, w + 70), Height = 230 };
-            var linea = Paleta.P(Paleta.Linea);
-            c.Children.Add(Poli(new[] { new Point(ox + w, oy), new Point(ox + w + dx, oy + dy), new Point(ox + w + dx, oy - h + dy), new Point(ox + w, oy - h) }, Paleta.P(Paleta.Azul, 0.06), linea, 1.3));
-            c.Children.Add(Poli(new[] { new Point(ox, oy - h), new Point(ox + w, oy - h), new Point(ox + w + dx, oy - h + dy), new Point(ox + dx, oy - h + dy) }, Paleta.P(Paleta.Azul, 0.14), linea, 1.3));
-            c.Children.Add(Poli(new[] { new Point(ox, oy), new Point(ox + w, oy), new Point(ox + w, oy - h), new Point(ox, oy - h) }, Paleta.P(Paleta.Azul, 0.09), linea, 1.3));
-            for (int i = 0; i < cilindros; i++)
+            int[] hay = { 3, 4, 5, 6, 8 };
+            int usar = 8;
+            foreach (int n in hay) if (n >= cilindros) { usar = n; break; }
+            var p = Cargar("motor" + usar);
+            Func<string, string> nivelDe = delegate(string id)
             {
-                int cil = i + 1, col = i % porFila, fila = i / porFila;
+                int cil;
+                if (!id.StartsWith("cil") || !int.TryParse(id.Substring(3), out cil)) return "info";
+                if (cil > cilindros) return "info";
                 double v; fallas.TryGetValue(cil, out v);
-                string nivel = v >= 10 ? "problema" : v > 0 ? "atencion" : "ok";
-                string hex = Paleta.Nivel(nivel);
-                double x = ox + 30 + col * paso + dx * (fila == 0 ? 0.35 : 0.7), y = oy - h + dy * (fila == 0 ? 0.35 : 0.7);
-                var e = new Ellipse { Width = 42, Height = 21, Fill = Paleta.P(hex, v > 0 ? 0.55 : 0.22), Stroke = Paleta.P(hex), StrokeThickness = 2, ToolTip = string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) };
-                En(c, e, x - 21, y - 10.5);
-                var tn = T(cil.ToString(), 12, Paleta.Texto, true); En(c, tn, x - 4, y - 9);
-                // barra de fallas
-                double bx = ox + 14 + i * (cilindros > 6 ? 30 : paso), by = oy + 30, alto = 62, lleno = Math.Min(alto, Math.Max(3, v * 2));
-                double ancho = cilindros > 6 ? 22 : 34;
-                En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4 }, bx, by);
-                En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, bx, by + alto - lleno);
-                En(c, T(v.ToString("N0"), 14, hex, true), bx + 4, by - 20);
-                En(c, T(cilindros > 6 ? cil.ToString() : "Cil " + cil, 13, Paleta.Texto2, false), bx, by + alto + 3);
+                return v >= 10 ? "problema" : v > 0 ? "atencion" : "ok";
+            };
+            const double abajo = 110;
+            var c = DibujarPlano(p, nivelDe, 0, abajo);
+            // barras de fallas, cada una debajo de su cilindro
+            double alto = 50, by = p.H + 26;
+            foreach (var a in p.Anclas)
+            {
+                int cil;
+                if (!a.Zona.StartsWith("cil") || !int.TryParse(a.Zona.Substring(3), out cil) || cil > cilindros) continue;
+                double v; fallas.TryGetValue(cil, out v);
+                string nivel = nivelDe(a.Zona), hex = Paleta.Nivel(nivel);
+                double x = a.Pts[0].X, ancho = usar > 4 ? 24 : 30, lleno = Math.Min(alto, Math.Max(3, v * 2));
+                if (v > 0) Brillo(c, x, a.Pts[0].Y + 26, hex, 26);
+                En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) }, x - ancho / 2, by);
+                En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - ancho / 2, by + alto - lleno);
+                var tv = T(v.ToString("N0"), 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
+                var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, by + alto + 3);
             }
+            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático.", 11.5, Paleta.Mudo, false);
+            En(c, nota, 10, p.H + abajo - 20);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
 
