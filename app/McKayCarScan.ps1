@@ -392,9 +392,11 @@ $RelojVivo.Add_Tick({
         if ($v) { $tl.Valor.Text = $v.Texto }
         $h = $Ses.HistoriaDe($idPid)
         if ($h.Count -lt 2) { continue }
-        $min = [Math]::Min($tl.Def.Min, ($h | Measure-Object -Minimum).Minimum)
-        $max = [Math]::Max($tl.Def.Max, ($h | Measure-Object -Maximum).Maximum)
-        if ($max -le $min) { $max = $min + 1 }
+        # Escala según lo que se midió (con un margen), así se ven bien los cambios chicos
+        $min = ($h | Measure-Object -Minimum).Minimum
+        $max = ($h | Measure-Object -Maximum).Maximum
+        $margen = [Math]::Max(($max - $min) * 0.15, [Math]::Max(0.5, [Math]::Abs($max) * 0.02))
+        $min -= $margen; $max += $margen
         $pts = New-Object System.Windows.Media.PointCollection
         $ancho = 218.0; $paso = $ancho / 120
         $desde = [Math]::Max(0, $h.Count - 121)
