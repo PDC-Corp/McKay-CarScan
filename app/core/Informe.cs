@@ -56,6 +56,16 @@ namespace McKayCarScan
             return sb.Length > 0 ? sb.ToString() : "auto";
         }
 
+        // Agrega al informe la imagen del resumen visual (la arma la ventana)
+        public static void AgregarImagen(string ruta, string pngBase64)
+        {
+            if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta) || string.IsNullOrEmpty(pngBase64)) return;
+            string html = File.ReadAllText(ruta, Encoding.UTF8);
+            if (html.IndexOf("<!--VISUAL-->", StringComparison.Ordinal) < 0) return;
+            html = html.Replace("<!--VISUAL-->", "<img alt=\"Resumen visual\" src=\"data:image/png;base64," + pngBase64 + "\" style=\"width:100%;border-radius:12px;background:#14181C;margin:4px 0 8px\">");
+            File.WriteAllText(ruta, html, new UTF8Encoding(true));
+        }
+
         public static List<EntradaHistorial> Leer()
         {
             var r = new List<EntradaHistorial>();
@@ -91,6 +101,7 @@ namespace McKayCarScan
             if (rv.EsVirtual) sb.Append(BannerVirtual);
             if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"h\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Aviso sobre el adaptador</b>").Append(E(rv.AvisoAdaptador)).Append("</div>");
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
+            sb.Append("<!--VISUAL-->");
 
             sb.Append("<h2>El auto</h2><table>");
             Fila(sb, "Patente", rv.Patente);
@@ -167,6 +178,7 @@ namespace McKayCarScan
             sb.Append("<h1>Prueba de manejo</h1><div class=\"sub\">McKay CarScan · ").Append(r.Fecha.ToString("dd/MM/yyyy HH:mm")).Append(r.Patente.Length > 0 ? " · " + E(r.Patente) : "").Append(r.Auto.Length > 0 ? " · " + E(r.Auto) : "").Append("</div>");
             if (r.EsVirtual) sb.Append(BannerVirtual);
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(r.Resultado), Color(r.Resultado), E(r.ResultadoTexto));
+            sb.Append("<!--VISUAL-->");
             sb.Append("<h2>El recorrido</h2><table>");
             Fila(sb, "Duración", r.Minutos.ToString("N1", ci) + " min");
             Fila(sb, "Distancia aproximada", r.KmAprox.ToString("N1", ci) + " km");

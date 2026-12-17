@@ -33,7 +33,9 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 
 Write-Host '== 2. Motor en C# 5'
 $fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName)
-try { Add-Type -Path $fuentes -ReferencedAssemblies 'System.dll' -IgnoreWarnings; Test-Que $true 'Compila el motor' }
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+$refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
 catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"

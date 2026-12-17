@@ -31,7 +31,9 @@ function Import-Motor {
     $dll = Join-Path $cache "motor-$hash.dll"
     if (-not (Test-Path $dll)) {
         Get-ChildItem $cache -Filter 'motor-*.dll' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-        Add-Type -Path $fuentes.FullName -OutputAssembly $dll -OutputType Library -ReferencedAssemblies 'System.dll' -IgnoreWarnings -ErrorAction Stop
+        # Los dibujos usan WPF: se le pasan al compilador las librerías de WPF que ya cargó la app
+        $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+        Add-Type -Path $fuentes.FullName -OutputAssembly $dll -OutputType Library -ReferencedAssemblies $refs -IgnoreWarnings -ErrorAction Stop
     }
     Add-Type -Path $dll
 }
@@ -238,6 +240,61 @@ function Show-Resultado($rv) {
         [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
     })
 }
+# Resumen visual: dibujo del auto con zonas, tablero, mezcla, motor por cilindro y mapa de computadoras
+foreach ($x in @(@('auto', 'Automático'), @('sedan', 'Auto (sedán)'), @('hatchback', 'Hatchback'), @('pickup', 'Pickup'))) {
+    $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $x[1]; $it.Tag = $x[0]; [void]$ui.cbCarroceria.Items.Add($it)
+}
+$ui.cbCarroceria.SelectedIndex = 0
+function Get-Carroceria($rv) {
+    $sel = [string]$ui.cbCarroceria.SelectedItem.Tag
+    if ($sel -eq 'sedan') { return 'auto' }
+    if ($sel -and $sel -ne 'auto') { return $sel }
+    [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador)
+}
+function ConvertTo-Png64($Elemento) {
+    try {
+        $Elemento.UpdateLayout()
+        $w = [int][Math]::Ceiling($Elemento.ActualWidth); $h = [int][Math]::Ceiling($Elemento.ActualHeight)
+        if ($w -lt 10 -or $h -lt 10) { return $null }
+        # Se dibuja a través de un VisualBrush para que no salga corrido (el elemento no está en la esquina de la ventana)
+        $dv = New-Object System.Windows.Media.DrawingVisual
+        $dc = $dv.RenderOpen()
+        $dc.DrawRectangle((New-Pincel $Pal.SUR), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
+        $dc.DrawRectangle((New-Object System.Windows.Media.VisualBrush($Elemento)), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
+        $dc.Close()
+        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap($w, $h, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+        $rtb.Render($dv)
+        $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
+        $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+        $ms = New-Object System.IO.MemoryStream; $enc.Save($ms)
+        [Convert]::ToBase64String($ms.ToArray())
+    } catch { $null }
+}
+function Show-Visual($rv) {
+    $zonas = [McKayCarScan.Resumen]::Zonas($rv)
+    $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto((Get-Carroceria $rv), $zonas)
+    $orden = @{ problema = 0; atencion = 1; ok = 2; info = 3 }
+    $ui.icZonas.ItemsSource = @(foreach ($z in ($zonas | Sort-Object { $orden[$_.Nivel] })) {
+        $n = Get-Nivel $z.Nivel
+        $estado = switch ($z.Nivel) { 'problema' { 'problema' } 'atencion' { 'revisar' } 'ok' { 'bien' } default { 'no se lee' } }
+        [pscustomobject]@{ Nombre = "$($z.Nombre): $estado"; Detalle = $z.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta }
+    })
+    $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
+    $mez = [double]::NaN
+    $rpm = @($rv.Instantaneos | Where-Object Pid -eq 0x0C)
+    if ($rpm.Count -and $rpm[0].Valor -gt 300) {
+        $t = @($rv.Instantaneos | Where-Object { $_.Pid -eq 0x06 -or $_.Pid -eq 0x07 })
+        if ($t.Count) { $mez = ($t | Measure-Object Valor -Sum).Sum }
+    }
+    $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($mez)
+    $cil = 0
+    $fallas = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
+    if ($cil -gt 0) { $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cil, $fallas); $ui.ccMotor.Visibility = 'Visible'; $ui.txtMotorSin.Visibility = 'Collapsed' }
+    else { $ui.ccMotor.Content = $null; $ui.ccMotor.Visibility = 'Collapsed'; $ui.txtMotorSin.Visibility = 'Visible' }
+    $ui.ccMapa.Content = [McKayCarScan.Dibujos]::Mapa($rv.Protocolo, [McKayCarScan.Resumen]::Mapa($rv))
+}
+$ui.cbCarroceria.Add_SelectionChanged({ if ($script:Revision) { Show-Visual $script:Revision } })
+
 $ui.btnRevisar.Add_Click({
     $ui.bxRevError.Visibility = 'Collapsed'
     if (-not $Ses.Obd) { $ui.txtRevError.Text = 'Primero conectá el adaptador en «Inicio y conexión».'; $ui.bxRevError.Visibility = 'Visible'; return }
@@ -248,6 +305,10 @@ $ui.btnRevisar.Add_Click({
         $ui.txtRevPaso.Text = 'Revisión terminada y guardada en el historial.'
         $script:Revision = $t.Resultado
         Show-Resultado $script:Revision
+        Show-Visual $script:Revision
+        # El informe lleva una imagen del resumen visual
+        $png = ConvertTo-Png64 $ui.spVisual
+        if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
         Set-Codigos $script:Revision.Codigos
         Update-Ficha $script:Revision
         Update-EstadoAuto
@@ -371,16 +432,62 @@ function Update-ListaVivo {
     }
     if ($o -and $ui.spVivoPids.Children.Count -eq 0) { $ui.txtVivoVacio.Text = 'Este auto no informa datos en vivo por OBD.'; $ui.txtVivoVacio.Visibility = 'Visible' }
 }
+# Relojes de aguja (RPM, velocidad, temperatura y batería) y un gráfico grande con RPM, velocidad y carga
+$script:Relojes = @{}
+$script:GraficoVivo = $null
+function New-Relojes {
+    $ui.ugRelojes.Children.Clear()
+    $script:Relojes = @{}
+    $defs = @(
+        @(0x0C, 'RPM', 0, 8000, @(6000, 7000, 8000), @('ok', 'atencion', 'problema')),
+        @(0x0D, 'Velocidad (km/h)', 0, 200, @(200), @('ok')),
+        @(0x05, 'Temperatura del motor (°C)', 40, 130, @(70, 105, 110, 130), @('info', 'ok', 'atencion', 'problema')),
+        @(0x42, 'Batería (V)', 10, 16, @(11.8, 13, 14.9, 16), @('problema', 'atencion', 'ok', 'problema'))
+    )
+    foreach ($d in $defs) {
+        if ($Ses.Obd -and -not $Ses.Obd.Soporta($d[0])) { continue }
+        $r = New-Object McKayCarScan.Reloj($d[1], [double]$d[2], [double]$d[3], [double[]]$d[4], [string[]]$d[5])
+        $r.Height = 150
+        $card = New-Object System.Windows.Controls.ContentControl
+        $card.Style = $Win.FindResource('Card'); $card.Margin = '0,0,10,0'; $card.Padding = '8,10'; $card.Content = $r
+        [void]$ui.ugRelojes.Children.Add($card)
+        $script:Relojes[$d[0]] = $r
+    }
+    $ui.ugRelojes.Columns = [Math]::Max(1, $script:Relojes.Count)
+    $script:GraficoVivo = New-Object McKayCarScan.GraficoLineas(900, 230)
+    $script:GraficoVivo.EjeX = 'Últimos 2 minutos aprox. (cada línea con su propia escala)'
+    $ui.ccGraficoVivo.Content = $script:GraficoVivo
+    $ui.ugRelojes.Visibility = 'Visible'; $ui.bxGraficoVivo.Visibility = 'Visible'
+}
+function Update-Graficos {
+    foreach ($k in @($script:Relojes.Keys)) { $v = $Ses.ValorDe($k); if ($v) { $script:Relojes[$k].Poner($v.Valor, $v.Texto) } }
+    if (-not $script:GraficoVivo) { return }
+    $series = New-Object 'System.Collections.Generic.List[McKayCarScan.Serie]'
+    foreach ($d in @(@(0x0C, 'RPM', '#4A9BE8', 0, 7000), @(0x0D, 'Velocidad', '#3CC48E', 0, 160), @(0x04, 'Carga', '#E5A84A', 0, 100))) {
+        $h = $Ses.HistoriaDe($d[0])
+        if ($h.Count -lt 2) { continue }
+        $s = New-Object McKayCarScan.Serie
+        $s.Nombre = $d[1]; $s.Color = $d[2]; $s.Min = $d[3]; $s.Max = $d[4]
+        $v = $Ses.ValorDe($d[0]); if ($v) { $s.Valor = $v.Texto }
+        for ($i = 0; $i -lt $h.Count; $i++) { $s.X.Add($i); $s.Y.Add($h[$i]) }
+        $series.Add($s)
+    }
+    $script:GraficoVivo.Poner($series)
+}
 function Update-PidsVivo {
     $l = New-Object 'System.Collections.Generic.List[int]'
     foreach ($cb in $ui.spVivoPids.Children) { if ($cb.IsChecked) { $l.Add([int]$cb.Tag) } }
+    # Los relojes y el gráfico siempre se leen (si el auto los informa)
+    foreach ($p in 0x0C, 0x0D, 0x05, 0x42, 0x04) { if ($Ses.Obd -and $Ses.Obd.Soporta($p) -and -not $l.Contains($p)) { $l.Add($p) } }
     $Ses.PidsEnVivo = $l
     New-Tiles
+    New-Relojes
 }
 function New-Tiles {
     $ui.wpVivo.Children.Clear()
     $script:Tiles = @{}
     foreach ($idPid in $Ses.PidsEnVivo) {
+        if ($idPid -in 0x0C, 0x0D, 0x05, 0x42) { continue }
         $d = [McKayCarScan.Pids]::Tabla[$idPid]
         $card = New-Object System.Windows.Controls.ContentControl
         $card.Style = $Win.FindResource('Card'); $card.Width = 250; $card.Margin = '0,0,14,14'; $card.Padding = '16,12'
@@ -401,6 +508,7 @@ $RelojVivo.Interval = [TimeSpan]::FromMilliseconds(400)
 $RelojVivo.Add_Tick({
     if ($script:TareaVivo -and $script:TareaVivo.Terminada -and $script:TareaVivo.Error) { $ui.txtVivoVacio.Text = $script:TareaVivo.Error; $ui.txtVivoVacio.Visibility = 'Visible'; Stop-Vivo; return }
     if ($script:TareaManejo) { $ui.txtManejoEstado.Text = $script:TareaManejo.Paso }
+    Update-Graficos
     foreach ($idPid in @($script:Tiles.Keys)) {
         $tl = $script:Tiles[$idPid]
         $v = $Ses.ValorDe($idPid)
@@ -442,6 +550,31 @@ function Show-Manejo($r) {
     $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · guardada en el historial' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras)
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono } })
     $ui.btnManejoInforme.Visibility = if ($Ses.UltimoInformeManejo) { 'Visible' } else { 'Collapsed' }
+    # Gráficos del recorrido: vueltas y velocidad, temperatura, batería y mezcla, con el tiempo en minutos
+    $ui.ugManejo.Children.Clear()
+    $ms = @($Ses.Manejo.Muestras)
+    foreach ($g in @(
+            @('Vueltas y velocidad', @(@(0x0C, 'RPM', '#4A9BE8', 0, 7000), @(0x0D, 'Velocidad', '#3CC48E', 0, 160))),
+            @('Temperatura del motor', @(, @(0x05, 'Temperatura °C', '#E5A84A', 40, 120))),
+            @('Carga de la batería', @(, @(0x42, 'Tensión V', '#66ADF0', 11, 15.5))),
+            @('Corrección de mezcla', @(@(0x06, 'Corta %', '#F2756A', -30, 30), @(0x07, 'Larga %', '#E5A84A', -30, 30))))) {
+        $series = New-Object 'System.Collections.Generic.List[McKayCarScan.Serie]'
+        foreach ($d in $g[1]) {
+            $s = New-Object McKayCarScan.Serie
+            $s.Nombre = $d[1]; $s.Color = $d[2]; $s.Min = $d[3]; $s.Max = $d[4]
+            foreach ($m in $ms) { $v = $m.V($d[0]); if (-not [double]::IsNaN($v)) { $s.X.Add($m.Segundos / 60); $s.Y.Add($v) } }
+            if ($s.Y.Count -ge 2) { $series.Add($s) }
+        }
+        if ($series.Count -eq 0) { continue }
+        $gr = New-Object McKayCarScan.GraficoLineas(460, 200)
+        $gr.EjeX = "$($g[0]) · minutos de manejo"
+        $gr.Poner($series)
+        $b = New-Object System.Windows.Controls.Border
+        $b.Margin = '4'; $b.Padding = '6'; $b.CornerRadius = 8; $b.Background = New-Pincel $Pal.SUR; $b.Child = $gr
+        [void]$ui.ugManejo.Children.Add($b)
+    }
+    $png = ConvertTo-Png64 $ui.ugManejo
+    if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInformeManejo, $png) }
 }
 function Stop-Manejo {
     $t = $script:TareaManejo
@@ -634,11 +767,29 @@ try {
     Test-Que ($script:Tiles.Count -ge 4) "Muestra $($script:Tiles.Count) datos en vivo"
     $rpm = $Ses.ValorDe(0x0C)
     Test-Que ([bool]$rpm -and $rpm.Valor -gt 300) "Lee las RPM en vivo ($($rpm.Texto))"
+    Test-Que ($script:Relojes.Count -eq 4 -and $ui.ugRelojes.Visibility -eq 'Visible') "Muestra los relojes ($($script:Relojes.Count))"
     Save-Captura '4-en-vivo'
     Invoke-Clic $ui.btnVivo
     Show-Pagina 'navInfo'
     Test-Que (@($ui.icFicha.ItemsSource | Where-Object { $_.Valor -eq '9BRBD48E2C2512345' }).Count -eq 1) 'La ficha muestra el VIN'
     Save-Captura '5-ficha'
+    Show-Pagina 'navRevisar'
+    Wait-Ui 400
+    Test-Que ($ui.ccAuto.Content -ne $null -and @($ui.icZonas.ItemsSource).Count -eq 8) 'Dibuja el auto con sus 8 zonas'
+    Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -like 'Motor: problema' }).Count -eq 1) 'El motor sale en rojo'
+    Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -like 'Frenos / ABS: no se lee' }).Count -eq 1) 'Frenos/ABS en gris: no se lee por OBD'
+    Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 7) 'Dibuja el tablero con 7 luces'
+    $luces = [McKayCarScan.Resumen]::Luces($rv)
+    Test-Que ((@($luces | Where-Object { $_.Id -eq 'motor' })[0].Estado -eq 'encendida') -and (@($luces | Where-Object { $_.Estado -eq 'desconocida' }).Count -ge 4)) 'Luz del motor real y las que no se leen en gris'
+    Test-Que ($ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor por cilindro'
+    Test-Que ($ui.ccMapa.Content -ne $null) 'Dibuja el mapa de computadoras'
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'data:image/png;base64') 'El informe lleva la imagen del resumen'
+    $ui.pgRevisar.ScrollToVerticalOffset(300)
+    Save-Captura '2b-resumen-visual'
+    $ui.pgRevisar.ScrollToVerticalOffset(700)
+    Save-Captura '2c-motor-mapa'
+    $ui.pgRevisar.ScrollToVerticalOffset(0)
+    Show-Pagina 'navInfo'
     Test-Que (@($ui.icModo06.ItemsSource).Count -ge 10) "La ficha muestra los autochequeos del modo 06 ($(@($ui.icModo06.ItemsSource).Count))"
     Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encendido*' }).Count -eq 1) 'Ve las fallas de encendido del cilindro 2 (modo 06)'
     Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Un autochequeo no pasa*' }).Count -eq 1) 'Ve que el catalizador no pasa (modo 06)'
@@ -660,6 +811,7 @@ try {
     Test-Que ($rm -and $rm.Resultado -eq 'problema') "La prueba de manejo da rojo en el auto con fallas ($($rm.Resultado))"
     Test-Que (@($ui.icManejo.ItemsSource).Count -ge 3) 'Muestra lo que encontró en el recorrido'
     Test-Que ($Ses.UltimoInformeManejo -and (Test-Path $Ses.UltimoInformeManejo)) 'Guarda el informe de la prueba de manejo'
+    Test-Que ($ui.ugManejo.Children.Count -ge 3) "Dibuja los gráficos del recorrido ($($ui.ugManejo.Children.Count))"
     Save-Captura '4c-manejo'
     Show-Pagina 'navInfo'
     $pdf = Join-Path $Capturas 'informe-de-prueba.pdf'

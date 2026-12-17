@@ -299,6 +299,65 @@
                     </StackPanel>
                   </Grid>
                 </Border>
+                <StackPanel x:Name="spVisual">
+                  <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                    <ContentControl Style="{StaticResource Card}">
+                      <StackPanel>
+                        <Grid>
+                          <TextBlock Text="El auto" Style="{StaticResource H2}"/>
+                          <ComboBox x:Name="cbCarroceria" Width="150" Height="28" HorizontalAlignment="Right" ToolTip="Forma del dibujo (es genérico, no es tu modelo exacto)"/>
+                        </Grid>
+                        <ContentControl x:Name="ccAuto" Height="250" Margin="0,8,0,0"/>
+                        <ItemsControl x:Name="icZonas" Margin="0,6,0,0">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Border Background="{Binding Fondo}" CornerRadius="7" Padding="8,3" Margin="0,0,6,6" ToolTip="{Binding Detalle}">
+                                <StackPanel Orientation="Horizontal">
+                                  <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                  <TextBlock Text="{Binding Nombre}" FontSize="12" Foreground="{{INK2}}"/>
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0" Text="Dibujo genérico. Cada zona toma su color de lo que informó el auto; en gris, lo que no se puede leer por OBD estándar. Pasá el mouse para ver el detalle."/>
+                      </StackPanel>
+                    </ContentControl>
+                    <StackPanel Grid.Column="2">
+                      <ContentControl Style="{StaticResource Card}">
+                        <StackPanel>
+                          <TextBlock Text="Tablero" Style="{StaticResource H2}"/>
+                          <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,3,0,10" Text="Solo la luz del motor se lee del auto. Temperatura y carga se calculan con los datos; las demás no se pueden saber por OBD estándar."/>
+                          <ContentControl x:Name="ccTablero"/>
+                        </StackPanel>
+                      </ContentControl>
+                      <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                          <TextBlock Text="Mezcla de combustible" Style="{StaticResource H2}"/>
+                          <ContentControl x:Name="ccMezcla" Height="70" Margin="0,10,0,0"/>
+                        </StackPanel>
+                      </ContentControl>
+                    </StackPanel>
+                  </Grid>
+                  <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                    <ContentControl Style="{StaticResource Card}">
+                      <StackPanel>
+                        <TextBlock Text="Motor: fallas de encendido por cilindro" Style="{StaticResource H2}"/>
+                        <ContentControl x:Name="ccMotor" Height="200" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="txtMotorSin" Style="{StaticResource Mute}" FontSize="12" Margin="0,6,0,0" Visibility="Collapsed" Text="Este auto no informa las fallas de encendido por cilindro (es normal en autos viejos o por K-line)."/>
+                      </StackPanel>
+                    </ContentControl>
+                    <ContentControl Grid.Column="2" Style="{StaticResource Card}">
+                      <StackPanel>
+                        <TextBlock Text="Computadoras del auto" Style="{StaticResource H2}"/>
+                        <ContentControl x:Name="ccMapa" Height="200" Margin="0,8,0,0"/>
+                      </StackPanel>
+                    </ContentControl>
+                  </Grid>
+                </StackPanel>
                 <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0" Padding="0,8">
                   <StackPanel>
                     <TextBlock Text="Qué se encontró" Style="{StaticResource H2}" Margin="18,6,18,8"/>
@@ -392,9 +451,14 @@
                         </StackPanel>
                         <Button x:Name="btnManejoInforme" Style="{StaticResource BtnSm}" Content="Ver informe" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"/>
                       </Grid>
+                      <UniformGrid x:Name="ugManejo" Columns="2" Margin="14,4,14,8"/>
                       <ItemsControl x:Name="icManejo" ItemTemplate="{StaticResource TplHallazgo}"/>
                     </StackPanel>
                   </ContentControl>
+                <UniformGrid x:Name="ugRelojes" Columns="4" Margin="0,0,14,14" Visibility="Collapsed"/>
+                <ContentControl x:Name="bxGraficoVivo" Style="{StaticResource Card}" Margin="0,0,14,14" Visibility="Collapsed">
+                  <ContentControl x:Name="ccGraficoVivo" Height="230"/>
+                </ContentControl>
                 <Grid>
                   <WrapPanel x:Name="wpVivo"/>
                   <TextBlock x:Name="txtVivoVacio" Style="{StaticResource Mute}" FontSize="13" Text="Conectá el adaptador para ver los datos en vivo."/>
