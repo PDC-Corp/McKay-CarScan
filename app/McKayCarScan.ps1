@@ -40,6 +40,7 @@ function Import-Motor {
 Import-Motor
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Dibujos]::Carpeta = Join-Path $AppDir 'datos\dibujos'
+[McKayCarScan.Modelos]::Cargar((Join-Path $AppDir 'datos'))
 
 # --- Colores: tema Daedalus de McKay System (gris acero con luces de consola azules) ------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.
@@ -166,7 +167,7 @@ foreach ($r in 'rbAuto', 'rbPuerto', 'rbWifi', 'rbVirtual') { $ui[$r].Add_Checke
 function Update-EstadoAuto {
     $o = $Ses.Obd
     if ($o -and $o.Conectado) {
-        $nombre = if ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
+        $nombre = if ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
         $ui.txtAutoNombre.Text = $nombre
         if ($o.EsVirtual) {
             $ui.txtAutoSub.Text = 'Auto virtual (no es real)'
@@ -242,16 +243,71 @@ function Show-Resultado($rv) {
     })
 }
 # Resumen visual: dibujo del auto con zonas, tablero, mezcla, motor por cilindro y mapa de computadoras
-foreach ($x in @(@('auto', 'Automático'), @('sedan', 'Auto (sedán)'), @('hatchback', 'Hatchback'), @('pickup', 'Pickup'))) {
-    $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $x[1]; $it.Tag = $x[0]; [void]$ui.cbCarroceria.Items.Add($it)
+function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
+# Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
+function Show-Modelo($rv) {
+    $a = $rv.Auto
+    $ui.txtModelo.Text = $a.Titulo
+    $partes = @()
+    if ($a.Reconocido) {
+        $partes += "Reconocido $($a.Como)"
+        if ($a.Motor) { $partes += "Motor $($a.Motor)" }
+        elseif ($a.MotoresPosibles.Count -gt 1) { $partes += "Motor: no se puede saber cuál de estos ($(@($a.MotoresPosibles) -join ' o '))" }
+        if ($a.Cilindros -gt 0) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
+        $ui.btnElegirModelo.Content = 'Cambiar el modelo'
+        $ui.btnElegirModelo.Style = $Win.FindResource('BtnSm')
+    } else {
+        $partes += $(if ($rv.Vin) { "No conozco este VIN todavía: elegí el modelo una vez y lo recuerdo" } else { "El auto no informa su VIN: elegí el modelo una vez y lo recuerdo (por la patente)" })
+        if ($a.Cilindros -gt 0) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
+        $ui.btnElegirModelo.Content = 'Elegir el modelo'
+        $ui.btnElegirModelo.Style = $Win.FindResource('BtnAcc')
+    }
+    $ui.txtModeloComo.Text = $partes -join ' · '
 }
-$ui.cbCarroceria.SelectedIndex = 0
-function Get-Carroceria($rv) {
-    $sel = [string]$ui.cbCarroceria.SelectedItem.Tag
-    if ($sel -eq 'sedan') { return 'auto' }
-    if ($sel -and $sel -ne 'auto') { return $sel }
-    [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador)
+function Update-ListaModelos {
+    $ui.cbModelo.Items.Clear(); $ui.cbMotorModelo.Items.Clear()
+    if (-not $ui.cbMarca.SelectedItem) { return }
+    foreach ($m in [McKayCarScan.Modelos]::ModelosDe([string]$ui.cbMarca.SelectedItem)) { [void]$ui.cbModelo.Items.Add($m) }
+    if ($ui.cbModelo.Items.Count) { $ui.cbModelo.SelectedIndex = 0 }
 }
+function Update-ListaMotores {
+    $ui.cbMotorModelo.Items.Clear()
+    if (-not $ui.cbModelo.SelectedItem) { return }
+    foreach ($m in [McKayCarScan.Modelos]::MotoresDe([string]$ui.cbMarca.SelectedItem, [string]$ui.cbModelo.SelectedItem)) {
+        $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = "$($m.Texto) ($($m.Anios))"; $it.Tag = $m; [void]$ui.cbMotorModelo.Items.Add($it)
+    }
+    $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = 'No sé cuál motor tiene'; $it.Tag = $null; [void]$ui.cbMotorModelo.Items.Add($it)
+    $ui.cbMotorModelo.SelectedIndex = 0
+}
+$ui.cbMarca.Add_SelectionChanged({ Update-ListaModelos })
+$ui.cbModelo.Add_SelectionChanged({ Update-ListaMotores })
+$ui.btnElegirModelo.Add_Click({
+    if ($ui.cbMarca.Items.Count -eq 0) { foreach ($m in [McKayCarScan.Modelos]::Marcas()) { [void]$ui.cbMarca.Items.Add($m) } }
+    $rv = $script:Revision
+    if ($rv -and $rv.Auto.Marca) { foreach ($m in $ui.cbMarca.Items) { if ($rv.Auto.Marca -like "*$m*" -or $m -like "*$($rv.Auto.Marca.Split(' ')[0])*") { $ui.cbMarca.SelectedItem = $m; break } } }
+    if (-not $ui.cbMarca.SelectedItem -and $ui.cbMarca.Items.Count) { $ui.cbMarca.SelectedIndex = 0 }
+    if ($rv -and $rv.Auto.Modelo) { $ui.cbModelo.SelectedItem = $rv.Auto.Modelo }
+    $ui.bxElegir.Visibility = 'Visible'
+})
+$ui.btnCancelarModelo.Add_Click({ $ui.bxElegir.Visibility = 'Collapsed' })
+function Save-Modelo([string]$Marca, [string]$Modelo, $Motor) {
+    $rv = $script:Revision
+    if (-not $rv) { return }
+    $motorTxt = if ($Motor) { $Motor.Texto } else { '' }
+    $carr = if ($Motor) { $Motor.Carroceria } else { $m0 = @([McKayCarScan.Modelos]::MotoresDe($Marca, $Modelo)); if ($m0.Count) { $m0[0].Carroceria } else { 'sedan' } }
+    [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr)
+    $cil = 0; foreach ($p6 in $rv.Modo06) { if ($p6.Cilindro -gt $cil) { $cil = $p6.Cilindro } }
+    $comb = switch ($rv.Combustible) { 'Diésel' { 'diesel' } 'Nafta' { 'nafta' } default { '' } }
+    $rv.Auto = [McKayCarScan.Modelos]::Reconocer($rv.Vin, $rv.Patente, $rv.Marca, $rv.AnioModelo, $comb, $cil)
+    $ui.bxElegir.Visibility = 'Collapsed'
+    Show-Visual $rv
+    Update-Ficha $rv
+    Update-EstadoAuto
+}
+$ui.btnGuardarModelo.Add_Click({
+    if (-not $ui.cbMarca.SelectedItem -or -not $ui.cbModelo.SelectedItem) { return }
+    Save-Modelo ([string]$ui.cbMarca.SelectedItem) ([string]$ui.cbModelo.SelectedItem) $ui.cbMotorModelo.SelectedItem.Tag
+})
 function ConvertTo-Png64($Elemento) {
     try {
         $Elemento.UpdateLayout()
@@ -272,6 +328,7 @@ function ConvertTo-Png64($Elemento) {
     } catch { $null }
 }
 function Show-Visual($rv) {
+    Show-Modelo $rv
     $zonas = [McKayCarScan.Resumen]::Zonas($rv)
     $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto((Get-Carroceria $rv), $zonas)
     $orden = @{ problema = 0; atencion = 1; ok = 2; info = 3 }
@@ -290,11 +347,18 @@ function Show-Visual($rv) {
     $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($mez)
     $cil = 0
     $fallas = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
-    if ($cil -gt 0) { $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cil, $fallas); $ui.ccMotor.Visibility = 'Visible'; $ui.txtMotorSin.Visibility = 'Collapsed' }
-    else { $ui.ccMotor.Content = $null; $ui.ccMotor.Visibility = 'Collapsed'; $ui.txtMotorSin.Visibility = 'Visible' }
+    $cilMotor = if ($rv.Auto.Cilindros -gt 0) { $rv.Auto.Cilindros } else { $cil }
+    if ($cilMotor -gt 0) {
+        $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cilMotor, $rv.Auto.EnV, $fallas); $ui.ccMotor.Visibility = 'Visible'
+        $ui.txtMotorSin.Visibility = if ($cil -gt 0) { 'Collapsed' } else { 'Visible' }
+        $ui.txtMotorSin.Text = 'Este auto no informa las fallas de encendido por cilindro (es normal en autos viejos o por K-line): el dibujo muestra el motor según el modelo.'
+    } else {
+        $ui.ccMotor.Content = $null; $ui.ccMotor.Visibility = 'Collapsed'; $ui.txtMotorSin.Visibility = 'Visible'
+        $ui.txtMotorSin.Text = 'No se sabe cuántos cilindros tiene este motor: el auto no lo informa. Elegí el modelo arriba y lo dibujo.'
+    }
     $ui.ccMapa.Content = [McKayCarScan.Dibujos]::Mapa($rv.Protocolo, [McKayCarScan.Resumen]::Mapa($rv))
 }
-$ui.cbCarroceria.Add_SelectionChanged({ if ($script:Revision) { Show-Visual $script:Revision } })
+
 
 $ui.btnRevisar.Add_Click({
     $ui.bxRevError.Visibility = 'Collapsed'
@@ -619,6 +683,9 @@ function Update-Ficha($rv) {
     $na = 'El auto no lo informa'
     function Num($v, $u) { if ([double]::IsNaN($v)) { 'El auto no lo informa' } else { $v.ToString('N0', $es) + $u } }
     $ui.icFicha.ItemsSource = @(
+        [pscustomobject]@{ Nombre = 'Modelo'; Valor = $(if ($rv.Auto.Reconocido) { "$($rv.Auto.Marca) $($rv.Auto.Modelo) ($($rv.Auto.Como))" } else { 'Sin reconocer' }) }
+        [pscustomobject]@{ Nombre = 'Motor'; Valor = $(if ($rv.Auto.Motor) { $rv.Auto.Motor } elseif ($rv.Auto.MotoresPosibles.Count) { (@($rv.Auto.MotoresPosibles) -join ' o ') } else { '—' }) }
+        [pscustomobject]@{ Nombre = 'Cilindros'; Valor = $(if ($rv.Auto.Cilindros) { "$($rv.Auto.Cilindros) ($($rv.Auto.ComoCilindros))" } else { 'No se sabe' }) }
         [pscustomobject]@{ Nombre = 'VIN (número de chasis)'; Valor = $(if ($rv.Vin) { $rv.Vin } else { $na }) }
         [pscustomobject]@{ Nombre = 'Fabricante (según el VIN)'; Valor = $(if ($rv.Marca) { $rv.Marca } else { '—' }) }
         [pscustomobject]@{ Nombre = 'Año de modelo (según el VIN)'; Valor = $(if ($rv.AnioModelo) { $rv.AnioModelo } else { '—' }) }
@@ -733,6 +800,8 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
     $script:Revision
 }
 
+[McKayCarScan.Modelos]::ArchivoElegidos = Join-Path $Capturas 'autos-elegidos-prueba.tsv'
+Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 $Win.WindowStartupLocation = 'Manual'; $Win.Left = 0; $Win.Top = 0
 $Win.Show()
 Wait-Ui 800
@@ -826,6 +895,33 @@ try {
     Test-Que ($rv.Combustible -eq 'Diésel') 'Reconoce que es diésel'
     Test-Que ($rv.Computadoras.Count -eq 2) 'Ve motor y caja'
     Save-Captura '6-borrado'
+    Show-Pagina 'navRevisar'
+    Invoke-Clic $ui.btnElegirModelo
+    Wait-Ui 300
+    Test-Que ($ui.bxElegir.Visibility -eq 'Visible' -and $ui.cbMarca.Items.Count -ge 10) "Abre el selector de modelo ($($ui.cbMarca.Items.Count) marcas)"
+    $ui.cbMarca.SelectedItem = 'Toyota'; Wait-Ui 100
+    $ui.cbModelo.SelectedItem = 'Hilux'; Wait-Ui 100
+    foreach ($it in $ui.cbMotorModelo.Items) { if ($it.Tag -and $it.Tag.Nombre -like '2.8*') { $ui.cbMotorModelo.SelectedItem = $it } }
+    Save-Captura '6a-elegir-modelo'
+    Invoke-Clic $ui.btnGuardarModelo
+    Wait-Ui 400
+    $rv = $script:Revision
+    Test-Que ($rv.Auto.Modelo -eq 'Hilux' -and $rv.Auto.Como -eq 'elegido por vos') "Queda elegido: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
+    Test-Que ($rv.Auto.Cilindros -eq 4 -and $ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor de 4 cilindros según el modelo'
+    Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
+    $ui.pgRevisar.ScrollToVerticalOffset(0)
+    Save-Captura '6b-hilux-elegida'
+    $rv2 = Invoke-Revision 'AC456EF' '98000'
+    Test-Que ($rv2.Auto.Modelo -eq 'Hilux') 'La próxima vez la reconoce sola por el VIN'
+    $f6 = New-Object 'System.Collections.Generic.Dictionary[int,double]'; $f6[2] = 14; $f6[5] = 3
+    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(6, $true, $f6)
+    $ui.pgRevisar.ScrollToVerticalOffset(700)
+    Save-Captura '6c-motor-v6'
+    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(5, $false, $f6)
+    Save-Captura '6d-motor-5'
+    $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto('suv', $null)
+    $ui.pgRevisar.ScrollToVerticalOffset(0)
+    Save-Captura '6e-suv'
 
     Write-Host '--- Auto viejo por K-line (Palio)'
     Connect-Virtual 'viejo'

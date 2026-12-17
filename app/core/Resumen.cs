@@ -191,6 +191,7 @@ namespace McKayCarScan
         // Carrocería para el dibujo: pickup/hatchback/auto. Se adivina por el auto virtual o por modelos conocidos; si no, "auto".
         public static string Carroceria(Revision rv, string nombreAutoVirtual)
         {
+            if (rv.Auto != null && rv.Auto.Reconocido && rv.Auto.Carroceria.Length > 0) return rv.Auto.Carroceria;
             string s = ((nombreAutoVirtual ?? "") + " " + rv.Marca).ToLowerInvariant();
             foreach (var k in new[] { "hilux", "ranger", "amarok", "s10", "frontier", "toro", "saveiro", "strada", "oroch", "navara", "l200", "maverick", "montana" }) if (s.Contains(k)) return "pickup";
             foreach (var k in new[] { "gol", "palio", "206", "208", "clio", "sandero", "onix", "etios", "fiesta", "corsa", "uno" }) if (s.Contains(k)) return "hatchback";

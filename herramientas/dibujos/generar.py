@@ -89,6 +89,16 @@ MODELOS = {
         comp=dict(motor=(300, -56, 366, -26), caja=(268, -44, 300, -22), cat=(226, -18, 262, -8), silen=(26, -18, 76, -8),
                   tanque=(92, -30, 150, -18), bateria=(352, -54, 370, -42), volante=(262, -70), modulo=(214, -60)),
     ),
+    'suv': dict(
+        largo=400, piso=24, ruedas=[(78, 4, 31), (316, 4, 31)], arco=36,
+        techo=[(0, -30), (1, -70), (6, -96), (20, -116), (40, -124), (70, -127), (236, -127), (256, -122),
+               (280, -100), (304, -80), (336, -75), (366, -70), (386, -63), (397, -54), (400, -42), (399, -30)],
+        ventanas=[[(30, -82), (34, -112), (48, -119), (120, -120), (120, -82)], [(128, -82), (128, -120), (232, -120), (250, -116), (272, -96), (286, -82)]],
+        puertas=[(124, -80, -24), (292, -78, -26)], manijas=[(184, -72)],
+        espejo=(284, -84), faro=[(380, -66), (396, -56), (397, -50), (376, -56)], trasera=[(1, -68), (6, -92), (12, -84), (3, -60)],
+        comp=dict(motor=(310, -68, 382, -34), caja=(276, -54, 310, -30), cat=(232, -26, 270, -14), silen=(30, -26, 82, -14),
+                  tanque=(96, -38, 156, -24), bateria=(364, -66, 382, -54), volante=(272, -84), modulo=(222, -72)),
+    ),
     'pickup': dict(
         largo=432, piso=22, ruedas=[(92, 4, 34), (350, 4, 34)], arco=39,
         techo=[(0, -30), (0, -76), (4, -80), (168, -80), (170, -122), (178, -131), (190, -134), (280, -134), (294, -130),
@@ -287,6 +297,54 @@ def motor(cil):
     return pl
 
 
+def motor_v(cil):
+    n = cil // 2
+    paso = 48
+    largo = 44 + n * paso
+    ox, oy, dx, dy = 40, 236, 90, -52
+    pl = Plano(ox, oy, dx, dy, largo + dx + 90, 280)
+    P = lambda x, y, z=0.0: pl.p(x, y, z)
+    pl.elipse('sombra', P(largo / 2, 4, 0.5), largo * 0.66, 20)
+    solido(pl, 'macizo', '-', 16, -26, largo - 16, 0, 0.2, 0.8)            # cárter
+    solido(pl, 'macizo', '-', 0, -96, largo, -26, 0.12, 0.88)              # bloque
+    # banco de allá: tapa de cilindros, tapa de válvulas y bobinas (cilindros n+1..2n)
+    solido(pl, 'macizo', '-', 4, -128, largo - 4, -96, 0.66, 1.12)
+    solido(pl, 'tapa', '-', 12, -142, largo - 12, -128, 0.72, 1.06)
+    for i in range(n):
+        x = 32 + i * paso
+        zc = 'cil%d' % (n + i + 1)
+        pl.poly('pieza', [P(x - 7, -142, 0.9), P(x + 7, -142, 0.9), P(x + 7, -158, 0.9), P(x - 7, -158, 0.9)], zc)
+        pl.elipse('pieza', P(x, -158, 0.9), 7, 3.2, zc)
+        pl.ancla(zc, P(x, -150, 0.9), 'arriba')
+    # admisión en el medio de la V
+    solido(pl, 'tapa', '-', 18, -122, largo - 18, -100, 0.4, 0.6)
+    # banco de acá (cilindros 1..n)
+    solido(pl, 'macizo', '-', 4, -128, largo - 4, -96, -0.12, 0.34)
+    solido(pl, 'tapa', '-', 12, -142, largo - 12, -128, -0.06, 0.28)
+    for k in range(1, 5):
+        z = -0.06 + k * 0.34 / 5
+        pl.linea('detalle', [P(16, -142, z), P(largo - 16, -142, z)])
+    for i in range(n):
+        x = 32 + i * paso
+        zc = 'cil%d' % (i + 1)
+        pl.poly('pieza', [P(x - 7, -142, 0.1), P(x + 7, -142, 0.1), P(x + 7, -158, 0.1), P(x - 7, -158, 0.1)], zc)
+        pl.elipse('pieza', P(x, -158, 0.1), 7, 3.2, zc)
+        # cilindros del banco de acá en corte sobre el bloque
+        pl.poly('cilindro', [P(x - 15, -90, 0.12), P(x + 15, -90, 0.12), P(x + 15, -40, 0.12), P(x - 15, -40, 0.12)], zc)
+        pl.poly('piston', [P(x - 13, -78, 0.12), P(x + 13, -78, 0.12), P(x + 13, -60, 0.12), P(x - 13, -60, 0.12)], zc)
+        pl.linea('biela', [P(x, -62, 0.12), P(x + 4, -32, 0.12)])
+        pl.ancla(zc, P(x, -84, 0.12), 'abajo')
+    pl.linea('biela', [P(14, -32, 0.12), P(largo - 6, -32, 0.12)])
+    # frente: poleas y correa
+    pl.elipse('polea', P(largo, -44, 0.5), 11, 17)
+    pl.elipse('polea', P(largo, -116, 0.15), 8, 11)
+    pl.elipse('polea', P(largo, -116, 0.9), 8, 11)
+    pl.linea('detalle', [P(largo, -60, 0.45), P(largo, -126, 0.18)])
+    pl.linea('detalle', [P(largo, -60, 0.55), P(largo, -126, 0.86)])
+    pl.guardar('motor%dv' % cil)
+    return pl
+
+
 # ------------------------------------------------------------------ vista previa (igual que la app)
 def previa(nombre, niveles, archivo):
     import cairocffi as cairo
@@ -392,12 +450,16 @@ if __name__ == '__main__':
         carroceria(n)
     for c in (3, 4, 5, 6, 8):
         motor(c)
+    for c in (6, 8):
+        motor_v(c)
     if len(sys.argv) > 1:
         out = sys.argv[1]
         niveles = dict(motor='problema', escape='atencion', caja='ok', tanque='ok', bateria='ok', red='ok', frenos='info', airbag='info')
         for n in MODELOS:
             previa(n, niveles, os.path.join(out, 'previa-%s.png' % n))
         previa('motor4', {'cil1': 'ok', 'cil2': 'problema', 'cil3': 'ok', 'cil4': 'atencion'}, os.path.join(out, 'previa-motor4.png'))
-        previa('motor8', {'cil%d' % i: 'ok' for i in range(1, 9)}, os.path.join(out, 'previa-motor8.png'))
+        previa('motor5', {'cil%d' % i: 'ok' for i in range(1, 6)}, os.path.join(out, 'previa-motor5.png'))
+        previa('motor6v', {**{'cil%d' % i: 'ok' for i in range(1, 7)}, 'cil5': 'problema'}, os.path.join(out, 'previa-motor6v.png'))
+        previa('motor3', {'cil%d' % i: 'ok' for i in range(1, 4)}, os.path.join(out, 'previa-motor3.png'))
         previa('motor6', {'cil%d' % i: 'ok' for i in range(1, 7)}, os.path.join(out, 'previa-motor6.png'))
     print('planos generados en', SALIDA)

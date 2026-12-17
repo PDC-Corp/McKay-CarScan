@@ -40,6 +40,33 @@ catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
 
+Write-Host '== 2b. Reconocer el modelo'
+[McKayCarScan.Modelos]::Cargar((Join-Path $app 'datos'))
+[McKayCarScan.Modelos]::ArchivoElegidos = Join-Path $env:TEMP 'carscan-prueba-autos.tsv'
+Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
+Test-Que ([McKayCarScan.Modelos]::CantidadModelos -gt 40) "Carga la tabla de modelos ($([McKayCarScan.Modelos]::CantidadModelos) modelos)"
+foreach ($m in 'Ranger', 'Hilux', 'Amarok', 'Gol', 'C3', 'Corolla', 'Etios', '208') {
+    $marcas = [McKayCarScan.Modelos]::Marcas() | Where-Object { [McKayCarScan.Modelos]::ModelosDe($_) -contains $m }
+    Test-Que (@($marcas).Count -ge 1) "Conoce el $m"
+}
+$malDibujo = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
+    $plano = if ($x.Disposicion -eq 'V') { "motor$($x.Cilindros)v" } else { "motor$($x.Cilindros)" }
+    if (-not (Test-Path (Join-Path $app "datos\dibujos\$plano.txt"))) { "$ma $mo $($x.Nombre)" } } } })
+Test-Que ($malDibujo.Count -eq 0) "Todos los motores tienen su dibujo $($malDibujo -join ', ')"
+# Ranger 2013-2022 diésel: el motor informa 5 cilindros -> es la 3.2
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AB123CD', 'Ford', '2018', 'diesel', 0)
+Test-Que (-not $a.Reconocido) 'Sin VIN ni elección no inventa el modelo'
+[McKayCarScan.Modelos]::Elegir('', 'AB123CD', 'Ford', 'Ranger', '', 'pickup')
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AB 123 CD', 'Ford', '2018', 'diesel', 5)
+Test-Que ($a.Reconocido -and $a.Como -eq 'elegido por vos' -and $a.Cilindros -eq 5 -and $a.Motor -like '3.2*') "Recuerda el modelo por la patente y deduce el motor: $($a.Titulo) · $($a.Motor)"
+[McKayCarScan.Modelos]::Elegir('', 'AC111AA', 'Volkswagen', 'Amarok', '', 'pickup')
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AC111AA', '', '2020', 'diesel', 6)
+Test-Que ($a.Cilindros -eq 6 -and $a.EnV) "Amarok de 6 cilindros es V6: $($a.Motor)"
+[McKayCarScan.Modelos]::Elegir('', 'AD222BB', 'Peugeot', '208', '', 'hatchback')
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AD222BB', '', '2022', 'nafta', 0)
+Test-Que ($a.MotoresPosibles.Count -ge 2 -and -not $a.Motor) "208 2022 sin datos del motor: no elige uno al azar ($(@($a.MotoresPosibles) -join ' / '))"
+Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'

@@ -64,6 +64,7 @@ namespace McKayCarScan
         public List<Prueba06> Modo06 = new List<Prueba06>();
         public bool EsVirtual;
         public string AvisoAdaptador = "";
+        public AutoReconocido Auto = new AutoReconocido();
     }
 
     public class Obd : IDisposable
@@ -388,6 +389,12 @@ namespace McKayCarScan
             }
             foreach (var n in new[] { new KeyValuePair<int, string>(0x31, "Km desde el borrado"), new KeyValuePair<int, string>(0xA6, "Odómetro"), new KeyValuePair<int, string>(0x21, "Km con la luz de falla"), new KeyValuePair<int, string>(0x30, "Arranques desde el borrado") })
                 if (!Soporta(n.Key) && (n.Key != 0xA6 || double.IsNaN(rv.Odometro))) rv.NoSoportado.Add(n.Value);
+
+            avisar("Reconociendo el modelo...", 95);
+            int cilLeidos = 0;
+            foreach (var p6 in rv.Modo06) if (p6.Cilindro > cilLeidos) cilLeidos = p6.Cilindro;
+            string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
+            try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos); } catch { }
 
             avisar("Armando el resultado...", 97);
             Evaluador.Evaluar(rv);

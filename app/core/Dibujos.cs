@@ -161,7 +161,7 @@ namespace McKayCarScan
 
         public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas)
         {
-            string nombre = tipo == "pickup" ? "pickup" : tipo == "hatchback" ? "hatchback" : "sedan";
+            string nombre = tipo == "pickup" || tipo == "hatchback" || tipo == "suv" ? tipo : "sedan";
             var p = Cargar(nombre);
             var porId = new Dictionary<string, ZonaAuto>();
             if (zonas != null) foreach (var z in zonas) porId[z.Id] = z;
@@ -196,12 +196,17 @@ namespace McKayCarScan
         }
 
         // ---------------------------------------------------------------- Motor ----
-        public static FrameworkElement Motor(int cilindros, IDictionary<int, double> fallas)
+        public static FrameworkElement Motor(int cilindros, bool enV, IDictionary<int, double> fallas)
         {
-            int[] hay = { 3, 4, 5, 6, 8 };
             int usar = 8;
-            foreach (int n in hay) if (n >= cilindros) { usar = n; break; }
-            var p = Cargar("motor" + usar);
+            string plano;
+            if (enV && cilindros >= 6) { usar = cilindros <= 6 ? 6 : 8; plano = "motor" + usar + "v"; }
+            else
+            {
+                foreach (int n in new[] { 3, 4, 5, 6, 8 }) if (n >= cilindros) { usar = n; break; }
+                plano = "motor" + usar;
+            }
+            var p = Cargar(plano);
             Func<string, string> nivelDe = delegate(string id)
             {
                 int cil;
@@ -212,22 +217,27 @@ namespace McKayCarScan
             };
             const double abajo = 150;
             var c = DibujarPlano(p, nivelDe, 0, abajo);
-            // barras de fallas, cada una debajo de su cilindro
-            double alto = 50, by = p.H + 26;
+            // brillo sobre los cilindros con fallas
             foreach (var a in p.Anclas)
             {
                 int cil;
                 if (!a.Zona.StartsWith("cil") || !int.TryParse(a.Zona.Substring(3), out cil) || cil > cilindros) continue;
                 double v; fallas.TryGetValue(cil, out v);
-                string nivel = nivelDe(a.Zona), hex = Paleta.Nivel(nivel);
-                double x = a.Pts[0].X, ancho = usar > 4 ? 24 : 30, lleno = Math.Min(alto, Math.Max(3, v * 2));
-                if (v > 0) Brillo(c, x, a.Pts[0].Y + 26, hex, 26);
+                if (v > 0) Brillo(c, a.Pts[0].X, a.Pts[0].Y + 10, Paleta.Nivel(nivelDe(a.Zona)), 26);
+            }
+            // barras de fallas: una por cilindro, repartidas de izquierda a derecha en orden (en los motores en V los bancos se superponen)
+            double alto = 50, by = p.H + 26, margen = 40, paso = (p.W - 2 * margen) / Math.Max(1, cilindros);
+            for (int cil = 1; cil <= cilindros; cil++)
+            {
+                double v; fallas.TryGetValue(cil, out v);
+                string nivel = nivelDe("cil" + cil), hex = Paleta.Nivel(nivel);
+                double x = margen + paso * (cil - 0.5), ancho = Math.Min(30, paso * 0.6), lleno = Math.Min(alto, Math.Max(3, v * 2));
                 En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) }, x - ancho / 2, by);
                 En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - ancho / 2, by + alto - lleno);
                 var tv = T(v.ToString("N0"), 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
                 var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, by + alto + 3);
             }
-            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático.", 12, Paleta.Mudo, false);
+            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático" + (enV ? "; la numeración de los cilindros de cada banco depende del fabricante." : "."), 12, Paleta.Mudo, false);
             nota.Width = p.W - 20; nota.TextWrapping = TextWrapping.Wrap;
             En(c, nota, 10, p.H + abajo - 38);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };

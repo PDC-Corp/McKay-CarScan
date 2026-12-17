@@ -303,9 +303,25 @@
                     <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                       <StackPanel>
                         <Grid>
-                          <TextBlock Text="El auto" Style="{StaticResource H2}"/>
-                          <ComboBox x:Name="cbCarroceria" Width="150" Height="28" HorizontalAlignment="Right" ToolTip="Forma del dibujo (es genérico, no es tu modelo exacto)"/>
+                          <StackPanel Margin="0,0,170,0">
+                            <TextBlock Text="El auto" Style="{StaticResource H2}"/>
+                            <TextBlock x:Name="txtModelo" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="txtModeloComo" Style="{StaticResource Mute}" FontSize="12.5" Margin="0,2,0,0"/>
+                          </StackPanel>
+                          <Button x:Name="btnElegirModelo" Style="{StaticResource BtnSm}" Content="Cambiar el modelo" HorizontalAlignment="Right" VerticalAlignment="Top"/>
                         </Grid>
+                        <Border x:Name="bxElegir" Background="{{ACCT}}" BorderBrush="{{ACCB}}" BorderThickness="1" CornerRadius="9" Padding="12,10" Margin="0,10,0,0" Visibility="Collapsed">
+                          <StackPanel>
+                            <TextBlock x:Name="txtElegirAyuda" TextWrapping="Wrap" FontSize="12.5" Text="Elegí el modelo y el motor. Lo guardo para este auto y la próxima vez lo reconozco solo."/>
+                            <WrapPanel Margin="0,8,0,0">
+                              <ComboBox x:Name="cbMarca" Width="140" Margin="0,0,8,6"/>
+                              <ComboBox x:Name="cbModelo" Width="170" Margin="0,0,8,6"/>
+                              <ComboBox x:Name="cbMotorModelo" Width="300" Margin="0,0,8,6"/>
+                              <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Height="32" Margin="0,0,8,6"/>
+                              <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" Height="32" Margin="0,0,0,6"/>
+                            </WrapPanel>
+                          </StackPanel>
+                        </Border>
                         <ContentControl x:Name="ccAuto" Height="420" Margin="0,4,0,0"/>
                         <ItemsControl x:Name="icZonas" Margin="0,6,0,0">
                           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
