@@ -448,13 +448,22 @@ namespace McKayCarScan
     public class GraficoTiras : Viewbox
     {
         readonly Canvas c;
-        readonly double W;
+        double W;
         public string EjeX = "";
+        IList<Serie> ultimas;
 
-        public GraficoTiras(double ancho) { W = ancho; c = new Canvas { Width = ancho, Height = 100 }; Child = c; Stretch = Stretch.Uniform; }
+        // Sin escalar: el texto queda siempre del mismo tamaño y el gráfico se estira al ancho disponible
+        public GraficoTiras(double ancho)
+        {
+            W = ancho; c = new Canvas { Width = ancho, Height = 100 }; Child = c; Stretch = Stretch.None; HorizontalAlignment = HorizontalAlignment.Stretch;
+            SizeChanged += delegate { if (ActualWidth > 300 && Math.Abs(ActualWidth - W) > 4 && ultimas != null) Poner(ultimas); };
+        }
 
         public void Poner(IList<Serie> series)
         {
+            ultimas = series;
+            if (ActualWidth > 300) W = ActualWidth;
+            c.Width = W;
             c.Children.Clear();
             double alto = 74, izq = 150, der = 70, w = W - izq - der, y0 = 4;
             foreach (var s in series)

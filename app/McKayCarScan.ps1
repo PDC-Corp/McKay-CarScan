@@ -526,18 +526,25 @@ function New-Relojes {
     foreach ($d in $defs) {
         if ($Ses.Obd -and -not $Ses.Obd.Soporta($d[0])) { continue }
         $r = New-Object McKayCarScan.Reloj($d[1], [double]$d[2], [double]$d[3], [double[]]$d[4], [string[]]$d[5])
-        $r.Height = 150
+        $r.Height = 170
         $card = New-Object System.Windows.Controls.ContentControl
         $card.Style = $Win.FindResource('Card'); $card.Margin = '0,0,10,0'; $card.Padding = '8,10'; $card.Content = $r
         [void]$ui.ugRelojes.Children.Add($card)
         $script:Relojes[$d[0]] = $r
     }
-    $ui.ugRelojes.Columns = [Math]::Max(1, $script:Relojes.Count)
-    $script:GraficoVivo = New-Object McKayCarScan.GraficoTiras(760)
+    Set-ColumnasRelojes
+    $script:GraficoVivo = New-Object McKayCarScan.GraficoTiras(400)
     $script:GraficoVivo.EjeX = 'hace 2 minutos aprox.'
     $ui.ccGraficoVivo.Content = $script:GraficoVivo
     $ui.ugRelojes.Visibility = 'Visible'; $ui.bxGraficoVivo.Visibility = 'Visible'
 }
+# Relojes de al menos 210 px de ancho: en pantallas angostas van de a 2 por fila
+function Set-ColumnasRelojes {
+    $n = [Math]::Max(1, $script:Relojes.Count)
+    $ancho = $ui.ugRelojes.ActualWidth
+    $ui.ugRelojes.Columns = if ($ancho -gt 0) { [Math]::Max(1, [Math]::Min($n, [Math]::Floor($ancho / 210))) } else { $n }
+}
+$ui.ugRelojes.Add_SizeChanged({ Set-ColumnasRelojes })
 function Update-Graficos {
     foreach ($k in @($script:Relojes.Keys)) { $v = $Ses.ValorDe($k); if ($v) { $script:Relojes[$k].Poner($v.Valor, $v.Texto) } }
     if (-not $script:GraficoVivo) { return }
