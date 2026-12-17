@@ -39,7 +39,13 @@ catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
 
 Write-Host '== 3. Motor contra ELM327-emulator'
-& python -m pip install --quiet ELM327-emulator 2>&1 | Out-Host
+# El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
+$ErrorActionPreference = 'Continue'
+& python -m pip install --quiet pyyaml obd pyserial 2>&1 | Out-Host
+$emuDir = Join-Path $env:TEMP 'ELM327-emulator'
+if (-not (Test-Path $emuDir)) { & git clone --quiet --depth 1 https://github.com/Ircama/ELM327-emulator $emuDir 2>&1 | Out-Host }
+$env:PYTHONPATH = $emuDir
+$ErrorActionPreference = 'Stop'
 $puerto = 35100
 foreach ($esc in 'sano', 'fallas') {
     $puerto++
