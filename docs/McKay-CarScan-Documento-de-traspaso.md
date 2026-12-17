@@ -98,3 +98,15 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 - **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
 - **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces van en gris.
 - **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
+
+## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
+- **Cómo reconoce el auto:**
+  1. Si ya elegiste el modelo de ese auto, usa tu elección. Se guarda por VIN, o por patente si el auto no da el VIN, en `%LOCALAPPDATA%\McKayCarScan\autos.tsv`.
+  2. Si no, lo busca por el VIN en `app/datos/modelos.tsv`. Ese archivo tiene 28 patrones con fuente: Toyota (Hilux, SW4, Corolla, Corolla Cross, Etios, Yaris), VW (Polo, Virtus, Amarok; además Gol Trend, Fox, Vento, T-Cross y Taos marcados como "probable") y la Ranger 2024+.
+  3. Si no lo encuentra, no inventa nada: muestra el botón "Elegir el modelo".
+- **Motor:** sale de `app/datos/motores.tsv`, que tiene 251 motores de 72 modelos. Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
+- **Cilindros:**
+  - Si el motor los informa (modo 06), usa ese dato.
+  - Si no, los toma del modelo, siempre que todos los motores posibles tengan la misma cantidad.
+- **Dibujos nuevos:** motores en V (V6 y V8) y forma SUV. Las barras de fallas van una por cilindro, en orden. En los V la numeración de los bancos es esquemática y lo dice.
+- **Pendiente:** falta la tabla de VIN de Ford (salvo la Ranger nueva), Fiat, Chevrolet, Peugeot, Citroën, Renault y Nissan. No hay fuentes públicas con VIN completos. Se puede completar con VINs reales de autos que Juan revise.
