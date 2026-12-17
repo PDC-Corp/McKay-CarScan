@@ -153,7 +153,7 @@ namespace McKayCarScan
 
         static Luz Desconocida(string id, string nombre, string detalle)
         {
-            return new Luz { Id = id, Nombre = nombre, Estado = "desconocida", Fuente = "No se puede saber", Detalle = detalle, Nivel = "info" };
+            return new Luz { Id = id, Nombre = nombre, Estado = "desconocida", Fuente = "por OBD estándar", Detalle = detalle, Nivel = "info" };
         }
 
         public static List<NodoMapa> Mapa(Revision rv)

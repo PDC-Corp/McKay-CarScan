@@ -81,8 +81,8 @@ namespace McKayCarScan
         public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas)
         {
             var m = Forma(tipo);
-            double ox = 150, oy = 230;
-            var c = new Canvas { Width = 760, Height = 330, ClipToBounds = false };
+            double ox = 120, oy = 178;
+            var c = new Canvas { Width = m.Largo + 250, Height = 250, ClipToBounds = false };
             var P = new List<Point>(); var F = new List<Point>();
             for (int i = 0; i < m.Perfil.Length; i += 2) { var p = new Point(ox + m.Perfil[i], oy + m.Perfil[i + 1]); P.Add(p); F.Add(new Point(p.X + m.Dx, p.Y + m.Dy)); }
 
@@ -153,7 +153,7 @@ namespace McKayCarScan
                     double lx = x + pz[2], ly = y + pz[3];
                     c.Children.Add(new Line { X1 = x, Y1 = y, X2 = lx + 4, Y2 = ly + 11, Stroke = Paleta.P(col), StrokeThickness = 1.2 });
                     var et = new Border { Background = Paleta.P(Paleta.Tarjeta, 0.95), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 3), ToolTip = z.Detalle };
-                    et.Child = T(z.Nombre, 12.5, col, true);
+                    et.Child = T(z.Nombre, 14, col, true);
                     En(c, et, lx - 2, ly);
                 }
             return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both };
@@ -166,7 +166,7 @@ namespace McKayCarScan
             int filas = cilindros > 6 ? 2 : 1;
             int porFila = filas == 2 ? (cilindros + 1) / 2 : cilindros;
             double paso = 56, w = 30 + porFila * paso, h = 80, dx = 40, dy = -24, ox = 30, oy = 130;
-            var c = new Canvas { Width = Math.Max(360, w + 120), Height = 260 };
+            var c = new Canvas { Width = Math.Max(300, w + 70), Height = 230 };
             var linea = Paleta.P(Paleta.Linea);
             c.Children.Add(Poli(new[] { new Point(ox + w, oy), new Point(ox + w + dx, oy + dy), new Point(ox + w + dx, oy - h + dy), new Point(ox + w, oy - h) }, Paleta.P(Paleta.Azul, 0.06), linea, 1.3));
             c.Children.Add(Poli(new[] { new Point(ox, oy - h), new Point(ox + w, oy - h), new Point(ox + w + dx, oy - h + dy), new Point(ox + dx, oy - h + dy) }, Paleta.P(Paleta.Azul, 0.14), linea, 1.3));
@@ -186,8 +186,8 @@ namespace McKayCarScan
                 double ancho = cilindros > 6 ? 22 : 34;
                 En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4 }, bx, by);
                 En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, bx, by + alto - lleno);
-                En(c, T(v.ToString("N0"), 12, hex, true), bx + 4, by - 18);
-                En(c, T(cilindros > 6 ? cil.ToString() : "Cil " + cil, 11.5, Paleta.Texto2, false), bx + 1, by + alto + 3);
+                En(c, T(v.ToString("N0"), 14, hex, true), bx + 4, by - 20);
+                En(c, T(cilindros > 6 ? cil.ToString() : "Cil " + cil, 13, Paleta.Texto2, false), bx, by + alto + 3);
             }
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
@@ -239,7 +239,7 @@ namespace McKayCarScan
                 sp.Children.Add(g);
                 var n = T(l.Nombre, 12, Paleta.Texto2, true); n.TextAlignment = TextAlignment.Center; n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(0, 4, 0, 0);
                 sp.Children.Add(n);
-                var est = T(on ? "Encendida" : nose ? "No se puede saber" : "Apagada", 11.5, on ? col : nose ? Paleta.Mudo : "#3CC48E", on);
+                var est = T(on ? "Encendida" : nose ? "No se lee" : "Apagada", 11.5, on ? col : nose ? Paleta.Mudo : "#3CC48E", on);
                 est.TextAlignment = TextAlignment.Center; sp.Children.Add(est);
                 var f = T(l.Fuente, 10.5, Paleta.Mudo, false); f.TextAlignment = TextAlignment.Center; f.TextWrapping = TextWrapping.Wrap; f.Opacity = 0.85;
                 sp.Children.Add(f);
@@ -256,19 +256,19 @@ namespace McKayCarScan
             var consultados = new List<NodoMapa>(); var otros = new List<NodoMapa>();
             foreach (var x in nodos) (x.Consultado ? consultados : otros).Add(x);
             int cols = Math.Max(4, Math.Max(consultados.Count, otros.Count));
-            double ancho = 150, sep = 14, W = 40 + cols * (ancho + sep), H = 250;
+            double ancho = 132, sep = 12, W = 40 + cols * (ancho + sep), H = 250;
             var c = new Canvas { Width = W, Height = H };
             var adapt = new Border { Width = 150, Height = 40, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(Paleta.Linea), BorderThickness = new Thickness(1.4), Background = Paleta.P(Paleta.Azul, 0.12) };
-            var ta = T("Adaptador OBD", 12.5, Paleta.Texto, true); ta.HorizontalAlignment = HorizontalAlignment.Center; ta.VerticalAlignment = VerticalAlignment.Center; adapt.Child = ta;
+            var ta = T("Adaptador OBD", 14, Paleta.Texto, true); ta.HorizontalAlignment = HorizontalAlignment.Center; ta.VerticalAlignment = VerticalAlignment.Center; adapt.Child = ta;
             En(c, adapt, 20, 10);
             c.Children.Add(new Line { X1 = 95, Y1 = 50, X2 = 95, Y2 = 80, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 1.6 });
             c.Children.Add(new Line { X1 = 20, Y1 = 80, X2 = W - 20, Y2 = 80, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 2.2 });
-            En(c, T(protocolo, 11.5, Paleta.Mudo, false), 180, 60);
+            En(c, T(protocolo, 13, Paleta.Mudo, false), 180, 58);
             for (int i = 0; i < consultados.Count; i++) Nodo(c, consultados[i], 20 + i * (ancho + sep), 100, ancho, true);
             if (otros.Count > 0)
             {
                 c.Children.Add(new Line { X1 = 20, Y1 = 176, X2 = W - 20, Y2 = 176, Stroke = Paleta.P("#5C6772"), StrokeThickness = 1.2, StrokeDashArray = new DoubleCollection { 4, 4 } });
-                En(c, T("Estas no se consultan por OBD estándar (próximamente, con funciones por marca):", 11.5, Paleta.Mudo, false), 20, 158);
+                En(c, T("No se consultan por OBD estándar (próximamente, por marca):", 13, Paleta.Mudo, false), 20, 154);
                 for (int i = 0; i < otros.Count; i++) Nodo(c, otros[i], 20 + i * (ancho + sep), 188, ancho, false);
             }
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
@@ -281,8 +281,8 @@ namespace McKayCarScan
             var b = new Border { Width = ancho, Height = 48, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1.4), Background = Paleta.P(col, consultado ? 0.16 : 0.06), ToolTip = n.Detalle };
             if (!consultado) b.BorderBrush = Paleta.P("#5C6772", 0.8);
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 6, 0) };
-            sp.Children.Add(T(n.Nombre + (n.Direccion.Length > 0 ? "  (" + n.Direccion + ")" : ""), 12.5, consultado ? Paleta.Texto : Paleta.Mudo, true));
-            sp.Children.Add(T(consultado ? n.Detalle : "No se consulta", 11.5, consultado ? col : Paleta.Mudo, false));
+            sp.Children.Add(T(n.Nombre + (n.Direccion.Length > 0 ? " (" + n.Direccion + ")" : ""), 14, consultado ? Paleta.Texto : Paleta.Mudo, true));
+            sp.Children.Add(T(consultado ? n.Detalle : "No se consulta", 13, consultado ? col : Paleta.Mudo, false));
             b.Child = sp;
             En(c, b, x, y);
         }
@@ -298,8 +298,8 @@ namespace McKayCarScan
             g.GradientStops.Add(new GradientStop(Paleta.C("#3CC48E"), 0.58)); g.GradientStops.Add(new GradientStop(Paleta.C("#E5A84A"), 0.75)); g.GradientStops.Add(new GradientStop(Paleta.C("#F2756A"), 1));
             En(c, new Rectangle { Width = ancho, Height = 10, RadiusX = 5, RadiusY = 5, Fill = g, Opacity = 0.85 }, x0, 26);
             c.Children.Add(new Line { X1 = medio, Y1 = 20, X2 = medio, Y2 = 42, Stroke = Paleta.P(Paleta.Texto2), StrokeThickness = 1 });
-            En(c, T("Rica (saca)", 11.5, Paleta.Mudo, false), x0, 44);
-            En(c, T("Pobre (agrega)", 11.5, Paleta.Mudo, false), x0 + ancho - 80, 44);
+            En(c, T("Rica (saca)", 13, Paleta.Mudo, false), x0, 42);
+            En(c, T("Pobre (agrega)", 13, Paleta.Mudo, false), x0 + ancho - 90, 42);
             if (!double.IsNaN(porcentaje))
             {
                 double v = Math.Max(-30, Math.Min(30, porcentaje));
@@ -338,9 +338,9 @@ namespace McKayCarScan
             c.Children.Add(aguja);
             var centro = new Ellipse { Width = 12, Height = 12, Fill = Paleta.P(Paleta.Azul) };
             Canvas.SetLeft(centro, Cx - 6); Canvas.SetTop(centro, Cy - 6); c.Children.Add(centro);
-            valor = new TextBlock { Text = "—", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Paleta.P(Paleta.Texto), Width = 180, TextAlignment = TextAlignment.Center };
+            valor = new TextBlock { Text = "—", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = Paleta.P(Paleta.Texto), Width = 180, TextAlignment = TextAlignment.Center };
             Canvas.SetTop(valor, Cy + 18); c.Children.Add(valor);
-            var t = new TextBlock { Text = titulo, FontSize = 12, Foreground = Paleta.P(Paleta.Mudo), Width = 180, TextAlignment = TextAlignment.Center };
+            var t = new TextBlock { Text = titulo, FontSize = 13.5, Foreground = Paleta.P(Paleta.Mudo), Width = 180, TextAlignment = TextAlignment.Center };
             Canvas.SetTop(t, Cy + 46); c.Children.Add(t);
             Poner(double.NaN, "—");
         }
@@ -403,7 +403,7 @@ namespace McKayCarScan
             {
                 var punto = new Ellipse { Width = 9, Height = 9, Fill = Paleta.P(s.Color) };
                 Canvas.SetLeft(punto, ley); Canvas.SetTop(punto, 9); c.Children.Add(punto);
-                var t = new TextBlock { Text = s.Nombre + (s.Valor.Length > 0 ? "  " + s.Valor : ""), FontSize = 12, Foreground = Paleta.P(Paleta.Texto2), FontWeight = FontWeights.SemiBold };
+                var t = new TextBlock { Text = s.Nombre + (s.Valor.Length > 0 ? "  " + s.Valor : ""), FontSize = 13, Foreground = Paleta.P(Paleta.Texto2), FontWeight = FontWeights.SemiBold };
                 Canvas.SetLeft(t, ley + 14); Canvas.SetTop(t, 4); c.Children.Add(t);
                 t.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 ley += t.DesiredSize.Width + 32;
@@ -424,7 +424,7 @@ namespace McKayCarScan
             }
             if (EjeX.Length > 0)
             {
-                var ex = new TextBlock { Text = EjeX, FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
+                var ex = new TextBlock { Text = EjeX, FontSize = 12, Foreground = Paleta.P(Paleta.Mudo) };
                 Canvas.SetLeft(ex, izq); Canvas.SetTop(ex, H - 18); c.Children.Add(ex);
             }
         }

@@ -454,7 +454,7 @@ function New-Relojes {
         $script:Relojes[$d[0]] = $r
     }
     $ui.ugRelojes.Columns = [Math]::Max(1, $script:Relojes.Count)
-    $script:GraficoVivo = New-Object McKayCarScan.GraficoLineas(900, 230)
+    $script:GraficoVivo = New-Object McKayCarScan.GraficoLineas(620, 230)
     $script:GraficoVivo.EjeX = 'Últimos 2 minutos aprox. (cada línea con su propia escala)'
     $ui.ccGraficoVivo.Content = $script:GraficoVivo
     $ui.ugRelojes.Visibility = 'Visible'; $ui.bxGraficoVivo.Visibility = 'Visible'
@@ -566,7 +566,7 @@ function Show-Manejo($r) {
             if ($s.Y.Count -ge 2) { $series.Add($s) }
         }
         if ($series.Count -eq 0) { continue }
-        $gr = New-Object McKayCarScan.GraficoLineas(460, 200)
+        $gr = New-Object McKayCarScan.GraficoLineas(330, 190)
         $gr.EjeX = "$($g[0]) · minutos de manejo"
         $gr.Poner($series)
         $b = New-Object System.Windows.Controls.Border
