@@ -1,0 +1,27 @@
+﻿McKay CarScan - escáner OBD2 para revisar autos usados
+=======================================================
+
+CÓMO ABRIRLA
+1. Descomprimí el .zip en una carpeta (por ejemplo Documentos\McKay CarScan).
+   No la abras desde adentro del .zip.
+2. Abrí "McKay CarScan.exe".
+   Si Windows muestra "Windows protegió tu PC", tocá "Más información" y
+   después "Ejecutar de todas formas" (pasa porque el programa no está firmado).
+3. La primera vez tarda unos segundos más: prepara la parte que habla con el auto.
+
+PARA USARLA CON UN AUTO
+1. Enchufá el adaptador (recomendado: vLinker FS USB) en la ficha OBD del auto,
+   que suele estar abajo del volante.
+2. Poné el contacto (o arrancá el motor si querés medir la carga de la batería).
+3. Enchufá el USB en la compu, abrí la app y tocá "Conectar".
+4. Andá a "Revisar auto usado" y tocá "Empezar la revisión".
+
+SIN AUTO
+En "Inicio y conexión" elegí "Auto virtual (para probar)": hay autos de mentira
+con fallas, con errores recién borrados, un auto viejo y uno sano.
+
+La app solo lee: no borra errores ni cambia nada en el auto.
+Lo que muestra es lo que las computadoras del auto informan por OBD-II.
+No reemplaza la revisión de un mecánico.
+
+Copyright (c) 2026 PDC. Software libre bajo la licencia GPL-3.0 (ver LICENSE).

@@ -1,0 +1,300 @@
+﻿// MCKAY CARSCAN - Autos virtuales: contestan como un ELM327 enchufado a un auto de mentira.
+// Sirven para probar la app sin auto (pruebas automáticas y "Probar con un auto virtual" en Ajustes).
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace McKayCarScan
+{
+    public class EcuVirtual
+    {
+        public string Id;                                   // "7E8" (CAN) o "10" (K-line)
+        public Dictionary<int, byte[]> Pids = new Dictionary<int, byte[]>();
+        public List<string> Guardados = new List<string>();
+        public List<string> Pendientes = new List<string>();
+        public List<string> Permanentes = new List<string>();
+        public string Vin = "";
+        public string Calibracion = "";
+        public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
+        public string CodigoFoto;
+    }
+
+    public class AutoVirtual
+    {
+        public string Id;
+        public string Nombre;
+        public int Protocolo = 6;
+        public string Voltaje = "14.1V";
+        public int DemoraMs = 8;
+        public List<EcuVirtual> Ecus = new List<EcuVirtual>();
+        bool cabeceras = true;
+        readonly Random azar = new Random(7);
+        readonly DateTime inicio = DateTime.UtcNow;
+
+        public static readonly string[][] Lista =
+        {
+            new[] { "sano", "VW Gol Trend 2015 (nafta) · sin fallas" },
+            new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
+            new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
+            new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
+            new[] { "sinrespuesta", "Adaptador enchufado con el contacto apagado" }
+        };
+
+        static byte[] B(params int[] v) { var b = new byte[v.Length]; for (int i = 0; i < v.Length; i++) b[i] = (byte)v[i]; return b; }
+        static byte[] W(int v) { return B(v >> 8 & 255, v & 255); }
+        static byte[] L(long v) { return B((int)(v >> 24 & 255), (int)(v >> 16 & 255), (int)(v >> 8 & 255), (int)(v & 255)); }
+
+        static EcuVirtual MotorBase(string id)
+        {
+            var e = new EcuVirtual { Id = id };
+            e.Pids[0x04] = B(52); e.Pids[0x05] = B(128); e.Pids[0x06] = B(130); e.Pids[0x07] = B(126);
+            e.Pids[0x0B] = B(34); e.Pids[0x0C] = W(3300); e.Pids[0x0D] = B(0); e.Pids[0x0E] = B(140);
+            e.Pids[0x0F] = B(68); e.Pids[0x10] = W(410); e.Pids[0x11] = B(38); e.Pids[0x1C] = B(6);
+            e.Pids[0x1F] = W(420); e.Pids[0x2F] = B(140); e.Pids[0x33] = B(101); e.Pids[0x42] = W(14100);
+            e.Pids[0x46] = B(62); e.Pids[0x51] = B(1);
+            return e;
+        }
+
+        public static AutoVirtual Crear(string id)
+        {
+            var a = new AutoVirtual { Id = id };
+            EcuVirtual m;
+            switch (id)
+            {
+                case "fallas":
+                    a.Nombre = "Toyota Corolla 2012 (nafta)";
+                    m = MotorBase("7E8");
+                    m.Vin = "9BRBD48E2C2512345"; m.Calibracion = "34F1E100";
+                    m.Guardados.Add("P0420"); m.Guardados.Add("P0171");
+                    m.Pendientes.Add("P0300");
+                    m.Permanentes.Add("P0420");
+                    m.Pids[0x01] = B(0x82, 0x07, 0x65, 0x00);
+                    m.Pids[0x21] = W(860); m.Pids[0x31] = W(9120); m.Pids[0x30] = B(210); m.Pids[0x4D] = W(1540); m.Pids[0x4E] = W(16400);
+                    m.Pids[0x07] = B(158); m.Pids[0x06] = B(141);
+                    m.CodigoFoto = "P0171";
+                    m.Foto[0x04] = B(60); m.Foto[0x05] = B(126); m.Foto[0x06] = B(150); m.Foto[0x07] = B(160); m.Foto[0x0C] = W(9200); m.Foto[0x0D] = B(78); m.Foto[0x0F] = B(70);
+                    a.Ecus.Add(m);
+                    break;
+                case "borrado":
+                    a.Nombre = "Toyota Hilux 2019 (diésel)";
+                    m = MotorBase("7E8");
+                    m.Vin = "8AJHA8CD8K2600123"; m.Calibracion = "89663-0K690";
+                    m.Pids[0x01] = B(0x00, 0x0F, 0x6B, 0x6A);   // diésel, 5 autochequeos sin terminar
+                    m.Pids[0x51] = B(4); m.Pids[0x23] = W(3500);
+                    m.Pids[0x21] = W(0); m.Pids[0x31] = W(14); m.Pids[0x30] = B(3); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(38);
+                    m.Pids[0xA6] = L(1482503);
+                    m.Pids[0x05] = B(122); m.Pids[0x0C] = W(3000);
+                    a.Ecus.Add(m);
+                    var caja = new EcuVirtual { Id = "7E9" };
+                    caja.Pids[0x01] = B(0x00, 0x04, 0x00, 0x00);
+                    a.Ecus.Add(caja);
+                    break;
+                case "viejo":
+                    a.Nombre = "Fiat Palio 2009 (nafta)";
+                    a.Protocolo = 5; a.Voltaje = "12.4V";
+                    m = new EcuVirtual { Id = "10" };
+                    m.Vin = "9BD17140T95301234";
+                    m.Pids[0x01] = B(0x81, 0x07, 0x25, 0x01);
+                    m.Pids[0x04] = B(0); m.Pids[0x05] = B(60); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(32); m.Pids[0x1C] = B(6);
+                    m.Guardados.Add("P0130");
+                    m.CodigoFoto = "P0130";
+                    m.Foto[0x05] = B(125); m.Foto[0x0C] = W(3600);
+                    a.Ecus.Add(m);
+                    break;
+                case "sinrespuesta":
+                    a.Nombre = "Contacto apagado";
+                    break;
+                default:
+                    a.Id = "sano";
+                    a.Nombre = "VW Gol Trend 2015 (nafta)";
+                    m = MotorBase("7E8");
+                    m.Vin = "9BWAB45U8FT012345"; m.Calibracion = "032906032BB";
+                    m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
+                    m.Pids[0x21] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(9000);
+                    a.Ecus.Add(m);
+                    break;
+            }
+            return a;
+        }
+
+        bool EsCan { get { return Protocolo >= 6; } }
+
+        public string Responder(string cmd)
+        {
+            string c = cmd.ToUpperInvariant().Replace(" ", "");
+            if (c.Length == 0) return "\r>";
+            if (c.StartsWith("AT"))
+            {
+                if (c == "ATZ" || c == "ATWS") return "\r\rELM327 v1.5\r\r>";
+                if (c == "ATI") return "ELM327 v1.5\r\r>";
+                if (c == "ATRV") return Voltaje + "\r\r>";
+                if (c == "ATDPN") return (Ecus.Count == 0 ? "0" : "A" + Protocolo.ToString("X")) + "\r\r>";
+                if (c == "ATDP") return Elm.NombreProtocolo(Protocolo) + "\r\r>";
+                if (c == "ATH0") cabeceras = false;
+                if (c == "ATH1") cabeceras = true;
+                return "OK\r\r>";
+            }
+            byte[] pedido = Elm.Hex(c);
+            if (pedido == null || pedido.Length == 0) return "?\r\r>";
+            if (Ecus.Count == 0) return "SEARCHING...\rUNABLE TO CONNECT\r\r>";
+            var sb = new StringBuilder();
+            foreach (var e in Ecus)
+            {
+                byte[] r = Contestar(e, pedido);
+                if (r == null) continue;
+                foreach (var linea in Tramas(e, r, pedido[0])) sb.Append(linea).Append("\r");
+            }
+            if (sb.Length == 0) return "NO DATA\r\r>";
+            return sb.ToString() + "\r>";
+        }
+
+        byte[] Contestar(EcuVirtual e, byte[] p)
+        {
+            int modo = p[0];
+            if (modo == 0x01 && p.Length >= 2)
+            {
+                int pid = p[1];
+                if (pid % 0x20 == 0) return Soportados(e, pid);
+                byte[] d;
+                if (!e.Pids.TryGetValue(pid, out d)) return null;
+                d = Variar(pid, d);
+                return Unir(B(0x41, pid), d);
+            }
+            if (modo == 0x02 && p.Length >= 2)
+            {
+                int pid = p[1];
+                if (e.CodigoFoto == null) return null;
+                if (pid == 0x02) { var dtc = DtcBytes(e.CodigoFoto); return B(0x42, 0x02, 0x00, dtc[0], dtc[1]); }
+                byte[] d;
+                if (pid == 0x00) return B(0x42, 0x00, 0x00, 0x7F, 0xF8, 0x00, 0x01);
+                if (!e.Foto.TryGetValue(pid, out d)) return null;
+                return Unir(B(0x42, pid, 0x00), d);
+            }
+            if (modo == 0x03 || modo == 0x07 || modo == 0x0A)
+            {
+                var lista = modo == 0x03 ? e.Guardados : modo == 0x07 ? e.Pendientes : e.Permanentes;
+                if (!e.Id.StartsWith("7E8") && !EsCan && lista.Count == 0 && e.Pids.Count == 0) return null;
+                var l = new List<byte> { (byte)(modo + 0x40) };
+                if (EsCan) l.Add((byte)lista.Count);
+                foreach (var x in lista) l.AddRange(DtcBytes(x));
+                if (e.Pids.Count == 0 && lista.Count == 0) return null;
+                return l.ToArray();
+            }
+            if (modo == 0x09 && p.Length >= 2)
+            {
+                int pid = p[1];
+                if (pid == 0x00) return B(0x49, 0x00, 0x55, 0x40, 0x00, 0x00);
+                if (pid == 0x02 && e.Vin.Length > 0) return Unir(B(0x49, 0x02, 0x01), Encoding.ASCII.GetBytes(e.Vin));
+                if (pid == 0x04 && e.Calibracion.Length > 0) { var cal = (e.Calibracion + new string('\0', 16)).Substring(0, 16); return Unir(B(0x49, 0x04, 0x01), Encoding.ASCII.GetBytes(cal)); }
+                return null;
+            }
+            return null;
+        }
+
+        byte[] Soportados(EcuVirtual e, int basePid)
+        {
+            uint bits = 0;
+            var todos = new List<int>(e.Pids.Keys);
+            if (e.Pids.Count > 0) { todos.Add(0x01); }
+            foreach (int pid in todos)
+            {
+                if (pid > basePid && pid <= basePid + 0x20) bits |= 1u << (32 - (pid - basePid));
+                // Si hay PIDs más arriba, se avisa con el último bit del bloque
+                if (pid > basePid + 0x20) bits |= 1u;
+            }
+            if (bits == 0 && basePid > 0) return null;
+            return B(0x41, basePid, (int)(bits >> 24 & 255), (int)(bits >> 16 & 255), (int)(bits >> 8 & 255), (int)(bits & 255));
+        }
+
+        byte[] Variar(int pid, byte[] d)
+        {
+            double s = (DateTime.UtcNow - inicio).TotalSeconds;
+            if (pid == 0x0C) { int rpm = d[0] * 256 + d[1]; if (rpm == 0) return d; rpm = (int)(rpm + 120 * Math.Sin(s * 1.7) + azar.Next(-40, 40)); return W(rpm); }
+            if (pid == 0x04 && d[0] > 0) return B(Math.Max(0, Math.Min(255, d[0] + azar.Next(-6, 6))));
+            if (pid == 0x10) { int v = d[0] * 256 + d[1]; return W(v + azar.Next(-25, 25)); }
+            if (pid == 0x06) return B(Math.Max(0, Math.Min(255, d[0] + azar.Next(-4, 4))));
+            if (pid == 0x42) { int v = d[0] * 256 + d[1]; return W(v + azar.Next(-60, 60)); }
+            return d;
+        }
+
+        static byte[] Unir(byte[] a, byte[] b) { var r = new byte[a.Length + b.Length]; a.CopyTo(r, 0); b.CopyTo(r, a.Length); return r; }
+
+        static byte[] DtcBytes(string c)
+        {
+            int letra = "PCBU".IndexOf(c[0]);
+            int n = int.Parse(c.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            int a = (letra << 6) | ((n >> 12) & 3) << 4 | ((n >> 8) & 0x0F);
+            return B(a, n & 255);
+        }
+
+        static string Hx(IEnumerable<byte> b)
+        {
+            var sb = new StringBuilder();
+            foreach (var x in b) sb.Append(x.ToString("X2")).Append(' ');
+            return sb.ToString().TrimEnd();
+        }
+
+        IEnumerable<string> Tramas(EcuVirtual e, byte[] datos, int modo)
+        {
+            var r = new List<string>();
+            if (EsCan)
+            {
+                string cab = cabeceras ? e.Id + " " : "";
+                if (datos.Length <= 7) { r.Add(cab + datos.Length.ToString("X2") + " " + Hx(datos)); return r; }
+                var l = new List<byte> { (byte)(0x10 | (datos.Length >> 8 & 0x0F)), (byte)(datos.Length & 255) };
+                for (int i = 0; i < 6; i++) l.Add(datos[i]);
+                r.Add(cab + Hx(l));
+                int sec = 1;
+                for (int i = 6; i < datos.Length; i += 7)
+                {
+                    var f = new List<byte> { (byte)(0x20 | (sec & 0x0F)) };
+                    for (int j = i; j < i + 7; j++) f.Add(j < datos.Length ? datos[j] : (byte)0);
+                    r.Add(cab + Hx(f));
+                    sec++;
+                }
+                return r;
+            }
+            // K-line: cabecera 48 6B <ecu>, hasta 7 bytes de datos por trama, suma de control al final
+            byte origen = byte.Parse(e.Id, NumberStyles.HexNumber);
+            var partes = new List<byte[]>();
+            if ((modo == 0x03 || modo == 0x07 || modo == 0x0A) && datos.Length > 7)
+            {
+                for (int i = 1; i < datos.Length; i += 6)
+                {
+                    var f = new List<byte> { datos[0] };
+                    for (int j = i; j < i + 6; j++) f.Add(j < datos.Length ? datos[j] : (byte)0);
+                    partes.Add(f.ToArray());
+                }
+            }
+            else if (modo == 0x09 && datos.Length > 7)
+            {
+                int sec = 1;
+                for (int i = 3; i < datos.Length; i += 4, sec++)
+                {
+                    var f = new List<byte> { datos[0], datos[1], (byte)sec };
+                    for (int j = i; j < i + 4; j++) f.Add(j < datos.Length ? datos[j] : (byte)0);
+                    partes.Add(f.ToArray());
+                }
+            }
+            else if (modo == 0x03 || modo == 0x07 || modo == 0x0A)
+            {
+                var f = new List<byte>(datos);
+                while (f.Count < 7) f.Add(0);
+                partes.Add(f.ToArray());
+            }
+            else partes.Add(datos);
+            foreach (var p in partes)
+            {
+                var f = new List<byte> { 0x48, 0x6B, origen };
+                f.AddRange(p);
+                int suma = 0; foreach (var x in f) suma += x;
+                f.Add((byte)(suma & 255));
+                r.Add(cabeceras ? Hx(f) : Hx(p));
+            }
+            return r;
+        }
+    }
+}

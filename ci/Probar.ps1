@@ -1,0 +1,103 @@
+﻿#requires -version 5.1
+# MCKAY CARSCAN - Pruebas automáticas (corren en un Windows real de GitHub Actions)
+# Copyright (c) 2026 PDC. Licencia GPL-3.0.
+#  1. Sintaxis y codificación de los archivos
+#  2. Compila el motor en C# 5 (igual que en la PC de la persona)
+#  3. El motor contra ELM327-emulator (un simulador independiente del adaptador)
+#  4. Compila el lanzador .exe
+#  5. Abre la ventana y la recorre entera con los autos virtuales (con capturas)
+#  6. Arma el .zip para pasar
+
+$ErrorActionPreference = 'Stop'
+$raiz = Split-Path $PSScriptRoot -Parent
+$app = Join-Path $raiz 'app'
+$dist = Join-Path $raiz 'dist'
+$fallas = New-Object System.Collections.Generic.List[string]
+function Test-Que([bool]$Cond, [string]$Que) { if ($Cond) { Write-Host "   OK  $Que" } else { Write-Host "::error::$Que"; $fallas.Add($Que) } }
+Remove-Item $dist -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory $dist -Force | Out-Null
+
+Write-Host '== 1. Sintaxis y codificación'
+foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1' | Where-Object { $_.FullName -notmatch '\\dist\\' }) {
+    $err = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$err)
+    Test-Que (-not $err) "Sintaxis de $($f.Name) $(if ($err) { $err[0].Message + ' línea ' + $err[0].Extent.StartLineNumber })"
+}
+foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' | Where-Object { $_.FullName -notmatch '\\dist\\' }) {
+    $b = [IO.File]::ReadAllBytes($f.FullName)
+    $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
+    $texto = [Text.Encoding]::UTF8.GetString($b)
+    $lf = ([regex]::Matches($texto, "(?<!`r)`n")).Count
+    Test-Que ($bom -and $lf -eq 0) "$($f.Name): UTF-8 con BOM y saltos CRLF"
+}
+
+Write-Host '== 2. Motor en C# 5'
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName)
+try { Add-Type -Path $fuentes -ReferencedAssemblies 'System.dll' -IgnoreWarnings; Test-Que $true 'Compila el motor' }
+catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
+[McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
+Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
+
+Write-Host '== 3. Motor contra ELM327-emulator'
+& python -m pip install --quiet ELM327-emulator 2>&1 | Out-Host
+$puerto = 35100
+foreach ($esc in 'sano', 'fallas') {
+    $puerto++
+    $psi = New-Object System.Diagnostics.ProcessStartInfo('python', "`"$PSScriptRoot\auto_emulador.py`" $esc $puerto")
+    $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.CreateNoWindow = $true
+    $emu = [System.Diagnostics.Process]::Start($psi)
+    $listo = $false
+    for ($i = 0; $i -lt 60 -and -not $listo; $i++) { Start-Sleep -Milliseconds 500; try { $c = New-Object Net.Sockets.TcpClient('127.0.0.1', $puerto); $c.Close(); $listo = $true } catch {} }
+    Test-Que $listo "Arranca el emulador ($esc)"
+    if (-not $listo) { try { $emu.Kill() } catch {}; continue }
+    $ses = New-Object McKayCarScan.Sesion
+    $t = $ses.Conectar('wifi', "127.0.0.1:$puerto"); $t.Esperar(60000)
+    Test-Que (-not $t.Error) "Se conecta al emulador ($esc) $($t.Error)"
+    if (-not $t.Error) {
+        $r = $ses.Revisar('PRUEBA', '', ''); $r.Esperar(120000)
+        Test-Que (-not $r.Error) "Revisa el auto del emulador ($esc) $($r.Error)"
+        $rv = $r.Resultado
+        if ($rv) {
+            Write-Host "      VIN $($rv.Vin) · $($rv.Protocolo) · resultado $($rv.Resultado) · códigos: $((@($rv.Codigos) | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' ')"
+            Test-Que ($rv.Vin.Length -eq 17) 'Lee el VIN por CAN (varias tramas)'
+            Test-Que ($ses.Obd.Elm.EsCan) 'Detecta CAN'
+            if ($esc -eq 'sano') { Test-Que ($rv.Codigos.Count -eq 0) 'Sin códigos en el auto sano' }
+            else {
+                $g = @($rv.Codigos | Where-Object Tipo -eq 'Guardado' | ForEach-Object Codigo)
+                Test-Que (($g -contains 'P0420') -and ($g -contains 'P0171') -and ($g -contains 'P0301')) 'Lee P0420, P0171 y P0301 guardados'
+                Test-Que (@($rv.Codigos | Where-Object { $_.Tipo -eq 'Pendiente' -and $_.Codigo -eq 'P0300' }).Count -eq 1) 'Lee P0300 pendiente'
+                Test-Que (@($rv.Codigos | Where-Object { $_.Tipo -eq 'Permanente' -and $_.Codigo -eq 'P0420' }).Count -eq 1) 'Lee P0420 permanente'
+                Test-Que ($rv.Resultado -eq 'problema') 'El semáforo da rojo'
+                Test-Que ($rv.Monitores.LuzFalla) 'Ve la luz de falla prendida'
+            }
+        }
+        $ses.Desconectar()
+    }
+    try { $emu.Kill() } catch {}
+}
+
+Write-Host '== 4. Lanzador .exe'
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$paquete = Join-Path $dist 'McKay CarScan'
+Copy-Item $app $paquete -Recurse
+Copy-Item (Join-Path $raiz 'LICENSE') $paquete
+Copy-Item (Join-Path $raiz 'LEEME.txt') $paquete
+$salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
+Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
+
+Write-Host '== 5. Ventana con autos virtuales'
+$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'
+$p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
+Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana termina bien (código $($p.ExitCode))"
+# La app no deja nada de las pruebas dentro del paquete
+Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial') -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host '== 6. Zip'
+$version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
+$zip = Join-Path $dist "McKay-CarScan-$version.zip"
+Compress-Archive -Path $paquete -DestinationPath $zip -Force
+Test-Que (Test-Path $zip) "Arma $([IO.Path]::GetFileName($zip)) ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
+
+if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }
+Write-Host 'Todas las pruebas pasaron.'
+exit 0

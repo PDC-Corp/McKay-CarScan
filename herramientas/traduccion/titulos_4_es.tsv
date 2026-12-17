@@ -1,0 +1,1589 @@
+P2071	Válvula de sintonía del múltiple de admisión (IMT) trabada cerrada (banco 1)
+P2072	Sistema de control del actuador de mariposa: bloqueo por hielo (banco 1)
+P2073	Correlación presión absoluta del múltiple (MAP)/caudalímetro (MAF) con posición de la mariposa en ralentí
+P2074	Correlación presión absoluta del múltiple (MAP)/caudalímetro (MAF) con posición de la mariposa a carga alta
+P2075	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición (banco 1)
+P2076	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición rango/funcionamiento (banco 1)
+P2077	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición bajo (banco 1)
+P2078	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición alto (banco 1)
+P2079	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición intermitente (banco 1)
+P207A	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición (banco 2)
+P207B	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición rango/funcionamiento (banco 2)
+P207C	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición bajo (banco 2)
+P207D	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición alto (banco 2)
+P207E	Válvula de sintonía del múltiple de admisión (IMT): circuito del sensor/interruptor de posición intermitente (banco 2)
+P207F	Calidad de la urea (AdBlue): funcionamiento
+P2080	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 1, sensor 1)
+P2081	Circuito del sensor de temperatura de gases de escape intermitente (banco 1, sensor 1)
+P2082	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 2, sensor 1)
+P2083	Circuito del sensor de temperatura de gases de escape intermitente (banco 2, sensor 1)
+P2084	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 1, sensor 2)
+P2085	Circuito del sensor de temperatura de gases de escape intermitente (banco 1, sensor 2)
+P2086	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 2, sensor 2)
+P2087	Circuito del sensor de temperatura de gases de escape intermitente (banco 2, sensor 2)
+P2088	Actuador de posición del árbol de levas A: circuito de control bajo (banco 1)
+P2089	Actuador de posición del árbol de levas A: circuito de control alto (banco 1)
+P208A	Bomba A de urea (AdBlue): circuito de control/abierto
+P208B	Bomba A de urea (AdBlue): funcionamiento del control/trabada apagada
+P208C	Bomba A de urea (AdBlue): circuito de control bajo
+P208D	Bomba A de urea (AdBlue): circuito de control alto
+P208E	Válvula de inyección de urea (AdBlue) trabada cerrada (banco 1, unidad 1)
+P208F	Válvula de inyección de urea (AdBlue) trabada cerrada (banco 2, unidad 1)
+P2090	Actuador de posición del árbol de levas B: circuito de control bajo (banco 1)
+P2091	Actuador de posición del árbol de levas B: circuito de control alto (banco 1)
+P2092	Actuador de posición del árbol de levas A: circuito de control bajo (banco 2)
+P2093	Actuador de posición del árbol de levas A: circuito de control alto (banco 2)
+P2094	Actuador de posición del árbol de levas B: circuito de control bajo (banco 2)
+P2095	Actuador de posición del árbol de levas B: circuito de control alto (banco 2)
+P2096	Ajuste de combustible poscatalizador: mezcla demasiado pobre (banco 1)
+P2097	Ajuste de combustible poscatalizador: mezcla demasiado rica (banco 1)
+P2098	Ajuste de combustible poscatalizador: mezcla demasiado pobre (banco 2)
+P2099	Ajuste de combustible poscatalizador: mezcla demasiado rica (banco 2)
+P209A	Inyección de urea (AdBlue): circuito del sensor B de presión de aire
+P209B	Inyección de urea (AdBlue): circuito del sensor B de presión de aire rango/funcionamiento
+P209C	Inyección de urea (AdBlue): circuito del sensor B de presión de aire bajo
+P209D	Inyección de urea (AdBlue): circuito del sensor B de presión de aire alto
+P209E	Inyección de urea (AdBlue): correlación de sensores de presión de aire A/B
+P209F	Calentador del tanque de urea (AdBlue): funcionamiento del circuito de control
+P20A0	Válvula A de purga de urea (AdBlue): circuito/abierto
+P20A1	Válvula A de purga de urea (AdBlue): funcionamiento
+P20A2	Válvula A de purga de urea (AdBlue): circuito bajo
+P20A3	Válvula A de purga de urea (AdBlue): circuito alto
+P20A4	Válvula A de purga de urea (AdBlue) trabada abierta
+P20A5	Válvula A de purga de urea (AdBlue) trabada cerrada
+P20A6	Válvula de control de presión de aire de inyección de urea (AdBlue): circuito/abierto
+P20A7	Válvula de control de presión de aire de inyección de urea (AdBlue): funcionamiento
+P20A8	Válvula de control de presión de aire de inyección de urea (AdBlue): circuito bajo
+P20A9	Válvula de control de presión de aire de inyección de urea (AdBlue): circuito alto
+P20AA	Válvula de control de presión de aire de inyección de urea (AdBlue) trabada abierta
+P20AB	Válvula de control de presión de aire de inyección de urea (AdBlue) trabada cerrada
+P20AC	Unidad dosificadora de urea (AdBlue): circuito del sensor de temperatura
+P20AD	Unidad dosificadora de urea (AdBlue): circuito del sensor de temperatura rango/funcionamiento
+P20AE	Unidad dosificadora de urea (AdBlue): circuito del sensor de temperatura bajo
+P20AF	Unidad dosificadora de urea (AdBlue): circuito del sensor de temperatura alto
+P20B0	Unidad dosificadora de urea (AdBlue): circuito del sensor de temperatura intermitente/errático
+P20B1	Válvula de refrigerante del calentador de urea (AdBlue): circuito/abierto
+P20B2	Válvula de refrigerante del calentador de urea (AdBlue): funcionamiento/trabada abierta
+P20B3	Válvula de refrigerante del calentador de urea (AdBlue): circuito bajo
+P20B4	Válvula de refrigerante del calentador de urea (AdBlue): circuito alto
+P20B5	Calentador de la unidad dosificadora de urea (AdBlue): circuito de control/abierto
+P20B6	Calentador de la unidad dosificadora de urea (AdBlue): funcionamiento del circuito de control
+P20B7	Calentador de la unidad dosificadora de urea (AdBlue): circuito de control bajo
+P20B8	Calentador de la unidad dosificadora de urea (AdBlue): circuito de control alto
+P20B9	Calentador A de urea (AdBlue): circuito de control/abierto
+P20BA	Calentador A de urea (AdBlue): funcionamiento del circuito de control
+P20BB	Calentador A de urea (AdBlue): circuito de control bajo
+P20BC	Calentador A de urea (AdBlue): circuito de control alto
+P20BD	Calentador B de urea (AdBlue): circuito de control/abierto
+P20BE	Calentador B de urea (AdBlue): funcionamiento del circuito de control
+P20BF	Calentador B de urea (AdBlue): circuito de control bajo
+P20C0	Calentador B de urea (AdBlue): circuito de control alto
+P20C1	Calentador C de urea (AdBlue): circuito de control/abierto
+P20C2	Calentador C de urea (AdBlue): funcionamiento del circuito de control
+P20C3	Calentador C de urea (AdBlue): circuito de control bajo
+P20C4	Calentador C de urea (AdBlue): circuito de control alto
+P20C5	Calentador D de urea (AdBlue): circuito de control/abierto
+P20C6	Calentador D de urea (AdBlue): funcionamiento del circuito de control
+P20C7	Calentador D de urea (AdBlue): circuito de control bajo
+P20C8	Calentador D de urea (AdBlue): circuito de control alto
+P20C9	El módulo de control de urea (AdBlue) pidió encender la luz de falla (MIL)
+P20CA	Inyección de urea (AdBlue): fuga de presión de aire
+P20CB	Inyector A de combustible del postratamiento de escape: circuito de control/abierto
+P20CC	Inyector A de combustible del postratamiento de escape: funcionamiento del control
+P20CD	Inyector A de combustible del postratamiento de escape: circuito de control bajo
+P20CE	Inyector A de combustible del postratamiento de escape: circuito de control alto
+P20CF	Inyector A de combustible del postratamiento de escape trabado abierto
+P20D0	Inyector A de combustible del postratamiento de escape trabado cerrado
+P20D1	Inyector B de combustible del postratamiento de escape: circuito de control/abierto
+P20D2	Inyector B de combustible del postratamiento de escape: funcionamiento del control
+P20D3	Inyector B de combustible del postratamiento de escape: circuito de control bajo
+P20D4	Inyector B de combustible del postratamiento de escape: circuito de control alto
+P20D5	Inyector B de combustible del postratamiento de escape trabado abierto
+P20D6	Inyector B de combustible del postratamiento de escape trabado cerrado
+P20D7	Control de suministro de combustible del postratamiento de escape: circuito/abierto
+P20D8	Control de suministro de combustible del postratamiento de escape: funcionamiento
+P20D9	Control de suministro de combustible del postratamiento de escape: circuito bajo
+P20DA	Control de suministro de combustible del postratamiento de escape: circuito alto
+P20DB	Control de suministro de combustible del postratamiento de escape trabado abierto
+P20DC	Control de suministro de combustible del postratamiento de escape trabado cerrado
+P20DD	Postratamiento de escape: circuito del sensor de presión de combustible
+P20DE	Postratamiento de escape: circuito del sensor de presión de combustible rango/funcionamiento
+P20DF	Postratamiento de escape: circuito del sensor de presión de combustible bajo
+P20E0	Postratamiento de escape: circuito del sensor de presión de combustible alto
+P20E1	Postratamiento de escape: circuito del sensor de presión de combustible intermitente/errático
+P20E2	Correlación de sensores de temperatura de gases de escape 1/2 (banco 1)
+P20E3	Correlación de sensores de temperatura de gases de escape 1/3 (banco 1)
+P20E4	Correlación de sensores de temperatura de gases de escape 2/3 (banco 1)
+P20E5	Correlación de sensores de temperatura de gases de escape 1/2 (banco 2)
+P20E6	Inyección de urea (AdBlue): presión de aire demasiado baja
+P20E7	Inyección de urea (AdBlue): presión de aire demasiado alta
+P20E8	Presión de urea (AdBlue) demasiado baja
+P20E9	Presión de urea (AdBlue) demasiado alta
+P20EA	Relé de alimentación del módulo de control de urea (AdBlue): se desactivó demasiado pronto
+P20EB	Relé de alimentación del módulo de control de urea (AdBlue): se desactivó demasiado tarde
+P20EC	Catalizador SCR de NOx: sobretemperatura (banco 1)
+P20ED	Precatalizador SCR de NOx: sobretemperatura (banco 1)
+P20EE	Eficiencia del catalizador SCR de NOx por debajo del umbral (banco 1)
+P20EF	Eficiencia del precatalizador SCR de NOx por debajo del umbral (banco 1)
+P20F0	Catalizador SCR de NOx: sobretemperatura (banco 2)
+P20F1	Precatalizador SCR de NOx: sobretemperatura (banco 2)
+P20F2	Eficiencia del catalizador SCR de NOx por debajo del umbral (banco 2)
+P20F3	Eficiencia del precatalizador SCR de NOx por debajo del umbral (banco 2)
+P20F4	Consumo de urea (AdBlue) demasiado bajo
+P20F5	Consumo de urea (AdBlue) demasiado alto
+P20F6	Válvula de inyección de urea (AdBlue) trabada abierta (banco 1, unidad 1)
+P20F7	Válvula de inyección de urea (AdBlue) trabada abierta (banco 2, unidad 1)
+P20F8	Control de aletas del múltiple de admisión: funcionamiento del circuito (banco 1)
+P20F9	Control de aletas del múltiple de admisión: funcionamiento del circuito (banco 2)
+P20FA	Bomba B de urea (AdBlue): circuito de control/abierto
+P20FB	Bomba B de urea (AdBlue): funcionamiento del control/trabada apagada
+P20FC	Bomba B de urea (AdBlue): circuito de control bajo
+P20FD	Bomba B de urea (AdBlue): circuito de control alto
+P20FE	Unidad dosificadora 1 de urea (AdBlue): funcionamiento
+P20FF	Módulo de control de urea (AdBlue): funcionamiento
+P2100	Actuador de mariposa A: circuito del motor de control/abierto
+P2101	Actuador de mariposa A: circuito del motor de control rango/funcionamiento
+P2102	Actuador de mariposa A: circuito del motor de control bajo
+P2103	Actuador de mariposa A: circuito del motor de control alto
+P2104	Sistema de control del actuador de mariposa: ralentí forzado
+P2105	Sistema de control del actuador de mariposa: apagado forzado del motor
+P2106	Sistema de control del actuador de mariposa: potencia limitada forzada
+P2107	Módulo de control del actuador de mariposa A: procesador
+P2108	Módulo de control del actuador de mariposa A: funcionamiento
+P2109	Sensor A de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P210A	Actuador de mariposa B: circuito del motor de control/abierto
+P210B	Actuador de mariposa B: circuito del motor de control rango/funcionamiento
+P210C	Actuador de mariposa B: circuito del motor de control bajo
+P210D	Actuador de mariposa B: circuito del motor de control alto
+P210E	Correlación de tensión de sensores/interruptores C/F de posición de la mariposa/del pedal
+P210F	Sistema de control del actuador de mariposa B: RPM limitadas forzadas
+P2110	Sistema de control del actuador de mariposa A: RPM limitadas forzadas
+P2111	Sistema de control del actuador de mariposa A: trabado abierto
+P2112	Sistema de control del actuador de mariposa A: trabado cerrado
+P2113	Sensor B de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P2114	Sensor C de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P2115	Sensor D de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P2116	Sensor E de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P2117	Sensor F de posición de la mariposa/del pedal: funcionamiento del tope mínimo
+P2118	Actuador de mariposa A: corriente del motor de control rango/funcionamiento
+P2119	Actuador de mariposa A: cuerpo de mariposa rango/funcionamiento
+P211A	Sistema de control del actuador de mariposa B: trabado abierto
+P211B	Sistema de control del actuador de mariposa B: trabado cerrado
+P211C	Actuador de mariposa B: corriente del motor de control rango/funcionamiento
+P211D	Actuador de mariposa B: cuerpo de mariposa rango/funcionamiento
+P211E	Módulo de control del actuador de mariposa B: procesador
+P211F	Módulo de control del actuador de mariposa B: funcionamiento
+P2120	Sensor/interruptor D de posición de la mariposa/del pedal: circuito
+P2121	Sensor/interruptor D de posición de la mariposa/del pedal: circuito rango/funcionamiento
+P2122	Sensor/interruptor D de posición de la mariposa/del pedal: circuito bajo
+P2123	Sensor/interruptor D de posición de la mariposa/del pedal: circuito alto
+P2124	Sensor/interruptor D de posición de la mariposa/del pedal: circuito intermitente
+P2125	Sensor/interruptor E de posición de la mariposa/del pedal: circuito
+P2126	Sensor/interruptor E de posición de la mariposa/del pedal: circuito rango/funcionamiento
+P2127	Sensor/interruptor E de posición de la mariposa/del pedal: circuito bajo
+P2128	Sensor/interruptor E de posición de la mariposa/del pedal: circuito alto
+P2129	Sensor/interruptor E de posición de la mariposa/del pedal: circuito intermitente
+P212A	Sensor/interruptor G de posición de la mariposa: circuito
+P212B	Sensor/interruptor G de posición de la mariposa: circuito rango/funcionamiento
+P212C	Sensor/interruptor G de posición de la mariposa: circuito bajo
+P212D	Sensor/interruptor G de posición de la mariposa: circuito alto
+P212E	Sensor/interruptor G de posición de la mariposa: circuito intermitente
+P212F	Correlación de tensión de sensores/interruptores F/G de posición de la mariposa/del pedal
+P2130	Sensor/interruptor F de posición de la mariposa/del pedal: circuito
+P2131	Sensor/interruptor F de posición de la mariposa/del pedal: circuito rango/funcionamiento
+P2132	Sensor/interruptor F de posición de la mariposa/del pedal: circuito bajo
+P2133	Sensor/interruptor F de posición de la mariposa/del pedal: circuito alto
+P2134	Sensor/interruptor F de posición de la mariposa/del pedal: circuito intermitente
+P2135	Correlación de tensión de sensores/interruptores A/B de posición de la mariposa/del pedal
+P2136	Correlación de tensión de sensores/interruptores A/C de posición de la mariposa/del pedal
+P2137	Correlación de tensión de sensores/interruptores B/C de posición de la mariposa/del pedal
+P2138	Correlación de tensión de sensores/interruptores D/E de posición de la mariposa/del pedal
+P2139	Correlación de tensión de sensores/interruptores D/F de posición de la mariposa/del pedal
+P213A	Mariposa de EGR (recirculación de gases de escape): circuito de control B/abierto
+P213B	Mariposa de EGR (recirculación de gases de escape): circuito de control B rango/funcionamiento
+P213C	Mariposa de EGR (recirculación de gases de escape): circuito de control B bajo
+P213D	Mariposa de EGR (recirculación de gases de escape): circuito de control B alto
+P213E	Falla del sistema de inyección de combustible: apagado forzado del motor
+P213F	Falla del sistema de bomba de combustible: apagado forzado del motor
+P2140	Correlación de tensión de sensores/interruptores E/F de posición de la mariposa/del pedal
+P2141	Mariposa de EGR (recirculación de gases de escape): circuito de control A bajo
+P2142	Mariposa de EGR (recirculación de gases de escape): circuito de control A alto
+P2143	Ventilación de EGR (recirculación de gases de escape): circuito de control/abierto
+P2144	Ventilación de EGR (recirculación de gases de escape): circuito de control bajo
+P2145	Ventilación de EGR (recirculación de gases de escape): circuito de control alto
+P2146	Grupo A de inyectores: circuito de tensión de alimentación/abierto
+P2147	Grupo A de inyectores: circuito de tensión de alimentación bajo
+P2148	Grupo A de inyectores: circuito de tensión de alimentación alto
+P2149	Grupo B de inyectores: circuito de tensión de alimentación/abierto
+P214A	Catalizador SCR de NOx: temperatura de entrada demasiado alta
+P214B	Catalizador SCR de NOx: temperatura de entrada demasiado alta durante la regeneración del filtro de partículas
+P214C	Catalizador SCR de NOx: temperatura de salida demasiado alta
+P214D	Catalizador SCR de NOx: temperatura de salida demasiado alta durante la regeneración del filtro de partículas
+P214E	Bomba A de urea (AdBlue): corriente demasiado alta
+P214F	Calentador A de urea (AdBlue): corriente demasiado alta
+P2150	Grupo B de inyectores: circuito de tensión de alimentación bajo
+P2151	Grupo B de inyectores: circuito de tensión de alimentación alto
+P2152	Grupo C de inyectores: circuito de tensión de alimentación/abierto
+P2153	Grupo C de inyectores: circuito de tensión de alimentación bajo
+P2154	Grupo C de inyectores: circuito de tensión de alimentación alto
+P2155	Grupo D de inyectores: circuito de tensión de alimentación/abierto
+P2156	Grupo D de inyectores: circuito de tensión de alimentación bajo
+P2157	Grupo D de inyectores: circuito de tensión de alimentación alto
+P2158	Circuito del sensor de velocidad B
+P2159	Circuito del sensor de velocidad B rango/funcionamiento
+P215A	Correlación velocidad del vehículo/velocidad de rueda
+P215B	Correlación velocidad del vehículo/velocidad del eje de salida
+P215C	Correlación velocidad del eje de salida/velocidad de rueda
+P215D	Bomba B de urea (AdBlue) trabada encendida
+P215E	Calentador D de urea (AdBlue): corriente demasiado baja
+P215F	Calentador D de urea (AdBlue): corriente demasiado alta
+P2160	Circuito del sensor de velocidad B bajo
+P2161	Circuito del sensor de velocidad B intermitente/errático/alto
+P2162	Correlación de sensores de velocidad A/B
+P2163	Sensor A de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2164	Sensor B de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2165	Sensor C de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2166	Sensor D de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2167	Sensor E de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2168	Sensor F de posición de la mariposa/del pedal: funcionamiento del tope máximo
+P2169	Solenoide de ventilación del regulador de presión de escape: circuito de control/abierto
+P216A	Grupo E de inyectores: circuito de tensión de alimentación/abierto
+P216B	Grupo E de inyectores: circuito de tensión de alimentación bajo
+P216C	Grupo E de inyectores: circuito de tensión de alimentación alto
+P216D	Grupo F de inyectores: circuito de tensión de alimentación/abierto
+P216E	Grupo F de inyectores: circuito de tensión de alimentación bajo
+P216F	Grupo F de inyectores: circuito de tensión de alimentación alto
+P2170	Solenoide de ventilación del regulador de presión de escape: circuito de control bajo
+P2171	Solenoide de ventilación del regulador de presión de escape: circuito de control alto
+P2172	Sistema de control del actuador de mariposa: se detectó caudal de aire alto repentino
+P2173	Sistema de control del actuador de mariposa: se detectó caudal de aire alto
+P2174	Sistema de control del actuador de mariposa: se detectó caudal de aire bajo repentino
+P2175	Sistema de control del actuador de mariposa: se detectó caudal de aire bajo
+P2176	Sistema de control del actuador de mariposa A: posición de ralentí no aprendida
+P2177	Mezcla demasiado pobre fuera de ralentí (banco 1)
+P2178	Mezcla demasiado rica fuera de ralentí (banco 1)
+P2179	Mezcla demasiado pobre fuera de ralentí (banco 2)
+P217A	Grupo G de inyectores: circuito de tensión de alimentación/abierto
+P217B	Grupo G de inyectores: circuito de tensión de alimentación bajo
+P217C	Grupo G de inyectores: circuito de tensión de alimentación alto
+P217D	Grupo H de inyectores: circuito de tensión de alimentación/abierto
+P217E	Grupo H de inyectores: circuito de tensión de alimentación bajo
+P217F	Grupo H de inyectores: circuito de tensión de alimentación alto
+P2180	Mezcla demasiado rica fuera de ralentí (banco 2)
+P2181	Funcionamiento del sistema de refrigeración
+P2182	Circuito del sensor 2 de temperatura del refrigerante
+P2183	Circuito del sensor 2 de temperatura del refrigerante rango/funcionamiento
+P2184	Circuito del sensor 2 de temperatura del refrigerante bajo
+P2185	Circuito del sensor 2 de temperatura del refrigerante alto
+P2186	Circuito del sensor 2 de temperatura del refrigerante intermitente/errático
+P2187	Mezcla demasiado pobre en ralentí (banco 1)
+P2188	Mezcla demasiado rica en ralentí (banco 1)
+P2189	Mezcla demasiado pobre en ralentí (banco 2)
+P218A	Sistema de control del actuador de mariposa B: posición de ralentí no aprendida
+P218B	Circuito B de inhibición de mariposa/combustible
+P218C	Circuito B de inhibición de mariposa/combustible rango/funcionamiento
+P218D	Circuito B de inhibición de mariposa/combustible bajo
+P218E	Circuito B de inhibición de mariposa/combustible alto
+P218F	No se detecta flujo de urea (AdBlue)
+P2190	Mezcla demasiado rica en ralentí (banco 2)
+P2191	Mezcla demasiado pobre a carga alta (banco 1)
+P2192	Mezcla demasiado rica a carga alta (banco 1)
+P2193	Mezcla demasiado pobre a carga alta (banco 2)
+P2194	Mezcla demasiado rica a carga alta (banco 2)
+P2195	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 1, sensor 1)
+P2196	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 1, sensor 1)
+P2197	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 2, sensor 1)
+P2198	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 2, sensor 1)
+P2199	Correlación de sensores 1/2 de temperatura del aire de admisión
+P219A	Desequilibrio de la relación aire-combustible en el banco 1
+P219B	Desequilibrio de la relación aire-combustible en el banco 2
+P219C	Desequilibrio de la relación aire-combustible en el cilindro 1
+P219D	Desequilibrio de la relación aire-combustible en el cilindro 2
+P219E	Desequilibrio de la relación aire-combustible en el cilindro 3
+P219F	Desequilibrio de la relación aire-combustible en el cilindro 4
+P21A0	Desequilibrio de la relación aire-combustible en el cilindro 5
+P21A1	Desequilibrio de la relación aire-combustible en el cilindro 6
+P21A2	Desequilibrio de la relación aire-combustible en el cilindro 7
+P21A3	Desequilibrio de la relación aire-combustible en el cilindro 8
+P21A4	Desequilibrio de la relación aire-combustible en el cilindro 9
+P21A5	Desequilibrio de la relación aire-combustible en el cilindro 10
+P21A6	Desequilibrio de la relación aire-combustible en el cilindro 11
+P21A7	Desequilibrio de la relación aire-combustible en el cilindro 12
+P21A8	Circuito del sensor B de nivel de urea (AdBlue)
+P21A9	Circuito del sensor B de nivel de urea (AdBlue) rango/funcionamiento
+P21AA	Circuito del sensor B de nivel de urea (AdBlue) bajo
+P21AB	Circuito del sensor B de nivel de urea (AdBlue) alto
+P21AC	Circuito del sensor B de nivel de urea (AdBlue) intermitente/errático
+P21AD	Circuito del sensor C de nivel de urea (AdBlue)
+P21AE	Circuito del sensor C de nivel de urea (AdBlue) rango/funcionamiento
+P21AF	Circuito del sensor C de nivel de urea (AdBlue) bajo
+P21B0	Circuito del sensor C de nivel de urea (AdBlue) alto
+P21B1	Circuito del sensor C de nivel de urea (AdBlue) intermitente/errático
+P21B2	Tiempo excesivo para entrar en lazo cerrado del control del adsorbedor de NOx
+P21B3	Control en lazo cerrado del adsorbedor de NOx en el límite: demasiado alto
+P21B4	Adsorbedor de NOx: sobretemperatura (banco 1)
+P21B5	Adsorbedor de NOx: sobretemperatura (banco 2)
+P21B6	Puesta a punto de la inyección en arranque en frío, cilindro 1
+P21B7	Puesta a punto de la inyección en arranque en frío, cilindro 2
+P21B8	Puesta a punto de la inyección en arranque en frío, cilindro 3
+P21B9	Puesta a punto de la inyección en arranque en frío, cilindro 4
+P21BA	Puesta a punto de la inyección en arranque en frío, cilindro 5
+P21BB	Puesta a punto de la inyección en arranque en frío, cilindro 6
+P21BC	Puesta a punto de la inyección en arranque en frío, cilindro 7
+P21BD	Puesta a punto de la inyección en arranque en frío, cilindro 8
+P21BE	Puesta a punto de la inyección en arranque en frío, cilindro 9
+P21BF	Puesta a punto de la inyección en arranque en frío, cilindro 10
+P21C0	Puesta a punto de la inyección en arranque en frío, cilindro 11
+P21C1	Puesta a punto de la inyección en arranque en frío, cilindro 12
+P21C2	Relé del calentador de urea (AdBlue): circuito de control/abierto
+P21C3	Relé del calentador de urea (AdBlue): circuito de control bajo
+P21C4	Relé del calentador de urea (AdBlue): circuito de control alto
+P21C5	Sensor A de nivel de urea (AdBlue) trabado
+P21C6	Sensor B de nivel de urea (AdBlue) trabado
+P21C7	Relé/relés de alimentación del módulo de control de urea (AdBlue): circuito de control/abierto
+P21C8	Relé/relés de alimentación del módulo de control de urea (AdBlue): circuito de control bajo
+P21C9	Relé/relés de alimentación del módulo de control de urea (AdBlue): circuito de control alto
+P21CA	Módulo de control de urea (AdBlue): circuito de tensión de alimentación
+P21CB	Módulo de control de urea (AdBlue): tensión de alimentación baja
+P21CC	Módulo de control de urea (AdBlue): tensión de alimentación alta
+P21CD	Módulo de calidad de urea (AdBlue): tensión de alimentación baja
+P21CE	Módulo de calidad de urea (AdBlue): funcionamiento
+P21CF	Inyector B del cilindro 1: circuito/abierto
+P21D0	Inyector B del cilindro 2: circuito/abierto
+P21D1	Inyector B del cilindro 3: circuito/abierto
+P21D2	Inyector B del cilindro 4: circuito/abierto
+P21D3	Inyector B del cilindro 5: circuito/abierto
+P21D4	Inyector B del cilindro 6: circuito/abierto
+P21D5	Inyector B del cilindro 7: circuito/abierto
+P21D6	Inyector B del cilindro 8: circuito/abierto
+P21D7	Inyector B del cilindro 9: circuito/abierto
+P21D8	Inyector B del cilindro 10: circuito/abierto
+P21D9	Inyector B del cilindro 11: circuito/abierto
+P21DA	Inyector B del cilindro 12: circuito/abierto
+P21DB	Inyector B del cilindro 1: circuito bajo
+P21DC	Inyector B del cilindro 1: circuito alto
+P21DD	Calentador A de urea (AdBlue): corriente demasiado baja
+P21DE	Inyector B del cilindro 2: circuito bajo
+P21DF	Inyector B del cilindro 2: circuito alto
+P21E0	Inyector B del cilindro 3: circuito bajo
+P21E1	Inyector B del cilindro 3: circuito alto
+P21E2	Inyector B del cilindro 4: circuito bajo
+P21E3	Inyector B del cilindro 4: circuito alto
+P21E4	Inyector B del cilindro 5: circuito bajo
+P21E5	Inyector B del cilindro 5: circuito alto
+P21E6	Inyector B del cilindro 6: circuito bajo
+P21E7	Inyector B del cilindro 6: circuito alto
+P21E8	Inyector B del cilindro 7: circuito bajo
+P21E9	Inyector B del cilindro 7: circuito alto
+P21EA	Inyector B del cilindro 8: circuito bajo
+P21EB	Inyector B del cilindro 8: circuito alto
+P21EC	Inyector B del cilindro 9: circuito bajo
+P21ED	Inyector B del cilindro 9: circuito alto
+P21EE	Inyector B del cilindro 10: circuito bajo
+P21EF	Inyector B del cilindro 10: circuito alto
+P21F0	Inyector B del cilindro 11: circuito bajo
+P21F1	Inyector B del cilindro 11: circuito alto
+P21F2	Inyector B del cilindro 12: circuito bajo
+P21F3	Inyector B del cilindro 12: circuito alto
+P21F4	Sistema de control de combustible B: mezcla demasiado pobre fuera de ralentí (banco 1)
+P21F5	Sistema de control de combustible B: mezcla demasiado rica fuera de ralentí (banco 1)
+P21F6	Sistema de control de combustible B: mezcla demasiado pobre fuera de ralentí (banco 2)
+P21F7	Sistema de control de combustible B: mezcla demasiado rica fuera de ralentí (banco 2)
+P21F8	Sistema de control de combustible B: mezcla demasiado pobre en ralentí (banco 1)
+P21F9	Sistema de control de combustible B: mezcla demasiado rica en ralentí (banco 1)
+P21FA	Sistema de control de combustible B: mezcla demasiado pobre en ralentí (banco 2)
+P21FB	Sistema de control de combustible B: mezcla demasiado rica en ralentí (banco 2)
+P21FC	Sistema de control de combustible B: mezcla demasiado pobre a carga alta (banco 1)
+P21FD	Sistema de control de combustible B: mezcla demasiado rica a carga alta (banco 1)
+P21FE	Sistema de control de combustible B: mezcla demasiado pobre a carga alta (banco 2)
+P21FF	Sistema de control de combustible B: mezcla demasiado rica a carga alta (banco 2)
+P2200	Circuito del sensor de NOx (banco 1, sensor 1)
+P2201	Circuito del sensor de NOx rango/funcionamiento (banco 1, sensor 1)
+P2202	Circuito del sensor de NOx bajo (banco 1, sensor 1)
+P2203	Circuito del sensor de NOx alto (banco 1, sensor 1)
+P2204	Circuito del sensor de NOx intermitente (banco 1, sensor 1)
+P2205	Calentador del sensor de NOx: circuito de control/abierto (banco 1, sensor 1)
+P2206	Calentador del sensor de NOx: circuito de control bajo (banco 1, sensor 1)
+P2207	Calentador del sensor de NOx: circuito de control alto (banco 1, sensor 1)
+P2208	Calentador del sensor de NOx: circuito de medición (banco 1, sensor 1)
+P2209	Calentador del sensor de NOx: circuito de medición rango/funcionamiento (banco 1, sensor 1)
+P220A	Sensor de NOx: circuito de tensión de alimentación (banco 1, sensor 1)
+P220B	Sensor de NOx: circuito de tensión de alimentación (banco 1, sensor 2)
+P220C	Sensor de NOx: circuito de tensión de alimentación (banco 2, sensor 1)
+P220D	Sensor de NOx: circuito de tensión de alimentación (banco 2, sensor 2)
+P220E	Calentador del sensor de NOx: circuito de control rango/funcionamiento (banco 1, sensor 1)
+P220F	Calentador del sensor de NOx: circuito de control rango/funcionamiento (banco 1, sensor 2)
+P2210	Calentador del sensor de NOx: circuito de medición bajo (banco 1, sensor 1)
+P2211	Calentador del sensor de NOx: circuito de medición alto (banco 1, sensor 1)
+P2212	Calentador del sensor de NOx: circuito de medición intermitente (banco 1, sensor 1)
+P2213	Circuito del sensor de NOx (banco 2)
+P2214	Circuito del sensor de NOx rango/funcionamiento (banco 2)
+P2215	Circuito del sensor de NOx bajo (banco 2)
+P2216	Circuito del sensor de NOx alto (banco 2)
+P2217	Circuito del sensor de NOx intermitente (banco 2)
+P2218	Calentador del sensor de NOx: circuito de control/abierto (banco 2)
+P2219	Calentador del sensor de NOx: circuito de control bajo (banco 2)
+P221A	Correlación de sensores de NOx 1/2 (banco 1)
+P221B	Correlación de sensores de NOx 1/2 (banco 2)
+P221C	Calentador B de urea (AdBlue): corriente demasiado baja
+P221D	Calentador B de urea (AdBlue): corriente demasiado alta
+P221E	Calentador C de urea (AdBlue): corriente demasiado baja
+P221F	Calentador C de urea (AdBlue): corriente demasiado alta
+P2220	Calentador del sensor de NOx: circuito de control alto (banco 2)
+P2221	Calentador del sensor de NOx: circuito de medición (banco 2)
+P2222	Calentador del sensor de NOx: circuito de medición rango/funcionamiento (banco 2)
+P2223	Calentador del sensor de NOx: circuito de medición bajo (banco 2)
+P2224	Calentador del sensor de NOx: circuito de medición alto (banco 2)
+P2225	Calentador del sensor de NOx: circuito de medición intermitente (banco 2)
+P2226	Circuito del sensor A de presión barométrica
+P2227	Circuito del sensor A de presión barométrica rango/funcionamiento
+P2228	Circuito del sensor A de presión barométrica bajo
+P2229	Circuito del sensor A de presión barométrica alto
+P222A	Circuito del sensor B de presión barométrica
+P222B	Circuito del sensor B de presión barométrica rango/funcionamiento
+P222C	Circuito del sensor B de presión barométrica bajo
+P222D	Circuito del sensor B de presión barométrica alto
+P222E	Circuito del sensor B de presión barométrica intermitente/errático
+P222F	Correlación de sensores de presión barométrica A/B
+P2230	Circuito del sensor A de presión barométrica intermitente/errático
+P2231	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 1, sensor 1)
+P2232	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 1, sensor 2)
+P2233	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 1, sensor 3)
+P2234	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 2, sensor 1)
+P2235	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 2, sensor 2)
+P2236	Sensor de oxígeno (sonda lambda): circuito de señal en corto con el circuito del calentador (banco 2, sensor 3)
+P2237	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva/abierto (banco 1, sensor 1)
+P2238	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva bajo (banco 1, sensor 1)
+P2239	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva alto (banco 1, sensor 1)
+P223A	Calentador E de urea (AdBlue): circuito de control
+P223B	Calentador F de urea (AdBlue): circuito de control
+P223C	Sensor de oxígeno (sonda lambda): corriente de bombeo rango/funcionamiento (banco 1)
+P223D	Sensor de oxígeno (sonda lambda): corriente de bombeo rango/funcionamiento (banco 2)
+P223E	Sensor de oxígeno (sonda lambda): resistencia de referencia fuera de rango (banco 1)
+P223F	Sensor de oxígeno (sonda lambda): resistencia de referencia fuera de rango (banco 2)
+P2240	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva/abierto (banco 2, sensor 1)
+P2241	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva bajo (banco 2, sensor 1)
+P2242	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva alto (banco 2, sensor 1)
+P2243	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia/abierto (banco 1, sensor 1)
+P2244	Sensor de oxígeno (sonda lambda): funcionamiento de la tensión de referencia (banco 1, sensor 1)
+P2245	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia bajo (banco 1, sensor 1)
+P2246	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia alto (banco 1, sensor 1)
+P2247	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia/abierto (banco 2, sensor 1)
+P2248	Sensor de oxígeno (sonda lambda): funcionamiento de la tensión de referencia (banco 2, sensor 1)
+P2249	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia bajo (banco 2, sensor 1)
+P224A	Resistencia del calentador del sensor de NOx (banco 1, sensor 1)
+P224B	Resistencia del calentador del sensor de NOx (banco 1, sensor 2)
+P224C	Válvula A de corte del tanque de combustible alternativo: circuito de control/abierto
+P224D	Válvula A de corte del tanque de combustible alternativo: circuito de control funcionamiento/trabada apagada
+P224E	Válvula A de corte del tanque de combustible alternativo: circuito de control bajo
+P224F	Válvula A de corte del tanque de combustible alternativo: circuito de control alto
+P2250	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia alto (banco 2, sensor 1)
+P2251	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa/abierto (banco 1, sensor 1)
+P2252	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa bajo (banco 1, sensor 1)
+P2253	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa alto (banco 1, sensor 1)
+P2254	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa/abierto (banco 2, sensor 1)
+P2255	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa bajo (banco 2, sensor 1)
+P2256	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa alto (banco 2, sensor 1)
+P2257	Sistema de aire secundario (AIR): circuito de control A bajo
+P2258	Sistema de aire secundario (AIR): circuito de control A alto
+P2259	Sistema de aire secundario (AIR): circuito de control B bajo
+P225A	Memoria de calibración del sensor de NOx (banco 1, sensor 1)
+P225B	Memoria de calibración del sensor de NOx (banco 1, sensor 2)
+P225C	Funcionamiento del sensor de NOx: señal desviada/trabada en alto (banco 1, sensor 1)
+P225D	Funcionamiento del sensor de NOx: señal desviada/trabada en bajo (banco 1, sensor 1)
+P225E	Funcionamiento del sensor de NOx: señal desviada/trabada en alto (banco 1, sensor 2)
+P225F	Funcionamiento del sensor de NOx: señal desviada/trabada en bajo (banco 1, sensor 2)
+P2260	Sistema de aire secundario (AIR): circuito de control B alto
+P2261	Válvula de bypass A del turbo/compresor: falla mecánica
+P2262	Turbo/compresor: no se detecta presión de sobrealimentación A, falla mecánica
+P2263	Turbo/compresor A: funcionamiento del sistema de sobrealimentación
+P2264	Circuito del sensor A de agua en el combustible
+P2265	Circuito del sensor A de agua en el combustible rango/funcionamiento
+P2266	Circuito del sensor A de agua en el combustible bajo
+P2267	Circuito del sensor A de agua en el combustible alto
+P2268	Circuito del sensor A de agua en el combustible intermitente
+P2269	Presencia de agua en el combustible: sensor A
+P226A	Circuito de control de la luz de agua en el combustible
+P226B	Turbo/compresor A: presión de sobrealimentación demasiado alta, falla mecánica
+P226C	Control de presión de sobrealimentación A del turbo: respuesta lenta
+P226D	Filtro de partículas deteriorado/sin sustrato (banco 1)
+P226E	Filtro de partículas deteriorado/sin sustrato (banco 2)
+P226F	Control de presión de sobrealimentación B del turbo: respuesta lenta
+P2270	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 1, sensor 2)
+P2271	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 1, sensor 2)
+P2272	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 2, sensor 2)
+P2273	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 2, sensor 2)
+P2274	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 1, sensor 3)
+P2275	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 1, sensor 3)
+P2276	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre (banco 2, sensor 3)
+P2277	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rico (banco 2, sensor 3)
+P2278	Señales del sensor de oxígeno (sonda lambda) intercambiadas: banco 1 sensor 3/banco 2 sensor 3
+P2279	Fuga en el sistema de admisión de aire (banco 1)
+P227A	Circuito del sensor C de presión barométrica
+P227B	Circuito del sensor C de presión barométrica rango/funcionamiento
+P227C	Circuito del sensor C de presión barométrica bajo
+P227D	Circuito del sensor C de presión barométrica alto
+P227E	Circuito del sensor C de presión barométrica intermitente/errático
+P227F	Restricción de aire/fuga de aire entre el filtro de aire y el caudalímetro (MAF) (banco 2)
+P2280	Restricción de aire/fuga de aire entre el filtro de aire y el caudalímetro (MAF) (banco 1)
+P2281	Fuga de aire entre el caudalímetro (MAF) y el cuerpo de mariposa
+P2282	Fuga de aire entre el cuerpo de mariposa y las válvulas de admisión
+P2283	Circuito del sensor de presión de control de inyectores
+P2284	Circuito del sensor de presión de control de inyectores rango/funcionamiento
+P2285	Circuito del sensor de presión de control de inyectores bajo
+P2286	Circuito del sensor de presión de control de inyectores alto
+P2287	Circuito del sensor de presión de control de inyectores intermitente
+P2288	Presión de control de inyectores demasiado alta
+P2289	Presión de control de inyectores demasiado alta con motor apagado
+P228A	Regulador de presión de combustible A: apagado forzado del motor
+P228B	Regulador de presión de combustible B: apagado forzado del motor
+P228C	Regulador de presión de combustible A superó los límites de control: presión demasiado baja
+P228D	Regulador de presión de combustible A superó los límites de control: presión demasiado alta
+P228E	Regulador de presión de combustible A superó los límites de aprendizaje: demasiado bajo
+P228F	Regulador de presión de combustible A superó los límites de aprendizaje: demasiado alto
+P2290	Presión de control de inyectores demasiado baja
+P2291	Presión de control de inyectores demasiado baja durante el arranque
+P2292	Presión de control de inyectores errática
+P2293	Regulador de presión de combustible B: funcionamiento
+P2294	Regulador de presión de combustible B: circuito de control/abierto
+P2295	Regulador de presión de combustible B: circuito de control bajo
+P2296	Regulador de presión de combustible B: circuito de control alto
+P2297	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 1, sensor 1)
+P2298	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 2, sensor 1)
+P2299	Posición del pedal de freno/del acelerador incompatibles
+P229A	Regulador de presión de combustible B superó los límites de control: presión demasiado baja
+P229B	Regulador de presión de combustible B superó los límites de control: presión demasiado alta
+P229C	Regulador de presión de combustible B superó los límites de aprendizaje: demasiado bajo
+P229D	Regulador de presión de combustible B superó los límites de aprendizaje: demasiado alto
+P229E	Circuito del sensor de NOx (banco 1, sensor 2)
+P229F	Circuito del sensor de NOx rango/funcionamiento (banco 1, sensor 2)
+P22A0	Circuito del sensor de NOx bajo (banco 1, sensor 2)
+P22A1	Circuito del sensor de NOx alto (banco 1, sensor 2)
+P22A2	Circuito del sensor de NOx intermitente (banco 1, sensor 2)
+P22A3	Calentador del sensor de NOx: circuito de control/abierto (banco 1, sensor 2)
+P22A4	Calentador del sensor de NOx: circuito de control bajo (banco 1, sensor 2)
+P22A5	Calentador del sensor de NOx: circuito de control alto (banco 1, sensor 2)
+P22A6	Calentador del sensor de NOx: circuito de medición (banco 1, sensor 2)
+P22A7	Calentador del sensor de NOx: circuito de medición rango/funcionamiento (banco 1, sensor 2)
+P22A8	Calentador del sensor de NOx: circuito de medición bajo (banco 1, sensor 2)
+P22A9	Calentador del sensor de NOx: circuito de medición alto (banco 1, sensor 2)
+P22AA	Calentador del sensor de NOx: circuito de medición intermitente (banco 1, sensor 2)
+P22AB	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva/abierto (banco 1, sensor 2)
+P22AC	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva bajo (banco 1, sensor 2)
+P22AD	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva alto (banco 1, sensor 2)
+P22AE	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia/abierto (banco 1, sensor 2)
+P22AF	Sensor de oxígeno (sonda lambda): funcionamiento de la tensión de referencia (banco 1, sensor 2)
+P22B0	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia bajo (banco 1, sensor 2)
+P22B1	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia alto (banco 1, sensor 2)
+P22B2	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa/abierto (banco 1, sensor 2)
+P22B3	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa bajo (banco 1, sensor 2)
+P22B4	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa alto (banco 1, sensor 2)
+P22B5	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo/abierto (banco 1, sensor 2)
+P22B6	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo bajo (banco 1, sensor 2)
+P22B7	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo alto (banco 1, sensor 2)
+P22B8	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva/abierto (banco 2, sensor 2)
+P22B9	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva bajo (banco 2, sensor 2)
+P22BA	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva alto (banco 2, sensor 2)
+P22BB	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia/abierto (banco 2, sensor 2)
+P22BC	Sensor de oxígeno (sonda lambda): funcionamiento de la tensión de referencia (banco 2, sensor 2)
+P22BD	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia bajo (banco 2, sensor 2)
+P22BE	Sensor de oxígeno (sonda lambda): circuito de tensión de referencia alto (banco 2, sensor 2)
+P22BF	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa/abierto (banco 2, sensor 2)
+P22C0	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa bajo (banco 2, sensor 2)
+P22C1	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa alto (banco 2, sensor 2)
+P22C2	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo/abierto (banco 2, sensor 2)
+P22C3	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo bajo (banco 2, sensor 2)
+P22C4	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo alto (banco 2, sensor 2)
+P22C5	Válvula de salida del compresor del turbo: circuito de control/abierto
+P22C6	Válvula de salida del compresor del turbo: circuito de control bajo
+P22C7	Válvula de salida del compresor del turbo: circuito de control alto
+P22C8	Válvula de salida del compresor del turbo trabada abierta
+P22C9	Válvula de salida del compresor del turbo trabada cerrada
+P22CA	Válvula de conmutación de salida del compresor del turbo: circuito de control/abierto
+P22CB	Válvula de conmutación de salida del compresor del turbo: circuito de control bajo
+P22CC	Válvula de conmutación de salida del compresor del turbo: circuito de control alto
+P22CD	Válvula de conmutación de salida del compresor del turbo trabada abierta
+P22CE	Válvula de conmutación de salida del compresor del turbo trabada cerrada
+P22CF	Válvula de entrada de la turbina del turbo: circuito de control/abierto
+P22D0	Válvula de entrada de la turbina del turbo: circuito de control bajo
+P22D1	Válvula de entrada de la turbina del turbo: circuito de control alto
+P22D2	Válvula de entrada de la turbina del turbo trabada abierta
+P22D3	Válvula de entrada de la turbina del turbo trabada cerrada
+P22D4	Válvula de entrada de la turbina del turbo: circuito del sensor de posición
+P22D5	Válvula de entrada de la turbina del turbo: circuito del sensor de posición rango/funcionamiento
+P22D6	Válvula de entrada de la turbina del turbo: circuito del sensor de posición bajo
+P22D7	Válvula de entrada de la turbina del turbo: circuito del sensor de posición alto
+P22D8	Válvula de entrada de la turbina del turbo: circuito del sensor de posición intermitente/errático
+P22D9	Inyector de combustible alternativo del cilindro 1: circuito de control/abierto
+P22DA	Inyector de combustible alternativo del cilindro 1: circuito de control bajo
+P22DB	Inyector de combustible alternativo del cilindro 1: circuito de control alto
+P22DC	Inyector de combustible alternativo del cilindro 1: circuito de control rango/funcionamiento
+P22DD	Inyector de combustible alternativo del cilindro 2: circuito de control/abierto
+P22DE	Inyector de combustible alternativo del cilindro 2: circuito de control bajo
+P22DF	Inyector de combustible alternativo del cilindro 2: circuito de control alto
+P22E0	Inyector de combustible alternativo del cilindro 2: circuito de control rango/funcionamiento
+P22E1	Inyector de combustible alternativo del cilindro 3: circuito de control/abierto
+P22E2	Inyector de combustible alternativo del cilindro 3: circuito de control bajo
+P22E3	Inyector de combustible alternativo del cilindro 3: circuito de control alto
+P22E4	Inyector de combustible alternativo del cilindro 3: circuito de control rango/funcionamiento
+P22E5	Inyector de combustible alternativo del cilindro 4: circuito de control/abierto
+P22E6	Inyector de combustible alternativo del cilindro 4: circuito de control bajo
+P22E7	Inyector de combustible alternativo del cilindro 4: circuito de control alto
+P22E8	Inyector de combustible alternativo del cilindro 4: circuito de control rango/funcionamiento
+P22E9	Inyector de combustible alternativo del cilindro 5: circuito de control/abierto
+P22EA	Inyector de combustible alternativo del cilindro 5: circuito de control bajo
+P22EB	Inyector de combustible alternativo del cilindro 5: circuito de control alto
+P22EC	Inyector de combustible alternativo del cilindro 5: circuito de control rango/funcionamiento
+P22ED	Inyector de combustible alternativo del cilindro 6: circuito de control/abierto
+P22EE	Inyector de combustible alternativo del cilindro 6: circuito de control bajo
+P22EF	Inyector de combustible alternativo del cilindro 6: circuito de control alto
+P22F0	Inyector de combustible alternativo del cilindro 6: circuito de control rango/funcionamiento
+P22F1	Inyector de combustible alternativo del cilindro 7: circuito de control/abierto
+P22F2	Inyector de combustible alternativo del cilindro 7: circuito de control bajo
+P22F3	Inyector de combustible alternativo del cilindro 7: circuito de control alto
+P22F4	Inyector de combustible alternativo del cilindro 7: circuito de control rango/funcionamiento
+P22F5	Inyector de combustible alternativo del cilindro 8: circuito de control/abierto
+P22F6	Inyector de combustible alternativo del cilindro 8: circuito de control bajo
+P22F7	Inyector de combustible alternativo del cilindro 8: circuito de control alto
+P22F8	Inyector de combustible alternativo del cilindro 8: circuito de control rango/funcionamiento
+P22F9	Funcionamiento del sensor de NOx: respuesta lenta de bajo a alto (banco 1, sensor 1)
+P22FA	Funcionamiento del sensor de NOx: respuesta lenta de alto a bajo (banco 1, sensor 1)
+P22FB	Funcionamiento del sensor de NOx: elemento sensor (banco 1, sensor 1)
+P22FC	Funcionamiento del sensor de NOx: respuesta lenta de bajo a alto (banco 1, sensor 2)
+P22FD	Funcionamiento del sensor de NOx: respuesta lenta de alto a bajo (banco 1, sensor 2)
+P22FE	Funcionamiento del sensor de NOx: elemento sensor (banco 1, sensor 2)
+P22FF	Catalizador SCR de NOx: temperatura de entrada demasiado baja
+P2300	Bobina de encendido A: circuito de control del primario bajo
+P2301	Bobina de encendido A: circuito de control del primario alto
+P2302	Bobina de encendido A: circuito secundario
+P2303	Bobina de encendido B: circuito de control del primario bajo
+P2304	Bobina de encendido B: circuito de control del primario alto
+P2305	Bobina de encendido B: circuito secundario
+P2306	Bobina de encendido C: circuito de control del primario bajo
+P2307	Bobina de encendido C: circuito de control del primario alto
+P2308	Bobina de encendido C: circuito secundario
+P2309	Bobina de encendido D: circuito de control del primario bajo
+P230A	Desequilibrio aire-combustible en el cilindro 1: ajuste en el límite durante el balanceo
+P230B	Desequilibrio aire-combustible en el cilindro 2: ajuste en el límite durante el balanceo
+P230C	Desequilibrio aire-combustible en el cilindro 3: ajuste en el límite durante el balanceo
+P230D	Desequilibrio aire-combustible en el cilindro 4: ajuste en el límite durante el balanceo
+P230E	Desequilibrio aire-combustible en el cilindro 5: ajuste en el límite durante el balanceo
+P230F	Desequilibrio aire-combustible en el cilindro 6: ajuste en el límite durante el balanceo
+P2310	Bobina de encendido D: circuito de control del primario alto
+P2311	Bobina de encendido D: circuito secundario
+P2312	Bobina de encendido E: circuito de control del primario bajo
+P2313	Bobina de encendido E: circuito de control del primario alto
+P2314	Bobina de encendido E: circuito secundario
+P2315	Bobina de encendido F: circuito de control del primario bajo
+P2316	Bobina de encendido F: circuito de control del primario alto
+P2317	Bobina de encendido F: circuito secundario
+P2318	Bobina de encendido G: circuito de control del primario bajo
+P2319	Bobina de encendido G: circuito de control del primario alto
+P231A	Desequilibrio aire-combustible en el cilindro 7: ajuste en el límite durante el balanceo
+P231B	Desequilibrio aire-combustible en el cilindro 8: ajuste en el límite durante el balanceo
+P231C	Desequilibrio aire-combustible en el cilindro 9: ajuste en el límite durante el balanceo
+P231D	Desequilibrio aire-combustible en el cilindro 10: ajuste en el límite durante el balanceo
+P231E	Desequilibrio aire-combustible en el cilindro 11: ajuste en el límite durante el balanceo
+P231F	Desequilibrio aire-combustible en el cilindro 12: ajuste en el límite durante el balanceo
+P2320	Bobina de encendido G: circuito secundario
+P2321	Bobina de encendido H: circuito de control del primario bajo
+P2322	Bobina de encendido H: circuito de control del primario alto
+P2323	Bobina de encendido H: circuito secundario
+P2324	Bobina de encendido I: circuito de control del primario bajo
+P2325	Bobina de encendido I: circuito de control del primario alto
+P2326	Bobina de encendido I: circuito secundario
+P2327	Bobina de encendido J: circuito de control del primario bajo
+P2328	Bobina de encendido J: circuito de control del primario alto
+P2329	Bobina de encendido J: circuito secundario
+P232A	Pedido de TCM (computadora de la caja): apagado forzado del motor
+P232B	Inyector A del cilindro 11: aprendizaje de compensación en el límite mínimo
+P232C	Inyector A del cilindro 11: aprendizaje de compensación en el límite máximo
+P232D	Inyector A del cilindro 12: aprendizaje de compensación en el límite mínimo
+P232E	Inyector A del cilindro 12: aprendizaje de compensación en el límite máximo
+P232F	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 1, sensor 2)
+P2330	Bobina de encendido K: circuito de control del primario bajo
+P2331	Bobina de encendido K: circuito de control del primario alto
+P2332	Bobina de encendido K: circuito secundario
+P2333	Bobina de encendido L: circuito de control del primario bajo
+P2334	Bobina de encendido L: circuito de control del primario alto
+P2335	Bobina de encendido L: circuito secundario
+P2336	Cilindro 1 por encima del umbral del sensor de detonación/vibración de combustión
+P2337	Cilindro 2 por encima del umbral del sensor de detonación/vibración de combustión
+P2338	Cilindro 3 por encima del umbral del sensor de detonación/vibración de combustión
+P2339	Cilindro 4 por encima del umbral del sensor de detonación/vibración de combustión
+P233A	Regulador de presión de combustible C: circuito de control/abierto
+P233B	Regulador de presión de combustible C: circuito de control bajo
+P233C	Regulador de presión de combustible C: circuito de control alto
+P233D	Regulador de presión de combustible B: circuito de control de tensión de alimentación del solenoide/abierto
+P233E	Regulador de presión de combustible B: circuito de control de tensión de alimentación del solenoide bajo
+P233F	Regulador de presión de combustible B: circuito de control de tensión de alimentación del solenoide alto
+P2340	Cilindro 5 por encima del umbral del sensor de detonación/vibración de combustión
+P2341	Cilindro 6 por encima del umbral del sensor de detonación/vibración de combustión
+P2342	Cilindro 7 por encima del umbral del sensor de detonación/vibración de combustión
+P2343	Cilindro 8 por encima del umbral del sensor de detonación/vibración de combustión
+P2344	Cilindro 9 por encima del umbral del sensor de detonación/vibración de combustión
+P2345	Cilindro 10 por encima del umbral del sensor de detonación/vibración de combustión
+P2346	Cilindro 11 por encima del umbral del sensor de detonación/vibración de combustión
+P2347	Cilindro 12 por encima del umbral del sensor de detonación/vibración de combustión
+P2348	Cilindro 9: circuito del sensor de presión
+P2349	Cilindro 9: circuito del sensor de presión rango/funcionamiento
+P234A	Cilindro 9: circuito del sensor de presión bajo
+P234B	Cilindro 9: circuito del sensor de presión alto
+P234C	Cilindro 9: circuito del sensor de presión intermitente/errático
+P234D	Cilindro 9: presión demasiado baja
+P234E	Cilindro 9: presión demasiado alta
+P234F	Cilindro 9: variación de presión baja
+P2350	Cilindro 9: variación de presión alta
+P2351	Cilindro 9: funcionamiento de la combustión
+P2352	Cilindro 10: circuito del sensor de presión
+P2353	Cilindro 10: circuito del sensor de presión rango/funcionamiento
+P2354	Cilindro 10: circuito del sensor de presión bajo
+P2355	Cilindro 10: circuito del sensor de presión alto
+P2356	Cilindro 10: circuito del sensor de presión intermitente/errático
+P2357	Cilindro 10: presión demasiado baja
+P2358	Cilindro 10: presión demasiado alta
+P2359	Cilindro 10: variación de presión baja
+P235A	Cilindro 10: variación de presión alta
+P235B	Cilindro 10: funcionamiento de la combustión
+P235C	Cilindro 11: circuito del sensor de presión
+P235D	Cilindro 11: circuito del sensor de presión rango/funcionamiento
+P235E	Cilindro 11: circuito del sensor de presión bajo
+P235F	Cilindro 11: circuito del sensor de presión alto
+P2360	Cilindro 11: circuito del sensor de presión intermitente/errático
+P2361	Cilindro 11: presión demasiado baja
+P2362	Cilindro 11: presión demasiado alta
+P2363	Cilindro 11: variación de presión baja
+P2364	Cilindro 11: variación de presión alta
+P2365	Cilindro 11: funcionamiento de la combustión
+P2366	Cilindro 12: circuito del sensor de presión
+P2367	Cilindro 12: circuito del sensor de presión rango/funcionamiento
+P2368	Cilindro 12: circuito del sensor de presión bajo
+P2369	Cilindro 12: circuito del sensor de presión alto
+P236A	Cilindro 12: circuito del sensor de presión intermitente/errático
+P236B	Cilindro 12: presión demasiado baja
+P236C	Cilindro 12: presión demasiado alta
+P236D	Cilindro 12: variación de presión baja
+P236E	Cilindro 12: variación de presión alta
+P236F	Cilindro 12: funcionamiento de la combustión
+P2370	Regulador de caudal de combustible B: circuito de control/abierto
+P2371	Regulador de caudal de combustible B: funcionamiento del circuito de control
+P2372	Regulador de caudal de combustible B: circuito de control bajo
+P2373	Regulador de caudal de combustible B: circuito de control alto
+P2374	Turbo/compresor: circuito del sensor B de presión de entrada
+P2375	Turbo/compresor: circuito del sensor B de presión de entrada rango/funcionamiento
+P2376	Turbo/compresor: circuito del sensor B de presión de entrada bajo
+P2377	Turbo/compresor: circuito del sensor B de presión de entrada alto
+P2378	Turbo/compresor: circuito del sensor B de presión de entrada intermitente/errático
+P2379	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 2, sensor 2)
+P237A	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 1, sensor 2)
+P237B	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 2, sensor 2)
+P237C	Válvula A de bypass del intercambiador de calor de escape: circuito de control/abierto
+P237D	Válvula A de bypass del intercambiador de calor de escape: circuito de control bajo
+P237E	Válvula A de bypass del intercambiador de calor de escape: circuito de control alto
+P237F	Válvula A de bypass del intercambiador de calor de escape: funcionamiento del control
+P2380	Circuito del sensor D de EGR (recirculación de gases de escape)
+P2381	Circuito del sensor D de EGR (recirculación de gases de escape) alto
+P2382	Circuito del sensor D de EGR (recirculación de gases de escape) bajo
+P2383	Circuito del sensor D de EGR (recirculación de gases de escape) rango/funcionamiento
+P2384	Circuito del sensor D de EGR (recirculación de gases de escape) intermitente
+P2385	Circuito del sensor E de EGR (recirculación de gases de escape)
+P2386	Circuito del sensor E de EGR (recirculación de gases de escape) alto
+P2387	Circuito del sensor E de EGR (recirculación de gases de escape) bajo
+P2388	Circuito del sensor E de EGR (recirculación de gases de escape) rango/funcionamiento
+P2389	Circuito del sensor E de EGR (recirculación de gases de escape) intermitente
+P238A	Circuito del sensor B de agua en el combustible
+P238B	Circuito del sensor B de agua en el combustible rango/funcionamiento
+P238C	Circuito del sensor B de agua en el combustible bajo
+P238D	Circuito del sensor B de agua en el combustible alto
+P238E	Circuito del sensor B de agua en el combustible intermitente
+P238F	Presencia de agua en el combustible: sensor B
+P2390	Caudal de aire de admisión diésel B: circuito de control/abierto
+P2391	Caudal de aire de admisión diésel B: funcionamiento del control
+P2392	Caudal de aire de admisión diésel B: circuito de control bajo
+P2393	Caudal de aire de admisión diésel B: circuito de control alto
+P2394	Control de caudal de aire de admisión diésel B trabado abierto
+P2395	Control de caudal de aire de admisión diésel B trabado cerrado
+P2396	Caudal de aire de admisión diésel B: circuito del sensor de posición
+P2397	Caudal de aire de admisión diésel B: sensor de posición rango/funcionamiento
+P2398	Caudal de aire de admisión diésel B: circuito del sensor de posición bajo
+P2399	Caudal de aire de admisión diésel B: circuito del sensor de posición alto
+P239A	Caudal de aire de admisión diésel B: circuito del sensor de posición intermitente/errático
+P239B	Caudal de aire de admisión diésel B: corriente del motor de control rango/funcionamiento
+P239C	Sistema de control de caudal de aire de admisión diésel B: se detectó caudal de aire alto
+P239D	Sistema de control de caudal de aire de admisión diésel B: se detectó caudal de aire bajo
+P239E	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 1, sensor 2): duplicado de P232F
+P239F	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración (banco 2, sensor 2): duplicado de P2379
+P23A0	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 1, sensor 2): duplicado de P237A
+P23A1	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 2, sensor 2): duplicado de P237B
+P23A2	Válvula B de bypass del intercambiador de calor de escape: circuito de control/abierto
+P23A3	Válvula B de bypass del intercambiador de calor de escape: circuito de control bajo
+P23A4	Válvula B de bypass del intercambiador de calor de escape: circuito de control alto
+P23A5	Válvula B de bypass del intercambiador de calor de escape: funcionamiento del control
+P23A6	Válvula B de bypass del intercambiador de calor de escape trabada abierta
+P23A7	Válvula B de bypass del intercambiador de calor de escape trabada cerrada
+P23A8	Válvula B de bypass del intercambiador de calor de escape: funcionamiento del tope del sensor de posición
+P23A9	Falla de comunicación: apagado forzado del motor
+P23AA	Válvula de bypass A del turbo/compresor trabada
+P23AB	Funcionamiento del procesador del sensor de NOx (banco 1, sensor 3)
+P23AC	Circuito del sensor de NOx (banco 1, sensor 3)
+P23AD	Circuito del sensor de NOx rango/funcionamiento (banco 1, sensor 3)
+P23AE	Circuito del sensor de NOx bajo (banco 1, sensor 3)
+P23AF	Circuito del sensor de NOx alto (banco 1, sensor 3)
+P23B0	Circuito del sensor de NOx intermitente (banco 1, sensor 3)
+P23B1	Calentador del sensor de NOx: circuito de control/abierto (banco 1, sensor 3)
+P23B2	Calentador del sensor de NOx: circuito de control bajo (banco 1, sensor 3)
+P23B3	Calentador del sensor de NOx: circuito de control alto (banco 1, sensor 3)
+P23B4	Calentador del sensor de NOx: circuito de medición (banco 1, sensor 3)
+P23B5	Calentador del sensor de NOx: circuito de medición rango/funcionamiento (banco 1, sensor 3)
+P23B6	Sensor de NOx: circuito de tensión de alimentación (banco 1, sensor 3)
+P23B7	Calentador del sensor de NOx: circuito de control rango/funcionamiento (banco 1, sensor 3)
+P23B8	Calentador del sensor de NOx: circuito de medición bajo (banco 1, sensor 3)
+P23B9	Calentador del sensor de NOx: circuito de medición alto (banco 1, sensor 3)
+P23BA	Calentador del sensor de NOx: circuito de medición intermitente (banco 1, sensor 3)
+P23BB	Resistencia del calentador del sensor de NOx (banco 1, sensor 3)
+P23BC	Memoria de calibración del sensor de NOx (banco 1, sensor 3)
+P23BD	Funcionamiento del sensor de NOx: señal desviada/trabada en alto (banco 1, sensor 3)
+P23BE	Funcionamiento del sensor de NOx: señal desviada/trabada en bajo (banco 1, sensor 3)
+P23BF	Funcionamiento del sensor de NOx: respuesta lenta de bajo a alto (banco 1, sensor 3)
+P23C0	Funcionamiento del sensor de NOx: respuesta lenta de alto a bajo (banco 1, sensor 3)
+P23C1	Funcionamiento del sensor de NOx: elemento sensor (banco 1, sensor 3)
+P23C2	Sensor de NOx: respuesta demorada de alto a bajo (banco 1, sensor 3)
+P23C3	Válvula C de bypass del refrigerante del motor: circuito del sensor de posición
+P23C4	Válvula C de bypass del refrigerante del motor: circuito del sensor de posición bajo
+P23C5	Válvula C de bypass del refrigerante del motor: circuito del sensor de posición alto
+P23C6	Válvula C de bypass del refrigerante del motor: corriente/temperatura del excitador del circuito de control demasiado alta
+P23C7	Módulo de control del calentador de combustible: circuito de control de alimentación/abierto
+P23C8	Módulo de control del calentador de combustible: circuito de control de alimentación bajo
+P23C9	Módulo de control del calentador de combustible: circuito de control de alimentación alto
+P23CA	Calentador del riel de combustible: circuito de control/abierto
+P23CB	Calentador del riel de combustible: circuito de control bajo
+P23CC	Calentador del riel de combustible: circuito de control alto
+P23CD	Módulo de control del calentador de combustible: señal de retroalimentación/abierto
+P23CE	Módulo de control del calentador de combustible: funcionamiento de la señal de retroalimentación
+P23CF	Módulo de control del calentador de combustible: circuito de señal de retroalimentación bajo
+P23D0	Módulo de control del calentador de combustible: circuito de señal de retroalimentación alto
+P23D1	Calentador de combustible del cilindro 1: circuito de control/abierto
+P23D2	Calentador de combustible del cilindro 1: circuito de control alto
+P23D3	Calentador de combustible del cilindro 1: circuito de control bajo
+P23D4	Calentador de combustible del cilindro 1: funcionamiento
+P23D5	Calentador de combustible del cilindro 2: circuito de control/abierto
+P23D6	Calentador de combustible del cilindro 2: circuito de control alto
+P23D7	Calentador de combustible del cilindro 2: circuito de control bajo
+P23D8	Calentador de combustible del cilindro 2: funcionamiento
+P23D9	Calentador de combustible del cilindro 3: circuito de control/abierto
+P23DA	Calentador de combustible del cilindro 3: circuito de control alto
+P23DB	Calentador de combustible del cilindro 3: circuito de control bajo
+P23DC	Calentador de combustible del cilindro 3: funcionamiento
+P23DD	Calentador de combustible del cilindro 4: circuito de control/abierto
+P23DE	Calentador de combustible del cilindro 4: circuito de control alto
+P23DF	Calentador de combustible del cilindro 4: circuito de control bajo
+P23E0	Calentador de combustible del cilindro 4: funcionamiento
+P23E1	EGR (recirculación de gases de escape) C: circuito de control/abierto
+P23E2	EGR (recirculación de gases de escape) C: funcionamiento del circuito de control
+P23E3	EGR (recirculación de gases de escape) C: circuito de control bajo
+P23E4	EGR (recirculación de gases de escape) C: circuito de control alto
+P23E5	Control de EGR (recirculación de gases de escape) C trabado abierto
+P23E6	Control de EGR (recirculación de gases de escape) C trabado cerrado
+P23E7	EGR (recirculación de gases de escape) C: se detectó caudal insuficiente
+P23E8	EGR (recirculación de gases de escape) C: se detectó caudal excesivo
+P23E9	Árbol de levas A: circuito de salida de señal de posición/abierto (banco 2)
+P23EA	Árbol de levas A: circuito de salida de señal de posición bajo (banco 2)
+P23EB	Árbol de levas A: circuito de salida de señal de posición alto (banco 2)
+P23EC	Árbol de levas B: circuito de salida de señal de posición/abierto (banco 1)
+P23ED	Árbol de levas B: circuito de salida de señal de posición bajo (banco 1)
+P23EE	Árbol de levas B: circuito de salida de señal de posición alto (banco 1)
+P23EF	Árbol de levas B: circuito de salida de señal de posición/abierto (banco 2)
+P23F0	Árbol de levas B: circuito de salida de señal de posición bajo (banco 2)
+P23F1	Árbol de levas B: circuito de salida de señal de posición alto (banco 2)
+P23F2	Desequilibrio de la relación aire-combustible del inyector B del cilindro 1
+P23F3	Desequilibrio de la relación aire-combustible del inyector B del cilindro 2
+P23F4	Desequilibrio de la relación aire-combustible del inyector B del cilindro 3
+P23F5	Desequilibrio de la relación aire-combustible del inyector B del cilindro 4
+P23F6	Desequilibrio de la relación aire-combustible del inyector B del cilindro 5
+P23F7	Desequilibrio de la relación aire-combustible del inyector B del cilindro 6
+P23F8	Desequilibrio de la relación aire-combustible del inyector B del cilindro 7
+P23F9	Desequilibrio de la relación aire-combustible del inyector B del cilindro 8
+P23FA	Desequilibrio de la relación aire-combustible del inyector B del cilindro 9
+P23FB	Desequilibrio de la relación aire-combustible del inyector B del cilindro 10
+P23FC	Desequilibrio de la relación aire-combustible del inyector B del cilindro 11
+P23FD	Desequilibrio de la relación aire-combustible del inyector B del cilindro 12
+P23FE	Desequilibrio de la relación aire-combustible del sistema B en el banco 1
+P23FF	Desequilibrio de la relación aire-combustible del sistema B en el banco 2
+P2400	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control/abierto
+P2401	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control bajo
+P2402	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control alto
+P2403	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de medición/abierto
+P2404	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de medición rango/funcionamiento
+P2405	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de medición bajo
+P2406	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de medición alto
+P2407	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito de medición intermitente/errático
+P2408	Circuito del sensor/interruptor de la tapa de combustible
+P2409	Circuito del sensor/interruptor de la tapa de combustible rango/funcionamiento
+P240A	Calentador de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control/abierto
+P240B	Calentador de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control bajo
+P240C	Calentador de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control alto
+P240D	Fuga en el sistema de baja presión de combustible alternativo
+P240E	Fuga en el sistema de alta presión de combustible alternativo
+P240F	EGR (recirculación de gases de escape): respuesta lenta
+P2410	Circuito del sensor/interruptor de la tapa de combustible bajo
+P2411	Circuito del sensor/interruptor de la tapa de combustible alto
+P2412	Circuito del sensor/interruptor de la tapa de combustible intermitente/errático
+P2413	Funcionamiento del sistema de EGR (recirculación de gases de escape)
+P2414	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 1, sensor 1)
+P2415	Sensor de oxígeno (sonda lambda): error de muestreo de escape (banco 2, sensor 1)
+P2416	Señales del sensor de oxígeno (sonda lambda) intercambiadas (banco 1 sensor 2/banco 1 sensor 3)
+P2417	Señales del sensor de oxígeno (sonda lambda) intercambiadas (banco 2 sensor 2/banco 2 sensor 3)
+P2418	Válvula de conmutación del sistema de evaporación (EVAP): circuito de control/abierto
+P2419	Válvula de conmutación del sistema de evaporación (EVAP): circuito de control bajo
+P241A	Señales del sensor de oxígeno (sonda lambda) intercambiadas (banco 1 sensor 1/banco 1 sensor 2)
+P241B	Señales del sensor de oxígeno (sonda lambda) intercambiadas (banco 2 sensor 1/banco 2 sensor 2)
+P241C	Sistema de control del actuador de mariposa: bloqueo por hielo (banco 2)
+P241D	Inducción del SCR: apagado forzado del motor
+P241E	Válvula de refrigerante del calentador de urea (AdBlue) trabada cerrada
+P241F	Eficiencia del enfriador B de EGR (recirculación de gases de escape) por debajo del umbral
+P2420	Válvula de conmutación del sistema de evaporación (EVAP): circuito de control alto
+P2421	Válvula de ventilación del sistema de evaporación (EVAP) trabada abierta
+P2422	Válvula de ventilación del sistema de evaporación (EVAP) trabada cerrada
+P2423	Eficiencia del catalizador de adsorción de HC por debajo del umbral (banco 1)
+P2424	Eficiencia del catalizador de adsorción de HC por debajo del umbral (banco 2)
+P2425	Válvula de refrigeración de EGR (recirculación de gases de escape): circuito de control/abierto
+P2426	Válvula de refrigeración de EGR (recirculación de gases de escape): circuito de control bajo
+P2427	Válvula de refrigeración de EGR (recirculación de gases de escape): circuito de control alto
+P2428	Temperatura de gases de escape demasiado alta (banco 1)
+P2429	Temperatura de gases de escape demasiado alta (banco 2)
+P242A	Circuito del sensor de temperatura de gases de escape (banco 1, sensor 3)
+P242B	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 1, sensor 3)
+P242C	Circuito del sensor de temperatura de gases de escape bajo (banco 1, sensor 3)
+P242D	Circuito del sensor de temperatura de gases de escape alto (banco 1, sensor 3)
+P242E	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 1, sensor 3)
+P242F	Restricción del filtro de partículas: acumulación de cenizas (banco 1)
+P2430	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire (banco 1)
+P2431	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire rango/funcionamiento (banco 1)
+P2432	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire bajo (banco 1)
+P2433	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire alto (banco 1)
+P2434	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire intermitente/errático (banco 1)
+P2435	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire (banco 2)
+P2436	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire rango/funcionamiento (banco 2)
+P2437	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire bajo (banco 2)
+P2438	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire alto (banco 2)
+P2439	Sistema de aire secundario (AIR): circuito del sensor de caudal/presión de aire intermitente/errático (banco 2)
+P243A	Restricción del filtro de partículas: acumulación de cenizas (banco 2)
+P243B	Restricción del filtro de partículas: potencia limitada forzada (banco 2)
+P243C	Frecuencia de regeneración del filtro de partículas (banco 2)
+P243D	Duración de la regeneración del filtro de partículas (banco 2)
+P243E	Regeneración del filtro de partículas incompleta (banco 2)
+P243F	Restricción del filtro de partículas: acumulación de hollín demasiado alta (banco 2)
+P2440	Válvula de conmutación del sistema de aire secundario (AIR) trabada abierta (banco 1)
+P2441	Válvula de conmutación del sistema de aire secundario (AIR) trabada cerrada (banco 1)
+P2442	Válvula de conmutación del sistema de aire secundario (AIR) trabada abierta (banco 2)
+P2443	Válvula de conmutación del sistema de aire secundario (AIR) trabada cerrada (banco 2)
+P2444	Bomba del sistema de aire secundario (AIR) trabada encendida (banco 1)
+P2445	Bomba del sistema de aire secundario (AIR) trabada apagada (banco 1)
+P2446	Bomba del sistema de aire secundario (AIR) trabada encendida (banco 2)
+P2447	Bomba del sistema de aire secundario (AIR) trabada apagada (banco 2)
+P2448	Sistema de aire secundario (AIR): caudal de aire alto (banco 1)
+P2449	Sistema de aire secundario (AIR): caudal de aire alto (banco 2)
+P244A	Filtro de partículas (DPF): presión diferencial demasiado baja (banco 1)
+P244B	Filtro de partículas (DPF): presión diferencial demasiado alta (banco 1)
+P244C	Temperatura de escape demasiado baja para regenerar el filtro de partículas (banco 1)
+P244D	Temperatura de escape demasiado alta para regenerar el filtro de partículas (banco 1)
+P244E	Temperatura de escape demasiado baja para regenerar el filtro de partículas (banco 2)
+P244F	Temperatura de escape demasiado alta para regenerar el filtro de partículas (banco 2)
+P2450	Válvula de conmutación del sistema de evaporación (EVAP): funcionamiento/trabada abierta
+P2451	Válvula de conmutación del sistema de evaporación (EVAP) trabada cerrada
+P2452	Filtro de partículas (DPF): circuito del sensor de presión A
+P2453	Filtro de partículas (DPF): circuito del sensor de presión A rango/funcionamiento
+P2454	Filtro de partículas (DPF): circuito del sensor de presión A bajo
+P2455	Filtro de partículas (DPF): circuito del sensor de presión A alto
+P2456	Filtro de partículas (DPF): circuito del sensor de presión A intermitente/errático
+P2457	Eficiencia del enfriador A de EGR (recirculación de gases de escape) por debajo del umbral
+P2458	Duración de la regeneración del filtro de partículas (DPF)
+P2459	Frecuencia de regeneración del filtro de partículas (DPF)
+P245A	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control/abierto (banco 1)
+P245B	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control rango/funcionamiento (banco 1)
+P245C	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control bajo (banco 1)
+P245D	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control alto (banco 1)
+P245E	Filtro de partículas: circuito del sensor de presión B
+P245F	Filtro de partículas: circuito del sensor de presión B rango/funcionamiento
+P2460	Filtro de partículas: circuito del sensor de presión B bajo
+P2461	Filtro de partículas: circuito del sensor de presión B alto
+P2462	Filtro de partículas: circuito del sensor de presión B intermitente/errático
+P2463	Restricción del filtro de partículas (DPF): acumulación de hollín (banco 1)
+P2464	Filtro de partículas (DPF): presión diferencial demasiado baja (banco 2)
+P2465	Filtro de partículas (DPF): presión diferencial demasiado alta (banco 2)
+P2466	Circuito del sensor de temperatura de gases de escape (banco 2, sensor 3)
+P2467	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 2, sensor 3)
+P2468	Circuito del sensor de temperatura de gases de escape bajo (banco 2, sensor 3)
+P2469	Circuito del sensor de temperatura de gases de escape alto (banco 2, sensor 3)
+P246A	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 2, sensor 3)
+P246B	Condiciones del vehículo incorrectas para regenerar el filtro de partículas
+P246C	Restricción del filtro de partículas: potencia limitada forzada (banco 1)
+P246D	Filtro de partículas: correlación de sensores de presión A/B
+P246E	Circuito del sensor de temperatura de gases de escape (banco 1, sensor 4)
+P246F	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 1, sensor 4)
+P2470	Circuito del sensor de temperatura de gases de escape bajo (banco 1, sensor 4)
+P2471	Circuito del sensor de temperatura de gases de escape alto (banco 1, sensor 4)
+P2472	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 1, sensor 4)
+P2473	Circuito del sensor de temperatura de gases de escape (banco 2, sensor 4)
+P2474	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 2, sensor 4)
+P2475	Circuito del sensor de temperatura de gases de escape bajo (banco 2, sensor 4)
+P2476	Circuito del sensor de temperatura de gases de escape alto (banco 2, sensor 4)
+P2477	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 2, sensor 4)
+P2478	Temperatura de gases de escape fuera de rango (banco 1, sensor 1)
+P2479	Temperatura de gases de escape fuera de rango (banco 1, sensor 2)
+P247A	Temperatura de gases de escape fuera de rango (banco 1, sensor 3)
+P247B	Temperatura de gases de escape fuera de rango (banco 1, sensor 4)
+P247C	Temperatura de gases de escape fuera de rango (banco 2, sensor 1)
+P247D	Temperatura de gases de escape fuera de rango (banco 2, sensor 2)
+P247E	Temperatura de gases de escape fuera de rango (banco 2, sensor 3)
+P247F	Temperatura de gases de escape fuera de rango (banco 2, sensor 4)
+P2480	Circuito del sensor de temperatura de gases de escape/abierto (banco 1, sensor 5)
+P2481	Circuito del sensor de temperatura de gases de escape bajo (banco 1, sensor 5)
+P2482	Circuito del sensor de temperatura de gases de escape alto (banco 1, sensor 5)
+P2483	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 1, sensor 5)
+P2484	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 1, sensor 5)
+P2485	Circuito del sensor de temperatura de gases de escape/abierto (banco 2, sensor 5)
+P2486	Circuito del sensor de temperatura de gases de escape bajo (banco 2, sensor 5)
+P2487	Circuito del sensor de temperatura de gases de escape alto (banco 2, sensor 5)
+P2488	Circuito del sensor de temperatura de gases de escape rango/funcionamiento (banco 2, sensor 5)
+P2489	Circuito del sensor de temperatura de gases de escape intermitente/errático (banco 2, sensor 5)
+P248A	Calentador A de urea (AdBlue): circuito de medición bajo
+P248B	Calentador A de urea (AdBlue): circuito de medición alto
+P248C	Calentador B de urea (AdBlue): circuito de medición bajo
+P248D	Calentador B de urea (AdBlue): circuito de medición alto
+P248E	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control/abierto (banco 2)
+P248F	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control rango/funcionamiento (banco 2)
+P2490	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control bajo (banco 2)
+P2491	Bypass del enfriador de EGR (recirculación de gases de escape): circuito de control alto (banco 2)
+P2492	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición (banco 1)
+P2493	Bypass del enfriador de EGR (recirculación de gases de escape): sensor de posición rango/funcionamiento (banco 1)
+P2494	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición bajo (banco 1)
+P2495	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición alto (banco 1)
+P2496	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición intermitente/errático (banco 1)
+P2497	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición (banco 2)
+P2498	Bypass del enfriador de EGR (recirculación de gases de escape): sensor de posición rango/funcionamiento (banco 2)
+P2499	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición bajo (banco 2)
+P249A	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición alto (banco 2)
+P249B	Bypass del enfriador de EGR (recirculación de gases de escape): circuito del sensor de posición intermitente/errático (banco 2)
+P249C	Tiempo excesivo para entrar en lazo cerrado del control de inyección de urea (AdBlue)
+P249D	Control en lazo cerrado de inyección de urea (AdBlue) en el límite: caudal demasiado bajo
+P249E	Control en lazo cerrado de inyección de urea (AdBlue) en el límite: caudal demasiado alto
+P249F	Tiempo excesivo para entrar en lazo cerrado del control de regeneración del filtro de partículas
+P24A0	Control en lazo cerrado de regeneración del filtro de partículas en el límite: temperatura demasiado baja
+P24A1	Control en lazo cerrado de regeneración del filtro de partículas en el límite: temperatura demasiado alta
+P24A2	Regeneración del filtro de partículas incompleta (banco 1)
+P24A3	Restricción del filtro de partículas: acumulación de hollín (banco 2)
+P24A4	Restricción del filtro de partículas: acumulación de hollín demasiado alta (banco 1)
+P24A5	Control de bypass del enfriador de EGR (recirculación de gases de escape) trabado/abierto (banco 1)
+P24A6	Control de bypass del enfriador de EGR (recirculación de gases de escape) trabado/abierto (banco 2)
+P24A7	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de control/abierto
+P24A8	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): funcionamiento/trabada apagada
+P24A9	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de control bajo
+P24AA	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de control alto
+P24AB	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape) trabada encendida
+P24AC	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de retroalimentación bajo
+P24AD	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de retroalimentación alto
+P24AE	Circuito del sensor de material particulado
+P24AF	Circuito del sensor de material particulado rango/funcionamiento
+P24B0	Circuito del sensor de material particulado bajo
+P24B1	Circuito del sensor de material particulado alto
+P24B2	Circuito del sensor de material particulado intermitente
+P24B3	Calentador del sensor de material particulado: circuito de control/abierto
+P24B4	Calentador del sensor de material particulado: circuito de control rango/funcionamiento
+P24B5	Calentador del sensor de material particulado: circuito de control bajo
+P24B6	Calentador del sensor de material particulado: circuito de control alto
+P24B7	Resistencia del calentador del sensor de material particulado
+P24B8	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito del sensor de presión
+P24B9	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito del sensor de presión rango/funcionamiento
+P24BA	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito del sensor de presión bajo
+P24BB	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito del sensor de presión alto
+P24BC	Bomba de detección de fugas del sistema de evaporación (EVAP): circuito del sensor de presión intermitente
+P24BD	Válvula de conmutación de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control/abierto
+P24BE	Válvula de conmutación de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control bajo
+P24BF	Válvula de conmutación de la bomba de detección de fugas del sistema de evaporación (EVAP): circuito de control alto
+P24C0	Válvula de conmutación de la bomba de detección de fugas del sistema de evaporación (EVAP) trabada encendida
+P24C1	Válvula de conmutación de la bomba de detección de fugas del sistema de evaporación (EVAP): funcionamiento/trabada apagada
+P24C2	Sistema de medición de temperatura de gases de escape: correlación de varios sensores, banco 1
+P24C3	Sistema de medición de temperatura de gases de escape: correlación de varios sensores, banco 2
+P24C4	Sensor de posición del bypass del enfriador de EGR (recirculación de gases de escape) superó el límite de aprendizaje, banco 1
+P24C5	Sensor de posición del bypass del enfriador de EGR (recirculación de gases de escape) superó el límite de aprendizaje, banco 2
+P24C6	Sensor de material particulado: circuito de temperatura
+P24C7	Sensor de material particulado: circuito de temperatura rango/funcionamiento
+P24C8	Sensor de material particulado: circuito de temperatura bajo
+P24C9	Sensor de material particulado: circuito de temperatura alto
+P24CA	Sensor de material particulado: circuito de temperatura intermitente
+P24CB	Circuito del interruptor de la tapa del tanque de urea (AdBlue)
+P24CC	Circuito del interruptor de la tapa del tanque de urea (AdBlue) rango/funcionamiento
+P24CD	Circuito del interruptor de la tapa del tanque de urea (AdBlue) bajo
+P24CE	Circuito del interruptor de la tapa del tanque de urea (AdBlue) alto
+P24CF	Circuito del interruptor de la tapa del tanque de urea (AdBlue) intermitente/errático
+P24D0	Sensor de material particulado: circuito de tensión de alimentación bajo
+P24D1	Sensor de material particulado: regeneración incompleta
+P24D2	Calentador A de urea (AdBlue): circuito de medición
+P24D3	Calentador B de urea (AdBlue): circuito de medición
+P24D4	Bomba de refrigerante del enfriador de EGR (recirculación de gases de escape): circuito de retroalimentación
+P24D5	Circuito del sensor/interruptor B de presión del sistema de evaporación (EVAP)
+P24D6	Circuito del sensor/interruptor B de presión del sistema de evaporación (EVAP) rango/funcionamiento
+P24D7	Circuito del sensor/interruptor B de presión del sistema de evaporación (EVAP) bajo
+P24D8	Circuito del sensor/interruptor B de presión del sistema de evaporación (EVAP) alto
+P24D9	Circuito del sensor/interruptor B de presión del sistema de evaporación (EVAP) intermitente
+P24DA	Sensor de material particulado: error de muestreo de escape, banco 1
+P24DB	Válvula B de purga de urea (AdBlue): circuito/abierto
+P24DC	Válvula B de purga de urea (AdBlue): funcionamiento
+P24DD	Válvula B de purga de urea (AdBlue): circuito bajo
+P24DE	Válvula B de purga de urea (AdBlue): circuito alto
+P24DF	Válvula B de purga de urea (AdBlue) trabada abierta
+P24E0	Válvula B de purga de urea (AdBlue) trabada cerrada
+P24E1	Circuito del sensor de NH3
+P24E2	Circuito del sensor de NH3 rango/funcionamiento
+P24E3	Circuito del sensor de NH3 bajo
+P24E4	Circuito del sensor de NH3 alto
+P24E5	Circuito del sensor de NH3 intermitente/errático
+P24E6	Calentador del sensor de NH3: circuito/abierto
+P24E7	Calentador del sensor de NH3: circuito bajo
+P24E8	Calentador del sensor de NH3: circuito alto
+P24E9	Calentador del sensor de NH3: funcionamiento del circuito
+P24EA	Sensor de NH3: circuito de tensión de alimentación
+P24EB	Sensor de NH3: circuito de tensión de alimentación bajo
+P24EC	Sensor de NH3: circuito de tensión de alimentación alto
+P24ED	Memoria de calibración del sensor de NH3
+P24EE	Funcionamiento del procesador del sensor de NH3
+P24EF	Módulo de control: circuito de activación/abierto
+P24F0	Módulo de control: circuito de activación bajo
+P24F1	Módulo de control: circuito de activación alto
+P24F2	Correlación temperatura de EGR (recirculación de gases de escape)/temperatura del intercooler
+P24F3	Correlación temperatura del tanque de urea (AdBlue)/temperatura del combustible
+P24F4	Sensor de NOx: respuesta demorada de alto a bajo (banco 1, sensor 1)
+P24F5	Sensor de NOx: respuesta demorada de alto a bajo (banco 1, sensor 2)
+P24F6	Válvula de purga de aire del combustible del postratamiento de escape trabada abierta
+P24F7	Válvula de purga de aire del combustible del postratamiento de escape trabada cerrada
+P24F8	Válvula de purga de aire del combustible del postratamiento de escape: circuito de control
+P24F9	Válvula de purga de aire del combustible del postratamiento de escape: circuito de control rango/funcionamiento
+P24FA	Válvula de purga de aire del combustible del postratamiento de escape: circuito de control bajo
+P24FB	Válvula de purga de aire del combustible del postratamiento de escape: circuito de control alto
+P24FC	Calentador del sensor de material particulado: corriente/temperatura del excitador del circuito de control demasiado alta
+P24FD	Filtro de partículas A incorrecto
+P24FE	Catalizador SCR incorrecto
+P24FF	Temperatura de la urea (AdBlue) demasiado alta
+P2500	Luz del alternador/terminal L: circuito bajo
+P2501	Luz del alternador/terminal L: circuito alto
+P2502	Tensión del sistema de carga
+P2503	Tensión del sistema de carga baja
+P2504	Tensión del sistema de carga alta
+P2505	ECM/PCM (computadora del motor): señal de entrada de alimentación
+P2506	ECM/PCM (computadora del motor): señal de entrada de alimentación rango/funcionamiento
+P2507	ECM/PCM (computadora del motor): señal de entrada de alimentación baja
+P2508	ECM/PCM (computadora del motor): señal de entrada de alimentación alta
+P2509	ECM/PCM (computadora del motor): señal de entrada de alimentación intermitente
+P250A	Circuito del sensor de nivel de aceite del motor
+P250B	Circuito del sensor de nivel de aceite del motor rango/funcionamiento
+P250C	Circuito del sensor de nivel de aceite del motor bajo
+P250D	Circuito del sensor de nivel de aceite del motor alto
+P250E	Circuito del sensor de nivel de aceite del motor intermitente/errático
+P250F	Nivel de aceite del motor demasiado bajo
+P2510	ECM/PCM (computadora del motor): circuito de medición del relé de alimentación rango/funcionamiento
+P2511	ECM/PCM (computadora del motor): circuito de medición del relé de alimentación intermitente
+P2512	Registrador de datos de eventos: circuito de pedido/abierto
+P2513	Registrador de datos de eventos: circuito de pedido bajo
+P2514	Registrador de datos de eventos: circuito de pedido alto
+P2515	A/A: circuito del sensor B de presión del refrigerante (gas)
+P2516	A/A: circuito del sensor B de presión del refrigerante (gas) rango/funcionamiento
+P2517	A/A: circuito del sensor B de presión del refrigerante (gas) bajo
+P2518	A/A: circuito del sensor B de presión del refrigerante (gas) alto
+P2519	Circuito A de pedido de A/A
+P251A	Interruptor de habilitación de la toma de fuerza (PTO): circuito/abierto
+P251B	Interruptor de habilitación de la toma de fuerza (PTO): circuito bajo
+P251C	Interruptor de habilitación de la toma de fuerza (PTO): circuito alto
+P251D	Toma de fuerza (PTO): circuito de apagado del motor/abierto
+P251E	Toma de fuerza (PTO): circuito de apagado del motor bajo
+P251F	Toma de fuerza (PTO): circuito de apagado del motor alto
+P2520	Circuito A de pedido de A/A bajo
+P2521	Circuito A de pedido de A/A alto
+P2522	Circuito B de pedido de A/A
+P2523	Circuito B de pedido de A/A bajo
+P2524	Circuito B de pedido de A/A alto
+P2525	Circuito del sensor de presión del depósito de vacío
+P2526	Circuito del sensor de presión del depósito de vacío rango/funcionamiento
+P2527	Circuito del sensor de presión del depósito de vacío bajo
+P2528	Circuito del sensor de presión del depósito de vacío alto
+P2529	Circuito del sensor de presión del depósito de vacío intermitente
+P252A	Circuito del sensor de calidad del aceite del motor
+P252B	Circuito del sensor de calidad del aceite del motor rango/funcionamiento
+P252C	Circuito del sensor de calidad del aceite del motor bajo
+P252D	Circuito del sensor de calidad del aceite del motor alto
+P252E	Circuito del sensor de calidad del aceite del motor intermitente/errático
+P252F	Nivel de aceite del motor demasiado alto
+P2530	Llave de encendido: circuito de posición de marcha
+P2531	Llave de encendido: circuito de posición de marcha bajo
+P2532	Llave de encendido: circuito de posición de marcha alto
+P2533	Llave de encendido: circuito de posición contacto/arranque
+P2534	Llave de encendido: circuito de posición contacto/arranque bajo
+P2535	Llave de encendido: circuito de posición contacto/arranque alto
+P2536	Llave de encendido: circuito de posición accesorios
+P2537	Llave de encendido: circuito de posición accesorios bajo
+P2538	Llave de encendido: circuito de posición accesorios alto
+P2539	Circuito del sensor del sistema de combustible de baja presión
+P253A	Toma de fuerza (PTO): circuito de medición/abierto
+P253B	Toma de fuerza (PTO): circuito de medición rango/funcionamiento
+P253C	Toma de fuerza (PTO): circuito de medición bajo
+P253D	Toma de fuerza (PTO): circuito de medición alto
+P253E	Toma de fuerza (PTO): circuito de medición intermitente/errático
+P253F	Aceite del motor deteriorado
+P2540	Circuito del sensor del sistema de combustible de baja presión rango/funcionamiento
+P2541	Circuito del sensor del sistema de combustible de baja presión bajo
+P2542	Circuito del sensor del sistema de combustible de baja presión alto
+P2543	Circuito del sensor del sistema de combustible de baja presión intermitente
+P2544	Señal de entrada A de pedido de gestión de par
+P2545	Señal de entrada A de pedido de gestión de par rango/funcionamiento
+P2546	Señal de entrada A de pedido de gestión de par baja
+P2547	Señal de entrada A de pedido de gestión de par alta
+P2548	Señal de entrada B de pedido de gestión de par
+P2549	Señal de entrada B de pedido de gestión de par rango/funcionamiento
+P254A	Sensor/interruptor 1 del selector de velocidad de la toma de fuerza (PTO): circuito/abierto
+P254B	Sensor/interruptor 1 del selector de velocidad de la toma de fuerza (PTO): rango/funcionamiento
+P254C	Sensor/interruptor 1 del selector de velocidad de la toma de fuerza (PTO): circuito bajo
+P254D	Sensor/interruptor 1 del selector de velocidad de la toma de fuerza (PTO): circuito alto
+P254E	Sensor/interruptor 1 del selector de velocidad de la toma de fuerza (PTO): circuito intermitente/errático
+P254F	Circuito del interruptor del capó
+P2550	Señal de entrada B de pedido de gestión de par baja
+P2551	Señal de entrada B de pedido de gestión de par alta
+P2552	Circuito A de inhibición de mariposa/combustible
+P2553	Circuito A de inhibición de mariposa/combustible rango/funcionamiento
+P2554	Circuito A de inhibición de mariposa/combustible bajo
+P2555	Circuito A de inhibición de mariposa/combustible alto
+P2556	Circuito del sensor/interruptor de nivel de refrigerante
+P2557	Circuito del sensor/interruptor de nivel de refrigerante rango/funcionamiento
+P2558	Circuito del sensor/interruptor de nivel de refrigerante bajo
+P2559	Circuito del sensor/interruptor de nivel de refrigerante alto
+P255A	Sensor/interruptor 2 del selector de velocidad de la toma de fuerza (PTO): circuito/abierto
+P255B	Sensor/interruptor 2 del selector de velocidad de la toma de fuerza (PTO): rango/funcionamiento
+P255C	Sensor/interruptor 2 del selector de velocidad de la toma de fuerza (PTO): circuito bajo
+P255D	Sensor/interruptor 2 del selector de velocidad de la toma de fuerza (PTO): circuito alto
+P255E	Sensor/interruptor 2 del selector de velocidad de la toma de fuerza (PTO): circuito intermitente/errático
+P255F	Circuito A de pedido de A/A rango/funcionamiento
+P2560	Nivel de refrigerante bajo
+P2561	El módulo de control del A/A pidió encender la luz de falla (MIL)
+P2562	Control de sobrealimentación del turbo: circuito del sensor de posición A
+P2563	Control de sobrealimentación del turbo: circuito del sensor de posición A rango/funcionamiento
+P2564	Control de sobrealimentación del turbo: circuito del sensor de posición A bajo
+P2565	Control de sobrealimentación del turbo: circuito del sensor de posición A alto
+P2566	Control de sobrealimentación del turbo: circuito del sensor de posición A intermitente
+P2567	Catalizador de reducción directa de ozono: circuito del sensor de temperatura
+P2568	Catalizador de reducción directa de ozono: circuito del sensor de temperatura rango/funcionamiento
+P2569	Catalizador de reducción directa de ozono: circuito del sensor de temperatura bajo
+P256A	Sensor/interruptor selector de ralentí: circuito/abierto
+P256B	Sensor/interruptor selector de ralentí: rango/funcionamiento
+P256C	Sensor/interruptor selector de ralentí: circuito bajo
+P256D	Sensor/interruptor selector de ralentí: circuito alto
+P256E	Sensor/interruptor selector de ralentí: circuito intermitente/errático
+P256F	Circuito B de pedido de A/A rango/funcionamiento
+P2570	Catalizador de reducción directa de ozono: circuito del sensor de temperatura alto
+P2571	Catalizador de reducción directa de ozono: circuito del sensor de temperatura intermitente/errático
+P2572	Catalizador de reducción directa de ozono: circuito del sensor de deterioro
+P2573	Catalizador de reducción directa de ozono: circuito del sensor de deterioro rango/funcionamiento
+P2574	Catalizador de reducción directa de ozono: circuito del sensor de deterioro bajo
+P2575	Catalizador de reducción directa de ozono: circuito del sensor de deterioro alto
+P2576	Catalizador de reducción directa de ozono: circuito del sensor de deterioro intermitente/errático
+P2577	Eficiencia del catalizador de reducción directa de ozono por debajo del umbral
+P2578	Turbo/compresor: circuito del sensor de velocidad A
+P2579	Turbo/compresor: circuito del sensor de velocidad A rango/funcionamiento
+P257A	Depósito de vacío: circuito de control/abierto
+P257B	Depósito de vacío: circuito de control bajo
+P257C	Depósito de vacío: circuito de control alto
+P257D	Circuito del interruptor del capó rango/funcionamiento
+P257E	Circuito del interruptor del capó bajo
+P257F	Circuito del interruptor del capó alto
+P2580	Turbo/compresor: circuito del sensor de velocidad A bajo
+P2581	Turbo/compresor: circuito del sensor de velocidad A alto
+P2582	Turbo/compresor: circuito del sensor de velocidad A intermitente
+P2583	Control crucero: sensor de distancia delantero único o central
+P2584	El módulo de control de aditivo de combustible pidió encender la luz de falla (MIL)
+P2585	Módulo de control de aditivo de combustible: pedido de luz de advertencia
+P2586	Control de sobrealimentación del turbo: circuito del sensor de posición B
+P2587	Control de sobrealimentación del turbo: circuito del sensor de posición B rango/funcionamiento
+P2588	Control de sobrealimentación del turbo: circuito del sensor de posición B bajo
+P2589	Control de sobrealimentación del turbo: circuito del sensor de posición B alto
+P258A	Bomba de vacío: circuito de control A/abierto
+P258B	Bomba de vacío: circuito de control A rango/funcionamiento
+P258C	Bomba de vacío: circuito de control A bajo
+P258D	Bomba de vacío: circuito de control A alto
+P258E	Interruptor de habilitación de la toma de fuerza (PTO): funcionamiento
+P258F	Señal de salida de pedido de gestión de par
+P2590	Control de sobrealimentación del turbo: circuito del sensor de posición B intermitente/errático
+P2591	Control crucero: sensor de distancia delantero izquierdo
+P2592	Control crucero: sensor de distancia delantero derecho
+P2593	Circuito del sensor de velocidad B del turbo
+P2594	Circuito del sensor de velocidad B del turbo rango/funcionamiento
+P2595	Circuito del sensor de velocidad B del turbo bajo
+P2596	Circuito del sensor de velocidad B del turbo alto
+P2597	Circuito del sensor de velocidad B del turbo intermitente
+P2598	Control de sobrealimentación del turbo: funcionamiento del sensor de posición A, trabado en bajo
+P2599	Control de sobrealimentación del turbo: funcionamiento del sensor de posición A, trabado en alto
+P259A	Control de sobrealimentación del turbo: funcionamiento del sensor de posición B, trabado en bajo
+P259B	Control de sobrealimentación del turbo: funcionamiento del sensor de posición B, trabado en alto
+P259C	Tiempo excesivo para entrar en lazo cerrado del control de sobrealimentación del turbo A
+P259D	Tiempo excesivo para entrar en lazo cerrado del control de sobrealimentación del turbo B
+P259E	Control de sobrealimentación del turbo A: posición en el límite inferior
+P259F	Control de sobrealimentación del turbo A: posición en el límite superior
+P25A0	Control de sobrealimentación del turbo B: posición en el límite inferior
+P25A1	Control de sobrealimentación del turbo B: posición en el límite superior
+P25A2	El módulo de control A del sistema de frenos pidió encender la luz de falla (MIL)
+P25A3	Capó abierto
+P25A4	Circuito del interruptor selector de modo de combustible
+P25A5	Interruptor selector de modo de combustible: funcionamiento
+P25A6	Circuito del interruptor selector de modo de combustible bajo
+P25A7	Circuito del interruptor selector de modo de combustible alto
+P25A8	Circuito del interruptor selector de modo de combustible intermitente/errático
+P25A9	Aceite de refrigeración de pistones: circuito de control/abierto
+P25AA	Aceite de refrigeración de pistones: circuito de control bajo
+P25AB	Aceite de refrigeración de pistones: circuito de control alto
+P25AC	Aceite de refrigeración de pistones: circuito de control funcionamiento/trabado apagado
+P25AD	Aceite de refrigeración de pistones: circuito de control trabado encendido
+P25AE	Presión del aceite de refrigeración de pistones demasiado baja
+P25AF	El módulo de control de temperatura del refrigerante pidió encender la luz de falla (MIL)
+P25B0	Sensor A de nivel de combustible trabado
+P25B1	Sensor B de nivel de combustible trabado
+P25B2	Sensor A o B de nivel de combustible trabado
+P25B3	Wastegate A del turbo/compresor trabada abierta
+P25B4	Wastegate A del turbo/compresor trabada cerrada
+P25B5	Wastegate B del turbo/compresor trabada abierta
+P25B6	Wastegate B del turbo/compresor trabada cerrada
+P25B7	Llave de encendido auxiliar: circuito de posición contacto/arranque
+P25B8	Llave de encendido auxiliar: circuito de posición contacto/arranque bajo
+P25B9	Llave de encendido auxiliar: circuito de posición contacto/arranque alto
+P25BA	Interruptor de control de regeneración: circuito/abierto
+P25BB	Interruptor de control de regeneración: circuito bajo
+P25BC	Interruptor de control de regeneración: circuito alto
+P25BD	Combustible no dosificado: apagado forzado del motor
+P25BE	Desactivación de combustible alternativo: circuito de control/abierto
+P25BF	Desactivación de combustible alternativo: circuito de control alto
+P25C0	Desactivación de combustible alternativo: circuito de control bajo
+P25C1	Desactivación de combustible alternativo: circuito de señal
+P25C2	Desactivación de combustible alternativo: circuito de señal alto
+P25C3	Desactivación de combustible alternativo: circuito de señal bajo
+P25C4	Servofreno: circuito del sensor de temperatura A
+P25C5	Servofreno: circuito del sensor de temperatura A rango/funcionamiento
+P25C6	Servofreno: circuito del sensor de temperatura A bajo
+P25C7	Servofreno: circuito del sensor de temperatura A alto
+P25C8	Servofreno: circuito del sensor de temperatura A intermitente/errático
+P25C9	El módulo de control B del sistema de frenos pidió encender la luz de falla (MIL)
+P25CA	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control/abierto (banco 1)
+P25CB	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control bajo (banco 1)
+P25CC	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control alto (banco 1)
+P25CD	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control/abierto (banco 2)
+P25CE	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control bajo (banco 2)
+P25CF	Traba de estacionamiento del actuador del árbol de levas de admisión: circuito de control alto (banco 2)
+P25D0	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control/abierto (banco 1)
+P25D1	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control bajo (banco 1)
+P25D2	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control alto (banco 1)
+P25D3	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control/abierto (banco 2)
+P25D4	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control bajo (banco 2)
+P25D5	Traba de estacionamiento del actuador del árbol de levas de escape: circuito de control alto (banco 2)
+P25D6	Válvula A de bypass del intercambiador de calor de escape: funcionamiento del tope del sensor de posición
+P25D7	Circuito del sensor C de nivel de combustible
+P25D8	Sensor C de nivel de combustible: funcionamiento
+P25D9	Circuito del sensor C de nivel de combustible bajo
+P25DA	Circuito del sensor C de nivel de combustible alto
+P25DB	Circuito del sensor C de nivel de combustible intermitente
+P25DC	Sensor C de nivel de combustible trabado
+P25DD	Posición del árbol de levas A: trabado en posición bloqueada (banco 1)
+P25DE	Posición del árbol de levas A: no logra la posición bloqueada (banco 1)
+P25DF	Funcionamiento del control de posición del árbol de levas A (banco 1)
+P25E0	Posición del árbol de levas A: trabado en posición bloqueada (banco 2)
+P25E1	Posición del árbol de levas A: no logra la posición bloqueada (banco 2)
+P25E2	Funcionamiento del control de posición del árbol de levas A (banco 2)
+P25E3	Posición del árbol de levas B: trabado en posición bloqueada (banco 1)
+P25E4	Posición del árbol de levas B: no logra la posición bloqueada (banco 1)
+P25E5	Funcionamiento del control de posición del árbol de levas B (banco 1)
+P25E6	Posición del árbol de levas B: trabado en posición bloqueada (banco 2)
+P25E7	Posición del árbol de levas B: no logra la posición bloqueada (banco 2)
+P25E8	Funcionamiento del control de posición del árbol de levas B (banco 2)
+P25E9	Embrague de desacople del compresor trabado abierto
+P25EA	Embrague de desacople del compresor trabado cerrado
+P25EB	Embrague de desacople del compresor: circuito rango/funcionamiento
+P25EC	Embrague de desacople del compresor: circuito bajo
+P25ED	Embrague de desacople del compresor: circuito alto
+P25EE	Bomba de vacío: circuito de control B/abierto
+P25EF	Bomba de vacío: circuito de control B rango/funcionamiento
+P25F0	Bomba de vacío: circuito de control B bajo
+P25F1	Bomba de vacío: circuito de control B alto
+P25F2	Turbo/compresor: circuito del sensor C de presión de sobrealimentación
+P25F3	Turbo/compresor: circuito del sensor C de presión de sobrealimentación rango/funcionamiento
+P25F4	Turbo/compresor: circuito del sensor C de presión de sobrealimentación bajo
+P25F5	Turbo/compresor: circuito del sensor C de presión de sobrealimentación alto
+P25F6	Sistema de aire secundario (AIR) B
+P25F7	Sistema de aire secundario (AIR) B: se detectó caudal incorrecto
+P25F8	Válvula de bypass C del turbo/compresor: circuito de control
+P25F9	Válvula de bypass C del turbo/compresor: circuito de control bajo
+P25FA	Válvula de bypass C del turbo/compresor: circuito de control alto
+P25FB	Válvula de bypass C del turbo/compresor: circuito de control rango/funcionamiento
+P25FC	Válvula de bypass C del turbo/compresor: falla mecánica
+P25FD	Válvula de bypass C del turbo/compresor: temperatura demasiado alta
+P25FE	Embrague de desacople del compresor
+P25FF	Módulo de control del estabilizador de tensión del sistema eléctrico: funcionamiento
+P2600	Bomba A de refrigerante: circuito de control/abierto
+P2601	Bomba A de refrigerante: circuito de control funcionamiento/trabada apagada
+P2602	Bomba A de refrigerante: circuito de control bajo
+P2603	Bomba A de refrigerante: circuito de control alto
+P2604	Calentador A del aire de admisión: circuito rango/funcionamiento
+P2605	Calentador B del aire de admisión: circuito/abierto
+P2606	Calentador B del aire de admisión: circuito rango/funcionamiento
+P2607	Calentador B del aire de admisión: circuito bajo
+P2608	Calentador B del aire de admisión: circuito alto
+P2609	Sistema de calentador del aire de admisión: funcionamiento
+P260A	Toma de fuerza (PTO): circuito de control/abierto
+P260B	Toma de fuerza (PTO): circuito de control bajo
+P260C	Toma de fuerza (PTO): circuito de control alto
+P260D	Luz de toma de fuerza (PTO) acoplada: circuito de control
+P260E	Luz de regeneración del filtro de partículas: circuito de control
+P260F	Funcionamiento del procesador de monitoreo del sistema de evaporación (EVAP)
+P2610	ECM/PCM (computadora del motor): funcionamiento del temporizador interno de motor apagado
+P2611	Válvula A de distribución del refrigerante (gas) del A/A: circuito de control/abierto
+P2612	Válvula A de distribución del refrigerante (gas) del A/A: circuito de control bajo
+P2613	Válvula A de distribución del refrigerante (gas) del A/A: circuito de control alto
+P2614	Árbol de levas A: circuito de salida de señal de posición/abierto (banco 1)
+P2615	Árbol de levas A: circuito de salida de señal de posición bajo (banco 1)
+P2616	Árbol de levas A: circuito de salida de señal de posición alto (banco 1)
+P2617	Cigüeñal: circuito de salida de señal de posición/abierto
+P2618	Cigüeñal: circuito de salida de señal de posición bajo
+P2619	Cigüeñal: circuito de salida de señal de posición alto
+P261A	Bomba B de refrigerante: circuito de control/abierto
+P261B	Bomba B de refrigerante: circuito de control funcionamiento/trabada apagada
+P261C	Bomba B de refrigerante: circuito de control bajo
+P261D	Bomba B de refrigerante: circuito de control alto
+P261E	Bomba B de refrigerante: circuito de control trabado encendido
+P261F	Bomba A de refrigerante: circuito de control trabado encendido
+P2620	Circuito de salida de posición de la mariposa/abierto
+P2621	Circuito de salida de posición de la mariposa bajo
+P2622	Circuito de salida de posición de la mariposa alto
+P2623	Regulador de presión de control de inyectores: circuito/abierto
+P2624	Regulador de presión de control de inyectores: circuito bajo
+P2625	Regulador de presión de control de inyectores: circuito alto
+P2626	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo/abierto (banco 1, sensor 1)
+P2627	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo bajo (banco 1, sensor 1)
+P2628	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo alto (banco 1, sensor 1)
+P2629	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo/abierto (banco 2, sensor 1)
+P262A	Inyector: inyección piloto no aprendida
+P262B	Módulo de control: funcionamiento del temporizador de apagado
+P262C	Tensión de referencia G de sensores: circuito/abierto
+P262D	Tensión de referencia G de sensores: circuito bajo
+P262E	Tensión de referencia G de sensores: circuito alto
+P262F	Tensión de referencia G de sensores: circuito rango/funcionamiento
+P2630	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo bajo (banco 2, sensor 1)
+P2631	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo alto (banco 2, sensor 1)
+P2632	Bomba de combustible B: circuito de control/abierto
+P2633	Bomba de combustible B: circuito de control bajo
+P2634	Bomba de combustible B: circuito de control alto
+P2635	Bomba de combustible A: caudal bajo/funcionamiento
+P2636	Bomba de combustible B: caudal bajo/funcionamiento
+P2637	Señal de retroalimentación A de gestión de par
+P2638	Señal de retroalimentación A de gestión de par rango/funcionamiento
+P2639	Señal de retroalimentación A de gestión de par baja
+P263A	Luz de falla (MIL): circuito de control bajo
+P263B	Luz de falla (MIL): circuito de control alto
+P263C	Excitador de control de bujías de precalentamiento: funcionamiento
+P263D	Excitador del calentador de urea (AdBlue): funcionamiento
+P263E	Módulo de control 1 de bujías de precalentamiento: sobretemperatura
+P263F	Módulo de control 2 de bujías de precalentamiento: sobretemperatura
+P2640	Señal de retroalimentación A de gestión de par alta
+P2641	Señal de retroalimentación B de gestión de par
+P2642	Señal de retroalimentación B de gestión de par rango/funcionamiento
+P2643	Señal de retroalimentación B de gestión de par baja
+P2644	Señal de retroalimentación B de gestión de par alta
+P2645	Actuador A de balancines: circuito de control/abierto (banco 1)
+P2646	Sistema del actuador A de balancines: funcionamiento/trabado apagado (banco 1)
+P2647	Sistema del actuador A de balancines trabado encendido (banco 1)
+P2648	Actuador A de balancines: circuito de control bajo (banco 1)
+P2649	Actuador A de balancines: circuito de control alto (banco 1)
+P264A	Actuador A de balancines: circuito del sensor de posición (banco 1)
+P264B	Actuador A de balancines: circuito del sensor de posición rango/funcionamiento (banco 1)
+P264C	Actuador A de balancines: circuito del sensor de posición bajo (banco 1)
+P264D	Actuador A de balancines: circuito del sensor de posición alto (banco 1)
+P264E	Actuador A de balancines: circuito del sensor de posición intermitente/errático (banco 1)
+P264F	Número de serie del motor no programado o incompatible
+P2650	Actuador B de balancines: circuito de control/abierto (banco 1)
+P2651	Sistema del actuador B de balancines: funcionamiento/trabado apagado (banco 1)
+P2652	Sistema del actuador B de balancines trabado encendido (banco 1)
+P2653	Actuador B de balancines: circuito de control bajo (banco 1)
+P2654	Actuador B de balancines: circuito de control alto (banco 1)
+P2655	Actuador A de balancines: circuito de control/abierto (banco 2)
+P2656	Sistema del actuador A de balancines: funcionamiento/trabado apagado (banco 2)
+P2657	Sistema del actuador A de balancines trabado encendido (banco 2)
+P2658	Actuador A de balancines: circuito de control bajo (banco 2)
+P2659	Actuador A de balancines: circuito de control alto (banco 2)
+P265A	Actuador B de balancines: circuito del sensor de posición (banco 1)
+P265B	Actuador B de balancines: circuito del sensor de posición rango/funcionamiento (banco 1)
+P265C	Actuador B de balancines: circuito del sensor de posición bajo (banco 1)
+P265D	Actuador B de balancines: circuito del sensor de posición alto (banco 1)
+P265E	Actuador B de balancines: circuito del sensor de posición intermitente/errático (banco 1)
+P265F	Compresor de A/A variable: circuito de control rango/funcionamiento
+P2660	Actuador B de balancines: circuito de control/abierto (banco 2)
+P2661	Sistema del actuador B de balancines: funcionamiento/trabado apagado (banco 2)
+P2662	Sistema del actuador B de balancines trabado encendido (banco 2)
+P2663	Actuador B de balancines: circuito de control bajo (banco 2)
+P2664	Actuador B de balancines: circuito de control alto (banco 2)
+P2665	Válvula B de corte de combustible: circuito de control/abierto
+P2666	Válvula B de corte de combustible: circuito de control bajo
+P2667	Válvula B de corte de combustible: circuito de control alto
+P2668	Luz indicadora de modo de combustible: circuito de control
+P2669	Tensión de alimentación B de actuadores: circuito/abierto
+P266A	Actuador A de balancines: circuito del sensor de posición (banco 2)
+P266B	Actuador A de balancines: circuito del sensor de posición rango/funcionamiento (banco 2)
+P266C	Actuador A de balancines: circuito del sensor de posición bajo (banco 2)
+P266D	Actuador A de balancines: circuito del sensor de posición alto (banco 2)
+P266E	Actuador A de balancines: circuito del sensor de posición intermitente/errático (banco 2)
+P266F	Válvula A de distribución del refrigerante (gas) del A/A: corriente/temperatura del excitador del circuito de control demasiado alta
+P2670	Tensión de alimentación B de actuadores: circuito bajo
+P2671	Tensión de alimentación B de actuadores: circuito alto
+P2672	Desfase de la puesta a punto de la bomba inyectora
+P2673	Calibración de la puesta a punto de la bomba inyectora no aprendida
+P2674	Calibración de combustible de la bomba inyectora no aprendida
+P2675	Control de entrada del filtro de aire: circuito/abierto
+P2676	Control de entrada del filtro de aire: circuito bajo
+P2677	Control de entrada del filtro de aire: circuito alto
+P2678	Válvula de desgasificación del refrigerante: circuito de control/abierto
+P2679	Válvula de desgasificación del refrigerante: circuito de control bajo
+P267A	Actuador B de balancines: circuito del sensor de posición (banco 2)
+P267B	Actuador B de balancines: circuito del sensor de posición rango/funcionamiento (banco 2)
+P267C	Actuador B de balancines: circuito del sensor de posición bajo (banco 2)
+P267D	Actuador B de balancines: circuito del sensor de posición alto (banco 2)
+P267E	Actuador B de balancines: circuito del sensor de posición intermitente/errático (banco 2)
+P267F	Módulo de control: circuito del sensor A de temperatura interna intermitente/errático
+P2680	Válvula de desgasificación del refrigerante: circuito de control alto
+P2681	Válvula A de bypass del refrigerante del motor: circuito de control/abierto
+P2682	Válvula A de bypass del refrigerante del motor: circuito de control bajo
+P2683	Válvula A de bypass del refrigerante del motor: circuito de control alto
+P2684	Tensión de alimentación C de actuadores: circuito/abierto
+P2685	Tensión de alimentación C de actuadores: circuito bajo
+P2686	Tensión de alimentación C de actuadores: circuito alto
+P2687	Calentador de alimentación de combustible: circuito de control/abierto
+P2688	Calentador de alimentación de combustible: circuito de control bajo
+P2689	Calentador de alimentación de combustible: circuito de control alto
+P268A	Calibración de inyectores no aprendida/programada
+P268B	Calibración de la bomba de combustible de alta presión no aprendida/programada
+P268C	Datos del inyector del cilindro 1 incompatibles
+P268D	Datos del inyector del cilindro 2 incompatibles
+P268E	Datos del inyector del cilindro 3 incompatibles
+P268F	Datos del inyector del cilindro 4 incompatibles
+P2690	Datos del inyector del cilindro 5 incompatibles
+P2691	Datos del inyector del cilindro 6 incompatibles
+P2692	Datos del inyector del cilindro 7 incompatibles
+P2693	Datos del inyector del cilindro 8 incompatibles
+P2694	Datos del inyector del cilindro 9 incompatibles
+P2695	Datos del inyector del cilindro 10 incompatibles
+P2696	Datos de inyectores incompatibles
+P2697	Inyector A de combustible del postratamiento de escape: circuito/abierto
+P2698	Inyector A de combustible del postratamiento de escape: funcionamiento
+P2699	Inyector A de combustible del postratamiento de escape: circuito bajo
+P269A	Inyector A de combustible del postratamiento de escape: circuito alto
+P269B	Bujía de precalentamiento del postratamiento de escape: circuito de control/abierto
+P269C	Bujía de precalentamiento del postratamiento de escape: funcionamiento del control
+P269D	Bujía de precalentamiento del postratamiento de escape: circuito de control bajo
+P269E	Bujía de precalentamiento del postratamiento de escape: circuito de control alto
+P269F	Bujía de precalentamiento del postratamiento de escape: circuito/abierto
+P26A0	Bujía de precalentamiento del postratamiento de escape: funcionamiento
+P26A1	Bujía de precalentamiento del postratamiento de escape: circuito bajo
+P26A2	Bujía de precalentamiento del postratamiento de escape: circuito alto
+P26A3	Válvula A de bypass del refrigerante del motor: rango/funcionamiento
+P26A4	Válvula A de bypass del refrigerante del motor: circuito del sensor de posición
+P26A5	Válvula A de bypass del refrigerante del motor: circuito del sensor de posición rango/funcionamiento

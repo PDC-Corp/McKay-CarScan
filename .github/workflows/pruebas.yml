@@ -1,0 +1,30 @@
+name: Pruebas
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    name: Windows (PowerShell 5.1)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probar McKay CarScan
+        shell: powershell
+        run: .\ci\Probar.ps1
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: dist/capturas/
+          if-no-files-found: ignore
+      - name: Guardar el zip
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: McKay-CarScan
+          path: dist/*.zip

@@ -1,2 +1,32 @@
-# McKay-CarScan
-Escáner OBD2 para Windows para revisar autos usados
+# McKay CarScan
+
+Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
+
+- **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden (cuando el auto los informa).
+- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Datos en vivo** con gráficos, **ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
+- Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
+- **Autos virtuales** para probarla sin auto.
+
+La app solo lee. No borra errores ni modifica el auto.
+
+## Cómo está hecha
+
+| Parte | Dónde |
+|---|---|
+| Ventana (WPF, tema Daedalus de McKay System) | `app/McKayCarScan.ps1`, `app/ui/` |
+| Comunicación con el auto (C# 5, se compila en la PC la primera vez) | `app/core/` |
+| Base de códigos en español | `app/datos/`, armada con `herramientas/armar_codigos.py` |
+| Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
+| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
+
+En la carpeta `docs/` está el documento de traspaso.
+
+## Créditos
+
+- Base de códigos: [OBDex](https://github.com/foerbsnavi/OBDex) (CC0 1.0), traducida al español.
+- Ideas para leer las respuestas del ELM327: [python-OBD](https://github.com/brendan-w/python-OBD) y [pyobd](https://github.com/barracuda-fsh/pyobd). El código de esta app es propio y está escrito a partir de las normas SAE J1979 e ISO 15765-4.
+- Pruebas con un simulador: [ELM327-emulator](https://github.com/Ircama/ELM327-emulator) (CC BY-NC-SA 4.0). Se usa solo en las pruebas, no va dentro de la app.
+- Diseño: McKay System (PDC).
+
+Copyright (c) 2026 PDC. Licencia GPL-3.0.

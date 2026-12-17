@@ -1,0 +1,377 @@
+﻿// MCKAY CARSCAN - Obd: conectar con el auto, leer todo y armar la revisión de auto usado
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Threading;
+
+namespace McKayCarScan
+{
+    public class CodigoLeido
+    {
+        public string Codigo;
+        public string Tipo;      // "Guardado", "Pendiente", "Permanente"
+        public string Ecu;
+        public string Modulo;    // "Motor", "Caja", ...
+        public InfoCodigo Info;  // título en español, gravedad, explicación
+    }
+
+    public class FotoFalla
+    {
+        public string CodigoQueLaProvoco;
+        public List<ValorPid> Valores = new List<ValorPid>();
+    }
+
+    public class Hallazgo
+    {
+        public string Nivel;      // "ok", "atencion", "problema", "info"
+        public string Titulo;
+        public string Detalle;
+    }
+
+    public class Revision
+    {
+        public DateTime Fecha = DateTime.Now;
+        public string Patente = "";
+        public string KmTablero = "";
+        public string Notas = "";
+        public string Adaptador = "";
+        public string Protocolo = "";
+        public string Vin = "";
+        public string Marca = "";
+        public string AnioModelo = "";
+        public string Norma = "";
+        public string Combustible = "";
+        public List<string> Calibraciones = new List<string>();
+        public List<string> Computadoras = new List<string>();   // "7E8 Motor", "7E9 Caja"
+        public double TensionBateria = double.NaN;
+        public EstadoMonitores Monitores;
+        public List<CodigoLeido> Codigos = new List<CodigoLeido>();
+        public FotoFalla Foto;
+        public double KmDesdeBorrado = double.NaN;
+        public double KmConLuz = double.NaN;
+        public double ArranquesDesdeBorrado = double.NaN;
+        public double MinutosDesdeBorrado = double.NaN;
+        public double MinutosConLuz = double.NaN;
+        public double Odometro = double.NaN;
+        public List<ValorPid> Instantaneos = new List<ValorPid>();
+        public List<Hallazgo> Hallazgos = new List<Hallazgo>();
+        public string Resultado = "ok";   // ok / atencion / problema
+        public string ResultadoTexto = "";
+        public List<string> NoSoportado = new List<string>();
+    }
+
+    public class Obd : IDisposable
+    {
+        readonly Elm elm;
+        readonly HashSet<int> soportados = new HashSet<int>();
+        public readonly Dictionary<string, string> NombreEcu = new Dictionary<string, string>();
+        public bool Conectado;
+        public string Voltaje = "";
+
+        public Obd(ICanal canal) { elm = new Elm(canal); }
+        public Elm Elm { get { return elm; } }
+        public bool Soporta(int pid) { return soportados.Contains(pid); }
+        public IEnumerable<int> Soportados { get { return soportados; } }
+
+        // --- Conexión ---------------------------------------------------------------------
+        public void Conectar(Action<string, int> avisar)
+        {
+            if (avisar == null) avisar = delegate { };
+            avisar("Abriendo el adaptador...", 5);
+            elm.Canal.Abrir();
+            avisar("Reiniciando el adaptador...", 10);
+            elm.Comando("ATZ", 2500);
+            Thread.Sleep(300);
+            elm.Comando("ATE0", 800);
+            elm.Version = elm.ComandoTexto("ATI", 800);
+            foreach (var c in new[] { "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" }) elm.Comando(c, 800);
+            Voltaje = elm.ComandoTexto("ATRV", 800);
+            avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
+            var r = elm.Comando("0100", 15000);
+            bool ok = false;
+            foreach (var l in r) if (!Elm.EsError(l) && l.Replace(" ", "").IndexOf("4100", StringComparison.Ordinal) >= 0) ok = true;
+            if (!ok)
+            {
+                string detalle = string.Join(" ", r.ToArray());
+                if (detalle.IndexOf("UNABLE", StringComparison.OrdinalIgnoreCase) >= 0 || detalle.Length == 0)
+                    throw new Exception("El adaptador está conectado pero el auto no contesta. Revisá que el contacto esté puesto (o el motor en marcha) y que la ficha esté bien enchufada.");
+                throw new Exception("El auto no contestó como se esperaba (" + detalle + ").");
+            }
+            string dpn = elm.ComandoTexto("ATDPN", 800).Trim().TrimStart('A', 'a');
+            int p;
+            if (int.TryParse(dpn, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out p)) elm.Protocolo = p;
+            elm.ProtocoloTexto = Elm.NombreProtocolo(elm.Protocolo);
+            avisar("Viendo qué datos ofrece el auto...", 45);
+            LeerSoportados(elm.ArmarMensajes(r, "0100"), 0x00);
+            for (int baseP = 0x20; baseP <= 0xC0; baseP += 0x20)
+            {
+                if (!soportados.Contains(baseP)) break;
+                LeerSoportados(elm.Pedir("01" + baseP.ToString("X2"), 2000), baseP);
+            }
+            foreach (var m in elm.ArmarMensajes(r, "0100")) if (!NombreEcu.ContainsKey(m.Ecu)) NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu);
+            Conectado = true;
+            avisar("Conectado", 100);
+        }
+
+        void LeerSoportados(List<Mensaje> ms, int baseP)
+        {
+            foreach (var m in ms)
+            {
+                if (m.Datos.Length < 6 || m.Datos[0] != 0x41) continue;
+                for (int i = 0; i < 32; i++)
+                {
+                    int byteI = 2 + i / 8;
+                    int bit = 7 - (i % 8);
+                    if ((m.Datos[byteI] & (1 << bit)) != 0) soportados.Add(baseP + i + 1);
+                }
+            }
+        }
+
+        public string AdivinarModulo(string ecu)
+        {
+            string e = ecu.ToUpperInvariant();
+            if (e == "7E8" || e.EndsWith("F110")) return "Motor";
+            if (e == "7E9" || e.EndsWith("F118")) return "Caja";
+            if (e == "7EA" || e.EndsWith("F128")) return "Híbrido / otro";
+            if (e == "7EB") return "Otro módulo";
+            if (!elm.EsCan)
+            {
+                if (e == "10" || e == "11" || e == "12") return "Motor";
+                if (e == "18" || e == "19" || e == "1A") return "Caja";
+            }
+            return "Módulo " + ecu;
+        }
+
+        public string Modulo(string ecu)
+        {
+            string n;
+            if (NombreEcu.TryGetValue(ecu, out n)) return n;
+            n = AdivinarModulo(ecu);
+            NombreEcu[ecu] = n;
+            return n;
+        }
+
+        // --- Lecturas ---------------------------------------------------------------------
+        public List<ValorPid> LeerPid(int pid)
+        {
+            var res = new List<ValorPid>();
+            foreach (var m in elm.Pedir("01" + pid.ToString("X2"), 1500))
+            {
+                if (m.Datos.Length < 3 || m.Datos[0] != 0x41 || m.Datos[1] != pid) continue;
+                var v = Pids.Decodificar(pid, Elm.Sub(m.Datos, 2, m.Datos.Length - 2), m.Ecu);
+                if (v != null) res.Add(v);
+            }
+            return res;
+        }
+
+        public ValorPid LeerPidMotor(int pid)
+        {
+            var l = LeerPid(pid);
+            foreach (var v in l) if (Modulo(v.Ecu) == "Motor") return v;
+            return l.Count > 0 ? l[0] : null;
+        }
+
+        public byte[] LeerCrudo(string pedido, byte respuesta, int pid)
+        {
+            foreach (var m in elm.Pedir(pedido, 1500))
+                if (m.Datos.Length >= 2 && m.Datos[0] == respuesta && (pid < 0 || m.Datos[1] == pid))
+                    return Elm.Sub(m.Datos, pid < 0 ? 1 : 2, m.Datos.Length - (pid < 0 ? 1 : 2));
+            return null;
+        }
+
+        public EstadoMonitores LeerMonitores()
+        {
+            var d = LeerCrudo("0101", 0x41, 0x01);
+            return d == null ? null : EstadoMonitores.Desde(d);
+        }
+
+        // Modo 03 (guardados), 07 (pendientes), 0A (permanentes)
+        public List<CodigoLeido> LeerCodigos(string modo, string tipo)
+        {
+            var res = new List<CodigoLeido>();
+            byte esperado = (byte)(Convert.ToByte(modo, 16) + 0x40);
+            foreach (var m in elm.Pedir(modo, 4000))
+            {
+                if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
+                int desde = 1;
+                // En CAN el primer byte después del servicio es la cantidad de códigos
+                if (elm.EsCan && m.Datos.Length % 2 == 0) desde = 2;
+                for (int i = desde; i + 1 < m.Datos.Length; i += 2)
+                {
+                    string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]);
+                    if (c == null) continue;
+                    bool repetido = false;
+                    foreach (var x in res) if (x.Codigo == c && x.Ecu == m.Ecu) repetido = true;
+                    if (repetido) continue;
+                    res.Add(new CodigoLeido { Codigo = c, Tipo = tipo, Ecu = m.Ecu, Modulo = Modulo(m.Ecu), Info = CodigosDb.Buscar(c) });
+                }
+            }
+            return res;
+        }
+
+        public string LeerTextoModo9(int pid)
+        {
+            foreach (var m in elm.Pedir("09" + pid.ToString("X2"), 3000))
+            {
+                if (m.Datos.Length < 3 || m.Datos[0] != 0x49 || m.Datos[1] != pid) continue;
+                var sb = new StringBuilder();
+                for (int i = 2; i < m.Datos.Length; i++)
+                {
+                    char ch = (char)m.Datos[i];
+                    if (ch >= 32 && ch < 127) sb.Append(ch);
+                }
+                string s = sb.ToString().Trim();
+                if (pid == 0x02 && s.Length > 17) s = s.Substring(s.Length - 17);
+                if (s.Length > 0) return s;
+            }
+            return "";
+        }
+
+        public FotoFalla LeerFoto()
+        {
+            var d = LeerCrudo("020200", 0x42, 0x02);
+            if (d == null || d.Length < 3) return null;
+            var f = new FotoFalla { CodigoQueLaProvoco = Pids.Dtc(d[1], d[2]) };
+            if (f.CodigoQueLaProvoco == null) return null;
+            foreach (int pid in new[] { 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x2F, 0x42, 0x46, 0x5C })
+            {
+                var r = LeerCrudo("02" + pid.ToString("X2") + "00", 0x42, pid);
+                if (r == null || r.Length < 2) continue;
+                var v = Pids.Decodificar(pid, Elm.Sub(r, 1, r.Length - 1), "");
+                if (v != null) f.Valores.Add(v);
+            }
+            return f;
+        }
+
+        // --- Revisión completa de auto usado ------------------------------------------------
+        public Revision Revisar(Action<string, int> avisar, string patente, string kmTablero)
+        {
+            if (avisar == null) avisar = delegate { };
+            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto };
+            avisar("Leyendo la identificación del auto (VIN)...", 5);
+            rv.Vin = LeerTextoModo9(0x02);
+            if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
+            var cal = LeerTextoModo9(0x04);
+            if (cal.Length > 0) rv.Calibraciones.Add(cal);
+            foreach (var kv in NombreEcu) rv.Computadoras.Add(kv.Key + " · " + kv.Value);
+
+            avisar("Leyendo la batería...", 12);
+            double volt;
+            if (double.TryParse(Voltaje.Replace("V", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out volt)) rv.TensionBateria = volt;
+            else { var v42 = Soporta(0x42) ? LeerPidMotor(0x42) : null; if (v42 != null) rv.TensionBateria = v42.Valor; }
+
+            if (Soporta(0x1C)) { var d = LeerCrudo("011C", 0x41, 0x1C); if (d != null && d.Length > 0) rv.Norma = Pids.NormaObd(d[0]); }
+            if (Soporta(0x51)) { var d = LeerCrudo("0151", 0x41, 0x51); if (d != null && d.Length > 0) rv.Combustible = Pids.TipoCombustible(d[0]); }
+
+            avisar("Revisando los autochequeos (monitores)...", 20);
+            rv.Monitores = LeerMonitores();
+            if (rv.Monitores != null && rv.Combustible.Length == 0) rv.Combustible = rv.Monitores.Diesel ? "Diésel" : "Nafta";
+
+            avisar("Buscando errores guardados...", 32);
+            rv.Codigos.AddRange(LeerCodigos("03", "Guardado"));
+            avisar("Buscando errores pendientes...", 42);
+            rv.Codigos.AddRange(LeerCodigos("07", "Pendiente"));
+            avisar("Buscando errores permanentes (no se pueden borrar)...", 52);
+            rv.Codigos.AddRange(LeerCodigos("0A", "Permanente"));
+
+            avisar("Leyendo los contadores desde el último borrado...", 62);
+            rv.KmDesdeBorrado = Leer(0x31);
+            rv.ArranquesDesdeBorrado = Leer(0x30);
+            rv.MinutosDesdeBorrado = Leer(0x4E);
+            rv.KmConLuz = Leer(0x21);
+            rv.MinutosConLuz = Leer(0x4D);
+
+            avisar("Buscando el odómetro (no todos los autos lo informan)...", 72);
+            rv.Odometro = Leer(0xA6);
+            if (double.IsNaN(rv.Odometro))
+            {
+                // Algunos autos no lo anuncian como soportado pero igual contestan
+                var o = LeerPidMotor(0xA6);
+                if (o != null) rv.Odometro = o.Valor;
+            }
+
+            avisar("Mirando la foto del momento de la falla...", 80);
+            if (Soporta(0x02) || HayGuardados(rv)) { try { rv.Foto = LeerFoto(); } catch { } }
+
+            avisar("Leyendo temperatura y otros datos...", 90);
+            foreach (int pid in new[] { 0x05, 0x0C, 0x42, 0x2F, 0x5C, 0x46 })
+            {
+                if (!Soporta(pid)) continue;
+                var v = LeerPidMotor(pid);
+                if (v != null) rv.Instantaneos.Add(v);
+            }
+            foreach (var n in new[] { new KeyValuePair<int, string>(0x31, "Km desde el borrado"), new KeyValuePair<int, string>(0xA6, "Odómetro"), new KeyValuePair<int, string>(0x21, "Km con la luz de falla"), new KeyValuePair<int, string>(0x30, "Arranques desde el borrado") })
+                if (!Soporta(n.Key) && (n.Key != 0xA6 || double.IsNaN(rv.Odometro))) rv.NoSoportado.Add(n.Value);
+
+            avisar("Armando el resultado...", 97);
+            Evaluador.Evaluar(rv);
+            avisar("Listo", 100);
+            return rv;
+        }
+
+        static bool HayGuardados(Revision rv)
+        {
+            foreach (var c in rv.Codigos) if (c.Tipo == "Guardado") return true;
+            return false;
+        }
+
+        double Leer(int pid)
+        {
+            if (!Soporta(pid)) return double.NaN;
+            var v = LeerPidMotor(pid);
+            return v == null ? double.NaN : v.Valor;
+        }
+
+        public void Dispose()
+        {
+            try { if (Conectado) elm.Comando("ATPC", 500); } catch { }
+            try { elm.Canal.Dispose(); } catch { }
+            Conectado = false;
+        }
+    }
+
+    // Datos que se sacan del VIN sin internet (fabricante por las 3 primeras letras y año por la letra 10)
+    public static class Vin
+    {
+        static readonly Dictionary<string, string> Wmi = new Dictionary<string, string>
+        {
+            {"8AW","Volkswagen (Argentina)"},{"9BW","Volkswagen (Brasil)"},{"WVW","Volkswagen"},{"WV1","Volkswagen comerciales"},{"WV2","Volkswagen comerciales"},{"3VW","Volkswagen (México)"},
+            {"8AJ","Toyota (Argentina)"},{"9BR","Toyota (Brasil)"},{"JTD","Toyota"},{"JTE","Toyota"},{"JTM","Toyota"},{"JTN","Toyota"},{"MR0","Toyota (Tailandia)"},{"MR2","Toyota (Tailandia)"},{"AHT","Toyota (Sudáfrica)"},
+            {"8AP","Fiat (Argentina)"},{"9BD","Fiat (Brasil)"},{"ZFA","Fiat"},{"988","Jeep (Brasil)"},{"1C4","Jeep / Chrysler"},{"ZAC","Jeep (Italia)"},
+            {"8AF","Ford (Argentina)"},{"9BF","Ford (Brasil)"},{"WF0","Ford (Alemania)"},{"1FA","Ford"},{"1FT","Ford camionetas"},{"MPB","Ford (Tailandia)"},{"6FP","Ford (Australia)"},
+            {"8AG","Chevrolet (Argentina)"},{"9BG","Chevrolet (Brasil)"},{"KL1","Chevrolet (Corea)"},{"3GN","Chevrolet (México)"},{"1G1","Chevrolet"},
+            {"8A1","Renault (Argentina)"},{"93Y","Renault (Brasil)"},{"VF1","Renault (Francia)"},{"VF6","Renault camiones"},
+            {"8AD","Peugeot (Argentina)"},{"936","Peugeot (Brasil)"},{"VF3","Peugeot (Francia)"},{"8BC","Citroën (Argentina)"},{"935","Citroën (Brasil)"},{"VF7","Citroën (Francia)"},
+            {"94D","Nissan (Brasil)"},{"8AN","Nissan (Argentina)"},{"3N1","Nissan (México)"},{"JN1","Nissan"},{"VNV","Nissan (Francia)"},
+            {"93H","Honda (Brasil)"},{"JHM","Honda"},{"SHH","Honda (Reino Unido)"},
+            {"WBA","BMW"},{"WBS","BMW M"},{"WBX","BMW SUV"},{"WMW","MINI"},{"WDB","Mercedes-Benz"},{"WDD","Mercedes-Benz"},{"WDC","Mercedes-Benz SUV"},{"W1K","Mercedes-Benz"},{"W1N","Mercedes-Benz SUV"},{"8AC","Mercedes-Benz (Argentina)"},
+            {"WAU","Audi"},{"WUA","Audi"},{"TRU","Audi (Hungría)"},{"KMH","Hyundai"},{"KNA","Kia"},{"KNB","Kia"},{"9BH","Hyundai (Brasil)"},{"JM1","Mazda"},{"JS3","Suzuki"},{"JMB","Mitsubishi"},{"JA3","Mitsubishi"},
+            {"LSV","Volkswagen (China)"},{"LVS","Ford (China)"},{"LJ1","JAC"},{"LB3","Geely"},{"LVV","Chery"},{"LGW","Great Wall / Haval"},{"LS5","Changan"},{"LRW","Tesla (China)"},{"5YJ","Tesla"},
+            {"YV1","Volvo"},{"SAL","Land Rover"},{"SAJ","Jaguar"},{"ZAR","Alfa Romeo"},{"VSS","SEAT"},{"TMB","Škoda"},{"VR3","Peugeot (nuevo)"},{"VR7","Citroën (nuevo)"},{"9BM","Mercedes-Benz (Brasil)"}
+        };
+
+        public static string Fabricante(string vin)
+        {
+            if (vin == null || vin.Length < 3) return "";
+            string n;
+            if (Wmi.TryGetValue(vin.Substring(0, 3).ToUpperInvariant(), out n)) return n;
+            if (Wmi.TryGetValue(vin.Substring(0, 2).ToUpperInvariant() + "0", out n)) return n;
+            return "";
+        }
+
+        public static string Anio(string vin)
+        {
+            if (vin == null || vin.Length < 10) return "";
+            const string letras = "ABCDEFGHJKLMNPRSTVWXY123456789";
+            int i = letras.IndexOf(char.ToUpperInvariant(vin[9]));
+            if (i < 0) return "";
+            int a = 1980 + i;
+            // La letra se repite cada 30 años: se toma el ciclo que no quede en el futuro
+            while (a + 30 <= DateTime.Now.Year + 1) a += 30;
+            return a.ToString();
+        }
+    }
+}

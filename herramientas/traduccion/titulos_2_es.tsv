@@ -1,0 +1,1589 @@
+P0281	Contribución/balance del cilindro 7
+P0282	Circuito del inyector A del cilindro 8 bajo
+P0283	Circuito del inyector A del cilindro 8 alto
+P0284	Contribución/balance del cilindro 8
+P0285	Circuito del inyector A del cilindro 9 bajo
+P0286	Circuito del inyector A del cilindro 9 alto
+P0287	Contribución/balance del cilindro 9
+P0288	Circuito del inyector A del cilindro 10 bajo
+P0289	Circuito del inyector A del cilindro 10 alto
+P028A	Circuito de control del electroventilador del intercooler/abierto
+P028B	Electroventilador del intercooler: funcionamiento/trabado apagado
+P028C	Electroventilador del intercooler trabado encendido
+P028D	Circuito de control del electroventilador del intercooler bajo
+P028E	Circuito de control del electroventilador del intercooler alto
+P028F	Funcionamiento del driver del circuito de control del electroventilador del intercooler
+P0290	Contribución/balance del cilindro 10
+P0291	Circuito del inyector A del cilindro 11 bajo
+P0292	Circuito del inyector A del cilindro 11 alto
+P0293	Contribución/balance del cilindro 11
+P0294	Circuito del inyector A del cilindro 12 bajo
+P0295	Circuito del inyector A del cilindro 12 alto
+P0296	Contribución/balance del cilindro 12
+P0297	Sobrevelocidad del vehículo
+P0298	Sobretemperatura del aceite del motor
+P0299	Baja presión de sobrealimentación del turbo/compresor A
+P029A	Cilindro 1: ajuste de combustible en el límite máximo
+P029B	Cilindro 1: ajuste de combustible en el límite mínimo
+P029C	Cilindro 1: inyector restringido
+P029D	Cilindro 1: inyector con fuga
+P029E	Cilindro 2: ajuste de combustible en el límite máximo
+P029F	Cilindro 2: ajuste de combustible en el límite mínimo
+P02A0	Cilindro 2: inyector restringido
+P02A1	Cilindro 2: inyector con fuga
+P02A2	Cilindro 3: ajuste de combustible en el límite máximo
+P02A3	Cilindro 3: ajuste de combustible en el límite mínimo
+P02A4	Cilindro 3: inyector restringido
+P02A5	Cilindro 3: inyector con fuga
+P02A6	Cilindro 4: ajuste de combustible en el límite máximo
+P02A7	Cilindro 4: ajuste de combustible en el límite mínimo
+P02A8	Cilindro 4: inyector restringido
+P02A9	Cilindro 4: inyector con fuga
+P02AA	Cilindro 5: ajuste de combustible en el límite máximo
+P02AB	Cilindro 5: ajuste de combustible en el límite mínimo
+P02AC	Cilindro 5: inyector restringido
+P02AD	Cilindro 5: inyector con fuga
+P02AE	Cilindro 6: ajuste de combustible en el límite máximo
+P02AF	Cilindro 6: ajuste de combustible en el límite mínimo
+P02B0	Cilindro 6: inyector restringido
+P02B1	Cilindro 6: inyector con fuga
+P02B2	Cilindro 7: ajuste de combustible en el límite máximo
+P02B3	Cilindro 7: ajuste de combustible en el límite mínimo
+P02B4	Cilindro 7: inyector restringido
+P02B5	Cilindro 7: inyector con fuga
+P02B6	Cilindro 8: ajuste de combustible en el límite máximo
+P02B7	Cilindro 8: ajuste de combustible en el límite mínimo
+P02B8	Cilindro 8: inyector restringido
+P02B9	Cilindro 8: inyector con fuga
+P02BA	Cilindro 9: ajuste de combustible en el límite máximo
+P02BB	Cilindro 9: ajuste de combustible en el límite mínimo
+P02BC	Cilindro 9: inyector restringido
+P02BD	Cilindro 9: inyector con fuga
+P02BE	Cilindro 10: ajuste de combustible en el límite máximo
+P02BF	Cilindro 10: ajuste de combustible en el límite mínimo
+P02C0	Cilindro 10: inyector restringido
+P02C1	Cilindro 10: inyector con fuga
+P02C2	Cilindro 11: ajuste de combustible en el límite máximo
+P02C3	Cilindro 11: ajuste de combustible en el límite mínimo
+P02C4	Cilindro 11: inyector restringido
+P02C5	Cilindro 11: inyector con fuga
+P02C6	Cilindro 12: ajuste de combustible en el límite máximo
+P02C7	Cilindro 12: ajuste de combustible en el límite mínimo
+P02C8	Cilindro 12: inyector restringido
+P02C9	Cilindro 12: inyector con fuga
+P02CA	Sobrepresión de sobrealimentación del turbo/compresor B
+P02CB	Baja presión de sobrealimentación del turbo/compresor B
+P02CC	Aprendizaje de compensación del inyector A del cilindro 1 en el límite mínimo
+P02CD	Aprendizaje de compensación del inyector A del cilindro 1 en el límite máximo
+P02CE	Aprendizaje de compensación del inyector A del cilindro 2 en el límite mínimo
+P02CF	Aprendizaje de compensación del inyector A del cilindro 2 en el límite máximo
+P02D0	Aprendizaje de compensación del inyector A del cilindro 3 en el límite mínimo
+P02D1	Aprendizaje de compensación del inyector A del cilindro 3 en el límite máximo
+P02D2	Aprendizaje de compensación del inyector A del cilindro 4 en el límite mínimo
+P02D3	Aprendizaje de compensación del inyector A del cilindro 4 en el límite máximo
+P02D4	Aprendizaje de compensación del inyector A del cilindro 5 en el límite mínimo
+P02D5	Aprendizaje de compensación del inyector A del cilindro 5 en el límite máximo
+P02D6	Aprendizaje de compensación del inyector A del cilindro 6 en el límite mínimo
+P02D7	Aprendizaje de compensación del inyector A del cilindro 6 en el límite máximo
+P02D8	Aprendizaje de compensación del inyector A del cilindro 7 en el límite mínimo
+P02D9	Aprendizaje de compensación del inyector A del cilindro 7 en el límite máximo
+P02DA	Aprendizaje de compensación del inyector A del cilindro 8 en el límite mínimo
+P02DB	Aprendizaje de compensación del inyector A del cilindro 8 en el límite máximo
+P02DC	Aprendizaje de compensación del inyector A del cilindro 9 en el límite mínimo
+P02DD	Aprendizaje de compensación del inyector A del cilindro 9 en el límite máximo
+P02DE	Aprendizaje de compensación del inyector A del cilindro 10 en el límite mínimo
+P02DF	Aprendizaje de compensación del inyector A del cilindro 10 en el límite máximo
+P02E0	Circuito de control A del caudal de aire de admisión diésel/abierto
+P02E1	Funcionamiento del control A del caudal de aire de admisión diésel
+P02E2	Circuito de control A del caudal de aire de admisión diésel bajo
+P02E3	Circuito de control A del caudal de aire de admisión diésel alto
+P02E4	Control A del caudal de aire de admisión diésel trabado abierto
+P02E5	Control A del caudal de aire de admisión diésel trabado cerrado
+P02E6	Circuito del sensor de posición A del caudal de aire de admisión diésel
+P02E7	Circuito del sensor de posición A del caudal de aire de admisión diésel: rango/funcionamiento
+P02E8	Circuito del sensor de posición A del caudal de aire de admisión diésel bajo
+P02E9	Circuito del sensor de posición A del caudal de aire de admisión diésel alto
+P02EA	Circuito del sensor de posición A del caudal de aire de admisión diésel intermitente/errático
+P02EB	Corriente del motor de control A del caudal de aire de admisión diésel: rango/funcionamiento
+P02EC	Sistema de control A del caudal de aire de admisión diésel: caudal de aire alto detectado
+P02ED	Sistema de control A del caudal de aire de admisión diésel: caudal de aire bajo detectado
+P02EE	Circuito del inyector del cilindro 1: rango/funcionamiento
+P02EF	Circuito del inyector del cilindro 2: rango/funcionamiento
+P02F0	Circuito del inyector del cilindro 3: rango/funcionamiento
+P02F1	Circuito del inyector del cilindro 4: rango/funcionamiento
+P02F2	Circuito del inyector del cilindro 5: rango/funcionamiento
+P02F3	Circuito del inyector del cilindro 6: rango/funcionamiento
+P02F4	Circuito del inyector del cilindro 7: rango/funcionamiento
+P02F5	Circuito del inyector del cilindro 8: rango/funcionamiento
+P02F6	Circuito del inyector del cilindro 9: rango/funcionamiento
+P02F7	Circuito del inyector del cilindro 10: rango/funcionamiento
+P02F8	Circuito del inyector del cilindro 11: rango/funcionamiento
+P02F9	Circuito del inyector del cilindro 12: rango/funcionamiento
+P02FA	Funcionamiento del tope mínimo/máximo del sensor de posición del caudal de aire de admisión diésel
+P02FB	Circuito de control de inyección de arranque en frío/abierto
+P02FC	Circuito de control de inyección de arranque en frío bajo
+P02FD	Circuito de control de inyección de arranque en frío alto
+P02FE	Circuito de control de inyección de arranque en frío: rango/funcionamiento
+P02FF	Funcionamiento del temporizador de sistema de propulsión inactivo
+P0300	Falla de encendido aleatoria/en varios cilindros detectada
+P0301	Falla de encendido detectada en el cilindro 1
+P0302	Falla de encendido detectada en el cilindro 2
+P0303	Falla de encendido detectada en el cilindro 3
+P0304	Falla de encendido detectada en el cilindro 4
+P0305	Falla de encendido detectada en el cilindro 5
+P0306	Falla de encendido detectada en el cilindro 6
+P0307	Falla de encendido detectada en el cilindro 7
+P0308	Falla de encendido detectada en el cilindro 8
+P0309	Falla de encendido detectada en el cilindro 9
+P030A	Circuito de señal de control de encendido A/abierto
+P030B	Circuito de señal de control de encendido A bajo
+P030C	Circuito de señal de control de encendido A alto
+P030D	Circuito de señal de control de encendido B/abierto
+P030E	Circuito de señal de control de encendido B bajo
+P030F	Circuito de señal de control de encendido B alto
+P0310	Falla de encendido detectada en el cilindro 10
+P0311	Falla de encendido detectada en el cilindro 11
+P0312	Falla de encendido detectada en el cilindro 12
+P0313	Falla de encendido detectada con poco combustible
+P0314	Falla de encendido en un solo cilindro (cilindro no especificado)
+P0315	Variación del sistema de posición del cigüeñal no aprendida
+P0316	Falla de encendido detectada en el arranque (primeras 1000 revoluciones)
+P0317	Hardware de camino irregular no presente
+P0318	Circuito de señal del sensor A de camino irregular
+P0319	Circuito de señal del sensor B de camino irregular
+P031A	Circuito de señal de control de encendido C/abierto
+P031B	Circuito de señal de control de encendido C bajo
+P031C	Circuito de señal de control de encendido C alto
+P031D	Circuito de señal de control de encendido D/abierto
+P031E	Circuito de señal de control de encendido D bajo
+P031F	Circuito de señal de control de encendido D alto
+P0320	Circuito de entrada de velocidad del motor del encendido/distribuidor
+P0321	Circuito de entrada de velocidad del motor del encendido/distribuidor: rango/funcionamiento
+P0322	Circuito de entrada de velocidad del motor del encendido/distribuidor sin señal
+P0323	Circuito de entrada de velocidad del motor del encendido/distribuidor intermitente
+P0324	Error del sistema de control de detonación/vibración de combustión
+P0325	Circuito del sensor de detonación/vibración de combustión A
+P0326	Circuito del sensor de detonación/vibración de combustión A: rango/funcionamiento
+P0327	Circuito del sensor de detonación/vibración de combustión A bajo
+P0328	Circuito del sensor de detonación/vibración de combustión A alto
+P0329	Circuito del sensor de detonación/vibración de combustión A intermitente
+P032A	Circuito del sensor de detonación/vibración de combustión C
+P032B	Circuito del sensor de detonación/vibración de combustión C: rango/funcionamiento
+P032C	Circuito del sensor de detonación/vibración de combustión C bajo
+P032D	Circuito del sensor de detonación/vibración de combustión C alto
+P032E	Circuito del sensor de detonación/vibración de combustión C intermitente
+P032F	El motor de combustión produce par insuficiente
+P0330	Circuito del sensor de detonación/vibración de combustión B
+P0331	Circuito del sensor de detonación/vibración de combustión B: rango/funcionamiento
+P0332	Circuito del sensor de detonación/vibración de combustión B bajo
+P0333	Circuito del sensor de detonación/vibración de combustión B alto
+P0334	Circuito del sensor de detonación/vibración de combustión B intermitente
+P0335	Circuito del sensor A de posición del cigüeñal
+P0336	Circuito del sensor A de posición del cigüeñal: rango/funcionamiento
+P0337	Circuito del sensor A de posición del cigüeñal bajo
+P0338	Circuito del sensor A de posición del cigüeñal alto
+P0339	Circuito del sensor A de posición del cigüeñal intermitente
+P033A	Circuito del sensor de detonación/vibración de combustión D
+P033B	Circuito del sensor de detonación/vibración de combustión D: rango/funcionamiento
+P033C	Circuito del sensor de detonación/vibración de combustión D bajo
+P033D	Circuito del sensor de detonación/vibración de combustión D alto
+P033E	Circuito del sensor de detonación/vibración de combustión D intermitente
+P033F	Pérdida de sincronización cigüeñal/árbol de levas
+P0340	Circuito del sensor A de posición del árbol de levas banco 1 o sensor único
+P0341	Circuito del sensor A de posición del árbol de levas: rango/funcionamiento banco 1 o sensor único
+P0342	Circuito del sensor A de posición del árbol de levas bajo banco 1 o sensor único
+P0343	Circuito del sensor A de posición del árbol de levas alto banco 1 o sensor único
+P0344	Circuito del sensor A de posición del árbol de levas intermitente banco 1 o sensor único
+P0345	Circuito del sensor A de posición del árbol de levas banco 2
+P0346	Circuito del sensor A de posición del árbol de levas: rango/funcionamiento banco 2
+P0347	Circuito del sensor A de posición del árbol de levas bajo banco 2
+P0348	Circuito del sensor A de posición del árbol de levas alto banco 2
+P0349	Circuito del sensor A de posición del árbol de levas intermitente banco 2
+P034A	Sensor de posición del cigüeñal: posición de arranque del cigüeñal incorrecta
+P034B	Sensor de posición del cigüeñal: sentido de giro del cigüeñal incorrecto
+P034C	Funcionamiento del sistema de detección por ionización
+P0350	Circuito primario/secundario de la bobina de encendido/abierto
+P0351	Circuito de control primario de la bobina de encendido A/abierto
+P0352	Circuito de control primario de la bobina de encendido B/abierto
+P0353	Circuito de control primario de la bobina de encendido C/abierto
+P0354	Circuito de control primario de la bobina de encendido D/abierto
+P0355	Circuito de control primario de la bobina de encendido E/abierto
+P0356	Circuito de control primario de la bobina de encendido F/abierto
+P0357	Circuito de control primario de la bobina de encendido G/abierto
+P0358	Circuito de control primario de la bobina de encendido H/abierto
+P0359	Circuito de control primario de la bobina de encendido I/abierto
+P035A	Circuito de señal de control de encendido E/abierto
+P035B	Circuito de señal de control de encendido E bajo
+P035C	Circuito de señal de control de encendido E alto
+P035D	Circuito de señal de control de encendido F/abierto
+P035E	Circuito de señal de control de encendido F bajo
+P035F	Circuito de señal de control de encendido F alto
+P0360	Circuito de control primario de la bobina de encendido J/abierto
+P0361	Circuito de control primario de la bobina de encendido K/abierto
+P0362	Circuito de control primario de la bobina de encendido L/abierto
+P0363	Falla de encendido detectada: inyección de combustible desactivada
+P0364	Circuito de control del módulo de control del convertidor CC/CA: rango/funcionamiento
+P0365	Circuito del sensor B de posición del árbol de levas banco 1
+P0366	Circuito del sensor B de posición del árbol de levas: rango/funcionamiento banco 1
+P0367	Circuito del sensor B de posición del árbol de levas bajo banco 1
+P0368	Circuito del sensor B de posición del árbol de levas alto banco 1
+P0369	Circuito del sensor B de posición del árbol de levas intermitente banco 1
+P036A	Circuito de señal de control de encendido G/abierto
+P036B	Circuito de señal de control de encendido G bajo
+P036C	Circuito de señal de control de encendido G alto
+P036D	Circuito de señal de control de encendido H/abierto
+P036E	Circuito de señal de control de encendido H bajo
+P036F	Circuito de señal de control de encendido H alto
+P0370	Señal A de referencia de sincronismo de alta resolución
+P0371	Señal A de referencia de sincronismo de alta resolución: demasiados pulsos
+P0372	Señal A de referencia de sincronismo de alta resolución: muy pocos pulsos
+P0373	Señal A de referencia de sincronismo de alta resolución: pulsos intermitentes/erráticos
+P0374	Señal A de referencia de sincronismo de alta resolución: sin pulsos
+P0375	Señal B de referencia de sincronismo de alta resolución
+P0376	Señal B de referencia de sincronismo de alta resolución: demasiados pulsos
+P0377	Señal B de referencia de sincronismo de alta resolución: muy pocos pulsos
+P0378	Señal B de referencia de sincronismo de alta resolución: pulsos intermitentes/erráticos
+P0379	Señal B de referencia de sincronismo de alta resolución: sin pulsos
+P037A	Circuito de control del testigo de bujía de precalentamiento/calentador bajo
+P037B	Circuito de control del testigo de bujía de precalentamiento/calentador alto
+P037C	Funcionamiento del sistema de perfil del árbol de levas en arranque en frío
+P037D	Circuito de detección de bujía de precalentamiento
+P037E	Circuito de detección de bujía de precalentamiento bajo
+P037F	Circuito de detección de bujía de precalentamiento alto
+P0380	Circuito A de bujía de precalentamiento/calentador
+P0381	Circuito de control del testigo de bujía de precalentamiento/calentador/abierto
+P0382	Circuito B de bujía de precalentamiento/calentador
+P0383	Circuito de control del módulo de control de bujías de precalentamiento 1 bajo
+P0384	Circuito de control del módulo de control de bujías de precalentamiento 1 alto
+P0385	Circuito del sensor B de posición del cigüeñal
+P0386	Circuito del sensor B de posición del cigüeñal: rango/funcionamiento
+P0387	Circuito del sensor B de posición del cigüeñal bajo
+P0388	Circuito del sensor B de posición del cigüeñal alto
+P0389	Circuito del sensor B de posición del cigüeñal intermitente
+P038A	Circuito de señal de control de encendido I/abierto
+P038B	Circuito de señal de control de encendido I bajo
+P038C	Circuito de señal de control de encendido I alto
+P038D	Circuito de señal de control de encendido J/abierto
+P038E	Circuito de señal de control de encendido J bajo
+P038F	Circuito de señal de control de encendido J alto
+P0390	Circuito del sensor B de posición del árbol de levas banco 2
+P0391	Circuito del sensor B de posición del árbol de levas: rango/funcionamiento banco 2
+P0392	Circuito del sensor B de posición del árbol de levas bajo banco 2
+P0393	Circuito del sensor B de posición del árbol de levas alto banco 2
+P0394	Circuito del sensor B de posición del árbol de levas intermitente banco 2
+P0395	Circuito del sensor de presión del cilindro 1
+P0396	Circuito del sensor de presión del cilindro 1: rango/funcionamiento
+P0397	Circuito del sensor de presión del cilindro 1 bajo
+P0398	Circuito del sensor de presión del cilindro 1 alto
+P0399	Circuito del sensor de presión del cilindro 1 intermitente/errático
+P039A	Presión del cilindro 1 demasiado baja
+P039B	Presión del cilindro 1 demasiado alta
+P039C	Variación de presión del cilindro 1 baja
+P039D	Variación de presión del cilindro 1 alta
+P039E	Funcionamiento de la combustión del cilindro 1
+P039F	Circuito del sensor de presión del cilindro 2
+P03A0	Circuito del sensor de presión del cilindro 2: rango/funcionamiento
+P03A1	Circuito del sensor de presión del cilindro 2 bajo
+P03A2	Circuito del sensor de presión del cilindro 2 alto
+P03A3	Circuito del sensor de presión del cilindro 2 intermitente/errático
+P03A4	Presión del cilindro 2 demasiado baja
+P03A5	Presión del cilindro 2 demasiado alta
+P03A6	Variación de presión del cilindro 2 baja
+P03A7	Variación de presión del cilindro 2 alta
+P03A8	Funcionamiento de la combustión del cilindro 2
+P03A9	Circuito del sensor de presión del cilindro 3
+P03AA	Circuito del sensor de presión del cilindro 3: rango/funcionamiento
+P03AB	Circuito del sensor de presión del cilindro 3 bajo
+P03AC	Circuito del sensor de presión del cilindro 3 alto
+P03AD	Circuito del sensor de presión del cilindro 3 intermitente/errático
+P03AE	Presión del cilindro 3 demasiado baja
+P03AF	Presión del cilindro 3 demasiado alta
+P03B0	Variación de presión del cilindro 3 baja
+P03B1	Variación de presión del cilindro 3 alta
+P03B2	Funcionamiento de la combustión del cilindro 3
+P03B3	Circuito del sensor de presión del cilindro 4
+P03B4	Circuito del sensor de presión del cilindro 4: rango/funcionamiento
+P03B5	Circuito del sensor de presión del cilindro 4 bajo
+P03B6	Circuito del sensor de presión del cilindro 4 alto
+P03B7	Circuito del sensor de presión del cilindro 4 intermitente/errático
+P03B8	Presión del cilindro 4 demasiado baja
+P03B9	Presión del cilindro 4 demasiado alta
+P03BA	Variación de presión del cilindro 4 baja
+P03BB	Variación de presión del cilindro 4 alta
+P03BC	Funcionamiento de la combustión del cilindro 4
+P03BD	Circuito del sensor de presión del cilindro 5
+P03BE	Circuito del sensor de presión del cilindro 5: rango/funcionamiento
+P03BF	Circuito del sensor de presión del cilindro 5 bajo
+P03C0	Circuito del sensor de presión del cilindro 5 alto
+P03C1	Circuito del sensor de presión del cilindro 5 intermitente/errático
+P03C2	Presión del cilindro 5 demasiado baja
+P03C3	Presión del cilindro 5 demasiado alta
+P03C4	Variación de presión del cilindro 5 baja
+P03C5	Variación de presión del cilindro 5 alta
+P03C6	Funcionamiento de la combustión del cilindro 5
+P03C7	Circuito del sensor de presión del cilindro 6
+P03C8	Circuito del sensor de presión del cilindro 6: rango/funcionamiento
+P03C9	Circuito del sensor de presión del cilindro 6 bajo
+P03CA	Circuito del sensor de presión del cilindro 6 alto
+P03CB	Circuito del sensor de presión del cilindro 6 intermitente/errático
+P03CC	Presión del cilindro 6 demasiado baja
+P03CD	Presión del cilindro 6 demasiado alta
+P03CE	Variación de presión del cilindro 6 baja
+P03CF	Variación de presión del cilindro 6 alta
+P03D0	Funcionamiento de la combustión del cilindro 6
+P03D1	Circuito del sensor de presión del cilindro 7
+P03D2	Circuito del sensor de presión del cilindro 7: rango/funcionamiento
+P03D3	Circuito del sensor de presión del cilindro 7 bajo
+P03D4	Circuito del sensor de presión del cilindro 7 alto
+P03D5	Circuito del sensor de presión del cilindro 7 intermitente/errático
+P03D6	Presión del cilindro 7 demasiado baja
+P03D7	Presión del cilindro 7 demasiado alta
+P03D8	Variación de presión del cilindro 7 baja
+P03D9	Variación de presión del cilindro 7 alta
+P03DA	Funcionamiento de la combustión del cilindro 7
+P03DB	Circuito del sensor de presión del cilindro 8
+P03DC	Circuito del sensor de presión del cilindro 8: rango/funcionamiento
+P03DD	Circuito del sensor de presión del cilindro 8 bajo
+P03DE	Circuito del sensor de presión del cilindro 8 alto
+P03DF	Circuito del sensor de presión del cilindro 8 intermitente/errático
+P03E0	Presión del cilindro 8 demasiado baja
+P03E1	Presión del cilindro 8 demasiado alta
+P03E2	Variación de presión del cilindro 8 baja
+P03E3	Variación de presión del cilindro 8 alta
+P03E4	Funcionamiento de la combustión del cilindro 8
+P03E5	Circuito del sensor de posición C del actuador de posición del árbol de levas A banco 1
+P03E6	Sensor de posición C del actuador de posición del árbol de levas A: rango/funcionamiento banco 1
+P03E7	Circuito del sensor de posición C del actuador de posición del árbol de levas A bajo banco 1
+P03E8	Circuito del sensor de posición C del actuador de posición del árbol de levas A alto banco 1
+P03E9	Sensor de posición A del actuador de perfil del árbol de levas A superó el límite de aprendizaje
+P03EA	Sensor de posición B del actuador de perfil del árbol de levas A superó el límite de aprendizaje
+P03EB	Sensor de posición C del actuador de perfil del árbol de levas A superó el límite de aprendizaje
+P03EC	Circuito de control del actuador C de perfil del árbol de levas A/abierto banco 1
+P03ED	Circuito de control del actuador C de perfil del árbol de levas A bajo banco 1
+P03EE	Circuito de control del actuador C de perfil del árbol de levas A alto banco 1
+P03EF	Control del actuador C de perfil del árbol de levas A: funcionamiento/trabado desactivado banco 1
+P03F0	Control del actuador C de perfil del árbol de levas A trabado activado banco 1
+P03F1	Circuito de control del actuador C de perfil del árbol de levas B/abierto banco 1
+P03F2	Circuito de control del actuador C de perfil del árbol de levas B bajo banco 1
+P03F3	Circuito de control del actuador C de perfil del árbol de levas B alto banco 1
+P03F4	Control del actuador C de perfil del árbol de levas B: funcionamiento/trabado desactivado banco 1
+P03F5	Control del actuador C de perfil del árbol de levas B trabado activado banco 1
+P03F6	Circuito del sensor de posición C del actuador de posición del árbol de levas B banco 1
+P03F7	Sensor de posición C del actuador de posición del árbol de levas B: rango/funcionamiento banco 1
+P03F8	Circuito del sensor de posición C del actuador de posición del árbol de levas B bajo banco 1
+P03F9	Circuito del sensor de posición C del actuador de posición del árbol de levas B alto banco 1
+P03FA	Circuito de señal de control de encendido K/abierto
+P03FB	Circuito de señal de control de encendido K bajo
+P03FC	Circuito de señal de control de encendido K alto
+P03FD	Circuito de señal de control de encendido L/abierto
+P03FE	Circuito de señal de control de encendido L bajo
+P03FF	Circuito de señal de control de encendido L alto
+P0400	Caudal de EGR (recirculación de gases de escape) A
+P0401	Caudal insuficiente de EGR (recirculación de gases de escape) A detectado
+P0402	Caudal excesivo de EGR (recirculación de gases de escape) A detectado
+P0403	Circuito de control de EGR A/abierto
+P0404	Circuito de control de EGR A: rango/funcionamiento
+P0405	Circuito del sensor A de EGR bajo
+P0406	Circuito del sensor A de EGR alto
+P0407	Circuito del sensor B de EGR bajo
+P0408	Circuito del sensor B de EGR alto
+P0409	Circuito del sensor A de EGR
+P040A	Circuito del sensor A de temperatura de EGR
+P040B	Circuito del sensor A de temperatura de EGR: rango/funcionamiento
+P040C	Circuito del sensor A de temperatura de EGR bajo
+P040D	Circuito del sensor A de temperatura de EGR alto
+P040E	Circuito del sensor A de temperatura de EGR intermitente/errático
+P040F	Correlación de los sensores A/B de temperatura de EGR
+P0410	Sistema de aire secundario (AIR) A
+P0411	Sistema de aire secundario (AIR) A: caudal incorrecto detectado
+P0412	Circuito de la válvula de conmutación A del sistema de aire secundario (AIR)
+P0413	Circuito de la válvula de conmutación A del sistema de aire secundario (AIR) abierto
+P0414	Circuito de la válvula de conmutación A del sistema de aire secundario (AIR) en cortocircuito
+P0415	Circuito de la válvula de conmutación B del sistema de aire secundario (AIR)
+P0416	Circuito de la válvula de conmutación B del sistema de aire secundario (AIR) abierto
+P0417	Circuito de la válvula de conmutación B del sistema de aire secundario (AIR) en cortocircuito
+P0418	Circuito de control A del sistema de aire secundario (AIR)
+P0419	Circuito de control B del sistema de aire secundario (AIR)
+P041A	Circuito del sensor B de temperatura de EGR
+P041B	Circuito del sensor B de temperatura de EGR: rango/funcionamiento
+P041C	Circuito del sensor B de temperatura de EGR bajo
+P041D	Circuito del sensor B de temperatura de EGR alto
+P041E	Circuito del sensor B de temperatura de EGR intermitente/errático
+P041F	Circuito de la válvula de conmutación A del sistema de aire secundario (AIR) bajo
+P0420	Eficiencia del sistema del catalizador por debajo del umbral banco 1
+P0421	Eficiencia del catalizador 1 por debajo del umbral banco 1
+P0422	Eficiencia del catalizador 2 por debajo del umbral banco 1
+P0423	Eficiencia del catalizador calefaccionado por debajo del umbral banco 1
+P0424	Temperatura del catalizador calefaccionado por debajo del umbral banco 1
+P0425	Circuito del sensor de temperatura del catalizador banco 1 sensor 1
+P0426	Circuito del sensor de temperatura del catalizador: rango/funcionamiento banco 1 sensor 1
+P0427	Circuito del sensor de temperatura del catalizador bajo banco 1 sensor 1
+P0428	Circuito del sensor de temperatura del catalizador alto banco 1 sensor 1
+P0429	Circuito de control del calentador del catalizador/abierto banco 1
+P042A	Circuito del sensor de temperatura del catalizador banco 1 sensor 2
+P042B	Circuito del sensor de temperatura del catalizador: rango/funcionamiento banco 1 sensor 2
+P042C	Circuito del sensor de temperatura del catalizador bajo banco 1 sensor 2
+P042D	Circuito del sensor de temperatura del catalizador alto banco 1 sensor 2
+P042E	Control de EGR A trabado abierto
+P042F	Control de EGR A trabado cerrado
+P0430	Eficiencia del sistema del catalizador por debajo del umbral banco 2
+P0431	Eficiencia del catalizador 1 por debajo del umbral banco 2
+P0432	Eficiencia del catalizador 2 por debajo del umbral banco 2
+P0433	Eficiencia del catalizador calefaccionado por debajo del umbral banco 2
+P0434	Temperatura del catalizador calefaccionado por debajo del umbral banco 2
+P0435	Circuito del sensor de temperatura del catalizador banco 2 sensor 1
+P0436	Circuito del sensor de temperatura del catalizador: rango/funcionamiento banco 2 sensor 1
+P0437	Circuito del sensor de temperatura del catalizador bajo banco 2 sensor 1
+P0438	Circuito del sensor de temperatura del catalizador alto banco 2 sensor 1
+P0439	Circuito de control del calentador del catalizador/abierto banco 2
+P043A	Circuito del sensor de temperatura del catalizador banco 2 sensor 2
+P043B	Circuito del sensor de temperatura del catalizador: rango/funcionamiento banco 2 sensor 2
+P043C	Circuito del sensor de temperatura del catalizador bajo banco 2 sensor 2
+P043D	Circuito del sensor de temperatura del catalizador alto banco 2 sensor 2
+P043E	Orificio de referencia de detección de fugas del sistema de evaporación (EVAP): caudal bajo
+P043F	Orificio de referencia de detección de fugas del sistema de evaporación (EVAP): caudal alto
+P0440	Sistema de evaporación (EVAP)
+P0441	Sistema de evaporación (EVAP): caudal de purga incorrecto
+P0442	Sistema de evaporación (EVAP): fuga detectada (fuga chica)
+P0443	Circuito de la válvula de control de purga A del sistema de evaporación (EVAP)
+P0444	Circuito de la válvula de control de purga A del sistema de evaporación (EVAP) abierto
+P0445	Circuito de la válvula de control de purga A del sistema de evaporación (EVAP) en cortocircuito
+P0446	Circuito de control de ventilación del sistema de evaporación (EVAP)
+P0447	Circuito de control de ventilación del sistema de evaporación (EVAP) abierto
+P0448	Circuito de control de ventilación del sistema de evaporación (EVAP) en cortocircuito
+P0449	Circuito de control de la válvula de ventilación del sistema de evaporación (EVAP)/abierto
+P044A	Circuito del sensor C de EGR
+P044B	Circuito del sensor C de EGR: rango/funcionamiento
+P044C	Circuito del sensor C de EGR bajo
+P044D	Circuito del sensor C de EGR alto
+P044E	Circuito del sensor C de EGR intermitente/errático
+P044F	Circuito de la válvula de conmutación A del sistema de aire secundario (AIR) alto
+P0450	Circuito del sensor/interruptor A de presión del sistema de evaporación (EVAP)
+P0451	Circuito del sensor/interruptor A de presión del sistema de evaporación (EVAP): rango/funcionamiento
+P0452	Circuito del sensor/interruptor A de presión del sistema de evaporación (EVAP) bajo
+P0453	Circuito del sensor/interruptor A de presión del sistema de evaporación (EVAP) alto
+P0454	Circuito del sensor/interruptor A de presión del sistema de evaporación (EVAP) intermitente
+P0455	Sistema de evaporación (EVAP): fuga detectada (fuga grande)
+P0456	Sistema de evaporación (EVAP): fuga detectada (fuga muy chica)
+P0457	Sistema de evaporación (EVAP): fuga detectada (tapa de combustible floja/ausente)
+P0458	Circuito de la válvula de control de purga A del sistema de evaporación (EVAP) bajo
+P0459	Circuito de la válvula de control de purga A del sistema de evaporación (EVAP) alto
+P045A	Circuito de control de EGR B
+P045B	Circuito de control de EGR B: rango/funcionamiento
+P045C	Circuito de control de EGR B bajo
+P045D	Circuito de control de EGR B alto
+P045E	Control de EGR B trabado abierto
+P045F	Control de EGR B trabado cerrado
+P0460	Circuito del sensor A de nivel de combustible
+P0461	Circuito del sensor A de nivel de combustible: rango/funcionamiento
+P0462	Circuito del sensor A de nivel de combustible bajo
+P0463	Circuito del sensor A de nivel de combustible alto
+P0464	Circuito del sensor A de nivel de combustible intermitente
+P0465	Circuito del sensor de caudal de purga del sistema de evaporación (EVAP)
+P0466	Circuito del sensor de caudal de purga del sistema de evaporación (EVAP): rango/funcionamiento
+P0467	Circuito del sensor de caudal de purga del sistema de evaporación (EVAP) bajo
+P0468	Circuito del sensor de caudal de purga del sistema de evaporación (EVAP) alto
+P0469	Circuito del sensor de caudal de purga del sistema de evaporación (EVAP) intermitente
+P046A	Correlación de los sensores 1/2 de temperatura del catalizador banco 1
+P046B	Correlación de los sensores 1/2 de temperatura del catalizador banco 2
+P046C	Circuito del sensor A de EGR: rango/funcionamiento
+P046D	Circuito del sensor A de EGR intermitente/errático
+P046E	Circuito del sensor B de EGR: rango/funcionamiento
+P046F	Circuito del sensor B de EGR intermitente/errático
+P0470	Circuito del sensor A de presión de escape
+P0471	Circuito del sensor A de presión de escape: rango/funcionamiento
+P0472	Circuito del sensor A de presión de escape bajo
+P0473	Circuito del sensor A de presión de escape alto
+P0474	Circuito del sensor A de presión de escape intermitente/errático
+P0475	Válvula A de control de presión de escape
+P0476	Válvula A de control de presión de escape: rango/funcionamiento
+P0477	Válvula A de control de presión de escape baja
+P0478	Válvula A de control de presión de escape alta
+P0479	Válvula A de control de presión de escape intermitente
+P047A	Circuito del sensor B de presión de escape
+P047B	Circuito del sensor B de presión de escape: rango/funcionamiento
+P047C	Circuito del sensor B de presión de escape bajo
+P047D	Circuito del sensor B de presión de escape alto
+P047E	Circuito del sensor B de presión de escape intermitente/errático
+P047F	Válvula A de control de presión de escape trabada abierta
+P0480	Circuito de control del electroventilador 1
+P0481	Circuito de control del electroventilador 2
+P0482	Circuito de control del electroventilador 3
+P0483	Verificación de racionalidad del electroventilador
+P0484	Corriente del circuito del electroventilador alta
+P0485	Circuito de alimentación/masa del electroventilador
+P0486	Circuito del sensor B de EGR
+P0487	Circuito de control A de la mariposa de EGR/abierto
+P0488	Circuito de control A de la mariposa de EGR: rango/funcionamiento
+P0489	Circuito de control de EGR A bajo
+P048A	Válvula A de control de presión de escape trabada cerrada
+P048B	Circuito del sensor/interruptor de posición de la válvula A de control de presión de escape
+P048C	Circuito del sensor/interruptor de posición de la válvula A de control de presión de escape: rango/funcionamiento
+P048D	Circuito del sensor/interruptor de posición de la válvula A de control de presión de escape bajo
+P048E	Circuito del sensor/interruptor de posición de la válvula A de control de presión de escape alto
+P048F	Circuito del sensor/interruptor de posición de la válvula A de control de presión de escape intermitente/errático
+P0490	Circuito de control de EGR A alto
+P0491	Sistema de aire secundario (AIR): caudal insuficiente banco 1
+P0492	Sistema de aire secundario (AIR): caudal insuficiente banco 2
+P0493	Sobrevelocidad del electroventilador
+P0494	Electroventilador 1: velocidad insuficiente
+P0495	Electroventilador 1: sobrevelocidad
+P0496	Sistema de evaporación (EVAP): caudal de purga alto
+P0497	Sistema de evaporación (EVAP): caudal de purga bajo
+P0498	Circuito de control de la válvula de ventilación del sistema de evaporación (EVAP) bajo
+P0499	Circuito de control de la válvula de ventilación del sistema de evaporación (EVAP) alto
+P049A	Caudal de EGR B
+P049B	Caudal insuficiente de EGR B detectado
+P049C	Caudal excesivo de EGR B detectado
+P049D	Posición del control de EGR A superó el límite de aprendizaje
+P049E	Posición del control de EGR B superó el límite de aprendizaje
+P049F	Válvula B de control de presión de escape
+P04A0	Válvula B de control de presión de escape: rango/funcionamiento
+P04A1	Válvula B de control de presión de escape baja
+P04A2	Válvula B de control de presión de escape alta
+P04A3	Válvula B de control de presión de escape intermitente
+P04A4	Válvula B de control de presión de escape trabada abierta
+P04A5	Válvula B de control de presión de escape trabada cerrada
+P04A6	Circuito del sensor/interruptor de posición de la válvula B de control de presión de escape
+P04A7	Circuito del sensor/interruptor de posición de la válvula B de control de presión de escape: rango/funcionamiento
+P04A8	Circuito del sensor/interruptor de posición de la válvula B de control de presión de escape bajo
+P04A9	Circuito del sensor/interruptor de posición de la válvula B de control de presión de escape alto
+P04AA	Circuito del sensor/interruptor de posición de la válvula B de control de presión de escape intermitente/errático
+P04AB	Circuito de la válvula de control de purga B del sistema de evaporación (EVAP)/abierto
+P04AC	Circuito de la válvula de control de purga B del sistema de evaporación (EVAP) bajo
+P04AD	Circuito de la válvula de control de purga B del sistema de evaporación (EVAP) alto
+P04AE	Válvula de control de purga B del sistema de evaporación (EVAP): funcionamiento/trabada abierta
+P04AF	Válvula de control de purga B del sistema de evaporación (EVAP) trabada cerrada
+P04B0	Circuito de la válvula de control de vapores de carga de combustible/abierto
+P04B1	Circuito de la válvula de control de vapores de carga de combustible bajo
+P04B2	Circuito de la válvula de control de vapores de carga de combustible alto
+P04B3	Válvula de control de vapores de carga de combustible: funcionamiento/trabada abierta
+P04B4	Válvula de control de vapores de carga de combustible trabada cerrada
+P04B5	Tapa de la boca de carga de combustible trabada abierta
+P04B6	Tapa de la boca de carga de combustible trabada cerrada
+P04B7	Circuito del sensor/interruptor de posición de la tapa de carga de combustible intermitente/errático
+P04B8	Circuito del sensor/interruptor de posición de la tapa de carga de combustible
+P04B9	Circuito del sensor/interruptor de posición de la tapa de carga de combustible bajo
+P04BA	Circuito del sensor/interruptor de posición de la tapa de carga de combustible alto
+P04BB	Circuito de control de bloqueo de la tapa de carga de combustible/abierto
+P04BC	Control de bloqueo de la tapa de carga de combustible: rango/funcionamiento
+P04BD	Circuito de control de bloqueo de la tapa de carga de combustible bajo
+P04BE	Circuito de control de bloqueo de la tapa de carga de combustible alto
+P04BF	Circuito de control de desbloqueo de la tapa de carga de combustible/abierto
+P04C0	Control de desbloqueo de la tapa de carga de combustible: rango/funcionamiento
+P04C1	Circuito de control de desbloqueo de la tapa de carga de combustible bajo
+P04C2	Circuito de control de desbloqueo de la tapa de carga de combustible alto
+P04C3	Circuito del sensor/interruptor de posición del bloqueo de la tapa de carga de combustible
+P04C4	Circuito del sensor/interruptor de posición del bloqueo de la tapa de carga de combustible: rango/funcionamiento
+P04C5	Circuito del sensor/interruptor de posición del bloqueo de la tapa de carga de combustible bajo
+P04C6	Circuito del sensor/interruptor de posición del bloqueo de la tapa de carga de combustible alto
+P04C7	Circuito del sensor/interruptor de posición del bloqueo de la tapa de carga de combustible intermitente/errático
+P04C8	Circuito del sensor/interruptor de pedido de apertura de la tapa de carga de combustible
+P04C9	Sensor/interruptor de pedido de apertura de la tapa de carga de combustible: funcionamiento/trabado desactivado
+P04CA	Circuito del sensor/interruptor de pedido de apertura de la tapa de carga de combustible bajo
+P04CB	Circuito del sensor/interruptor de pedido de apertura de la tapa de carga de combustible alto
+P04CC	Circuito del sensor/interruptor de pedido de apertura de la tapa de carga de combustible intermitente/errático
+P04CD	Sensor/interruptor de pedido de apertura de la tapa de carga de combustible trabado activado
+P04CE	Circuito del sensor C de temperatura de EGR
+P04CF	Circuito del sensor C de temperatura de EGR: rango/funcionamiento
+P04D0	Circuito del sensor C de temperatura de EGR bajo
+P04D1	Circuito del sensor C de temperatura de EGR alto
+P04D2	Circuito del sensor C de temperatura de EGR intermitente/errático
+P04D3	Circuito de entrada del freno motor por escape
+P04D4	Circuito de entrada del freno motor por escape: rango/funcionamiento
+P04D5	Circuito de entrada del freno motor por escape bajo
+P04D6	Circuito de entrada del freno motor por escape alto
+P04D7	Circuito de entrada del freno motor por escape intermitente/errático
+P04D8	Tiempo excesivo para entrar en control de EGR en lazo cerrado
+P04D9	Control de EGR en lazo cerrado al límite: caudal demasiado bajo
+P04DA	Control de EGR en lazo cerrado al límite: caudal demasiado alto
+P04DB	Sistema de ventilación del cárter desconectado
+P04DC	Circuito del sensor/interruptor de posición de la tapa de carga de combustible: rango/funcionamiento
+P04DD	Caudal insuficiente de EGR A detectado en arranque en frío
+P04DE	Caudal excesivo de EGR A detectado en arranque en frío
+P04DF	Válvula de control de purga A del sistema de evaporación (EVAP): funcionamiento/trabada abierta
+P04E0	Válvula de control de purga A del sistema de evaporación (EVAP) trabada cerrada
+P04E1	Circuito del sensor de conexión de la manguera de ventilación del cárter
+P04E2	Circuito del sensor de conexión de la manguera de ventilación del cárter bajo
+P04E3	Circuito del sensor de conexión de la manguera de ventilación del cárter alto
+P04E4	Circuito del sensor de conexión de la manguera de ventilación del cárter intermitente/errático
+P04E5	Circuito del sensor D de temperatura de EGR
+P04E6	Circuito del sensor D de temperatura de EGR: rango/funcionamiento
+P04E7	Circuito del sensor D de temperatura de EGR bajo
+P04E8	Circuito del sensor D de temperatura de EGR alto
+P04E9	Circuito del sensor D de temperatura de EGR intermitente/errático
+P04EA	Sistema de evaporación (EVAP): fuga chica detectada del lado del tanque de combustible
+P04EB	Sistema de evaporación (EVAP): fuga chica detectada del lado del aire fresco
+P04EC	Sistema de evaporación (EVAP): fuga grande detectada del lado del tanque de combustible
+P04ED	Sistema de evaporación (EVAP): fuga grande detectada del lado del aire fresco
+P04EE	Sistema de evaporación (EVAP): fuga muy chica detectada del lado del tanque de combustible
+P04EF	Sistema de evaporación (EVAP): fuga muy chica detectada del lado del aire fresco
+P04F0	Funcionamiento de la línea de purga A de alta carga del sistema de evaporación (EVAP)
+P04F1	Funcionamiento de la línea de purga del sistema de evaporación (EVAP)
+P04F2	Tensión de alimentación del calentador del catalizador banco 1
+P04F3	Tensión de alimentación del calentador del catalizador banco 2
+P04F4	Circuito del calentador del catalizador bajo banco 1
+P04F5	Circuito del calentador del catalizador bajo banco 2
+P04F6	Circuito del calentador del catalizador alto banco 1
+P04F7	Circuito del calentador del catalizador alto banco 2
+P04F8	Circuito del calentador del catalizador intermitente banco 1
+P04F9	Circuito del calentador del catalizador intermitente banco 2
+P04FA	Temperatura del control de EGR A demasiado alta
+P04FB	Sensor de conexión de la manguera de ventilación del cárter: rango/funcionamiento
+P04FC	Funcionamiento del sistema de ventilación del cárter
+P04FD	Funcionamiento del procesador de control del actuador A de EGR
+P04FE	Funcionamiento del circuito del calentador del catalizador banco 1
+P04FF	Funcionamiento del circuito del calentador del catalizador banco 2
+P0500	Circuito del sensor de velocidad A
+P0501	Circuito del sensor de velocidad A: rango/funcionamiento
+P0502	Circuito del sensor de velocidad A bajo
+P0503	Circuito del sensor de velocidad A intermitente/errático/alto
+P0504	Correlación de los interruptores de freno A/B
+P0505	Sistema de control de ralentí
+P0506	Sistema de control de ralentí: RPM menores a las esperadas
+P0507	Sistema de control de ralentí: RPM mayores a las esperadas
+P0508	Circuito del sistema de control de ralentí bajo
+P0509	Circuito del sistema de control de ralentí alto
+P050A	Funcionamiento del sistema de control de ralentí en arranque en frío
+P050B	Funcionamiento del avance de encendido en arranque en frío
+P050C	Funcionamiento de la temperatura del refrigerante en arranque en frío
+P050D	Ralentí irregular en arranque en frío
+P050E	Temperatura de escape del motor demasiado baja en arranque en frío
+P050F	Vacío de la asistencia de frenado demasiado bajo
+P0510	Interruptor de posición de mariposa cerrada
+P0511	Circuito de control de ralentí
+P0512	Circuito de pedido de arranque
+P0513	Llave del inmovilizador incorrecta
+P0514	Circuito del sensor de temperatura de la batería: rango/funcionamiento
+P0515	Circuito del sensor de temperatura de la batería
+P0516	Circuito del sensor de temperatura de la batería bajo
+P0517	Circuito del sensor de temperatura de la batería alto
+P0518	Circuito de control de ralentí intermitente
+P0519	Funcionamiento del sistema de control de ralentí
+P051A	Circuito del sensor A de presión del cárter
+P051B	Circuito del sensor A de presión del cárter: rango/funcionamiento
+P051C	Circuito del sensor A de presión del cárter bajo
+P051D	Circuito del sensor A de presión del cárter alto
+P051E	Circuito del sensor A de presión del cárter intermitente/errático
+P051F	Restricción del filtro de PCV
+P0520	Circuito del sensor/interruptor A de presión de aceite del motor
+P0521	Sensor/interruptor A de presión de aceite del motor: rango/funcionamiento
+P0522	Sensor/interruptor A de presión de aceite del motor bajo
+P0523	Sensor/interruptor A de presión de aceite del motor alto
+P0524	Presión de aceite del motor demasiado baja
+P0525	Circuito de control del servo del control crucero: rango/funcionamiento
+P0526	Circuito del sensor de velocidad del electroventilador
+P0527	Circuito del sensor de velocidad del electroventilador: rango/funcionamiento
+P0528	Circuito del sensor de velocidad del electroventilador sin señal
+P0529	Circuito del sensor de velocidad del electroventilador intermitente
+P052A	Posición del árbol de levas A en arranque en frío: distribución demasiado adelantada banco 1
+P052B	Posición del árbol de levas A en arranque en frío: distribución demasiado atrasada banco 1
+P052C	Posición del árbol de levas A en arranque en frío: distribución demasiado adelantada banco 2
+P052D	Posición del árbol de levas A en arranque en frío: distribución demasiado atrasada banco 2
+P052E	Funcionamiento de la válvula reguladora de PCV
+P052F	Tensión del sistema del módulo de control de bujías de precalentamiento 1
+P0530	Circuito del sensor A de presión de refrigerante del aire acondicionado
+P0531	Circuito del sensor A de presión de refrigerante del aire acondicionado: rango/funcionamiento
+P0532	Circuito del sensor A de presión de refrigerante del aire acondicionado bajo
+P0533	Circuito del sensor A de presión de refrigerante del aire acondicionado alto
+P0534	Pérdida de carga de gas refrigerante del aire acondicionado
+P0535	Circuito del sensor de temperatura del evaporador del aire acondicionado
+P0536	Circuito del sensor de temperatura del evaporador del aire acondicionado: rango/funcionamiento
+P0537	Circuito del sensor de temperatura del evaporador del aire acondicionado bajo
+P0538	Circuito del sensor de temperatura del evaporador del aire acondicionado alto
+P0539	Circuito del sensor de temperatura del evaporador del aire acondicionado intermitente
+P053A	Circuito de control del calentador A de PCV/abierto
+P053B	Circuito de control del calentador A de PCV bajo
+P053C	Circuito de control del calentador A de PCV alto
+P053D	Funcionamiento del calentador A de PCV
+P053E	Presión del cárter demasiado alta
+P053F	Funcionamiento de la presión de combustible en arranque en frío banco 1
+P0540	Circuito del calefactor A del aire de admisión
+P0541	Circuito del calefactor A del aire de admisión bajo
+P0542	Circuito del calefactor A del aire de admisión alto
+P0543	Circuito del calefactor A del aire de admisión abierto
+P0544	Circuito del sensor de temperatura de gases de escape banco 1 sensor 1
+P0545	Circuito del sensor de temperatura de gases de escape bajo banco 1 sensor 1
+P0546	Circuito del sensor de temperatura de gases de escape alto banco 1 sensor 1
+P0547	Circuito del sensor de temperatura de gases de escape banco 2 sensor 1
+P0548	Circuito del sensor de temperatura de gases de escape bajo banco 2 sensor 1
+P0549	Circuito del sensor de temperatura de gases de escape alto banco 2 sensor 1
+P054A	Posición del árbol de levas B en arranque en frío: distribución demasiado adelantada banco 1
+P054B	Posición del árbol de levas B en arranque en frío: distribución demasiado atrasada banco 1
+P054C	Posición del árbol de levas B en arranque en frío: distribución demasiado adelantada banco 2
+P054D	Posición del árbol de levas B en arranque en frío: distribución demasiado atrasada banco 2
+P054E	Sistema de control de ralentí: cantidad de combustible menor a la esperada
+P054F	Sistema de control de ralentí: cantidad de combustible mayor a la esperada
+P0550	Circuito del sensor/interruptor de presión de la dirección asistida
+P0551	Circuito del sensor/interruptor de presión de la dirección asistida: rango/funcionamiento
+P0552	Circuito del sensor/interruptor de presión de la dirección asistida bajo
+P0553	Circuito del sensor/interruptor de presión de la dirección asistida alto
+P0554	Circuito del sensor/interruptor de presión de la dirección asistida intermitente
+P0555	Circuito del sensor de presión del servofreno
+P0556	Circuito del sensor de presión del servofreno: rango/funcionamiento
+P0557	Circuito del sensor de presión del servofreno bajo
+P0558	Circuito del sensor de presión del servofreno alto
+P0559	Circuito del sensor de presión del servofreno intermitente
+P055A	Circuito del sensor/interruptor B de presión de aceite del motor
+P055B	Sensor/interruptor B de presión de aceite del motor: rango/funcionamiento
+P055C	Sensor/interruptor B de presión de aceite del motor bajo
+P055D	Sensor/interruptor B de presión de aceite del motor alto
+P055E	Tensión del sistema del módulo de control del sensor de oxígeno (sonda lambda)
+P055F	Presión de aceite del motor fuera de rango
+P0560	Tensión del sistema
+P0561	Tensión del sistema inestable
+P0562	Tensión del sistema baja
+P0563	Tensión del sistema alta
+P0564	Circuito de entrada multifunción A del control crucero
+P0565	Señal de encendido del control crucero
+P0566	Señal de apagado del control crucero
+P0567	Señal de reanudar del control crucero
+P0568	Señal de fijar velocidad del control crucero
+P0569	Señal de desaceleración del control crucero
+P056A	Señal de aumentar distancia del control crucero
+P056B	Señal de reducir distancia del control crucero
+P056C	Señal de cancelar del control crucero
+P056D	Tensión del sistema del módulo de control de urea (AdBlue)
+P056E	Funcionamiento del control de presión de sobrealimentación A del turbo/compresor en arranque en frío
+P056F	Funcionamiento del control de presión de sobrealimentación B del turbo/compresor en arranque en frío
+P0570	Señal de acelerar del control crucero
+P0571	Circuito del interruptor de freno A
+P0572	Circuito del interruptor de freno A bajo
+P0573	Circuito del interruptor de freno A alto
+P0574	Sistema de control crucero: velocidad del vehículo demasiado alta
+P0575	Circuito de entrada del control crucero
+P0576	Circuito de entrada del control crucero bajo
+P0577	Circuito de entrada del control crucero alto
+P0578	Circuito de entrada multifunción A del control crucero trabado
+P0579	Circuito de entrada multifunción A del control crucero: rango/funcionamiento
+P057A	Circuito del sensor A de posición del pedal de freno/abierto
+P057B	Circuito del sensor A de posición del pedal de freno: rango/funcionamiento
+P057C	Circuito del sensor A de posición del pedal de freno bajo
+P057D	Circuito del sensor A de posición del pedal de freno alto
+P057E	Circuito del sensor A de posición del pedal de freno intermitente/errático
+P057F	Funcionamiento del estado de carga de la batería A
+P0580	Circuito de entrada multifunción A del control crucero bajo
+P0581	Circuito de entrada multifunción A del control crucero alto
+P0582	Circuito de control de vacío del control crucero/abierto
+P0583	Circuito de control de vacío del control crucero bajo
+P0584	Circuito de control de vacío del control crucero alto
+P0585	Correlación de las entradas multifunción A/B del control crucero
+P0586	Circuito de control de ventilación del control crucero/abierto
+P0587	Circuito de control de ventilación del control crucero bajo
+P0588	Circuito de control de ventilación del control crucero alto
+P0589	Circuito de entrada multifunción B del control crucero
+P058A	Funcionamiento del módulo de monitoreo de la batería
+P058B	Funcionamiento del monitoreo de corriente del módulo de monitoreo de la batería
+P058C	Funcionamiento del monitoreo de temperatura del módulo de monitoreo de la batería
+P058D	Funcionamiento del monitoreo de tensión del módulo de monitoreo de la batería
+P058E	Temperatura del módulo de monitoreo de la batería demasiado alta
+P058F	Temperatura del módulo de monitoreo de la batería demasiado baja
+P0590	Circuito de entrada multifunción B del control crucero trabado
+P0591	Circuito de entrada multifunción B del control crucero: rango/funcionamiento
+P0592	Circuito de entrada multifunción B del control crucero bajo
+P0593	Circuito de entrada multifunción B del control crucero alto
+P0594	Circuito de control del servo del control crucero/abierto
+P0595	Circuito de control del servo del control crucero bajo
+P0596	Circuito de control del servo del control crucero alto
+P0597	Circuito de control del calentador del termostato/abierto
+P0598	Circuito de control del calentador del termostato bajo
+P0599	Circuito de control del calentador del termostato alto
+P059A	Circuito del sensor de posición de la persiana activa de la parrilla A
+P059B	Circuito del sensor de posición de la persiana activa de la parrilla A: rango/funcionamiento
+P059C	Circuito del sensor de posición de la persiana activa de la parrilla A alto
+P059D	Circuito del sensor de posición de la persiana activa de la parrilla A bajo
+P059E	Circuito del sensor de posición de la persiana activa de la parrilla A intermitente
+P059F	Persiana activa de la parrilla A: funcionamiento/trabada desactivada
+P05A0	Persiana activa de la parrilla A trabada activada
+P05A1	Funcionamiento del tope mínimo/máximo del sensor de posición de la persiana activa de la parrilla A
+P05A2	Circuito de control de la persiana activa de la parrilla A/abierto
+P05A3	Circuito de control de la persiana activa de la parrilla A: rango/funcionamiento
+P05A4	Circuito de control de la persiana activa de la parrilla A alto
+P05A5	Circuito de control de la persiana activa de la parrilla A bajo
+P05A6	Circuito de tensión de alimentación de la persiana activa de la parrilla A/abierto
+P05A7	Circuito de tensión de alimentación de la persiana activa de la parrilla A bajo
+P05A8	Circuito de tensión de alimentación de la persiana activa de la parrilla A alto
+P05A9	Circuito del sensor de posición de la persiana activa de la parrilla B
+P05AA	Circuito del sensor de posición de la persiana activa de la parrilla B: rango/funcionamiento
+P05AB	Circuito del sensor de posición de la persiana activa de la parrilla B alto
+P05AC	Circuito del sensor de posición de la persiana activa de la parrilla B bajo
+P05AD	Circuito del sensor de posición de la persiana activa de la parrilla B intermitente
+P05AE	Persiana activa de la parrilla B: funcionamiento/trabada desactivada
+P05AF	Persiana activa de la parrilla B trabada activada
+P05B0	Funcionamiento del tope mínimo/máximo del sensor de posición de la persiana activa de la parrilla B
+P05B1	Circuito de control de la persiana activa de la parrilla B/abierto
+P05B2	Circuito de control de la persiana activa de la parrilla B: rango/funcionamiento
+P05B3	Circuito de control de la persiana activa de la parrilla B alto
+P05B4	Circuito de control de la persiana activa de la parrilla B bajo
+P05B5	Circuito de tensión de alimentación de la persiana activa de la parrilla B/abierto
+P05B6	Circuito de tensión de alimentación de la persiana activa de la parrilla B bajo
+P05B7	Circuito de tensión de alimentación de la persiana activa de la parrilla B alto
+P05B8	Circuito de señal de disparo del sistema de retención/abierto
+P05B9	Circuito de señal de disparo del sistema de retención bajo
+P05BA	Circuito de señal de disparo del sistema de retención alto
+P05BB	Sistemas de retención disparados
+P05BC	Circuito del interruptor de modo Stop-Start/abierto
+P05BD	Circuito del interruptor de modo Stop-Start: rango/funcionamiento
+P05BE	Circuito del interruptor de modo Stop-Start bajo
+P05BF	Circuito del interruptor de modo Stop-Start alto
+P05C0	Sobretemperatura del módulo A de la persiana activa de la parrilla
+P05C1	Sobretemperatura del módulo B de la persiana activa de la parrilla
+P05C2	Circuito del sensor de presión del refrigerante del motor
+P05C3	Circuito del sensor de presión del refrigerante del motor: rango/funcionamiento
+P05C4	Circuito del sensor de presión del refrigerante del motor bajo
+P05C5	Circuito del sensor de presión del refrigerante del motor alto
+P05C6	Circuito del sensor de presión del refrigerante del motor intermitente/errático
+P05C7	Circuito del interruptor de modo economía/abierto
+P05C8	Circuito del interruptor de modo economía: rango/funcionamiento
+P05C9	Circuito del interruptor de modo economía bajo
+P05CA	Circuito del interruptor de modo economía alto
+P05CB	Incompatibilidad de hardware del vehículo
+P05CC	Funcionamiento de la distribución del árbol de levas A en arranque en frío banco 1
+P05CD	Funcionamiento de la distribución del árbol de levas A en arranque en frío banco 2
+P05CE	Funcionamiento de la distribución del árbol de levas B en arranque en frío banco 1
+P05CF	Funcionamiento de la distribución del árbol de levas B en arranque en frío banco 2
+P05D0	Circuito del selector de modo de manejo A
+P05D1	Circuito del selector de modo de manejo A bajo
+P05D2	Circuito del selector de modo de manejo A alto
+P05D3	Selector de modo de manejo A: rango/funcionamiento
+P05D4	Circuito del selector de modo de manejo B
+P05D5	Circuito del selector de modo de manejo B bajo
+P05D6	Circuito del selector de modo de manejo B alto
+P05D7	Selector de modo de manejo B: rango/funcionamiento
+P05D8	Circuito de control de la válvula reguladora de PCV/abierto
+P05D9	Circuito de control de la válvula reguladora de PCV bajo
+P05DA	Circuito de control de la válvula reguladora de PCV alto
+P05DB	Circuito del sensor B de posición del pedal de freno/abierto
+P05DC	Circuito del sensor B de posición del pedal de freno: rango/funcionamiento
+P05DD	Circuito del sensor B de posición del pedal de freno bajo
+P05DE	Circuito del sensor B de posición del pedal de freno alto
+P05DF	Circuito del sensor B de posición del pedal de freno intermitente/errático
+P05E0	Correlación de los sensores A/B de posición del pedal de freno
+P05E1	Circuito del sensor A de presión de refrigerante del aire acondicionado intermitente/errático
+P05E2	Circuito del sensor B de presión de refrigerante del aire acondicionado intermitente/errático
+P05E3	Circuito del sensor/interruptor del freno de estacionamiento
+P05E4	Circuito del sensor/interruptor del freno de estacionamiento bajo
+P05E5	Circuito del sensor/interruptor del freno de estacionamiento alto
+P05E6	Circuito del sensor/interruptor del freno de estacionamiento: rango/funcionamiento
+P05E7	Circuito del sensor/interruptor del freno de estacionamiento intermitente/errático
+P05E8	Circuito de control de la válvula de bypass de aceite del motor/abierto
+P05E9	Circuito de control de la válvula de bypass de aceite del motor bajo
+P05EA	Circuito de control de la válvula de bypass de aceite del motor alto
+P05EB	Temperatura de entrada del catalizador SCR de NOx demasiado baja en arranque en frío
+P05EC	Funcionamiento del punto de inyección en arranque en frío
+P05ED	Tensión de alimentación del módulo de control del calentador de urea (AdBlue)
+P05EE	Circuito de tensión de alimentación de la bomba de urea (AdBlue)/abierto
+P05EF	Circuito de tensión de alimentación de la bomba de urea (AdBlue) bajo
+P05F0	Circuito de tensión de alimentación de la bomba de urea (AdBlue) alto
+P05F1	Circuito de tensión de alimentación de la bomba de urea (AdBlue) trabado activado
+P05F2	Circuito de tensión de alimentación de la bomba de urea (AdBlue) trabado desactivado
+P05F3	Circuito de control del relé de alimentación del postratamiento de escape/abierto
+P05F4	Circuito de control del relé de alimentación del postratamiento de escape bajo
+P05F5	Circuito de control del relé de alimentación del postratamiento de escape alto
+P05F6	Circuito de control del relé de alimentación del postratamiento de escape trabado activado
+P05F7	Circuito de control del relé de alimentación del postratamiento de escape trabado desactivado
+P05F8	Funcionamiento del módulo de control del calentador de urea (AdBlue)
+P05F9	Circuito de señal de estado del Stop-Start
+P05FA	Circuito de señal de estado del Stop-Start bajo
+P05FB	Circuito de señal de estado del Stop-Start alto
+P05FC	Funcionamiento de la presión de combustible en arranque en frío banco 2
+P05FD	Temperatura del control de presión de sobrealimentación A del turbo/compresor demasiado alta
+P05FE	Persiana activa de la parrilla C: funcionamiento/trabada desactivada
+P05FF	Correlación sensor de presión de freno/sensor de posición del pedal de freno
+P0600	Enlace de comunicación serie
+P0601	Error de suma de verificación de memoria del módulo de control interno
+P0602	Error de programación del módulo de control
+P0603	Error de memoria KAM del módulo de control interno
+P0604	Error de memoria RAM del módulo de control interno
+P0605	Error de memoria ROM del módulo de control interno
+P0606	Procesador del módulo de control
+P0607	Funcionamiento del módulo de control
+P0608	Salida A de VSS del módulo de control
+P0609	Salida B de VSS del módulo de control
+P060A	Funcionamiento del procesador de monitoreo del módulo de control interno
+P060B	Funcionamiento del procesamiento A/D del módulo de control interno
+P060C	Funcionamiento del procesador principal del módulo de control interno
+P060D	Funcionamiento de la posición del pedal del acelerador en el módulo de control interno
+P060E	Funcionamiento de la posición de la mariposa en el módulo de control interno
+P060F	Funcionamiento de la temperatura del refrigerante en el módulo de control interno
+P0610	Error de opciones del vehículo del módulo de control
+P0611	Funcionamiento del módulo de control de inyectores
+P0612	Control del relé del módulo de control de inyectores
+P0613	Procesador del TCM (computadora de la caja)
+P0614	ECM/TCM incompatibles
+P0615	Circuito del relé de arranque A
+P0616	Circuito del relé de arranque A bajo
+P0617	Circuito del relé de arranque A alto
+P0618	Error de KAM del módulo de control de combustible alternativo
+P0619	Error de RAM/ROM del módulo de control de combustible alternativo
+P061A	Funcionamiento del par motor en el módulo de control interno
+P061B	Funcionamiento del cálculo de par motor en el módulo de control interno
+P061C	Funcionamiento de las RPM del motor en el módulo de control interno
+P061D	Funcionamiento de la masa de aire del motor en el módulo de control interno
+P061E	Funcionamiento de la señal de freno en el módulo de control interno
+P061F	Funcionamiento del controlador del actuador de la mariposa en el módulo de control interno
+P0620	Circuito de control del alternador
+P0621	Circuito del testigo/terminal L del alternador
+P0622	Circuito de campo/terminal F del alternador
+P0623	Circuito de control del testigo del alternador
+P0624	Circuito de control del testigo de tapa de combustible
+P0625	Circuito de campo/terminal F del alternador bajo
+P0626	Circuito de campo/terminal F del alternador alto
+P0627	Circuito de control de la bomba de combustible A/abierto
+P0628	Circuito de control de la bomba de combustible A bajo
+P0629	Circuito de control de la bomba de combustible A alto
+P062A	Circuito de control de la bomba de combustible A: rango/funcionamiento
+P062B	Funcionamiento del control de inyectores en el módulo de control interno
+P062C	Funcionamiento de la velocidad del vehículo en el módulo de control interno
+P062D	Funcionamiento del circuito del driver de inyectores banco 1
+P062E	Funcionamiento del circuito del driver de inyectores banco 2
+P062F	Error de EEPROM del módulo de control interno
+P0630	VIN no programado o incompatible en el ECM/PCM (computadora del motor)
+P0631	VIN no programado o incompatible en el TCM (computadora de la caja)
+P0632	Odómetro no programado en el ECM/PCM (computadora del motor)
+P0633	Llave del inmovilizador no programada en el ECM/PCM (computadora del motor)
+P0634	Temperatura interna A del módulo de control demasiado alta
+P0635	Circuito de control de la dirección asistida
+P0636	Circuito de control de la dirección asistida bajo
+P0637	Circuito de control de la dirección asistida alto
+P0638	Control del actuador de la mariposa: rango/funcionamiento banco 1
+P0639	Control del actuador de la mariposa: rango/funcionamiento banco 2
+P063A	Circuito A de detección de tensión del alternador
+P063B	Circuito A de detección de tensión del alternador: rango/funcionamiento
+P063C	Circuito A de detección de tensión del alternador bajo
+P063D	Circuito A de detección de tensión del alternador alto
+P063E	Autoconfiguración: entrada de la mariposa ausente banco 1
+P063F	Autoconfiguración: entrada de temperatura del refrigerante ausente
+P0640	Circuito de control del calefactor del aire de admisión
+P0641	Circuito de tensión de referencia A de sensores/abierto
+P0642	Circuito de tensión de referencia A de sensores bajo
+P0643	Circuito de tensión de referencia A de sensores alto
+P0644	Circuito de comunicación serie de la pantalla del conductor
+P0645	Circuito de control del relé del embrague del aire acondicionado
+P0646	Circuito de control del relé del embrague del aire acondicionado bajo
+P0647	Circuito de control del relé del embrague del aire acondicionado alto
+P0648	Circuito de control del testigo del inmovilizador
+P0649	Circuito de control del testigo del control de velocidad
+P064A	Módulo de control de la bomba de combustible A
+P064B	Módulo de control de la toma de fuerza (PTO)
+P064C	Módulo de control de bujías de precalentamiento 1
+P064D	Funcionamiento del procesador del sensor de oxígeno (sonda lambda) en el módulo de control interno banco 1
+P064E	Funcionamiento del procesador del sensor de oxígeno (sonda lambda) en el módulo de control interno banco 2
+P064F	Software/calibración no autorizada detectada
+P0650	Circuito de control del testigo de falla (MIL)/abierto
+P0651	Circuito de tensión de referencia B de sensores/abierto
+P0652	Circuito de tensión de referencia B de sensores bajo
+P0653	Circuito de tensión de referencia B de sensores alto
+P0654	Circuito de salida de RPM del motor/abierto
+P0655	Circuito de control de salida del testigo de motor caliente
+P0656	Circuito de salida del nivel de combustible
+P0657	Circuito de tensión de alimentación A de actuadores/abierto
+P0658	Circuito de tensión de alimentación A de actuadores bajo
+P0659	Circuito de tensión de alimentación A de actuadores alto
+P065A	Funcionamiento del sistema del alternador
+P065B	Circuito de control del alternador A: rango/funcionamiento
+P065C	Funcionamiento mecánico del alternador A
+P065D	Circuito de control del testigo de falla del sistema de urea (AdBlue)
+P065E	Funcionamiento de la válvula de sintonía del múltiple de admisión banco 1
+P065F	Funcionamiento de la válvula de sintonía del múltiple de admisión banco 2
+P0660	Circuito de control de la válvula de sintonía del múltiple de admisión/abierto banco 1
+P0661	Circuito de control de la válvula de sintonía del múltiple de admisión bajo banco 1
+P0662	Circuito de control de la válvula de sintonía del múltiple de admisión alto banco 1
+P0663	Circuito de control de la válvula de sintonía del múltiple de admisión/abierto banco 2
+P0664	Circuito de control de la válvula de sintonía del múltiple de admisión bajo banco 2
+P0665	Circuito de control de la válvula de sintonía del múltiple de admisión alto banco 2
+P0666	Circuito del sensor A de temperatura interna del módulo de control
+P0667	Sensor A de temperatura interna del módulo de control: rango/funcionamiento
+P0668	Circuito del sensor A de temperatura interna del módulo de control bajo
+P0669	Circuito del sensor A de temperatura interna del módulo de control alto
+P066A	Circuito de control de la bujía de precalentamiento del cilindro 1 bajo
+P066B	Circuito de control de la bujía de precalentamiento del cilindro 1 alto
+P066C	Circuito de control de la bujía de precalentamiento del cilindro 2 bajo
+P066D	Circuito de control de la bujía de precalentamiento del cilindro 2 alto
+P066E	Circuito de control de la bujía de precalentamiento del cilindro 3 bajo
+P066F	Circuito de control de la bujía de precalentamiento del cilindro 3 alto
+P0670	Circuito de control del módulo de control de bujías de precalentamiento 1/abierto
+P0671	Circuito de la bujía de precalentamiento del cilindro 1/abierto
+P0672	Circuito de la bujía de precalentamiento del cilindro 2/abierto
+P0673	Circuito de la bujía de precalentamiento del cilindro 3/abierto
+P0674	Circuito de la bujía de precalentamiento del cilindro 4/abierto
+P0675	Circuito de la bujía de precalentamiento del cilindro 5/abierto
+P0676	Circuito de la bujía de precalentamiento del cilindro 6/abierto
+P0677	Circuito de la bujía de precalentamiento del cilindro 7/abierto
+P0678	Circuito de la bujía de precalentamiento del cilindro 8/abierto
+P0679	Circuito de la bujía de precalentamiento del cilindro 9/abierto
+P067A	Circuito de control de la bujía de precalentamiento del cilindro 4 bajo
+P067B	Circuito de control de la bujía de precalentamiento del cilindro 4 alto
+P067C	Circuito de control de la bujía de precalentamiento del cilindro 5 bajo
+P067D	Circuito de control de la bujía de precalentamiento del cilindro 5 alto
+P067E	Circuito de control de la bujía de precalentamiento del cilindro 6 bajo
+P067F	Circuito de control de la bujía de precalentamiento del cilindro 6 alto
+P0680	Circuito de la bujía de precalentamiento del cilindro 10/abierto
+P0681	Circuito de la bujía de precalentamiento del cilindro 11/abierto
+P0682	Circuito de la bujía de precalentamiento del cilindro 12/abierto
+P0683	Circuito de comunicación del módulo de control de bujías de precalentamiento 1 con el PCM
+P0684	Circuito de comunicación del módulo de control de bujías de precalentamiento 1 con el PCM: rango/funcionamiento
+P0685	Circuito de control del relé de alimentación del ECM/PCM/abierto
+P0686	Circuito de control del relé de alimentación del ECM/PCM bajo
+P0687	Circuito de control del relé de alimentación del ECM/PCM alto
+P0688	Circuito de detección del relé de alimentación del ECM/PCM/abierto
+P0689	Circuito de detección del relé de alimentación del ECM/PCM bajo
+P068A	Relé de alimentación del ECM/PCM desenergizado demasiado temprano
+P068B	Relé de alimentación del ECM/PCM desenergizado demasiado tarde
+P068C	Circuito de control de la bujía de precalentamiento del cilindro 7 bajo
+P068D	Circuito de control de la bujía de precalentamiento del cilindro 7 alto
+P068E	Circuito de control de la bujía de precalentamiento del cilindro 8 bajo
+P068F	Circuito de control de la bujía de precalentamiento del cilindro 8 alto
+P0690	Circuito de detección del relé de alimentación del ECM/PCM alto
+P0691	Circuito de control del electroventilador 1 bajo
+P0692	Circuito de control del electroventilador 1 alto
+P0693	Circuito de control del electroventilador 2 bajo
+P0694	Circuito de control del electroventilador 2 alto
+P0695	Circuito de control del electroventilador 3 bajo
+P0696	Circuito de control del electroventilador 3 alto
+P0697	Circuito de tensión de referencia C de sensores/abierto
+P0698	Circuito de tensión de referencia C de sensores bajo
+P0699	Circuito de tensión de referencia C de sensores alto
+P069A	Circuito de control de la bujía de precalentamiento del cilindro 9 bajo
+P069B	Circuito de control de la bujía de precalentamiento del cilindro 9 alto
+P069C	Circuito de control de la bujía de precalentamiento del cilindro 10 bajo
+P069D	Circuito de control de la bujía de precalentamiento del cilindro 10 alto
+P069E	El módulo de control de la bomba de combustible pidió encender el testigo de falla (MIL)
+P069F	Circuito de control del testigo del control del actuador de la mariposa
+P06A0	Circuito de control del compresor variable del aire acondicionado
+P06A1	Circuito de control del compresor variable del aire acondicionado bajo
+P06A2	Circuito de control del compresor variable del aire acondicionado alto
+P06A3	Circuito de tensión de referencia D de sensores/abierto
+P06A4	Circuito de tensión de referencia D de sensores bajo
+P06A5	Circuito de tensión de referencia D de sensores alto
+P06A6	Circuito de tensión de referencia A de sensores: rango/funcionamiento
+P06A7	Circuito de tensión de referencia B de sensores: rango/funcionamiento
+P06A8	Circuito de tensión de referencia C de sensores: rango/funcionamiento
+P06A9	Circuito de tensión de referencia D de sensores: rango/funcionamiento
+P06AA	Temperatura interna B del módulo de control demasiado alta
+P06AB	Circuito del sensor B de temperatura interna del módulo de control
+P06AC	Sensor B de temperatura interna del módulo de control: rango/funcionamiento
+P06AD	Circuito del sensor B de temperatura interna del módulo de control bajo
+P06AE	Circuito del sensor B de temperatura interna del módulo de control alto
+P06AF	El sistema de gestión de par forzó la detención del motor
+P06B0	Circuito de alimentación A de sensores/abierto
+P06B1	Circuito de alimentación A de sensores bajo
+P06B2	Circuito de alimentación A de sensores alto
+P06B3	Circuito de alimentación B de sensores/abierto
+P06B4	Circuito de alimentación B de sensores bajo
+P06B5	Circuito de alimentación B de sensores alto
+P06B6	Funcionamiento del procesador 1 del sensor de detonación/vibración de combustión en el módulo de control interno
+P06B7	Funcionamiento del procesador 2 del sensor de detonación/vibración de combustión en el módulo de control interno
+P06B8	Error de memoria NVRAM del módulo de control interno
+P06B9	Circuito de la bujía de precalentamiento del cilindro 1: rango/funcionamiento
+P06BA	Circuito de la bujía de precalentamiento del cilindro 2: rango/funcionamiento
+P06BB	Circuito de la bujía de precalentamiento del cilindro 3: rango/funcionamiento
+P06BC	Circuito de la bujía de precalentamiento del cilindro 4: rango/funcionamiento
+P06BD	Circuito de la bujía de precalentamiento del cilindro 5: rango/funcionamiento
+P06BE	Circuito de la bujía de precalentamiento del cilindro 6: rango/funcionamiento
+P06BF	Circuito de la bujía de precalentamiento del cilindro 7: rango/funcionamiento
+P06C0	Circuito de la bujía de precalentamiento del cilindro 8: rango/funcionamiento
+P06C1	Circuito de la bujía de precalentamiento del cilindro 9: rango/funcionamiento
+P06C2	Circuito de la bujía de precalentamiento del cilindro 10: rango/funcionamiento
+P06C3	Circuito de la bujía de precalentamiento del cilindro 11: rango/funcionamiento
+P06C4	Circuito de la bujía de precalentamiento del cilindro 12: rango/funcionamiento
+P06C5	Bujía de precalentamiento del cilindro 1 incorrecta
+P06C6	Bujía de precalentamiento del cilindro 2 incorrecta
+P06C7	Bujía de precalentamiento del cilindro 3 incorrecta
+P06C8	Bujía de precalentamiento del cilindro 4 incorrecta
+P06C9	Bujía de precalentamiento del cilindro 5 incorrecta
+P06CA	Bujía de precalentamiento del cilindro 6 incorrecta
+P06CB	Bujía de precalentamiento del cilindro 7 incorrecta
+P06CC	Bujía de precalentamiento del cilindro 8 incorrecta
+P06CD	Bujía de precalentamiento del cilindro 9 incorrecta
+P06CE	Bujía de precalentamiento del cilindro 10 incorrecta
+P06CF	Bujía de precalentamiento del cilindro 11 incorrecta
+P06D0	Bujía de precalentamiento del cilindro 12 incorrecta
+P06D1	Funcionamiento del control de bobinas de encendido en el módulo de control interno
+P06D2	Circuito de tensión de referencia E de sensores/abierto
+P06D3	Circuito de tensión de referencia E de sensores bajo
+P06D4	Circuito de tensión de referencia E de sensores alto
+P06D5	Circuito de tensión de referencia E de sensores: rango/funcionamiento
+P06D6	Circuito de tensión de referencia F de sensores/abierto
+P06D7	Circuito de tensión de referencia F de sensores bajo
+P06D8	Circuito de tensión de referencia F de sensores alto
+P06D9	Circuito de tensión de referencia F de sensores: rango/funcionamiento
+P06DA	Circuito de control de presión de aceite del motor/abierto
+P06DB	Circuito de control de presión de aceite del motor bajo
+P06DC	Circuito de control de presión de aceite del motor alto
+P06DD	Circuito de control de presión de aceite del motor: funcionamiento/trabado desactivado
+P06DE	Circuito de control de presión de aceite del motor trabado activado
+P06DF	Error de suma de verificación de memoria del módulo de control de bujías de precalentamiento 1
+P06E0	Circuito de control de la bujía de precalentamiento del cilindro 11 bajo
+P06E1	Circuito de control de la bujía de precalentamiento del cilindro 11 alto
+P06E2	Circuito de control de la bujía de precalentamiento del cilindro 12 bajo
+P06E3	Circuito de control de la bujía de precalentamiento del cilindro 12 alto
+P06E4	Funcionamiento del circuito de activación (wake-up) del módulo de control
+P06E5	Funcionamiento del módulo de control de bujías de precalentamiento 1
+P06E6	Circuito de alimentación C de sensores/abierto
+P06E7	Circuito de alimentación C de sensores bajo
+P06E8	Circuito de alimentación C de sensores alto
+P06E9	Funcionamiento del motor de arranque
+P06EA	Funcionamiento del procesador del sensor de NOx banco 1 sensor 1
+P06EB	Funcionamiento del procesador del sensor de NOx banco 1 sensor 2
+P06EC	El módulo de control de inyectores pidió encender el testigo de falla (MIL)
+P06ED	Circuito de salida de RPM del motor bajo
+P06EE	Circuito de salida de RPM del motor alto
+P06EF	Funcionamiento del rearranque del motor
+P06F0	Circuito del sensor de temperatura interna del módulo de control de urea (AdBlue)
+P06F1	Sensor de temperatura interna del módulo de control de urea (AdBlue): rango/funcionamiento
+P06F2	Circuito del sensor de temperatura interna del módulo de control de urea (AdBlue) bajo
+P06F3	Circuito del sensor de temperatura interna del módulo de control de urea (AdBlue) alto
+P06F4	Circuito de control del testigo de modo Stop-Start
+P06F5	Módulo de control de bujías de precalentamiento 2
+P06F6	Circuito de control del módulo de control de bujías de precalentamiento 2/abierto
+P06F7	Circuito de control del módulo de control de bujías de precalentamiento 2 bajo
+P06F8	Circuito de control del módulo de control de bujías de precalentamiento 2 alto
+P06F9	Tensión del sistema del módulo de control de bujías de precalentamiento 2
+P06FA	Funcionamiento del módulo de control de bujías de precalentamiento 2
+P06FB	Error de suma de verificación de memoria del módulo de control de bujías de precalentamiento 2
+P06FC	Circuito de comunicación del módulo de control de bujías de precalentamiento 2 con el PCM
+P06FD	Circuito de comunicación del módulo de control de bujías de precalentamiento 2 con el PCM: rango/funcionamiento
+P06FE	Funcionamiento del control del caudal de aire de admisión diésel en arranque en frío
+P06FF	Circuito de control del testigo de modo economía
+P0700	Sistema de control de la caja (pedido de MIL)
+P0701	Sistema de control de la caja: rango/funcionamiento
+P0702	Sistema de control de la caja: falla eléctrica
+P0703	Circuito del interruptor de freno B
+P0704	Circuito de entrada del interruptor de embrague
+P0705	Circuito del sensor A de rango de la caja (entrada PRNDL)
+P0706	Circuito del sensor A de rango de la caja: rango/funcionamiento
+P0707	Circuito del sensor A de rango de la caja bajo
+P0708	Circuito del sensor A de rango de la caja alto
+P0709	Circuito del sensor A de rango de la caja intermitente
+P070A	Circuito del sensor de nivel del líquido de la caja
+P070B	Circuito del sensor de nivel del líquido de la caja: rango/funcionamiento
+P070C	Circuito del sensor de nivel del líquido de la caja bajo
+P070D	Circuito del sensor de nivel del líquido de la caja alto
+P070E	Circuito del sensor de nivel del líquido de la caja intermitente/errático
+P070F	Nivel del líquido de la caja demasiado bajo
+P0710	Circuito del sensor A de temperatura del líquido de la caja
+P0711	Circuito del sensor A de temperatura del líquido de la caja: rango/funcionamiento
+P0712	Circuito del sensor A de temperatura del líquido de la caja bajo
+P0713	Circuito del sensor A de temperatura del líquido de la caja alto
+P0714	Circuito del sensor A de temperatura del líquido de la caja intermitente
+P0715	Circuito del sensor A de velocidad del eje de entrada/turbina
+P0716	Circuito del sensor A de velocidad del eje de entrada/turbina: rango/funcionamiento
+P0717	Circuito del sensor A de velocidad del eje de entrada/turbina sin señal
+P0718	Circuito del sensor A de velocidad del eje de entrada/turbina intermitente
+P0719	Circuito del interruptor de freno B bajo
+P071A	Circuito del interruptor de modo A de la caja
+P071B	Circuito del interruptor de modo A de la caja bajo
+P071C	Circuito del interruptor de modo A de la caja alto
+P071D	Circuito del interruptor de modo B de la caja
+P071E	Circuito del interruptor de modo B de la caja bajo
+P071F	Circuito del interruptor de modo B de la caja alto
+P0720	Circuito del sensor de velocidad del eje de salida
+P0721	Circuito del sensor de velocidad del eje de salida: rango/funcionamiento
+P0722	Circuito del sensor de velocidad del eje de salida sin señal
+P0723	Circuito del sensor de velocidad del eje de salida intermitente
+P0724	Circuito del interruptor de freno B alto
+P0725	Circuito de entrada de velocidad del motor
+P0726	Circuito de entrada de velocidad del motor: rango/funcionamiento
+P0727	Circuito de entrada de velocidad del motor sin señal
+P0728	Circuito de entrada de velocidad del motor intermitente
+P0729	Relación de marcha de 6.ª incorrecta
+P072A	Trabada en punto muerto
+P072B	Trabada en marcha atrás
+P072C	Trabada en 1.ª
+P072D	Trabada en 2.ª
+P072E	Trabada en 3.ª
+P072F	Trabada en 4.ª
+P0730	Relación de marcha incorrecta
+P0731	Relación de marcha de 1.ª incorrecta
+P0732	Relación de marcha de 2.ª incorrecta
+P0733	Relación de marcha de 3.ª incorrecta
+P0734	Relación de marcha de 4.ª incorrecta
+P0735	Relación de marcha de 5.ª incorrecta
+P0736	Relación de marcha atrás incorrecta
+P0737	Circuito de salida de velocidad del motor del TCM
+P0738	Circuito de salida de velocidad del motor del TCM bajo
+P0739	Circuito de salida de velocidad del motor del TCM alto
+P073A	Trabada en 5.ª
+P073B	Trabada en 6.ª
+P073C	Trabada en 7.ª
+P073D	No puede engranar punto muerto
+P073E	No puede engranar marcha atrás
+P073F	No puede engranar 1.ª
+P0740	Circuito del embrague del convertidor de par/abierto
+P0741	Circuito del embrague del convertidor de par: funcionamiento/trabado desactivado
+P0742	Circuito del embrague del convertidor de par trabado activado
+P0743	Circuito del embrague del convertidor de par: falla eléctrica
+P0744	Circuito del embrague del convertidor de par intermitente
+P0745	Solenoide de control de presión A
+P0746	Solenoide de control de presión A: funcionamiento/trabado desactivado
+P0747	Solenoide de control de presión A trabado activado
+P0748	Solenoide de control de presión A: falla eléctrica
+P0749	Solenoide de control de presión A intermitente
+P074A	No puede engranar 2.ª
+P074B	No puede engranar 3.ª
+P074C	No puede engranar 4.ª
+P074D	No puede engranar 5.ª
+P074E	No puede engranar 6.ª
+P074F	No puede engranar 7.ª
+P0750	Solenoide de cambio A
+P0751	Solenoide de cambio A: funcionamiento/trabado desactivado
+P0752	Solenoide de cambio A trabado activado
+P0753	Solenoide de cambio A: falla eléctrica
+P0754	Solenoide de cambio A intermitente
+P0755	Solenoide de cambio B
+P0756	Solenoide de cambio B: funcionamiento/trabado desactivado
+P0757	Solenoide de cambio B trabado activado
+P0758	Solenoide de cambio B: falla eléctrica
+P0759	Solenoide de cambio B intermitente
+P075A	Solenoide de cambio G
+P075B	Solenoide de cambio G: funcionamiento/trabado desactivado
+P075C	Solenoide de cambio G trabado activado
+P075D	Solenoide de cambio G: falla eléctrica
+P075E	Solenoide de cambio G intermitente
+P075F	Nivel del líquido de la caja demasiado alto
+P0760	Solenoide de cambio C
+P0761	Solenoide de cambio C: funcionamiento/trabado desactivado
+P0762	Solenoide de cambio C trabado activado
+P0763	Solenoide de cambio C: falla eléctrica
+P0764	Solenoide de cambio C intermitente
+P0765	Solenoide de cambio D
+P0766	Solenoide de cambio D: funcionamiento/trabado desactivado
+P0767	Solenoide de cambio D trabado activado
+P0768	Solenoide de cambio D: falla eléctrica
+P0769	Solenoide de cambio D intermitente
+P076A	Solenoide de cambio H
+P076B	Solenoide de cambio H: funcionamiento/trabado desactivado
+P076C	Solenoide de cambio H trabado activado
+P076D	Solenoide de cambio H: falla eléctrica
+P076E	Solenoide de cambio H intermitente
+P076F	Relación de marcha de 7.ª incorrecta
+P0770	Solenoide de cambio E
+P0771	Solenoide de cambio E: funcionamiento/trabado desactivado
+P0772	Solenoide de cambio E trabado activado
+P0773	Solenoide de cambio E: falla eléctrica
+P0774	Solenoide de cambio E intermitente
+P0775	Solenoide de control de presión B
+P0776	Solenoide de control de presión B: funcionamiento/trabado desactivado
+P0777	Solenoide de control de presión B trabado activado
+P0778	Solenoide de control de presión B: falla eléctrica
+P0779	Solenoide de control de presión B intermitente
+P077A	Circuito del sensor de velocidad del eje de salida: pérdida de señal de sentido
+P077B	Circuito del sensor de velocidad del eje de salida: error de sentido
+P077C	Circuito del sensor de velocidad del eje de salida bajo
+P077D	Circuito del sensor de velocidad del eje de salida alto
+P077E	Sistema de medición de temperatura del líquido de la caja: correlación de varios sensores
+P077F	Relación de marcha atrás 2 incorrecta
+P0780	Error de cambio
+P0781	Cambio 1-2
+P0782	Cambio 2-3
+P0783	Cambio 3-4
+P0784	Cambio 4-5
+P0785	Solenoide de sincronización de cambio A
+P0786	Solenoide de sincronización de cambio A: rango/funcionamiento
+P0787	Solenoide de sincronización de cambio A bajo
+P0788	Solenoide de sincronización de cambio A alto
+P0789	Solenoide de sincronización de cambio A intermitente
+P078A	Solenoide de sincronización de cambio B
+P078B	Solenoide de sincronización de cambio B: rango/funcionamiento
+P078C	Solenoide de sincronización de cambio B bajo
+P078D	Solenoide de sincronización de cambio B alto
+P078E	Solenoide de sincronización de cambio B intermitente
+P078F	Circuito del interruptor de modo C de la caja
+P0790	Circuito del interruptor normal/deportivo
+P0791	Circuito del sensor A de velocidad del eje intermedio
+P0792	Circuito del sensor A de velocidad del eje intermedio: rango/funcionamiento
+P0793	Circuito del sensor A de velocidad del eje intermedio sin señal
+P0794	Circuito del sensor A de velocidad del eje intermedio intermitente
+P0795	Solenoide de control de presión C
+P0796	Solenoide de control de presión C: funcionamiento/trabado desactivado
+P0797	Solenoide de control de presión C trabado activado
+P0798	Solenoide de control de presión C: falla eléctrica
+P0799	Solenoide de control de presión C intermitente
+P079A	Patinamiento detectado en el elemento de fricción A de la caja
+P079B	Patinamiento detectado en el elemento de fricción B de la caja
+P079C	Patinamiento detectado en el elemento de fricción C de la caja
+P079D	Patinamiento detectado en el elemento de fricción D de la caja
+P079E	Patinamiento detectado en el elemento de fricción E de la caja
+P079F	Patinamiento detectado en el elemento de fricción F de la caja
+P07A0	Patinamiento detectado en el elemento de fricción G de la caja
+P07A1	Patinamiento detectado en el elemento de fricción H de la caja
+P07A2	Elemento de fricción A de la caja: funcionamiento/trabado desactivado
+P07A3	Elemento de fricción A de la caja trabado activado
+P07A4	Elemento de fricción B de la caja: funcionamiento/trabado desactivado
+P07A5	Elemento de fricción B de la caja trabado activado
+P07A6	Elemento de fricción C de la caja: funcionamiento/trabado desactivado
+P07A7	Elemento de fricción C de la caja trabado activado
+P07A8	Elemento de fricción D de la caja: funcionamiento/trabado desactivado
+P07A9	Elemento de fricción D de la caja trabado activado
+P07AA	Elemento de fricción E de la caja: funcionamiento/trabado desactivado
+P07AB	Elemento de fricción E de la caja trabado activado
+P07AC	Elemento de fricción F de la caja: funcionamiento/trabado desactivado
+P07AD	Elemento de fricción F de la caja trabado activado
+P07AE	Elemento de fricción G de la caja: funcionamiento/trabado desactivado
+P07AF	Elemento de fricción G de la caja trabado activado
+P07B0	Elemento de fricción H de la caja: funcionamiento/trabado desactivado
+P07B1	Elemento de fricción H de la caja trabado activado
+P07B2	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja/abierto
+P07B3	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja bajo
+P07B4	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja alto
+P07B5	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja: funcionamiento/bajo
+P07B6	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja: funcionamiento alto
+P07B7	Circuito del sensor/interruptor A de posición P (estacionamiento) de la caja intermitente/errático
+P07B8	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja/abierto
+P07B9	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja bajo
+P07BA	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja alto
+P07BB	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja: funcionamiento/bajo
+P07BC	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja: funcionamiento alto
+P07BD	Circuito del sensor/interruptor B de posición P (estacionamiento) de la caja intermitente/errático
+P07BE	Correlación de los sensores/interruptores A/B de posición P (estacionamiento) de la caja
+P07BF	Circuito del sensor A de velocidad del eje de entrada/turbina bajo
+P07C0	Circuito del sensor A de velocidad del eje de entrada/turbina alto
+P07C1	Circuito del sensor B de velocidad del eje de entrada/turbina bajo
+P07C2	Circuito del sensor B de velocidad del eje de entrada/turbina alto
+P07C3	Circuito del sensor C de velocidad del eje de entrada/turbina bajo
+P07C4	Circuito del sensor C de velocidad del eje de entrada/turbina alto
+P07C5	Circuito del sensor A de velocidad del eje intermedio bajo
+P07C6	Circuito del sensor A de velocidad del eje intermedio alto
+P07C7	Circuito del sensor B de velocidad del eje intermedio bajo
+P07C8	Circuito del sensor B de velocidad del eje intermedio alto
+P07C9	Circuito del sensor C de velocidad del eje intermedio bajo
+P07CA	Circuito del sensor C de velocidad del eje intermedio alto
+P07CB	Funcionamiento del termostato del líquido de la caja
+P07CC	Circuito del interruptor de modo C de la caja bajo
+P07CD	Circuito del interruptor de modo C de la caja alto
+P07CE	Circuito del interruptor de modo D de la caja
+P07CF	Circuito del interruptor de modo D de la caja bajo
+P07D0	Circuito del interruptor de modo D de la caja alto
+P07D1	Circuito del interruptor de modo E de la caja
+P07D2	Circuito del interruptor de modo E de la caja bajo
+P07D3	Circuito del interruptor de modo E de la caja alto
+P07D4	Circuito del interruptor de modo F de la caja
+P07D5	Circuito del interruptor de modo F de la caja bajo
+P07D6	Circuito del interruptor de modo F de la caja alto
+P07D7	Trabada en 8.ª
+P07D8	No puede engranar 8.ª
+P07D9	Relación de marcha de 8.ª incorrecta
+P07DA	Cambio 6-7
+P07DB	Cambio 7-8
+P07DC	Cambio incorrecto desde 1.ª
+P07DD	Cambio incorrecto desde 2.ª
+P07DE	Cambio incorrecto desde 3.ª
+P07DF	Cambio incorrecto desde 4.ª
+P07E0	Cambio incorrecto desde 5.ª
+P07E1	Cambio incorrecto desde 6.ª
+P07E2	Cambio incorrecto desde 7.ª
+P07E3	Cambio incorrecto desde 8.ª
+P07E4	No puede engranar P (estacionamiento)
+P07E5	No puede engranar D (marcha)
+P07E6	Trabada en P (estacionamiento)
+P07E7	Trabada en D (marcha)
+P07E8	Circuito de control A de rango de la caja/abierto
+P07E9	Funcionamiento del circuito de control A de rango de la caja
+P07EA	Circuito de control A de rango de la caja bajo
+P07EB	Circuito de control A de rango de la caja alto
+P07EC	Circuito del selector multifunción de rango de la caja
+P07ED	Circuito del selector multifunción de rango de la caja trabado
+P07EE	Circuito del selector multifunción de rango de la caja: rango/funcionamiento
+P07EF	Circuito del selector multifunción de rango de la caja bajo
+P07F0	Circuito del selector multifunción de rango de la caja alto
+P07F1	Circuito del sensor C de velocidad del eje de entrada/turbina
+P07F2	Circuito de comunicación del módulo de control de rango de la caja
+P07F3	Circuito de comunicación del módulo de control de rango de la caja bajo
+P07F4	Circuito de comunicación del módulo de control de rango de la caja alto
+P07F5	Tensión del sistema del módulo de control de rango de la caja baja
+P07F6	Relación de marcha de 9.ª incorrecta
+P07F7	Relación de marcha de 10.ª incorrecta
+P07F8	Trabada en 9.ª
+P07F9	No puede engranar 9.ª
+P07FA	Cambio incorrecto desde 9.ª
+P07FB	Trabada en 10.ª
+P07FC	No puede engranar 10.ª
+P07FD	Cambio incorrecto desde 10.ª
+P07FE	Trabada en marcha no especificada
+P07FF	Funcionamiento de la caja en arranque en frío
+P0800	Sistema de control de la caja de transferencia (pedido de MIL)
+P0801	Circuito de control de inhibición de marcha atrás/abierto
+P0802	Circuito de pedido de MIL del sistema de control de la caja/abierto
+P0803	Circuito de control del solenoide de cambio ascendente/salto de marcha
+P0804	Circuito de control del testigo de cambio ascendente/salto de marcha
+P0805	Circuito del sensor A de posición del embrague
+P0806	Circuito del sensor A de posición del embrague: rango/funcionamiento
+P0807	Circuito del sensor A de posición del embrague bajo
+P0808	Circuito del sensor A de posición del embrague alto
+P0809	Circuito del sensor A de posición del embrague intermitente
+P080A	Posición del embrague no aprendida
+P080B	Circuito de control del solenoide de cambio ascendente/salto de marcha: rango/funcionamiento
+P080C	Circuito de control del solenoide de cambio ascendente/salto de marcha bajo
+P080D	Circuito de control del solenoide de cambio ascendente/salto de marcha alto
+P0810	Error de control de posición del embrague
+P0811	Patinamiento excesivo del embrague A
+P0812	Circuito de entrada de marcha atrás
+P0813	Circuito de salida de marcha atrás
+P0814	Circuito del display de rango de la caja
+P0815	Circuito del interruptor de cambio ascendente
+P0816	Circuito del interruptor de cambio descendente
+P0817	Circuito de inhibición del arranque/abierto
+P0818	Circuito de entrada del interruptor de desconexión de la transmisión
+P0819	Correlación del interruptor de cambio ascendente/descendente con el rango de la caja
+P081A	Circuito de inhibición del arranque bajo
+P081B	Circuito de inhibición del arranque alto
+P081C	Circuito de entrada de P (estacionamiento)
+P081D	Circuito de entrada de punto muerto
+P081E	Patinamiento excesivo del embrague B
+P081F	Correlación de la señal del bloqueo de cambio por freno (BTSI)
+P0820	Circuito del sensor de posición X-Y de la palanca de cambios
+P0821	Circuito del sensor 1 de posición X de la palanca de cambios
+P0822	Circuito del sensor 1 de posición Y de la palanca de cambios
+P0823	Circuito del sensor 1 de posición X de la palanca de cambios intermitente/errático
+P0824	Circuito del sensor 1 de posición Y de la palanca de cambios intermitente/errático
+P0825	Interruptor de empuje/tiro de la palanca de cambios (anticipación de cambio)
+P0826	Circuito del interruptor de cambio ascendente/descendente
+P0827	Circuito del interruptor de cambio ascendente/descendente bajo
+P0828	Circuito del interruptor de cambio ascendente/descendente alto
+P0829	Cambio 5-6
+P082A	Circuito del sensor 1 de posición X de la palanca de cambios: rango/funcionamiento
+P082B	Circuito del sensor 1 de posición X de la palanca de cambios bajo
+P082C	Circuito del sensor 1 de posición X de la palanca de cambios alto
+P082D	Circuito del sensor 1 de posición Y de la palanca de cambios: rango/funcionamiento
+P082E	Circuito del sensor 1 de posición Y de la palanca de cambios bajo
+P082F	Circuito del sensor 1 de posición Y de la palanca de cambios alto
+P0830	Circuito del interruptor A del pedal de embrague
+P0831	Circuito del interruptor A del pedal de embrague bajo
+P0832	Circuito del interruptor A del pedal de embrague alto
+P0833	Circuito del interruptor B del pedal de embrague
+P0834	Circuito del interruptor B del pedal de embrague bajo
+P0835	Circuito del interruptor B del pedal de embrague alto
+P0836	Circuito del interruptor de tracción 4x4 (4WD)
+P0837	Circuito del interruptor de tracción 4x4 (4WD): rango/funcionamiento
+P0838	Circuito del interruptor de tracción 4x4 (4WD) bajo
+P0839	Circuito del interruptor de tracción 4x4 (4WD) alto
+P083A	Circuito del sensor/interruptor G de presión del líquido de la caja
+P083B	Circuito del sensor/interruptor G de presión del líquido de la caja: rango/funcionamiento
+P083C	Circuito del sensor/interruptor G de presión del líquido de la caja bajo
+P083D	Circuito del sensor/interruptor G de presión del líquido de la caja alto
+P083E	Circuito del sensor/interruptor G de presión del líquido de la caja intermitente
+P083F	Correlación de los interruptores A/B del pedal de embrague
+P0840	Circuito del sensor/interruptor A de presión del líquido de la caja
+P0841	Circuito del sensor/interruptor A de presión del líquido de la caja: rango/funcionamiento
+P0842	Circuito del sensor/interruptor A de presión del líquido de la caja bajo
+P0843	Circuito del sensor/interruptor A de presión del líquido de la caja alto
+P0844	Circuito del sensor/interruptor A de presión del líquido de la caja intermitente
+P0845	Circuito del sensor/interruptor B de presión del líquido de la caja
+P0846	Circuito del sensor/interruptor B de presión del líquido de la caja: rango/funcionamiento
+P0847	Circuito del sensor/interruptor B de presión del líquido de la caja bajo
+P0848	Circuito del sensor/interruptor B de presión del líquido de la caja alto
+P0849	Circuito del sensor/interruptor B de presión del líquido de la caja intermitente
+P084A	Circuito del sensor/interruptor H de presión del líquido de la caja
+P084B	Circuito del sensor/interruptor H de presión del líquido de la caja: rango/funcionamiento
+P084C	Circuito del sensor/interruptor H de presión del líquido de la caja bajo
+P084D	Circuito del sensor/interruptor H de presión del líquido de la caja alto
+P084E	Circuito del sensor/interruptor H de presión del líquido de la caja intermitente
+P084F	Circuito de salida del interruptor de P/N (estacionamiento/punto muerto)
+P0850	Circuito de entrada del interruptor de P/N (estacionamiento/punto muerto)
+P0851	Circuito de entrada del interruptor de P/N (estacionamiento/punto muerto) bajo
+P0852	Circuito de entrada del interruptor de P/N (estacionamiento/punto muerto) alto
+P0853	Circuito de entrada del interruptor de D (marcha)
+P0854	Circuito de entrada del interruptor de D (marcha) bajo
+P0855	Circuito de entrada del interruptor de D (marcha) alto
+P0856	Señal de entrada del control de tracción
+P0857	Señal de entrada del control de tracción: rango/funcionamiento
+P0858	Señal de entrada del control de tracción baja
+P0859	Señal de entrada del control de tracción alta
+P085A	Circuito de comunicación del módulo de control de cambios B
+P085B	Circuito de comunicación del módulo de control de cambios B bajo
+P085C	Circuito de comunicación del módulo de control de cambios B alto
+P085D	Funcionamiento del módulo de control de cambios A
+P085E	Funcionamiento del módulo de control de cambios B
+P085F	Circuito del interruptor de cambio ascendente/descendente: rango/funcionamiento
+P0860	Circuito de comunicación del módulo de control de cambios A
+P0861	Circuito de comunicación del módulo de control de cambios A bajo
+P0862	Circuito de comunicación del módulo de control de cambios A alto
+P0863	Circuito de comunicación del TCM (computadora de la caja)
+P0864	Circuito de comunicación del TCM: rango/funcionamiento
+P0865	Circuito de comunicación del TCM bajo
+P0866	Circuito de comunicación del TCM alto
+P0867	Presión del líquido de la caja
+P0868	Presión del líquido de la caja baja
+P0869	Presión del líquido de la caja alta
+P086A	Circuito del sensor A de posición de punto muerto/abierto
+P086B	Sensor A de posición de punto muerto: rango/funcionamiento
+P086C	Circuito del sensor A de posición de punto muerto bajo
+P086D	Circuito del sensor A de posición de punto muerto alto
+P086E	Circuito del sensor A de posición de punto muerto intermitente/errático
+P086F	Sensor A de posición de punto muerto no aprendido
+P0870	Circuito del sensor/interruptor C de presión del líquido de la caja
+P0871	Circuito del sensor/interruptor C de presión del líquido de la caja: rango/funcionamiento
+P0872	Circuito del sensor/interruptor C de presión del líquido de la caja bajo
+P0873	Circuito del sensor/interruptor C de presión del líquido de la caja alto
+P0874	Circuito del sensor/interruptor C de presión del líquido de la caja intermitente
+P0875	Circuito del sensor/interruptor D de presión del líquido de la caja
+P0876	Circuito del sensor/interruptor D de presión del líquido de la caja: rango/funcionamiento
+P0877	Circuito del sensor/interruptor D de presión del líquido de la caja bajo
+P0878	Circuito del sensor/interruptor D de presión del líquido de la caja alto
+P0879	Circuito del sensor/interruptor D de presión del líquido de la caja intermitente
+P087A	Circuito del sensor B de posición del embrague
+P087B	Circuito del sensor B de posición del embrague: rango/funcionamiento
+P087C	Circuito del sensor B de posición del embrague bajo
+P087D	Circuito del sensor B de posición del embrague alto
+P087E	Circuito del sensor B de posición del embrague intermitente
+P0880	Señal de alimentación del TCM
+P0881	Señal de alimentación del TCM: rango/funcionamiento
+P0882	Señal de alimentación del TCM baja
+P0883	Señal de alimentación del TCM alta
+P0884	Señal de alimentación del TCM intermitente
+P0885	Circuito de control del relé de alimentación del TCM/abierto
+P0886	Circuito de control del relé de alimentación del TCM bajo
+P0887	Circuito de control del relé de alimentación del TCM alto
+P0888	Circuito de detección del relé de alimentación del TCM
+P0889	Circuito de detección del relé de alimentación del TCM: rango/funcionamiento
+P088A	Filtro del líquido de la caja deteriorado
+P088B	Filtro del líquido de la caja muy deteriorado
+P088C	Circuito de control de inhibición de marcha atrás bajo
+P088D	Circuito de control de inhibición de marcha atrás alto
+P088E	Falla del tren planetario
+P0890	Circuito de detección del relé de alimentación del TCM bajo
+P0891	Circuito de detección del relé de alimentación del TCM alto
+P0892	Circuito de detección del relé de alimentación del TCM intermitente
+P0893	Varias marchas engranadas
+P0894	Componente de la caja patinando
+P0895	Tiempo de cambio demasiado corto
+P0896	Tiempo de cambio demasiado largo
+P0897	Líquido de la caja deteriorado
+P0898	Circuito de pedido de MIL del sistema de control de la caja bajo
+P0899	Circuito de pedido de MIL del sistema de control de la caja alto
+P089A	Circuito del sensor 2 de posición X de la palanca de cambios
+P089B	Circuito del sensor 2 de posición X de la palanca de cambios: rango/funcionamiento
+P089C	Circuito del sensor 2 de posición X de la palanca de cambios bajo
+P089D	Circuito del sensor 2 de posición X de la palanca de cambios alto
+P089E	Circuito del sensor 2 de posición X de la palanca de cambios intermitente/errático
+P089F	Circuito del sensor 2 de posición Y de la palanca de cambios
+P08A0	Circuito del sensor 2 de posición Y de la palanca de cambios: rango/funcionamiento
+P08A1	Circuito del sensor 2 de posición Y de la palanca de cambios bajo
+P08A2	Circuito del sensor 2 de posición Y de la palanca de cambios alto
+P08A3	Circuito del sensor 2 de posición Y de la palanca de cambios intermitente/errático
+P08A4	Correlación de los sensores 1/2 de posición X de la palanca de cambios
+P08A5	Correlación de los sensores 1/2 de posición Y de la palanca de cambios
+P08A6	Sistema de sensores de posición de la palanca de cambios: correlación de varios sensores
+P08A7	Circuito del sensor A de posición del pedal de embrague/abierto
+P08A8	Circuito del sensor A de posición del pedal de embrague: rango/funcionamiento
+P08A9	Circuito del sensor A de posición del pedal de embrague bajo
+P08AA	Circuito del sensor A de posición del pedal de embrague alto
+P08AB	Circuito del sensor A de posición del pedal de embrague intermitente/errático
+P08AC	Posición del pedal de embrague no aprendida
+P08AD	Circuito del sensor B de posición de punto muerto/abierto
+P08AE	Circuito del sensor B de posición de punto muerto: rango/funcionamiento
+P08AF	Circuito del sensor B de posición de punto muerto bajo
+P08B0	Circuito del sensor B de posición de punto muerto alto
+P08B1	Circuito del sensor B de posición de punto muerto intermitente/errático
+P08B2	Correlación de los sensores A/B de posición de punto muerto
+P08B3	Sensor B de posición de punto muerto no aprendido
+P08B4	Circuito del sensor B de posición del pedal de embrague/abierto
+P08B5	Circuito del sensor B de posición del pedal de embrague: rango/funcionamiento
+P08B6	Circuito del sensor B de posición del pedal de embrague bajo
+P08B7	Circuito del sensor B de posición del pedal de embrague alto
+P08B8	Circuito del sensor B de posición del pedal de embrague intermitente/errático
+P08B9	Correlación de los sensores A/B de posición del pedal de embrague
+P08BA	Solenoide de control de presión L
+P08BB	Solenoide de control de presión L: funcionamiento/trabado desactivado
+P08BC	Solenoide de control de presión L trabado activado

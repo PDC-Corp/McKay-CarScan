@@ -1,0 +1,1589 @@
+P26A6	Sensor de posición de la válvula A de bypass del refrigerante del motor: circuito bajo
+P26A7	Sensor de posición de la válvula A de bypass del refrigerante del motor: circuito alto
+P26A8	Sensor de posición de la válvula A de bypass del refrigerante del motor: circuito intermitente/errático
+P26A9	Sensor de posición de la válvula A de bypass del refrigerante del motor: funcionamiento del tope/tope mínimo
+P26AA	Sensor de posición de la válvula A de bypass del refrigerante del motor: funcionamiento del tope máximo
+P26AB	Válvula A de bypass del refrigerante del motor trabada abierta
+P26AC	Válvula B de bypass del refrigerante del motor: circuito de control/abierto
+P26AD	Válvula B de bypass del refrigerante del motor: circuito de control bajo
+P26AE	Válvula B de bypass del refrigerante del motor: circuito de control alto
+P26AF	Válvula B de bypass del refrigerante del motor trabada abierta
+P26B0	Válvula B de bypass del refrigerante del motor: rango/funcionamiento
+P26B1	Válvula A de bypass del refrigerante del motor trabada cerrada
+P26B2	Válvula B de bypass del refrigerante del motor trabada cerrada
+P26B3	Válvula A de corte de combustible: funcionamiento del circuito de control/trabada apagada
+P26B4	Válvula A de corte de combustible: circuito de control trabado encendido
+P26B5	Válvula B de corte de combustible: funcionamiento del circuito de control/trabada apagada
+P26B6	Válvula B de corte de combustible: circuito de control trabado encendido
+P26B7	Válvula C de bypass del refrigerante del motor: circuito de control/abierto
+P26B8	Válvula C de bypass del refrigerante del motor: circuito de control bajo
+P26B9	Válvula C de bypass del refrigerante del motor: circuito de control alto
+P26BA	Válvula C de bypass del refrigerante del motor trabada abierta
+P26BB	Válvula C de bypass del refrigerante del motor: rango/funcionamiento
+P26BC	Válvula C de bypass del refrigerante del motor trabada cerrada
+P26BD	Válvula D de bypass del refrigerante del motor: circuito de control/abierto
+P26BE	Válvula D de bypass del refrigerante del motor: circuito de control bajo
+P26BF	Válvula D de bypass del refrigerante del motor: circuito de control alto
+P26C0	Válvula D de bypass del refrigerante del motor trabada abierta
+P26C1	Válvula D de bypass del refrigerante del motor: rango/funcionamiento
+P26C2	Válvula D de bypass del refrigerante del motor trabada cerrada
+P26C3	Módulo de control interno: funcionamiento del sensor de rango de la caja
+P26C4	Módulo de control interno: funcionamiento del pedal de embrague
+P26C5	Válvula A de control de flujo de escape: circuito de control/abierto
+P26C6	Válvula A de control de flujo de escape: circuito de control bajo
+P26C7	Válvula A de control de flujo de escape: circuito de control alto
+P26C8	Módulo de control del chasis 1 solicitó encender la luz de falla (MIL)
+P26C9	Módulo de control del chasis 2 solicitó encender la luz de falla (MIL)
+P26CA	Bomba de refrigerante del motor: circuito de control/abierto
+P26CB	Bomba de refrigerante del motor: funcionamiento/trabada apagada
+P26CC	Bomba de refrigerante del motor: circuito de control bajo
+P26CD	Bomba de refrigerante del motor: circuito de control alto
+P26CE	Bomba de refrigerante del motor: sobrevelocidad/aire en el sistema
+P26CF	Módulo de control de la bomba de refrigerante: tensión del sistema
+P26D0	Módulo de control de la bomba de refrigerante: tensión del sistema baja
+P26D1	Módulo de control de la bomba de refrigerante: tensión del sistema alta
+P26D2	Módulo de control de la bomba de refrigerante: sobretemperatura
+P26D3	Bomba de refrigerante del motor: circuito de tensión de alimentación
+P26D4	Bomba de refrigerante del motor: circuito de tensión de alimentación bajo
+P26D5	Bomba de refrigerante del motor: circuito de tensión de alimentación alto
+P26D6	Embrague de la bomba de refrigerante: circuito de control/abierto
+P26D7	Embrague de la bomba de refrigerante: funcionamiento/trabado apagado
+P26D8	Embrague de la bomba de refrigerante trabado encendido
+P26D9	Embrague de la bomba de refrigerante: circuito de control bajo
+P26DA	Embrague de la bomba de refrigerante: circuito de control alto
+P26DB	Control de sonido del motor A: circuito/abierto
+P26DC	Control de sonido del motor A: circuito bajo
+P26DD	Control de sonido del motor A: circuito alto
+P26DE	Control de sonido del motor A: funcionamiento del circuito
+P26DF	Alimentación de sensores D: circuito/abierto
+P26E0	Alimentación de sensores D: circuito bajo
+P26E1	Alimentación de sensores D: circuito alto
+P26E2	Testigo indicador de modo de combustible: circuito de control bajo
+P26E3	Testigo indicador de modo de combustible: circuito de control alto
+P26E4	Relé B de arranque: circuito
+P26E5	Relé B de arranque: circuito bajo
+P26E6	Relé B de arranque: circuito alto
+P26E7	Tensión de alimentación de actuadores D: circuito/abierto
+P26E8	Tensión de alimentación de actuadores D: circuito bajo
+P26E9	Tensión de alimentación de actuadores D: circuito alto
+P26EA	Módulo de control de la bomba de combustible B
+P26EB	Módulo de control de combustible alternativo: tensión del sistema
+P26EC	Control de sonido del motor B: circuito/abierto
+P26ED	Control de sonido del motor B: circuito bajo
+P26EE	Control de sonido del motor B: circuito alto
+P26EF	Control de sonido del motor B: funcionamiento del circuito
+P26F0	Relé A de arranque trabado encendido
+P26F1	Relé A de arranque trabado apagado
+P26F2	Relé B de arranque trabado encendido
+P26F3	Relé B de arranque trabado apagado
+P26F4	Bomba de refrigerante C: circuito de control/abierto
+P26F5	Bomba de refrigerante C: circuito de control bajo
+P26F6	Bomba de refrigerante C: circuito de control alto
+P26F7	Bomba de refrigerante C: circuito de tensión de alimentación
+P26F8	Bomba de refrigerante C trabada/detenida
+P26F9	Módulo de control de la bomba de refrigerante C: sobretemperatura
+P26FA	Bomba de refrigerante C: sobrevelocidad/aire en el sistema
+P26FB	Control de bypass del enfriador EGR trabado cerrado (banco 1)
+P26FC	Control de bypass del enfriador EGR trabado cerrado (banco 2)
+P26FD	Compresor del aire acondicionado: funcionamiento del módulo de control interno
+P26FE	Válvula A de control de flujo de escape: funcionamiento del control
+P26FF	Autoconfiguración: entrada de mariposa ausente (banco 2)
+P2700	Elemento de fricción A de la caja: rango/funcionamiento del tiempo de aplicación
+P2701	Elemento de fricción B de la caja: rango/funcionamiento del tiempo de aplicación
+P2702	Elemento de fricción C de la caja: rango/funcionamiento del tiempo de aplicación
+P2703	Elemento de fricción D de la caja: rango/funcionamiento del tiempo de aplicación
+P2704	Elemento de fricción E de la caja: rango/funcionamiento del tiempo de aplicación
+P2705	Elemento de fricción F de la caja: rango/funcionamiento del tiempo de aplicación
+P2706	Solenoide de cambio F
+P2707	Solenoide de cambio F: funcionamiento/trabado apagado
+P2708	Solenoide de cambio F trabado encendido
+P2709	Solenoide de cambio F: falla eléctrica
+P270A	Elemento de fricción A de la caja: temperatura demasiado alta
+P270B	Elemento de fricción B de la caja: temperatura demasiado alta
+P270C	Elemento de fricción C de la caja: temperatura demasiado alta
+P270D	Elemento de fricción D de la caja: temperatura demasiado alta
+P270E	Elemento de fricción E de la caja: temperatura demasiado alta
+P270F	Elemento de fricción F de la caja: temperatura demasiado alta
+P2710	Solenoide de cambio F intermitente
+P2711	Desacople mecánico inesperado de marcha
+P2712	Fuga en la unidad de potencia hidráulica
+P2713	Solenoide D de control de presión
+P2714	Solenoide D de control de presión: funcionamiento/trabado apagado
+P2715	Solenoide D de control de presión trabado encendido
+P2716	Solenoide D de control de presión: falla eléctrica
+P2717	Solenoide D de control de presión intermitente
+P2718	Solenoide D de control de presión: circuito de control/abierto
+P2719	Solenoide D de control de presión: rango/funcionamiento del circuito de control
+P271A	Sensor A de posición del trinquete de estacionamiento: circuito bajo
+P271B	Sensor A de posición del trinquete de estacionamiento: circuito alto
+P271C	Sensor B de posición del trinquete de estacionamiento: circuito bajo
+P271D	Sensor B de posición del trinquete de estacionamiento: circuito alto
+P271E	Funcionamiento de la caja
+P271F	Palanca de cambios electrónica: posición no aprendida
+P2720	Solenoide D de control de presión: circuito de control bajo
+P2721	Solenoide D de control de presión: circuito de control alto
+P2722	Solenoide E de control de presión
+P2723	Solenoide E de control de presión: funcionamiento/trabado apagado
+P2724	Solenoide E de control de presión trabado encendido
+P2725	Solenoide E de control de presión: falla eléctrica
+P2726	Solenoide E de control de presión intermitente
+P2727	Solenoide E de control de presión: circuito de control/abierto
+P2728	Solenoide E de control de presión: rango/funcionamiento del circuito de control
+P2729	Solenoide E de control de presión: circuito de control bajo
+P272A	Motor de selección de rango de la caja: circuito de control
+P272B	Motor de selección de rango de la caja: corriente del circuito de control demasiado alta
+P272C	Motor del trinquete de estacionamiento: circuito de control
+P272D	Motor del trinquete de estacionamiento: corriente del circuito de control demasiado alta
+P2730	Solenoide E de control de presión: circuito de control alto
+P2731	Solenoide F de control de presión
+P2732	Solenoide F de control de presión: funcionamiento/trabado apagado
+P2733	Solenoide F de control de presión trabado encendido
+P2734	Solenoide F de control de presión: falla eléctrica
+P2735	Solenoide F de control de presión intermitente
+P2736	Solenoide F de control de presión: circuito de control/abierto
+P2737	Solenoide F de control de presión: rango/funcionamiento del circuito de control
+P2738	Solenoide F de control de presión: circuito de control bajo
+P2739	Solenoide F de control de presión: circuito de control alto
+P273A	Elemento de fricción G de la caja: rango/funcionamiento del tiempo de aplicación
+P273B	Elemento de fricción H de la caja: rango/funcionamiento del tiempo de aplicación
+P273C	Módulo de control de cambios A: tensión de alimentación baja
+P273D	Módulo de control de cambios A: tensión de alimentación alta
+P273E	Módulo de control de cambios A: sobretemperatura
+P273F	Sensor B de temperatura del aceite de la caja: condición de sobretemperatura
+P2740	Sensor B de temperatura del aceite de la caja: circuito
+P2741	Sensor B de temperatura del aceite de la caja: rango/funcionamiento del circuito
+P2742	Sensor B de temperatura del aceite de la caja: circuito bajo
+P2743	Sensor B de temperatura del aceite de la caja: circuito alto
+P2744	Sensor B de temperatura del aceite de la caja: circuito intermitente
+P2745	Sensor B de velocidad del eje intermedio: circuito
+P2746	Sensor B de velocidad del eje intermedio: rango/funcionamiento del circuito
+P2747	Sensor B de velocidad del eje intermedio: circuito sin señal
+P2748	Sensor B de velocidad del eje intermedio: circuito intermitente
+P2749	Sensor C de velocidad del eje intermedio: circuito
+P274A	Sensor C de temperatura del aceite de la caja: circuito
+P274B	Sensor C de temperatura del aceite de la caja: rango/funcionamiento del circuito
+P274C	Sensor C de temperatura del aceite de la caja: circuito bajo
+P274D	Sensor C de temperatura del aceite de la caja: circuito alto
+P274E	Sensor C de temperatura del aceite de la caja: circuito intermitente
+P274F	Sensor C de temperatura del aceite de la caja: condición de sobretemperatura
+P2750	Sensor C de velocidad del eje intermedio: rango/funcionamiento del circuito
+P2751	Sensor C de velocidad del eje intermedio: circuito sin señal
+P2752	Sensor C de velocidad del eje intermedio: circuito intermitente
+P2753	Enfriador de aceite de la caja: circuito de control/abierto
+P2754	Enfriador de aceite de la caja: circuito de control bajo
+P2755	Enfriador de aceite de la caja: circuito de control alto
+P2756	Solenoide de control de presión del embrague del convertidor de par
+P2757	Solenoide de control de presión del embrague del convertidor de par: funcionamiento del circuito de control/trabado apagado
+P2758	Solenoide de control de presión del embrague del convertidor de par: circuito de control trabado encendido
+P2759	Solenoide de control de presión del embrague del convertidor de par: falla eléctrica del circuito de control
+P275A	Sensor D de temperatura del aceite de la caja: circuito
+P275B	Sensor D de temperatura del aceite de la caja: rango/funcionamiento del circuito
+P275C	Sensor D de temperatura del aceite de la caja: circuito bajo
+P275D	Sensor D de temperatura del aceite de la caja: circuito alto
+P275E	Sensor D de temperatura del aceite de la caja: circuito intermitente
+P275F	Sensor D de temperatura del aceite de la caja: condición de sobretemperatura
+P2760	Solenoide de control de presión del embrague del convertidor de par: circuito de control intermitente
+P2761	Solenoide de control de presión del embrague del convertidor de par: circuito de control/abierto
+P2762	Solenoide de control de presión del embrague del convertidor de par: rango/funcionamiento del circuito de control
+P2763	Solenoide de control de presión del embrague del convertidor de par: circuito de control alto
+P2764	Solenoide de control de presión del embrague del convertidor de par: circuito de control bajo
+P2765	Sensor B de velocidad del eje de entrada/turbina: circuito
+P2766	Sensor B de velocidad del eje de entrada/turbina: rango/funcionamiento del circuito
+P2767	Sensor B de velocidad del eje de entrada/turbina: circuito sin señal
+P2768	Sensor B de velocidad del eje de entrada/turbina: circuito intermitente
+P2769	Embrague del convertidor de par: circuito bajo
+P276A	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de tensión de alimentación del motor/abierto
+P276B	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de tensión de alimentación del motor bajo
+P276C	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de tensión de alimentación del motor alto
+P276D	Bomba B eléctrica/auxiliar de aceite de la caja: corriente del motor
+P276E	Bomba B eléctrica/auxiliar de aceite de la caja: corriente del motor baja
+P276F	Bomba B eléctrica/auxiliar de aceite de la caja: corriente del motor alta
+P2770	Embrague del convertidor de par: circuito alto
+P2771	Interruptor de baja de la tracción 4x4 (4WD): circuito
+P2772	Interruptor de baja de la tracción 4x4 (4WD): rango/funcionamiento del circuito
+P2773	Interruptor de baja de la tracción 4x4 (4WD): circuito bajo
+P2774	Interruptor de baja de la tracción 4x4 (4WD): circuito alto
+P2775	Interruptor de subir marcha: rango/funcionamiento del circuito
+P2776	Interruptor de subir marcha: circuito bajo
+P2777	Interruptor de subir marcha: circuito alto
+P2778	Interruptor de subir marcha: circuito intermitente/errático
+P2779	Interruptor de bajar marcha: rango/funcionamiento del circuito
+P277A	Bomba B eléctrica/auxiliar de aceite de la caja: fuga hidráulica
+P277B	Bomba B eléctrica/auxiliar de aceite de la caja: funcionamiento del circuito del driver
+P277C	Bomba B eléctrica/auxiliar de aceite de la caja: motor bloqueado
+P277D	Bomba B eléctrica/auxiliar de aceite de la caja: sobretemperatura del motor
+P277E	Embrague A: desacople mecánico inesperado de marcha
+P277F	Embrague B: desacople mecánico inesperado de marcha
+P2780	Interruptor de bajar marcha: circuito bajo
+P2781	Interruptor de bajar marcha: circuito alto
+P2782	Interruptor de bajar marcha: circuito intermitente/errático
+P2783	Convertidor de par: temperatura demasiado alta
+P2784	Sensores A/B de velocidad de entrada/turbina: correlación
+P2785	Actuador del embrague: temperatura demasiado alta
+P2786	Actuador de cambios: temperatura demasiado alta
+P2787	Embrague A: temperatura demasiado alta
+P2788	Caja manual automatizada: aprendizaje adaptativo al límite
+P2789	Embrague A: aprendizaje adaptativo al límite
+P278A	Interruptor de kick-down: circuito
+P278B	Interruptor de kick-down: rango/funcionamiento del circuito
+P278C	Interruptor de kick-down: circuito bajo
+P278D	Interruptor de kick-down: circuito alto
+P278E	Interruptor de kick-down: circuito intermitente/errático
+P278F	Embrague B: aprendizaje adaptativo al límite
+P2790	Dirección de selección de pasillo: circuito
+P2791	Dirección de selección de pasillo: circuito bajo
+P2792	Dirección de selección de pasillo: circuito alto
+P2793	Dirección de cambio de marcha: circuito
+P2794	Dirección de cambio de marcha: circuito bajo
+P2795	Dirección de cambio de marcha: circuito alto
+P2796	Bomba A eléctrica/auxiliar de aceite de la caja: circuito de control/abierto
+P2797	Bomba A eléctrica/auxiliar de aceite de la caja: funcionamiento/trabada apagada
+P2798	Bomba A eléctrica/auxiliar de aceite de la caja: circuito de control bajo
+P2799	Bomba A eléctrica/auxiliar de aceite de la caja: circuito de control alto
+P279A	Caja de transferencia en alta: relación incorrecta
+P279B	Caja de transferencia en baja: relación incorrecta
+P279C	Caja de transferencia en neutro: relación incorrecta
+P279D	Señal de rango de la tracción 4x4 (4WD): circuito
+P279E	Señal de rango de la tracción 4x4 (4WD): rango/funcionamiento del circuito
+P279F	Señal de rango de la tracción 4x4 (4WD): circuito bajo
+P27A0	Señal de rango de la tracción 4x4 (4WD): circuito alto
+P27A1	Bomba A eléctrica/auxiliar de aceite de la caja trabada encendida
+P27A2	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de control/abierto
+P27A3	Bomba B eléctrica/auxiliar de aceite de la caja: funcionamiento/trabada apagada
+P27A4	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de control bajo
+P27A5	Bomba B eléctrica/auxiliar de aceite de la caja: circuito de control alto
+P27A6	Bomba B eléctrica/auxiliar de aceite de la caja trabada encendida
+P27A7	Solenoide A de control de presión: datos incompatibles
+P27A8	Solenoide B de control de presión: datos incompatibles
+P27A9	Solenoide C de control de presión: datos incompatibles
+P27AA	Solenoide D de control de presión: datos incompatibles
+P27AB	Solenoide E de control de presión: datos incompatibles
+P27AC	Solenoide F de control de presión: datos incompatibles
+P27AD	Solenoide G de control de presión: datos incompatibles
+P27AE	Solenoide H de control de presión: datos incompatibles
+P27AF	Solenoide J de control de presión: datos incompatibles
+P27B0	Solenoide K de control de presión: datos incompatibles
+P27B1	Módulo de control interno: funcionamiento de la selección de rango de la caja
+P27B2	Módulo de control interno: funcionamiento del control de rango de la caja
+P27B3	Módulo de control interno: funcionamiento de la selección de marcha de la caja
+P27B4	Módulo de control interno: funcionamiento del control de dirección de marcha de la caja
+P27B5	Módulo de control interno: funcionamiento del control de relación de marcha de la caja
+P27B6	Módulo de control interno: funcionamiento del sensor de velocidad de la caja
+P27B9	Solenoide N de control de presión: funcionamiento/trabado apagado
+P27BA	Solenoide N de control de presión trabado encendido
+P27BB	Solenoide N de control de presión: falla eléctrica
+P27BC	Solenoide N de control de presión intermitente
+P27BD	Solenoide N de control de presión: circuito de control/abierto
+P27BE	Solenoide N de control de presión: rango/funcionamiento del circuito de control
+P27BF	Solenoide N de control de presión: circuito de control bajo
+P27C0	Solenoide N de control de presión: circuito de control alto
+P27C1	Solenoide P de control de presión: funcionamiento/trabado apagado
+P27C2	Solenoide P de control de presión trabado encendido
+P27C3	Solenoide P de control de presión: falla eléctrica
+P27C4	Solenoide P de control de presión intermitente
+P27C5	Solenoide P de control de presión: circuito de control/abierto
+P27C6	Solenoide P de control de presión: rango/funcionamiento del circuito de control
+P27C7	Solenoide P de control de presión: circuito de control bajo
+P27C8	Solenoide P de control de presión: circuito de control alto
+P27C9	Solenoide R de control de presión: funcionamiento/trabado apagado
+P27CA	Solenoide R de control de presión trabado encendido
+P27CB	Solenoide R de control de presión: falla eléctrica
+P27CC	Solenoide R de control de presión intermitente
+P27CD	Solenoide R de control de presión: circuito de control/abierto
+P27CE	Solenoide R de control de presión: rango/funcionamiento del circuito de control
+P27CF	Solenoide R de control de presión: circuito de control bajo
+P27D0	Solenoide R de control de presión: circuito de control alto
+P27D1	Solenoide S de control de presión: funcionamiento/trabado apagado
+P27D2	Solenoide S de control de presión trabado encendido
+P27D3	Solenoide S de control de presión: falla eléctrica
+P27D4	Solenoide S de control de presión intermitente
+P27D5	Solenoide S de control de presión: circuito de control/abierto
+P27D6	Solenoide S de control de presión: rango/funcionamiento del circuito de control
+P27D7	Solenoide S de control de presión: circuito de control bajo
+P27D8	Solenoide S de control de presión: circuito de control alto
+P27D9	Solenoide T de control de presión: funcionamiento/trabado apagado
+P27DA	Solenoide T de control de presión trabado encendido
+P27DB	Solenoide T de control de presión: falla eléctrica
+P27DC	Solenoide T de control de presión intermitente
+P27DD	Solenoide T de control de presión: circuito de control/abierto
+P27DE	Solenoide T de control de presión: rango/funcionamiento del circuito de control
+P27DF	Solenoide T de control de presión: circuito de control bajo
+P27E0	Solenoide T de control de presión: circuito de control alto
+P27E1	Bomba A eléctrica/auxiliar de aceite de la caja: presión demasiado baja
+P27E2	Bomba B eléctrica/auxiliar de aceite de la caja: presión demasiado baja
+P27E3	Válvula de control de la bomba eléctrica/auxiliar de aceite de la caja: circuito/abierto
+P27E4	Válvula de control de la bomba eléctrica/auxiliar de aceite de la caja: rango/funcionamiento del circuito
+P27E5	Válvula de control de la bomba eléctrica/auxiliar de aceite de la caja: circuito bajo
+P27E6	Válvula de control de la bomba eléctrica/auxiliar de aceite de la caja: circuito alto
+P27E7	Control de rango B de la caja: circuito/abierto
+P27E8	Control de rango B de la caja: funcionamiento del circuito
+P27E9	Control de rango B de la caja: circuito bajo
+P27EA	Control de rango B de la caja: circuito alto
+P27EB	Sensor/interruptor de posición del control de rango A de la caja: circuito/abierto
+P27EC	Sensor/interruptor de posición del control de rango A de la caja: rango/funcionamiento del circuito
+P27ED	Sensor/interruptor de posición del control de rango A de la caja: circuito bajo
+P27EE	Sensor/interruptor de posición del control de rango A de la caja: circuito alto
+P27EF	Sensor/interruptor de posición del control de rango B de la caja: circuito/abierto
+P27F0	Sensor/interruptor de posición del control de rango B de la caja: rango/funcionamiento del circuito
+P27F1	Sensor/interruptor de posición del control de rango B de la caja: circuito bajo
+P27F2	Sensor/interruptor de posición del control de rango B de la caja: circuito alto
+P27F3	Embrague B: temperatura demasiado alta
+P27F4	Solenoide/actuador A de bloqueo de la palanca de cambios: funcionamiento/trabado encendido
+P27F5	Solenoide/actuador A de bloqueo de la palanca de cambios trabado apagado
+P2800	Sensor B de rango de la caja: circuito (entrada PRNDL)
+P2801	Sensor B de rango de la caja: rango/funcionamiento del circuito
+P2802	Sensor B de rango de la caja: circuito bajo
+P2803	Sensor B de rango de la caja: circuito alto
+P2804	Sensor B de rango de la caja: circuito intermitente
+P2805	Sensores A/B de rango de la caja: correlación
+P2806	Sensor de rango de la caja: alineación
+P2807	Solenoide G de control de presión
+P2808	Solenoide G de control de presión: funcionamiento/trabado apagado
+P2809	Solenoide G de control de presión trabado encendido
+P280A	Sensor A de rango de la caja: circuito no aprendido
+P280B	Sensor B de rango de la caja: circuito no aprendido
+P2810	Solenoide G de control de presión: falla eléctrica
+P2811	Solenoide G de control de presión intermitente
+P2812	Solenoide G de control de presión: circuito de control/abierto
+P2813	Solenoide G de control de presión: rango/funcionamiento del circuito de control
+P2814	Solenoide G de control de presión: circuito de control bajo
+P2815	Solenoide G de control de presión: circuito de control alto
+P2816	Solenoide H de control de presión
+P2817	Solenoide H de control de presión: funcionamiento/trabado apagado
+P2818	Solenoide H de control de presión trabado encendido
+P2819	Solenoide H de control de presión: falla eléctrica
+P281A	Solenoide H de control de presión intermitente
+P281B	Solenoide H de control de presión: circuito de control/abierto
+P281C	Solenoide H de control de presión: rango/funcionamiento del circuito de control
+P281D	Solenoide H de control de presión: circuito de control bajo
+P281E	Solenoide H de control de presión: circuito de control alto
+P281F	Solenoide J de control de presión
+P2820	Solenoide J de control de presión: funcionamiento/trabado apagado
+P2821	Solenoide J de control de presión trabado encendido
+P2822	Solenoide J de control de presión: falla eléctrica
+P2823	Solenoide J de control de presión intermitente
+P2824	Solenoide J de control de presión: circuito de control/abierto
+P2825	Solenoide J de control de presión: rango/funcionamiento del circuito de control
+P2826	Solenoide J de control de presión: circuito de control bajo
+P2827	Solenoide J de control de presión: circuito de control alto
+P2828	Solenoide K de control de presión
+P2829	Solenoide K de control de presión: funcionamiento/trabado apagado
+P282A	Solenoide K de control de presión trabado encendido
+P282B	Solenoide K de control de presión: falla eléctrica
+P282C	Solenoide K de control de presión intermitente
+P282D	Solenoide K de control de presión: circuito de control/abierto
+P282E	Solenoide K de control de presión: rango/funcionamiento del circuito de control
+P282F	Solenoide K de control de presión: circuito de control bajo
+P2830	Solenoide K de control de presión: circuito de control alto
+P2831	Horquilla de cambio A: circuito de posición
+P2832	Horquilla de cambio A: rango/funcionamiento del circuito de posición
+P2833	Horquilla de cambio A: circuito de posición bajo
+P2834	Horquilla de cambio A: circuito de posición alto
+P2835	Horquilla de cambio A: circuito de posición intermitente
+P2836	Horquilla de cambio B: circuito de posición
+P2837	Horquilla de cambio B: rango/funcionamiento del circuito de posición
+P2838	Horquilla de cambio B: circuito de posición bajo
+P2839	Horquilla de cambio B: circuito de posición alto
+P283A	Horquilla de cambio B: circuito de posición intermitente
+P283B	Horquilla de cambio C: circuito de posición
+P283C	Horquilla de cambio C: rango/funcionamiento del circuito de posición
+P283D	Horquilla de cambio C: circuito de posición bajo
+P283E	Horquilla de cambio C: circuito de posición alto
+P283F	Horquilla de cambio C: circuito de posición intermitente
+P2840	Horquilla de cambio D: circuito de posición
+P2841	Horquilla de cambio D: rango/funcionamiento del circuito de posición
+P2842	Horquilla de cambio D: circuito de posición bajo
+P2843	Horquilla de cambio D: circuito de posición alto
+P2844	Horquilla de cambio D: circuito de posición intermitente
+P2845	Sensor de posición de la horquilla de cambio A: indica posición de neutro incorrecta
+P2846	Sensor de posición de la horquilla de cambio B: indica posición de neutro incorrecta
+P2847	Sensor de posición de la horquilla de cambio C: indica posición de neutro incorrecta
+P2848	Sensor de posición de la horquilla de cambio D: indica posición de neutro incorrecta
+P2849	Horquilla de cambio A trabada
+P284A	Horquilla de cambio B trabada
+P284B	Horquilla de cambio C trabada
+P284C	Horquilla de cambio D trabada
+P284D	Horquilla de cambio A: movimiento no solicitado
+P284E	Horquilla de cambio B: movimiento no solicitado
+P284F	Horquilla de cambio C: movimiento no solicitado
+P2850	Horquilla de cambio D: movimiento no solicitado
+P2851	Sensores A/B de posición de la horquilla de cambio: correlación
+P2852	Sensores C/D de posición de la horquilla de cambio: correlación
+P2853	Embrague A: funcionamiento de la descarga de presión
+P2854	Embrague B: funcionamiento de la descarga de presión
+P2855	Embrague A: funcionamiento de la carga de presión
+P2856	Embrague B: funcionamiento de la carga de presión
+P2857	Embrague A: funcionamiento/presión de acople demasiado baja
+P2858	Embrague B: funcionamiento/presión de acople demasiado baja
+P2859	Embrague A: funcionamiento/presión de desacople demasiado baja
+P285A	Embrague B: funcionamiento/presión de desacople demasiado baja
+P285B	Actuador de la horquilla de cambio A: circuito/abierto
+P285C	Actuador de la horquilla de cambio A: funcionamiento
+P285D	Actuador de la horquilla de cambio A: circuito bajo
+P285E	Actuador de la horquilla de cambio A: circuito alto
+P285F	Actuador de la horquilla de cambio B: circuito/abierto
+P2860	Actuador de la horquilla de cambio B: funcionamiento
+P2861	Actuador de la horquilla de cambio B: circuito bajo
+P2862	Actuador de la horquilla de cambio B: circuito alto
+P2863	Horquilla de cambio E: circuito de posición
+P2864	Horquilla de cambio E: rango/funcionamiento del circuito de posición
+P2865	Horquilla de cambio E: circuito de posición bajo
+P2866	Horquilla de cambio E: circuito de posición alto
+P2867	Horquilla de cambio E: circuito de posición intermitente
+P2868	Sensor de posición de la horquilla de cambio E: indica posición de neutro incorrecta
+P2869	Horquilla de cambio E trabada
+P286A	Horquilla de cambio E: movimiento no solicitado
+P286B	Embrague A: presión de acople demasiado alta
+P286C	Embrague A: presión de desacople demasiado alta
+P286D	Embrague A: funcionamiento/tiempo de acople demasiado lento
+P286E	Embrague A: tiempo de acople demasiado rápido
+P286F	Embrague A: funcionamiento/tiempo de desacople demasiado lento
+P2870	Embrague A: tiempo de desacople demasiado rápido
+P2871	Embrague A: funcionamiento/trabado desacoplado
+P2872	Embrague A trabado acoplado
+P2873	Embrague B: presión de acople demasiado alta
+P2874	Embrague B: presión de desacople demasiado alta
+P2875	Embrague B: funcionamiento/tiempo de acople demasiado lento
+P2876	Embrague B: tiempo de acople demasiado rápido
+P2877	Embrague B: funcionamiento/tiempo de desacople demasiado lento
+P2878	Embrague B: tiempo de desacople demasiado rápido
+P2879	Embrague B: funcionamiento/trabado desacoplado
+P287A	Embrague B trabado acoplado
+P287B	Horquilla de cambio A: calibración no aprendida
+P287C	Valores adaptativos de la caja no aprendidos
+P287D	Motor de la bomba eléctrica/auxiliar de aceite de la caja: par fuera de rango
+P287E	Actuador del embrague de desacople del motor: circuito/abierto
+P287F	Actuador del embrague de desacople del motor: rango/funcionamiento del circuito
+P2880	Actuador del embrague de desacople del motor: circuito bajo
+P2881	Actuador del embrague de desacople del motor: circuito alto
+P2882	Embrague de desacople del motor: patinamiento excesivo
+P2883	Embrague de desacople del motor: temperatura demasiado alta
+P2884	Embrague de desacople del motor trabado abierto
+P2885	Embrague de desacople del motor: falla de acople
+P2886	Embrague de desacople del motor trabado cerrado
+P2887	Actuador del bloqueo/trinquete de estacionamiento: circuito
+P2888	Actuador del bloqueo/trinquete de estacionamiento: circuito/abierto
+P2889	Actuador del bloqueo/trinquete de estacionamiento: circuito bajo
+P288A	Actuador del bloqueo/trinquete de estacionamiento: circuito alto
+P288B	Actuador del bloqueo/trinquete de estacionamiento: funcionamiento del circuito
+P288C	Actuador del embrague de desacople del motor: corriente/temperatura del driver del circuito de control demasiado alta
+P288D	Horquilla de cambio B: calibración no aprendida
+P288E	Actuador de la horquilla de cambio A: corriente/temperatura del driver del circuito de control demasiado alta
+P288F	Actuador de la horquilla de cambio B: corriente/temperatura del driver del circuito de control demasiado alta
+P2890	Cilindro 1: circuito de detección de corriente iónica
+P2891	Cilindro 1: rango/funcionamiento del circuito de detección de corriente iónica
+P2892	Cilindro 1: circuito de detección de corriente iónica bajo
+P2893	Cilindro 1: circuito de detección de corriente iónica alto
+P2894	Cilindro 2: circuito de detección de corriente iónica
+P2895	Cilindro 2: rango/funcionamiento del circuito de detección de corriente iónica
+P2896	Cilindro 2: circuito de detección de corriente iónica bajo
+P2897	Cilindro 2: circuito de detección de corriente iónica alto
+P2898	Cilindro 3: circuito de detección de corriente iónica
+P2899	Cilindro 3: rango/funcionamiento del circuito de detección de corriente iónica
+P289A	Cilindro 3: circuito de detección de corriente iónica bajo
+P289B	Cilindro 3: circuito de detección de corriente iónica alto
+P289C	Cilindro 4: circuito de detección de corriente iónica
+P289D	Cilindro 4: rango/funcionamiento del circuito de detección de corriente iónica
+P289E	Cilindro 4: circuito de detección de corriente iónica bajo
+P289F	Cilindro 4: circuito de detección de corriente iónica alto
+P28A0	Cilindro 5: circuito de detección de corriente iónica
+P28A1	Cilindro 5: rango/funcionamiento del circuito de detección de corriente iónica
+P28A2	Cilindro 5: circuito de detección de corriente iónica bajo
+P28A3	Cilindro 5: circuito de detección de corriente iónica alto
+P28A4	Cilindro 6: circuito de detección de corriente iónica
+P28A5	Cilindro 6: rango/funcionamiento del circuito de detección de corriente iónica
+P28A6	Cilindro 6: circuito de detección de corriente iónica bajo
+P28A7	Cilindro 6: circuito de detección de corriente iónica alto
+P28A8	Cilindro 7: circuito de detección de corriente iónica
+P28A9	Cilindro 7: rango/funcionamiento del circuito de detección de corriente iónica
+P28AA	Cilindro 7: circuito de detección de corriente iónica bajo
+P28AB	Cilindro 7: circuito de detección de corriente iónica alto
+P28AC	Cilindro 8: circuito de detección de corriente iónica
+P28AD	Cilindro 8: rango/funcionamiento del circuito de detección de corriente iónica
+P28AE	Cilindro 8: circuito de detección de corriente iónica bajo
+P28AF	Cilindro 8: circuito de detección de corriente iónica alto
+P28B0	Cilindro 9: circuito de detección de corriente iónica
+P28B1	Cilindro 9: rango/funcionamiento del circuito de detección de corriente iónica
+P28B2	Cilindro 9: circuito de detección de corriente iónica bajo
+P28B3	Cilindro 9: circuito de detección de corriente iónica alto
+P28B4	Cilindro 10: circuito de detección de corriente iónica
+P28B5	Cilindro 10: rango/funcionamiento del circuito de detección de corriente iónica
+P28B6	Cilindro 10: circuito de detección de corriente iónica bajo
+P28B7	Cilindro 10: circuito de detección de corriente iónica alto
+P28B8	Cilindro 11: circuito de detección de corriente iónica
+P28B9	Cilindro 11: rango/funcionamiento del circuito de detección de corriente iónica
+P28BA	Cilindro 11: circuito de detección de corriente iónica bajo
+P28BB	Cilindro 11: circuito de detección de corriente iónica alto
+P28BC	Cilindro 12: circuito de detección de corriente iónica
+P28BD	Cilindro 12: rango/funcionamiento del circuito de detección de corriente iónica
+P28BE	Cilindro 12: circuito de detección de corriente iónica bajo
+P28BF	Cilindro 12: circuito de detección de corriente iónica alto
+P28C0	Módulo de detección iónica: circuito de tensión de alimentación
+P28C1	Módulo de detección iónica: tensión de alimentación baja
+P28C2	Módulo de detección iónica: tensión de alimentación alta
+P28C3	Sistema de evaporación (EVAP): funcionamiento de la línea B de purga de alta carga
+P28C4	Motor del embrague A: circuito de fase U-V-W bajo
+P28C5	Motor del embrague A: circuito de fase U-V-W alto
+P28C6	Motor del embrague A: circuito de fase U-V-W/abierto
+P28C7	Motor del embrague A: funcionamiento de la fase U-V-W
+P28C8	Motor de la bomba del embrague A: funcionamiento
+P28C9	Motor del embrague A: sobrevelocidad
+P28CA	Motor del embrague A: velocidad insuficiente
+P28CB	Sensor de posición del motor del embrague A: circuito/abierto
+P28CC	Sensor de posición del motor del embrague A: rango/funcionamiento del circuito
+P28CD	Sensor de presión del embrague A: circuito/abierto
+P28CE	Sensor de presión del embrague A: circuito bajo
+P28CF	Sensor de presión del embrague A: circuito alto
+P28D0	Sensor de presión del embrague A: rango/funcionamiento del circuito
+P28D1	Motor del embrague A: corriente/temperatura del driver demasiado alta
+P28D2	Motor del embrague B: circuito de fase U-V-W bajo
+P28D3	Motor del embrague B: circuito de fase U-V-W alto
+P28D4	Motor del embrague B: circuito de fase U-V-W/abierto
+P28D5	Motor del embrague B: funcionamiento de la fase U-V-W
+P28D6	Motor del embrague B: corriente/temperatura del driver demasiado alta
+P28D7	Motor de la bomba del embrague B: funcionamiento
+P28D8	Motor del embrague B: sobrevelocidad
+P28D9	Motor del embrague B: velocidad insuficiente
+P28DA	Sensor de posición del motor del embrague B: circuito/abierto
+P28DB	Sensor de posición del motor del embrague B: rango/funcionamiento del circuito
+P28DC	Sensor de presión del embrague B: circuito/abierto
+P28DD	Sensor de presión del embrague B: circuito bajo
+P28DE	Sensor de presión del embrague B: circuito alto
+P28DF	Sensor de presión del embrague B: rango/funcionamiento del circuito
+P28E0	Motor de cambios: circuito de fase U-V-W bajo
+P28E1	Motor de cambios: circuito de fase U-V-W alto
+P28E2	Motor de cambios: circuito de fase U-V-W/abierto
+P28E3	Motor de cambios: funcionamiento de la fase U-V-W
+P28E4	Motor de cambios: corriente/temperatura del driver demasiado alta
+P28E5	Motor de cambios: funcionamiento
+P28E6	Motor de cambios: sobrevelocidad
+P28E7	Sensor de posición del motor de cambios: circuito/abierto
+P28E8	Sensor de posición del motor de cambios: circuito alto
+P28E9	Sensor de posición del motor de cambios: circuito bajo
+P28EA	Sensor de posición del motor de cambios: rango/funcionamiento del circuito
+P28EB	Motor de cambios: posición no aprendida
+P28EC	Sensor de posición del motor de cambios: superó el límite de aprendizaje
+P28ED	Bomba B eléctrica/auxiliar de aceite de la caja: sobrevelocidad
+P28EE	Bomba B eléctrica/auxiliar de aceite de la caja: velocidad insuficiente
+P28EF	Actuador del embrague de desacople del motor: funcionamiento/trabado apagado
+P28F0	Actuador del embrague de desacople del motor trabado encendido
+P28F1	Sensor de presión del embrague de desacople del motor: circuito
+P28F2	Sensor de presión del embrague de desacople del motor: rango/funcionamiento del circuito
+P28F3	Sensor de presión del embrague de desacople del motor: circuito bajo
+P28F4	Sensor de presión del embrague de desacople del motor: circuito alto
+P28F5	Sensor de presión del embrague de desacople del motor: circuito intermitente/errático
+P28F6	Actuador del embrague de desacople del motor: circuito intermitente
+P28F7	Presión de escape demasiado alta, banco 1
+P28F8	Presión de escape demasiado alta, banco 2
+P28F9	Presión de escape demasiado baja, banco 1
+P28FA	Presión de escape demasiado baja, banco 2
+P2A00	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 1 sensor 1
+P2A01	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 1 sensor 2
+P2A02	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 1 sensor 3
+P2A03	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 2 sensor 1
+P2A04	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 2 sensor 2
+P2A05	Sensor de oxígeno (sonda lambda): rango/funcionamiento del circuito, banco 2 sensor 3
+P2A06	Sensor de oxígeno (sonda lambda): tensión negativa, banco 1 sensor 1
+P2A07	Sensor de oxígeno (sonda lambda): tensión negativa, banco 1 sensor 2
+P2A08	Sensor de oxígeno (sonda lambda): tensión negativa, banco 1 sensor 3
+P2A09	Sensor de oxígeno (sonda lambda): tensión negativa, banco 2 sensor 1
+P2A0A	Sensor B de presión absoluta del múltiple (MAP): circuito
+P2A0B	Sensor B de presión absoluta del múltiple (MAP): rango/funcionamiento del circuito
+P2A0C	Sensor B de presión absoluta del múltiple (MAP): circuito bajo
+P2A0D	Sensor B de presión absoluta del múltiple (MAP): circuito alto
+P2A0E	Sensor B de presión absoluta del múltiple (MAP): circuito intermitente/errático
+P2A0F	Calentador del suministro de combustible: funcionamiento
+P2A10	Sensor de oxígeno (sonda lambda): tensión negativa, banco 2 sensor 2
+P2A11	Sensor de oxígeno (sonda lambda): tensión negativa, banco 2 sensor 3
+P2A12	Bomba inyectora: control de dosificación de combustible C (leva/rotor/inyector)
+P2A13	Bomba inyectora: rango/funcionamiento del control de dosificación de combustible C (leva/rotor/inyector)
+P2A14	Bomba inyectora: control de dosificación de combustible C bajo (leva/rotor/inyector)
+P2A15	Bomba inyectora: control de dosificación de combustible C alto (leva/rotor/inyector)
+P2A16	Bomba inyectora: control de dosificación de combustible D (leva/rotor/inyector)
+P2A17	Bomba inyectora: rango/funcionamiento del control de dosificación de combustible D (leva/rotor/inyector)
+P2A18	Bomba inyectora: control de dosificación de combustible D bajo (leva/rotor/inyector)
+P2A19	Bomba inyectora: control de dosificación de combustible D alto (leva/rotor/inyector)
+P2A1A	Bomba inyectora: control de dosificación de combustible E (leva/rotor/inyector)
+P2A1B	Bomba inyectora: rango/funcionamiento del control de dosificación de combustible E (leva/rotor/inyector)
+P2A1C	Bomba inyectora: control de dosificación de combustible E bajo (leva/rotor/inyector)
+P2A1D	Bomba inyectora: control de dosificación de combustible E alto (leva/rotor/inyector)
+P2A1E	Bomba inyectora: control de dosificación de combustible F (leva/rotor/inyector)
+P2A1F	Bomba inyectora: rango/funcionamiento del control de dosificación de combustible F (leva/rotor/inyector)
+P2A20	Bomba inyectora: control de dosificación de combustible F bajo (leva/rotor/inyector)
+P2A21	Bomba inyectora: control de dosificación de combustible F alto (leva/rotor/inyector)
+P2A22	Válvula B de corte del tanque de combustible alternativo: circuito de control/abierto
+P2A23	Válvula B de corte del tanque de combustible alternativo: funcionamiento del circuito de control/trabada apagada
+P2A24	Válvula B de corte del tanque de combustible alternativo: circuito de control bajo
+P2A25	Válvula B de corte del tanque de combustible alternativo: circuito de control alto
+P2A26	Válvula C de corte del tanque de combustible alternativo: circuito de control/abierto
+P2A27	Válvula C de corte del tanque de combustible alternativo: funcionamiento del circuito de control/trabada apagada
+P2A28	Válvula C de corte del tanque de combustible alternativo: circuito de control bajo
+P2A29	Válvula C de corte del tanque de combustible alternativo: circuito de control alto
+P2A2A	Válvula D de corte del tanque de combustible alternativo: circuito de control/abierto
+P2A2B	Válvula D de corte del tanque de combustible alternativo: funcionamiento del circuito de control/trabada apagada
+P2A2C	Válvula D de corte del tanque de combustible alternativo: circuito de control bajo
+P2A2D	Válvula D de corte del tanque de combustible alternativo: circuito de control alto
+P2A2E	Válvula E de corte del tanque de combustible alternativo: circuito de control/abierto
+P2A2F	Válvula E de corte del tanque de combustible alternativo: funcionamiento del circuito de control/trabada apagada
+P2A30	Válvula E de corte del tanque de combustible alternativo: circuito de control bajo
+P2A31	Válvula E de corte del tanque de combustible alternativo: circuito de control alto
+P2A32	Relé de potencia del AFCM: circuito de control/abierto
+P2A33	Relé de potencia del AFCM: circuito de control bajo
+P2A34	Relé de potencia del AFCM: circuito de control alto
+P2A35	Relé de potencia del AFCM: circuito de detección
+P2A36	Relé de potencia del AFCM: circuito de detección bajo
+P2A37	Relé de potencia del AFCM: circuito de detección alto
+P2A38	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva/abierto, banco 1 sensor 3
+P2A39	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva bajo, banco 1 sensor 3
+P2A3A	Sensor de oxígeno (sonda lambda): circuito de control de corriente positiva alto, banco 1 sensor 3
+P2A3B	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa/abierto, banco 1 sensor 3
+P2A3C	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa bajo, banco 1 sensor 3
+P2A3D	Sensor de oxígeno (sonda lambda): circuito de control de corriente negativa alto, banco 1 sensor 3
+P2A3E	Error de suministro de combustible alternativo
+P2A3F	Tiempo excesivo para entrar en control de combustible alternativo
+P2A40	Sistema de combustible alternativo: fuga de inyector al riel detectada
+P2A41	Sensor de presión del tanque B de combustible alternativo: circuito
+P2A42	Sensor de presión del tanque B de combustible alternativo: rango/funcionamiento
+P2A43	Sensor de presión del tanque B de combustible alternativo: circuito bajo
+P2A44	Sensor de presión del tanque B de combustible alternativo: circuito alto
+P2A45	Sensor de presión del tanque B de combustible alternativo: circuito intermitente/errático
+P2A46	Sensor de presión del tanque C de combustible alternativo: circuito
+P2A47	Sensor de presión del tanque C de combustible alternativo: rango/funcionamiento
+P2A48	Sensor de presión del tanque C de combustible alternativo: circuito bajo
+P2A49	Sensor de presión del tanque C de combustible alternativo: circuito alto
+P2A4A	Sensor de presión del tanque C de combustible alternativo: circuito intermitente/errático
+P2A4B	Sensor de temperatura del combustible alternativo: circuito
+P2A4C	Sensor de temperatura del combustible alternativo: rango/funcionamiento
+P2A4D	Sensor de temperatura del combustible alternativo: circuito bajo
+P2A4E	Sensor de temperatura del combustible alternativo: circuito alto
+P2A4F	Sensor de temperatura del combustible alternativo: circuito intermitente/errático
+P2A50	Sensor de temperatura de salida del vaporizador A de combustible alternativo: circuito
+P2A51	Sensor de temperatura de salida del vaporizador A de combustible alternativo: rango/funcionamiento
+P2A52	Sensor de temperatura de salida del vaporizador A de combustible alternativo: circuito bajo
+P2A53	Sensor de temperatura de salida del vaporizador A de combustible alternativo: circuito alto
+P2A54	Sensor de temperatura de salida del vaporizador A de combustible alternativo: circuito intermitente/errático
+P2A55	Sensor de temperatura de salida del vaporizador B de combustible alternativo: circuito
+P2A56	Sensor de temperatura de salida del vaporizador B de combustible alternativo: rango/funcionamiento
+P2A57	Sensor de temperatura de salida del vaporizador B de combustible alternativo: circuito bajo
+P2A58	Sensor de temperatura de salida del vaporizador B de combustible alternativo: circuito alto
+P2A59	Sensor de temperatura de salida del vaporizador B de combustible alternativo: circuito intermitente/errático
+P2A5A	Sensor de temperatura de salida del vaporizador C de combustible alternativo: circuito
+P2A5B	Sensor de temperatura de salida del vaporizador C de combustible alternativo: rango/funcionamiento
+P2A5C	Sensor de temperatura de salida del vaporizador C de combustible alternativo: circuito bajo
+P2A5D	Sensor de temperatura de salida del vaporizador C de combustible alternativo: circuito alto
+P2A5E	Sensor de temperatura de salida del vaporizador C de combustible alternativo: circuito intermitente/errático
+P2A5F	Sensor de nivel del tanque B de combustible alternativo: circuito
+P2A60	Sensor de nivel del tanque B de combustible alternativo: rango/funcionamiento
+P2A61	Sensor de nivel del tanque B de combustible alternativo: circuito bajo
+P2A62	Sensor de nivel del tanque B de combustible alternativo: circuito alto
+P2A63	Sensor de nivel del tanque B de combustible alternativo: circuito intermitente/errático
+P2A64	Sensor de nivel del tanque C de combustible alternativo: circuito
+P2A65	Sensor de nivel del tanque C de combustible alternativo: rango/funcionamiento
+P2A66	Sensor de nivel del tanque C de combustible alternativo: circuito bajo
+P2A67	Sensor de nivel del tanque C de combustible alternativo: circuito alto
+P2A68	Sensor de nivel del tanque C de combustible alternativo: circuito intermitente/errático
+P2A69	Sensor de presión de entrada del regulador de presión del riel de combustible alternativo: circuito
+P2A6A	Sensor de presión de entrada del regulador de presión del riel de combustible alternativo: rango/funcionamiento
+P2A6B	Sensor de presión de entrada del regulador de presión del riel de combustible alternativo: circuito bajo
+P2A6C	Sensor de presión de entrada del regulador de presión del riel de combustible alternativo: circuito alto
+P2A6D	Sensor de presión de entrada del regulador de presión del riel de combustible alternativo: circuito intermitente/errático
+P2A6E	Regulador de presión del riel de combustible alternativo: presión de entrada demasiado baja
+P2A6F	Regulador de presión del riel de combustible alternativo: presión de entrada demasiado alta
+P2A70	Válvula de selección de la bomba hidráulica de combustible alternativo: circuito de control
+P2A71	Válvula de selección de la bomba hidráulica de combustible alternativo: rango/funcionamiento del control
+P2A72	Válvula de selección de la bomba hidráulica de combustible alternativo: circuito de control bajo
+P2A73	Válvula de selección de la bomba hidráulica de combustible alternativo: circuito de control alto
+P2A74	Válvula de selección de la bomba hidráulica de combustible alternativo: circuito de control intermitente/errático
+P2A75	Sensor de presión de la bomba hidráulica de combustible alternativo: circuito
+P2A76	Sensor de presión de la bomba hidráulica de combustible alternativo: rango/funcionamiento
+P2A77	Sensor de presión de la bomba hidráulica de combustible alternativo: circuito bajo
+P2A78	Sensor de presión de la bomba hidráulica de combustible alternativo: circuito alto
+P2A79	Sensor de presión de la bomba hidráulica de combustible alternativo: circuito intermitente/errático
+P2A7A	Sensor de presión hidráulica de combustible alternativo: circuito
+P2A7B	Sensor de presión hidráulica de combustible alternativo: rango/funcionamiento
+P2A7C	Sensor de presión hidráulica de combustible alternativo: circuito bajo
+P2A7D	Sensor de presión hidráulica de combustible alternativo: circuito alto
+P2A7E	Sensor de presión hidráulica de combustible alternativo: circuito intermitente/errático
+P2A7F	Válvula de carrera de compresión de la bomba A de combustible alternativo: circuito de control/abierto
+P2A80	Válvula de carrera de compresión de la bomba A de combustible alternativo: rango/funcionamiento del circuito de control
+P2A81	Válvula de carrera de compresión de la bomba A de combustible alternativo: circuito de control bajo
+P2A82	Válvula de carrera de compresión de la bomba A de combustible alternativo: circuito de control alto
+P2A83	Válvula de carrera de compresión de la bomba B de combustible alternativo: circuito de control/abierto
+P2A84	Válvula de carrera de compresión de la bomba B de combustible alternativo: rango/funcionamiento del circuito de control
+P2A85	Válvula de carrera de compresión de la bomba B de combustible alternativo: circuito de control bajo
+P2A86	Válvula de carrera de compresión de la bomba B de combustible alternativo: circuito de control alto
+P2A87	Válvula de carrera de compresión de la bomba C de combustible alternativo: circuito de control/abierto
+P2A88	Válvula de carrera de compresión de la bomba C de combustible alternativo: rango/funcionamiento del circuito de control
+P2A89	Válvula de carrera de compresión de la bomba C de combustible alternativo: circuito de control bajo
+P2A8A	Válvula de carrera de compresión de la bomba C de combustible alternativo: circuito de control alto
+P2A8B	Vaporizador A de combustible alternativo: funcionamiento
+P2A8C	Vaporizador B de combustible alternativo: funcionamiento
+P2A8D	Vaporizador C de combustible alternativo: funcionamiento
+P2A8E	Bomba A de combustible alternativo: funcionamiento
+P2A8F	Bomba B de combustible alternativo: funcionamiento
+P2A90	Bomba C de combustible alternativo: funcionamiento
+P2A91	Válvula A de selección de tanque de combustible alternativo: circuito de control/abierto
+P2A92	Válvula A de selección de tanque de combustible alternativo: funcionamiento del control
+P2A93	Válvula A de selección de tanque de combustible alternativo: circuito de control bajo
+P2A94	Válvula A de selección de tanque de combustible alternativo: circuito de control alto
+P2A95	Válvula B de selección de tanque de combustible alternativo: circuito de control/abierto
+P2A96	Válvula B de selección de tanque de combustible alternativo: funcionamiento del circuito de control
+P2A97	Válvula B de selección de tanque de combustible alternativo: circuito de control bajo
+P2A98	Válvula B de selección de tanque de combustible alternativo: circuito de control alto
+P2A99	Válvula C de selección de tanque de combustible alternativo: circuito de control/abierto
+P2A9A	Válvula C de selección de tanque de combustible alternativo: funcionamiento del circuito de control
+P2A9B	Válvula C de selección de tanque de combustible alternativo: circuito de control bajo
+P2A9C	Válvula C de selección de tanque de combustible alternativo: circuito de control alto
+P2A9D	Sistema de alta presión de combustible alternativo: fuga pequeña
+P2A9E	Válvula de la línea de retorno de combustible alternativo: circuito de control/abierto
+P2A9F	Válvula de la línea de retorno de combustible alternativo: rango/funcionamiento del circuito de control
+P2AA0	Válvula de la línea de retorno de combustible alternativo: circuito de control bajo
+P2AA1	Válvula de la línea de retorno de combustible alternativo: circuito de control alto
+P2AA2	Línea de retorno de combustible alternativo: caudal insuficiente
+P2AA3	Arranque en frío: caudal de EGR B insuficiente detectado
+P2AA4	Arranque en frío: caudal de EGR B excesivo detectado
+P2AA5	Control de bypass del enfriador EGR: corriente/temperatura del driver del circuito demasiado alta, banco 1
+P2AA6	Control de bypass del enfriador EGR: corriente/temperatura del driver del circuito demasiado alta, banco 2
+P2AA7	Sensor de posición de la válvula B de bypass del refrigerante del motor: circuito
+P2AA8	Sensor de posición de la válvula B de bypass del refrigerante del motor: rango/funcionamiento del circuito
+P2AA9	Sensor de posición de la válvula B de bypass del refrigerante del motor: circuito bajo
+P2AAA	Sensor de posición de la válvula B de bypass del refrigerante del motor: circuito alto
+P2AAB	Sensor de posición de la válvula B de bypass del refrigerante del motor: circuito intermitente/errático
+P2AAC	Sensor de presencia de gasoil: circuito
+P2AAD	Sensor de presencia de gasoil: rango/funcionamiento del circuito
+P2AAE	Sensor de presencia de gasoil: circuito bajo
+P2AAF	Sensor de presencia de gasoil: circuito alto
+P2AB0	Procesador del sensor de material particulado: funcionamiento
+P2AB1	Módulo de control del calentador del catalizador: funcionamiento
+P2AB2	Módulo de control del calentador del catalizador: tensión de alimentación
+P2AB3	Arranque en frío: control de los conductos del múltiple de admisión trabado abierto, banco 1
+P2AB4	Arranque en frío: control de los conductos del múltiple de admisión trabado abierto, banco 2
+P2AB5	Arranque en frío: control de los conductos del múltiple de admisión trabado cerrado, banco 1
+P2AB6	Arranque en frío: control de los conductos del múltiple de admisión trabado cerrado, banco 2
+P2AB7	Sensor A de posición de la wastegate: circuito
+P2AB8	Sensor A de posición de la wastegate: circuito bajo
+P2AB9	Sensor A de posición de la wastegate: circuito alto
+P2ABA	Sensor B de posición de la wastegate: circuito
+P2ABB	Sensor B de posición de la wastegate: circuito bajo
+P2ABC	Sensor B de posición de la wastegate: circuito alto
+P2ABD	Actuador A de la wastegate del turbo/compresor: corriente/temperatura del driver demasiado alta
+P2ABE	Actuador B de la wastegate del turbo/compresor: corriente/temperatura del driver demasiado alta
+P2ABF	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia/abierto, banco 1
+P2AC0	Sensor de oxígeno del aire de admisión: rango/funcionamiento del circuito de tensión de referencia, banco 1
+P2AC1	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia bajo, banco 1
+P2AC2	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia alto, banco 1
+P2AC3	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia/abierto, banco 2
+P2AC4	Sensor de oxígeno del aire de admisión: rango/funcionamiento del circuito de tensión de referencia, banco 2
+P2AC5	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia bajo, banco 2
+P2AC6	Sensor de oxígeno del aire de admisión: circuito de tensión de referencia alto, banco 2
+P2AC7	Sensor B de temperatura del refrigerante del intercooler: circuito
+P2AC8	Sensor B de temperatura del refrigerante del intercooler: rango/funcionamiento del circuito
+P2AC9	Sensor B de temperatura del refrigerante del intercooler: circuito bajo
+P2ACA	Sensor B de temperatura del refrigerante del intercooler: circuito alto
+P2ACB	Sensor B de temperatura del refrigerante del intercooler: intermitente/errático
+P2ACC	Sensor B de temperatura de la urea (AdBlue): circuito
+P2ACD	Sensor B de temperatura de la urea (AdBlue): rango/funcionamiento del circuito
+P2ACE	Sensor B de temperatura de la urea (AdBlue): circuito bajo
+P2ACF	Sensor B de temperatura de la urea (AdBlue): circuito alto
+P2AD0	Sensor B de temperatura de la urea (AdBlue): circuito intermitente
+P2AD1	Sensor/interruptor C/G de posición de la mariposa/del pedal: correlación de tensión
+P2AD2	Sensor/interruptor B/G de posición de la mariposa/del pedal: correlación de tensión
+P2AD3	Sensor/interruptor A/G de posición de la mariposa/del pedal: correlación de tensión
+P2AD4	Tensión del sistema intermedio baja
+P2AD5	Tensión del sistema intermedio alta
+P2AD6	Sensor de posición del motor de la bomba de urea (AdBlue): circuito
+P2AD7	Sensor de posición del motor de la bomba de urea (AdBlue): rango/funcionamiento del circuito
+P2AD8	Sensor de posición del motor de la bomba de urea (AdBlue): circuito bajo
+P2AD9	Sensor de posición del motor de la bomba de urea (AdBlue): circuito alto
+P2ADA	Sensor B de temperatura del tanque de urea (AdBlue): rango/funcionamiento del circuito
+P2ADB	Sensor B de temperatura del tanque de urea (AdBlue): circuito bajo
+P2ADC	Sensor B de temperatura del tanque de urea (AdBlue): circuito alto
+P2ADD	Sensor B de temperatura del tanque de urea (AdBlue): circuito intermitente/errático
+P2ADE	Sensor B de temperatura del tanque de urea (AdBlue): circuito
+P2ADF	Fuga en el sistema de aire de admisión, banco 2
+P2AE0	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo abierto, banco 1
+P2AE1	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo bajo, banco 1
+P2AE2	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo alto, banco 1
+P2AE3	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo abierto, banco 1
+P2AE4	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo bajo, banco 1
+P2AE5	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo alto, banco 1
+P2AE6	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa abierto, banco 1
+P2AE7	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa bajo, banco 1
+P2AE8	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa alto, banco 1
+P2AE9	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo abierto, banco 2
+P2AEA	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo bajo, banco 2
+P2AEB	Sensor de oxígeno del aire de admisión: circuito de ajuste de corriente de bombeo alto, banco 2
+P2AEC	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo abierto, banco 2
+P2AED	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo bajo, banco 2
+P2AEE	Sensor de oxígeno del aire de admisión: circuito de corriente de bombeo alto, banco 2
+P2AEF	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa abierto, banco 2
+P2AF0	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa bajo, banco 2
+P2AF1	Sensor de oxígeno del aire de admisión: circuito de control de corriente negativa alto, banco 2
+P2AF2	Relé C de arranque: circuito de control/abierto
+P2AF3	Relé C de arranque: circuito de control bajo
+P2AF4	Relé C de arranque: circuito de control alto
+P2AF5	Relé C de arranque trabado encendido
+P2AF6	Relé C de arranque trabado apagado
+P2AF7	Relé D de arranque: circuito de control/abierto
+P2AF8	Relé D de arranque: circuito de control bajo
+P2AF9	Relé D de arranque: circuito de control alto
+P2AFA	Relé D de arranque trabado encendido
+P2AFB	Relé D de arranque trabado apagado
+P2AFC	Sensor 4 de temperatura del refrigerante: circuito
+P2AFD	Sensor 4 de temperatura del refrigerante: rango/funcionamiento del circuito
+P2AFE	Sensor 4 de temperatura del refrigerante: circuito bajo
+P2AFF	Sensor 4 de temperatura del refrigerante: circuito alto
+P2B00	Cilindro 1: funcionamiento del pulso de inyección
+P2B01	Cilindro 2: funcionamiento del pulso de inyección
+P2B02	Cilindro 3: funcionamiento del pulso de inyección
+P2B03	Cilindro 4: funcionamiento del pulso de inyección
+P2B04	Cilindro 5: funcionamiento del pulso de inyección
+P2B05	Cilindro 6: funcionamiento del pulso de inyección
+P2B06	Cilindro 7: funcionamiento del pulso de inyección
+P2B07	Cilindro 8: funcionamiento del pulso de inyección
+P2B08	Arranque en frío: funcionamiento del pulso de inyección del cilindro 1
+P2B09	Arranque en frío: funcionamiento del pulso de inyección del cilindro 2
+P2B0A	Arranque en frío: funcionamiento del pulso de inyección del cilindro 3
+P2B0B	Arranque en frío: funcionamiento del pulso de inyección del cilindro 4
+P2B0C	Arranque en frío: funcionamiento del pulso de inyección del cilindro 5
+P2B0D	Arranque en frío: funcionamiento del pulso de inyección del cilindro 6
+P2B0E	Arranque en frío: funcionamiento del pulso de inyección del cilindro 7
+P2B0F	Arranque en frío: funcionamiento del pulso de inyección del cilindro 8
+P2B10	Cilindro 1: compensación del pulso de inyección no aprendida
+P2B11	Cilindro 1: compensación del pulso de inyección superó el límite de aprendizaje
+P2B12	Cilindro 2: compensación del pulso de inyección no aprendida
+P2B13	Cilindro 2: compensación del pulso de inyección superó el límite de aprendizaje
+P2B14	Cilindro 3: compensación del pulso de inyección no aprendida
+P2B15	Cilindro 3: compensación del pulso de inyección superó el límite de aprendizaje
+P2B16	Cilindro 4: compensación del pulso de inyección no aprendida
+P2B17	Cilindro 4: compensación del pulso de inyección superó el límite de aprendizaje
+P2B18	Cilindro 5: compensación del pulso de inyección no aprendida
+P2B19	Cilindro 5: compensación del pulso de inyección superó el límite de aprendizaje
+P2B1A	Cilindro 6: compensación del pulso de inyección no aprendida
+P2B1B	Cilindro 6: compensación del pulso de inyección superó el límite de aprendizaje
+P2B1C	Cilindro 7: compensación del pulso de inyección no aprendida
+P2B1D	Cilindro 7: compensación del pulso de inyección superó el límite de aprendizaje
+P2B1E	Cilindro 8: compensación del pulso de inyección no aprendida
+P2B1F	Cilindro 8: compensación del pulso de inyección superó el límite de aprendizaje
+P2B20	Sensor B de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito
+P2B21	Sensor B de temperatura del refrigerante de la electrónica híbrida/eléctrica: rango/funcionamiento del circuito
+P2B22	Sensor B de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito bajo
+P2B23	Sensor B de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito alto
+P2B24	Sensor C de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito
+P2B25	Sensor C de temperatura del refrigerante de la electrónica híbrida/eléctrica: rango/funcionamiento del circuito
+P2B26	Sensor C de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito bajo
+P2B27	Sensor C de temperatura del refrigerante de la electrónica híbrida/eléctrica: circuito alto
+P2B28	Bomba A de refrigerante de la batería híbrida/eléctrica: funcionamiento
+P2B29	Bomba A de refrigerante de la batería híbrida/eléctrica: sobrevelocidad, funcionamiento en seco
+P2B2A	Bomba A de refrigerante de la electrónica híbrida/eléctrica: sobrevelocidad, funcionamiento en seco
+P2B2B	Sensor 5 de temperatura del refrigerante: circuito
+P2B2C	Sensor 5 de temperatura del refrigerante: rango/funcionamiento del circuito
+P2B2D	Sensor 5 de temperatura del refrigerante: circuito bajo
+P2B2E	Sensor 5 de temperatura del refrigerante: circuito alto
+P2B2F	Electroventilador 1: funcionamiento/trabado apagado
+P2B30	Electroventilador 1 trabado encendido
+P2B31	Electroventilador 2: funcionamiento/trabado apagado
+P2B32	Electroventilador 2 trabado encendido
+P2B33	Actuador B de perfil del árbol de levas A: circuito de control/abierto, banco 1
+P2B34	Actuador B de perfil del árbol de levas A: circuito de control bajo, banco 1
+P2B35	Actuador B de perfil del árbol de levas A: circuito de control alto, banco 1
+P2B36	Actuador B de perfil del árbol de levas A: circuito de control/abierto, banco 2
+P2B37	Actuador B de perfil del árbol de levas A: circuito de control bajo, banco 2
+P2B38	Actuador B de perfil del árbol de levas A: circuito de control alto, banco 2
+P2B39	Actuador B de perfil del árbol de levas B: circuito de control/abierto, banco 1
+P2B3A	Actuador B de perfil del árbol de levas B: circuito de control bajo, banco 1
+P2B3B	Actuador B de perfil del árbol de levas B: circuito de control alto, banco 1
+P2B3C	Actuador B de perfil del árbol de levas B: circuito de control/abierto, banco 2
+P2B3D	Actuador B de perfil del árbol de levas B: circuito de control bajo, banco 2
+P2B3E	Actuador B de perfil del árbol de levas B: circuito de control alto, banco 2
+P2B3F	Sensor B de posición del actuador de posición del árbol de levas A: circuito, banco 1
+P2B40	Sensor B de posición del actuador de posición del árbol de levas A: rango/funcionamiento, banco 1
+P2B41	Sensor B de posición del actuador de posición del árbol de levas A: circuito bajo, banco 1
+P2B42	Sensor B de posición del actuador de posición del árbol de levas A: circuito alto, banco 1
+P2B43	Sensor B de posición del actuador de posición del árbol de levas A: circuito, banco 2
+P2B44	Sensor B de posición del actuador de posición del árbol de levas A: rango/funcionamiento, banco 2
+P2B45	Sensor B de posición del actuador de posición del árbol de levas A: circuito bajo, banco 2
+P2B46	Sensor B de posición del actuador de posición del árbol de levas A: circuito alto, banco 2
+P2B47	Sensor B de posición del actuador de posición del árbol de levas B: circuito, banco 1
+P2B48	Sensor B de posición del actuador de posición del árbol de levas B: rango/funcionamiento, banco 1
+P2B49	Sensor B de posición del actuador de posición del árbol de levas B: circuito bajo, banco 1
+P2B4A	Sensor B de posición del actuador de posición del árbol de levas B: circuito alto, banco 1
+P2B4B	Sensor B de posición del actuador de posición del árbol de levas B: circuito, banco 2
+P2B4C	Sensor B de posición del actuador de posición del árbol de levas B: rango/funcionamiento, banco 2
+P2B4D	Sensor B de posición del actuador de posición del árbol de levas B: circuito bajo, banco 2
+P2B4E	Sensor B de posición del actuador de posición del árbol de levas B: circuito alto, banco 2
+P2B4F	Actuador B de perfil del árbol de levas A: funcionamiento del control/trabado apagado, banco 1
+P2B50	Actuador B de perfil del árbol de levas A: funcionamiento del control/trabado apagado, banco 2
+P2B51	Actuador B de perfil del árbol de levas B: funcionamiento del control/trabado apagado, banco 1
+P2B52	Actuador B de perfil del árbol de levas B: funcionamiento del control/trabado apagado, banco 2
+P2B53	Actuador B de perfil del árbol de levas A: control trabado encendido, banco 1
+P2B54	Actuador B de perfil del árbol de levas A: control trabado encendido, banco 2
+P2B55	Actuador B de perfil del árbol de levas B: control trabado encendido, banco 1
+P2B56	Actuador B de perfil del árbol de levas B: control trabado encendido, banco 2
+P2B57	Presión de aceite del motor baja: control del árbol de levas desactivado
+P2B58	Válvula de control de flujo del refrigerante del motor: corriente del motor alta
+P2B59	Válvula de control de flujo del refrigerante del motor: circuito de control/abierto
+P2B5A	Válvula de control de flujo del refrigerante del motor: circuito de control bajo
+P2B5B	Válvula de control de flujo del refrigerante del motor: circuito de control alto
+P2B5C	Válvula de control de flujo del refrigerante del motor: circuito de alimentación bajo
+P2B5D	Sensor de posición de la válvula de control de flujo del refrigerante del motor: circuito
+P2B5E	Sensor de posición de la válvula de control de flujo del refrigerante del motor: circuito bajo
+P2B5F	Sensor de posición de la válvula de control de flujo del refrigerante del motor: circuito alto
+P2B60	Sensor de posición de la válvula de control de flujo del refrigerante del motor: rango/funcionamiento del circuito
+P2B61	Válvula de control de flujo del refrigerante del motor trabada cerrada
+P2B62	Bomba de refrigerante B: circuito de tensión de alimentación
+P2B63	Bomba de refrigerante B trabada/detenida
+P2B64	Módulo de control de la bomba de refrigerante B: sobretemperatura
+P2B65	Bomba de refrigerante B: sobrevelocidad/aire en el sistema
+P2B66	Bomba de refrigerante D: circuito de control/abierto
+P2B67	Bomba de refrigerante D: circuito de control bajo
+P2B68	Bomba de refrigerante D: circuito de control alto
+P2B69	Bomba de refrigerante D: circuito de tensión de alimentación
+P2B6A	Bomba de refrigerante D trabada/detenida
+P2B6B	Módulo de control de la bomba de refrigerante D: sobretemperatura
+P2B6C	Bomba de refrigerante D: sobrevelocidad/aire en el sistema
+P2B6D	Sensor de posición de la válvula de control de flujo del refrigerante del motor: circuito intermitente/errático
+P2B6E	Sensor de temperatura del turbo/compresor A: circuito
+P2B6F	Sensor de temperatura del turbo/compresor A: circuito bajo
+P2B70	Sensor de temperatura del turbo/compresor A: circuito alto
+P2B71	Sensor de temperatura del turbo/compresor A: rango/funcionamiento del circuito
+P2B72	Calentador A del refrigerante: circuito de control/abierto
+P2B73	Calentador A del refrigerante: circuito de control bajo
+P2B74	Calentador A del refrigerante: circuito de control alto
+P2B75	Calentador A del refrigerante: funcionamiento del circuito de control
+P2B76	Calentador B del refrigerante: circuito de control/abierto
+P2B77	Calentador B del refrigerante: circuito de control bajo
+P2B78	Calentador B del refrigerante: circuito de control alto
+P2B79	Calentador B del refrigerante: funcionamiento del circuito de control
+P2B7A	Sensor/interruptor C de presión del sistema de evaporación (EVAP): circuito
+P2B7B	Sensor/interruptor C de presión del sistema de evaporación (EVAP): rango/funcionamiento del circuito
+P2B7C	Sensor/interruptor C de presión del sistema de evaporación (EVAP): circuito bajo
+P2B7D	Sensor/interruptor C de presión del sistema de evaporación (EVAP): circuito alto
+P2B7E	Sensor/interruptor C de presión del sistema de evaporación (EVAP): circuito intermitente
+P2B7F	Módulo A de control de presión de sobrealimentación del turbo/compresor: calibración no aprendida/programada
+P2B80	Módulo B de control de presión de sobrealimentación del turbo/compresor: calibración no aprendida/programada
+P2B81	Sensor A de posición de la wastegate: funcionamiento del circuito
+P2B82	Sensor B de posición de la wastegate: funcionamiento del circuito
+P2B83	Bomba A de refrigerante del intercooler: sobrevelocidad/aire en el sistema
+P2B84	Bomba A de refrigerante del intercooler: velocidad insuficiente
+P2B85	Bomba de refrigerante del motor: velocidad insuficiente
+P2B86	Bomba de refrigerante A: sobrevelocidad/aire en el sistema
+P2B87	Bomba de refrigerante A: velocidad insuficiente
+P2B88	Sensor de oxígeno del aire de admisión: circuito, banco 1
+P2B89	Sensor de oxígeno del aire de admisión: circuito con tensión baja, banco 1
+P2B8A	Sensor de oxígeno del aire de admisión: circuito con tensión alta, banco 1
+P2B8B	Calentador del sensor de oxígeno del aire de admisión: circuito de control/abierto, banco 1
+P2B8C	Calentador del sensor de oxígeno del aire de admisión: rango/funcionamiento del circuito de control, banco 1
+P2B8D	Calentador del sensor de oxígeno del aire de admisión: circuito de control bajo, banco 1
+P2B8E	Calentador del sensor de oxígeno del aire de admisión: circuito de control alto, banco 1
+P2B8F	Sensor de temperatura del turbo/compresor B: circuito
+P2B90	Sensor de temperatura del turbo/compresor B: circuito bajo
+P2B91	Sensor de temperatura del turbo/compresor B: circuito alto
+P2B92	Sensor de temperatura del turbo/compresor B: rango/funcionamiento del circuito
+P2B93	Sensor A de posición de la wastegate: superó el límite de aprendizaje
+P2B94	Sensor B de posición de la wastegate: superó el límite de aprendizaje
+P2B95	Arranque en frío: funcionamiento del pulso de inyección
+P2B96	Funcionamiento del pulso de inyección
+P2B97	Válvula A de control de presión de escape: posición superó el límite de aprendizaje
+P2B98	Válvula A de control de presión de escape: alimentación baja
+P2B99	Válvula A de control de presión de escape: corriente/temperatura del driver demasiado alta
+P2B9A	Sensor de calidad de la urea (AdBlue): circuito intermitente/errático
+P2B9B	Condiciones del vehículo incorrectas para la regeneración del sensor de material particulado
+P2B9C	Bomba de refrigerante A trabada/detenida
+P2B9D	Bomba de refrigerante A: circuito de tensión de alimentación
+P2B9E	Módulo de control de la bomba de refrigerante A: sobretemperatura
+P2B9F	Bomba de refrigerante B: velocidad insuficiente
+P2BA0	Bomba de refrigerante C: velocidad insuficiente
+P2BA1	Bomba de refrigerante D: velocidad insuficiente
+P2BA2	Bomba de refrigerante del motor trabada/detenida
+P2BA3	Arrancador/generador: funcionamiento mecánico
+P2BA4	Catalizador: funcionamiento de los gases de alimentación
+P2BA5	Filtro de partículas: funcionamiento de los gases de alimentación
+P2BA6	Exceso de NOx: funcionamiento del catalizador SCR de NOx
+P2BA7	Exceso de NOx: tanque de urea (AdBlue) vacío
+P2BA8	Exceso de NOx: interrupción de la dosificación de urea (AdBlue)
+P2BA9	Exceso de NOx: calidad de urea (AdBlue) insuficiente
+P2BAA	Exceso de NOx: consumo de urea (AdBlue) bajo
+P2BAB	Exceso de NOx: caudal de EGR incorrecto
+P2BAC	Exceso de NOx: EGR desactivada
+P2BAD	Exceso de NOx: causa desconocida
+P2BAE	Exceso de NOx: sistema de monitoreo del control de NOx
+P2BAF	Sistema de NOx: restricción al conductor activa
+P2BB0	Consumo de combustible alternativo demasiado bajo
+P2BB1	Consumo de combustible alternativo demasiado alto
+P2BB2	Tanque de combustible alternativo vacío
+P2BB3	Bomba de combustible: funcionamiento del circuito secundario
+P2BB4	Sensor 4 de temperatura del refrigerante: circuito intermitente/errático
+P2BB5	Sensor 5 de temperatura del refrigerante: circuito intermitente/errático
+P2BB6	Sensor 6 de temperatura del refrigerante: circuito
+P2BB7	Sensor 6 de temperatura del refrigerante: rango/funcionamiento del circuito
+P2BB8	Sensor 6 de temperatura del refrigerante: circuito bajo
+P2BB9	Sensor 6 de temperatura del refrigerante: circuito alto
+P2BBA	Sensor 6 de temperatura del refrigerante: circuito intermitente/errático
+P2BBB	Sensor de posición de la válvula A de bypass del turbo/compresor: circuito
+P2BBC	Sensor de posición de la válvula A de bypass del turbo/compresor: circuito bajo
+P2BBD	Sensor de posición de la válvula A de bypass del turbo/compresor: circuito alto
+P2BBE	Válvula A de bypass del turbo/compresor: posición superó el límite de aprendizaje
+P2BBF	Válvula A de bypass del turbo/compresor: tensión de alimentación baja
+P2BC0	Válvula A de bypass del turbo/compresor: corriente/temperatura del driver demasiado alta
+P2BC1	Bomba A de refrigerante del intercooler trabada/detenida
+P2BC2	Bomba A de refrigerante del intercooler: circuito de tensión de alimentación
+P2BC3	Módulo de control de la bomba A de refrigerante del intercooler: sobretemperatura
+P2BC4	Contactor positivo B del sistema de carga de la batería: circuito
+P2BC5	Contactor positivo B del sistema de carga de la batería trabado cerrado
+P2BC6	Contactor positivo B del sistema de carga de la batería trabado abierto
+P2BC7	Contactor positivo B del sistema de carga de la batería: circuito de control/abierto
+P2BC8	Contactor positivo B del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2BC9	Contactor positivo B del sistema de carga de la batería: circuito de control bajo
+P2BCA	Contactor positivo B del sistema de carga de la batería: circuito de control alto
+P2BCB	Contactor negativo B del sistema de carga de la batería: circuito
+P2BCC	Contactor negativo B del sistema de carga de la batería trabado cerrado
+P2BCD	Contactor negativo B del sistema de carga de la batería trabado abierto
+P2BCE	Contactor negativo B del sistema de carga de la batería: circuito de control/abierto
+P2BCF	Contactor negativo B del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2BD0	Contactor negativo B del sistema de carga de la batería: circuito de control bajo
+P2BD1	Contactor negativo B del sistema de carga de la batería: circuito de control alto
+P2BD2	Fuga en el sistema de postratamiento de escape A
+P2BD3	Fuga en el sistema de postratamiento de escape B
+P2BD4	Bomba C de refrigerante de la electrónica del motor eléctrico: circuito de control/abierto
+P2BD5	Bomba C de refrigerante de la electrónica del motor eléctrico: circuito de control bajo
+P2BD6	Bomba C de refrigerante de la electrónica del motor eléctrico: circuito de control alto
+P2BD7	Bomba C de refrigerante de la electrónica del motor eléctrico: funcionamiento del control
+P2BD8	Sensor B de temperatura del refrigerante de la electrónica del motor eléctrico: circuito
+P2BD9	Sensor B de temperatura del refrigerante de la electrónica del motor eléctrico: rango/funcionamiento del circuito
+P2BDA	Sensor B de temperatura del refrigerante de la electrónica del motor eléctrico: circuito bajo
+P2BDB	Sensor B de temperatura del refrigerante de la electrónica del motor eléctrico: circuito alto
+P2BDC	Sensor C de temperatura del refrigerante de la electrónica del motor eléctrico: circuito
+P2BDD	Sensor C de temperatura del refrigerante de la electrónica del motor eléctrico: rango/funcionamiento del circuito
+P2BDE	Sensor C de temperatura del refrigerante de la electrónica del motor eléctrico: circuito bajo
+P2BDF	Sensor C de temperatura del refrigerante de la electrónica del motor eléctrico: circuito alto
+P2BE0	Sensor de nivel de refrigerante de la batería híbrida/eléctrica: circuito/abierto
+P2BE1	Sensor de nivel de refrigerante de la batería híbrida/eléctrica: rango/funcionamiento
+P2BE2	Sensor de nivel de refrigerante de la batería híbrida/eléctrica: circuito bajo
+P2BE3	Sensor de nivel de refrigerante de la batería híbrida/eléctrica: circuito alto
+P2BE4	Sensor C de corriente de la batería híbrida/eléctrica: circuito
+P2BE5	Sensor C de corriente de la batería híbrida/eléctrica: rango/funcionamiento del circuito
+P2BE6	Sensor C de corriente de la batería híbrida/eléctrica bajo
+P2BE7	Sensor C de corriente de la batería híbrida/eléctrica alto
+P2BE8	Contactor de precarga de la batería híbrida/eléctrica: circuito de control B abierto
+P2BE9	Contactor de precarga de la batería híbrida/eléctrica: rango/funcionamiento del circuito de control B
+P2BEA	Contactor de precarga de la batería híbrida/eléctrica: circuito de control B bajo
+P2BEB	Contactor de precarga de la batería híbrida/eléctrica: circuito de control B alto
+P2BEC	Sistema A de control de combustible: mezcla demasiado pobre, banco 1
+P2BED	Sistema A de control de combustible: mezcla demasiado rica, banco 1
+P2BEE	Sistema A de control de combustible: mezcla demasiado pobre, banco 2
+P2BEF	Sistema A de control de combustible: mezcla demasiado rica, banco 2
+P2BF0	Sistema B de control de combustible: mezcla demasiado pobre, banco 1
+P2BF1	Sistema B de control de combustible: mezcla demasiado rica, banco 1
+P2BF2	Sistema B de control de combustible: mezcla demasiado pobre, banco 2
+P2BF3	Sistema B de control de combustible: mezcla demasiado rica, banco 2
+P2BF4	Válvula A de control de flujo de escape: circuito de posición
+P2BF5	Válvula A de control de flujo de escape: rango/funcionamiento del circuito de posición
+P2BF6	Válvula A de control de flujo de escape: circuito de posición bajo
+P2BF7	Válvula A de control de flujo de escape: circuito de posición alto
+P2BF8	Válvula B de control de flujo de escape: circuito de control/abierto
+P2BF9	Válvula B de control de flujo de escape: circuito de control bajo
+P2BFA	Válvula B de control de flujo de escape: circuito de control alto
+P2BFB	Válvula B de control de flujo de escape: funcionamiento del control
+P2BFC	Válvula B de control de flujo de escape: circuito de posición
+P2BFD	Válvula B de control de flujo de escape: rango/funcionamiento del circuito de posición
+P2BFE	Válvula B de control de flujo de escape: circuito de posición bajo
+P2BFF	Válvula B de control de flujo de escape: circuito de posición alto
+P2C00	Regulador C de presión de combustible: funcionamiento
+P2C01	Regulador D de presión de combustible: funcionamiento
+P2C02	Regulador D de presión de combustible: circuito de control/abierto
+P2C03	Regulador D de presión de combustible: circuito de control bajo
+P2C04	Regulador D de presión de combustible: circuito de control alto
+P2C05	Sensor A de posición del actuador de perfil del árbol de levas A: circuito, banco 1
+P2C06	Sensor A de posición del actuador de perfil del árbol de levas A: rango/funcionamiento, banco 1
+P2C07	Sensor A de posición del actuador de perfil del árbol de levas A: circuito bajo, banco 1
+P2C08	Sensor A de posición del actuador de perfil del árbol de levas A: circuito alto, banco 1
+P2C09	Sensor B de posición del actuador de perfil del árbol de levas A: circuito, banco 1
+P2C0A	Sensor B de posición del actuador de perfil del árbol de levas A: rango/funcionamiento, banco 1
+P2C0B	Sensor B de posición del actuador de perfil del árbol de levas A: circuito bajo, banco 1
+P2C0C	Sensor B de posición del actuador de perfil del árbol de levas A: circuito alto, banco 1
+P2C0D	Sensor C de posición del actuador de perfil del árbol de levas A: circuito, banco 1
+P2C0E	Sensor C de posición del actuador de perfil del árbol de levas A: rango/funcionamiento, banco 1
+P2C0F	Sensor C de posición del actuador de perfil del árbol de levas A: circuito bajo, banco 1
+P2C10	Sensor C de posición del actuador de perfil del árbol de levas A: circuito alto, banco 1
+P2C11	Bomba A de urea (AdBlue): corriente demasiado baja
+P2C12	Sensor A de posición del actuador de perfil del árbol de levas B: circuito, banco 1
+P2C13	Sensor A de posición del actuador de perfil del árbol de levas B: rango/funcionamiento, banco 1
+P2C14	Sensor A de posición del actuador de perfil del árbol de levas B: circuito bajo, banco 1
+P2C15	Sensor A de posición del actuador de perfil del árbol de levas B: circuito alto, banco 1
+P2C16	Sensor B de posición del actuador de perfil del árbol de levas B: circuito, banco 1
+P2C17	Sensor B de posición del actuador de perfil del árbol de levas B: rango/funcionamiento, banco 1
+P2C18	Sensor B de posición del actuador de perfil del árbol de levas B: circuito bajo, banco 1
+P2C19	Sensor B de posición del actuador de perfil del árbol de levas B: circuito alto, banco 1
+P2C1A	Sensor C de posición del actuador de perfil del árbol de levas B: circuito, banco 1
+P2C1B	Sensor C de posición del actuador de perfil del árbol de levas B: rango/funcionamiento, banco 1
+P2C1C	Sensor C de posición del actuador de perfil del árbol de levas B: circuito bajo, banco 1
+P2C1D	Sensor C de posición del actuador de perfil del árbol de levas B: circuito alto, banco 1
+P2C1E	Arranque en frío: funcionamiento del regulador A de presión de combustible
+P2C1F	Arranque en frío: regulador A de presión de combustible superó los límites de control, presión demasiado baja
+P2C20	Arranque en frío: regulador A de presión de combustible superó los límites de control, presión demasiado alta
+P2C21	Sensores A/B de temperatura del aceite del motor: correlación
+P2C22	Sensor de posición de la válvula A de bypass del intercambiador de calor de escape: circuito
+P2C23	Sensor de posición de la válvula A de bypass del intercambiador de calor de escape: funcionamiento
+P2C24	Sensor de posición de la válvula A de bypass del intercambiador de calor de escape: circuito bajo
+P2C25	Sensor de posición de la válvula A de bypass del intercambiador de calor de escape: circuito alto
+P2C26	Grupo B de inyectores: circuito de detección de alimentación
+P2C27	Grupo B de inyectores: circuito de detección de alimentación bajo
+P2C28	Grupo B de inyectores: circuito de detección de alimentación alto
+P2C29	Válvula B de bypass del turbo/compresor trabada
+P2C2A	Sensor de posición de la válvula B de bypass del turbo/compresor: circuito/abierto
+P2C2B	Sensor de posición de la válvula B de bypass del turbo/compresor: circuito bajo
+P2C2C	Sensor de posición de la válvula B de bypass del turbo/compresor: circuito alto
+P2C2D	Válvula B de bypass del turbo/compresor: posición superó el límite de aprendizaje
+P2C2E	Válvula B de bypass del turbo/compresor: tensión de alimentación baja
+P2C2F	Válvula B de bypass del turbo/compresor: corriente/temperatura del driver demasiado alta
+P2C30	Fusible A del circuito primario de la bobina de encendido
+P2C31	Fusible B del circuito primario de la bobina de encendido
+P2C32	Sensor B de presión del cárter: circuito
+P2C33	Sensor B de presión del cárter: rango/funcionamiento del circuito
+P2C34	Sensor B de presión del cárter: circuito bajo
+P2C35	Sensor B de presión del cárter: circuito alto
+P2C36	Sensor B de presión del cárter: circuito intermitente/errático
+P2C37	Arranque en frío: funcionamiento de la bomba de refrigerante del motor
+P2C38	Sensor B de temperatura de la tapa de cilindros: circuito
+P2C39	Sensor B de temperatura de la tapa de cilindros: rango/funcionamiento
+P2C3A	Sensor B de temperatura de la tapa de cilindros: circuito bajo
+P2C3B	Sensor B de temperatura de la tapa de cilindros: circuito alto
+P2C3C	Sensor B de temperatura de la tapa de cilindros: circuito intermitente/errático
+P2C3D	Sensores A/B de temperatura de la tapa de cilindros: correlación
+P2C3E	Electroventilador 4: circuito de control
+P2C3F	Electroventilador 4: circuito de control bajo
+P2C40	Electroventilador 4: circuito de control alto
+P2C41	Electroventilador 3: funcionamiento/trabado apagado
+P2C42	Electroventilador 4: funcionamiento/trabado apagado
+P2C43	Aislamiento de batería/estabilización de tensión: circuito de control
+P2C44	Aislamiento de batería/estabilización de tensión: funcionamiento del circuito de control
+P2C45	Aislamiento de batería/estabilización de tensión: circuito de control bajo
+P2C46	Aislamiento de batería/estabilización de tensión: circuito de control alto
+P2C47	Aislamiento de batería/estabilización de tensión: circuito de control intermitente
+P2C48	Bomba de refrigerante C: funcionamiento del circuito de control/trabada apagada
+P2C49	Bomba de refrigerante D: funcionamiento del circuito de control/trabada apagada
+P2C4A	Sensor de posición del actuador del embrague: circuito
+P2C4B	Sensor de posición del actuador del embrague: rango/funcionamiento del circuito
+P2C4C	Sensor de posición del actuador del embrague: circuito bajo
+P2C4D	Sensor de posición del actuador del embrague: circuito alto
+P2C4E	Sensor de posición del actuador del embrague: circuito intermitente/errático
+P2C4F	Actuador del embrague: funcionamiento
+P2C50	Sensor A de posición del pedal de embrague/sensor de posición del actuador del embrague: correlación
+P2C51	Sensores A/B de nivel de combustible: correlación
+P2C52	Cilindro 1: aprendizaje de compensación del inyector B en el límite mínimo
+P2C53	Cilindro 1: aprendizaje de compensación del inyector B en el límite máximo
+P2C54	Cilindro 2: aprendizaje de compensación del inyector B en el límite mínimo
+P2C55	Cilindro 2: aprendizaje de compensación del inyector B en el límite máximo
+P2C56	Cilindro 3: aprendizaje de compensación del inyector B en el límite mínimo
+P2C57	Cilindro 3: aprendizaje de compensación del inyector B en el límite máximo
+P2C58	Cilindro 4: aprendizaje de compensación del inyector B en el límite mínimo
+P2C59	Cilindro 4: aprendizaje de compensación del inyector B en el límite máximo
+P2C5A	Cilindro 5: aprendizaje de compensación del inyector B en el límite mínimo
+P2C5B	Cilindro 5: aprendizaje de compensación del inyector B en el límite máximo
+P2C5C	Cilindro 6: aprendizaje de compensación del inyector B en el límite mínimo
+P2C5D	Cilindro 6: aprendizaje de compensación del inyector B en el límite máximo
+P2C5E	Cilindro 7: aprendizaje de compensación del inyector B en el límite mínimo
+P2C5F	Cilindro 7: aprendizaje de compensación del inyector B en el límite máximo
+P2C60	Cilindro 8: aprendizaje de compensación del inyector B en el límite mínimo
+P2C61	Cilindro 8: aprendizaje de compensación del inyector B en el límite máximo
+P2C62	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo/abierto, banco 1 sensor 3
+P2C63	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo bajo, banco 1 sensor 3
+P2C64	Sensor de oxígeno (sonda lambda): circuito de ajuste de corriente de bombeo alto, banco 1 sensor 3
+P2C65	Sensor de oxígeno (sonda lambda) fuera de rango durante la desaceleración, banco 1 sensor 3
+P2C66	Bomba A de refrigerante de la electrónica híbrida/eléctrica: velocidad insuficiente
+P2C67	Bomba A de refrigerante de la electrónica híbrida/eléctrica: sobrevelocidad
+P2C68	Bomba A de refrigerante de la electrónica híbrida/eléctrica trabada/detenida
+P2C69	Motor de tracción A: corriente de fase X
+P2C6A	Motor de tracción A: corriente de fase X baja
+P2C6B	Motor de tracción A: corriente de fase X alta
+P2C6C	Motor de tracción A: corriente de fase Y
+P2C6D	Motor de tracción A: corriente de fase Y baja
+P2C6E	Motor de tracción A: corriente de fase Y alta
+P2C6F	Motor de tracción A: corriente de fase Z
+P2C70	Motor de tracción A: corriente de fase Z baja
+P2C71	Motor de tracción A: corriente de fase Z alta
+P2C72	Sistema de refrigeración de la electrónica híbrida/eléctrica: funcionamiento
+P2C73	Persiana activa C de la parrilla trabada encendida
+P2C74	Persiana activa C de la parrilla: rango/funcionamiento del circuito de control
+P2C75	Módulo C de la persiana activa de la parrilla: sobretemperatura
+P2C76	Persiana activa D de la parrilla trabada encendida
+P2C77	Persiana activa D de la parrilla: rango/funcionamiento del circuito de control
+P2C78	Módulo D de la persiana activa de la parrilla: sobretemperatura
+P2C79	Absorbedor de NOx: límite de azufre superado
+P2C7A	Catalizador SCR de NOx: eficiencia por debajo del umbral, banco 1 catalizador 2
+P2C7B	Válvula de entrada de la turbina del turbo: funcionamiento del control
+P2C7C	Válvula de entrada de la turbina del turbo: circuito de alimentación bajo
+P2C7D	Válvula de entrada de la turbina del turbo: corriente alta del driver del motor
+P2C7E	Válvula de entrada de la turbina del turbo: sobretemperatura del driver del motor
+P2C7F	Sensor de posición de la válvula de entrada de la turbina del turbo: superó el límite de aprendizaje
+P2C80	Bomba del sistema de aire secundario (AIR): sobrevelocidad, banco 1
+P2C81	Bomba del sistema de aire secundario (AIR): sobretemperatura, banco 1
+P2C82	Bomba del sistema de aire secundario (AIR): circuito de tensión de alimentación, banco 1
+P2C83	Arranque en frío: tiempo de cambio demasiado corto
+P2C84	Arranque en frío: tiempo de cambio demasiado largo
+P2C85	Tensión de la batería híbrida/eléctrica: falla de aislamiento externo
+P2C86	Tensión de la batería híbrida/eléctrica: advertencia de aislamiento interno
+P2C87	Tensión de la batería híbrida/eléctrica: advertencia de aislamiento externo
+P2C88	Tensión de la batería híbrida/eléctrica: advertencia de aislamiento del sistema
+P2C89	Sistema de batería híbrida/eléctrica: corriente de precarga demasiado alta
+P2C8A	Módulo de control de interfaz A de la batería híbrida/eléctrica: funcionamiento
+P2C8B	Módulo de control de interfaz B de la batería híbrida/eléctrica: funcionamiento
+P2C8C	Sensor D de temperatura del convertidor CC/CC: circuito
+P2C8D	Sensor D de temperatura del convertidor CC/CC: rango/funcionamiento del circuito
+P2C8E	Sensor D de temperatura del convertidor CC/CC: circuito bajo
+P2C8F	Sensor D de temperatura del convertidor CC/CC: circuito alto
+P2C90	Sistema de ventilación del cárter: manguera A desconectada
+P2C91	Sistema de ventilación del cárter: manguera B desconectada
+P2C92	Alimentación del control de contactores de la batería híbrida/eléctrica: circuito/abierto
+P2C93	Alimentación del control de contactores de la batería híbrida/eléctrica: rango/funcionamiento del circuito
+P2C94	Alimentación del control de contactores de la batería híbrida/eléctrica: circuito bajo
+P2C95	Alimentación del control de contactores de la batería híbrida/eléctrica: circuito alto
+P2C96	Desactivación de la batería híbrida/eléctrica: circuito/abierto
+P2C97	Desactivación de la batería híbrida/eléctrica: circuito bajo
+P2C98	Desactivación de la batería híbrida/eléctrica: circuito alto
+P2C99	Actuador A de la mariposa: el control superó el límite de aprendizaje
+P2C9A	Actuador B de la mariposa: el control superó el límite de aprendizaje
+P2C9B	Arranque en frío: rango/funcionamiento del actuador A de la wastegate del turbo/compresor
+P2C9C	Arranque en frío: rango/funcionamiento del actuador B de la wastegate del turbo/compresor
+P2C9D	Regulador C de presión de combustible: superó los límites de control, presión demasiado alta
+P2C9E	Regulador C de presión de combustible: superó los límites de control, presión demasiado baja
+P2C9F	Regulador D de presión de combustible: superó los límites de control, presión demasiado alta
+P2CA0	Regulador D de presión de combustible: superó los límites de control, presión demasiado baja
+P2CA1	Bomba de refrigerante del intercooler: circuito de detección alto
+P2CA2	Bomba de refrigerante del intercooler: circuito de detección bajo
+P2CA3	Bomba de refrigerante del intercooler: funcionamiento del circuito de detección
+P2CA4	Sensor de presión del filtro de partículas: señales A/B invertidas
+P2CA5	Sensor E de temperatura del convertidor CC/CC: circuito
+P2CA6	Sensor E de temperatura del convertidor CC/CC: circuito bajo
+P2CA7	Sensor E de temperatura del convertidor CC/CC: circuito alto
+P2CA8	Sensor E de temperatura del convertidor CC/CC: rango/funcionamiento del circuito
+P2CA9	Sensor F de temperatura del convertidor CC/CC: circuito
+P2CAA	Sensor F de temperatura del convertidor CC/CC: circuito bajo
+P2CAB	Sensor F de temperatura del convertidor CC/CC: circuito alto
+P2CAC	Sensor F de temperatura del convertidor CC/CC: rango/funcionamiento del circuito
+P2CAD	Bomba B de refrigerante del intercooler: circuito de control/abierto
+P2CAE	Bomba B de refrigerante del intercooler: circuito de control bajo
+P2CAF	Bomba B de refrigerante del intercooler: circuito de control alto
+P2CB0	Bomba B de refrigerante del intercooler: funcionamiento
+P2CB1	Bomba B de refrigerante del intercooler: sobrevelocidad/aire en el sistema
+P2CB2	Bomba B de refrigerante del intercooler: velocidad insuficiente
+P2CB3	Bomba B de refrigerante del intercooler trabada/detenida
+P2CB4	Bomba B de refrigerante del intercooler: circuito de tensión de alimentación
+P2CB5	Módulo de control de la bomba B de refrigerante del intercooler: sobretemperatura
+P2CB6	Turbo/compresor B: funcionamiento del sistema de sobrealimentación
+P2CB7	Turbo/compresor: presión de sobrealimentación B no detectada (mecánica)
+P2CB8	Turbo/compresor: presión de sobrealimentación B demasiado alta (mecánica)
+P2CB9	Electroventilador 2: velocidad insuficiente
+P2CBA	Electroventilador 2: sobrevelocidad
+P2CBB	Electroventilador 3: velocidad insuficiente
+P2CBC	Electroventilador 3: sobrevelocidad
+P2CBD	Calentador B de la PCV: circuito de control/abierto
+P2CBE	Calentador B de la PCV: circuito de control alto
+P2CBF	Calentador B de la PCV: circuito de control bajo
+P2CC0	Calentador B de la PCV: funcionamiento
+P2CC1	Alternador/generador: circuito B de detección de tensión
+P2CC2	Alternador/generador: rango/funcionamiento del circuito B de detección de tensión
+P2CC3	Alternador/generador: circuito B de detección de tensión bajo
+P2CC4	Alternador/generador: circuito B de detección de tensión alto
+P2CC5	Alimentación B del inversor del generador: circuito/abierto
+P2CC6	Alimentación B del inversor del generador: circuito bajo
+P2CC7	Alimentación B del inversor del generador: circuito alto
+P2CC8	Sensor de velocidad de la bomba de refrigerante: circuito
+P2CC9	Sensor de velocidad de la bomba de refrigerante: rango/funcionamiento
+P2CCA	Sensor de velocidad de la bomba de refrigerante: circuito bajo
+P2CCB	Sensor de velocidad de la bomba de refrigerante: circuito alto
+P2CCC	Módulo G de la batería híbrida/eléctrica: deterioro
+P2CCD	Módulo H de la batería híbrida/eléctrica: deterioro
+P2CCE	Módulo I de la batería híbrida/eléctrica: deterioro
+P2CCF	Módulo J de la batería híbrida/eléctrica: deterioro
+P2CD0	Módulo K de la batería híbrida/eléctrica: deterioro
+P2CD1	Módulo L de la batería híbrida/eléctrica: deterioro
+P2CD2	Módulo M de la batería híbrida/eléctrica: deterioro
+P2CD3	Módulo N de la batería híbrida/eléctrica: deterioro
+P2CD4	Sensores A/B de presión del refrigerante del aire acondicionado: correlación
+P2CD5	Válvula C de bypass del turbo/compresor trabada
+P2CD6	Sensor D de presión de sobrealimentación del turbo/compresor: circuito
+P2CD7	Sensor D de presión de sobrealimentación del turbo/compresor: rango/funcionamiento del circuito
+P2CD8	Sensor D de presión de sobrealimentación del turbo/compresor: circuito bajo
+P2CD9	Sensor D de presión de sobrealimentación del turbo/compresor: circuito alto
+P2CDA	Tanque A de combustible alternativo: aislamiento por vacío deteriorado
+P2CDB	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 1
+P2CDC	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 2
+P2CDD	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 3
+P2CDE	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 4
+P2CDF	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 5
+P2CE0	Arranque en frío: funcionamiento de la desactivación/control de válvula de admisión del cilindro 6
+P2CE1	Calentador C del aire de admisión: circuito/abierto
+P2CE2	Calentador C del aire de admisión: rango/funcionamiento del circuito
+P2CE3	Calentador C del aire de admisión: circuito bajo
+P2CE4	Calentador C del aire de admisión: circuito alto
+P2CE5	Sensor C de presión del filtro de partículas: circuito
+P2CE6	Sensor C de presión del filtro de partículas: rango/funcionamiento del circuito
+P2CE7	Sensor C de presión del filtro de partículas: circuito bajo
+P2CE8	Sensor C de presión del filtro de partículas: circuito alto
+P2CE9	Sensor C de presión del filtro de partículas: circuito intermitente/errático
+P2CEA	Sensor D de presión del filtro de partículas: circuito
+P2CEB	Sensor D de presión del filtro de partículas: rango/funcionamiento del circuito
+P2CEC	Sensor D de presión del filtro de partículas: circuito bajo
+P2CED	Sensor D de presión del filtro de partículas: circuito alto
+P2CEE	Sensor D de presión del filtro de partículas: circuito intermitente/errático
+P2CEF	Termostato auxiliar A trabado abierto
+P2CF0	Termostato auxiliar A trabado cerrado
+P2CF1	Termostato auxiliar B trabado abierto
+P2CF2	Termostato auxiliar B trabado cerrado
+P2CF3	Bomba A de refrigerante de la batería híbrida/eléctrica: velocidad insuficiente
+P2CF4	Bomba B de refrigerante de la batería híbrida/eléctrica: circuito de tensión de alimentación
+P2CF5	Bomba B de refrigerante de la batería híbrida/eléctrica trabada/detenida
+P2CF6	Bomba B de refrigerante de la batería híbrida/eléctrica: sobrevelocidad/aire en el sistema
+P2CF7	Bomba B de refrigerante de la batería híbrida/eléctrica: velocidad insuficiente
+P2CF8	Válvula D de bypass del refrigerante del motor: corriente/temperatura del driver del circuito de control demasiado alta
+P2CF9	Tensor de correa del arrancador-generador integrado por correa: circuito de control/abierto
+P2CFA	Tensor de correa del arrancador-generador integrado por correa: circuito de control bajo
+P2CFB	Tensor de correa del arrancador-generador integrado por correa: circuito de control alto
+P2CFC	Embrague del aire acondicionado: circuito de control
+P2CFD	Embrague del aire acondicionado: circuito de control bajo
+P2CFE	Embrague del aire acondicionado: circuito de control alto
+P2CFF	Embrague del aire acondicionado: corriente/temperatura del driver del circuito de control demasiado alta
+P2D00	Bomba A de refrigerante de la electrónica del motor eléctrico trabada/detenida
+P2D01	Bomba A de refrigerante de la electrónica del motor eléctrico: sobrevelocidad/aire en el sistema
+P2D02	Bomba A de refrigerante de la electrónica del motor eléctrico: velocidad insuficiente
+P2D03	Bomba A de refrigerante de la electrónica del motor eléctrico: circuito de tensión de alimentación
+P2D04	Módulo de control de la bomba A de refrigerante de la electrónica del motor eléctrico: sobretemperatura
+P2D05	Bomba B de refrigerante de la electrónica del motor eléctrico trabada/detenida
+P2D06	Bomba B de refrigerante de la electrónica del motor eléctrico: sobrevelocidad/aire en el sistema
+P2D07	Bomba B de refrigerante de la electrónica del motor eléctrico: velocidad insuficiente
+P2D08	Bomba B de refrigerante de la electrónica del motor eléctrico: circuito de tensión de alimentación
+P2D09	Módulo de control de la bomba B de refrigerante de la electrónica del motor eléctrico: sobretemperatura
+P2D0A	Bomba C de refrigerante de la electrónica del motor eléctrico trabada/detenida
+P2D0B	Bomba C de refrigerante de la electrónica del motor eléctrico: sobrevelocidad/aire en el sistema
+P2D0C	Bomba C de refrigerante de la electrónica del motor eléctrico: velocidad insuficiente
+P2D0D	Bomba C de refrigerante de la electrónica del motor eléctrico: circuito de tensión de alimentación
+P2D0E	Módulo de control de la bomba C de refrigerante de la electrónica del motor eléctrico: sobretemperatura
+P2D0F	Preencendido del motor por encima del umbral
+P2D10	Preencendido del motor por encima del umbral: potencia limitada forzada
+P2D11	Válvula A de control de flujo de escape: posición no aprendida
+P2D12	Válvula B de control de flujo de escape: posición no aprendida
+P2D13	Válvula C de control de flujo de escape: circuito de control/abierto
+P2D14	Válvula C de control de flujo de escape: circuito de control bajo
+P2D15	Válvula C de control de flujo de escape: circuito de control alto
+P2D16	Válvula C de control de flujo de escape: funcionamiento del control
+P2D17	Válvula C de control de flujo de escape: circuito de posición
+P2D18	Válvula C de control de flujo de escape: rango/funcionamiento del circuito de posición
+P2D19	Válvula C de control de flujo de escape: circuito de posición bajo
+P2D1A	Válvula C de control de flujo de escape: circuito de posición alto
+P2D1B	Válvula C de control de flujo de escape: posición no aprendida
+P2D1C	Arranque en frío: funcionamiento de la relación EGR A/B
+P2D1D	Sistema de urea (AdBlue): fuga pequeña detectada
+P2D1E	Sistema de urea (AdBlue): fuga grande detectada
+P2D1F	Sistema de urea (AdBlue): caudal restringido
+P2D20	Sistema de urea (AdBlue): caudal bloqueado
+P2D21	Sensor A de presión entre etapas del turbo: circuito
+P2D22	Sensor A de presión entre etapas del turbo: rango/funcionamiento del circuito
+P2D23	Sensor A de presión entre etapas del turbo: circuito bajo
+P2D24	Sensor A de presión entre etapas del turbo: circuito alto
+P2D25	Sensor A de presión entre etapas del turbo: circuito intermitente/errático
+P2D26	Bomba de refrigerante E: funcionamiento del circuito de control/trabada apagada
+P2D27	Bomba de refrigerante F: funcionamiento del circuito de control/trabada apagada
+P2D28	Arranque en frío: funcionamiento del par de propulsión
+P2D29	Motor del compresor del aire acondicionado bloqueado
+P2D2A	Sensores A/B de temperatura del refrigerante de la electrónica híbrida/eléctrica: correlación
+P2D2B	Sensores A/B de temperatura del refrigerante de la batería híbrida/eléctrica: correlación
+P2D2C	Sistema de medición de temperatura del refrigerante: correlación entre varios sensores
+P2D2D	Arranque en frío: funcionamiento de los conductos del múltiple de admisión, banco 1
+P2D2E	Arranque en frío: funcionamiento de los conductos del múltiple de admisión, banco 2
+P2D2F	Arranque en frío: presión de sobrealimentación insuficiente del turbo/compresor A
+P2D30	Arranque en frío: sobrepresión del turbo/compresor A
+P2D31	Válvula de sintonía del múltiple de admisión: superó el límite de aprendizaje, banco 1
+P2D32	Válvula de sintonía del múltiple de admisión: corriente/temperatura del driver del circuito de control demasiado alta, banco 1
+P2D33	Módulo de control del cargador inductivo de la batería híbrida/eléctrica: funcionamiento del procesador
+P2D34	Cargador inductivo de la batería híbrida/eléctrica: rango/funcionamiento del circuito de control
+P2D35	Sistema de carga inductiva de la batería híbrida/eléctrica: funcionamiento del circuito de interbloqueo de alta tensión
+P2D36	Cargador inductivo de la batería híbrida/eléctrica: funcionamiento de la tensión de salida
+P2D37	Cargador inductivo de la batería híbrida/eléctrica: rango/funcionamiento del circuito de entrada
+P2D38	Calentador de la batería híbrida/eléctrica: funcionamiento
+P2D39	Desconexión forzada de la batería híbrida/eléctrica
+P2D3A	Apagado forzado del sistema híbrido/eléctrico
+P2D3B	Falla del sistema de descarga híbrido/eléctrico
+P2D3C	Arranque en frío: funcionamiento del motor de tracción híbrido/eléctrico
+P2D3D	Arranque en frío: funcionamiento del par del inversor del motor de tracción híbrido/eléctrico
+P2D3E	Arranque en frío: funcionamiento de la batería híbrida/eléctrica
+P2D3F	Sistema de refrigeración B de la batería híbrida/eléctrica: funcionamiento
+P2D40	Sistema de refrigeración C de la batería híbrida/eléctrica: funcionamiento
+P2D41	Motor del compresor del aire acondicionado: funcionamiento de la tensión B
+P2D42	Motor del compresor del aire acondicionado: tensión B baja
+P2D43	Motor del compresor del aire acondicionado: tensión B alta
+P2D44	Motor del compresor del aire acondicionado: funcionamiento
+P2D45	Temperatura de la urea (AdBlue) demasiado baja
+P2D46	Módulo B de la batería híbrida/eléctrica: sobretemperatura
+P2D47	Módulo C de la batería híbrida/eléctrica: sobretemperatura
+P2D48	Módulo D de la batería híbrida/eléctrica: sobretemperatura
+P2D49	Módulo E de la batería híbrida/eléctrica: sobretemperatura
+P2D4A	Módulo F de la batería híbrida/eléctrica: sobretemperatura
+P2D4B	Módulo G de la batería híbrida/eléctrica: sobretemperatura
+P2D4C	Módulo H de la batería híbrida/eléctrica: sobretemperatura
+P2D4D	Módulo I de la batería híbrida/eléctrica: sobretemperatura
+P2D4E	Módulo J de la batería híbrida/eléctrica: sobretemperatura
+P2D4F	Módulo K de la batería híbrida/eléctrica: sobretemperatura
+P2D50	Módulo L de la batería híbrida/eléctrica: sobretemperatura
+P2D51	Inyector asistido por aire: circuito de control
+P2D52	Sensor C de temperatura del refrigerante de la batería híbrida/eléctrica: circuito
+P2D53	Sensor C de temperatura del refrigerante de la batería híbrida/eléctrica: rango/funcionamiento del circuito
+P2D54	Sensor C de temperatura del refrigerante de la batería híbrida/eléctrica: circuito bajo
+P2D55	Sensor C de temperatura del refrigerante de la batería híbrida/eléctrica: circuito alto
+P2D56	Sensor C de temperatura del refrigerante de la batería híbrida/eléctrica: circuito intermitente/errático
+P2D57	Generador B: rango/funcionamiento del circuito de control
+P2D58	Generador B: funcionamiento mecánico
+P2D59	Generador B: sobretemperatura
+P2D5A	Sensores A/B de nivel de urea (AdBlue): correlación
+P2D5B	Contactor positivo C del sistema de carga de la batería: circuito
+P2D5C	Contactor positivo C del sistema de carga de la batería trabado cerrado
+P2D5D	Contactor positivo C del sistema de carga de la batería trabado abierto
+P2D5E	Contactor positivo C del sistema de carga de la batería: circuito de control/abierto
+P2D5F	Contactor positivo C del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2D60	Contactor positivo C del sistema de carga de la batería: circuito de control bajo
+P2D61	Contactor positivo C del sistema de carga de la batería: circuito de control alto
+P2D62	Contactor negativo C del sistema de carga de la batería: circuito
+P2D63	Contactor negativo C del sistema de carga de la batería trabado cerrado
+P2D64	Contactor negativo C del sistema de carga de la batería trabado abierto
+P2D65	Contactor negativo C del sistema de carga de la batería: circuito de control/abierto
+P2D66	Contactor negativo C del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2D67	Contactor negativo C del sistema de carga de la batería: circuito de control bajo
+P2D68	Contactor negativo C del sistema de carga de la batería: circuito de control alto
+P2D69	Contactor positivo D del sistema de carga de la batería: circuito
+P2D6A	Contactor positivo D del sistema de carga de la batería trabado cerrado
+P2D6B	Contactor positivo D del sistema de carga de la batería trabado abierto
+P2D6C	Contactor positivo D del sistema de carga de la batería: circuito de control/abierto
+P2D6D	Contactor positivo D del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2D6E	Contactor positivo D del sistema de carga de la batería: circuito de control bajo
+P2D6F	Contactor positivo D del sistema de carga de la batería: circuito de control alto
+P2D70	Contactor negativo D del sistema de carga de la batería: circuito
+P2D71	Contactor negativo D del sistema de carga de la batería trabado cerrado
+P2D72	Contactor negativo D del sistema de carga de la batería trabado abierto
+P2D73	Contactor negativo D del sistema de carga de la batería: circuito de control/abierto
+P2D74	Contactor negativo D del sistema de carga de la batería: rango/funcionamiento del circuito de control
+P2D75	Contactor negativo D del sistema de carga de la batería: circuito de control bajo
+P2D76	Contactor negativo D del sistema de carga de la batería: circuito de control alto
+P2D77	Módulo de control del cargador de batería B: funcionamiento
+P2D78	Módulo de control del cargador de batería B: funcionamiento del procesador
+P2D79	Interruptor de detener carga: circuito
+P2D7A	Interruptor de detener carga: circuito alto
+P2D7B	Interruptor de detener carga: circuito bajo
+P2D7C	Interruptor de detener carga: funcionamiento del circuito
+P2D7D	Interruptor de detener carga: circuito intermitente/errático
+P2D7E	Interruptor de iniciar carga: circuito
+P2D7F	Interruptor de iniciar carga: circuito alto
+P2D80	Interruptor de iniciar carga: circuito bajo
+P2D81	Interruptor de iniciar carga: funcionamiento del circuito
+P2D82	Interruptor de iniciar carga: circuito intermitente/errático
+P2D83	Sensor de corriente de entrada del cargador de batería B: circuito bajo
+P2D84	Sensor de corriente de entrada del cargador de batería B: circuito alto
+P2D85	Sensor de corriente de entrada del cargador de batería B: rango/funcionamiento del circuito
+P2D86	Sensores A/B de temperatura del combustible: correlación
+P2D87	Módulo de control del electroventilador 1: sobretemperatura
+P2D88	Módulo de control del electroventilador 1: funcionamiento
+P2D89	Módulo de control del electroventilador 1: circuito de tensión de alimentación
+P2D8A	Módulo de control del electroventilador 2: sobretemperatura
+P2D8B	Módulo de control del electroventilador 2: funcionamiento
+P2D8C	Módulo de control del electroventilador 2: circuito de tensión de alimentación
+P2D8D	Embrague de desacople del motor: funcionamiento mecánico
+P2D8E	Sensor/interruptor C de presión de aceite del motor: circuito
+P2D8F	Sensor/interruptor C de presión de aceite del motor: circuito bajo
+P2D90	Sensor/interruptor C de presión de aceite del motor: circuito alto
+P2D91	Sensor/interruptor C de presión de aceite del motor: rango/funcionamiento del circuito
+P2D92	Sensor de corriente de fase X del arrancador/generador: circuito alto
+P2D93	Sensor de corriente de fase Y del arrancador/generador: circuito alto
+P2D94	Sensor de corriente de fase Z del arrancador/generador: circuito alto
+P2D95	Sensor de corriente de fase X del arrancador/generador: circuito bajo
+P2D96	Sensor de corriente de fase Y del arrancador/generador: circuito bajo
+P2D97	Sensor de corriente de fase Z del arrancador/generador: circuito bajo
+P2D98	Arrancador/generador: circuito de corriente de fase X intermitente/errático
+P2D99	Arrancador/generador: circuito de corriente de fase Y intermitente/errático
+P2D9A	Arrancador/generador: circuito de corriente de fase Z intermitente/errático
+P2D9B	Arrancador/generador: circuito de corriente de fase U intermitente/errático
+P2D9C	Arrancador/generador: circuito de corriente de fase V intermitente/errático
+P2D9D	Arrancador/generador: circuito de corriente de fase W intermitente/errático
+P2D9E	Sistema de alta tensión: tensión baja
+P2D9F	Sistema de alta tensión: tensión alta
+P2DA0	Sistema de alta tensión: funcionamiento
+P2DA1	Módulo de control de cambios B: tensión de alimentación baja
+P2DA2	Módulo de control de cambios B: tensión de alimentación alta
+P2DA3	Módulo de control de cambios B: sobretemperatura
+P2DA4	Calentador A del refrigerante: funcionamiento del módulo de control interno
+P2DA5	Calentador A del refrigerante: circuito de tensión de alimentación
+P2DA6	Calentador A del refrigerante: sobretemperatura
+P2DA7	Calentador A del refrigerante: tensión del sistema del módulo de control
+P2DA8	Módulo de control A del convertidor CC/CA: circuito del interruptor A
+P2DA9	Módulo de control A del convertidor CC/CA: rango/funcionamiento del circuito del interruptor A
+P2DAA	Módulo de control A del convertidor CC/CA: circuito del interruptor B
+P2DAB	Módulo de control A del convertidor CC/CA: rango/funcionamiento del circuito del interruptor B
+P2DAC	Sensor B de temperatura del motor de tracción A: circuito
+P2DAD	Sensor B de temperatura del motor de tracción A: rango/funcionamiento del circuito
+P2DAE	Sensor B de temperatura del motor de tracción A: circuito bajo
+P2DAF	Sensor B de temperatura del motor de tracción A: circuito alto
+P2DB0	Sensor B de temperatura del motor de tracción A: circuito intermitente
+P2DB1	Sensor C de temperatura del motor de tracción A: circuito
+P2DB2	Sensor C de temperatura del motor de tracción A: rango/funcionamiento del circuito
+P2DB3	Sensor C de temperatura del motor de tracción A: circuito bajo
+P2DB4	Sensor C de temperatura del motor de tracción A: circuito alto
+P2DB5	Sensor C de temperatura del motor de tracción A: circuito intermitente
+P2DB6	Sistema de refrigeración del cargador de batería B: funcionamiento
+P2DB7	Sistema de carga de batería B: circuito de interbloqueo de alta tensión/abierto
+P2DB8	Sistema de carga de batería B: funcionamiento del circuito de interbloqueo de alta tensión
+P2DB9	Sistema de carga de batería B: circuito de interbloqueo de alta tensión bajo
+P2DBA	Sistema de carga de batería B: circuito de interbloqueo de alta tensión alto
+P2DBB	Sistema de carga de batería B: circuito de interbloqueo de alta tensión intermitente/errático
+P2DBC	Sensor de posición del bloqueo del conector del cargador de batería B: circuito
+P2DBD	Sensor de posición del bloqueo del conector del cargador de batería B: rango/funcionamiento del circuito
+P2DBE	Sensor de posición del bloqueo del conector del cargador de batería B: circuito bajo
+P2DBF	Sensor de posición del bloqueo del conector del cargador de batería B: circuito alto
+P2DC0	Sensor de posición del bloqueo del conector del cargador de batería B: circuito intermitente/errático
+P2DC1	Sensor de corriente de fase X del arrancador/generador: circuito
+P2DC2	Sensor de corriente de fase X del arrancador/generador: rango/funcionamiento del circuito
+P2DC3	Sensor de corriente de fase Y del arrancador/generador: circuito
+P2DC4	Sensor de corriente de fase Y del arrancador/generador: rango/funcionamiento del circuito
+P2DC5	Sensor de corriente de fase Z del arrancador/generador: circuito
+P2DC6	Sensor de corriente de fase Z del arrancador/generador: rango/funcionamiento del circuito
+P2DC7	Arrancador/generador: corriente de excitación
+P2DC8	Arrancador/generador: corriente de excitación baja
+P2DC9	Arrancador/generador: corriente de excitación alta
+P2DCA	Arrancador/generador: corriente de excitación intermitente
+P2DCB	Sensores de corriente de fase X-Y-Z del arrancador/generador: correlación
+P2DCC	Sensor de posición del arrancador/generador: correlación
+P2DCD	Filtro de partículas B incorrecto
+P2DCE	Interruptor B de carga del piloto de control: circuito/abierto
+P2DCF	Interruptor B de carga del piloto de control: rango/funcionamiento
+P2DD0	Interruptor B de carga del piloto de control: circuito bajo
+P2DD1	Interruptor B de carga del piloto de control: circuito alto
+P2DD2	Interruptor B de carga del piloto de control: intermitente/errático
+P2DD3	Interruptor B de carga del piloto de control trabado apagado
+P2DD4	Interruptor B de carga del piloto de control trabado encendido
+P2DD5	Cantidad de inyección de combustible B menor que la esperada
+P2DD6	Cantidad de inyección de combustible B mayor que la esperada
+P2DD7	Arranque en frío: cantidad de inyección de combustible B menor que la esperada
+P2DD8	Arranque en frío: cantidad de inyección de combustible B mayor que la esperada
+P2DD9	Bomba de detección de fugas del sistema de evaporación (EVAP): funcionamiento del circuito de control
+P2DDA	Bomba de detección de fugas del sistema de evaporación (EVAP): funcionamiento/trabada apagada
+P2DDB	Bomba de detección de fugas del sistema de evaporación (EVAP) trabada encendida
+P2DDC	Cantidad de inyección de combustible C menor que la esperada
+P2DDD	Cantidad de inyección de combustible C mayor que la esperada
+P2DDE	Cantidad de inyección de combustible D menor que la esperada
+P2DDF	Cantidad de inyección de combustible D mayor que la esperada
+P2DE0	Arranque en frío: cantidad de inyección de combustible C menor que la esperada
+P2DE1	Arranque en frío: cantidad de inyección de combustible C mayor que la esperada
+P2DE2	Arranque en frío: cantidad de inyección de combustible D menor que la esperada
+P2DE3	Arranque en frío: cantidad de inyección de combustible D mayor que la esperada
+P2DE4	Embrague del motor de tracción A trabado acoplado
+P2DE5	Embrague del motor de tracción A trabado desacoplado
+P2DE6	Actuador del embrague del motor de tracción A: funcionamiento
+P2DE7	Arranque en frío: rango/funcionamiento de la válvula C de bypass del refrigerante del motor
+P2DE8	Arranque en frío: válvula D de bypass del refrigerante del motor trabada abierta
+P2DE9	Arranque en frío: bomba de refrigerante del motor con velocidad insuficiente
+P2DEA	Cilindro 1: rango/funcionamiento de la alzada de la válvula de admisión
+P2DEB	Cilindro 2: rango/funcionamiento de la alzada de la válvula de admisión
+P2DEC	Cilindro 3: rango/funcionamiento de la alzada de la válvula de admisión
+P2DED	Cilindro 4: rango/funcionamiento de la alzada de la válvula de admisión
+P2DEE	Cilindro 5: rango/funcionamiento de la alzada de la válvula de admisión
+P2DEF	Cilindro 6: rango/funcionamiento de la alzada de la válvula de admisión
+P2DF0	Alzada de la válvula de admisión: rango/funcionamiento, banco 1
+P2DF1	Alzada de la válvula de admisión: rango/funcionamiento, banco 2
