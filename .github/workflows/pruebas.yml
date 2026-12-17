@@ -28,3 +28,10 @@ jobs:
         with:
           name: McKay-CarScan
           path: dist/*.zip
+      # Las capturas y el zip también salen en el registro (en base64), para poder bajarlos desde donde no se llega a los artefactos
+      - name: Capturas y zip en el registro
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($png in Get-ChildItem dist\capturas -Filter '*.png' -ErrorAction SilentlyContinue) { Write-Host ("CAPTURA64:$($png.BaseName):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))) }
+          foreach ($z in Get-ChildItem dist -Filter '*.zip' -ErrorAction SilentlyContinue) { Write-Host ("ZIP64:$($z.Name):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($z.FullName))) }
