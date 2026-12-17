@@ -1,0 +1,84 @@
+# McKay CarScan — Documento de traspaso
+
+Este documento es para quien siga trabajando en la app, sea una persona o Claude. Hay que actualizarlo con cada versión.
+
+## Qué es
+
+McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, usa el tema Daedalus de McKay System y **solo lee**: no borra errores ni modifica nada del auto.
+
+- Repositorio: `PDC-Corp/McKay-CarScan`, público, licencia GPL-3.0.
+- Por ahora es solo un `.exe` para la PC de Juan. No va a la Store ni tiene página.
+
+## Cómo trabaja Juan (reglas)
+
+1. Todo cambio va en una rama, nunca directo en `main`.
+2. Antes de mostrar algo se corren las pruebas automáticas (`Pruebas` en GitHub Actions) y se espera el resultado.
+3. No se hace merge a `main` ni se publica sin que Juan lo diga claro.
+4. Se verifica antes de afirmar algo. Nada de «debería andar».
+5. Nada inventado: si el auto no informa un dato, la app lo dice.
+6. A Juan se le escribe en español rioplatense, con respuestas cortas y sin tecnicismos. Los archivos se le pasan dentro de un `.zip`.
+7. Sin force-push. Las ramas las borra Juan a mano.
+
+## Arquitectura
+
+| Archivo | Qué hace |
+|---|---|
+| `app/McKayCarScan.ps1` | Ventana WPF, pantallas y modo `-Prueba`, que recorre toda la app con autos virtuales. |
+| `app/ui/Ventana.xaml`, `app/ui/Estilos.xaml` | La ventana. Los estilos vienen de McKay System y los colores se reemplazan en los `{{CLAVE}}`. |
+| `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth, con búsqueda automática), TCP (WiFi) y auto virtual. |
+| `app/core/Elm.cs` | Comandos AT y armado de las respuestas: ISO-TP en CAN 11 y 29 bits, y tramas K-line/J1850. |
+| `app/core/Pids.cs` | Fórmulas de los PIDs del modo 01, decodificación de los códigos de falla y de los monitores. |
+| `app/core/Obd.cs` | Conectar, leer y hacer la revisión completa. También decodifica el VIN (fabricante y año). |
+| `app/core/Datos.cs` | Base de códigos y el **semáforo**, en `Evaluador`. |
+| `app/core/Informe.cs` | Informe HTML, historial, tareas en segundo plano (`Tarea`) y la clase `Sesion`, que es la que llama la ventana. |
+| `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo y sin respuesta. |
+| `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
+| `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
+| `ci/Probar.ps1` | Todas las pruebas (ver más abajo). |
+
+- **El motor en C#** se compila la primera vez con `Add-Type` y queda en `%LOCALAPPDATA%\McKayCarScan\cache\motor-<hash>.dll`. Se recompila solo cuando cambia el código.
+- **Datos de Juan:** `%LOCALAPPDATA%\McKayCarScan\historial\`. Cada revisión se guarda como un `.html` y además se anota en `historial.tsv`.
+- **PDF:** lo arma Microsoft Edge en modo `--headless --print-to-pdf`, sin abrir ninguna ventana.
+
+### Reglas técnicas
+
+- **C# 5:** no se pueden usar `$"..."`, `?.` ni `=>` en propiedades.
+- **Archivos `.ps1`, `.cs` y `.xaml`:** UTF-8 con BOM y saltos CRLF. Las pruebas lo verifican.
+- **PowerShell:** no usar `$pid` como variable, porque es de solo lectura (es el número del proceso).
+
+## Qué revisa el semáforo
+
+| Qué mira | Qué indica |
+|---|---|
+| Códigos guardados, pendientes y permanentes | Permanentes o graves dan rojo. Los guardados dan ámbar. |
+| Luz de falla prendida | Rojo. |
+| Borrado reciente | Se fija en los km desde el borrado (menos de 200), los arranques (menos de 20), los minutos (menos de 300) y cuántos autochequeos están sin terminar (2 o más). Con 2 pistas da ámbar. Si además hay permanentes, rojo. |
+| Odómetro (PID A6) contra los km del tablero | Si la diferencia pasa de 1 % o de 500 km, rojo. |
+| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el motor apagado, por debajo de 12,2 V da ámbar. |
+| Temperatura del motor | 110 °C o más da rojo. |
+
+## Pruebas
+
+Las pruebas corren en `windows-latest` en cada push y siguen estos pasos:
+
+1. Revisan la sintaxis y la codificación de los archivos.
+2. Compilan el motor.
+3. Prueban el motor contra **ELM327-emulator** (Ircama), un simulador independiente, en dos escenarios: un auto sano y uno con P0420, P0171, P0301, P0300 pendiente y P0420 permanente. El emulador se baja desde su código fuente de GitHub, porque el paquete de PyPI no se instala en Windows.
+4. Compilan el lanzador.
+5. Abren la ventana con `-Prueba`, prueban los 5 autos virtuales (son unas 35 comprobaciones), sacan capturas y arman el PDF.
+6. Arman el zip.
+
+Las capturas y el zip quedan como artefactos y además salen en el registro como líneas `CAPTURA64:` y `ZIP64:`. Así se pueden bajar desde sesiones que no tienen acceso a los artefactos.
+
+## Historial de versiones
+
+- **0.1.0 (dic-2026):** primera versión. Incluye conexión USB, Bluetooth, WiFi y virtual; revisión de auto usado con semáforo; códigos en español; datos en vivo; ficha del auto; foto del momento de la falla; historial; PDF; autos virtuales y pruebas.
+
+## Pendientes y próximos pasos
+
+- **Probar con el vLinker FS real.** Puede haber mañas de cada auto que el simulador no reproduce.
+- **Funciones por marca:** leer ABS, airbag y caja, y comparar los km guardados en varios módulos. El orden sugerido es VW (UDS), Renault (bases de DDT4ALL, GPL), Ford y Fiat.
+- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200) y agregar los códigos propios de cada marca (P1xxx).
+- **Temas:** sumar Oscuro y Claro de McKay System.
+- **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
+- **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
