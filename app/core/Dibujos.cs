@@ -227,8 +227,9 @@ namespace McKayCarScan
                 var tv = T(v.ToString("N0"), 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
                 var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, by + alto + 3);
             }
-            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático.", 11.5, Paleta.Mudo, false);
-            En(c, nota, 10, p.H + abajo - 20);
+            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático.", 12, Paleta.Mudo, false);
+            nota.Width = p.W - 20; nota.TextWrapping = TextWrapping.Wrap;
+            En(c, nota, 10, p.H + abajo - 30);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
 

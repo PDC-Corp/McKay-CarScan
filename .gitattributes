@@ -3,4 +3,4 @@
 *.xaml -text
 LEEME.txt -text
 *.tsv text eol=lf
-*.txt text eol=lf
+app/datos/dibujos/*.txt text eol=lf
