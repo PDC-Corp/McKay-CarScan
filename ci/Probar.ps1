@@ -53,6 +53,14 @@ $malDibujo = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo 
     $plano = if ($x.Disposicion -eq 'V') { "motor$($x.Cilindros)v" } else { "motor$($x.Cilindros)" }
     if (-not (Test-Path (Join-Path $app "datos\dibujos\$plano.txt"))) { "$ma $mo $($x.Nombre)" } } } })
 Test-Que ($malDibujo.Count -eq 0) "Todos los motores tienen su dibujo $($malDibujo -join ', ')"
+foreach ($c in @(@('9BRBD48E2C2512345', 'Corolla', 'sedan'), @('8AJHA8CD8K2600123', 'Hilux', 'pickup'), @('8AJYZ59G803067934', 'SW4', 'suv'), @('9BRK29BT3F0056501', 'Etios', 'hatchback'), @('9BRB29BT7H2161145', 'Etios', 'sedan'), @('9BWAL5BZ0KP000000', 'Polo', 'hatchback'))) {
+    $a = [McKayCarScan.Modelos]::Reconocer($c[0], '', '', '', '', 0)
+    Test-Que ($a.Modelo -eq $c[1] -and $a.Carroceria -eq $c[2] -and $a.Como -eq 'por el VIN') "VIN $($c[0]) -> $($a.Titulo) ($($a.Carroceria))"
+}
+$a = [McKayCarScan.Modelos]::Reconocer('9BD17140T95301234', '', 'Fiat', '2009', 'nafta', 0)
+Test-Que (-not $a.Reconocido) 'Un VIN que no conoce no inventa el modelo'
+$a = [McKayCarScan.Modelos]::Reconocer('8AJHA8CD8K2600123', '', 'Toyota', '2019', 'diesel', 4)
+Test-Que ($a.MotoresPosibles.Count -eq 2 -and $a.Cilindros -eq 4) "Hilux 2019 diésel: $(@($a.MotoresPosibles) -join ' / ')"
 # Ranger 2013-2022 diésel: el motor informa 5 cilindros -> es la 3.2
 $a = [McKayCarScan.Modelos]::Reconocer('', 'AB123CD', 'Ford', '2018', 'diesel', 0)
 Test-Que (-not $a.Reconocido) 'Sin VIN ni elección no inventa el modelo'

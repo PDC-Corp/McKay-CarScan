@@ -250,10 +250,10 @@ function Show-Modelo($rv) {
     $ui.txtModelo.Text = $a.Titulo
     $partes = @()
     if ($a.Reconocido) {
-        $partes += "Reconocido $($a.Como)"
+        $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el VIN' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el VIN, pero no es seguro: si no es este, cambialo' } else { 'Modelo elegido por vos' })
         if ($a.Motor) { $partes += "Motor $($a.Motor)" }
-        elseif ($a.MotoresPosibles.Count -gt 1) { $partes += "Motor: no se puede saber cuál de estos ($(@($a.MotoresPosibles) -join ' o '))" }
-        if ($a.Cilindros -gt 0) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
+        elseif ($a.MotoresPosibles.Count -gt 1) { $partes += "Motor: puede ser $(@($a.MotoresPosibles) -join ' o ')" }
+        if ($a.Cilindros -gt 0 -and -not $a.Motor) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
         $ui.btnElegirModelo.Content = 'Cambiar el modelo'
         $ui.btnElegirModelo.Style = $Win.FindResource('BtnSm')
     } else {
@@ -273,7 +273,11 @@ function Update-ListaModelos {
 function Update-ListaMotores {
     $ui.cbMotorModelo.Items.Clear()
     if (-not $ui.cbModelo.SelectedItem) { return }
-    foreach ($m in [McKayCarScan.Modelos]::MotoresDe([string]$ui.cbMarca.SelectedItem, [string]$ui.cbModelo.SelectedItem)) {
+    $todos = @([McKayCarScan.Modelos]::MotoresDe([string]$ui.cbMarca.SelectedItem, [string]$ui.cbModelo.SelectedItem))
+    $anio = 0; if ($script:Revision) { [void][int]::TryParse($script:Revision.AnioModelo, [ref]$anio) }
+    $delAnio = @($todos | Where-Object { [McKayCarScan.Modelos]::AnioEn($_.Anios, $anio) })
+    if ($delAnio.Count) { $todos = $delAnio }
+    foreach ($m in $todos) {
         $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = "$($m.Texto) ($($m.Anios))"; $it.Tag = $m; [void]$ui.cbMotorModelo.Items.Add($it)
     }
     $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = 'No sé cuál motor tiene'; $it.Tag = $null; [void]$ui.cbMotorModelo.Items.Add($it)
@@ -822,6 +826,7 @@ try {
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0420' }).Count -eq 2) 'Lee P0420 guardado y permanente'
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0300' -and $_.Tipo -eq 'Pendiente' }).Count -eq 1) 'Lee P0300 pendiente'
     Test-Que ($rv.Vin -eq '9BRBD48E2C2512345') 'Lee el VIN'
+    Test-Que ($rv.Auto.Modelo -eq 'Corolla' -and $rv.Auto.Como -eq 'por el VIN' -and $ui.txtModelo.Text -like 'Toyota Corolla*') "Reconoce el modelo por el VIN: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
     Test-Que ($rv.Foto -and $rv.Foto.CodigoQueLaProvoco -eq 'P0171') 'Lee la foto del momento de la falla'
     Test-Que (@($ui.icHallazgos.ItemsSource).Count -ge 3) 'Muestra los hallazgos'
     Test-Que ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) 'Guarda el informe en el historial'
@@ -929,6 +934,8 @@ try {
     Test-Que ($Ses.Obd.Elm.Protocolo -eq 5) 'Habla K-line (KWP2000)'
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0130' }).Count -eq 1) 'Lee P0130 por K-line'
     Test-Que ($rv.Vin -eq '9BD17140T95301234') 'Lee el VIN por K-line'
+    Test-Que (-not $rv.Auto.Reconocido -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Palio sin reconocer: pide elegirlo ($($ui.txtModeloComo.Text))"
+    Save-Captura '6f-sin-reconocer'
 
     Write-Host '--- Auto que no se detecta solo, con adaptador trucho (206)'
     Connect-Virtual 'manoso'

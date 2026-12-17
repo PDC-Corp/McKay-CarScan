@@ -316,7 +316,7 @@
                             <WrapPanel Margin="0,8,0,0">
                               <ComboBox x:Name="cbMarca" Width="140" Margin="0,0,8,6"/>
                               <ComboBox x:Name="cbModelo" Width="170" Margin="0,0,8,6"/>
-                              <ComboBox x:Name="cbMotorModelo" Width="300" Margin="0,0,8,6"/>
+                              <ComboBox x:Name="cbMotorModelo" Width="420" Margin="0,0,8,6"/>
                               <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Height="32" Margin="0,0,8,6"/>
                               <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" Height="32" Margin="0,0,0,6"/>
                             </WrapPanel>

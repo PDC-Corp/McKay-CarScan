@@ -34,7 +34,7 @@ namespace McKayCarScan
 
     public static class Modelos
     {
-        class Patron { public string Wmi, Valor, Marca, Modelo, Carroceria, Anios; public int Desde, Hasta; }
+        class Patron { public string Wmi, Marca, Modelo, Carroceria, Anios; public bool Probable; public List<int[]> Tramos = new List<int[]>(); public List<string> Valores = new List<string>(); }
         static readonly List<Patron> patrones = new List<Patron>();
         static readonly List<MotorModelo> motores = new List<MotorModelo>();
         public static string ArchivoElegidos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "autos.tsv");
@@ -47,15 +47,22 @@ namespace McKayCarScan
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
                 {
                     var p = l.Split('\t');
-                    if (p.Length < 6 || l.StartsWith("#")) continue;
-                    var r = p[1].Split('-');
-                    int d, h;
-                    if (!int.TryParse(r[0], out d)) continue;
-                    if (r.Length < 2 || !int.TryParse(r[1], out h)) h = d;
-                    patrones.Add(new Patron { Wmi = p[0].ToUpperInvariant(), Desde = d, Hasta = h, Valor = p[2].ToUpperInvariant(), Marca = p[3], Modelo = p[4], Carroceria = p[5], Anios = p.Length > 6 ? p[6] : "" });
+                    if (p.Length < 7 || l.StartsWith("#")) continue;
+                    // posiciones "7-8" o varios tramos "4,6-8" con valores "K,9BT": tienen que coincidir todos
+                    var tramos = p[1].Split(','); var valores = p[2].ToUpperInvariant().Split(',');
+                    if (tramos.Length != valores.Length) continue;
+                    var pat = new Patron { Wmi = p[0].ToUpperInvariant(), Marca = p[3], Modelo = p[4], Carroceria = p[5], Anios = p[6], Probable = p.Length > 7 && p[7] == "probable" };
+                    bool ok = true;
+                    for (int i = 0; i < tramos.Length; i++)
+                    {
+                        var r = tramos[i].Split('-'); int d, h;
+                        if (!int.TryParse(r[0], out d)) { ok = false; break; }
+                        if (r.Length < 2 || !int.TryParse(r[1], out h)) h = d;
+                        if (d < 1 || h > 17 || h - d + 1 != valores[i].Length) { ok = false; break; }
+                        pat.Tramos.Add(new[] { d, h }); pat.Valores.Add(valores[i]);
+                    }
+                    if (ok) patrones.Add(pat);   // se respeta el orden del archivo: las filas más específicas van primero
                 }
-            // los patrones más largos primero: son más específicos
-            patrones.Sort(delegate(Patron a, Patron b) { return (b.Hasta - b.Desde).CompareTo(a.Hasta - a.Desde); });
             f = Path.Combine(carpeta, "motores.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -88,7 +95,7 @@ namespace McKayCarScan
             return r;
         }
 
-        static bool AnioEn(string anios, int anio)
+        public static bool AnioEn(string anios, int anio)
         {
             if (anio <= 0 || string.IsNullOrEmpty(anios)) return true;
             var p = anios.Replace("hoy", "2100").Replace("–", "-").Split('-');
@@ -116,11 +123,11 @@ namespace McKayCarScan
                 foreach (var p in patrones)
                 {
                     if (!v.StartsWith(p.Wmi)) continue;
-                    if (p.Hasta > 17 || p.Desde < 1) continue;
-                    string trozo = v.Substring(p.Desde - 1, p.Hasta - p.Desde + 1);
-                    if (trozo != p.Valor) continue;
-                    if (!AnioEn(p.Anios, anio)) continue;
-                    a.Marca = p.Marca; a.Modelo = p.Modelo; a.Carroceria = p.Carroceria; a.Como = "por el VIN";
+                    bool coincide = true;
+                    for (int i = 0; i < p.Tramos.Count && coincide; i++)
+                        if (v.Substring(p.Tramos[i][0] - 1, p.Tramos[i][1] - p.Tramos[i][0] + 1) != p.Valores[i]) coincide = false;
+                    if (!coincide || !AnioEn(p.Anios, anio)) continue;
+                    a.Marca = p.Marca; a.Modelo = p.Modelo; a.Carroceria = p.Carroceria; a.Como = p.Probable ? "por el VIN (probable)" : "por el VIN";
                     break;
                 }
             }
