@@ -83,11 +83,11 @@
         <Image x:Name="imgLogoBarra" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
         <TextBlock Text="McKay CarScan" FontSize="12.5" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center"/>
       </StackPanel>
-      <Border Grid.Column="1" Width="420" Height="30" HorizontalAlignment="Center" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="7" WindowChrome.IsHitTestVisibleInChrome="True">
+      <Border Grid.Column="1" MaxWidth="420" Height="30" Margin="12,0" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="7" WindowChrome.IsHitTestVisibleInChrome="True">
         <Grid Margin="10,0,8,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="13" Foreground="{{SOFT}}"/>
-          <TextBlock x:Name="txtBuscarPh" Grid.Column="1" Text="Buscar un código de falla (ej. P0420)" Foreground="{{SOFT}}" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          <TextBlock x:Name="txtBuscarPh" Grid.Column="1" Text="Buscar un código de falla (ej. P0420)" TextTrimming="CharacterEllipsis" Foreground="{{SOFT}}" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False"/>
           <TextBox x:Name="txtBuscar" Grid.Column="1" Background="Transparent" BorderThickness="0" FontSize="13" VerticalAlignment="Center" Padding="0" Foreground="{{INK}}" CaretBrush="{{INK}}"/>
           <Border Grid.Column="2" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="4" Padding="5,0" VerticalAlignment="Center" IsHitTestVisible="False">
             <TextBlock Text="Ctrl K" FontSize="11.5" Foreground="{{MUTE}}"/>
@@ -506,7 +506,7 @@
                     <StackPanel>
                       <Grid Margin="18,6,18,6">
                         <StackPanel>
-                          <TextBlock x:Name="txtManejoTitulo" Text="Prueba de manejo" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+                          <TextBlock x:Name="txtManejoTitulo" Text="Prueba de manejo" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,0,110,0"/>
                           <TextBlock x:Name="txtManejoEstado" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
                           <ProgressBar x:Name="pbManejo" Height="4" Margin="0,6,0,0" Maximum="100" Visibility="Collapsed"/>
                         </StackPanel>

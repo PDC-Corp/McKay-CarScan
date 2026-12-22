@@ -1279,6 +1279,7 @@ try {
     Show-Pagina 'navRevisar'; Wait-Ui 400
     Test-Que ($Win.ActualWidth -le 911 -and $Win.ActualHeight -le 480) "Y al 150 % también ($($Win.ActualWidth) x $($Win.ActualHeight))"
     Save-Captura '19d-pantalla-muy-chica'
+    Show-Pagina 'navVivo'; Save-Captura '19e-pantalla-muy-chica-vivo'
     $Win.MinWidth = 600; $Win.Width = 1240; $Win.Height = 760; $Win.Left = 0; $Win.Top = 0
     Wait-Ui 300
 
