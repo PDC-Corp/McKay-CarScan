@@ -225,7 +225,7 @@ namespace McKayCarScan
                 if (porDireccion.Length == 0) porDireccion = e;
                 if (puntos.TryGetValue(e, out n) && n > 0) { porDatos = e; break; }
             }
-            EcuMotor = porDatos.Length > 0 ? porDatos : porDireccion.Length > 0 ? porDireccion : ecus.Count > 0 ? ecus[0] : "";
+            EcuMotor = porDatos.Length > 0 ? porDatos : porDireccion;   // vacío: no se encontró, y no se toma a otra como si fuera
             if (porDatos.Length == 0) return;
             foreach (var e in ecus) if (e != porDatos && NombreEcu[e] == "Motor") NombreEcu[e] = "Módulo " + e;
             NombreEcu[porDatos] = "Motor";
@@ -309,7 +309,7 @@ namespace McKayCarScan
                 {
                     var e = EstadoMonitores.Desde(Elm.Sub(m.Datos, 2, m.Datos.Length - 2));
                     if (e == null) continue;
-                    if (m.Ecu == EcuMotor || EcuMotor.Length == 0) motor = e; else if (todo == null) todo = e; else todo.Sumar(e);
+                    if (m.Ecu == EcuMotor) motor = e; else if (todo == null) todo = e; else todo.Sumar(e);
                 }
                 if (motor != null) { if (todo != null) motor.Sumar(todo); return motor; }
                 Thread.Sleep(150);
@@ -331,6 +331,7 @@ namespace McKayCarScan
         public List<string> QueFaltaLeer(EstadoMonitores mon, List<CodigoLeido> codigos)
         {
             var f = new List<string>();
+            if (EcuMotor.Length == 0) f.Add("la computadora del motor (no se la encontró)");
             int guardados = 0;
             foreach (var c in codigos) if (c.Tipo == "Guardado") guardados++;
             if (NoSeGrabo("03") || FaltaAlgo("03", mon) || (guardados == 0 && mon != null && mon.CantidadCodigos > 0)) f.Add("los errores guardados");
@@ -393,7 +394,7 @@ namespace McKayCarScan
                 else if (como == Lectura.Nada && l.Como == Lectura.Fallo) l.Como = Lectura.Nada;
                 mal = malAhora && !(limpias.Count > 0 && limpias.Contains(EcuMotor));
                 // En CAN la del motor siempre tiene que contestar, aunque sea "ninguno". En los permanentes, no: muchas no los tienen
-                bool faltaMotor = elm.EsCan && l.Como == Lectura.Leida && modo != "0A" && EcuMotor.Length > 0 && !limpias.Contains(EcuMotor);
+                bool faltaMotor = elm.EsCan && l.Como == Lectura.Leida && modo != "0A" && !limpias.Contains(EcuMotor);
                 l.Incompleta = l.Como == Lectura.Leida && (mal || faltaMotor);
                 if (l.Como == Lectura.Leida && !l.Incompleta) break;
                 if (como == Lectura.Nada && !mal && !faltaMotor && intento >= 1 && !(modo == "07" && elm.EsCan && !negada)) break;
@@ -511,10 +512,11 @@ namespace McKayCarScan
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
             Cerrar(q, "chasis", i0);
             // Se pasó el adaptador a otro auto sin desconectar (o la lista quedó a medias): se lee de nuevo qué ofrece este
-            if (mapasIncompletos || (rv.Vin.Length > 0 && vinConectado.Length > 0 && rv.Vin != vinConectado))
+            if (mapasIncompletos || EcuMotor.Length == 0 || (rv.Vin.Length > 0 && vinConectado.Length > 0 && rv.Vin != vinConectado))
             {
                 var m0 = elm.Pedir("0100", 5000);
                 if (m0.Count > 0) LeerMapas(m0);
+                if (EcuMotor.Length == 0) { Thread.Sleep(300); m0 = elm.Pedir("0100", 5000); if (m0.Count > 0) LeerMapas(m0); }
             }
             if (rv.Vin.Length > 0) vinConectado = rv.Vin;
             if (rv.Vin.Length > 0 && (rv.Vin.Length != 17 || rv.Vin.IndexOfAny(new[] { 'I', 'O', 'Q', ' ' }) >= 0)) q.Poner("chasis", "dudoso", "Llegó, pero no tiene la forma de un número de chasis. Comparalo con la cédula.");

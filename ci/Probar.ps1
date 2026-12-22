@@ -312,6 +312,14 @@ Test-Caso 'Los pendientes no contestan nunca' 'sano' { param($c) $c.Fijas['07'] 
 Test-Caso 'Una lista larga cortada no corre los bytes' 'sano' { param($c) $c.Fijas['07'] = "7E8 10 0E 47 06 03 01 03 02${cr}7E8 21 03 03 03 04 03 05 03${cr}BUFFER FULL$cr$cr>" } { param($r) (@($r.Codigos | ForEach-Object Codigo) -join ' ') -eq 'P0301 P0302 P0303 P0304 P0305' }
 Test-Caso 'Un pedazo del medio llega más corto' 'sano' { param($c) $c.Fijas['07'] = "7E8 10 0E 47 06 03 01 03 02${cr}7E8 21 03 03 03 04${cr}7E8 22 06 00 00 00 00 00 00$cr$cr>" } { param($r) (@($r.Codigos | ForEach-Object Codigo) -join ' ') -eq 'P0301 P0302 P0303 P0304' }
 Test-Caso 'Se pierde una cifra en el medio' 'sano' { param($c) $c.Fijas['07'] = "7E8 04 47 1 03 01$cr$cr>" } { param($r) $r.Codigos.Count -eq 0 -and $r.FaltaLeer -contains 'los errores pendientes' }
+# Al conectar contesta la caja y el motor no (o llega cortado): la caja no puede pasar por el motor
+$soloCaja = '7E9 06 41 00 98 18 80 13'
+foreach ($x in $soloCaja, "$soloCaja${cr}7E8 06 41 00 BE <DATA ERROR") {
+    Test-Caso 'Nunca aparece la computadora del motor' 'sano' { param($c) $c.Fijas['0100'] = "$x$cr$cr>"; $c.Fijas['0101'] = "7E9 06 41 01 00 04 00 00$cr$cr>"; foreach ($m in '43', '47', '4A') { $c.Fijas[@{ '43' = '03'; '47' = '07'; '4A' = '0A' }[$m]] = "7E9 02 $m 00$cr$cr>" } } { param($r) @($r.FaltaLeer | Where-Object { $_ -like 'la computadora del motor*' }).Count -eq 1 }
+}
+$c = New-Object McKayCarScan.CanalLento('fallas', $true); $c.Secuencia('0100', $soloCaja)
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $antes = $o.EcuMotor; $rv = $o.Revisar($null, '', '')
+Test-Que ($antes -eq '' -and $o.EcuMotor -eq '7E8' -and $rv.Lectura.Nivel -eq 'ok' -and $rv.Codigos.Count -eq 4) 'Si el motor aparece un poco después de conectar, lo encuentra y lee todo'
 $c = New-Object McKayCarScan.CanalLento('sano', $true); $c.Fijas['07'] = "7E8 03 7F 07 11$cr$cr>"
 $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Resultado -eq 'ok' -and $rv.NoSoportado -contains 'Errores pendientes') 'Si dice claramente que no los tiene, no es una falla'
