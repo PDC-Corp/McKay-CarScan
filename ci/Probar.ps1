@@ -318,7 +318,7 @@ foreach ($esc in 'sano', 'fallas') {
         Test-Que (-not ((Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -replace ' ', '').Contains($cola)) 'La copia también lleva el chasis tapado'
         $arch = $ses.GuardarRegistro($env:TEMP)
         # Datos en vivo de un adaptador que deja de contestar
-        $ses.PidsEnVivo = [System.Collections.Generic.List[int]]@(0x0C); $tv = $ses.EnVivoIniciar(); Start-Sleep 2
+        $ses.PidsEnVivo = New-Object 'System.Collections.Generic.List[int]'; $ses.PidsEnVivo.Add(0x0C); $tv = $ses.EnVivoIniciar(); Start-Sleep 2
         Test-Que ($ses.ValorDe(0x0C) -and -not $ses.SinDato(0x0C, $true)) "Lee datos en vivo ($($ses.ValorDe(0x0C).Texto))"
         try { $emu.Kill() } catch {}
         Start-Sleep 10
