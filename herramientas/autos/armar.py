@@ -18,7 +18,7 @@ for id_,et,k,nom,aut,lic,uid in DIS:
     # la sombra se difumina hacia los bordes para que no se vea el corte de la imagen
     e=np.minimum(np.minimum(np.arange(W),W-1-np.arange(W))[None,:]/60,np.minimum(np.arange(h),(h-1-np.arange(h)))[:,None]/40); so=(al[...,:3].max(-1)<26)&(al[...,3]<250); al[...,3]=np.where(so,al[...,3]*np.clip(e,0,1),al[...,3]); im=Image.fromarray(al.astype(np.uint8))
     c=fondo.copy(); c.alpha_composite(im,(0,Y)); c.convert('RGB').save(AP+f'autos/{id_}.jpg',quality=88,subsampling=0)
-    p={**DEF,**anc[k]}; filas.append('\t'.join([id_,et,nom,' '.join('%s:%.4f,%.4f'%(z,q[0],(q[1]*h+Y)/H) for z,q in p.items()),aut,lic,B+uid]))
+    p={**DEF,**anc[k]}; filas.append('\t'.join([id_,et,nom,' '.join('%s:%.4f,%.4f'%(z,q[0],(q[1]*h+Y)/H) for z,q in p.items()),aut,lic,uid if uid.startswith("http") else B+uid]))
 w=lambda n,t:open(AP+n,'w',encoding='utf-8-sig',newline='').write(t.replace('\n','\r\n'))
 cab=open(AP+'modelos.tsv','rb').read(6); print('modelos.tsv empieza',cab, b'\r\n' in open(AP+'modelos.tsv','rb').read())
 def esc(n,t):

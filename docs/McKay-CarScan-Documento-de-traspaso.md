@@ -186,4 +186,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - Se usan por año cuando el auto cambió: Ranger desde 2023, Tracker desde 2020, Ka desde 2015, Sandero hasta 2014, C3 hasta 2021.
   - `estudio3.py` ahora puede borrar o pintar piezas sueltas (`islas`, `islamat`, `cortar`, `quedar`, `suave`): el Corsa y el Palio venían con el capot abierto y la Duster, con dos camionetas.
   - **Licencia:** la Amarok es «no comercial», igual que las otras cinco.
+- **0.6.3 — Corolla 2008 a 2013 (rama `corolla-0.6.3`, sale de `mas-autos-0.6.2`):** imagen número 46, de 3DExport. Su licencia deja usar imágenes en una app, pero no repartir el modelo 3D.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

@@ -29,7 +29,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 IMÁGENES DE LOS AUTOS (app\datos\autos)
-Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab.
+Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab
+y uno en 3DExport.
 Se cambió la pintura, los vidrios, la luz y el fondo, y se taparon las patentes.
 A algunos se les agregaron ruedas (al Gol, las del up!; al Bora, las suyas propias).
 Al Corsa, al Palio y a la Duster se les sacaron piezas repetidas o abiertas.
@@ -182,3 +183,7 @@ Renault Duster  (suv-duster.jpg)
 Citroën C3 2015  (auto5-c3.jpg)
   Autor: tonielpro520. Licencia: CC BY 4.0.
   https://sketchfab.com/3d-models/none-0761dead5baf4775ac929ec0bf4c8708
+Toyota Corolla 2012  (sedan-corolla.jpg)
+  Autor: AlexsLaizberg. Licencia: Royalty Free básica de 3DExport (se usa la imagen;
+  el modelo 3D no se reparte).
+  https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909

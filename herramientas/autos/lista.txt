@@ -45,3 +45,4 @@ corsa modelos/chevrolet_corsa.glb
 palio modelos/fiat_palio_elx_2006.glb
 duster modelos/renault_duster.glb
 c3 modelos/2015_citroen_c3.glb
+coro8 modelos/Toyota Corolla.obj

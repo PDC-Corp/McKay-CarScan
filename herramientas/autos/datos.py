@@ -47,6 +47,7 @@ DIS=[
 ('auto5-palio','5 puertas, chico clásico (Palio)','palio','Fiat Palio ELX 2006','zapkolenko07',CC,'8cade8d6612149afb5231594b45985d9'),
 ('suv-duster','SUV mediana (Duster)','duster','Renault Duster','ANDREO12',CC,'a253d913f99d4611860e8dd955c476d7'),
 ('auto5-c3','5 puertas, chico (C3 hasta 2021)','c3','Citroën C3 2015','tonielpro520',CC,'0761dead5baf4775ac929ec0bf4c8708'),
+('sedan-corolla','Con baúl, mediano (Corolla 2008 a 2013)','coro8','Toyota Corolla 2012','AlexsLaizberg','Royalty Free básica de 3DExport','https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909'),
 ]
 s='sedan-chico-clasico sedan-chico sedan-mediano-clasico sedan-mediano'.split()
 MAP='''Chevrolet|Classic|*|sedan|sedan-chico-clasico
@@ -127,6 +128,7 @@ Renault|Stepway|2005-2014|*|auto5-sandero
 Renault|Stepway|*|*|auto5-chico
 Toyota|Corolla Cross|*|*|suv-mediana
 Toyota|Corolla|2005-2007|*|sedan-mediano-clasico
+Toyota|Corolla|2008-2013|*|sedan-corolla
 Toyota|Corolla|*|*|sedan-mediano
 Toyota|Etios|*|sedan|sedan-etios
 Toyota|Etios|*|*|auto5-etios

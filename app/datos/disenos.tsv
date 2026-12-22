@@ -78,6 +78,7 @@ Renault	Stepway	2005-2014	*	auto5-sandero
 Renault	Stepway	*	*	auto5-chico
 Toyota	Corolla Cross	*	*	suv-mediana
 Toyota	Corolla	2005-2007	*	sedan-mediano-clasico
+Toyota	Corolla	2008-2013	*	sedan-corolla
 Toyota	Corolla	*	*	sedan-mediano
 Toyota	Etios	*	sedan	sedan-etios
 Toyota	Etios	*	*	auto5-etios

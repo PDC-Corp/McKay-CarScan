@@ -73,3 +73,4 @@ EX.update({
 'palio':{'sacar':['Object_15','Object_11','Object_17'],'islas':[[-9,9,-3,-1.2,1.75,3],[-9,9,1.2,3,1.35,3]],'islamat':[[[-1,1,-1.6,1.8,.33,.37],'B',['Object_36','Object_37']]],'suave':['Nonerodas.png']},
 'duster':{'sacar':['Object_2','Object_8','Object_11'],'quedar':[-2.8,-.12,-3,3,-.1,3]},
 })
+A['coro8']=(1,4.54,{'body':'P:champan','door':'I','d_glass':'V','glass':'VC','r_glass':'R','orange':'OR','lamp_glass_bump':'VC','chrome':'C','chrome_bump':'C','silver':'A','black':'N','black_m':'N','gum':'B','plate':'N','dash':'I','stwheel':'I'})
