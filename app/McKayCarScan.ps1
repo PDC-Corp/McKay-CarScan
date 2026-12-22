@@ -1253,7 +1253,7 @@ try {
     $ui.pgRevisar.ScrollToVerticalOffset(330)
     $todas = foreach ($e in @('motor', 'problema'), @('bateria', 'ok'), @('airbag', 'ok'), @('red', 'atencion'), @('caja', 'ok'), @('escape', 'atencion'), @('tanque', 'ok'), @('frenos', 'problema')) { $z = New-Object McKayCarScan.ZonaAuto; $z.Id = $e[0]; $z.Nivel = $e[1]; $z.Nombre = $e[0].Substring(0, 1).ToUpper() + $e[0].Substring(1); $z.Detalle = 'prueba'; $z }
     $zz = New-Object 'System.Collections.Generic.List[McKayCarScan.ZonaAuto]'; foreach ($z in $todas) { $zz.Add($z) }
-    foreach ($tipo in 'sedan-mediano', 'furgon', 'auto5-mini', 'suv-grande') {
+    foreach ($tipo in 'pickup-amarok', 'pickup-ranger', 'auto3-corsa', 'auto5-palio', 'suv-duster', 'sedan-onix') {
         $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($tipo, $zz)
         Save-Captura "6g-forma-$tipo"
     }
