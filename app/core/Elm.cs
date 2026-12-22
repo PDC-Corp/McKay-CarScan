@@ -58,11 +58,39 @@ namespace McKayCarScan
 
         bool lenta, danada;
         public List<PedidoHecho> Pedidos;   // si no es null, se anota cómo salió cada pedido (durante la revisión)
+        // Cómo hay que dejar el adaptador. Si se reinicia (pasa al arrancar el motor, cuando baja la tensión) se le vuelve a mandar todo.
+        public List<string> Configuracion;
+        public int Reinicios;
+        public bool EcoNormal;      // hay clones que repiten el pedido siempre, aunque se les diga que no
+        bool configurando, vioEco;
+        bool busCaido;
         bool atrasado;   // la última respuesta no terminó: puede llegar mezclada con la del pedido siguiente
 
         // Manda un comando y devuelve las líneas útiles de la respuesta.
         // El ELM327 siempre termina con '>': hasta que no llega, no se le pregunta otra cosa.
         public List<string> Comando(string cmd, int msEspera)
+        {
+            var l = ComandoSimple(cmd, msEspera);
+            for (int i = 0; i < 3 && Configuracion != null && !configurando && SeReinicio(cmd, l); i++)
+            {
+                Reinicios++;
+                configurando = true;
+                try { foreach (var c in Configuracion) ComandoSimple(c, 1000); }
+                finally { configurando = false; }
+                l = ComandoSimple(cmd, msEspera);
+            }
+            return l;
+        }
+
+        bool SeReinicio(string cmd, List<string> lineas)
+        {
+            if (vioEco && !EcoNormal) return true;   // recién prendido, el ELM327 repite lo que se le manda
+            foreach (var x in lineas)
+                if (x.IndexOf("LV RESET", StringComparison.OrdinalIgnoreCase) >= 0 || (x.StartsWith("ELM327", StringComparison.OrdinalIgnoreCase) && cmd != "ATI" && cmd != "ATZ" && cmd != "ATWS")) return true;
+            return false;
+        }
+
+        List<string> ComandoSimple(string cmd, int msEspera)
         {
             string r;
             try
@@ -78,11 +106,12 @@ namespace McKayCarScan
             catch (AdaptadorMudo) { throw; }
             catch (Exception) { throw new AdaptadorMudo(); }   // se desenchufó (el motivo exacto queda en el registro)
             var lineas = new List<string>();
+            vioEco = false;
             foreach (var l0 in r.Replace("\n", "\r").Split('\r'))
             {
                 string l = l0.Trim();
                 if (l.Length == 0) continue;
-                if (l.Equals(cmd, StringComparison.OrdinalIgnoreCase)) continue;   // eco
+                if (l.Equals(cmd, StringComparison.OrdinalIgnoreCase)) { vioEco = true; continue; }   // eco
                 if (l.StartsWith("SEARCHING", StringComparison.OrdinalIgnoreCase)) continue;
                 if (l.StartsWith("BUS INIT", StringComparison.OrdinalIgnoreCase)) { l = l.Substring(8).Trim(' ', '.', ':'); if (l.Length == 0 || l.StartsWith("OK")) continue; }
                 lineas.Add(l);
@@ -114,6 +143,8 @@ namespace McKayCarScan
             if (atrasado) return;
             try { canal.Vaciar(); canal.Escribir("ATPC\r"); canal.LeerHastaPrompt(500); } catch { }
         }
+
+        public bool VioEco { get { return vioEco; } }
 
         public string ComandoTexto(string cmd, int msEspera)
         {
@@ -149,6 +180,14 @@ namespace McKayCarScan
                     else if (m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == Convert.ToByte(pedido.Substring(0, 2), 16)) negado = true;
                     else ajeno = true;
                 }
+                if (buenos.Count > 0) busCaido = false;
+                else if (intento == 0 && !busCaido && BusCortado(lineas))
+                {
+                    // Puede ser justo el arranque: las computadoras del auto se apagan un momento. Se espera una sola vez
+                    busCaido = true;
+                    System.Threading.Thread.Sleep(1500);
+                    continue;
+                }
                 if (danada && intento == 0) continue;   // llegó algo dañado: se pide una vez más
                 if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, danada, intento > 0, huboLenta); return buenos; }
                 foreach (var l in lineas)
@@ -162,6 +201,13 @@ namespace McKayCarScan
                 if (Pedidos != null) Pedidos[Pedidos.Count - 1].Ajena = ajeno;
                 return buenos;
             }
+        }
+
+        static bool BusCortado(List<string> lineas)
+        {
+            foreach (var l in lineas)
+                foreach (var e in new[] { "UNABLE TO CONNECT", "CAN ERROR", "BUS ERROR", "ERROR" }) if (l.StartsWith(e, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         void Anotar(string pedido, bool conDano, bool repetida, bool tardo)

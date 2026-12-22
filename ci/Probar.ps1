@@ -249,6 +249,26 @@ Test-Que ($rv.Lectura.Paso('conexion').Estado -eq 'dudoso') "Con muchos cortes, 
 $rv = Test-Lento 'sano' $true $null @{ '0600' = '7E8 05 46 C0 00 00 01' } ''
 Test-Que ($rv.Lectura.Paso('autochequeos').Detalle -like '*no entiende*') "Si contesta raro lo dice así: $($rv.Lectura.Paso('autochequeos').Detalle)"
 
+Write-Host '== 2h. Arrancar el motor con la app conectada'
+$c = New-Object McKayCarScan.CanalArranque('sano'); $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null)
+$c.Tension = '14.1V'; $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.TensionBateria -eq 14.1 -and $rv.Resultado -eq 'ok') "Mide la batería de nuevo al revisar ($($rv.TensionBateria) V, $($rv.ResultadoTexto))"
+$c.Tension = '12.5V'; $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Resultado -eq 'problema' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga baja*' }).Count -eq 1) 'Si de verdad no carga con el motor en marcha, lo sigue avisando'
+foreach ($auto in 'fallas', 'viejo', 'sano') { foreach ($aviso in $true, $false) { foreach ($en in '0902', '0101', '03', '010C') {
+    $c = New-Object McKayCarScan.CanalArranque($auto); $c.ConAviso = $aviso; $c.Tension = '14.1V'
+    $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $c.ReiniciaEn = $en
+    $rv = $o.Revisar($null, '', '')
+    $n = switch ($auto) { 'fallas' { 4 } 'viejo' { 1 } default { 0 } }
+    Test-Que ($rv.Lectura.Nivel -eq 'ok' -and $rv.Codigos.Count -eq $n -and $rv.Vin.Length -eq 17 -and $o.Elm.Reinicios -eq 1 -and $c.ConCabeceras) "El adaptador se reinicia en $en ($auto$(if (-not $aviso) { ', sin avisar' })) y sigue bien"
+} } }
+$c = New-Object McKayCarScan.CanalArranque('fallas'); $c.Tension = '14.1V'; $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $c.CortaEn = '0902'
+$rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Vin.Length -eq 17 -and $rv.Lectura.Nivel -eq 'ok') 'Si el auto se corta un momento al arrancar, espera y sigue'
+
+Write-Host '== 2i. No suspender, datos que dejan de llegar y copias'
+Test-Que ([McKayCarScan.Energia]::NoSuspender()) 'Windows acepta el pedido de no suspender'
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'
@@ -258,6 +278,8 @@ if (-not (Test-Path $emuDir)) { & git clone --quiet --depth 1 https://github.com
 $env:PYTHONPATH = $emuDir
 $ErrorActionPreference = 'Stop'
 $puerto = 35100
+[McKayCarScan.Sesion]::CarpetaCopias = Join-Path $env:TEMP 'carscan-copias'
+Remove-Item ([McKayCarScan.Sesion]::CarpetaCopias) -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($esc in 'sano', 'fallas') {
     $puerto++
     $psi = New-Object System.Diagnostics.ProcessStartInfo('python', "`"$PSScriptRoot\auto_emulador.py`" $esc $puerto")
@@ -290,7 +312,18 @@ foreach ($esc in 'sano', 'fallas') {
             }
         }
         # El registro de una conexión por red: se guarda, se vuelve a abrir y tiene que dar lo mismo
+        $copias = @(Get-ChildItem ([McKayCarScan.Sesion]::CarpetaCopias) -ErrorAction SilentlyContinue)
+        $cola = -join ($rv.Vin.Substring(12).ToCharArray() | ForEach-Object { '{0:X2}' -f [int]$_ })
+        Test-Que ($copias.Count -ge 1 -and (Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -match 'Revisión terminada') "Después de revisar queda una copia automática ($($copias.Count))"
+        Test-Que (-not ((Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -replace ' ', '').Contains($cola)) 'La copia también lleva el chasis tapado'
         $arch = $ses.GuardarRegistro($env:TEMP)
+        # Datos en vivo de un adaptador que deja de contestar
+        $ses.PidsEnVivo = [System.Collections.Generic.List[int]]@(0x0C); $tv = $ses.EnVivoIniciar(); Start-Sleep 2
+        Test-Que ($ses.ValorDe(0x0C) -and -not $ses.SinDato(0x0C, $true)) "Lee datos en vivo ($($ses.ValorDe(0x0C).Texto))"
+        try { $emu.Kill() } catch {}
+        Start-Sleep 10
+        Test-Que ($ses.SinDato(0x0C, $true)) 'Si el adaptador deja de contestar, el dato pasa a «sin datos»'
+        $tv.Cancelada = $true; $tv.Esperar(20000)
         $ses.Desconectar()
         $ses2 = New-Object McKayCarScan.Sesion
         $t2 = $ses2.Conectar('registro', $arch); $t2.Esperar(60000)

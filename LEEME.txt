@@ -24,6 +24,7 @@ SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
 texto en el Escritorio con todo lo que se habló con el adaptador, aunque no haya
 conectado. No lleva la patente, y el final del número de chasis va tapado.
+Si te olvidaste de guardarlo, buscalo en Ajustes, botón "Copias automáticas".
 Para volver a verlo, elegí "Abrir un registro guardado".
 
 La app solo lee: no borra errores ni cambia nada en el auto.

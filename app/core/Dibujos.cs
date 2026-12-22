@@ -426,6 +426,10 @@ namespace McKayCarScan
             return new Path { Data = g, Stroke = color, StrokeThickness = grosor, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
         }
 
+        public string Texto { get { return valor.Text; } }
+        // El dato dejó de llegar: se apaga la aguja en vez de dejarla clavada en el último valor
+        public void SinDatos() { Poner(double.NaN, "—"); unidad.Text = "sin datos"; }
+
         public void Poner(double v, string texto)
         {
             // "1.085 rpm" -> número grande y unidad abajo

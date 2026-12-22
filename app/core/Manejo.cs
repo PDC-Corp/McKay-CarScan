@@ -150,8 +150,10 @@ namespace McKayCarScan
             var pids = new List<int>();
             foreach (int p in AnalizadorManejo.PidsGrabados) if (Obd.Soporta(p)) pids.Add(p);
             var reloj = System.Diagnostics.Stopwatch.StartNew();
+            EmpezarVivo();
             return Tarea.Iniciar(delegate(Tarea t)
             {
+                Energia.NoSuspender();
                 try { while (!t.Cancelada)
                 {
                     var m = new Muestra();
@@ -160,23 +162,16 @@ namespace McKayCarScan
                         if (t.Cancelada) break;
                         ValorPid v;
                         lock (this) { v = Obd.LeerPidMotor(pid); }
-                        if (v == null) continue;
-                        m.Valores[pid] = v.Valor;
-                        lock (EnVivo)
-                        {
-                            EnVivo[pid] = v;
-                            List<double> h;
-                            if (!Historia.TryGetValue(pid, out h)) { h = new List<double>(); Historia[pid] = h; }
-                            h.Add(v.Valor);
-                            if (h.Count > 240) h.RemoveAt(0);
-                        }
+                        AnotarVivo(pid, v);
+                        if (v != null) m.Valores[pid] = v.Valor;
                     }
+                    CopiarCadaTanto();
                     m.Segundos = reloj.Elapsed.TotalSeconds;
                     if (m.Valores.Count > 0) lock (g.Muestras) g.Muestras.Add(m);
                     t.Avisar(string.Format("Grabando: {0:N0} min {1:00} s · {2} lecturas", Math.Floor(m.Segundos / 60), m.Segundos % 60, g.Cantidad), 0);
                     if (pids.Count == 0) Thread.Sleep(500);
                 } }
-                catch (AdaptadorMudo) { t.Avisar("El adaptador dejó de contestar. Lo grabado hasta acá no se pierde: tocá «Terminar y analizar».", 0); }
+                catch (AdaptadorMudo) { MarcarPerdido(); t.Avisar("El adaptador dejó de contestar. Lo grabado hasta acá no se pierde: tocá «Terminar y analizar».", 0); }
                 return g;
             });
         }
@@ -207,6 +202,7 @@ namespace McKayCarScan
                     var r = AnalizadorManejo.Analizar(g, cods, m06, leidos);
                     UltimoManejo = r;
                     try { UltimoInformeManejo = Historial.GuardarManejo(r); } catch { UltimoInformeManejo = ""; }
+                    if (!Obd.EsVirtual) CopiarRegistro();
                     return r;
                 }
             });

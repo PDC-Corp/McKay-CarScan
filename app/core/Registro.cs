@@ -35,6 +35,8 @@ namespace McKayCarScan
         int conexiones;
         bool hayNuevo;      // hay algo que todavía no se guardó en un archivo
         bool guardado;
+        bool hayReal;
+        DateTime inicio = DateTime.Now;
 
         void Agregar(string signo, string texto)
         {
@@ -68,6 +70,8 @@ namespace McKayCarScan
         }
 
         public bool Vacio { get { lock (traba) return conexiones == 0; } }
+        public bool HayReal { get { lock (traba) return hayReal; } }     // hay alguna conexión con un adaptador de verdad
+        public DateTime Inicio { get { lock (traba) return inicio; } }
         public bool HayNuevo { get { lock (traba) return hayNuevo; } }
 
         // Empieza una conexión. Los intentos se acumulan hasta que se guarda el archivo; después se arranca de cero.
@@ -75,7 +79,9 @@ namespace McKayCarScan
         {
             lock (traba)
             {
-                if (guardado && !hayNuevo) { lineas.Clear(); conexiones = 0; reloj.Reset(); }
+                if (guardado && !hayNuevo) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
+                if (conexiones == 0) inicio = DateTime.Now;
+                if (!simulada) hayReal = true;
                 conexiones++;
                 hayNuevo = true;
                 Agregar("#", MarcaConexion + conexiones + " === " + (simulada ? "SIMULADA" : "REAL") + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " · " + UnaLinea(como));
@@ -132,20 +138,22 @@ namespace McKayCarScan
 
         public void Guardar(string ruta)
         {
-            int n;
-            lock (traba) { n = lineas.Count; hayNuevo = false; }
-            try
-            {
-                var sb = new StringBuilder();
-                sb.Append(Encabezado).Append("\r\n");
-                sb.Append("# Versión de la app: ").Append(Version).Append(" · ").Append(Environment.OSVersion.VersionString).Append("\r\n");
-                sb.Append("# Guardado: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append("\r\n");
-                sb.Append("# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.\r\n");
-                sb.Append(Texto(0));
-                File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(true));
-            }
+            lock (traba) hayNuevo = false;
+            try { Copiar(ruta); }
             catch { lock (traba) hayNuevo = true; throw; }
             lock (traba) guardado = true;
+        }
+
+        // Escribe el archivo sin darlo por guardado
+        public void Copiar(string ruta)
+        {
+            var sb = new StringBuilder();
+            sb.Append(Encabezado).Append("\r\n");
+            sb.Append("# Versión de la app: ").Append(Version).Append(" · ").Append(Environment.OSVersion.VersionString).Append("\r\n");
+            sb.Append("# Guardado: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append("\r\n");
+            sb.Append("# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.\r\n");
+            sb.Append(Texto(0));
+            File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(true));
         }
 
         public static string Escapar(string s)

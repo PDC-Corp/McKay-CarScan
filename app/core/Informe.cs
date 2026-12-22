@@ -258,6 +258,19 @@ namespace McKayCarScan
         public void Esperar(int ms) { if (hilo != null) hilo.Join(ms); }
     }
 
+    // Mientras se lee o se graba, Windows no apaga la pantalla ni suspende la compu sola.
+    // Vale para el hilo que lo pide y se termina con él. Cerrar la tapa la suspende igual.
+    public static class Energia
+    {
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern uint SetThreadExecutionState(uint estado);
+        const uint Continuo = 0x80000000, Sistema = 1, Pantalla = 2;
+        public static bool NoSuspender()
+        {
+            try { return SetThreadExecutionState(Continuo | Sistema | Pantalla) != 0; } catch { return false; }
+        }
+    }
+
     // Lo que la ventana llama: une todo en pasos simples
     public partial class Sesion
     {
@@ -292,7 +305,7 @@ namespace McKayCarScan
             {
                 Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual");
                 try { return ConectarCanal(t, modo, destino); }
-                catch (Exception ex) { Registrador.Nota("NO CONECTÓ: " + ex.Message); throw; }
+                catch (Exception ex) { Registrador.Nota("NO CONECTÓ: " + ex.Message); CopiarRegistro(); throw; }
             });
         }
 
@@ -346,14 +359,18 @@ namespace McKayCarScan
             return Tarea.Iniciar(delegate(Tarea t)
             {
                 if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                Energia.NoSuspender();
                 lock (this)
                 {
-                    var rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km);
+                    Revision rv;
+                    try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
+                    catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); } throw; }
                     rv.Notas = notas ?? "";
                     Ultima = rv;
                     var cods = new List<string>();
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
                     if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())) + " · lectura: " + rv.Lectura.Titulo);
+                    if (!rv.EsRegistro) CopiarRegistro();
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     return rv;
                 }
@@ -385,6 +402,29 @@ namespace McKayCarScan
             });
         }
 
+        // --- Copia automática del registro, por si se cierra la app sin guardarlo (solo adaptadores de verdad)
+        public static string CarpetaCopias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "registros");
+        public const int CopiasQueQuedan = 20;
+        DateTime ultimaCopia = DateTime.MinValue;
+
+        public string CopiarRegistro()
+        {
+            try
+            {
+                if (!Registrador.HayReal) return "";
+                Directory.CreateDirectory(CarpetaCopias);
+                string ruta = Path.Combine(CarpetaCopias, "copia " + Registrador.Inicio.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
+                Registrador.Copiar(ruta);
+                ultimaCopia = DateTime.UtcNow;
+                var viejas = new List<string>(Directory.GetFiles(CarpetaCopias, "copia *.txt"));
+                viejas.Sort(StringComparer.Ordinal);
+                for (int i = 0; i < viejas.Count - CopiasQueQuedan; i++) File.Delete(viejas[i]);
+                return ruta;
+            }
+            catch { return ""; }   // una copia que no se pudo hacer no tiene que cortar la lectura
+        }
+        void CopiarCadaTanto() { if ((DateTime.UtcNow - ultimaCopia).TotalMinutes >= 2) CopiarRegistro(); }
+
         public string Registro()
         {
             return Registrador.Texto(2000);
@@ -407,9 +447,11 @@ namespace McKayCarScan
         // Datos en vivo: lee los PIDs elegidos una y otra vez hasta que se cancele
         public Tarea EnVivoIniciar()
         {
+            EmpezarVivo();
             return Tarea.Iniciar(delegate(Tarea t)
             {
                 if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                Energia.NoSuspender();
                 while (!t.Cancelada)
                 {
                     var lista = new List<int>(PidsEnVivo);
@@ -419,19 +461,44 @@ namespace McKayCarScan
                         if (t.Cancelada) break;
                         ValorPid v;
                         lock (this) { v = Obd.LeerPidMotor(pid); }
-                        if (v == null) continue;
-                        lock (EnVivo)
-                        {
-                            EnVivo[pid] = v;
-                            List<double> h;
-                            if (!Historia.TryGetValue(pid, out h)) { h = new List<double>(); Historia[pid] = h; }
-                            h.Add(v.Valor);
-                            if (h.Count > 240) h.RemoveAt(0);
-                        }
+                        AnotarVivo(pid, v);
                     }
+                    CopiarCadaTanto();
                 }
                 return null;
             });
+        }
+
+        readonly Dictionary<int, int> fallasSeguidas = new Dictionary<int, int>();
+        DateTime ultimaRespuesta = DateTime.UtcNow;
+        bool perdido;
+
+        void EmpezarVivo() { lock (EnVivo) { EnVivo.Clear(); fallasSeguidas.Clear(); ultimaRespuesta = DateTime.UtcNow; perdido = false; } }
+        public void MarcarPerdido() { lock (EnVivo) perdido = true; }
+
+        void AnotarVivo(int pid, ValorPid v)
+        {
+            lock (EnVivo)
+            {
+                if (v == null) { int n; fallasSeguidas.TryGetValue(pid, out n); fallasSeguidas[pid] = n + 1; return; }
+                fallasSeguidas[pid] = 0;
+                ultimaRespuesta = DateTime.UtcNow;
+                EnVivo[pid] = v;
+                List<double> h;
+                if (!Historia.TryGetValue(pid, out h)) { h = new List<double>(); Historia[pid] = h; }
+                h.Add(v.Valor);
+                if (h.Count > 240) h.RemoveAt(0);
+            }
+        }
+
+        // El último valor ya no vale: no llegó dos veces seguidas, o el auto lleva 8 segundos sin contestar nada
+        public bool SinDato(int pid, bool leyendo)
+        {
+            lock (EnVivo)
+            {
+                int n; fallasSeguidas.TryGetValue(pid, out n);
+                return perdido || n >= 2 || (leyendo && (DateTime.UtcNow - ultimaRespuesta).TotalSeconds > 8);
+            }
         }
 
         public List<double> HistoriaDe(int pid)
@@ -450,7 +517,12 @@ namespace McKayCarScan
 
         public void Desconectar()
         {
-            if (Obd != null) { try { Obd.Dispose(); } catch { } }
+            if (Obd != null)
+            {
+                bool real = !Obd.EsVirtual;
+                try { Obd.Dispose(); } catch { }
+                if (real) CopiarRegistro();
+            }
             Obd = null;
             lock (EnVivo) { EnVivo.Clear(); Historia.Clear(); }
         }

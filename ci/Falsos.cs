@@ -157,4 +157,45 @@ namespace McKayCarScan
         }
         public string Vaciar() { Juntar(); string r = buffer; buffer = ""; return r; }
     }
+
+    // Un auto que arranca con la app ya conectada: cambia la tensión y el adaptador se reinicia (pierde la configuración)
+    public class CanalArranque : ICanal
+    {
+        readonly AutoVirtual auto;
+        string cola = "";
+        bool eco, cab = true;
+        public bool ConAviso;                  // el adaptador avisa con LV RESET
+        public string ReiniciaEn = "";         // en qué pedido se reinicia
+        public string CortaEn = "";            // en qué pedido el auto deja de contestar un momento
+        public string Tension = "12.4V";
+        public string NoContesta = "";         // pedido que deja de contestar
+        public List<string> Pedidos = new List<string>();
+        public CanalArranque(string id) { auto = AutoVirtual.Crear(id); }
+        public string Descripcion { get { return "Adaptador de prueba"; } }
+        public bool Termino { get { return true; } }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        public string Vaciar() { cola = ""; return ""; }
+        public string LeerHastaPrompt(int ms) { string r = cola; cola = ""; return r.Replace(">", ""); }
+        public void Escribir(string t)
+        {
+            string c = t.Trim();
+            Pedidos.Add(c);
+            if (c == ReiniciaEn)
+            {
+                ReiniciaEn = ""; eco = true; cab = false;
+                auto.Responder("ATH0");
+                if (ConAviso) { cola = "\r\rLV RESET\r\r>"; return; }
+            }
+            if (c == CortaEn) { CortaEn = ""; cola = "CAN ERROR\r\r>"; return; }
+            if (c == "ATE0") { cola = (eco ? "ATE0\r" : "") + "OK\r\r>"; eco = false; return; }
+            if (c == "ATH1") cab = true;
+            string r = c == "ATRV" ? Tension + "\r\r>" : c == NoContesta ? "NO DATA\r\r>" : auto.Responder(c);
+            cola = (eco ? c + "\r" : "") + r;
+        }
+        public bool ConCabeceras { get { return cab; } }
+    }
 }

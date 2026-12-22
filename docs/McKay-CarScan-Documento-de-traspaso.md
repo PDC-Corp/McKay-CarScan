@@ -138,5 +138,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - `Elm` anota cómo salió cada pedido (`PedidoHecho`). Lo dañado se pide una vez más. En K-line se controla la suma.
   - Un sensor que mide mal pero manda un número creíble no se puede detectar.
   - Autos virtuales para verlo: «Ford Ka» (con fallas) y «Renault Clio» (no confiable).
+- **Arreglos (rama `arreglos-0.5`):**
+  - **Batería:** se mide en cada revisión, junto con las vueltas (`MedirBateria`). Antes valía la del momento de conectar y daba «Carga baja» en autos sanos.
+  - **Reinicio del adaptador:** si aparece `LV RESET`, el cartel del ELM327 o el eco, `Elm` manda de nuevo toda la `Configuracion` y repite el pedido. Si el bus se corta, espera 1,5 s una sola vez.
+  - **Datos en vivo:** `Sesion.SinDato` da por perdido un valor que no llegó dos veces seguidas, o si no contesta nada en 8 segundos.
+  - **Suspensión:** `Energia.NoSuspender` mientras se revisa, se ven datos en vivo o se graba. Cerrar la tapa suspende igual.
+  - **Copias del registro:** quedan solas en `%LOCALAPPDATA%\McKayCarScan\registros` (las últimas 20, solo de adaptadores reales, con el chasis tapado).
 - **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
 - **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.

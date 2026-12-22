@@ -632,7 +632,8 @@ function Set-ColumnasRelojes {
 }
 $ui.ugRelojes.Add_SizeChanged({ Set-ColumnasRelojes })
 function Update-Graficos {
-    foreach ($k in @($script:Relojes.Keys)) { $v = $Ses.ValorDe($k); if ($v) { $script:Relojes[$k].Poner($v.Valor, $v.Texto) } }
+    $leyendo = [bool]($script:TareaVivo -or $script:TareaManejo)
+    foreach ($k in @($script:Relojes.Keys)) { $v = $Ses.ValorDe($k); if ($Ses.SinDato($k, $leyendo)) { $script:Relojes[$k].SinDatos() } elseif ($v) { $script:Relojes[$k].Poner($v.Valor, $v.Texto) } }
     if (-not $script:GraficoVivo) { return }
     $series = New-Object 'System.Collections.Generic.List[McKayCarScan.Serie]'
     foreach ($d in @(@(0x0C, 'Vueltas (RPM)', '#4A9BE8', 0, 7000), @(0x0D, 'Velocidad', '#3CC48E', 0, 160), @(0x04, 'Carga del motor', '#E5A84A', 0, 100), @(0x05, 'Temperatura', '#F2756A', 0, 130))) {
@@ -640,7 +641,7 @@ function Update-Graficos {
         $h = $Ses.HistoriaDe($d[0])
         $s = New-Object McKayCarScan.Serie
         $s.Nombre = $d[1]; $s.Color = $d[2]; $s.Min = $d[3]; $s.Max = $d[4]
-        $v = $Ses.ValorDe($d[0]); if ($v) { $s.Valor = $v.Texto }
+        $v = $Ses.ValorDe($d[0]); if ($Ses.SinDato($d[0], $leyendo)) { $s.Valor = 'sin datos' } elseif ($v) { $s.Valor = $v.Texto }
         for ($i = 0; $i -lt $h.Count; $i++) { $s.X.Add($i); $s.Y.Add($h[$i]) }
         $series.Add($s)
     }
@@ -683,13 +684,14 @@ function New-Tiles {
 $RelojVivo = New-Object System.Windows.Threading.DispatcherTimer
 $RelojVivo.Interval = [TimeSpan]::FromMilliseconds(400)
 $RelojVivo.Add_Tick({
-    if ($script:TareaVivo -and $script:TareaVivo.Terminada -and $script:TareaVivo.Error) { $ui.txtVivoVacio.Text = $script:TareaVivo.Error; $ui.txtVivoVacio.Visibility = 'Visible'; Stop-Vivo; return }
+    if ($script:TareaVivo -and $script:TareaVivo.Terminada -and $script:TareaVivo.Error) { $ui.txtVivoVacio.Text = $script:TareaVivo.Error; $ui.txtVivoVacio.Visibility = 'Visible'; $Ses.MarcarPerdido(); Update-Graficos; foreach ($tl in $script:Tiles.Values) { $tl.Valor.Text = '—'; $tl.Unidad.Text = 'sin datos' }; Stop-Vivo; return }
     if ($script:TareaManejo) { $ui.txtManejoEstado.Text = $script:TareaManejo.Paso }
     Update-Graficos
     foreach ($idPid in @($script:Tiles.Keys)) {
         $tl = $script:Tiles[$idPid]
         $v = $Ses.ValorDe($idPid)
-        if ($v) {
+        if ($Ses.SinDato($idPid, $true)) { $tl.Valor.Text = '—'; $tl.Unidad.Text = 'sin datos' }
+        elseif ($v) {
             $esp = $v.Texto.LastIndexOf(' ')
             if ($esp -gt 0) { $tl.Valor.Text = $v.Texto.Substring(0, $esp); $tl.Unidad.Text = $v.Texto.Substring($esp + 1) } else { $tl.Valor.Text = $v.Texto; $tl.Unidad.Text = '' }
         }
@@ -786,7 +788,7 @@ $ui.btnGrabar.Add_Click({
     $ui.bxManejo.Visibility = 'Visible'
     $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.BAD
-    $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar».'
+    $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar». No cierres la tapa de la notebook: se suspende y se corta.'
     $ui.icManejo.ItemsSource = $null
     $ui.btnManejoInforme.Visibility = 'Collapsed'
     $ui.txtGrabarBtn.Text = 'Terminar y analizar'; $ui.txtGrabarIco.Text = [string][char]0xE71A
@@ -852,6 +854,7 @@ $ui.btnHistCarpeta.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Histo
 
 # --- Ajustes y créditos -------------------------------------------------------------------------------------
 $ui.btnRegistro.Add_Click({ $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() })
+$ui.btnRegistroCopias.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Sesion]::CarpetaCopias) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Sesion]::CarpetaCopias) })
 $ui.btnRegistroCopiar.Add_Click({ if ($ui.txtRegistro.Text) { [System.Windows.Clipboard]::SetText($ui.txtRegistro.Text) } })
 $ui.txtCreditos.Text = @'
 McKay CarScan es software libre (GPL-3.0). Copyright (c) 2026 PDC.
@@ -919,6 +922,7 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
 
 [McKayCarScan.Modelos]::ArchivoElegidos = Join-Path $Capturas 'autos-elegidos-prueba.tsv'
 $script:CarpetaRegistros = $Capturas
+[McKayCarScan.Sesion]::CarpetaCopias = Join-Path $Capturas 'copias'
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 $Win.WindowStartupLocation = 'Manual'; $Win.Left = 0; $Win.Top = 0
 $Win.Show()
@@ -961,6 +965,13 @@ try {
     $rpm = $Ses.ValorDe(0x0C)
     Test-Que ([bool]$rpm -and $rpm.Valor -gt 300) "Lee las RPM en vivo ($($rpm.Texto))"
     Test-Que ($script:Relojes.Count -eq 4 -and $ui.ugRelojes.Visibility -eq 'Visible') "Muestra los relojes ($($script:Relojes.Count))"
+    $Ses.MarcarPerdido()
+    Wait-Ui 900
+    Test-Que ($script:Relojes[0x0C].Texto -eq '—' -and @($script:Tiles.Values | Where-Object { $_.Unidad.Text -eq 'sin datos' }).Count -eq $script:Tiles.Count) 'Si dejan de llegar los datos, no deja el último valor clavado'
+    Save-Captura '4d-sin-datos'
+    Invoke-Clic $ui.btnVivo; Invoke-Clic $ui.btnVivo
+    Wait-Ui 2500
+    Test-Que ($script:Relojes[0x0C].Texto -ne '—') 'Al empezar de nuevo vuelve a mostrar los valores'
     Test-Que ($script:GraficoVivo -is [McKayCarScan.GraficoTiras]) 'Muestra un gráfico por dato'
     Save-Captura '4-en-vivo'
     Invoke-Clic $ui.btnVivo

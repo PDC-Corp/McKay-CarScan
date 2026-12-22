@@ -103,9 +103,11 @@ namespace McKayCarScan
             elm.Comando("ATZ", 2500);
             Thread.Sleep(300);
             elm.Comando("ATE0", 800);
+            elm.Configuracion = null;
             elm.Version = elm.ComandoTexto("ATI", 800);
             avisar("Revisando el adaptador...", 15);
             RevisarAdaptador();
+            elm.EcoNormal = elm.VioEco;   // ya se le pidió que no repita: si lo sigue haciendo, es así siempre
             foreach (var c in new[] { "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" }) elm.Comando(c, 800);
             Voltaje = elm.ComandoTexto("ATRV", 800);
             avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
@@ -147,6 +149,7 @@ namespace McKayCarScan
                 LeerSoportados(elm.Pedir("01" + baseP.ToString("X2"), 2000), baseP);
             }
             foreach (var m in elm.ArmarMensajes(r, "0100")) if (!NombreEcu.ContainsKey(m.Ecu)) NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu);
+            elm.Configuracion = new List<string> { "ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP" + elm.Protocolo.ToString("X"), espera };
             Conectado = true;
             avisar("Conectado", 100);
         }
@@ -393,9 +396,20 @@ namespace McKayCarScan
         // Cómo salió la última revisión, paso por paso (se va llenando mientras lee)
         public CalidadLectura Calidad;
 
+        // Se mide en el momento: entre que se conecta y se revisa pueden haber arrancado el motor
+        double MedirBateria()
+        {
+            string t = elm.ComandoTexto("ATRV", 800);
+            double v;
+            if (!double.TryParse(t.Replace("V", "").Replace("v", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return double.NaN;
+            Voltaje = t;
+            return v;
+        }
+
         void LeerTodo(Revision rv, CalidadLectura q, Action<string, int> avisar)
         {
             q.Poner("conexion", "encurso", "");
+            int reiniciosAntes = elm.Reinicios;
             avisar("Leyendo la identificación del auto (VIN)...", 5);
             q.Poner("chasis", "encurso", "");
             int i0 = elm.Pedidos.Count;
@@ -410,9 +424,8 @@ namespace McKayCarScan
             avisar("Leyendo la batería...", 12);
             q.Poner("bateria", "encurso", "");
             i0 = elm.Pedidos.Count;
-            double volt;
-            if (double.TryParse(Voltaje.Replace("V", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out volt)) rv.TensionBateria = volt;
-            else { var v42 = Soporta(0x42) ? LeerPidMotor(0x42) : null; if (v42 != null) rv.TensionBateria = v42.Valor; }
+            rv.TensionBateria = MedirBateria();
+            if (double.IsNaN(rv.TensionBateria)) { var v42 = Soporta(0x42) ? LeerPidMotor(0x42) : null; if (v42 != null) rv.TensionBateria = v42.Valor; }
             if (double.IsNaN(rv.TensionBateria)) q.Poner("bateria", "fallo", "Ni el adaptador ni el auto dieron la tensión.");
             else if (Pids.Imposible(0x42, rv.TensionBateria)) q.Poner("bateria", "dudoso", "La tensión que llegó no puede ser: tomala como mal leída.");
             else Cerrar(q, "bateria", i0);
@@ -499,6 +512,12 @@ namespace McKayCarScan
                 var v = LeerPidMotor(pid);
                 if (v == null) continue;
                 rv.Instantaneos.Add(v);
+                if (pid == 0x0C)
+                {
+                    // La batería se juzga según si el motor está en marcha: se mide junto con las vueltas
+                    double b = MedirBateria();
+                    if (!double.IsNaN(b)) rv.TensionBateria = b;
+                }
                 if (Pids.Imposible(pid, v.Valor)) raros.Add(v.Nombre + " (" + v.Texto + ")");
             }
             Cerrar(q, "motor", i0);
@@ -515,7 +534,7 @@ namespace McKayCarScan
             bool lenta = false;
             foreach (var p in elm.Pedidos) { if (p.Repetida || p.Danada || p.Como == Lectura.Fallo) tropiezos.Add(p.Pedido); lenta |= p.Lenta; }
             if (tropiezos.Count >= 4) q.Poner("conexion", "dudoso", "Con cortes: " + tropiezos.Count + " datos llegaron mal o hubo que pedirlos de nuevo. Los demás también pueden tener errores.");
-            else q.Poner("conexion", "ok", (tropiezos.Count > 0 ? "Estable, con algún tropiezo." : lenta ? "Estable, aunque el auto contesta lento." : "Estable.") + (PosibleClon ? " Ojo: el adaptador parece un clon barato y puede cortar respuestas largas." : ""));
+            else q.Poner("conexion", "ok", (tropiezos.Count > 0 ? "Estable, con algún tropiezo." : lenta ? "Estable, aunque el auto contesta lento." : "Estable.") + (elm.Reinicios > reiniciosAntes ? " El adaptador se reinició (suele pasar al arrancar) y siguió bien." : "") + (PosibleClon ? " Ojo: el adaptador parece un clon barato y puede cortar respuestas largas." : ""));
         }
 
         // Cierra un paso mirando cómo salieron sus pedidos (de cada uno vale el último intento)

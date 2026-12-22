@@ -640,6 +640,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                       <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar"/>
+                      <Button x:Name="btnRegistroCopias" Style="{StaticResource BtnSm}" Content="Copias automáticas" Margin="8,0,0,0" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
                       <Button x:Name="btnRegistroCopiar" Style="{StaticResource BtnSm}" Content="Copiar" Margin="8,0,0,0"/>
                     </StackPanel>
                   </Grid>
