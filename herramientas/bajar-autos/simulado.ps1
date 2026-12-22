@@ -1,0 +1,14 @@
+# Servidor de mentira para probar el bajador sin clave ni internet.
+$h = New-Object Net.HttpListener; $h.Prefixes.Add('http://127.0.0.1:8099/'); $h.Start(); $v = @{}
+while ($true) {
+    $c = $h.GetContext(); $p = $c.Request.Url.AbsolutePath; $m = $c.Request.QueryString['model']
+    if ($p -like '*.png') { $b = [byte[]](137,80,78,71) + (New-Object byte[] 500) }
+    else {
+        $v[$m] = 1 + $v[$m]
+        if ($m -eq 'Suran' -and $v[$m] -lt 3) { $c.Response.StatusCode = 202; $t = '{"success":true,"status":"pending","retry_after":1}' }
+        elseif ($m -eq 'Oroch') { $c.Response.StatusCode = 422; $t = '{"success":false,"error":{"code":"render_failed"}}' }
+        else { $t = '{"success":true,"status":"ready","image":{"url":"http://127.0.0.1:8099/img/a.webp"}}' }
+        $b = [Text.Encoding]::UTF8.GetBytes($t)
+    }
+    $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close()
+}

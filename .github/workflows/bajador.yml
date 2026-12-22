@@ -1,0 +1,16 @@
+name: Bajador
+on:
+  push:
+    branches: [bajador-autos]
+jobs:
+  probar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: |
+          powershell -NoProfile -Command "$f=(Get-Item 'herramientas\bajar-autos\Bajar los 100 autos.bat').FullName; $t=[IO.File]::ReadAllText($f); $n=$t.Replace('https://api.carimageryapi.com','http://127.0.0.1:8099').Replace(', 2000, [Action',', 50, [Action'); $n=[regex]::Replace($n,'(?m)^    \$clave = \[Microsoft.*$','    $clave = ''buena'''); if($n.Contains('InputBox')){throw 'x'}; [IO.File]::WriteAllText((Join-Path $pwd 'Prueba con espacios.bat'),$n,(New-Object Text.UTF8Encoding $false))"
+          start /b powershell -NoProfile -ExecutionPolicy Bypass -File herramientas\bajar-autos\simulado.ps1
+          ping -n 4 127.0.0.1 >nul
+          call "Prueba con espacios.bat" <nul
+          powershell -NoProfile -Command "$c=Join-Path $env:USERPROFILE 'Downloads\Autos Carimagery'; dir $c; $n=@(dir $c -Recurse -Filter *.png).Count; 'PNG: '+$n; Get-Content (Join-Path $c 'resultado.txt') -Encoding UTF8 | Select-String -NotMatch ': OK'; if($n -ne 99){exit 1}"
