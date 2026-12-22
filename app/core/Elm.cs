@@ -15,6 +15,7 @@ namespace McKayCarScan
     {
         public string Ecu;
         public byte[] Datos;
+        public bool Danado;    // llegó cortado o le falta un pedazo: lo que trae sirve, pero no está todo
         public override string ToString() { return Ecu + ": " + BitConverter.ToString(Datos).Replace("-", " "); }
     }
 
@@ -170,6 +171,7 @@ namespace McKayCarScan
             var juntados = new List<Mensaje>();      // lo bueno de los intentos anteriores: un intento peor no lo borra
             byte servicio = Convert.ToByte(pedido.Substring(0, 2), 16);
             EcusPendientes.Clear();
+            UltimaNegada = false;
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
@@ -185,6 +187,7 @@ namespace McKayCarScan
                     {
                         // 7F: "no". Pero 21 (ocupada), 22 (ahora no puede) y 78 (esperá, estoy en eso) no quieren decir que no tenga el dato
                         int motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10;
+                        if (motivo != 0x21 && motivo != 0x22 && motivo != 0x23 && motivo != 0x78) UltimaNegada = true;
                         if (motivo == 0x21 || motivo == 0x22 || motivo == 0x23 || motivo == 0x78) EcusPendientes.Add(m.Ecu); else negado = true;
                     }
                     else ajeno = true;
@@ -199,7 +202,8 @@ namespace McKayCarScan
                     continue;
                 }
                 // Se quedan los mensajes nuevos, y de las computadoras que esta vez no contestaron, los de antes
-                foreach (var j in juntados) if (!buenos.Exists(delegate(Mensaje x) { return x.Ecu == j.Ecu; })) buenos.Add(j);
+                bool deAntes = false;
+                foreach (var j in juntados) if (!buenos.Exists(delegate(Mensaje x) { return x.Ecu == j.Ecu; })) { buenos.Add(j); deAntes = true; }
                 bool otraVez = danada && intento == 0;             // llegó algo dañado: se pide una vez más
                 if (!otraVez && EcusPendientes.Count > 0 && intento < 3) { otraVez = true; esperado = true; }
                 foreach (var l in lineas) if (l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase)) ajeno = true;
@@ -212,7 +216,7 @@ namespace McKayCarScan
                     continue;
                 }
                 // Dañada: la última vez también llegó mal, o hubo que quedarse con lo del intento dañado
-                UltimaDanada = danada || (huboDano && lineas.TrueForAll(EsError));
+                UltimaDanada = danada || (huboDano && (deAntes || lineas.TrueForAll(EsError))) || buenos.Exists(delegate(Mensaje x) { return x.Danado; });
                 if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, UltimaDanada, intento > 0, huboLenta); return buenos; }
                 foreach (var l in lineas) if (!negado && !l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase)) limpio = false;
                 UltimaLectura = limpio && !ajeno && !huboDano && !danada && EcusPendientes.Count == 0 && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
@@ -224,6 +228,7 @@ namespace McKayCarScan
 
         // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
         public bool UltimaDanada;
+        public bool UltimaNegada;     // alguna dijo claramente que no tiene ese dato (distinto de no contestar)
         public readonly HashSet<string> EcusPendientes = new HashSet<string>();
 
         static bool BusCortado(List<string> lineas)
@@ -257,7 +262,7 @@ namespace McKayCarScan
                     if (!l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase) && !l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase) && l != "?") danada = true;
                     continue;
                 }
-                byte[] b = Hex(l);
+                byte[] b = Entera(l) ? Hex(l) : null;
                 if (b == null) { danada = true; continue; }   // ej. "7E8 03 41 05 <DATA ERROR"
                 if (EsCan)
                 {
@@ -299,6 +304,14 @@ namespace McKayCarScan
             return EsCan ? UnirIsoTp(tramas) : UnirViejo(tramas, pedido);
         }
 
+        // Si se perdió una cifra en el medio, todo lo que sigue queda corrido: el renglón no sirve
+        static bool Entera(string l)
+        {
+            var p = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < p.Length; i++) if (p[i].Length % 2 == 1 && !(i == 0 && p[i].Length == 3)) return p.Length == 1 && p[i].Length > 3;
+            return true;
+        }
+
         // ISO-TP: arma los mensajes largos (VIN, varios códigos de falla) que vienen en varias tramas CAN
         List<Mensaje> UnirIsoTp(List<KeyValuePair<string, byte[]>> tramas)
         {
@@ -314,9 +327,10 @@ namespace McKayCarScan
                 if (tipo == 0)
                 {
                     int n = d[0] & 0x0F;
-                    if (n > d.Length - 1) danada = true;
+                    bool corto = n > d.Length - 1 || n == 0;
+                    if (corto) danada = true;
                     if (n == 0 || n > d.Length - 1) n = d.Length - 1;
-                    res.Add(new Mensaje { Ecu = t.Key, Datos = Sub(d, 1, n) });
+                    res.Add(new Mensaje { Ecu = t.Key, Datos = Sub(d, 1, n), Danado = corto });
                 }
                 else if (tipo == 1 && d.Length >= 2)
                 {
@@ -325,23 +339,25 @@ namespace McKayCarScan
                     var l = new List<byte>();
                     for (int i = 2; i < d.Length; i++) l.Add(d[i]);
                     armando[t.Key] = l;
-                    sigue[t.Key] = 1;
+                    sigue[t.Key] = d.Length == 8 ? 1 : -1;     // si este pedazo vino corto, lo que sigue quedaría corrido
                     if (!orden.Contains(t.Key)) orden.Add(t.Key);
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
                     // Falta un pedazo en el medio: se corta ahí. Seguir correría los bytes e inventaría códigos que no existen
                     if ((d[0] & 0x0F) != sigue[t.Key]) { danada = true; sigue[t.Key] = -1; continue; }
-                    sigue[t.Key] = ((d[0] & 0x0F) + 1) & 0x0F;
+                    sigue[t.Key] = d.Length == 8 ? ((d[0] & 0x0F) + 1) & 0x0F : -1;
                     for (int i = 1; i < d.Length; i++) armando[t.Key].Add(d[i]);
                 }
+                else danada = true;      // un pedazo suelto, o un tipo de trama que acá no puede venir
             }
             foreach (var k in orden)
             {
                 var l = armando[k];
-                if (l.Count < largos[k]) danada = true;
+                bool corto = l.Count < largos[k];
+                if (corto) danada = true;
                 int n = Math.Min(largos[k], l.Count);
-                res.Add(new Mensaje { Ecu = k, Datos = l.GetRange(0, n).ToArray() });
+                res.Add(new Mensaje { Ecu = k, Datos = l.GetRange(0, n).ToArray(), Danado = corto });
             }
             return res;
         }
