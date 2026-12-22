@@ -15,9 +15,9 @@ namespace McKayCarScan
         public DateTime Fecha;
         public string Patente, Vin, Marca, Anio, Resultado, ResultadoTexto, Archivo, Tipo = "revision";
         public int Codigos;
-        public bool EsVirtual, EsRegistro;
+        public bool EsVirtual, EsRegistro, EsSimulado;
         public string FechaTexto { get { return Fecha.ToString("dd/MM/yyyy HH:mm"); } }
-        public string Titulo { get { return (EsRegistro ? "[Registro guardado] " : EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
+        public string Titulo { get { return (EsRegistro ? (EsSimulado ? "[Registro de auto virtual] " : "[Registro guardado] ") : EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
     }
 
     public static class Historial
@@ -33,7 +33,7 @@ namespace McKayCarScan
             string nombre = rv.Fecha.ToString("yyyyMMdd-HHmmss") + "-" + Seguro(rv.Patente.Length > 0 ? rv.Patente : (rv.Vin.Length > 0 ? rv.Vin : "auto")) + ".html";
             string ruta = Path.Combine(Carpeta, nombre);
             File.WriteAllText(ruta, Informe.Html(rv), new UTF8Encoding(true));
-            string linea = string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsRegistro ? "2" : rv.EsVirtual ? "1" : "0", "revision" });
+            string linea = string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsRegistro ? (rv.EsSimulado ? "3" : "2") : rv.EsVirtual ? "1" : "0", "revision" });
             File.AppendAllText(Indice, linea + Environment.NewLine, new UTF8Encoding(false));
             return ruta;
         }
@@ -44,7 +44,7 @@ namespace McKayCarScan
             string nombre = r.Fecha.ToString("yyyyMMdd-HHmmss") + "-manejo-" + Seguro(r.Patente.Length > 0 ? r.Patente : "auto") + ".html";
             string ruta = Path.Combine(Carpeta, nombre);
             File.WriteAllText(ruta, Informe.HtmlManejo(r), new UTF8Encoding(true));
-            string linea = string.Join("\t", new[] { r.Fecha.ToString("o"), Limpio(r.Patente), "", Limpio(r.Auto), "", r.Resultado, Limpio(r.ResultadoTexto), r.CodigosNuevos.Count.ToString(), nombre, r.EsRegistro ? "2" : r.EsVirtual ? "1" : "0", "manejo" });
+            string linea = string.Join("\t", new[] { r.Fecha.ToString("o"), Limpio(r.Patente), "", Limpio(r.Auto), "", r.Resultado, Limpio(r.ResultadoTexto), r.CodigosNuevos.Count.ToString(), nombre, r.EsRegistro ? (r.EsSimulado ? "3" : "2") : r.EsVirtual ? "1" : "0", "manejo" });
             File.AppendAllText(Indice, linea + Environment.NewLine, new UTF8Encoding(false));
             return ruta;
         }
@@ -77,7 +77,7 @@ namespace McKayCarScan
                 DateTime f;
                 if (!DateTime.TryParse(p[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f)) continue;
                 int n; int.TryParse(p[7], out n);
-                var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]), EsVirtual = p.Length > 9 && p[9] != "0", EsRegistro = p.Length > 9 && p[9] == "2", Tipo = p.Length > 10 ? p[10] : "revision" };
+                var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]), EsVirtual = p.Length > 9 && p[9] != "0", EsRegistro = p.Length > 9 && (p[9] == "2" || p[9] == "3"), EsSimulado = p.Length > 9 && (p[9] == "1" || p[9] == "3"), Tipo = p.Length > 10 ? p[10] : "revision" };
                 if (File.Exists(e.Archivo)) r.Add(e);
             }
             r.Sort(delegate(EntradaHistorial a, EntradaHistorial b) { return b.Fecha.CompareTo(a.Fecha); });
@@ -98,7 +98,7 @@ namespace McKayCarScan
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Revisión ").Append(E(rv.Patente.Length > 0 ? rv.Patente : rv.Vin)).Append(" - McKay CarScan</title>");
             sb.Append("<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}@media print{body{margin:10mm}}</style></head><body>");
             sb.Append("<h1>Revisión de auto usado</h1><div class=\"sub\">McKay CarScan · ").Append(rv.Fecha.ToString("dd/MM/yyyy HH:mm")).Append("</div>");
-            if (rv.EsVirtual) sb.Append(rv.EsRegistro ? BannerRegistro : BannerVirtual);
+            if (rv.EsVirtual) sb.Append(rv.EsRegistro ? (rv.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"h\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Aviso sobre el adaptador</b>").Append(E(rv.AvisoAdaptador)).Append("</div>");
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
             sb.Append("<!--VISUAL-->");
@@ -169,6 +169,7 @@ namespace McKayCarScan
 
         public const string BannerVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">PRUEBA CON UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
         public const string BannerRegistro = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
+        public const string BannerRegistroVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
         const string Estilo = "<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}@media print{body{margin:10mm}}</style>";
 
         public static string HtmlManejo(ResultadoManejo r)
@@ -177,7 +178,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Prueba de manejo - McKay CarScan</title>").Append(Estilo).Append("</head><body>");
             sb.Append("<h1>Prueba de manejo</h1><div class=\"sub\">McKay CarScan · ").Append(r.Fecha.ToString("dd/MM/yyyy HH:mm")).Append(r.Patente.Length > 0 ? " · " + E(r.Patente) : "").Append(r.Auto.Length > 0 ? " · " + E(r.Auto) : "").Append("</div>");
-            if (r.EsVirtual) sb.Append(r.EsRegistro ? BannerRegistro : BannerVirtual);
+            if (r.EsVirtual) sb.Append(r.EsRegistro ? (r.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(r.Resultado), Color(r.Resultado), E(r.ResultadoTexto));
             sb.Append("<!--VISUAL-->");
             sb.Append("<h2>El recorrido</h2><table>");
@@ -266,11 +267,17 @@ namespace McKayCarScan
         public Tarea Conectar(string modo, string destino)
         {
             Desconectar();
+            if (modo == "registro")
+            {
+                // Repetir un registro no se vuelve a grabar: no pisa lo que haya del auto real
+                Modelos.OlvidarElegidosDeRegistro();
+                return Tarea.Iniciar(delegate(Tarea t) { return ConectarCanal(t, modo, destino); });
+            }
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "registro" ? "registro guardado" : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual" || modo == "registro");
+                Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual");
                 try { return ConectarCanal(t, modo, destino); }
-                catch (Exception ex) { Registrador.Nota("NO CONECTÓ" + (modo == "registro" ? "" : ": " + ex.Message)); throw; }
+                catch (Exception ex) { Registrador.Nota("NO CONECTÓ: " + ex.Message); throw; }
             });
         }
 
@@ -303,10 +310,10 @@ namespace McKayCarScan
                 canal = CanalSerie.Buscar(delegate(string s) { t.Avisar(s, 3); }, Registrador);
                 if (canal == null) throw new Exception("No encontré ningún adaptador. Enchufalo en el USB (o emparejalo por Bluetooth) y volvé a probar. Si es WiFi, conectá la compu a su red y elegí \"WiFi\".");
             }
-            var o = new Obd(new CanalRegistrado(canal, Registrador));
+            var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
             try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); }); }
             catch { o.Dispose(); throw; }
-            Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
+            if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
             Obd = o;
             return o;
         }
@@ -323,7 +330,7 @@ namespace McKayCarScan
                     Ultima = rv;
                     var cods = new List<string>();
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
-                    Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())));
+                    if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())));
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     return rv;
                 }
@@ -337,6 +344,7 @@ namespace McKayCarScan
                 if (Obd == null) throw new Exception("Primero conectá el adaptador.");
                 lock (this)
                 {
+                    if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Este registro no tiene la lectura de errores: cuando se grabó no se le preguntó al auto.");
                     var l = new List<CodigoLeido>();
                     t.Avisar("Buscando errores guardados...", 20);
                     l.AddRange(Obd.LeerCodigos("03", "Guardado"));

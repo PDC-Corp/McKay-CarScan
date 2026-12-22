@@ -222,7 +222,7 @@
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="Conectado con el auto" Style="{StaticResource H2}" Foreground="{{OK}}"/>
+                    <TextBlock x:Name="txtConTitulo" Text="Conectado con el auto" Style="{StaticResource H2}" Foreground="{{OK}}"/>
                     <TextBlock x:Name="txtConDetalle" Style="{StaticResource Mute}" FontSize="13" Margin="0,6,0,0"/>
                     <TextBlock x:Name="txtConVirtual" Foreground="{{WARN}}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" Text="Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi."/>
                     <TextBlock x:Name="txtConAviso" Foreground="{{WARN}}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>

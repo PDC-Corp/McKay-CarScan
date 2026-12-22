@@ -63,6 +63,7 @@ namespace McKayCarScan
         public List<string> NoSoportado = new List<string>();
         public List<Prueba06> Modo06 = new List<Prueba06>();
         public bool EsVirtual;
+        public bool EsSimulado;
         public bool EsRegistro;   // se leyó de un registro guardado, no del auto enchufado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
@@ -80,6 +81,9 @@ namespace McKayCarScan
         public string Chip = "";
         public bool EsVirtual { get { return elm.Canal.EsVirtual; } }
         public bool EsRegistro { get { return elm.Canal.EsRegistro; } }
+        public bool EsSimulado { get { return elm.Canal.EsSimulado; } }
+        // Un registro guardado que no tiene ese pedido: no se sabe qué hubiera contestado el auto
+        public bool NoSeGrabo(string pedido) { var c = elm.Canal as CanalRepetido; return c != null && !c.SeGrabo(pedido); }
 
         public Obd(ICanal canal) { elm = new Elm(canal); }
         public Elm Elm { get { return elm; } }
@@ -333,7 +337,7 @@ namespace McKayCarScan
         public Revision Revisar(Action<string, int> avisar, string patente, string kmTablero)
         {
             if (avisar == null) avisar = delegate { };
-            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, EsRegistro = EsRegistro, AvisoAdaptador = AvisoAdaptador };
+            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, EsRegistro = EsRegistro, EsSimulado = EsSimulado, AvisoAdaptador = AvisoAdaptador };
             avisar("Leyendo la identificación del auto (VIN)...", 5);
             rv.Vin = LeerTextoModo9(0x02);
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
@@ -400,6 +404,11 @@ namespace McKayCarScan
 
             avisar("Armando el resultado...", 97);
             Evaluador.Evaluar(rv);
+            if (NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101"))
+            {
+                rv.Hallazgos.Insert(0, new Hallazgo { Nivel = "atencion", Titulo = "Este registro no tiene la revisión completa", Detalle = "Cuando se grabó no se le preguntaron al auto todos los errores. Que acá no aparezcan no quiere decir que no los tenga." });
+                if (rv.Resultado == "ok") { rv.Resultado = "atencion"; rv.ResultadoTexto = "No se puede saber: el registro está incompleto"; }
+            }
             avisar("Listo", 100);
             return rv;
         }

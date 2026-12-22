@@ -84,19 +84,56 @@ Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyConti
 Write-Host '== 2c. El número de chasis sale tapado del registro'
 # El chasis de prueba es 9BWAB45U8FT987654: no puede quedar nada de T987654
 $cr = [string][char]13
-foreach ($c in @(
-    @('CAN de 11 bits', "7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46${cr}7E8 22 54 39 38 37 36 35 34$cr"),
-    @('CAN de 29 bits', "18 DA F1 10 10 14 49 02 01 39 42 57${cr}18 DA F1 10 21 41 42 34 35 55 38 46${cr}18 DA F1 10 22 54 39 38 37 36 35 34$cr"),
-    @('CAN sin espacios', "7E81014490201394257${cr}7E82141423435553846${cr}7E82254393837363534$cr"),
-    @('sin cabecera', "014${cr}0: 49 02 01 39 42 57${cr}1: 41 42 34 35 55 38 46${cr}2: 54 39 38 37 36 35 34$cr"),
-    @('K-line', "48 6B 10 49 02 01 00 00 00 39 48${cr}48 6B 10 49 02 02 42 57 41 42 2C${cr}48 6B 10 49 02 03 34 35 55 38 07${cr}48 6B 10 49 02 04 46 54 39 38 19${cr}48 6B 10 49 02 05 37 36 35 34 E9$cr"),
-    @('cortada por la mitad', "7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46${cr}7E8 22 54 39 38 3"))) {
-    $t = [McKayCarScan.Chasis]::Tapar($c[1])
-    $junto = $t -replace ' ', ''
-    $quedo = @('5439', '3938', '3837', '3736', '3635', '3534' | Where-Object { $junto.Contains($_) })
-    Test-Que ($t.Length -eq $c[1].Length -and $quedo.Count -eq 0 -and $junto.Contains('4257')) "Tapa el chasis: $($c[0]) $quedo"
+$formas = [ordered]@{
+    'CAN de 11 bits'  = "7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46${cr}7E8 22 54 39 38 37 36 35 34$cr"
+    'CAN de 29 bits'  = "18 DA F1 10 10 14 49 02 01 39 42 57${cr}18 DA F1 10 21 41 42 34 35 55 38 46${cr}18 DA F1 10 22 54 39 38 37 36 35 34$cr"
+    'CAN sin espacios' = "7E81014490201394257${cr}7E82141423435553846${cr}7E82254393837363534$cr"
+    'K-line'          = "48 6B 10 49 02 01 00 00 00 39 48${cr}48 6B 10 49 02 02 42 57 41 42 2C${cr}48 6B 10 49 02 03 34 35 55 38 07${cr}48 6B 10 49 02 04 46 54 39 38 1D${cr}48 6B 10 49 02 05 37 36 35 34 E9$cr"
 }
-Test-Que (-not [McKayCarScan.Chasis]::Aparece("48 6B 10 41 0C 49 02 53$cr")) 'No confunde las RPM con el chasis'
+$colas = '5439', '3938', '3837', '3736', '3635', '3534'
+function Get-Fuga([string]$t) { $j = ($t -replace '[^0-9A-Fa-f]', '').ToUpper(); @($colas | Where-Object { $j.Contains($_) }) -join ' ' }
+foreach ($n in $formas.Keys) {
+    $entero = $false
+    $t = [McKayCarScan.Chasis]::Tapar($formas[$n], [ref]$entero)
+    Test-Que ($entero -and $t.Length -eq $formas[$n].Length -and -not (Get-Fuga $t) -and ($t -replace ' ', '').Contains('34355538')) "Tapa solo el final del chasis: $n"
+    # Respuestas dañadas: se cambia, se saca o se mete un carácter en cada lugar
+    $malas = 0; $f = $formas[$n]
+    for ($i = 0; $i -lt $f.Length; $i++) {
+        $pruebas = @($f.Remove($i, 1), $f.Insert($i, '?'), $f.Insert($i, [string][char]0), $f.Substring(0, $i)) + @(foreach ($h in '0', '1', '2', '3', '9') { $f.Remove($i, 1).Insert($i, $h) })
+        foreach ($p in $pruebas) { if (([regex]::Matches((Get-Fuga ([McKayCarScan.Chasis]::Tapar($p))), '\S+')).Count -gt 0) { $malas++; if ($malas -le 3) { Write-Host "      se ve: $(([McKayCarScan.Chasis]::Tapar($p)) -replace $cr, ' / ')" } } }
+    }
+    Test-Que ($malas -eq 0) "Con la respuesta dañada tampoco se ve el final: $n ($malas)"
+}
+Test-Que (-not (Get-Fuga ([McKayCarScan.Chasis]::Tapar("014${cr}0: 49 02 01 39 42 57${cr}1: 41 42 34 35 55 38 46${cr}2: 54 39 38 37 36 35 34$cr")))) 'Tapa el chasis: sin cabecera'
+Test-Que (-not [McKayCarScan.Chasis]::Aparece("48 6B 10 41 0C 49 02 5B$cr")) 'No confunde las RPM con el chasis'
+$reg = New-Object McKayCarScan.Registrador
+$reg.EmpezarConexion('prueba', $false)
+$reg.Enviado("0902$cr"); $reg.Recibido("NO DATA$cr", $true)
+$reg.Descartado("7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46$cr")
+$reg.Enviado("0904$cr"); $reg.Recibido("7E8 22 54 39 38 37 36 35 34$cr", $true)
+$reg.Enviado("0101$cr"); $reg.Recibido("48 6B 10 41 01 81 07 65 00 F2$cr", $true)
+$t = $reg.Texto(0)
+Test-Que (-not $t.Contains('38 37 36') -and $t.Contains('7E8 22 30 30')) 'Tapa el chasis que llega tarde y en pedazos'
+Test-Que ($t.Contains('48 6B 10 41 01 81 07 65 00 F2')) 'No toca las otras respuestas'
+# Un archivo con varios intentos
+$s1 = New-Object McKayCarScan.Sesion
+$s1.Conectar('virtual', 'fallas').Esperar(60000); $s1.Revisar('', '', '').Esperar(60000); $s1.Conectar('virtual', 'fallas').Esperar(60000)
+$a1 = $s1.GuardarRegistro($env:TEMP); $s1.Desconectar()
+$s2 = New-Object McKayCarScan.Sesion
+$s2.Conectar('registro', $a1).Esperar(60000); $r2 = $s2.Revisar('', '', ''); $r2.Esperar(60000)
+Test-Que ($r2.Resultado.Resultado -eq 'problema') 'Con varias conexiones usa la que tiene la revisión'
+Start-Sleep -Milliseconds 1100
+$s1 = New-Object McKayCarScan.Sesion
+$s1.Conectar('virtual', 'fallas').Esperar(60000); $a2 = $s1.GuardarRegistro($env:TEMP); $s1.Desconectar()
+$s2.Conectar('registro', $a2).Esperar(60000); $r2 = $s2.Revisar('', '', ''); $r2.Esperar(60000); $lc = $s2.LeerCodigos(); $lc.Esperar(60000)
+Test-Que ($r2.Resultado.Resultado -eq 'atencion' -and $lc.Error) "Un registro sin la revisión nunca da verde ($($r2.Resultado.ResultadoTexto))"
+Start-Sleep -Milliseconds 1100
+$s1 = New-Object McKayCarScan.Sesion
+$s1.Conectar('virtual', 'sinrespuesta').Esperar(60000); $s1.Conectar('virtual', 'sano').Esperar(60000); $a3 = $s1.GuardarRegistro($env:TEMP); $s1.Desconectar()
+[IO.File]::WriteAllText($a3, [IO.File]::ReadAllText($a3).Replace('CONEXION 1 === SIMULADA', 'CONEXION 1 === REAL'), (New-Object Text.UTF8Encoding($true)))
+$t3 = $s2.Conectar('registro', $a3); $t3.Esperar(60000)
+Test-Que ($t3.Error -like '*el auto no contesta*') 'Un auto real que no contestó no se reemplaza por uno virtual'
+Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
@@ -147,7 +184,7 @@ foreach ($esc in 'sano', 'fallas') {
             $r2 = $ses2.Revisar('', '', ''); $r2.Esperar(120000); $rv2 = $r2.Resultado
             $l1 = @($rv.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' '; $l2 = @($rv2.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' '
             Test-Que ($l1 -eq $l2 -and $rv.Resultado -eq $rv2.Resultado -and $rv.Protocolo -eq $rv2.Protocolo -and $rv.Modo06.Count -eq $rv2.Modo06.Count) "El registro repetido da la misma revisión ($esc · $($rv2.Resultado) $l2)"
-            Test-Que ($rv2.EsRegistro -and -not $rv.EsVirtual -and $rv2.Vin -eq ($rv.Vin.Substring(0, 10) + '0000000')) "El chasis sale tapado ($($rv2.Vin))"
+            Test-Que ($rv2.EsRegistro -and -not $rv2.EsSimulado -and -not $rv.EsVirtual -and $rv2.Vin -eq ($rv.Vin.Substring(0, 10) + '0000000')) "El chasis sale tapado ($($rv2.Vin))"
         }
         $ses2.Desconectar()
         Remove-Item $arch -ErrorAction SilentlyContinue

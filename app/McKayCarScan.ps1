@@ -108,6 +108,7 @@ foreach ($n in $Navs) {
         param($s)
         foreach ($p in $Paginas) { $ui[$p].Visibility = if ($p -eq $s.Tag) { 'Visible' } else { 'Collapsed' } }
         switch ($s.Tag) {
+            'pgInicio' { if ($ui.btnRegistroMostrar.Visibility -eq 'Visible' -and $Ses.Registrador.HayNuevo) { Reset-TarjetaRegistro } }
             'pgHistorial' { Update-Historial }
             'pgVivo' { Update-ListaVivo }
             'pgAjustes' { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() }
@@ -172,9 +173,10 @@ function Update-EstadoAuto {
         $nombre = if ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
         $ui.txtAutoNombre.Text = $nombre
         if ($o.EsVirtual) {
-            $ui.txtAutoSub.Text = if ($o.EsRegistro) { 'Registro guardado (no es en vivo)' } else { 'Auto virtual (no es real)' }
-            $ui.txtModoPrueba.Text = if ($o.EsRegistro) { 'REGISTRO GUARDADO' } else { 'AUTO VIRTUAL (prueba)' }
-            $ui.txtConVirtual.Text = if ($o.EsRegistro) { 'Es la repetición de un registro guardado: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
+            if ($o.EsRegistro -and $nombre -eq 'Auto conectado') { $ui.txtAutoNombre.Text = 'Registro guardado' }
+            $ui.txtAutoSub.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es de un auto virtual' } elseif ($o.EsRegistro) { 'No es en vivo' } else { 'Auto virtual (no es real)' }
+            $ui.txtModoPrueba.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } elseif ($o.EsRegistro) { 'REGISTRO GUARDADO' } else { 'AUTO VIRTUAL (prueba)' }
+            $ui.txtConVirtual.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es el registro guardado de un auto virtual: los datos son simulados.' } elseif ($o.EsRegistro) { 'Es la repetición de un registro guardado: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
             $ui.bdAutoIco.Background = New-Pincel $Pal.WARNT
             $ui.txtAutoIco.Foreground = New-Pincel $Pal.WARN
         } else {
@@ -182,6 +184,7 @@ function Update-EstadoAuto {
             $ui.bdAutoIco.Background = New-Pincel $Pal.OKT
             $ui.txtAutoIco.Foreground = New-Pincel $Pal.OK
         }
+        $ui.txtConTitulo.Text = if ($o.EsRegistro) { 'Registro abierto' } else { 'Conectado con el auto' }
         $ui.bxModoPrueba.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConVirtual.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConAviso.Text = $o.AvisoAdaptador
@@ -240,7 +243,7 @@ $script:RegistroGuardado = ''
 $script:CarpetaRegistros = [Environment]::GetFolderPath('Desktop')
 $TextoRegistro = $ui.txtRegistroEstado.Text
 function Reset-TarjetaRegistro {
-    $ui.bxRegistro.Visibility = if ($Ses.Registrador.Vacio) { 'Collapsed' } else { 'Visible' }
+    $ui.bxRegistro.Visibility = if ($Ses.Registrador.Vacio -or ($Ses.Obd -and $Ses.Obd.EsRegistro)) { 'Collapsed' } else { 'Visible' }
     $ui.txtRegistroEstado.Text = $TextoRegistro
     $ui.btnRegistroMostrar.Visibility = 'Collapsed'
 }
@@ -276,7 +279,7 @@ function Show-Resultado($rv) {
     $ui.txtResTitulo.Text = $rv.ResultadoTexto
     $ui.txtResTitulo.Foreground = New-Pincel $nv.Tinta
     $auto = @($rv.Patente, "$($rv.Marca) $($rv.AnioModelo)".Trim(), $rv.Vin) | Where-Object { $_ }
-    $pre = @(if ($rv.EsRegistro) { 'REGISTRO GUARDADO' } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
+    $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } else { 'REGISTRO GUARDADO' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
     $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
     $ui.icHallazgos.ItemsSource = @(foreach ($h in $rv.Hallazgos) {
         $n = Get-Nivel $h.Nivel
@@ -682,7 +685,7 @@ $ui.btnVivo.Add_Click({
 # Prueba de manejo: graba mientras se maneja y después analiza el recorrido
 function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
-    $ui.txtManejoTitulo.Text = $(if ($r.EsRegistro) { '[Registro guardado] ' } elseif ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
+    $ui.txtManejoTitulo.Text = $(if ($r.EsRegistro) { if ($r.EsSimulado) { '[Registro de auto virtual] ' } else { '[Registro guardado] ' } } elseif ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $nv.Tinta
     $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · guardada en el historial' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras)
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono } })
@@ -1045,6 +1048,8 @@ try {
     $txt = Get-Content $reg -Raw -Encoding UTF8
     Test-Que ($txt -match "Versión de la app: $([regex]::Escape($Version))" -and $txt -match '# CONECTADO' -and $txt -match '>   0902' -and $txt -match 'Revisión terminada: problema') 'El registro tiene la versión, la conexión y la revisión'
     Test-Que (-not $txt.Contains('AB123CD') -and -not ($txt -replace ' ', '').Contains('3132333435') -and -not $txt.Contains('12345')) 'El registro no tiene la patente ni el final del chasis'
+    Show-Pagina 'navErrores'; Invoke-Clic $ui.btnLeerErrores; Wait-Tarea 30; Show-Pagina 'navInicio'
+    Test-Que ($ui.btnRegistroMostrar.Visibility -eq 'Collapsed') 'Si hay algo nuevo sin guardar, no dice que ya está guardado'
     Test-Que ([regex]::Matches($txt, '=== CONEXION').Count -eq 1) 'Después de guardar, la grabación nueva arranca de cero'
     $ui.pgInicio.ScrollToEnd()
     Save-Captura '12-registro-guardado'
@@ -1055,13 +1060,13 @@ try {
     Set-RegistroElegido $reg
     Invoke-Clic $ui.btnConectar
     Wait-Tarea 60
-    Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $ui.txtModoPrueba.Text -eq 'REGISTRO GUARDADO') "Abre el registro guardado $($ui.txtConError.Text)"
+    Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $Ses.Obd.EsSimulado -and $ui.txtModoPrueba.Text -eq 'REGISTRO DE AUTO VIRTUAL') "Abre el registro guardado $($ui.txtConError.Text)"
     Save-Captura '13-registro-abierto'
     $rvB = Invoke-Revision 'AB123CD' ''
     $firma = { param($r) (@($r.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) + @($r.Hallazgos | ForEach-Object { $_.Titulo }) + $r.Resultado + $r.Protocolo + $r.Modo06.Count) -join '|' }
     Test-Que ((& $firma $rvA) -eq (& $firma $rvB)) 'Al repetirlo da la misma revisión que el original'
     Test-Que ($rvB.Vin -eq '9BRBD48E2C0000000' -and $rvB.Auto.Modelo -eq 'Corolla') "Igual reconoce el modelo con el chasis tapado ($($rvB.Vin))"
-    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'REGISTRO GUARDADO' -and $ui.txtResSub.Text -like 'REGISTRO GUARDADO*') 'El informe dice que es un registro, no un auto enchufado'
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'REGISTRO GUARDADO DE UN AUTO VIRTUAL' -and $ui.txtResSub.Text -like 'REGISTRO DE AUTO VIRTUAL*') 'El informe dice que es el registro de un auto virtual'
     Save-Captura '14-registro-revision'
     Show-Pagina 'navInicio'
     Set-RegistroElegido (Join-Path $AppDir 'LICENSE')

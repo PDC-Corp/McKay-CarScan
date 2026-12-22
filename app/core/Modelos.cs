@@ -164,8 +164,15 @@ namespace McKayCarScan
 
         static string Clave(string s) { return (s ?? "").Trim().ToUpperInvariant().Replace(" ", ""); }
 
+        // En los registros guardados el chasis termina en 7 ceros y lo comparten muchos autos:
+        // lo elegido vale solo mientras ese registro está abierto y nunca se guarda.
+        static string[] elegidoDeRegistro;
+        public static void OlvidarElegidosDeRegistro() { elegidoDeRegistro = null; }
+        static bool ChasisTapado(string vin) { return Clave(vin).Length == 17 && Clave(vin).EndsWith("0000000", StringComparison.Ordinal); }
+
         static string[] BuscarElegido(string vin, string patente)
         {
+            if (ChasisTapado(vin)) return elegidoDeRegistro;
             if (!File.Exists(ArchivoElegidos)) return null;
             string kv = Clave(vin), kp = Clave(patente);
             string[] hallado = null;
@@ -183,6 +190,7 @@ namespace McKayCarScan
         {
             string k = Clave(vin).Length > 0 ? Clave(vin) : (Clave(patente).Length > 0 ? "P:" + Clave(patente) : "");
             if (k.Length == 0) return;
+            if (ChasisTapado(vin)) { elegidoDeRegistro = new[] { marca, modelo, motor ?? "", carroceria ?? "" }; return; }
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoElegidos));
             File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "" }) + Environment.NewLine, new UTF8Encoding(false));
         }

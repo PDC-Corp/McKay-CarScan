@@ -24,6 +24,7 @@ namespace McKayCarScan
         string Vaciar();
         bool EsVirtual { get; }     // no es un auto enchufado ahora: auto virtual o registro guardado
         bool EsRegistro { get; }    // es la repetición de un registro guardado
+        bool EsSimulado { get; }    // los datos son inventados (auto virtual, o el registro de uno)
     }
 
     // Adaptador por puerto COM: USB (vLinker FS, OBDLink EX, ELM327 USB) o Bluetooth clásico emparejado
@@ -45,6 +46,7 @@ namespace McKayCarScan
         public string Descripcion { get { return string.Format("{0} ({1} bps)", puerto, baudios); } }
         public bool Termino { get; private set; }
         public bool EsVirtual { get { return false; } }
+        public bool EsSimulado { get { return false; } }
         public bool EsRegistro { get { return false; } }
         // Un carácter por byte, sin perder nada: así el registro guarda exactamente lo que llegó
         public static readonly Encoding Bytes = Encoding.GetEncoding(28591);
@@ -152,6 +154,7 @@ namespace McKayCarScan
         public string Descripcion { get { return string.Format("WiFi {0}:{1}", host, puerto); } }
         public bool Termino { get; private set; }
         public bool EsVirtual { get { return false; } }
+        public bool EsSimulado { get { return false; } }
         public bool EsRegistro { get { return false; } }
 
         public void Abrir()
@@ -216,6 +219,7 @@ namespace McKayCarScan
         public string Descripcion { get { return "Auto virtual: " + auto.Nombre; } }
         public bool Termino { get { return true; } }
         public bool EsVirtual { get { return true; } }
+        public bool EsSimulado { get { return true; } }
         public bool EsRegistro { get { return false; } }
         public void Abrir() { }
         public void Escribir(string texto)
