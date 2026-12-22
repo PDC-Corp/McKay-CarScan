@@ -185,7 +185,7 @@
                   </WrapPanel>
                   <StackPanel x:Name="spPuerto" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
                     <ComboBox x:Name="cbPuerto" Width="150"/>
-                    <ComboBox x:Name="cbBaudios" Width="130" Margin="8,0,0,0"/>
+                    <ComboBox x:Name="cbBaudios" Width="130" ToolTip="Velocidad. Dejala en Automática si no estás seguro." Margin="8,0,0,0"/>
                     <Button x:Name="btnRefrescarPuertos" Style="{StaticResource BtnLink}" Content="Actualizar la lista" Margin="8,0,0,0"/>
                   </StackPanel>
                   <StackPanel x:Name="spWifi" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">

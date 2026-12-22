@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName)
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -134,6 +134,62 @@ $s1.Conectar('virtual', 'sinrespuesta').Esperar(60000); $s1.Conectar('virtual', 
 $t3 = $s2.Conectar('registro', $a3); $t3.Esperar(60000)
 Test-Que ($t3.Error -like '*el auto no contesta*') 'Un auto real que no contestó no se reemplaza por uno virtual'
 Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
+
+Write-Host '== 2d. Buscar el adaptador'
+$q = New-Object 'McKayCarScan.Buscador[]' 1
+$bt = 'COM3|\Device\BthModem0', 'COM4|\Device\BthModem1'; $placa = 'COM1|\Device\Serial0'; $usb = 'COM7|\Device\VCP0'
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM7'; $c.Velocidad = 115200
+$r = $c.Buscar($q, '', 0, ($bt + $placa + $usb))
+Test-Que ($r -and $c.Pruebas.Count -eq 1 -and $c.Pruebas[0] -eq 'COM7@115200' -and $c.Espera -eq 0) "Un vLinker por USB se encuentra en el primer intento ($($c.Pruebas -join ' '))"
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM7'; $c.Velocidad = 38400
+$r = $c.Buscar($q, '', 0, ($bt + $placa + $usb))
+Test-Que ($r -and $q[0].Velocidad -eq 38400 -and $c.Espera -lt 1500 -and $c.Abiertos -eq 1) "Un ELM327 común: segundo intento ($($c.Pruebas -join ' '), $($c.Espera) ms) y no deja otros puertos abiertos"
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM4'
+$r = $c.Buscar($q, 'COM4', 38400, ($bt + $placa + $usb))
+Test-Que ($r -and $c.Pruebas.Count -eq 1) "Empieza por el que anduvo la última vez ($($c.Pruebas -join ' '))"
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM4'
+$r = $c.Buscar($q, 'COM9', 115200, ($bt + $placa + $usb))
+Test-Que ($r -and $q[0].Puerto -eq 'COM4' -and @($c.Pruebas | Where-Object { $_ -like 'COM3*' }).Count -eq 1) "Bluetooth: un solo intento por puerto, y al final ($($c.Pruebas -join ' '))"
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM7'; $c.Velocidad = 230400; $c.Lento = $true
+$r = $c.Buscar($q, '', 0, @($usb))
+Test-Que ($r -and $q[0].Velocidad -eq 230400) 'Un adaptador lento se encuentra en la segunda pasada'
+$c = New-Object McKayCarScan.CompuFalsa; $c.Adaptador = 'COM7'; $c.Velocidad = 115200; $c.Interrumpido = $true
+$r = $c.Buscar($q, '', 0, @($usb))
+Test-Que ($r -and $c.Pruebas.Count -eq 1) 'Si quedó un pedido por la mitad, vuelve a preguntar'
+$c = New-Object McKayCarScan.CompuFalsa; $c.Ocupado = 'COM7'; $c.Roto = 'COM1'
+$r = $c.Buscar($q, '', 0, @($usb, $placa))
+$l = New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]'; $l.Add((New-Object McKayCarScan.PuertoCom))
+Test-Que (-not $r -and $c.Pruebas.Count -eq 2 -and $q[0].PorQueNo($l) -like 'Otro programa*COM7*') "Los que no se abren se saltean enseguida, y avisa: $($q[0].PorQueNo($l))"
+$c = New-Object McKayCarScan.CompuFalsa
+$r = $c.Buscar($q, '', 0, @())
+Test-Que (-not $r -and $q[0].PorQueNo((New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]')) -like 'Windows no ve*driver*') 'Sin puertos: avisa que falta el driver'
+
+Write-Host '== 2e. Un puerto COM de verdad'
+[McKayCarScan.AdaptadorRecordado]::Archivo = Join-Path $env:TEMP 'carscan-prueba-adaptador.txt'
+Remove-Item ([McKayCarScan.AdaptadorRecordado]::Archivo) -ErrorAction SilentlyContinue
+$ErrorActionPreference = 'Continue'
+& (Join-Path $PSScriptRoot 'CableVirtual.ps1') | Out-Host
+$ErrorActionPreference = 'Stop'
+$pc = @([McKayCarScan.PuertoCom]::Listar())
+Write-Host "      Puertos: $(@($pc | ForEach-Object { "$($_.Nombre) $($_.TipoTexto) $($_.Dispositivo)" }) -join ' / ')"
+if (@($pc | Where-Object { $_.Nombre -in 'COM21', 'COM22' }).Count -eq 2) {
+    $elm = New-Object McKayCarScan.ElmEnPuerto('COM22', 'fallas')
+    $ses = New-Object McKayCarScan.Sesion
+    foreach ($vez in 'primera', 'segunda') {
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $t = $ses.Conectar('serie', ''); $t.Esperar(120000)
+        Test-Que ($t.Terminada -and -not $t.Error -and -not $ses.Obd.EsVirtual) "Con buscarlo solo encuentra el adaptador y se conecta por un puerto COM, $vez vez ($([math]::Round($sw.Elapsed.TotalSeconds, 1)) s) $($t.Error)"
+        if (-not $t.Error) { $r = $ses.Revisar('', '', ''); $r.Esperar(120000); Test-Que ($r.Resultado.Resultado -eq 'problema' -and $r.Resultado.Codigos.Count -eq 4) "Revisa el auto por el puerto COM $($r.Error)" }
+        $ses.Desconectar()
+    }
+    Test-Que ((Get-Content ([McKayCarScan.AdaptadorRecordado]::Archivo)) -eq 'COM21@115200') 'Recuerda el puerto y la velocidad'
+    $t = $ses.Conectar('serie', 'COM21@38400'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto y la velocidad a mano $($t.Error)"; $ses.Desconectar()
+    $t = $ses.Conectar('serie', 'COM21@'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto con velocidad automática $($t.Error)"; $ses.Desconectar()
+    $otro = New-Object System.IO.Ports.SerialPort 'COM21'; $otro.Open()
+    $t = $ses.Conectar('serie', ''); $t.Esperar(120000)
+    Test-Que ($t.Error -like 'Otro programa está usando*COM21*') "Avisa si otro programa usa el puerto: $($t.Error)"
+    $otro.Close(); $elm.Dispose()
+} else { Write-Host '::warning::No se pudo armar el cable virtual: el puerto COM real no se probó' }
 
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub

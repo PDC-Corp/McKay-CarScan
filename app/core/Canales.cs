@@ -33,7 +33,6 @@ namespace McKayCarScan
         readonly string puerto;
         int baudios;
         SerialPort sp;
-        public static readonly int[] BaudiosComunes = { 38400, 115200, 500000, 9600, 230400, 57600 };
 
         public CanalSerie(string puerto, int baudios)
         {
@@ -53,7 +52,7 @@ namespace McKayCarScan
 
         public void Abrir()
         {
-            if (sp != null && sp.IsOpen) return;   // Buscar() ya lo deja abierto: abrirlo de nuevo da "acceso denegado"
+            if (sp != null && sp.IsOpen) return;   // el Buscador ya lo deja abierto: abrirlo de nuevo da "acceso denegado"
             sp = new SerialPort(puerto, baudios, Parity.None, 8, StopBits.One);
             sp.ReadTimeout = 200;
             sp.WriteTimeout = 2000;
@@ -101,39 +100,6 @@ namespace McKayCarScan
         {
             try { if (sp != null) { sp.Close(); sp.Dispose(); } } catch { }
             sp = null;
-        }
-
-        // Busca el adaptador en todos los puertos COM: prueba cada velocidad y se queda con el primero que contesta como un ELM327
-        public static CanalSerie Buscar(Action<string> avisar, Registrador reg)
-        {
-            var puertos = new List<string>(SerialPort.GetPortNames());
-            puertos.Sort(StringComparer.OrdinalIgnoreCase);
-            reg.Nota("Puertos que ve Windows: " + (puertos.Count == 0 ? "ninguno" : string.Join(", ", puertos.ToArray())));
-            foreach (var p in puertos)
-            {
-                foreach (var b in BaudiosComunes)
-                {
-                    if (avisar != null) avisar(string.Format("Probando {0} a {1} bps...", p, b));
-                    CanalSerie c = null;
-                    try
-                    {
-                        c = new CanalSerie(p, b);
-                        var r0 = new CanalRegistrado(c, reg);
-                        r0.Abrir();
-                        Thread.Sleep(50);
-                        r0.Vaciar();
-                        r0.Escribir("\r");
-                        r0.LeerHastaPrompt(400);
-                        r0.Escribir("ATI\r");
-                        string r = r0.LeerHastaPrompt(1200);
-                        if (r.IndexOf("ELM", StringComparison.OrdinalIgnoreCase) >= 0 || r.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0 || r.IndexOf("OBD", StringComparison.OrdinalIgnoreCase) >= 0)
-                            return c;
-                    }
-                    catch { }
-                    if (c != null) c.Dispose();
-                }
-            }
-            return null;
         }
     }
 

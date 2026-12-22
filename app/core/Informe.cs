@@ -284,6 +284,7 @@ namespace McKayCarScan
         Obd ConectarCanal(Tarea t, string modo, string destino)
         {
             ICanal canal;
+            string puertoCom = ""; int velocidad = 0;
             if (modo == "virtual") canal = new CanalVirtual(AutoVirtual.Crear(destino));
             else if (modo == "registro") canal = new CanalRepetido(destino);
             else if (modo == "wifi")
@@ -297,23 +298,30 @@ namespace McKayCarScan
                 }
                 canal = new CanalTcp(host, puerto);
             }
-            else if (!string.IsNullOrEmpty(destino))
-            {
-                var p = destino.Split('@');
-                int b = 38400;
-                if (p.Length > 1) int.TryParse(p[1], out b);
-                canal = new CanalSerie(p[0], b);
-            }
             else
             {
-                t.Avisar("Buscando el adaptador en los puertos USB y Bluetooth...", 3);
-                canal = CanalSerie.Buscar(delegate(string s) { t.Avisar(s, 3); }, Registrador);
-                if (canal == null) throw new Exception("No encontré ningún adaptador. Enchufalo en el USB (o emparejalo por Bluetooth) y volvé a probar. Si es WiFi, conectá la compu a su red y elegí \"WiFi\".");
+                // "" = buscarlo solo · "COM3" = ese puerto, a cualquier velocidad · "COM3@38400" = tal cual
+                var p = (destino ?? "").Split('@');
+                if (p.Length > 1 && int.TryParse(p[1], out velocidad) && velocidad > 0) { puertoCom = p[0]; canal = new CanalSerie(puertoCom, velocidad); }
+                else
+                {
+                    var puertos = PuertoCom.Listar();
+                    if (p[0].Length > 0) puertos.RemoveAll(delegate(PuertoCom x) { return x.Nombre != p[0]; });
+                    t.Avisar("Buscando el adaptador en los puertos USB y Bluetooth...", 3);
+                    string antes; int vAntes;
+                    AdaptadorRecordado.Leer(out antes, out vAntes);
+                    var b = new Buscador(delegate(string s) { t.Avisar(s, 3); }, Registrador, null);
+                    canal = b.Buscar(puertos, antes, vAntes);
+                    if (canal == null) throw new Exception(b.PorQueNo(puertos));
+                    puertoCom = b.Puerto; velocidad = b.Velocidad;
+                    AdaptadorRecordado.Guardar(puertoCom, velocidad);   // aunque el auto después no conteste, el adaptador es este
+                }
             }
             var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
             try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); }); }
             catch { o.Dispose(); throw; }
             if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
+            if (puertoCom.Length > 0) AdaptadorRecordado.Guardar(puertoCom, velocidad);
             Obd = o;
             return o;
         }
@@ -427,6 +435,6 @@ namespace McKayCarScan
             lock (EnVivo) { EnVivo.Clear(); Historia.Clear(); }
         }
 
-        public static string[] Puertos() { var p = System.IO.Ports.SerialPort.GetPortNames(); Array.Sort(p); return p; }
+        public static PuertoCom[] Puertos() { return PuertoCom.Listar().ToArray(); }
     }
 }

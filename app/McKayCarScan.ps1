@@ -144,11 +144,14 @@ $Reloj.Add_Tick({
 $Reloj.Start()
 
 # --- Inicio y conexión --------------------------------------------------------------------------------------
-foreach ($b in 38400, 115200, 500000, 9600, 230400) { [void]$ui.cbBaudios.Items.Add("$b bps") }
+[void]$ui.cbBaudios.Items.Add('Automática')
+foreach ($b in 115200, 38400, 500000, 9600, 230400, 57600) { [void]$ui.cbBaudios.Items.Add("$b bps") }
 $ui.cbBaudios.SelectedIndex = 0
 function Update-Puertos {
     $ui.cbPuerto.Items.Clear()
-    foreach ($p in [McKayCarScan.Sesion]::Puertos()) { [void]$ui.cbPuerto.Items.Add($p) }
+    foreach ($p in [McKayCarScan.Sesion]::Puertos()) {
+        $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $p.Texto; $it.Tag = $p.Nombre; [void]$ui.cbPuerto.Items.Add($it)
+    }
     if ($ui.cbPuerto.Items.Count -gt 0) { $ui.cbPuerto.SelectedIndex = 0 }
 }
 Update-Puertos
@@ -216,7 +219,7 @@ $ui.btnConectar.Add_Click({
     elseif ($ui.rbWifi.IsChecked) { $modo = 'wifi'; $destino = $ui.txtWifi.Text }
     elseif ($ui.rbPuerto.IsChecked) {
         if (-not $ui.cbPuerto.SelectedItem) { $ui.txtConError.Text = 'No hay puertos COM. Enchufá el adaptador y tocá «Actualizar la lista».'; $ui.bxConError.Visibility = 'Visible'; return }
-        $modo = 'serie'; $destino = "$($ui.cbPuerto.SelectedItem)@$(([string]$ui.cbBaudios.SelectedItem) -replace '\D', '')"
+        $modo = 'serie'; $destino = "$($ui.cbPuerto.SelectedItem.Tag)@$(([string]$ui.cbBaudios.SelectedItem) -replace '\D', '')"
     }
     else { $modo = 'serie'; $destino = '' }
     $script:Revision = $null
