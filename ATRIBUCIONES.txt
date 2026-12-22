@@ -187,3 +187,9 @@ Toyota Corolla 2012  (sedan-corolla.jpg)
   Autor: AlexsLaizberg. Licencia: Royalty Free básica de 3DExport (se usa la imagen;
   el modelo 3D no se reparte).
   https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909
+
+IMÁGENES DE CARIMAGERY (solo en la copia de Juan; no están en el repositorio)
+Imágenes por modelo y año de https://carimageryapi.com (MULTIFACTUUM S.R.L.).
+Son ilustraciones hechas por computadora, no fotos. Sus términos dejan mostrarlas
+en apps y guardar copias, pero no repartirlas ni ofrecerlas como colección:
+no se publican con el código. Si no están, la app usa las propias.

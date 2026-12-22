@@ -5,3 +5,7 @@
 3. `rueda.py` arma las ruedas del Gol y del Bora, que venían sin ellas.
 4. `python3 anclas.py <auto>...` calcula dónde van los puntos de cada zona.
 5. `python3 armar.py` pone el fondo y escribe `app/datos/autos/`, `autos.tsv` y `disenos.tsv`.
+
+## Imágenes de Carimagery (desde la 0.6.4)
+`python3 armar_ci.py "<carpeta Autos Carimagery>"` las pasa al fondo de la app, calcula los puntos y arma `autos-ci.tsv` y `disenos-ci.tsv`.
+Qué modelo y años lleva cada una: `reglas_ci.py`. Las imágenes quedan en `app/datos/autos-ci/`, que git ignora: no subirlas mientras el repositorio sea público.
