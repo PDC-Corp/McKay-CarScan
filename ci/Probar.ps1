@@ -338,6 +338,42 @@ $s1.Desconectar()
 Test-Que ([McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0).Modelo -eq 'Gol') 'Se puede elegir el modelo de un auto sin chasis ni patente'
 [McKayCarScan.Modelos]::PasarAPatente('', 'ZZZ999'); Test-Que ([McKayCarScan.Modelos]::Reconocer('', 'ZZZ999', '', '', '', 0).Modelo -eq 'Gol' -and -not [McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0).Reconocido) 'Y si después se escribe la patente, queda recordado con ella'
 
+Write-Host '== 2m. Autos reales'
+# Respuestas de autos reales publicadas por OBDb: la app tiene que calcular lo mismo en todas
+$bien = 0; $cuantos = 0; $modelos = 0
+$mal = [McKayCarScan.CanalLecturas]::Comparar((Join-Path $PSScriptRoot 'datos\obdb-lecturas.tsv'), [ref]$bien, [ref]$cuantos, [ref]$modelos)
+$mal | Select-Object -First 10 | ForEach-Object { Write-Host "      $_" }
+Test-Que ($mal.Count -eq 0 -and $bien -gt 9000 -and $cuantos -ge 35) "Lee bien $bien respuestas de autos reales ($cuantos datos distintos, $modelos combinaciones de modelo y año, $($mal.Count) mal)"
+# La computadora del motor no siempre está en la dirección de siempre. Las direcciones y el 0101 son de autos reales; las listas del 0100 están armadas a mano.
+$caja = '06 41 00 98 18 80 13'; $motor = '06 41 00 BE 3E A8 13'
+foreach ($x in @('Honda City / Fit', '0E', @('02', '01', '06')), @('Honda CR-V', '11', @('1D')), @('VW Golf', '01', @('03', '02', '04')), @('Renault Clio / Nissan Kicks', '15', @('18')), @('Fiat / Jeep', '10', @('18'))) {
+    $c = New-Object McKayCarScan.CanalLecturas("18DAF1$($x[1])")
+    $c.Mapa = ((@($x[2] | ForEach-Object { "18 DA F1 $_ $caja" }) + "18 DA F1 $($x[1]) $motor") -join $cr)
+    $c.Pedido = '0101'; $c.Respuesta = ((@($x[2] | ForEach-Object { "18 DA F1 $_ 06 41 01 00 04 00 00" }) + "18 DA F1 $($x[1]) 06 41 01 81 07 E5 00") -join $cr)
+    $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $m = $o.LeerMonitores()
+    Test-Que ($o.EcuMotor -eq "18DAF1$($x[1])" -and $o.Modulo($o.EcuMotor) -eq 'Motor' -and $o.Modulo("18DAF1$($x[2][0])") -ne 'Motor' -and $m.LuzFalla -and $m.CantidadCodigos -eq 1) "Encuentra la computadora del motor: $($x[0]) ($($o.EcuMotor))"
+    $c.Respuesta = "18 DA F1 $($x[2][0]) 06 41 01 00 04 00 00"
+    Test-Que ($null -eq $o.LeerMonitores()) "Si el motor no contesta, no toma a otra computadora como si fuera él: $($x[0])"
+}
+$c = New-Object McKayCarScan.CanalLecturas('7E8'); $c.Protocolo = 3; $c.Mapa = '48 6B 13 41 00 BE 1F B8 11 AD'
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null)
+Test-Que ($o.EcuMotor -eq '13' -and $o.Modulo('13') -eq 'Motor') 'Volvo V40 2003 por ISO 9141 (respuesta real): el motor está en la 13'
+# Nissan Versa 2012: el auto real más completo que hay publicado
+$c = New-Object McKayCarScan.CanalLento('versa', $true)
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+$firma = @($rv.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)/$($_.Modulo)" } | Sort-Object) -join ' '
+Test-Que ($firma -eq 'P0102/Permanente/Motor P0113/Permanente/Motor P0444/Guardado/Motor P0444/Pendiente/Motor P0444/Permanente/Motor P0603/Permanente/Motor U0073/Permanente/Caja U0100/Permanente/Caja') "Versa: lee todos los códigos del motor y de la caja ($firma)"
+Test-Que ($rv.Resultado -eq 'problema' -and $rv.Monitores.LuzFalla -and $rv.Lectura.Nivel -eq 'ok' -and $rv.Foto.CodigoQueLaProvoco -eq 'P0444') "Versa: $($rv.ResultadoTexto) · $($rv.Lectura.Titulo)"
+$dato = { param($pid_) @($rv.Instantaneos | Where-Object Pid -eq $pid_)[0].Valor }
+Test-Que ((& $dato 0x05) -eq 50 -and (& $dato 0x0C) -eq 900 -and (& $dato 0x42) -eq 14.4) 'Versa: los datos son los del motor, no los de la caja'
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Autochequeos detallados bien*' }).Count -eq 0 -and @($rv.Hallazgos | Where-Object { $_.Titulo -like '*todavía no se hicieron' -and $_.Nivel -eq 'info' }).Count -eq 1) 'Versa: los autochequeos que no se hicieron no cuentan como que dieron bien'
+# Lo mismo con las fallas de encendido por cilindro
+$h = '7E8 10 0A 46 A2 0C 24 00 00', '7E8 21 00 00 00 00 00 00 00' -join $cr
+$rv = Test-Lento 'sano' $true $null @{ '06A2' = $h } ''
+$cil = 0; $fc = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
+Test-Que (-not $fc.ContainsKey(1) -and $fc.ContainsKey(2) -and $fc[2] -eq 0 -and $cil -eq 4) 'Un cilindro sin medir no se muestra como «0 fallas»'
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Autochequeos detallados bien' -and $_.Detalle -like '*falta hacer una*' }).Count -eq 1) 'Si falta alguno, lo dice'
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'
@@ -415,6 +451,7 @@ $paquete = Join-Path $dist 'McKay CarScan'
 Copy-Item $app $paquete -Recurse
 Copy-Item (Join-Path $raiz 'LICENSE') $paquete
 Copy-Item (Join-Path $raiz 'LEEME.txt') $paquete
+Copy-Item (Join-Path $raiz 'ATRIBUCIONES.txt') $paquete
 $salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
 Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
 
@@ -429,6 +466,7 @@ Write-Host '== 6. Zip'
 $version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
 $zip = Join-Path $dist "McKay-CarScan-$version.zip"
 Compress-Archive -Path $paquete -DestinationPath $zip -Force
+Test-Que (-not (Get-ChildItem $paquete -Recurse -Filter 'obdb*')) 'Las lecturas de OBDb no van dentro de la app'
 Test-Que (Test-Path $zip) "Arma $([IO.Path]::GetFileName($zip)) ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
 if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }

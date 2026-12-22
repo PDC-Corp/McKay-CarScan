@@ -181,7 +181,7 @@ namespace McKayCarScan
 
         void LeerMapas(List<Mensaje> primero)
         {
-            soportados.Clear(); NombreEcu.Clear(); ecus.Clear();
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = "";
             mapasIncompletos = false;
             LeerSoportados(primero, 0x00);
             foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
@@ -194,16 +194,41 @@ namespace McKayCarScan
                 if (ms.Count == 0) { mapasIncompletos = true; break; }
                 LeerSoportados(ms, baseP);
             }
+            ElegirMotor(primero);
         }
 
         // La computadora del motor: la que nunca puede faltar cuando se leen los errores
-        string EcuMotor
+        public string EcuMotor { get; private set; }
+
+        // Datos que solo tiene la del motor: mezcla, encendido, aire y sondas. La caja y las demás informan vueltas, velocidad y poco más.
+        static readonly int[] SoloDelMotor = { 0x03, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0E, 0x0F, 0x10, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1D };
+
+        // La dirección sola no alcanza: en autos reales con CAN de 29 bits el motor contesta desde la 10, pero también desde la 01 (VW),
+        // la 0E o la 11 (Honda), la 15 (Renault, Nissan) o la 58 (Mercedes). Si la dirección no lo dice, se mira cuál ofrece los datos del motor.
+        void ElegirMotor(List<Mensaje> primero)
         {
-            get
+            string porDatos = "", porDireccion = "";
+            int mejor = 0;
+            var puntos = new Dictionary<string, int>();
+            foreach (var m in primero)
             {
-                foreach (var e in ecus) if (AdivinarModulo(e) == "Motor") return e;
-                return ecus.Count > 0 ? ecus[0] : "";
+                if (m.Datos.Length < 6 || m.Datos[0] != 0x41 || m.Datos[1] != 0x00) continue;
+                int n = 0;
+                foreach (int pid in SoloDelMotor) if ((m.Datos[2 + (pid - 1) / 8] & (1 << (7 - (pid - 1) % 8))) != 0) n++;
+                puntos[m.Ecu] = n;
+                if (n > mejor) { mejor = n; porDatos = m.Ecu; }
             }
+            foreach (var e in ecus)
+            {
+                int n;
+                if (AdivinarModulo(e) != "Motor") continue;
+                if (porDireccion.Length == 0) porDireccion = e;
+                if (puntos.TryGetValue(e, out n) && n > 0) { porDatos = e; break; }
+            }
+            EcuMotor = porDatos.Length > 0 ? porDatos : porDireccion.Length > 0 ? porDireccion : ecus.Count > 0 ? ecus[0] : "";
+            if (porDatos.Length == 0) return;
+            foreach (var e in ecus) if (e != porDatos && NombreEcu[e] == "Motor") NombreEcu[e] = "Módulo " + e;
+            NombreEcu[porDatos] = "Motor";
         }
 
         void LeerSoportados(List<Mensaje> ms, int baseP)

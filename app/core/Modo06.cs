@@ -15,6 +15,7 @@ namespace McKayCarScan
         public int Mid, Tid, Uas;
         public double Valor, Min, Max;
         public bool Pasa;
+        public bool SinHacer;         // la computadora todavía no hizo esta prueba (informa valor y límites en cero)
         public string Nombre = "";
         public string Detalle = "";
         public int Cilindro;          // 1..12 en las pruebas de fallas de encendido (0 si no es de un cilindro)
@@ -95,9 +96,16 @@ namespace McKayCarScan
                 double esc = Escala(uas, out unidad);
                 var p = new Prueba06 { Mid = mid, Tid = tid, Uas = uas, Valor = v * esc, Min = mn * esc, Max = mx * esc, Pasa = v >= mn && v <= mx, Nombre = NombreMid(mid) };
                 if (mid >= 0xA2 && mid <= 0xAD) p.Cilindro = mid - 0xA1;
-                if ((mid >= 0xA1 && mid <= 0xAD) && (tid == 0x0B || tid == 0x0C))
+                // Según la norma, después de borrar los errores todo queda en cero hasta que la prueba se hace. No es que haya dado bien.
+                p.SinHacer = d[i + 3] == 0 && d[i + 4] == 0 && d[i + 5] == 0 && d[i + 6] == 0 && d[i + 7] == 0 && d[i + 8] == 0;
+                if ((mid >= 0xA1 && mid <= 0xAD) && (tid == 0x0B || tid == 0x0C)) p.EsConteoFallas = true;
+                if (p.SinHacer)
                 {
-                    p.EsConteoFallas = true;
+                    p.Pasa = false;
+                    p.Detalle = string.Format("Todavía no se hizo (prueba {0:X2})", tid);
+                }
+                else if (p.EsConteoFallas)
+                {
                     p.Detalle = string.Format("{0:N0} fallas de encendido {1}", p.Valor, tid == 0x0C ? "en el último recorrido" : "(promedio de los últimos 10 recorridos)");
                     p.Pasa = p.Valor == 0;
                 }

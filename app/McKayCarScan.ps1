@@ -899,7 +899,7 @@ function Update-Ficha($rv) {
     foreach ($v in $rv.Instantaneos) { $cont += [pscustomobject]@{ Nombre = $v.Nombre; Valor = $v.Texto } }
     $ui.icContadores.ItemsSource = $cont
     $ui.icModo06.ItemsSource = @(foreach ($p in $rv.Modo06) {
-        $n = if ($p.Pasa) { $Nivel.ok } else { $Nivel.atencion }
+        $n = if ($p.SinHacer) { $Nivel.info } elseif ($p.Pasa) { $Nivel.ok } else { $Nivel.atencion }
         [pscustomobject]@{ Nombre = $p.Nombre; Estado = $p.Detalle; Icono = $n.Icono; Tinta = $n.Tinta }
     })
     $ui.txtModo06.Text = if ($rv.Modo06.Count) { "Lo que midió la computadora en sus pruebas ($($rv.Modo06.Count)). Muestra fallas antes de que aparezca un código, aunque hayan borrado los errores." } else { 'Este auto no informa los autochequeos detallados (es normal en autos viejos o por K-line).' }
@@ -1189,7 +1189,7 @@ try {
     Save-Captura '6b-hilux-elegida'
     $rv2 = Invoke-Revision 'AC456EF' '98000'
     Test-Que ($rv2.Auto.Modelo -eq 'Hilux') 'La próxima vez la reconoce sola por el VIN'
-    $f6 = New-Object 'System.Collections.Generic.Dictionary[int,double]'; $f6[2] = 14; $f6[5] = 3
+    $f6 = New-Object 'System.Collections.Generic.Dictionary[int,double]'; foreach ($n in 1..6) { $f6[$n] = 0 }; $f6[2] = 14; $f6[5] = 3
     $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(6, $true, $f6)
     $ui.pgRevisar.ScrollToVerticalOffset(700)
     Save-Captura '6c-motor-v6'
@@ -1227,6 +1227,16 @@ try {
     $rv = Invoke-Revision 'AA000AA' ''
     Test-Que ($rv.Resultado -eq 'ok') "Resultado verde ($($rv.Resultado))"
     Save-Captura '7-sano'
+
+    Write-Host '--- Datos de un auto real (Versa)'
+    Connect-Virtual 'versa'
+    $rv = Invoke-Revision '' ''
+    Test-Que ($rv.Resultado -eq 'problema' -and $rv.Lectura.Nivel -eq 'ok') "Revisa el Versa ($($rv.ResultadoTexto))"
+    Test-Que (@($ui.icModo06.ItemsSource | Where-Object { $_.Icono -eq $Nivel.ok.Icono }).Count -eq 0 -and @($ui.icModo06.ItemsSource).Count -eq 12) 'La ficha no pone en verde los autochequeos sin hacer'
+    Save-Captura '19-versa'
+    $ui.pgRevisar.ScrollToVerticalOffset(700)
+    Save-Captura '19b-versa-abajo'
+    $ui.pgRevisar.ScrollToHome()
 
     Write-Host '--- Contacto apagado'
     Connect-Virtual 'sinrespuesta'

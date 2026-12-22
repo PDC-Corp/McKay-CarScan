@@ -155,4 +155,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Historial:** `Actualizar` escribe lo nuevo antes de borrar lo viejo, y avisa si no pudo.
   - **Carga:** rojo por debajo de 12,4 V en marcha y ámbar hasta 13 V, por los alternadores inteligentes. En la prueba de manejo no cuenta una lectura suelta.
 - **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
-- **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.
+- **0.5.2 — Autos reales (rama `autos-reales-0.5.2`):**
+  - **Lecturas de OBDb** (`ci/datos/obdb-lecturas.tsv`, CC BY-SA 4.0, solo para las pruebas): respuestas de autos reales con su valor. `CanalLecturas.Comparar` las pasa por el mismo camino que usa la app. Cada modelo mezcla varios autos, así que no sirven para armar «un auto».
+  - **Nissan Versa 2012** en los autos virtuales (`versa`): valores leídos de un auto real, de ECU_Simulator (MIT). `Quieto` hace que no varíen.
+  - **La computadora del motor** (`Obd.ElegirMotor`): con CAN de 29 bits no siempre es la `F110`. Se reconoce por los datos que ofrece en el `0100` (mezcla, encendido, aire). Antes, en Honda, VW, Renault o Nissan modernos podía tomar otro módulo como si fuera el motor.
+  - **Autochequeos sin hacer** (`Prueba06.SinHacer`): valor y límites en cero quiere decir que la prueba todavía no se hizo. Antes contaba como «bien». Los cilindros sin dato tampoco se pintan de verde.
+- **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

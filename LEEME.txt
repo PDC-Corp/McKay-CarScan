@@ -19,7 +19,8 @@ PARA USARLA CON UN AUTO
 
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay autos de mentira
-con fallas, con errores recién borrados, un auto viejo y uno sano.
+con fallas, con errores recién borrados, un auto viejo y uno sano. El Nissan Versa
+tiene los datos que se leyeron de un auto real.
 
 SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
@@ -33,3 +34,4 @@ Lo que muestra es lo que las computadoras del auto informan por OBD-II.
 No reemplaza la revisión de un mecánico.
 
 Copyright (c) 2026 PDC. Software libre bajo la licencia GPL-3.0 (ver LICENSE).
+Lo que se tomó de otros proyectos está en ATRIBUCIONES.txt.

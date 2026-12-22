@@ -241,8 +241,10 @@ namespace McKayCarScan
             if (lista == null || lista.Count == 0) return;
             var cilindros = new SortedDictionary<int, double>();
             var noPasan = new List<string>();
+            int sinHacer = 0;
             foreach (var p in lista)
             {
+                if (p.SinHacer) { sinHacer++; continue; }
                 if (p.EsConteoFallas)
                 {
                     if (p.Cilindro > 0 && p.Valor > 0) { double v; cilindros.TryGetValue(p.Cilindro, out v); cilindros[p.Cilindro] = Math.Max(v, p.Valor); }
@@ -259,8 +261,11 @@ namespace McKayCarScan
             }
             if (noPasan.Count > 0)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite, aunque todavía no lo marcó como error: " + string.Join(", ", noPasan.ToArray()) + ". Si sigue así, el error va a aparecer después de algunos días de uso." });
-            if (cilindros.Count == 0 && noPasan.Count == 0)
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = string.Format("Las {0} pruebas que informa el auto (fallas de encendido, catalizador, sondas y otras) dan dentro del límite.", lista.Count) });
+            int hechas = lista.Count - sinHacer;
+            if (hechas == 0)
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: hay que usarlo unos días y volver a revisar." });
+            else if (cilindros.Count == 0 && noPasan.Count == 0)
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") });
         }
 
         static double Valor(Revision rv, int pid)

@@ -205,4 +205,86 @@ namespace McKayCarScan
         }
         public bool ConCabeceras { get { return cab; } }
     }
+
+    // Contesta a cada pedido con una respuesta leída de un auto real (ci/datos/obdb-lecturas.tsv)
+    public class CanalLecturas : ICanal
+    {
+        readonly string cabecera;              // la computadora que contesta: "7E8" o "18DAF10E"
+        string cola = "";
+        public string Pedido = "", Respuesta = "";
+        public int Protocolo;                  // 0: según la cabecera (CAN de 11 o de 29 bits)
+        public string Mapa = "";               // para poner a mano lo que contesta al 0100 (varias computadoras)
+        public CanalLecturas(string cabecera) { this.cabecera = cabecera; }
+        public string Descripcion { get { return "Lecturas de autos reales"; } }
+        public bool Termino { get { return true; } }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        public string Vaciar() { cola = ""; return ""; }
+        public string LeerHastaPrompt(int ms) { string r = cola; cola = ""; return r.Replace(">", ""); }
+        public void Escribir(string t)
+        {
+            string c = t.Trim();
+            if (c == "ATZ" || c == "ATI") cola = "ELM327 v1.5\r\r>";
+            else if (c == "ATRV") cola = "14.1V\r\r>";
+            else if (c == "ATDPN") cola = (Protocolo > 0 ? "A" + Protocolo : cabecera.Length > 3 ? "A7" : "A6") + "\r\r>";
+            else if (c.StartsWith("AT", StringComparison.Ordinal)) cola = "OK\r\r>";
+            else if (c == Pedido) cola = Respuesta + "\r\r>";
+            else if (c == "0100" && Mapa.Length > 0) cola = Mapa + "\r\r>";
+            else if (c.Length == 4 && c.StartsWith("01", StringComparison.Ordinal) && Convert.ToInt32(c.Substring(2), 16) % 32 == 0) cola = Separada(cabecera) + " 06 41 " + c.Substring(2) + " FF FF FF FF\r\r>";
+            else cola = "NO DATA\r\r>";
+        }
+
+        public static string Separada(string h)
+        {
+            var sb = new System.Text.StringBuilder();
+            int i = 0;
+            if (!h.StartsWith("18", StringComparison.Ordinal)) { sb.Append(h.Substring(0, 3)); i = 3; }
+            for (; i < h.Length; i += 2) { if (sb.Length > 0) sb.Append(' '); sb.Append(h, i, 2); }
+            return sb.ToString();
+        }
+
+        // Lee cada respuesta por el mismo camino que usa la app y la compara con el valor anotado. Devuelve lo que no coincide.
+        public static List<string> Comparar(string archivo, out int bien, out int datos, out int modelos)
+        {
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var mal = new List<string>();
+            var vistos = new HashSet<string>();
+            var autos = new HashSet<string>();
+            bien = 0;
+            var canales = new Dictionary<string, CanalLecturas>();
+            var obds = new Dictionary<string, Obd>();
+            foreach (var linea in System.IO.File.ReadAllLines(archivo))
+            {
+                if (linea.Length == 0 || linea[0] == '#') continue;
+                var p = linea.Split('\t');
+                string k = p[1].Substring(0, p[1].StartsWith("18", StringComparison.Ordinal) ? 8 : 3);
+                if (!canales.ContainsKey(k)) { canales[k] = new CanalLecturas(k); obds[k] = new Obd(canales[k]); obds[k].Conectar(null); }
+                canales[k].Pedido = p[0]; canales[k].Respuesta = Separada(p[1]);
+                vistos.Add(p[0]); autos.Add(p[3] + p[4]);
+                string leido;
+                bool ok;
+                if (p[0] == "0101")
+                {
+                    var m = obds[k].LeerMonitores();
+                    leido = m == null ? "nada" : (m.LuzFalla ? "1" : "0") + "/" + m.CantidadCodigos;
+                    ok = leido == p[2];
+                }
+                else
+                {
+                    int pid = Convert.ToInt32(p[0].Substring(2), 16);
+                    var l = obds[k].LeerPid(pid);
+                    double esperado = double.Parse(p[2], ci);
+                    leido = l.Count == 0 ? "nada" : l[0].Valor.ToString(ci);
+                    // El valor anotado viene redondeado
+                    ok = l.Count == 1 && Math.Abs(l[0].Valor - esperado) <= Math.Max(0.006, Math.Abs(esperado) * 0.00002);
+                }
+                if (ok) bien++; else mal.Add(linea.Replace('\t', ' ') + " -> la app lee " + leido);
+            }
+            datos = vistos.Count; modelos = autos.Count;
+            return mal;
+        }
+    }
 }

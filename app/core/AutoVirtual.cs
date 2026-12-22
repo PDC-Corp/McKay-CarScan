@@ -1,6 +1,7 @@
 ﻿// MCKAY CARSCAN - Autos virtuales: contestan como un ELM327 enchufado a un auto de mentira.
 // Sirven para probar la app sin auto (pruebas automáticas y "Probar con un auto virtual" en Ajustes).
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+// Los datos del Nissan Versa salen de firmware-garage/ECU_Simulator (Copyright (c) 2026 firmware-garage, licencia MIT, ver ATRIBUCIONES.txt).
 
 using System;
 using System.Collections.Generic;
@@ -39,6 +40,7 @@ namespace McKayCarScan
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
         public bool Calienta;                // la temperatura sube hasta recalentar (prueba de manejo)
+        public bool Quieto;                  // contesta siempre los mismos valores: son los que se leyeron del auto
         public Dictionary<string, string> Fijas = new Dictionary<string, string>();   // respuestas puestas a mano (para simular fallas de lectura)
         int protocoloElegido;
         public List<EcuVirtual> Ecus = new List<EcuVirtual>();
@@ -53,6 +55,7 @@ namespace McKayCarScan
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "manoso", "Peugeot 206 2008 (nafta) · no se detecta solo, adaptador trucho" },
+            new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "parcial", "Ford Ka 2012 (nafta) · la lectura sale con fallas" },
             new[] { "noconfiable", "Renault Clio 2010 (nafta) · la lectura no es confiable" },
             new[] { "sinrespuesta", "Adaptador enchufado con el contacto apagado" }
@@ -134,6 +137,43 @@ namespace McKayCarScan
                     m.Pids[0x04] = B(45); m.Pids[0x05] = B(126); m.Pids[0x0C] = W(3400); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(64); m.Pids[0x11] = B(30); m.Pids[0x1C] = B(6);
                     m.Pids[0x06] = B(128); m.Pids[0x07] = B(131); m.Pids[0x31] = W(30500); m.Pids[0x30] = B(255);
                     a.Ecus.Add(m);
+                    break;
+                case "versa":
+                    // Leído de un Versa 1.6 automático con un escáner Autel, en marcha y frío (50 °C), con la válvula del cánister desenchufada.
+                    // Lo que ese proyecto no leyó del auto y estimó está marcado acá como estimado. El final del chasis es inventado.
+                    a.Nombre = "Nissan Versa 2012 (nafta)";
+                    a.Voltaje = "14.4V";                                     // estimado: es la tensión que informó la computadora
+                    a.Quieto = true;
+                    m = new EcuVirtual { Id = "7E8" };
+                    m.Vin = "3N1CN7AP3CL500456";                             // el número de calibración no se leyó: no contesta
+                    m.Guardados.Add("P0444");
+                    m.Pendientes.Add("P0444");
+                    foreach (var c in new[] { "P0444", "P0603", "P0102", "P0113" }) m.Permanentes.Add(c);
+                    m.Pids[0x01] = B(0x81, 0x07, 0xE5, 0xA5); m.Pids[0x03] = B(2, 0);
+                    m.Pids[0x04] = B(51); m.Pids[0x05] = B(90); m.Pids[0x06] = B(135); m.Pids[0x07] = B(128);
+                    m.Pids[0x0C] = W(3600); m.Pids[0x0D] = B(0); m.Pids[0x0E] = B(150); m.Pids[0x0F] = B(67);
+                    m.Pids[0x10] = W(240); m.Pids[0x11] = B(13); m.Pids[0x13] = B(3); m.Pids[0x15] = B(54, 0xFF); m.Pids[0x1C] = B(1);
+                    m.Pids[0x1F] = W(160); m.Pids[0x21] = W(0); m.Pids[0x24] = B(0x7F, 0x7D, 0x48, 0x08);   // 24: tensión estimada
+                    m.Pids[0x2E] = B(0); m.Pids[0x2F] = B(8); m.Pids[0x30] = B(0); m.Pids[0x31] = W(0); m.Pids[0x32] = W(0); m.Pids[0x33] = B(100);
+                    m.Pids[0x3C] = W(440);                                   // el auto informa 4 °C fijos: no mide el catalizador de verdad
+                    m.Pids[0x42] = W(14400); m.Pids[0x43] = W(40); m.Pids[0x44] = W(0x7F7D); m.Pids[0x45] = B(6);
+                    m.Pids[0x47] = B(14);                                    // estimado
+                    m.Pids[0x49] = B(0); m.Pids[0x4A] = B(0);
+                    m.Pids[0x4C] = B(13);                                    // estimado
+                    m.Pids[0x4D] = W(2); m.Pids[0x4E] = W(4); m.Pids[0x51] = B(1);
+                    m.CodigoFoto = "P0444";
+                    m.Foto[0x04] = B(65); m.Foto[0x05] = B(87); m.Foto[0x06] = B(128); m.Foto[0x07] = B(128); m.Foto[0x0C] = W(4548); m.Foto[0x0D] = B(0);
+                    m.Foto[0x0E] = B(142); m.Foto[0x0F] = B(65); m.Foto[0x10] = W(385); m.Foto[0x11] = B(18); m.Foto[0x2F] = B(7); m.Foto[0x42] = W(14480);
+                    // El autochequeo de la sonda todavía no había corrido: el auto lo informa todo en cero (la unidad es estimada)
+                    foreach (int t in new[] { 0x83, 0x84, 0x85, 0x86, 0x88, 0x8B }) m.Prueba(0x01, t, 0x0A, 0, 0, 0);
+                    foreach (int t in new[] { 0x89, 0x8A, 0x8D, 0x8E, 0x8F, 0x90 }) m.Prueba(0x01, t, 0x01, 0, 0, 0);
+                    a.Ecus.Add(m);
+                    var cvt = new EcuVirtual { Id = "7E9" };                 // la caja automática también contesta
+                    cvt.Permanentes.Add("U0100"); cvt.Permanentes.Add("U0073");
+                    cvt.Pids[0x01] = B(0x00, 0x04, 0x00, 0x00);
+                    cvt.Pids[0x04] = B(51); cvt.Pids[0x05] = B(92); cvt.Pids[0x0C] = W(3648); cvt.Pids[0x0D] = B(0); cvt.Pids[0x11] = B(13);
+                    cvt.Pids[0x1C] = B(0x0D); cvt.Pids[0x1F] = W(159); cvt.Pids[0x21] = W(0); cvt.Pids[0x42] = W(14662); cvt.Pids[0x45] = B(6); cvt.Pids[0x47] = B(14);
+                    a.Ecus.Add(cvt);
                     break;
                 case "parcial":
                     a.Nombre = "Ford Ka 2012 (nafta)";
@@ -291,6 +331,7 @@ namespace McKayCarScan
 
         byte[] Variar(int pid, byte[] d)
         {
+            if (Quieto) return d;
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
             double vel = Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);
             if (pid == 0x0D) { if (d[0] == 0 && Id == "viejo") return d; return B((int)vel); }

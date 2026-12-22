@@ -108,6 +108,7 @@ namespace McKayCarScan
             if (rv.Monitores != null && rv.Monitores.LuzFalla) Subir(z, "motor", "problema", "Luz de falla prendida");
             foreach (var p in rv.Modo06)
             {
+                if (p.SinHacer) continue;
                 if (p.EsConteoFallas) { if (p.Cilindro > 0 && p.Valor > 0) Subir(z, "motor", p.Valor >= 10 ? "problema" : "atencion", "Fallas de encendido en el cilindro " + p.Cilindro); continue; }
                 if (p.Pasa) continue;
                 string zona = (p.Mid >= 0x01 && p.Mid <= 0x10) || (p.Mid >= 0x21 && p.Mid <= 0x24) || (p.Mid >= 0x41 && p.Mid <= 0x50) || p.Mid == 0xB0 || p.Mid == 0xB1 || (p.Mid >= 0x90 && p.Mid <= 0x99) ? "escape" : (p.Mid >= 0x39 && p.Mid <= 0x3D) ? "tanque" : "motor";
@@ -186,6 +187,7 @@ namespace McKayCarScan
             {
                 if (!p.EsConteoFallas || p.Cilindro <= 0) continue;
                 cilindros = Math.Max(cilindros, p.Cilindro);
+                if (p.SinHacer) continue;
                 double v; d.TryGetValue(p.Cilindro, out v);
                 if (p.Tid == 0x0C || !d.ContainsKey(p.Cilindro)) d[p.Cilindro] = p.Tid == 0x0C ? p.Valor : Math.Max(v, p.Valor);
             }

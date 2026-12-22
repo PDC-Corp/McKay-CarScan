@@ -212,7 +212,8 @@ namespace McKayCarScan
                 int cil;
                 if (!id.StartsWith("cil") || !int.TryParse(id.Substring(3), out cil)) return "info";
                 if (cil > cilindros) return "info";
-                double v; fallas.TryGetValue(cil, out v);
+                double v;
+                if (!fallas.TryGetValue(cil, out v)) return "info";   // el auto no lo informa: no se pinta de verde
                 return v >= 10 ? "problema" : v > 0 ? "atencion" : "ok";
             };
             const double abajo = 150;
@@ -229,12 +230,12 @@ namespace McKayCarScan
             double alto = 50, by = p.H + 26, margen = 40, paso = (p.W - 2 * margen) / Math.Max(1, cilindros);
             for (int cil = 1; cil <= cilindros; cil++)
             {
-                double v; fallas.TryGetValue(cil, out v);
+                double v; bool hay = fallas.TryGetValue(cil, out v);
                 string nivel = nivelDe("cil" + cil), hex = Paleta.Nivel(nivel);
                 double x = margen + paso * (cil - 0.5), ancho = Math.Min(30, paso * 0.6), lleno = Math.Min(alto, Math.Max(3, v * 2));
-                En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) }, x - ancho / 2, by);
+                En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = hay ? string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) : "Cilindro " + cil + ": sin dato" }, x - ancho / 2, by);
                 En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - ancho / 2, by + alto - lleno);
-                var tv = T(v.ToString("N0"), 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
+                var tv = T(hay ? v.ToString("N0") : "–", 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
                 var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, by + alto + 3);
             }
             var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático" + (enV ? "; la numeración de los cilindros de cada banco depende del fabricante." : "."), 12, Paleta.Mudo, false);
