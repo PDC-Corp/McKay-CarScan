@@ -39,6 +39,7 @@ namespace McKayCarScan
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
         public bool Calienta;                // la temperatura sube hasta recalentar (prueba de manejo)
+        public Dictionary<string, string> Fijas = new Dictionary<string, string>();   // respuestas puestas a mano (para simular fallas de lectura)
         int protocoloElegido;
         public List<EcuVirtual> Ecus = new List<EcuVirtual>();
         bool cabeceras = true;
@@ -52,6 +53,8 @@ namespace McKayCarScan
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "manoso", "Peugeot 206 2008 (nafta) · no se detecta solo, adaptador trucho" },
+            new[] { "parcial", "Ford Ka 2012 (nafta) · la lectura sale con fallas" },
+            new[] { "noconfiable", "Renault Clio 2010 (nafta) · la lectura no es confiable" },
             new[] { "sinrespuesta", "Adaptador enchufado con el contacto apagado" }
         };
 
@@ -132,6 +135,24 @@ namespace McKayCarScan
                     m.Pids[0x06] = B(128); m.Pids[0x07] = B(131); m.Pids[0x31] = W(30500); m.Pids[0x30] = B(255);
                     a.Ecus.Add(m);
                     break;
+                case "parcial":
+                    a.Nombre = "Ford Ka 2012 (nafta)";
+                    m = MotorBase("7E8");
+                    m.Vin = "9BFZK53A2CB012345"; m.Calibracion = "KA2012";
+                    m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
+                    m.Pids[0x31] = W(9800); m.Pids[0x30] = B(180);
+                    a.Ecus.Add(m);
+                    a.Fijas["07"] = "CAN ERROR\r\r>";                         // los pendientes nunca llegan
+                    a.Fijas["0105"] = "7E8 03 41 05 <DATA ERROR\r\r>";        // la temperatura llega cortada
+                    break;
+                case "noconfiable":
+                    a.Nombre = "Renault Clio 2010 (nafta)";
+                    m = MotorBase("7E8");
+                    m.Vin = "8A1CB8205AL012345"; m.Calibracion = "CLIO2010";
+                    m.Pids[0x01] = B(0x03, 0x07, 0x65, 0x00);
+                    a.Ecus.Add(m);
+                    foreach (var c in new[] { "03", "07", "0A" }) a.Fijas[c] = "CAN ERROR\r\r>";
+                    break;
                 case "sinrespuesta":
                     a.Nombre = "Contacto apagado";
                     break;
@@ -157,6 +178,8 @@ namespace McKayCarScan
         {
             string c = cmd.ToUpperInvariant().Replace(" ", "");
             if (c.Length == 0) return "\r>";
+            string fija;
+            if (Fijas.TryGetValue(c, out fija)) return fija;
             if (c.StartsWith("AT"))
             {
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : "ELM327 v1.5") + "\r\r>"; }

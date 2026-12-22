@@ -84,6 +84,20 @@ namespace McKayCarScan
             D(0xA6, "Odómetro (km del auto)", "km", 4, d => ((long)d[0] << 24 | (long)d[1] << 16 | (long)d[2] << 8 | d[3]) / 10.0, "Contadores", 0, 0, 2000000);
         }
 
+        // Un valor que en un auto no puede ser: el sensor está desconectado o el dato llegó mal
+        public static bool Imposible(int pid, double v)
+        {
+            switch (pid)
+            {
+                case 0x05: return v <= -40 || v > 150;
+                case 0x0F: case 0x46: return v <= -40 || v > 120;
+                case 0x5C: return v <= -40 || v > 180;
+                case 0x0C: return v > 10000;
+                case 0x42: return v < 6 || v > 18;
+                default: return false;
+            }
+        }
+
         public static ValorPid Decodificar(int pid, byte[] datos, string ecu)
         {
             DefPid def;

@@ -226,6 +226,26 @@ Test-Que ($rv.Resultado -eq 'ok' -and $rv.FaltaLeer.Count -eq 0) 'Un auto viejo 
 $e = Test-Lento 'fallas' $true $null $null '03'
 Test-Que ($e -is [string] -and $e -like 'El adaptador dejó de contestar*') "Si el adaptador se muere en el medio, corta y avisa: $e"
 
+Write-Host '== 2g. Qué tan confiable fue la lectura'
+$rv = Test-Lento 'fallas' $true $null $null ''
+Test-Que ($rv.Lectura.Nivel -eq 'ok' -and $rv.Resultado -eq 'problema') 'Un auto con fallas puede tener una lectura perfecta: son dos cosas distintas'
+$rv = Test-Lento 'viejo' $true $null $null ''
+Test-Que ($rv.Lectura.Nivel -eq 'ok') "Un auto viejo que informa poco también ($($rv.Lectura.Cuantos('noinforma')) cosas no las informa)"
+$rv = Test-Lento 'sano' $true @{ '0902' = 3300 } $null ''
+Test-Que ($rv.Lectura.Nivel -eq 'ok' -and $rv.Lectura.Paso('conexion').Detalle -like '*lento*') "Lento pero completo: $($rv.Lectura.Paso('conexion').Detalle)"
+$rv = Test-Lento 'sano' $true $null @{ '0105' = '7E8 03 41 05 00' } ''
+Test-Que ($rv.Lectura.Nivel -eq 'atencion' -and $rv.Lectura.Paso('motor').Detalle -like 'Valor imposible*') "Un valor que no puede ser: $($rv.Lectura.Paso('motor').Detalle)"
+$rv = Test-Lento 'sano' $true $null @{ '0902' = "7E8 10 14 49 02 01 39 42 57`r7E8 22 46 54 30 31 32 33 34" } ''
+Test-Que ($rv.Lectura.Paso('chasis').Estado -eq 'dudoso') "Al chasis le falta un pedazo: $($rv.Lectura.Paso('chasis').Detalle)"
+$rv = Test-Lento 'viejo' $true $null @{ '0105' = '48 6B 10 41 05 7D 00' } ''
+Test-Que ($rv.Lectura.Nivel -eq 'atencion' -and @($rv.Instantaneos | Where-Object { $_.Pid -eq 5 }).Count -eq 0) "Si en un auto viejo la cuenta de control no cierra, no usa el dato: $($rv.Lectura.Paso('motor').Detalle)"
+$c = New-Object McKayCarScan.CanalLento('fallas', $true); $c.MudoDesde = '07'
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); try { [void]$o.Revisar($null, '', '') } catch {}
+Test-Que ($o.Calidad.Nivel -eq 'problema' -and $o.Calidad.Titulo -eq 'La lectura se cortó' -and $o.Calidad.Paso('guardados').Estado -eq 'ok' -and $o.Calidad.Paso('pendientes').Detalle -eq 'Acá se cortó.' -and $o.Calidad.Paso('motor').Estado -eq 'fallo') 'Si se corta en el medio, dice hasta dónde llegó'
+
+$rv = Test-Lento 'sano' $true $null @{ '0105' = 'CAN ERROR'; '010C' = 'CAN ERROR'; '010D' = 'CAN ERROR'; '0142' = 'CAN ERROR' } ''
+Test-Que ($rv.Lectura.Paso('conexion').Estado -eq 'dudoso') "Con muchos cortes, avisa que lo demás también puede estar mal: $($rv.Lectura.Paso('conexion').Detalle)"
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'
@@ -253,6 +273,7 @@ foreach ($esc in 'sano', 'fallas') {
         $rv = $r.Resultado
         if ($rv) {
             Write-Host "      VIN $($rv.Vin) · $($rv.Protocolo) · resultado $($rv.Resultado) · códigos: $((@($rv.Codigos) | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' ')"
+            Write-Host "      Lectura: $($rv.Lectura.Titulo) · $((@($rv.Lectura.Pasos) | Where-Object { $_.Estado -notin 'ok', 'noinforma' } | ForEach-Object { "$($_.Nombre): $($_.Estado) $($_.Detalle)" }) -join ' / ')"
             Test-Que ($rv.Vin.Length -eq 17) 'Lee el VIN por CAN (varias tramas)'
             Test-Que ($ses.Obd.Elm.EsCan) 'Detecta CAN'
             if ($esc -eq 'sano') { Test-Que ($rv.Codigos.Count -eq 0) 'Sin códigos en el auto sano' }

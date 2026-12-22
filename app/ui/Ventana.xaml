@@ -295,6 +295,33 @@
                 </StackPanel>
               </ContentControl>
 
+              <!-- Qué tan confiable fue la lectura (aparte de cómo está el auto) -->
+              <ContentControl x:Name="bxLectura" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+                <StackPanel>
+                  <Border x:Name="bdLectura" CornerRadius="8" Padding="12,10">
+                    <DockPanel>
+                      <Button x:Name="btnLecturaDetalle" DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Content="Ver el detalle" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="txtLecturaIco" Style="{StaticResource Ico}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="txtLecturaTitulo" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="txtLecturaTexto" FontSize="13" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                  <ItemsControl x:Name="icLectura" Margin="2,10,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Margin="0,4">
+                          <TextBlock Style="{StaticResource Ico}" Text="{Binding Icono}" Foreground="{Binding Tinta}" FontSize="14" Width="26" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                          <TextBlock FontSize="13" TextWrapping="Wrap"><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding Letra, Mode=OneWay}"/><Run Text="{Binding Detalle, Mode=OneWay}" Foreground="{{MUTE}}"/></TextBlock>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock x:Name="txtLecturaHacer" FontSize="13" TextWrapping="Wrap" Margin="2,8,0,0" Foreground="{{INK2}}" Visibility="Collapsed"/>
+                </StackPanel>
+              </ContentControl>
+
               <StackPanel x:Name="spResultado" Visibility="Collapsed">
                 <Border x:Name="bdResultado" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                   <Grid>

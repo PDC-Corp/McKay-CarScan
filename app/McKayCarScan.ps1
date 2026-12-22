@@ -133,6 +133,7 @@ $Reloj.Add_Tick({
     $t = $script:Tarea
     if (-not $t) { return }
     $t.Paso.Text = $t.T.Paso
+    if ($t.Lectura -and $Ses.Obd -and $Ses.Obd.Calidad -and -not [object]::ReferenceEquals($Ses.Obd.Calidad, $t.Anterior)) { Show-Lectura $Ses.Obd.Calidad }
     $t.Barra.Value = $t.T.Porcentaje
     if ($t.T.Terminada) {
         $script:Tarea = $null
@@ -271,6 +272,38 @@ $ui.btnRegistroGuardar.Add_Click({
     }
 })
 $ui.btnRegistroMostrar.Add_Click({ if (Test-Path -LiteralPath $script:RegistroGuardado) { Start-Process explorer.exe "/select,`"$($script:RegistroGuardado)`"" } })
+
+# --- Qué tan confiable fue la lectura ------------------------------------------------------------------------
+$script:LecturaFirma = ''
+$script:LecturaAbierta = $true
+$IconoPaso = @{ ok = [string][char]0xE73E; dudoso = [string][char]0xE7BA; fallo = [string][char]0xE711; noinforma = [string][char]0xE738; encurso = [string][char]0xE768; pendiente = [string][char]0xE712 }
+$TintaPaso = @{ ok = $Pal.OK; dudoso = $Pal.WARN; fallo = $Pal.BAD; noinforma = $Pal.MUTE; encurso = $Pal.ACC; pendiente = $Pal.SOFT }
+function Show-Lectura($q) {
+    if (-not $q) { $ui.bxLectura.Visibility = 'Collapsed'; $script:LecturaFirma = ''; return }
+    $pasos = @($q.Ordenados)
+    $firma = "$($q.Nivel)|$($q.Corte)|$($script:LecturaAbierta)|" + (@($pasos | ForEach-Object { "$($_.Id)=$($_.Estado)$($_.Detalle)" }) -join ';')
+    if ($firma -eq $script:LecturaFirma) { return }
+    $script:LecturaFirma = $firma
+    $n = Get-Nivel $q.Nivel
+    $ui.bxLectura.Visibility = 'Visible'
+    $ui.bdLectura.Background = New-Pincel $n.Fondo
+    $ui.txtLecturaIco.Text = $n.Icono; $ui.txtLecturaIco.Foreground = New-Pincel $n.Tinta
+    $ui.txtLecturaTitulo.Text = $q.Titulo; $ui.txtLecturaTitulo.Foreground = New-Pincel $n.Tinta
+    $ui.txtLecturaTexto.Text = $q.Texto
+    $ui.txtLecturaHacer.Text = "Qué hacer: $($q.QueHacer)"
+    $ui.txtLecturaHacer.Visibility = if ($q.QueHacer) { 'Visible' } else { 'Collapsed' }
+    $ui.icLectura.ItemsSource = @(foreach ($p in $pasos) {
+        $mal = $p.Estado -eq 'fallo' -or $p.Estado -eq 'dudoso'
+        [pscustomobject]@{ Icono = $IconoPaso[$p.Estado]; Tinta = $TintaPaso[$p.Estado]; Letra = $(if ($p.Estado -in 'noinforma', 'pendiente') { $Pal.MUTE } else { $Pal.INK })
+            Nombre = $(if ($mal -and $p.Importante) { "Importante · $($p.Nombre)" } else { $p.Nombre }); Detalle = $(if ($p.Detalle) { ": $($p.Detalle)" } else { '' }) }
+    })
+    $ui.icLectura.Visibility = if ($script:LecturaAbierta) { 'Visible' } else { 'Collapsed' }
+    $ui.btnLecturaDetalle.Content = if ($script:LecturaAbierta) { 'Ocultar el detalle' } else { 'Ver el detalle' }
+    $ui.btnLecturaDetalle.Visibility = if ($q.Terminada) { 'Visible' } else { 'Collapsed' }
+}
+$ui.btnLecturaDetalle.Add_Click({ $script:LecturaAbierta = -not $script:LecturaAbierta; if ($script:LecturaActual) { Show-Lectura $script:LecturaActual } })
+# Al terminar: si salió todo bien queda cerrado; si algo falló, abierto
+function Complete-Lectura($q) { $script:LecturaActual = $q; $script:LecturaAbierta = -not $q -or $q.Nivel -ne 'ok'; Show-Lectura $q }
 
 # --- Revisar auto usado -------------------------------------------------------------------------------------
 function Show-Resultado($rv) {
@@ -415,11 +448,16 @@ $ui.btnRevisar.Add_Click({
     $ui.bxRevError.Visibility = 'Collapsed'
     if (-not $Ses.Obd) { $ui.txtRevError.Text = 'Primero conectá el adaptador en «Inicio y conexión».'; $ui.bxRevError.Visibility = 'Visible'; return }
     Stop-Vivo
+    $ui.spResultado.Visibility = 'Collapsed'   # lo que se ve abajo es siempre de esta lectura, no de la anterior
+    $script:LecturaActual = $null; $script:LecturaAbierta = $true; Show-Lectura $null
+    $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($ui.txtPatente.Text.Trim(), $ui.txtKm.Text.Trim(), $ui.txtNotas.Text.Trim())) $ui.txtRevPaso $ui.pbRev {
         param($t)
+        if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
         if ($t.Error) { $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; return }
         $ui.txtRevPaso.Text = 'Revisión terminada y guardada en el historial.'
         $script:Revision = $t.Resultado
+        Complete-Lectura $script:Revision.Lectura
         Show-Resultado $script:Revision
         Show-Visual $script:Revision
         # El informe lleva una imagen del resumen visual
@@ -429,6 +467,7 @@ $ui.btnRevisar.Add_Click({
         Update-Ficha $script:Revision
         Update-EstadoAuto
     }
+    $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior
 })
 $ui.btnVerInforme.Add_Click({ if ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) { Start-Process $Ses.UltimoInforme } })
 $ui.btnPdf.Add_Click({
@@ -854,7 +893,7 @@ function Wait-Tarea([int]$Seg = 90) { $fin = (Get-Date).AddSeconds($Seg); Wait-U
 function Invoke-Clic($b) { $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
 function Test-Que([bool]$Cond, [string]$Que) { if ($Cond) { Write-Host "  OK  $Que" } else { Write-Host "  MAL $Que"; $Fallas.Add($Que) } }
 function Save-Captura([string]$Nombre) {
-    Wait-Ui 400
+    if (-not $script:SinEspera) { Wait-Ui 400 }
     $el = $Win.Content
     $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]$el.ActualWidth, [int]$el.ActualHeight, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
     $rtb.Render($el)
@@ -1041,6 +1080,40 @@ try {
     Connect-Virtual 'sinrespuesta'
     Test-Que (-not $Ses.Obd -and $ui.bxConError.Visibility -eq 'Visible') "Avisa que el auto no contesta: $($ui.txtConError.Text)"
     Save-Captura '8-sin-respuesta'
+
+    Write-Host '--- Qué tan confiable fue la lectura'
+    Connect-Virtual 'sano'
+    $rv = Invoke-Revision 'AA000AA' ''
+    Test-Que ($rv.Lectura.Nivel -eq 'ok' -and $ui.txtLecturaTitulo.Text -eq 'Lectura perfecta' -and $ui.icLectura.Visibility -eq 'Collapsed') "Auto sano: $($ui.txtLecturaTitulo.Text). $($ui.txtLecturaTexto.Text)"
+    Test-Que (@($rv.Lectura.Pasos | Where-Object { $_.Id -eq 'km' })[0].Estado -eq 'noinforma') 'Que no informe los km no cuenta como falla'
+    Invoke-Clic $ui.btnLecturaDetalle
+    Test-Que ($ui.icLectura.Visibility -eq 'Visible' -and @($ui.icLectura.ItemsSource).Count -eq 11) 'Se puede abrir el detalle'
+    $ui.pgRevisar.ScrollToVerticalOffset(230)
+    Save-Captura '15-lectura-perfecta'
+    Connect-Virtual 'parcial'
+    Show-Pagina 'navRevisar'
+    $ui.txtPatente.Text = 'AB111AB'; $ui.txtKm.Text = ''
+    $ui.pgRevisar.ScrollToHome()
+    Invoke-Clic $ui.btnRevisar
+    $vio = $false
+    for ($i = 0; $i -lt 200 -and $script:Tarea -and -not $vio; $i++) { Wait-Ui 20; if ($ui.txtLecturaTitulo.Text -eq 'Leyendo el auto...' -and $ui.bxLectura.Visibility -eq 'Visible') { $vio = $true } }
+    Test-Que ($vio -and @($ui.icLectura.ItemsSource).Count -eq 11) 'Muestra los pasos mientras lee'
+    if ($vio) { $script:SinEspera = $true; Save-Captura '16-leyendo'; $script:SinEspera = $false }
+    Wait-Tarea 60
+    $rv = $script:Revision
+    Test-Que ($rv.Lectura.Nivel -eq 'atencion' -and $ui.icLectura.Visibility -eq 'Visible') "Con fallas: $($ui.txtLecturaTitulo.Text). $($ui.txtLecturaTexto.Text)"
+    Test-Que (@($ui.icLectura.ItemsSource)[0].Nombre -eq 'Importante · Errores pendientes') "Lo importante va primero: $(@($ui.icLectura.ItemsSource)[0].Nombre)$(@($ui.icLectura.ItemsSource)[0].Detalle)"
+    Test-Que ($rv.Lectura.Paso('motor').Estado -eq 'dudoso' -and $rv.Lectura.Paso('motor').Detalle -like '*temperatura del refrigerante*') "Dice qué dato no llegó: $($rv.Lectura.Paso('motor').Detalle)"
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Lectura con fallas') 'El informe también lo dice'
+    $ui.pgRevisar.ScrollToVerticalOffset(230)
+    Save-Captura '17-lectura-con-fallas'
+    Connect-Virtual 'noconfiable'
+    $rv = Invoke-Revision 'AC222AC' ''
+    Test-Que ($rv.Lectura.Nivel -eq 'problema' -and $ui.txtLecturaTitulo.Text -eq 'Lectura no confiable') "No confiable: $($ui.txtLecturaTexto.Text)"
+    Test-Que ($rv.Resultado -ne 'ok') "El auto tampoco sale verde: $($rv.ResultadoTexto)"
+    $ui.pgRevisar.ScrollToVerticalOffset(230)
+    Save-Captura '18-lectura-no-confiable'
+    $ui.pgRevisar.ScrollToHome()
 
     Write-Host '--- Guardar el registro y volver a abrirlo'
     Show-Pagina 'navInicio'

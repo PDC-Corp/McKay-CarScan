@@ -101,6 +101,7 @@ namespace McKayCarScan
             if (rv.EsVirtual) sb.Append(rv.EsRegistro ? (rv.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"h\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Aviso sobre el adaptador</b>").Append(E(rv.AvisoAdaptador)).Append("</div>");
             sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
+            HtmlLectura(sb, rv.Lectura);
             sb.Append("<!--VISUAL-->");
 
             sb.Append("<h2>El auto</h2><table>");
@@ -172,6 +173,19 @@ namespace McKayCarScan
         public const string BannerRegistro = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
         public const string BannerRegistroVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
         const string Estilo = "<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}@media print{body{margin:10mm}}</style>";
+
+        static void HtmlLectura(StringBuilder sb, CalidadLectura q)
+        {
+            if (!q.Terminada) return;
+            sb.AppendFormat("<h2>Qué tan confiable fue la lectura</h2><div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2}</b>{3} {4}</div><table>", Fondo(q.Nivel), Color(q.Nivel), E(q.Titulo), E(q.Texto), E(q.QueHacer));
+            foreach (var p in q.Ordenados)
+            {
+                string que = p.Estado == "ok" ? "Bien" : p.Estado == "noinforma" ? "No lo informa" : p.Estado == "dudoso" ? "Dudoso" : "Falló";
+                string nivel = p.Estado == "ok" ? "ok" : p.Estado == "noinforma" ? "info" : p.Estado == "dudoso" ? "atencion" : "problema";
+                sb.AppendFormat("<tr><th>{0}{1}</th><td><b style=\"color:{2}\">{3}</b> {4}</td></tr>", E(p.Nombre), p.Importante && (p.Estado == "fallo" || p.Estado == "dudoso") ? " (importante)" : "", Color(nivel), que, E(p.Detalle));
+            }
+            sb.Append("</table>");
+        }
 
         public static string HtmlManejo(ResultadoManejo r)
         {
@@ -339,7 +353,7 @@ namespace McKayCarScan
                     Ultima = rv;
                     var cods = new List<string>();
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
-                    if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())));
+                    if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())) + " · lectura: " + rv.Lectura.Titulo);
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     return rv;
                 }

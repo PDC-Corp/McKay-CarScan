@@ -132,5 +132,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - Los puertos que no se abren se saltean, y se avisa si los usa otro programa o si falta el driver.
   - «Elegir el puerto» muestra si es USB o Bluetooth y trae velocidad automática.
 - **Prueba con un puerto COM:** `ci/CableVirtual.ps1` arma un cable virtual y `ci/Falsos.cs` pone un ELM327 de mentira en la otra punta. El cable no simula la velocidad: esa parte se prueba con puertos de mentira.
+- **Qué tan confiable fue la lectura (rama `lectura-0.5`):** `app/core/Calidad.cs`. Es un cartel aparte del semáforo: uno dice cómo está el auto y el otro si la lectura salió bien.
+  - Son 11 pasos, que se marcan en vivo. Cada uno queda bien, dudoso (llegó dañado, en parte o con un valor imposible), falló, o «no lo informa», que es normal y no baja la nota.
+  - **Perfecta:** todo bien. **Con fallas:** algo falló o quedó dudoso. **No confiable:** faltan los errores guardados o la luz de falla, o se cortó.
+  - `Elm` anota cómo salió cada pedido (`PedidoHecho`). Lo dañado se pide una vez más. En K-line se controla la suma.
+  - Un sensor que mide mal pero manda un número creíble no se puede detectar.
+  - Autos virtuales para verlo: «Ford Ka» (con fallas) y «Renault Clio» (no confiable).
 - **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
 - **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.

@@ -56,6 +56,8 @@ namespace McKayCarScan
             }
         }
 
+        bool lenta, danada;
+        public List<PedidoHecho> Pedidos;   // si no es null, se anota cómo salió cada pedido (durante la revisión)
         bool atrasado;   // la última respuesta no terminó: puede llegar mezclada con la del pedido siguiente
 
         // Manda un comando y devuelve las líneas útiles de la respuesta.
@@ -69,6 +71,7 @@ namespace McKayCarScan
                 canal.Vaciar();
                 canal.Escribir(cmd + "\r");
                 r = canal.LeerHastaPrompt(msEspera);
+                lenta = !canal.Termino;
                 if (!canal.Termino) r += canal.LeerHastaPrompt(cmd.StartsWith("AT", StringComparison.OrdinalIgnoreCase) ? 2000 : 6000);   // contesta lento
                 atrasado = !canal.Termino;
             }
@@ -132,18 +135,22 @@ namespace McKayCarScan
         // Solo devuelve respuestas a ESE pedido: si llega la de otro, se pone al día y pregunta de nuevo.
         public List<Mensaje> Pedir(string pedido, int msEspera)
         {
+            bool huboLenta = false;
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
                 var buenos = new List<Mensaje>();
                 bool ajeno = false, negado = false, limpio = !atrasado;
+                huboLenta |= lenta;
+                danada = false;
                 foreach (var m in ArmarMensajes(lineas, pedido))
                 {
                     if (Corresponde(m, pedido)) buenos.Add(m);
                     else if (m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == Convert.ToByte(pedido.Substring(0, 2), 16)) negado = true;
                     else ajeno = true;
                 }
-                if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; return buenos; }
+                if (danada && intento == 0) continue;   // llegó algo dañado: se pide una vez más
+                if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, danada, intento > 0, huboLenta); return buenos; }
                 foreach (var l in lineas)
                 {
                     if (l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase)) ajeno = true;
@@ -151,8 +158,14 @@ namespace McKayCarScan
                 }
                 if (ajeno && intento == 0) { atrasado = true; continue; }
                 UltimaLectura = limpio && !ajeno && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
+                Anotar(pedido, false, intento > 0, huboLenta);
                 return buenos;
             }
+        }
+
+        void Anotar(string pedido, bool conDano, bool repetida, bool tardo)
+        {
+            if (Pedidos != null) Pedidos.Add(new PedidoHecho { Pedido = pedido, Como = UltimaLectura, Danada = conDano, Repetida = repetida, Lenta = tardo });
         }
 
         static bool Corresponde(Mensaje m, string pedido)
@@ -170,7 +183,7 @@ namespace McKayCarScan
             {
                 if (EsError(l)) continue;
                 byte[] b = Hex(l);
-                if (b == null) continue;
+                if (b == null) { danada = true; continue; }   // ej. "7E8 03 41 05 <DATA ERROR"
                 if (EsCan)
                 {
                     int largoCab = Es29Bits ? 4 : 0;
@@ -180,13 +193,13 @@ namespace McKayCarScan
                     {
                         // "7E8 06 41 0C ..." -> el primer grupo tiene 3 cifras
                         string[] partes = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                        if (partes.Length < 2) continue;
+                        if (partes.Length < 2) { danada = true; continue; }
                         if (partes[0].Length == 3) { ecu = partes[0].ToUpperInvariant(); resto = Hex(string.Join(" ", partes, 1, partes.Length - 1)); }
                         else { ecu = "7E8"; resto = b; }   // sin cabecera
                     }
                     else
                     {
-                        if (b.Length < largoCab + 1) continue;
+                        if (b.Length < largoCab + 1) { danada = true; continue; }
                         ecu = BitConverter.ToString(b, 0, 4).Replace("-", "");
                         resto = Sub(b, 4, b.Length - 4);
                     }
@@ -196,7 +209,14 @@ namespace McKayCarScan
                 else
                 {
                     // K-line / J1850: 3 bytes de cabecera (prioridad, destino, origen) + datos + suma de control
-                    if (b.Length < 5) continue;
+                    if (b.Length < 5) { danada = true; continue; }
+                    // En K-line la suma tiene que cerrar (J1850 usa otra cuenta, que controla el adaptador)
+                    if (Protocolo >= 3 && Protocolo <= 5)
+                    {
+                        int suma = 0;
+                        for (int i = 0; i < b.Length - 1; i++) suma += b[i];
+                        if ((suma & 255) != b[b.Length - 1]) { danada = true; continue; }
+                    }
                     string ecu = b[2].ToString("X2");
                     tramas.Add(new KeyValuePair<string, byte[]>(ecu, Sub(b, 3, b.Length - 4)));
                 }
@@ -205,11 +225,12 @@ namespace McKayCarScan
         }
 
         // ISO-TP: arma los mensajes largos (VIN, varios códigos de falla) que vienen en varias tramas CAN
-        static List<Mensaje> UnirIsoTp(List<KeyValuePair<string, byte[]>> tramas)
+        List<Mensaje> UnirIsoTp(List<KeyValuePair<string, byte[]>> tramas)
         {
             var res = new List<Mensaje>();
             var largos = new Dictionary<string, int>();
             var armando = new Dictionary<string, List<byte>>();
+            var sigue = new Dictionary<string, int>();
             var orden = new List<string>();
             foreach (var t in tramas)
             {
@@ -218,6 +239,7 @@ namespace McKayCarScan
                 if (tipo == 0)
                 {
                     int n = d[0] & 0x0F;
+                    if (n > d.Length - 1) danada = true;
                     if (n == 0 || n > d.Length - 1) n = d.Length - 1;
                     res.Add(new Mensaje { Ecu = t.Key, Datos = Sub(d, 1, n) });
                 }
@@ -228,16 +250,20 @@ namespace McKayCarScan
                     var l = new List<byte>();
                     for (int i = 2; i < d.Length; i++) l.Add(d[i]);
                     armando[t.Key] = l;
+                    sigue[t.Key] = 1;
                     if (!orden.Contains(t.Key)) orden.Add(t.Key);
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
+                    if ((d[0] & 0x0F) != sigue[t.Key]) danada = true;   // falta un pedazo en el medio
+                    sigue[t.Key] = ((d[0] & 0x0F) + 1) & 0x0F;
                     for (int i = 1; i < d.Length; i++) armando[t.Key].Add(d[i]);
                 }
             }
             foreach (var k in orden)
             {
                 var l = armando[k];
+                if (l.Count < largos[k]) danada = true;
                 int n = Math.Min(largos[k], l.Count);
                 res.Add(new Mensaje { Ecu = k, Datos = l.GetRange(0, n).ToArray() });
             }
