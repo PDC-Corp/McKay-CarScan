@@ -20,7 +20,7 @@ namespace McKayCarScan
     {
         public DateTime Inicio = DateTime.Now;
         public List<Muestra> Muestras = new List<Muestra>();
-        public bool EsVirtual;
+        public bool EsVirtual, EsRegistro;
         public string Auto = "";
         public string Patente = "";
         public int Cantidad { get { lock (Muestras) return Muestras.Count; } }
@@ -31,7 +31,7 @@ namespace McKayCarScan
     {
         public DateTime Fecha = DateTime.Now;
         public string Patente = "", Auto = "";
-        public bool EsVirtual;
+        public bool EsVirtual, EsRegistro;
         public double Minutos, KmAprox, VelMax, RpmMax, TempMax = double.NaN, TempFinal = double.NaN, VoltMin = double.NaN, VoltMax = double.NaN, MezclaProm = double.NaN;
         public int Muestras;
         public List<CodigoLeido> CodigosNuevos = new List<CodigoLeido>();
@@ -50,7 +50,7 @@ namespace McKayCarScan
         public static ResultadoManejo Analizar(Grabacion g, List<CodigoLeido> codigos, List<Prueba06> m06)
         {
             var ci = new CultureInfo("es-AR");
-            var r = new ResultadoManejo { Patente = g.Patente, Auto = g.Auto, EsVirtual = g.EsVirtual, Modo06 = m06 ?? new List<Prueba06>() };
+            var r = new ResultadoManejo { Patente = g.Patente, Auto = g.Auto, EsVirtual = g.EsVirtual, EsRegistro = g.EsRegistro, Modo06 = m06 ?? new List<Prueba06>() };
             List<Muestra> ms;
             lock (g.Muestras) ms = new List<Muestra>(g.Muestras);
             r.Muestras = ms.Count;
@@ -144,7 +144,7 @@ namespace McKayCarScan
         public Tarea ManejoIniciar(string patente)
         {
             if (Obd == null) throw new Exception("Primero conectá el adaptador.");
-            var g = new Grabacion { EsVirtual = Obd.EsVirtual, Patente = patente ?? "", Auto = Ultima != null ? (Ultima.Marca + " " + Ultima.AnioModelo).Trim() : "" };
+            var g = new Grabacion { EsVirtual = Obd.EsVirtual, EsRegistro = Obd.EsRegistro, Patente = patente ?? "", Auto = Ultima != null ? (Ultima.Marca + " " + Ultima.AnioModelo).Trim() : "" };
             Manejo = g;
             var pids = new List<int>();
             foreach (int p in AnalizadorManejo.PidsGrabados) if (Obd.Soporta(p)) pids.Add(p);

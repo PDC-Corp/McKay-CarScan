@@ -82,6 +82,7 @@ $es = New-Object System.Globalization.CultureInfo('es-AR')
 $ui.txtFechaHoy.Text = (Get-Date).ToString("dddd d 'de' MMMM", $es)
 $ui.txtVersion.Text = "Versión $Version · Base de códigos: $([McKayCarScan.CodigosDb]::Cantidad.ToString('N0', $es)) códigos en español ($([McKayCarScan.CodigosDb]::ConDetalle) con explicación completa) · Datos en $Datos"
 
+[McKayCarScan.Registrador]::Version = $Version
 $Ses = New-Object McKayCarScan.Sesion
 $script:Tarea = $null        # la tarea que está corriendo (conectar, revisar o leer errores)
 $script:TareaVivo = $null    # los datos en vivo
@@ -161,8 +162,9 @@ $cambioModo = {
     $ui.spPuerto.Visibility = if ($ui.rbPuerto.IsChecked) { 'Visible' } else { 'Collapsed' }
     $ui.spWifi.Visibility = if ($ui.rbWifi.IsChecked) { 'Visible' } else { 'Collapsed' }
     $ui.spVirtual.Visibility = if ($ui.rbVirtual.IsChecked) { 'Visible' } else { 'Collapsed' }
+    $ui.spRegistro.Visibility = if ($ui.rbRegistro.IsChecked) { 'Visible' } else { 'Collapsed' }
 }
-foreach ($r in 'rbAuto', 'rbPuerto', 'rbWifi', 'rbVirtual') { $ui[$r].Add_Checked($cambioModo) }
+foreach ($r in 'rbAuto', 'rbPuerto', 'rbWifi', 'rbVirtual', 'rbRegistro') { $ui[$r].Add_Checked($cambioModo) }
 
 function Update-EstadoAuto {
     $o = $Ses.Obd
@@ -170,7 +172,9 @@ function Update-EstadoAuto {
         $nombre = if ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
         $ui.txtAutoNombre.Text = $nombre
         if ($o.EsVirtual) {
-            $ui.txtAutoSub.Text = 'Auto virtual (no es real)'
+            $ui.txtAutoSub.Text = if ($o.EsRegistro) { 'Registro guardado (no es en vivo)' } else { 'Auto virtual (no es real)' }
+            $ui.txtModoPrueba.Text = if ($o.EsRegistro) { 'REGISTRO GUARDADO' } else { 'AUTO VIRTUAL (prueba)' }
+            $ui.txtConVirtual.Text = if ($o.EsRegistro) { 'Es la repetición de un registro guardado: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
             $ui.bdAutoIco.Background = New-Pincel $Pal.WARNT
             $ui.txtAutoIco.Foreground = New-Pincel $Pal.WARN
         } else {
@@ -201,7 +205,11 @@ function Update-EstadoAuto {
 $ui.btnConectar.Add_Click({
     Stop-Vivo
     $ui.bxConError.Visibility = 'Collapsed'
-    if ($ui.rbVirtual.IsChecked) { $modo = 'virtual'; $destino = [string]$ui.cbVirtual.SelectedItem.Tag }
+    if ($ui.rbRegistro.IsChecked) {
+        if (-not $script:RegistroElegido) { $ui.txtConError.Text = 'Primero elegí el archivo del registro.'; $ui.bxConError.Visibility = 'Visible'; return }
+        $modo = 'registro'; $destino = $script:RegistroElegido
+    }
+    elseif ($ui.rbVirtual.IsChecked) { $modo = 'virtual'; $destino = [string]$ui.cbVirtual.SelectedItem.Tag }
     elseif ($ui.rbWifi.IsChecked) { $modo = 'wifi'; $destino = $ui.txtWifi.Text }
     elseif ($ui.rbPuerto.IsChecked) {
         if (-not $ui.cbPuerto.SelectedItem) { $ui.txtConError.Text = 'No hay puertos COM. Enchufá el adaptador y tocá «Actualizar la lista».'; $ui.bxConError.Visibility = 'Visible'; return }
@@ -220,10 +228,43 @@ $ui.btnConectar.Add_Click({
             $ui.txtConPaso.Text = 'Conectado.'
         }
         Update-EstadoAuto
+        Reset-TarjetaRegistro
     }
 })
 $ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto })
 $ui.btnIrRevisar.Add_Click({ Show-Pagina 'navRevisar' })
+
+# --- Registro para revisar: guardar toda la conversación con el adaptador, o abrir una guardada --------------
+$script:RegistroElegido = ''
+$script:RegistroGuardado = ''
+$script:CarpetaRegistros = [Environment]::GetFolderPath('Desktop')
+$TextoRegistro = $ui.txtRegistroEstado.Text
+function Reset-TarjetaRegistro {
+    $ui.bxRegistro.Visibility = if ($Ses.Registrador.Vacio) { 'Collapsed' } else { 'Visible' }
+    $ui.txtRegistroEstado.Text = $TextoRegistro
+    $ui.btnRegistroMostrar.Visibility = 'Collapsed'
+}
+function Set-RegistroElegido([string]$Ruta) {
+    $script:RegistroElegido = $Ruta
+    $ui.txtRegistroElegido.Text = [IO.Path]::GetFileName($Ruta)
+}
+$ui.btnElegirRegistro.Add_Click({
+    $d = New-Object Microsoft.Win32.OpenFileDialog
+    $d.Title = 'Elegí el registro'; $d.Filter = 'Registros de McKay CarScan (*.txt)|*.txt'; $d.InitialDirectory = $script:CarpetaRegistros
+    if ($d.ShowDialog($Win)) { Set-RegistroElegido $d.FileName }
+})
+$ui.btnRegistroGuardar.Add_Click({
+    try {
+        $script:RegistroGuardado = $Ses.GuardarRegistro($script:CarpetaRegistros)
+        $ui.txtRegistroEstado.Text = "Listo, quedó en el Escritorio: $([IO.Path]::GetFileName($script:RegistroGuardado))"
+        $ui.btnRegistroMostrar.Visibility = 'Visible'
+    } catch {
+        $m = $_.Exception; while ($m.InnerException) { $m = $m.InnerException }
+        $ui.txtRegistroEstado.Text = "No se pudo guardar: $($m.Message)"
+        $ui.btnRegistroMostrar.Visibility = 'Collapsed'
+    }
+})
+$ui.btnRegistroMostrar.Add_Click({ if (Test-Path -LiteralPath $script:RegistroGuardado) { Start-Process explorer.exe "/select,`"$($script:RegistroGuardado)`"" } })
 
 # --- Revisar auto usado -------------------------------------------------------------------------------------
 function Show-Resultado($rv) {
@@ -235,7 +276,7 @@ function Show-Resultado($rv) {
     $ui.txtResTitulo.Text = $rv.ResultadoTexto
     $ui.txtResTitulo.Foreground = New-Pincel $nv.Tinta
     $auto = @($rv.Patente, "$($rv.Marca) $($rv.AnioModelo)".Trim(), $rv.Vin) | Where-Object { $_ }
-    $pre = @(if ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
+    $pre = @(if ($rv.EsRegistro) { 'REGISTRO GUARDADO' } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
     $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm')) -join ' · '
     $ui.icHallazgos.ItemsSource = @(foreach ($h in $rv.Hallazgos) {
         $n = Get-Nivel $h.Nivel
@@ -641,7 +682,7 @@ $ui.btnVivo.Add_Click({
 # Prueba de manejo: graba mientras se maneja y después analiza el recorrido
 function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
-    $ui.txtManejoTitulo.Text = $(if ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
+    $ui.txtManejoTitulo.Text = $(if ($r.EsRegistro) { '[Registro guardado] ' } elseif ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $nv.Tinta
     $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · guardada en el historial' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras)
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono } })
@@ -832,6 +873,7 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
 }
 
 [McKayCarScan.Modelos]::ArchivoElegidos = Join-Path $Capturas 'autos-elegidos-prueba.tsv'
+$script:CarpetaRegistros = $Capturas
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 $Win.WindowStartupLocation = 'Manual'; $Win.Left = 0; $Win.Top = 0
 $Win.Show()
@@ -988,6 +1030,44 @@ try {
     Connect-Virtual 'sinrespuesta'
     Test-Que (-not $Ses.Obd -and $ui.bxConError.Visibility -eq 'Visible') "Avisa que el auto no contesta: $($ui.txtConError.Text)"
     Save-Captura '8-sin-respuesta'
+
+    Write-Host '--- Guardar el registro y volver a abrirlo'
+    Show-Pagina 'navInicio'
+    Test-Que ($ui.bxRegistro.Visibility -eq 'Visible') 'Ofrece guardar el registro aunque el auto no haya contestado'
+    Invoke-Clic $ui.btnRegistroGuardar
+    $regFalla = $script:RegistroGuardado
+    Test-Que ((Test-Path $regFalla) -and (Get-Content $regFalla -Raw -Encoding UTF8) -match 'NO CONECT') "Guarda el registro de una conexión que falló: $($ui.txtRegistroEstado.Text)"
+    Connect-Virtual 'fallas'
+    $rvA = Invoke-Revision 'AB123CD' ''
+    Show-Pagina 'navInicio'
+    Invoke-Clic $ui.btnRegistroGuardar
+    $reg = $script:RegistroGuardado
+    $txt = Get-Content $reg -Raw -Encoding UTF8
+    Test-Que ($txt -match "Versión de la app: $([regex]::Escape($Version))" -and $txt -match '# CONECTADO' -and $txt -match '>   0902' -and $txt -match 'Revisión terminada: problema') 'El registro tiene la versión, la conexión y la revisión'
+    Test-Que (-not $txt.Contains('AB123CD') -and -not ($txt -replace ' ', '').Contains('3132333435') -and -not $txt.Contains('12345')) 'El registro no tiene la patente ni el final del chasis'
+    Test-Que ([regex]::Matches($txt, '=== CONEXION').Count -eq 1) 'Después de guardar, la grabación nueva arranca de cero'
+    $ui.pgInicio.ScrollToEnd()
+    Save-Captura '12-registro-guardado'
+    $ui.pgInicio.ScrollToHome()
+    $ui.rbRegistro.IsChecked = $true
+    Invoke-Clic $ui.btnConectar
+    Test-Que ($ui.txtConError.Text -like 'Primero elegí*') 'Si no se eligió el archivo, lo pide'
+    Set-RegistroElegido $reg
+    Invoke-Clic $ui.btnConectar
+    Wait-Tarea 60
+    Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $ui.txtModoPrueba.Text -eq 'REGISTRO GUARDADO') "Abre el registro guardado $($ui.txtConError.Text)"
+    Save-Captura '13-registro-abierto'
+    $rvB = Invoke-Revision 'AB123CD' ''
+    $firma = { param($r) (@($r.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) + @($r.Hallazgos | ForEach-Object { $_.Titulo }) + $r.Resultado + $r.Protocolo + $r.Modo06.Count) -join '|' }
+    Test-Que ((& $firma $rvA) -eq (& $firma $rvB)) 'Al repetirlo da la misma revisión que el original'
+    Test-Que ($rvB.Vin -eq '9BRBD48E2C0000000' -and $rvB.Auto.Modelo -eq 'Corolla') "Igual reconoce el modelo con el chasis tapado ($($rvB.Vin))"
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'REGISTRO GUARDADO' -and $ui.txtResSub.Text -like 'REGISTRO GUARDADO*') 'El informe dice que es un registro, no un auto enchufado'
+    Save-Captura '14-registro-revision'
+    Show-Pagina 'navInicio'
+    Set-RegistroElegido (Join-Path $AppDir 'LICENSE')
+    Invoke-Clic $ui.btnConectar
+    Wait-Tarea 30
+    Test-Que ($ui.txtConError.Text -eq 'Ese archivo no es un registro de McKay CarScan.') 'Avisa si el archivo no es un registro'
 
     Write-Host '--- Buscador y otras pantallas'
     Find-Codigo 'P0301'

@@ -18,7 +18,12 @@ namespace McKayCarScan
         void Escribir(string texto);
         // Lee hasta el '>' del ELM327 o hasta que pase el tiempo. Devuelve lo leído (sin el '>').
         string LeerHastaPrompt(int milisegundos);
-        void Vaciar();
+        // Si la última lectura terminó con el '>' (falso: se acabó el tiempo y la respuesta puede estar cortada)
+        bool Termino { get; }
+        // Tira lo que haya quedado sin leer y lo devuelve (para anotarlo en el registro)
+        string Vaciar();
+        bool EsVirtual { get; }     // no es un auto enchufado ahora: auto virtual o registro guardado
+        bool EsRegistro { get; }    // es la repetición de un registro guardado
     }
 
     // Adaptador por puerto COM: USB (vLinker FS, OBDLink EX, ELM327 USB) o Bluetooth clásico emparejado
@@ -38,15 +43,21 @@ namespace McKayCarScan
         public string Puerto { get { return puerto; } }
         public int Baudios { get { return baudios; } }
         public string Descripcion { get { return string.Format("{0} ({1} bps)", puerto, baudios); } }
+        public bool Termino { get; private set; }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        // Un carácter por byte, sin perder nada: así el registro guarda exactamente lo que llegó
+        public static readonly Encoding Bytes = Encoding.GetEncoding(28591);
 
         public void Abrir()
         {
+            if (sp != null && sp.IsOpen) return;   // Buscar() ya lo deja abierto: abrirlo de nuevo da "acceso denegado"
             sp = new SerialPort(puerto, baudios, Parity.None, 8, StopBits.One);
             sp.ReadTimeout = 200;
             sp.WriteTimeout = 2000;
             sp.DtrEnable = true;
             sp.RtsEnable = true;
-            sp.Encoding = Encoding.ASCII;
+            sp.Encoding = Bytes;
             sp.Open();
         }
 
@@ -58,6 +69,7 @@ namespace McKayCarScan
         public string LeerHastaPrompt(int milisegundos)
         {
             var sb = new StringBuilder();
+            Termino = false;
             var fin = DateTime.UtcNow.AddMilliseconds(milisegundos);
             while (DateTime.UtcNow < fin)
             {
@@ -68,8 +80,8 @@ namespace McKayCarScan
                     {
                         var buf = new byte[n];
                         int leidos = sp.Read(buf, 0, n);
-                        sb.Append(Encoding.ASCII.GetString(buf, 0, leidos));
-                        if (sb.ToString().IndexOf('>') >= 0) break;
+                        sb.Append(Bytes.GetString(buf, 0, leidos));
+                        if (sb.ToString().IndexOf('>') >= 0) { Termino = true; break; }
                     }
                     else Thread.Sleep(5);
                 }
@@ -78,9 +90,9 @@ namespace McKayCarScan
             return sb.ToString().Replace(">", "");
         }
 
-        public void Vaciar()
+        public string Vaciar()
         {
-            try { sp.DiscardInBuffer(); } catch { }
+            try { return sp.BytesToRead > 0 ? sp.ReadExisting() : ""; } catch { return ""; }
         }
 
         public void Dispose()
@@ -90,10 +102,11 @@ namespace McKayCarScan
         }
 
         // Busca el adaptador en todos los puertos COM: prueba cada velocidad y se queda con el primero que contesta como un ELM327
-        public static CanalSerie Buscar(Action<string> avisar)
+        public static CanalSerie Buscar(Action<string> avisar, Registrador reg)
         {
             var puertos = new List<string>(SerialPort.GetPortNames());
             puertos.Sort(StringComparer.OrdinalIgnoreCase);
+            reg.Nota("Puertos que ve Windows: " + (puertos.Count == 0 ? "ninguno" : string.Join(", ", puertos.ToArray())));
             foreach (var p in puertos)
             {
                 foreach (var b in BaudiosComunes)
@@ -103,13 +116,14 @@ namespace McKayCarScan
                     try
                     {
                         c = new CanalSerie(p, b);
-                        c.Abrir();
+                        var r0 = new CanalRegistrado(c, reg);
+                        r0.Abrir();
                         Thread.Sleep(50);
-                        c.Vaciar();
-                        c.Escribir("\r");
-                        c.LeerHastaPrompt(400);
-                        c.Escribir("ATI\r");
-                        string r = c.LeerHastaPrompt(1200);
+                        r0.Vaciar();
+                        r0.Escribir("\r");
+                        r0.LeerHastaPrompt(400);
+                        r0.Escribir("ATI\r");
+                        string r = r0.LeerHastaPrompt(1200);
                         if (r.IndexOf("ELM", StringComparison.OrdinalIgnoreCase) >= 0 || r.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0 || r.IndexOf("OBD", StringComparison.OrdinalIgnoreCase) >= 0)
                             return c;
                     }
@@ -136,6 +150,9 @@ namespace McKayCarScan
         }
 
         public string Descripcion { get { return string.Format("WiFi {0}:{1}", host, puerto); } }
+        public bool Termino { get; private set; }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
 
         public void Abrir()
         {
@@ -156,6 +173,7 @@ namespace McKayCarScan
         public string LeerHastaPrompt(int milisegundos)
         {
             var sb = new StringBuilder();
+            Termino = false;
             var fin = DateTime.UtcNow.AddMilliseconds(milisegundos);
             var buf = new byte[4096];
             while (DateTime.UtcNow < fin)
@@ -164,17 +182,19 @@ namespace McKayCarScan
                 {
                     int n = ns.Read(buf, 0, buf.Length);
                     if (n <= 0) break;
-                    sb.Append(Encoding.ASCII.GetString(buf, 0, n));
-                    if (sb.ToString().IndexOf('>') >= 0) break;
+                    sb.Append(CanalSerie.Bytes.GetString(buf, 0, n));
+                    if (sb.ToString().IndexOf('>') >= 0) { Termino = true; break; }
                 }
                 else Thread.Sleep(5);
             }
             return sb.ToString().Replace(">", "");
         }
 
-        public void Vaciar()
+        public string Vaciar()
         {
-            try { var buf = new byte[4096]; while (ns.DataAvailable) ns.Read(buf, 0, buf.Length); } catch { }
+            var sb = new StringBuilder();
+            try { var buf = new byte[4096]; while (ns.DataAvailable) { int n = ns.Read(buf, 0, buf.Length); if (n <= 0) break; sb.Append(CanalSerie.Bytes.GetString(buf, 0, n)); } } catch { }
+            return sb.ToString();
         }
 
         public void Dispose()
@@ -194,6 +214,9 @@ namespace McKayCarScan
         public CanalVirtual(AutoVirtual auto) { this.auto = auto; }
         public AutoVirtual Auto { get { return auto; } }
         public string Descripcion { get { return "Auto virtual: " + auto.Nombre; } }
+        public bool Termino { get { return true; } }
+        public bool EsVirtual { get { return true; } }
+        public bool EsRegistro { get { return false; } }
         public void Abrir() { }
         public void Escribir(string texto)
         {
@@ -207,7 +230,7 @@ namespace McKayCarScan
             pendiente = "";
             return r.Replace(">", "");
         }
-        public void Vaciar() { pendiente = ""; }
+        public string Vaciar() { pendiente = ""; return ""; }
         public void Dispose() { }
     }
 }

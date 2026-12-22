@@ -81,6 +81,23 @@ Test-Que ($a.Carroceria -eq 'hatchback') "El Gol Trend se dibuja como hatchback 
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
+Write-Host '== 2c. El número de chasis sale tapado del registro'
+# El chasis de prueba es 9BWAB45U8FT987654: no puede quedar nada de T987654
+$cr = [string][char]13
+foreach ($c in @(
+    @('CAN de 11 bits', "7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46${cr}7E8 22 54 39 38 37 36 35 34$cr"),
+    @('CAN de 29 bits', "18 DA F1 10 10 14 49 02 01 39 42 57${cr}18 DA F1 10 21 41 42 34 35 55 38 46${cr}18 DA F1 10 22 54 39 38 37 36 35 34$cr"),
+    @('CAN sin espacios', "7E81014490201394257${cr}7E82141423435553846${cr}7E82254393837363534$cr"),
+    @('sin cabecera', "014${cr}0: 49 02 01 39 42 57${cr}1: 41 42 34 35 55 38 46${cr}2: 54 39 38 37 36 35 34$cr"),
+    @('K-line', "48 6B 10 49 02 01 00 00 00 39 48${cr}48 6B 10 49 02 02 42 57 41 42 2C${cr}48 6B 10 49 02 03 34 35 55 38 07${cr}48 6B 10 49 02 04 46 54 39 38 19${cr}48 6B 10 49 02 05 37 36 35 34 E9$cr"),
+    @('cortada por la mitad', "7E8 10 14 49 02 01 39 42 57${cr}7E8 21 41 42 34 35 55 38 46${cr}7E8 22 54 39 38 3"))) {
+    $t = [McKayCarScan.Chasis]::Tapar($c[1])
+    $junto = $t -replace ' ', ''
+    $quedo = @('5439', '3938', '3837', '3736', '3635', '3534' | Where-Object { $junto.Contains($_) })
+    Test-Que ($t.Length -eq $c[1].Length -and $quedo.Count -eq 0 -and $junto.Contains('4257')) "Tapa el chasis: $($c[0]) $quedo"
+}
+Test-Que (-not [McKayCarScan.Chasis]::Aparece("48 6B 10 41 0C 49 02 53$cr")) 'No confunde las RPM con el chasis'
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'
@@ -120,7 +137,20 @@ foreach ($esc in 'sano', 'fallas') {
                 Test-Que ($rv.Monitores.LuzFalla) 'Ve la luz de falla prendida'
             }
         }
+        # El registro de una conexión por red: se guarda, se vuelve a abrir y tiene que dar lo mismo
+        $arch = $ses.GuardarRegistro($env:TEMP)
         $ses.Desconectar()
+        $ses2 = New-Object McKayCarScan.Sesion
+        $t2 = $ses2.Conectar('registro', $arch); $t2.Esperar(60000)
+        Test-Que (-not $t2.Error) "Abre el registro del emulador ($esc) $($t2.Error)"
+        if (-not $t2.Error) {
+            $r2 = $ses2.Revisar('', '', ''); $r2.Esperar(120000); $rv2 = $r2.Resultado
+            $l1 = @($rv.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' '; $l2 = @($rv2.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) -join ' '
+            Test-Que ($l1 -eq $l2 -and $rv.Resultado -eq $rv2.Resultado -and $rv.Protocolo -eq $rv2.Protocolo -and $rv.Modo06.Count -eq $rv2.Modo06.Count) "El registro repetido da la misma revisión ($esc · $($rv2.Resultado) $l2)"
+            Test-Que ($rv2.EsRegistro -and -not $rv.EsVirtual -and $rv2.Vin -eq ($rv.Vin.Substring(0, 10) + '0000000')) "El chasis sale tapado ($($rv2.Vin))"
+        }
+        $ses2.Desconectar()
+        Remove-Item $arch -ErrorAction SilentlyContinue
     }
     try { $emu.Kill() } catch {}
 }

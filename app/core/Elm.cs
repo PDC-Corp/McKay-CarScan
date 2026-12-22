@@ -21,7 +21,6 @@ namespace McKayCarScan
     public class Elm
     {
         readonly ICanal canal;
-        public readonly List<string> Registro = new List<string>();   // últimas líneas enviadas y recibidas (para "Ver registro")
         public int Protocolo;          // 1..9 según ATDPN (0 = no se sabe)
         public string ProtocoloTexto = "";
         public string Version = "";
@@ -49,20 +48,10 @@ namespace McKayCarScan
             }
         }
 
-        void Anotar(string s)
-        {
-            lock (Registro)
-            {
-                Registro.Add(DateTime.Now.ToString("HH:mm:ss.fff") + "  " + s);
-                if (Registro.Count > 2000) Registro.RemoveRange(0, 500);
-            }
-        }
-
         // Manda un comando y devuelve las líneas útiles de la respuesta
         public List<string> Comando(string cmd, int msEspera)
         {
             canal.Vaciar();
-            Anotar("> " + cmd);
             canal.Escribir(cmd + "\r");
             string r = canal.LeerHastaPrompt(msEspera);
             var lineas = new List<string>();
@@ -73,10 +62,8 @@ namespace McKayCarScan
                 if (l.Equals(cmd, StringComparison.OrdinalIgnoreCase)) continue;   // eco
                 if (l.StartsWith("SEARCHING", StringComparison.OrdinalIgnoreCase)) continue;
                 if (l.StartsWith("BUS INIT", StringComparison.OrdinalIgnoreCase)) { l = l.Substring(8).Trim(' ', '.', ':'); if (l.Length == 0 || l.StartsWith("OK")) continue; }
-                Anotar("< " + l);
                 lineas.Add(l);
             }
-            if (lineas.Count == 0) Anotar("< (sin respuesta)");
             return lineas;
         }
 

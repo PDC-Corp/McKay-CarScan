@@ -27,6 +27,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/ui/Ventana.xaml`, `app/ui/Estilos.xaml` | La ventana. Los estilos vienen de McKay System y los colores se reemplazan en los `{{CLAVE}}`. |
 | `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth, con búsqueda automática), TCP (WiFi) y auto virtual. |
 | `app/core/Elm.cs` | Comandos AT y armado de las respuestas: ISO-TP en CAN 11 y 29 bits, y tramas K-line/J1850. |
+| `app/core/Registro.cs` | Graba toda la conversación con el adaptador (`Registrador`), la guarda en un `.txt`, tapa el número de chasis (`Chasis`) y repite un registro guardado como si fuera un auto (`CanalRepetido`). |
 | `app/core/Pids.cs` | Fórmulas de los PIDs del modo 01, decodificación de los códigos de falla y de los monitores. |
 | `app/core/Obd.cs` | Conectar, leer y hacer la revisión completa. También decodifica el VIN (fabricante y año). |
 | `app/core/Datos.cs` | Base de códigos y el **semáforo**, en `Evaluador`. |
@@ -110,3 +111,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - Si no, los toma del modelo, siempre que todos los motores posibles tengan la misma cantidad.
 - **Dibujos nuevos:** motores en V (V6 y V8) y forma SUV. Las barras de fallas van una por cilindro, en orden. En los V la numeración de los bancos es esquemática y lo dice.
 - **Pendiente:** falta la tabla de VIN de Ford (salvo la Ranger nueva), Fiat, Chevrolet, Peugeot, Citroën, Renault y Nissan. No hay fuentes públicas con VIN completos. Se puede completar con VINs reales de autos que Juan revise.
+
+## 0.5.0 — Registro para revisar (rama `registro-0.5`)
+- **Botón «Guardar registro para revisar»** (Inicio): deja en el Escritorio un `.txt` con todo lo que se habló con el adaptador, tal cual y con tiempos. También sirve cuando la conexión falla, e incluye la búsqueda del adaptador puerto por puerto.
+- **Cuándo se borra:** los intentos se acumulan en la memoria mientras la app está abierta. Después de guardar, la conexión siguiente arranca de cero. Si se cierra la app sin guardar, se pierde.
+- **Privacidad:** no lleva la patente. Los últimos 7 lugares del número de chasis salen en ceros en todos los formatos (CAN de 11 y 29 bits, K-line, sin cabeceras, sin espacios y cortados). Ante la duda tapa de más. El repo es público: igual hay que mirar cada registro antes de subirlo.
+- **«Abrir un registro guardado»:** repite la conversación. Si hay varios intentos usa el último que conectó, primero los de autos reales. Lo que no se preguntó al grabar se contesta «NO DATA». En la app, el informe y el historial queda marcado como registro guardado (`2` en la columna 10 de `historial.tsv`).
+- **Arreglo:** con «buscarlo solo», la app abría dos veces el mismo puerto COM, lo que Windows rechaza. Se corrigió, pero falta confirmarlo con un adaptador enchufado.
+- **Falta de la 0.5.0:** autos virtuales con grabaciones públicas, guía de la primera prueba y búsqueda más rápida.

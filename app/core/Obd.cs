@@ -63,6 +63,7 @@ namespace McKayCarScan
         public List<string> NoSoportado = new List<string>();
         public List<Prueba06> Modo06 = new List<Prueba06>();
         public bool EsVirtual;
+        public bool EsRegistro;   // se leyó de un registro guardado, no del auto enchufado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
     }
@@ -77,7 +78,8 @@ namespace McKayCarScan
         public bool PosibleClon;
         public string AvisoAdaptador = "";
         public string Chip = "";
-        public bool EsVirtual { get { return elm.Canal is CanalVirtual; } }
+        public bool EsVirtual { get { return elm.Canal.EsVirtual; } }
+        public bool EsRegistro { get { return elm.Canal.EsRegistro; } }
 
         public Obd(ICanal canal) { elm = new Elm(canal); }
         public Elm Elm { get { return elm; } }
@@ -331,7 +333,7 @@ namespace McKayCarScan
         public Revision Revisar(Action<string, int> avisar, string patente, string kmTablero)
         {
             if (avisar == null) avisar = delegate { };
-            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, AvisoAdaptador = AvisoAdaptador };
+            var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, EsRegistro = EsRegistro, AvisoAdaptador = AvisoAdaptador };
             avisar("Leyendo la identificación del auto (VIN)...", 5);
             rv.Vin = LeerTextoModo9(0x02);
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }

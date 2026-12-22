@@ -95,10 +95,10 @@
         </Grid>
       </Border>
       <StackPanel Grid.Column="2" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-        <Border x:Name="bxModoPrueba" VerticalAlignment="Center" Background="{{WARNT}}" BorderBrush="{{WARN}}" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Estás conectado a un auto virtual: los datos son simulados">
+        <Border x:Name="bxModoPrueba" VerticalAlignment="Center" Background="{{WARNT}}" BorderBrush="{{WARN}}" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="No hay un auto enchufado: es un auto virtual o un registro guardado">
     <StackPanel Orientation="Horizontal">
       <TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" FontSize="12" Foreground="{{WARN}}" Margin="0,0,6,0"/>
-      <TextBlock Text="AUTO VIRTUAL (prueba)" FontSize="11.5" FontWeight="SemiBold" Foreground="{{WARN}}"/>
+      <TextBlock x:Name="txtModoPrueba" Text="AUTO VIRTUAL (prueba)" FontSize="11.5" FontWeight="SemiBold" Foreground="{{WARN}}"/>
     </StackPanel>
   </Border>
         <Button x:Name="btnMin" Style="{StaticResource Cap}" ToolTip="Minimizar"><TextBlock Style="{StaticResource Ico}" Text="&#xE921;" FontSize="10"/></Button>
@@ -181,6 +181,7 @@
                     <RadioButton x:Name="rbPuerto" GroupName="modo" Content="Elegir el puerto" Margin="0,0,22,8"/>
                     <RadioButton x:Name="rbWifi" GroupName="modo" Content="WiFi" Margin="0,0,22,8"/>
                     <RadioButton x:Name="rbVirtual" GroupName="modo" Content="Auto virtual (para probar)" Margin="0,0,22,8"/>
+                    <RadioButton x:Name="rbRegistro" GroupName="modo" Content="Abrir un registro guardado" Margin="0,0,22,8"/>
                   </WrapPanel>
                   <StackPanel x:Name="spPuerto" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
                     <ComboBox x:Name="cbPuerto" Width="150"/>
@@ -194,6 +195,10 @@
                   <StackPanel x:Name="spVirtual" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
                     <ComboBox x:Name="cbVirtual" Width="420"/>
                   </StackPanel>
+                  <DockPanel x:Name="spRegistro" Margin="0,6,0,0" Visibility="Collapsed">
+                    <Button x:Name="btnElegirRegistro" Style="{StaticResource BtnSm}" Content="Elegir el archivo..."/>
+                    <TextBlock x:Name="txtRegistroElegido" Style="{StaticResource Mute}" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Todavía no elegiste ninguno."/>
+                  </DockPanel>
                   <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal">
@@ -225,6 +230,18 @@
                   <Button x:Name="btnIrRevisar" Grid.Column="1" Style="{StaticResource BtnAcc}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D5;" FontSize="14" Margin="0,0,8,0"/><TextBlock Text="Revisar este auto"/></StackPanel>
                   </Button>
+                </Grid>
+              </ContentControl>
+
+              <ContentControl x:Name="bxRegistro" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Text="¿Algo no anduvo o querés que lo revisen?" Style="{StaticResource H2}"/>
+                    <TextBlock x:Name="txtRegistroEstado" Style="{StaticResource Mute}" FontSize="13" Margin="0,6,16,0" TextWrapping="Wrap" Text="La app viene grabando todo lo que habló con el adaptador. Guardalo en un archivo y pasalo. No lleva la patente, y el final del número de chasis va tapado."/>
+                    <Button x:Name="btnRegistroMostrar" Style="{StaticResource BtnLink}" Content="Mostrar el archivo" HorizontalAlignment="Left" Margin="0,4,0,0" Visibility="Collapsed"/>
+                  </StackPanel>
+                  <Button x:Name="btnRegistroGuardar" Grid.Column="1" Style="{StaticResource Btn}" VerticalAlignment="Center" Content="Guardar registro para revisar"/>
                 </Grid>
               </ContentControl>
 
@@ -592,7 +609,7 @@
                   <Grid>
                     <StackPanel>
                       <TextBlock Text="Registro del adaptador" Style="{StaticResource H2}"/>
-                      <TextBlock Style="{StaticResource Mute}" Margin="0,4,0,0" Text="Todo lo que la app le pidió al auto y lo que contestó. Sirve si algo no anda."/>
+                      <TextBlock Style="{StaticResource Mute}" Margin="0,4,0,0" Text="Lo último que la app le pidió al auto y lo que contestó. Para guardar todo, usá «Guardar registro para revisar» en Inicio."/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                       <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar"/>

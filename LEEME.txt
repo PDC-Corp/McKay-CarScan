@@ -20,6 +20,12 @@ SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay autos de mentira
 con fallas, con errores recién borrados, un auto viejo y uno sano.
 
+SI ALGO NO ANDA
+En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
+texto en el Escritorio con todo lo que se habló con el adaptador, aunque no haya
+conectado. No lleva la patente, y el final del número de chasis va tapado.
+Para volver a verlo, elegí "Abrir un registro guardado".
+
 La app solo lee: no borra errores ni cambia nada en el auto.
 Lo que muestra es lo que las computadoras del auto informan por OBD-II.
 No reemplaza la revisión de un mecánico.
