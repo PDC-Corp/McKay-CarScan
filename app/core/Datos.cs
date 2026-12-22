@@ -114,7 +114,7 @@ namespace McKayCarScan
                 if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente") graves++;
             }
             if (rv.FaltaLeer.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Este registro no tiene la revisión completa" : "No se pudieron leer todos los errores", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Este registro no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
             if (rv.Codigos.Count == 0)
             {
                 if (rv.FaltaLeer.Count == 0)
@@ -185,11 +185,13 @@ namespace McKayCarScan
             {
                 double rpm = Valor(rv, 0x0C);
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
+                bool noSeSabe = double.IsNaN(rpm);
                 double v = rv.TensionBateria;
-                if (enMarcha && v < 13.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
+                if (enMarcha && v >= 12.4 && v < 13.0) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: tendría que subir." });
+                else if (enMarcha && v < 12.4) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
                 else if (enMarcha && v > 15.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
-                else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = "Con el motor apagado una batería sana tiene unos 12,6 V. Puede estar gastada o descargada." });
-                else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : "Medido con el motor apagado." });
+                else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el motor apagado una batería sana tiene unos 12,6 V. Puede estar gastada o descargada." });
+                else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado." });
             }
             double temp = Valor(rv, 0x05);
             if (!double.IsNaN(temp) && temp >= 110)

@@ -166,7 +166,10 @@ namespace McKayCarScan
         // Solo devuelve respuestas a ESE pedido: si llega la de otro, se pone al día y pregunta de nuevo.
         public List<Mensaje> Pedir(string pedido, int msEspera)
         {
-            bool huboLenta = false;
+            bool huboLenta = false, huboDano = false, esperado = false;
+            var juntados = new List<Mensaje>();      // lo bueno de los intentos anteriores: un intento peor no lo borra
+            byte servicio = Convert.ToByte(pedido.Substring(0, 2), 16);
+            EcusPendientes.Clear();
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
@@ -174,12 +177,19 @@ namespace McKayCarScan
                 bool ajeno = false, negado = false, limpio = !atrasado;
                 huboLenta |= lenta;
                 danada = false;
+                EcusPendientes.Clear();
                 foreach (var m in ArmarMensajes(lineas, pedido))
                 {
                     if (Corresponde(m, pedido)) buenos.Add(m);
-                    else if (m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == Convert.ToByte(pedido.Substring(0, 2), 16)) negado = true;
+                    else if (m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == servicio)
+                    {
+                        // 7F: "no". Pero 21 (ocupada), 22 (ahora no puede) y 78 (esperá, estoy en eso) no quieren decir que no tenga el dato
+                        int motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10;
+                        if (motivo == 0x21 || motivo == 0x22 || motivo == 0x23 || motivo == 0x78) EcusPendientes.Add(m.Ecu); else negado = true;
+                    }
                     else ajeno = true;
                 }
+                foreach (var m in buenos) EcusPendientes.Remove(m.Ecu);
                 if (buenos.Count > 0) busCaido = false;
                 else if (intento == 0 && !busCaido && BusCortado(lineas))
                 {
@@ -188,20 +198,33 @@ namespace McKayCarScan
                     System.Threading.Thread.Sleep(1500);
                     continue;
                 }
-                if (danada && intento == 0) continue;   // llegó algo dañado: se pide una vez más
-                if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, danada, intento > 0, huboLenta); return buenos; }
-                foreach (var l in lineas)
+                // Se quedan los mensajes nuevos, y de las computadoras que esta vez no contestaron, los de antes
+                foreach (var j in juntados) if (!buenos.Exists(delegate(Mensaje x) { return x.Ecu == j.Ecu; })) buenos.Add(j);
+                bool otraVez = danada && intento == 0;             // llegó algo dañado: se pide una vez más
+                if (!otraVez && EcusPendientes.Count > 0 && intento < 3) { otraVez = true; esperado = true; }
+                foreach (var l in lineas) if (l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase)) ajeno = true;
+                if (!otraVez && ajeno && buenos.Count == 0 && intento == 0) { otraVez = true; atrasado = true; }
+                if (otraVez)
                 {
-                    if (l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase)) ajeno = true;
-                    if (!negado && !l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase)) limpio = false;
+                    huboDano = huboDano || danada;
+                    juntados = buenos;
+                    if (esperado) System.Threading.Thread.Sleep(400);
+                    continue;
                 }
-                if (ajeno && intento == 0) { atrasado = true; continue; }
-                UltimaLectura = limpio && !ajeno && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
+                // Dañada: la última vez también llegó mal, o hubo que quedarse con lo del intento dañado
+                UltimaDanada = danada || (huboDano && lineas.TrueForAll(EsError));
+                if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, UltimaDanada, intento > 0, huboLenta); return buenos; }
+                foreach (var l in lineas) if (!negado && !l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase)) limpio = false;
+                UltimaLectura = limpio && !ajeno && !huboDano && !danada && EcusPendientes.Count == 0 && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
                 Anotar(pedido, false, intento > 0, huboLenta);
                 if (Pedidos != null) Pedidos[Pedidos.Count - 1].Ajena = ajeno;
                 return buenos;
             }
         }
+
+        // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
+        public bool UltimaDanada;
+        public readonly HashSet<string> EcusPendientes = new HashSet<string>();
 
         static bool BusCortado(List<string> lineas)
         {
@@ -228,7 +251,12 @@ namespace McKayCarScan
             var tramas = new List<KeyValuePair<string, byte[]>>();
             foreach (var l in lineas)
             {
-                if (EsError(l)) continue;
+                if (EsError(l))
+                {
+                    // Un error al lado de datos buenos: a otra computadora se le cortó la respuesta
+                    if (!l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase) && !l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase) && l != "?") danada = true;
+                    continue;
+                }
                 byte[] b = Hex(l);
                 if (b == null) { danada = true; continue; }   // ej. "7E8 03 41 05 <DATA ERROR"
                 if (EsCan)
@@ -302,7 +330,8 @@ namespace McKayCarScan
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
-                    if ((d[0] & 0x0F) != sigue[t.Key]) danada = true;   // falta un pedazo en el medio
+                    // Falta un pedazo en el medio: se corta ahí. Seguir correría los bytes e inventaría códigos que no existen
+                    if ((d[0] & 0x0F) != sigue[t.Key]) { danada = true; sigue[t.Key] = -1; continue; }
                     sigue[t.Key] = ((d[0] & 0x0F) + 1) & 0x0F;
                     for (int i = 1; i < d.Length; i++) armando[t.Key].Add(d[i]);
                 }

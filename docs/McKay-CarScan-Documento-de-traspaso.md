@@ -148,5 +148,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Conectar y revisar es un solo paso:** al conectar arranca `Start-Revision` sola. Patente, km y notas se agregan antes o después con `Sesion.Completar`, que vuelve a evaluar y reescribe el informe sin preguntarle nada al auto. Si el VIN es otro, lo escrito para el auto anterior se borra.
   - **Ventana:** `Ubicacion` (en `app/core/Ventana.cs`) la hace entrar entera en la pantalla, centrada, y recuerda cómo quedó en `ventana.txt`.
   - **Rueda del mouse:** `Rueda` mueve según cuánto gira. WPF movía 48 píxeles por aviso, sin mirar el giro, y con ruedas finas o touchpads se iba muy rápido.
+- **0.5.1 — Revisión final (rama `revision-0.5.1`)**, hecha por un agente aparte sobre todo lo nuevo:
+  - **Nunca verde sin leer:** la luz de falla junta a todas las computadoras y exige la del motor. En CAN la del motor tiene que contestar los errores. `7F xx 78/21/22/23` quiere decir «esperá», no «no lo tengo»: se insiste. Lo cortado o dañado cuenta como no leído. Si falta algún error, se pregunta de nuevo por la luz, por si cortaron el contacto.
+  - **Una trama perdida** corta el mensaje ahí: antes corría los bytes e inventaba códigos.
+  - **Datos de cada auto:** cada casillero sabe si lo escrito ya se usó (`$script:Editado`). Lo usado solo se conserva si el chasis es el mismo. Al conectar o si falla la revisión se limpian todas las pantallas (`Clear-Auto`).
+  - **Historial:** `Actualizar` escribe lo nuevo antes de borrar lo viejo, y avisa si no pudo.
+  - **Carga:** rojo por debajo de 12,4 V en marcha y ámbar hasta 13 V, por los alternadores inteligentes. En la prueba de manejo no cuenta una lectura suelta.
 - **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
 - **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.

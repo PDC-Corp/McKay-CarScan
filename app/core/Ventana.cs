@@ -110,6 +110,7 @@ namespace McKayCarScan
         {
             foreach (var sv in new List<ScrollViewer>(moviendo.Keys))
             {
+                moviendo[sv].Y = Math.Min(moviendo[sv].Y, sv.ScrollableHeight);   // la página pudo achicarse mientras se movía
                 double falta = moviendo[sv].Y - sv.VerticalOffset;
                 if (Math.Abs(falta) < 1 || !sv.IsVisible) { if (sv.IsVisible) sv.ScrollToVerticalOffset(moviendo[sv].Y); moviendo.Remove(sv); }
                 else sv.ScrollToVerticalOffset(sv.VerticalOffset + falta * 0.4);

@@ -109,6 +109,10 @@ namespace McKayCarScan
         string buffer = "";
         public Dictionary<string, int> Demoras = new Dictionary<string, int>();        // pedido -> cuánto tarda
         public Dictionary<string, string> Fijas = new Dictionary<string, string>();    // pedido -> respuesta a mano
+        public Dictionary<string, Queue<string>> Secuencias = new Dictionary<string, Queue<string>>();   // pedido -> una respuesta distinta cada vez
+        public string ApagadoDesde = "";   // desde este pedido el auto no contesta más (cortaron el contacto)
+        bool apagado;
+        public void Secuencia(string pedido, params string[] rs) { var q = new Queue<string>(); foreach (var x in rs) q.Enqueue(x + "\r\r>"); Secuencias[pedido] = q; }
         public string MudoDesde = "";      // desde este pedido no contesta nunca más
         bool mudo;
         public List<string> Pedidos = new List<string>();
@@ -139,6 +143,9 @@ namespace McKayCarScan
             }
             int d; if (!Demoras.TryGetValue(c, out d)) d = 1;
             string r; if (!Fijas.TryGetValue(c, out r)) r = auto.Responder(c);
+            Queue<string> sec; if (Secuencias.TryGetValue(c, out sec) && sec.Count > 0) r = sec.Dequeue();
+            if (c == ApagadoDesde) apagado = true;
+            if (apagado && !c.StartsWith("AT")) r = "NO DATA\r\r>";
             libre = Math.Max(libre, ahora) + d;
             cola.Enqueue(new KeyValuePair<long, string>(libre, r));
         }

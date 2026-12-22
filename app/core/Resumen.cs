@@ -117,7 +117,7 @@ namespace McKayCarScan
             {
                 if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente"))
                     Subir(z, "motor", h.Nivel, h.Titulo);
-                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Tensión muy alta") || h.Titulo.StartsWith("Batería baja"))
+                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión muy alta") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);
                 if (h.Titulo.StartsWith("Batería bien")) Subir(z, "bateria", "ok", h.Titulo);
             }
@@ -144,7 +144,7 @@ namespace McKayCarScan
             if (double.IsNaN(rv.TensionBateria) || !enMarcha) l.Add(Desconocida("bateria", "Batería / carga", enMarcha ? "No hay dato de tensión" : "Con el motor apagado no se puede saber si carga"));
             else
             {
-                bool mal = rv.TensionBateria < 13.0 || rv.TensionBateria > 15.0;
+                bool mal = rv.TensionBateria < 12.4 || rv.TensionBateria > 15.0;
                 l.Add(new Luz { Id = "bateria", Nombre = "Batería / carga", Estado = mal ? "encendida" : "apagada", Fuente = "Calculada", Nivel = "problema", Detalle = string.Format(ci, "Según la tensión con el motor en marcha ({0:N1} V)", rv.TensionBateria) });
             }
             l.Add(Desconocida("aceite", "Presión de aceite", "No se lee por OBD estándar"));

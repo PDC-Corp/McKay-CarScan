@@ -185,10 +185,23 @@ namespace McKayCarScan
         static readonly string[] Nafta = { "Catalizador", "Catalizador calefaccionado", "Sistema de evaporación (EVAP)", "Aire secundario", "Aire acondicionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "EGR / VVT" };
         static readonly string[] NombresDiesel = { "Catalizador NMHC", "NOx / SCR (urea)", "", "Presión del turbo", "", "Sensor de gases de escape", "Filtro de partículas (DPF)", "EGR / VVT" };
 
+        // Varias computadoras (motor, caja): la luz está prendida si alguna la pide, los errores se suman
+        // y un autochequeo está completo solo si lo está en todas
+        public void Sumar(EstadoMonitores o)
+        {
+            LuzFalla |= o.LuzFalla;
+            CantidadCodigos += o.CantidadCodigos;
+            foreach (var m in o.Lista)
+            {
+                var x = Lista.Find(delegate(Monitor y) { return y.Nombre == m.Nombre; });
+                if (x == null) Lista.Add(m); else x.Completo &= m.Completo;
+            }
+        }
+
         public static EstadoMonitores Desde(byte[] d)
         {
+            if (d == null || d.Length < 4) return null;     // cortado: no se sabe, que no es lo mismo que "apagada"
             var e = new EstadoMonitores();
-            if (d == null || d.Length < 4) return e;
             e.LuzFalla = (d[0] & 0x80) != 0;
             e.CantidadCodigos = d[0] & 0x7F;
             e.Diesel = (d[1] & 0x08) != 0;

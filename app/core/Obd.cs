@@ -142,13 +142,7 @@ namespace McKayCarScan
             if (int.TryParse(dpn, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out p)) elm.Protocolo = p;
             elm.ProtocoloTexto = Elm.NombreProtocolo(elm.Protocolo);
             avisar("Viendo qué datos ofrece el auto...", 45);
-            LeerSoportados(elm.ArmarMensajes(r, "0100"), 0x00);
-            for (int baseP = 0x20; baseP <= 0xC0; baseP += 0x20)
-            {
-                if (!soportados.Contains(baseP)) break;
-                LeerSoportados(elm.Pedir("01" + baseP.ToString("X2"), 2000), baseP);
-            }
-            foreach (var m in elm.ArmarMensajes(r, "0100")) if (!NombreEcu.ContainsKey(m.Ecu)) NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu);
+            LeerMapas(elm.ArmarMensajes(r, "0100"));
             elm.Configuracion = new List<string> { "ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP" + elm.Protocolo.ToString("X"), espera };
             Conectado = true;
             avisar("Conectado", 100);
@@ -179,6 +173,37 @@ namespace McKayCarScan
             }
             else if (faltan.Count == 1 || v21)
                 AvisoAdaptador = "El adaptador dice ser «" + elm.Version + "». Muchos clones se presentan así; por ahora contesta bien.";
+        }
+
+        readonly List<string> ecus = new List<string>();     // las que contestaron el 0100
+        bool mapasIncompletos;                               // no se pudo leer toda la lista de datos que ofrece el auto
+        string vinConectado = "";
+
+        void LeerMapas(List<Mensaje> primero)
+        {
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear();
+            mapasIncompletos = false;
+            LeerSoportados(primero, 0x00);
+            foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
+            for (int baseP = 0x20; baseP <= 0xC0; baseP += 0x20)
+            {
+                if (!soportados.Contains(baseP)) break;
+                string ped = "01" + baseP.ToString("X2");
+                var ms = elm.Pedir(ped, 2000);
+                if (ms.Count == 0) { Thread.Sleep(200); ms = elm.Pedir(ped, 3000); }
+                if (ms.Count == 0) { mapasIncompletos = true; break; }
+                LeerSoportados(ms, baseP);
+            }
+        }
+
+        // La computadora del motor: la que nunca puede faltar cuando se leen los errores
+        string EcuMotor
+        {
+            get
+            {
+                foreach (var e in ecus) if (AdivinarModulo(e) == "Motor") return e;
+                return ecus.Count > 0 ? ecus[0] : "";
+            }
         }
 
         void LeerSoportados(List<Mensaje> ms, int baseP)
@@ -249,62 +274,106 @@ namespace McKayCarScan
             return null;
         }
 
+        // Junta lo que dicen todas las computadoras. Sin la del motor no vale: null = no se sabe
         public EstadoMonitores LeerMonitores()
         {
-            var d = LeerCrudo("0101", 0x41, 0x01) ?? LeerCrudo("0101", 0x41, 0x01);
-            return d == null ? null : EstadoMonitores.Desde(d);
+            for (int intento = 0; intento < 3; intento++)
+            {
+                EstadoMonitores todo = null, motor = null;
+                foreach (var m in elm.Pedir("0101", intento == 0 ? 1500 : 3000))
+                {
+                    var e = EstadoMonitores.Desde(Elm.Sub(m.Datos, 2, m.Datos.Length - 2));
+                    if (e == null) continue;
+                    if (m.Ecu == EcuMotor || EcuMotor.Length == 0) motor = e; else if (todo == null) todo = e; else todo.Sumar(e);
+                }
+                if (motor != null) { if (todo != null) motor.Sumar(todo); return motor; }
+                Thread.Sleep(150);
+            }
+            return null;
         }
 
         string espera = "ATST32";
-        readonly Dictionary<string, Lectura> lecturas = new Dictionary<string, Lectura>();   // cómo salió la última lectura de cada tipo de error
-        public Lectura ComoSalio(string modo) { Lectura l; return lecturas.TryGetValue(modo, out l) ? l : Lectura.Fallo; }
+        // Cómo salió la última lectura de cada tipo de error. Incompleta: algo llegó, pero puede faltar una parte
+        class LecturaDeErrores { public Lectura Como = Lectura.Fallo; public bool Incompleta; public string Falta = ""; }
+        readonly Dictionary<string, LecturaDeErrores> lecturas = new Dictionary<string, LecturaDeErrores>();
+        LecturaDeErrores Salio(string modo) { LecturaDeErrores l; return lecturas.TryGetValue(modo, out l) ? l : new LecturaDeErrores(); }
+        public Lectura ComoSalio(string modo) { return Salio(modo).Como; }
+        public bool Incompleta(string modo) { return Salio(modo).Incompleta; }
 
         // Qué no se pudo saber de los errores. Vacío = se leyó todo lo importante.
-        // Los autos viejos (sin CAN) pueden no contestar cuando no tienen errores: ahí manda la cantidad que informa la luz de falla.
+        // mon: la luz de falla leída DESPUÉS de los errores. Un auto puede no contestar los errores cuando no tiene,
+        // pero eso solo vale si sigue contestando y además informa cero.
         public List<string> QueFaltaLeer(EstadoMonitores mon, List<CodigoLeido> codigos)
         {
             var f = new List<string>();
             int guardados = 0;
             foreach (var c in codigos) if (c.Tipo == "Guardado") guardados++;
-            if (NoSeGrabo("03") || (guardados == 0 && mon != null && mon.CantidadCodigos > 0) || ComoSalio("03") == Lectura.Fallo || (ComoSalio("03") == Lectura.Nada && mon == null)) f.Add("los errores guardados");
-            if (NoSeGrabo("07") || ComoSalio("07") == Lectura.Fallo) f.Add("los errores pendientes");
+            if (NoSeGrabo("03") || FaltaAlgo("03", mon) || (guardados == 0 && mon != null && mon.CantidadCodigos > 0)) f.Add("los errores guardados");
+            if (NoSeGrabo("07") || FaltaAlgo("07", mon)) f.Add("los errores pendientes");
+            // Muchos autos no tienen los permanentes: solo cuenta si se cortó, no si dijo que no los tiene
+            if (!NoSeGrabo("0A") && lecturas.ContainsKey("0A") && (ComoSalio("0A") == Lectura.Fallo || Incompleta("0A"))) f.Add("los errores permanentes");
             if (NoSeGrabo("0101") || mon == null) f.Add("la luz de falla");
             return f;
+        }
+
+        bool FaltaAlgo(string modo, EstadoMonitores mon)
+        {
+            var l = Salio(modo);
+            return l.Como == Lectura.Fallo || l.Incompleta || (l.Como == Lectura.Nada && mon == null);
         }
 
         // Modo 03 (guardados), 07 (pendientes), 0A (permanentes)
         public List<CodigoLeido> LeerCodigos(string modo, string tipo)
         {
             var res = new List<CodigoLeido>();
+            var l = new LecturaDeErrores();
+            lecturas[modo] = l;
             byte esperado = (byte)(Convert.ToByte(modo, 16) + 0x40);
-            var ms = elm.Pedir(modo, 4000);
-            if (ms.Count == 0)
+            var limpias = new HashSet<string>();    // computadoras que contestaron bien
+            bool mal = false;
+            for (int intento = 0; intento < 3; intento++)
             {
-                // Puede ser un auto lento: se pregunta de nuevo con la espera más larga que permite el adaptador
-                Thread.Sleep(200);
-                elm.Comando("ATSTFF", 800);
-                ms = elm.Pedir(modo, 8000);
-                var como = elm.UltimaLectura;
-                elm.Comando(espera, 800);
-                elm.UltimaLectura = como;
-            }
-            lecturas[modo] = elm.UltimaLectura;
-            foreach (var m in ms)
-            {
-                if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
-                int desde = 1;
-                // En CAN el primer byte después del servicio es la cantidad de códigos
-                if (elm.EsCan && m.Datos.Length % 2 == 0) desde = 2;
-                for (int i = desde; i + 1 < m.Datos.Length; i += 2)
+                if (intento == 1)
                 {
-                    string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]);
-                    if (c == null) continue;
-                    bool repetido = false;
-                    foreach (var x in res) if (x.Codigo == c && x.Ecu == m.Ecu) repetido = true;
-                    if (repetido) continue;
-                    res.Add(new CodigoLeido { Codigo = c, Tipo = tipo, Ecu = m.Ecu, Modulo = Modulo(m.Ecu), Info = CodigosDb.Buscar(c) });
+                    // Puede ser un auto lento: se pregunta de nuevo con la espera más larga que permite el adaptador
+                    Thread.Sleep(200);
+                    elm.Comando("ATSTFF", 800);
                 }
+                var ms = elm.Pedir(modo, intento == 0 ? 4000 : 8000);
+                var como = elm.UltimaLectura;
+                bool malAhora = elm.UltimaDanada || elm.EcusPendientes.Count > 0 || como == Lectura.Fallo;
+                foreach (var m in ms)
+                {
+                    if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
+                    int desde = 1;
+                    // En CAN el primer byte después del servicio es la cantidad de códigos: si promete más de los que trae, vino cortado
+                    if (elm.EsCan && m.Datos.Length % 2 == 0)
+                    {
+                        desde = 2;
+                        if ((m.Datos.Length - 2) / 2 < m.Datos[1]) malAhora = true;
+                    }
+                    for (int i = desde; i + 1 < m.Datos.Length; i += 2)
+                    {
+                        string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]);
+                        if (c == null) continue;
+                        bool repetido = false;
+                        foreach (var x in res) if (x.Codigo == c && x.Ecu == m.Ecu) repetido = true;
+                        if (repetido) continue;
+                        res.Add(new CodigoLeido { Codigo = c, Tipo = tipo, Ecu = m.Ecu, Modulo = Modulo(m.Ecu), Info = CodigosDb.Buscar(c) });
+                    }
+                    if (!malAhora) limpias.Add(m.Ecu);
+                }
+                if (como == Lectura.Leida) l.Como = Lectura.Leida;
+                else if (como == Lectura.Nada && l.Como == Lectura.Fallo) l.Como = Lectura.Nada;
+                mal = malAhora && !(limpias.Count > 0 && limpias.Contains(EcuMotor));
+                // En CAN la del motor siempre tiene que contestar, aunque sea "ninguno". En los permanentes, no: muchas no los tienen
+                bool faltaMotor = elm.EsCan && l.Como == Lectura.Leida && modo != "0A" && EcuMotor.Length > 0 && !limpias.Contains(EcuMotor);
+                l.Incompleta = l.Como == Lectura.Leida && (mal || faltaMotor);
+                if (l.Como == Lectura.Leida && !l.Incompleta) break;
+                if (como == Lectura.Nada && !mal && !faltaMotor && intento >= 1) break;
             }
+            if (l.Como == Lectura.Nada && mal) l.Como = Lectura.Fallo;
+            elm.Comando(espera, 800);
             return res;
         }
 
@@ -413,6 +482,13 @@ namespace McKayCarScan
             rv.Vin = LeerTextoModo9(0x02);
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
             Cerrar(q, "chasis", i0);
+            // Se pasó el adaptador a otro auto sin desconectar (o la lista quedó a medias): se lee de nuevo qué ofrece este
+            if (mapasIncompletos || (rv.Vin.Length > 0 && vinConectado.Length > 0 && rv.Vin != vinConectado))
+            {
+                var m0 = elm.Pedir("0100", 5000);
+                if (m0.Count > 0) LeerMapas(m0);
+            }
+            if (rv.Vin.Length > 0) vinConectado = rv.Vin;
             if (rv.Vin.Length > 0 && (rv.Vin.Length != 17 || rv.Vin.IndexOfAny(new[] { 'I', 'O', 'Q', ' ' }) >= 0)) q.Poner("chasis", "dudoso", "Llegó, pero no tiene la forma de un número de chasis. Comparalo con la cédula.");
             var cal = LeerTextoModo9(0x04);
             if (cal.Length > 0) rv.Calibraciones.Add(cal);
@@ -443,18 +519,11 @@ namespace McKayCarScan
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("03", "Guardado"));
             Cerrar(q, "guardados", i0);
-            var falta = QueFaltaLeer(rv.Monitores, rv.Codigos);
-            if (falta.Contains("los errores guardados")) q.Poner("guardados", "fallo", NoSeGrabo("03") ? "Este registro no los tiene." : rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene " + rv.Monitores.CantidadCodigos + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
-            else if (q.Paso("guardados").Estado == "noinforma") q.Poner("guardados", "ok", "El auto no tiene ninguno.");
-
             avisar("Buscando errores pendientes...", 42);
             q.Poner("pendientes", "encurso", "");
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("07", "Pendiente"));
             Cerrar(q, "pendientes", i0);
-            if (NoSeGrabo("07")) q.Poner("pendientes", "fallo", "Este registro no los tiene.");
-            else if (q.Paso("pendientes").Estado == "fallo") q.Poner("pendientes", "fallo", "No llegaron. Puede haber una falla nueva que no estás viendo.");
-
             avisar("Buscando errores permanentes (no se pueden borrar)...", 52);
             q.Poner("permanentes", "encurso", "");
             i0 = elm.Pedidos.Count;
@@ -462,10 +531,29 @@ namespace McKayCarScan
             Cerrar(q, "permanentes", i0);
             if (q.Paso("permanentes").Estado == "noinforma") q.Poner("permanentes", "noinforma", "Es normal en autos anteriores a 2010.");
 
-            rv.FaltaLeer = QueFaltaLeer(rv.Monitores, rv.Codigos);
+            // Se pregunta de nuevo por la luz: si ya no contesta (se cortó el contacto), que no haya errores no quiere decir nada
+            bool alguno = ComoSalio("03") != Lectura.Leida || ComoSalio("07") != Lectura.Leida || Incompleta("03") || Incompleta("07");
+            var despues = alguno ? LeerMonitores() : rv.Monitores;
+            if (rv.Monitores == null && despues != null) { rv.Monitores = despues; q.Poner("luz", "ok", "Costó, pero llegó bien."); }
+            rv.FaltaLeer = QueFaltaLeer(despues, rv.Codigos);
+            if (rv.Monitores != null && despues == null) rv.FaltaLeer.Remove("la luz de falla");
+            int cant = rv.Monitores == null ? 0 : rv.Monitores.CantidadCodigos;
+            string parte = "Llegó una parte: puede haber más.";
+            if (rv.FaltaLeer.Contains("los errores guardados"))
+            {
+                bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Guardado"; });
+                q.Poner("guardados", hay ? "dudoso" : "fallo", NoSeGrabo("03") ? "Este registro no los tiene." : hay ? parte : cant > 0 ? "El auto avisa que tiene " + cant + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
+            }
+            else if (q.Paso("guardados").Estado != "ok") q.Poner("guardados", "ok", ComoSalio("03") == Lectura.Nada ? "El auto no tiene ninguno." : "Costó, pero llegó bien.");
+            if (rv.FaltaLeer.Contains("los errores pendientes"))
+            {
+                bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Pendiente"; });
+                q.Poner("pendientes", hay ? "dudoso" : "fallo", NoSeGrabo("07") ? "Este registro no los tiene." : hay ? parte : "No llegaron. Puede haber una falla nueva que no estás viendo.");
+            }
+            if (rv.FaltaLeer.Contains("los errores permanentes")) q.Poner("permanentes", "fallo", "No llegaron. Sirven para saber si borraron los errores.");
             rv.RegistroIncompleto = NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101");
             if (ComoSalio("07") == Lectura.Nada) rv.NoSoportado.Add("Errores pendientes");
-            if (ComoSalio("0A") != Lectura.Leida) rv.NoSoportado.Add("Errores permanentes");
+            if (ComoSalio("0A") == Lectura.Nada) rv.NoSoportado.Add("Errores permanentes");
 
             avisar("Leyendo los contadores desde el último borrado...", 62);
             q.Poner("contadores", "encurso", "");
@@ -476,6 +564,7 @@ namespace McKayCarScan
             rv.KmConLuz = Leer(0x21);
             rv.MinutosConLuz = Leer(0x4D);
             Cerrar(q, "contadores", i0);
+            if (mapasIncompletos) q.Poner("contadores", "fallo", "El auto no terminó de decir qué datos ofrece: no se sabe si los tiene.");
 
             avisar("Buscando el odómetro (no todos los autos lo informan)...", 72);
             q.Poner("km", "encurso", "");
@@ -518,6 +607,7 @@ namespace McKayCarScan
                 if (Pids.Imposible(pid, v.Valor)) raros.Add(v.Nombre + " (" + v.Texto + ")");
             }
             Cerrar(q, "motor", i0);
+            if (q.Paso("motor").Estado == "fallo") rv.FaltaLeer.Add("los datos del motor");
             if (raros.Count > 0)
             {
                 string antes = q.Paso("motor").Estado == "ok" ? "" : q.Paso("motor").Detalle + " ";

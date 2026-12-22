@@ -63,6 +63,7 @@ namespace McKayCarScan
 
             double km = 0, mezSum = 0; int mezN = 0;
             var rpmRalenti = new List<double>();
+            var volts = new List<double>();
             for (int i = 0; i < ms.Count; i++)
             {
                 var m = ms[i];
@@ -71,7 +72,7 @@ namespace McKayCarScan
                 if (!double.IsNaN(rpm)) r.RpmMax = Math.Max(r.RpmMax, rpm);
                 if (!double.IsNaN(t)) { r.TempMax = double.IsNaN(r.TempMax) ? t : Math.Max(r.TempMax, t); r.TempFinal = t; }
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 400;
-                if (enMarcha && !double.IsNaN(volt)) { r.VoltMin = double.IsNaN(r.VoltMin) ? volt : Math.Min(r.VoltMin, volt); r.VoltMax = double.IsNaN(r.VoltMax) ? volt : Math.Max(r.VoltMax, volt); }
+if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
                 if (enMarcha)
                 {
                     double s = m.V(0x06), l = m.V(0x07);
@@ -80,6 +81,13 @@ namespace McKayCarScan
                 if (enMarcha && !double.IsNaN(vel) && vel < 1) rpmRalenti.Add(rpm);
             }
             r.KmAprox = km;
+            if (volts.Count > 0)
+            {
+                // Una lectura suelta (un arranque, una parada) no dice nada: se dejan afuera el 10 % más bajo y el 10 % más alto
+                volts.Sort();
+                int borde = volts.Count >= 5 ? Math.Max(1, volts.Count / 10) : 0;
+                r.VoltMin = volts[borde]; r.VoltMax = volts[volts.Count - 1 - borde];
+            }
             if (mezN > 0) r.MezclaProm = mezSum / mezN;
 
             // Temperatura
@@ -93,7 +101,8 @@ namespace McKayCarScan
             // Carga
             if (!double.IsNaN(r.VoltMin))
             {
-                if (r.VoltMin < 12.8) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El alternador cargó poco (bajó a {0:N1} V)", r.VoltMin), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Revisar alternador, correa y batería." });
+                if (r.VoltMin >= 12.4 && r.VoltMin < 12.8) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa ({0:N1} V)", r.VoltMin), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Conviene medirla con las luces y el aire prendidos." });
+                else if (r.VoltMin < 12.4) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El alternador cargó poco (bajó a {0:N1} V)", r.VoltMin), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Revisar alternador, correa y batería." });
                 else if (r.VoltMax > 15.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión de carga muy alta ({0:N1} V)", r.VoltMax), Detalle = "Puede ser el regulador del alternador; daña la batería." });
                 else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga bien ({0:N1} a {1:N1} V)", r.VoltMin, r.VoltMax), Detalle = "El alternador cargó normal durante la prueba." });
             }

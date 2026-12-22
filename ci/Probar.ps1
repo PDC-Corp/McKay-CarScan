@@ -253,7 +253,9 @@ Write-Host '== 2h. Arrancar el motor con la app conectada'
 $c = New-Object McKayCarScan.CanalArranque('sano'); $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null)
 $c.Tension = '14.1V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.TensionBateria -eq 14.1 -and $rv.Resultado -eq 'ok') "Mide la batería de nuevo al revisar ($($rv.TensionBateria) V, $($rv.ResultadoTexto))"
-$c.Tension = '12.5V'; $rv = $o.Revisar($null, '', '')
+$c.Tension = '12.7V'; $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Resultado -eq 'atencion' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga justa*' }).Count -eq 1) 'Con 12,7 V en marcha avisa, pero no lo da por roto (hay autos nuevos que cargan así)'
+$c.Tension = '12.1V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Resultado -eq 'problema' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga baja*' }).Count -eq 1) 'Si de verdad no carga con el motor en marcha, lo sigue avisando'
 foreach ($auto in 'fallas', 'viejo', 'sano') { foreach ($aviso in $true, $false) { foreach ($en in '0902', '0101', '03', '010C') {
     $c = New-Object McKayCarScan.CanalArranque($auto); $c.ConAviso = $aviso; $c.Tension = '14.1V'
@@ -288,6 +290,46 @@ $f = Join-Path $env:TEMP 'carscan-ventana.txt'; $m = $false
 [McKayCarScan.Ubicacion]::Guardar($f, $r, $true); $v = [McKayCarScan.Ubicacion]::Leer($f, [ref]$m); Test-Que ($v -eq $r -and $m) 'Guarda y lee cómo quedó la ventana'
 Set-Content $f 'cualquier cosa'; Test-Que ($null -eq [McKayCarScan.Ubicacion]::Leer($f, [ref]$m)) 'Si ese archivo está roto, abre centrada'
 Remove-Item $f
+
+Write-Host '== 2k. Nunca verde sin haber leído de verdad'
+function Test-Caso([string]$Que, [string]$Auto, [scriptblock]$Prep, [scriptblock]$Bien) {
+    $c = New-Object McKayCarScan.CanalLento($Auto, $true); & $Prep $c
+    $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null)
+    $rv = $o.Revisar($null, '', ''); $o.Dispose()
+    Test-Que ($rv.Resultado -ne 'ok' -and $rv.Lectura.Nivel -ne 'ok' -and (& $Bien $rv)) "$Que ($($rv.ResultadoTexto) · $($rv.Lectura.Titulo) · falta: $($rv.FaltaLeer -join ', '))"
+}
+$cr = "`r"
+Test-Caso 'La caja contesta primero y bien, pero el motor tiene la luz prendida' 'sano' { param($c) $c.Fijas['0101'] = "7E9 06 41 01 00 04 00 00${cr}7E8 06 41 01 82 07 65 00$cr$cr>"; $c.Fijas['03'] = "7E9 02 43 00${cr}7E8 03 7F 03 78$cr$cr>" } { param($r) $r.Monitores.LuzFalla -and $r.Monitores.CantidadCodigos -eq 2 -and $r.Resultado -eq 'problema' }
+Test-Caso 'La caja contesta y al motor se le corta la respuesta' 'sano' { param($c) $c.Fijas['03'] = "7E9 02 43 00${cr}BUFFER FULL$cr$cr>" } { param($r) $r.FaltaLeer -contains 'los errores guardados' }
+Test-Caso 'El motor dice «esperá» y nunca contesta' 'sano' { param($c) $c.Fijas['07'] = "7E8 03 7F 07 78$cr$cr>" } { param($r) $r.FaltaLeer -contains 'los errores pendientes' }
+Test-Caso 'Cortan el contacto en la mitad' 'sano' { param($c) $c.ApagadoDesde = '03' } { param($r) $r.FaltaLeer.Count -ge 2 }
+Test-Caso 'La luz de falla llega cortada' 'sano' { param($c) $c.Fijas['0101'] = "7E8 06 41 01 82$cr$cr>" } { param($r) $null -eq $r.Monitores }
+Test-Caso 'Anuncia un error y no dice cuál' 'sano' { param($c) $c.Fijas['07'] = "7E8 04 47 01$cr$cr>" } { param($r) $r.FaltaLeer -contains 'los errores pendientes' }
+Test-Caso 'Un error llega junto con basura y después no contesta más' 'sano' { param($c) $c.Fijas['07'] = "NO DATA$cr$cr>"; $c.Secuencia('07', "7E8 04 47 01 03 01${cr}7E9 04 47 <DATA ERROR") } { param($r) @($r.Codigos | Where-Object { $_.Codigo -eq 'P0301' }).Count -eq 1 }
+Test-Caso 'Los permanentes se cortan' 'sano' { param($c) $c.Fijas['0A'] = "CAN ERROR$cr$cr>" } { param($r) $r.FaltaLeer -contains 'los errores permanentes' }
+Test-Caso 'Falta un pedazo en el medio de una lista larga: no inventa códigos' 'fallas' { param($c) $c.Fijas['03'] = "7E8 10 14 43 09 01 71 04 20${cr}7E8 22 31 04 20 03 A1 B2 C3${cr}7E8 23 01 02 03 04 05 06 07$cr$cr>" } { param($r) @($r.Codigos | Where-Object { $_.Tipo -eq 'Guardado' }).Count -eq 2 -and $r.FaltaLeer -contains 'los errores guardados' }
+$c = New-Object McKayCarScan.CanalLento('sano', $true); $c.Secuencia('07', '7E8 03 7F 07 78', '7E8 03 7F 07 21')
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Resultado -eq 'ok' -and $rv.Lectura.Nivel -eq 'ok') 'Si pide que espere y después contesta, da verde como corresponde'
+
+Write-Host '== 2l. Lo de un auto no pasa a otro'
+$carpetaAntes = [McKayCarScan.Historial]::Carpeta; [McKayCarScan.Historial]::Carpeta = Join-Path $env:TEMP 'carscan-historial'
+Remove-Item ([McKayCarScan.Historial]::Carpeta) -Recurse -Force -ErrorAction SilentlyContinue
+$s1 = New-Object McKayCarScan.Sesion
+$s1.Conectar('virtual', 'viejo').Esperar(60000); $s1.Revisar('AAA111', '', '').Esperar(60000)
+$viejo = $s1.UltimoInforme
+$f = [IO.File]::Open((Join-Path ([McKayCarScan.Historial]::Carpeta) 'historial.tsv'), 'Open', 'Read', 'None')
+$mal = $s1.Completar('BBB222', '', ''); $f.Close()
+Test-Que ($mal -and (Test-Path $viejo) -and [McKayCarScan.Historial]::Leer().Count -eq 1) 'Si no se puede guardar, avisa y no pierde el informe anterior'
+$mal = $s1.Completar('BBB222', '', '')
+Test-Que (-not $mal -and [McKayCarScan.Historial]::Leer().Count -eq 1 -and [McKayCarScan.Historial]::Leer()[0].Patente -eq 'BBB222') 'Después lo guarda, sin duplicar'
+$s1.Conectar('virtual', 'sano').Esperar(60000)
+[void]$s1.ManejoIniciar(''); Test-Que ($s1.Manejo.Auto -eq '') 'La prueba de manejo de un auto sin revisar no lleva el nombre del anterior'
+$s1.Desconectar()
+[McKayCarScan.Historial]::Carpeta = $carpetaAntes
+[McKayCarScan.Modelos]::Elegir('', '', 'Volkswagen', 'Gol', '', 'hatchback')
+Test-Que ([McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0).Modelo -eq 'Gol') 'Se puede elegir el modelo de un auto sin chasis ni patente'
+[McKayCarScan.Modelos]::PasarAPatente('', 'ZZZ999'); Test-Que ([McKayCarScan.Modelos]::Reconocer('', 'ZZZ999', '', '', '', 0).Modelo -eq 'Gol' -and -not [McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0).Reconocido) 'Y si después se escribe la patente, queda recordado con ella'
 
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub

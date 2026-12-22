@@ -30,27 +30,42 @@ namespace McKayCarScan
         public static string Guardar(Revision rv)
         {
             Directory.CreateDirectory(Carpeta);
-            string nombre = rv.Fecha.ToString("yyyyMMdd-HHmmss") + "-" + Seguro(rv.Patente.Length > 0 ? rv.Patente : (rv.Vin.Length > 0 ? rv.Vin : "auto")) + ".html";
+            string nombre = NombreDe(rv);
             string ruta = Path.Combine(Carpeta, nombre);
             File.WriteAllText(ruta, Informe.Html(rv), new UTF8Encoding(true));
-            string linea = string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsRegistro ? (rv.EsSimulado ? "3" : "2") : rv.EsVirtual ? "1" : "0", "revision" });
-            File.AppendAllText(Indice, linea + Environment.NewLine, new UTF8Encoding(false));
+            File.AppendAllText(Indice, Linea(rv, nombre) + Environment.NewLine, new UTF8Encoding(false));
             return ruta;
         }
 
-        // Vuelve a escribir un informe ya guardado (cambió la patente, los km o las notas) sin dejar el anterior duplicado
+        static string Linea(Revision rv, string nombre)
+        {
+            return string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsRegistro ? (rv.EsSimulado ? "3" : "2") : rv.EsVirtual ? "1" : "0", "revision" });
+        }
+
+        static string NombreDe(Revision rv) { return rv.Fecha.ToString("yyyyMMdd-HHmmss") + "-" + Seguro(rv.Patente.Length > 0 ? rv.Patente : (rv.Vin.Length > 0 ? rv.Vin : "auto")) + ".html"; }
+
+        // Vuelve a escribir un informe ya guardado (cambió la patente, los km o las notas) sin dejar el anterior duplicado.
+        // Primero escribe lo nuevo y al final borra lo viejo: si algo falla en el medio, no se pierde nada.
         public static string Actualizar(Revision rv, string rutaVieja)
         {
             string vieja = string.IsNullOrEmpty(rutaVieja) ? "" : Path.GetFileName(rutaVieja);
-            if (vieja.Length > 0 && File.Exists(Indice))
-            {
-                var quedan = new List<string>();
-                foreach (var l in File.ReadAllLines(Indice, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length < 9 || p[8] != vieja) quedan.Add(l); }
-                File.WriteAllLines(Indice, quedan.ToArray(), new UTF8Encoding(false));
-            }
-            string nueva = Guardar(rv);
-            if (vieja.Length > 0 && !string.Equals(Path.GetFileName(nueva), vieja, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(Path.Combine(Carpeta, vieja)); } catch { } }
-            return nueva;
+            if (vieja.Length == 0) return Guardar(rv);
+            Directory.CreateDirectory(Carpeta);
+            string nombre = NombreDe(rv), ruta = Path.Combine(Carpeta, nombre), prov = ruta + ".tmp", indProv = Indice + ".tmp";
+            File.WriteAllText(prov, Informe.Html(rv), new UTF8Encoding(true));
+            var lineas = new List<string>();
+            if (File.Exists(Indice)) foreach (var l in File.ReadAllLines(Indice, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length < 9 || (p[8] != vieja && p[8] != nombre)) lineas.Add(l); }
+            lineas.Add(Linea(rv, nombre));
+            File.WriteAllLines(indProv, lineas.ToArray(), new UTF8Encoding(false));
+            Cambiar(prov, ruta);
+            Cambiar(indProv, Indice);
+            if (!string.Equals(nombre, vieja, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(Path.Combine(Carpeta, vieja)); } catch { } }
+            return ruta;
+        }
+
+        static void Cambiar(string nuevo, string destino)
+        {
+            if (File.Exists(destino)) File.Replace(nuevo, destino, null); else File.Move(nuevo, destino);
         }
 
         public static string GuardarManejo(ResultadoManejo r)
@@ -310,10 +325,11 @@ namespace McKayCarScan
         public Tarea Conectar(string modo, string destino)
         {
             Desconectar();
+            Ultima = null; UltimoInforme = "";      // lo que siga es de otro auto hasta que se lo lea
+            Modelos.OlvidarElegidosDeRegistro();
             if (modo == "registro")
             {
                 // Repetir un registro no se vuelve a grabar: no pisa lo que haya del auto real
-                Modelos.OlvidarElegidosDeRegistro();
                 return Tarea.Iniciar(delegate(Tarea t) { return ConectarCanal(t, modo, destino); });
             }
             return Tarea.Iniciar(delegate(Tarea t)
@@ -377,6 +393,7 @@ namespace McKayCarScan
                 Energia.NoSuspender();
                 lock (this)
                 {
+                    Ultima = null; UltimoInforme = "";
                     Revision rv;
                     try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
                     catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); } throw; }
@@ -393,15 +410,21 @@ namespace McKayCarScan
         }
 
         // Agrega la patente, los km y las notas a la revisión que ya está hecha: no le vuelve a preguntar nada al auto
-        public void Completar(string patente, string km, string notas)
+        // Devuelve "" o por qué no se pudo guardar el informe.
+        public string Completar(string patente, string km, string notas)
         {
             var rv = Ultima;
-            if (rv == null) return;
+            if (rv == null) return "";
             rv.Patente = patente ?? ""; rv.KmTablero = km ?? ""; rv.Notas = notas ?? "";
+            Modelos.PasarAPatente(rv.Vin, rv.Patente);
             McKayCarScan.Obd.Reconocer(rv);
             Evaluador.Evaluar(rv);
-            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); return ""; }
+            catch (Exception ex) { return ex.Message; }
         }
+
+        // Lo que no se pudo leer la última vez que se pidieron solo los errores
+        public string FaltoLeer = "";
 
         public Tarea LeerCodigos()
         {
@@ -418,11 +441,9 @@ namespace McKayCarScan
                     l.AddRange(Obd.LeerCodigos("07", "Pendiente"));
                     t.Avisar("Buscando errores permanentes...", 85);
                     l.AddRange(Obd.LeerCodigos("0A", "Permanente"));
-                    if (l.Count == 0)
-                    {
-                        var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);
-                        if (falta.Count > 0) throw new Exception("No se pudo leer: " + string.Join(", ", falta.ToArray()) + ". Que no aparezcan no quiere decir que el auto no los tenga. Probá de nuevo.");
-                    }
+                    var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);
+                    FaltoLeer = string.Join(", ", falta.ToArray());
+                    if (l.Count == 0 && falta.Count > 0) throw new Exception("No se pudo leer: " + FaltoLeer + ". Que no aparezcan no quiere decir que el auto no los tenga. Probá de nuevo.");
                     return l;
                 }
             });

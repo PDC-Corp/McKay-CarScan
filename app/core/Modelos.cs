@@ -167,12 +167,22 @@ namespace McKayCarScan
         // En los registros guardados el chasis termina en 7 ceros y lo comparten muchos autos:
         // lo elegido vale solo mientras ese registro está abierto y nunca se guarda.
         static string[] elegidoDeRegistro;
-        public static void OlvidarElegidosDeRegistro() { elegidoDeRegistro = null; }
+        // Auto sin chasis ni patente: lo elegido vale para esta conexión, y si después se escribe la patente se guarda con ella
+        static string[] elegidoSinClave;
+        public static void OlvidarElegidosDeRegistro() { elegidoDeRegistro = null; elegidoSinClave = null; }
+        public static void PasarAPatente(string vin, string patente)
+        {
+            var e = elegidoSinClave;
+            if (e == null || Clave(vin).Length > 0 || Clave(patente).Length == 0) return;
+            elegidoSinClave = null;
+            Elegir(vin, patente, e[0], e[1], e[2], e[3]);
+        }
         static bool ChasisTapado(string vin) { return Clave(vin).Length == 17 && Clave(vin).EndsWith("0000000", StringComparison.Ordinal); }
 
         static string[] BuscarElegido(string vin, string patente)
         {
             if (ChasisTapado(vin)) return elegidoDeRegistro;
+            if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return elegidoSinClave;
             if (!File.Exists(ArchivoElegidos)) return null;
             string kv = Clave(vin), kp = Clave(patente);
             string[] hallado = null;
@@ -189,7 +199,7 @@ namespace McKayCarScan
         public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria)
         {
             string k = Clave(vin).Length > 0 ? Clave(vin) : (Clave(patente).Length > 0 ? "P:" + Clave(patente) : "");
-            if (k.Length == 0) return;
+            if (k.Length == 0) { elegidoSinClave = new[] { marca, modelo, motor ?? "", carroceria ?? "" }; return; }
             if (ChasisTapado(vin)) { elegidoDeRegistro = new[] { marca, modelo, motor ?? "", carroceria ?? "" }; return; }
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoElegidos));
             File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "" }) + Environment.NewLine, new UTF8Encoding(false));

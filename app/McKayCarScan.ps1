@@ -125,7 +125,7 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
     Set-Ocupado $true
 }
 function Set-Ocupado([bool]$Si) {
-    foreach ($b in 'btnConectar', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar') { $ui[$b].IsEnabled = -not $Si }
+    foreach ($b in 'btnConectar', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnGrabar', 'btnElegirModelo') { $ui[$b].IsEnabled = -not $Si }
 }
 $Reloj = New-Object System.Windows.Threading.DispatcherTimer
 $Reloj.Interval = [TimeSpan]::FromMilliseconds(120)
@@ -224,8 +224,8 @@ $ui.btnConectar.Add_Click({
     }
     else { $modo = 'serie'; $destino = '' }
     $script:Revision = $null
-    $ui.spResultado.Visibility = 'Collapsed'; Show-Lectura $null; $ui.txtRevPaso.Text = ''; $ui.bxRevError.Visibility = 'Collapsed'
-    Update-BotonesRevision
+    Clear-Auto
+    Show-Lectura $null; $ui.txtRevPaso.Text = ''; $ui.bxRevError.Visibility = 'Collapsed'
     Update-EstadoAuto
     Start-Tarea ($Ses.Conectar($modo, $destino)) $ui.txtConPaso $ui.pbCon {
         param($t)
@@ -239,10 +239,10 @@ $ui.btnConectar.Add_Click({
         Update-EstadoAuto
         Reset-TarjetaRegistro
         # Conectar y revisar es un solo paso: el resultado aparece solo
-        if (-not $t.Error) { Show-Pagina 'navRevisar'; Start-Revision $true }
+        if (-not $t.Error) { Show-Pagina 'navRevisar'; Start-Revision }
     }
 })
-$ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto })
+$ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision })
 $ui.btnIrRevisar.Add_Click({ Show-Pagina 'navRevisar' })
 
 # --- Registro para revisar: guardar toda la conversación con el adaptador, o abrir una guardada --------------
@@ -383,14 +383,12 @@ function Save-Modelo([string]$Marca, [string]$Modelo, $Motor) {
     if (-not $rv) { return }
     $motorTxt = if ($Motor) { $Motor.Texto } else { '' }
     $carr = if ($Motor) { $Motor.Carroceria } else { $m0 = @([McKayCarScan.Modelos]::MotoresDe($Marca, $Modelo)); if ($m0.Count) { $m0[0].Carroceria } else { 'sedan' } }
+    Save-Datos $false      # si la patente está escrita y sin agregar, el modelo se recuerda con ella
     [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr)
-    $cil = 0; foreach ($p6 in $rv.Modo06) { if ($p6.Cilindro -gt $cil) { $cil = $p6.Cilindro } }
-    $comb = switch ($rv.Combustible) { 'Diésel' { 'diesel' } 'Nafta' { 'nafta' } default { '' } }
-    $rv.Auto = [McKayCarScan.Modelos]::Reconocer($rv.Vin, $rv.Patente, $rv.Marca, $rv.AnioModelo, $comb, $cil)
     $ui.bxElegir.Visibility = 'Collapsed'
-    Show-Visual $rv
-    Update-Ficha $rv
-    Update-EstadoAuto
+    $mal = $Ses.Completar($rv.Patente, $rv.KmTablero, $rv.Notas)      # el informe también queda con el modelo
+    Show-Revision $rv
+    if ($mal) { $ui.txtRevPaso.Text = "Se ve en pantalla, pero no se pudo guardar el informe: $mal" }
 }
 $ui.btnGuardarModelo.Add_Click({
     if (-not $ui.cbMarca.SelectedItem -or -not $ui.cbModelo.SelectedItem) { return }
@@ -460,57 +458,91 @@ function Show-Revision($rv) {
     Update-EstadoAuto
     Update-BotonesRevision
 }
-# Los datos que escribe la persona: se pueden poner antes o después de leer el auto
-$script:DatosUsados = $false    # lo que está escrito ya se usó en una revisión
+# Los datos que escribe la persona: se pueden poner antes o después de leer el auto.
+# De cada casillero se sabe si lo escrito es nuevo o ya se usó en una revisión: lo ya usado es de ESE auto y no pasa a otro.
+$Casilleros = 'txtPatente', 'txtKm', 'txtNotas'
+$script:Editado = @{ txtPatente = $false; txtKm = $false; txtNotas = $false }
+$script:HuboRevision = $false; $script:VinDeLosDatos = ''; $script:ConexionDeLosDatos = $null
+$script:LlenandoYo = $false
+function Set-Casillero([string]$Nombre, [string]$Texto) { $script:LlenandoYo = $true; try { $ui[$Nombre].Text = $Texto } finally { $script:LlenandoYo = $false } }
 function Get-Datos { [pscustomobject]@{ Patente = $ui.txtPatente.Text.Trim(); Km = $ui.txtKm.Text.Trim(); Notas = $ui.txtNotas.Text.Trim() } }
+# Solo lo que se escribió después de la última revisión
+function Get-DatosNuevos {
+    $v = @{}; foreach ($c in $Casilleros) { $v[$c] = if (-not $script:HuboRevision -or $script:Editado[$c]) { $ui[$c].Text.Trim() } else { '' } }
+    [pscustomobject]@{ Patente = $v.txtPatente; Km = $v.txtKm; Notas = $v.txtNotas }
+}
+function Set-DatosUsados($rv) {
+    foreach ($c in $Casilleros) { $script:Editado[$c] = $false }
+    $script:HuboRevision = $true; $script:VinDeLosDatos = [string]$rv.Vin; $script:ConexionDeLosDatos = $Ses.Obd
+}
 function Test-DatosNuevos { $d = Get-Datos; $rv = $script:Revision; [bool]($rv -and ($rv.Patente -ne $d.Patente -or $rv.KmTablero -ne $d.Km -or $rv.Notas -ne $d.Notas)) }
 function Update-BotonesRevision {
+    $conectado = [bool]($Ses.Obd -and $Ses.Obd.Conectado)
     $ui.btnGuardarDatos.Visibility = if ((Test-DatosNuevos) -and -not $script:Tarea) { 'Visible' } else { 'Collapsed' }
+    # Sin conexión puede que ya estés anotando el próximo auto: el botón dice a cuál se lo agrega
+    $ui.btnGuardarDatos.Content = if ($conectado -or -not $script:Revision) { 'Agregar al informe' } else { "Agregar al informe del $(if ($script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'último auto' })" }
     $ui.txtRevisarBtn.Text = if ($script:Revision) { 'Revisar de nuevo' } else { 'Empezar la revisión' }
     $ui.txtIrRevisar.Text = if ($script:Revision) { 'Ver el resultado' } else { 'Revisar este auto' }
 }
-function Save-Datos {
+# $APedido: tocaron el botón. Lo automático (Enter, Ver informe, PDF) solo vale con el auto conectado
+function Save-Datos([bool]$APedido) {
     if ($script:Tarea -or -not (Test-DatosNuevos)) { return }
+    if (-not $APedido -and -not ($Ses.Obd -and $Ses.Obd.Conectado)) { return }
     $d = Get-Datos
-    $Ses.Completar($d.Patente, $d.Km, $d.Notas)
-    $script:DatosUsados = $true
+    $mal = $Ses.Completar($d.Patente, $d.Km, $d.Notas)
+    foreach ($c in $Casilleros) { $script:Editado[$c] = $false }
     Show-Revision $Ses.Ultima
-    $ui.txtRevPaso.Text = 'Listo, se agregó al informe.'
+    $ui.txtRevPaso.Text = if ($mal) { "Se ve en pantalla, pero no se pudo guardar el informe: $mal" } else { 'Listo, se agregó al informe.' }
 }
-foreach ($c in 'txtPatente', 'txtKm', 'txtNotas') { $ui[$c].Add_TextChanged({ Update-BotonesRevision }); $ui[$c].Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Save-Datos } }) }
-$ui.btnGuardarDatos.Add_Click({ Save-Datos })
+# Borra lo que se ve del auto anterior en todas las pantallas
+function Clear-Auto {
+    $script:Revision = $null; $script:LecturaActual = $null
+    $ui.spResultado.Visibility = 'Collapsed'; $ui.bxElegir.Visibility = 'Collapsed'; $ui.bxManejo.Visibility = 'Collapsed'
+    Set-Codigos @()
+    $ui.txtSinCodigos.Text = 'Todavía no se leyeron los errores de este auto.'
+    foreach ($l in 'icFicha', 'icContadores', 'icModo06', 'icMonitores') { $ui[$l].ItemsSource = $null }
+    $ui.txtModo06.Text = 'Se completa al revisar el auto.'
+    Update-BotonesRevision
+}
+foreach ($c in $Casilleros) {
+    $ui[$c].Add_TextChanged({ param($s) if (-not $script:LlenandoYo) { $script:Editado[$s.Name] = $true }; Update-BotonesRevision })
+    $ui[$c].Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Save-Datos $false } })
+}
+$ui.btnGuardarDatos.Add_Click({ Save-Datos $true })
 
-# $AlConectar: la revisión que arranca sola. Si lo escrito es de una revisión anterior, no se le pone a este auto hasta saber que es el mismo
-function Start-Revision([bool]$AlConectar) {
+# Lo que ya se usó en otra revisión no se le pone a este auto hasta saber que es el mismo (por el chasis)
+function Start-Revision {
     $ui.bxRevError.Visibility = 'Collapsed'
     if (-not $Ses.Obd) { $ui.txtRevError.Text = 'Primero conectá el adaptador en «Inicio y conexión».'; $ui.bxRevError.Visibility = 'Visible'; return }
     Stop-Vivo
-    $script:VinAnterior = if ($AlConectar -and $script:DatosUsados) { [string]$script:VinDeLosDatos } else { $null }
-    $d = if ($null -ne $script:VinAnterior) { [pscustomobject]@{ Patente = ''; Km = ''; Notas = '' } } else { Get-Datos }
-    $ui.spResultado.Visibility = 'Collapsed'   # lo que se ve abajo es siempre de esta lectura, no de la anterior
-    $script:LecturaActual = $null; $script:LecturaAbierta = $true; Show-Lectura $null
+    $d = Get-DatosNuevos
+    Clear-Auto     # lo que se ve es siempre de esta lectura, no de la anterior
+    $script:LecturaAbierta = $true; Show-Lectura $null
     $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)
         if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
-        if ($t.Error) { $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; $script:Revision = $null; Update-BotonesRevision; return }
+        if ($t.Error) { $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; Clear-Auto; $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; return }
         $rv = $t.Resultado
-        # ¿Es otro auto? Entonces lo que estaba escrito era del anterior: se borra
-        if ($null -ne $script:VinAnterior -and -not ($rv.Vin -and $rv.Vin -eq $script:VinAnterior)) { $ui.txtPatente.Text = ''; $ui.txtKm.Text = ''; $ui.txtNotas.Text = '' }
+        if ($script:HuboRevision) {
+            # El mismo auto: mismo chasis. Si no informa el chasis, se cree que es el mismo solo si no se volvió a conectar
+            $mismo = if ($rv.Vin -or $script:VinDeLosDatos) { $rv.Vin -eq $script:VinDeLosDatos } else { [object]::ReferenceEquals($Ses.Obd, $script:ConexionDeLosDatos) }
+            if (-not $mismo) { foreach ($c in $Casilleros) { if (-not $script:Editado[$c]) { Set-Casillero $c '' } } }
+        }
         Complete-Lectura $rv.Lectura
         Show-Revision $rv
-        Save-Datos      # lo que se escribió mientras leía (o si es el mismo auto de antes)
-        $script:DatosUsados = $true; $script:VinDeLosDatos = $rv.Vin
+        Save-Datos $false      # lo que se escribió mientras leía (o si es el mismo auto de antes)
+        Set-DatosUsados $rv
         $rpm = @($rv.Instantaneos | Where-Object { $_.Pid -eq 0x0C })
         $ui.txtRevPaso.Text = "Revisado a las $($rv.Fecha.ToString('HH:mm'))" + $(if (-not $rpm.Count) { '.' } elseif ($rpm[0].Valor -gt 300) { ' con el motor en marcha.' } else { ' con el motor apagado. Si lo arrancás, tocá «Revisar de nuevo».' })
     }
     $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior
     Update-BotonesRevision
 }
-$ui.btnRevisar.Add_Click({ Start-Revision $false })
-$ui.btnVerInforme.Add_Click({ Save-Datos; if ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) { Start-Process $Ses.UltimoInforme } })
+$ui.btnRevisar.Add_Click({ Start-Revision })
+$ui.btnVerInforme.Add_Click({ Save-Datos $false; if ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) { Start-Process $Ses.UltimoInforme } })
 $ui.btnPdf.Add_Click({
-    Save-Datos
+    Save-Datos $false
     if (-not ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme))) { return }
     $dlg = New-Object Microsoft.Win32.SaveFileDialog
     $dlg.Filter = 'PDF (*.pdf)|*.pdf'
@@ -584,6 +616,7 @@ $ui.btnLeerErrores.Add_Click({
         param($t)
         if ($t.Error) { Set-Codigos @(); $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; $ui.txtErrSub.Text = $t.Error; return }
         Set-Codigos $t.Resultado
+        if ($Ses.FaltoLeer) { $ui.txtErrSub.Text = "Ojo, no se pudo leer: $($Ses.FaltoLeer). Puede haber más errores que estos." }
     }
 })
 
@@ -823,7 +856,7 @@ $ui.btnGrabar.Add_Click({
     if ($script:Tarea) { return }
     Stop-Vivo
     Update-PidsVivo
-    $script:TareaManejo = $Ses.ManejoIniciar($ui.txtPatente.Text.Trim())
+    $script:TareaManejo = $Ses.ManejoIniciar($(if ($script:Revision) { $script:Revision.Patente } else { (Get-DatosNuevos).Patente }))
     $RelojVivo.Start()
     $ui.bxManejo.Visibility = 'Visible'
     $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'
@@ -929,7 +962,13 @@ if ($maxim) { $Win.WindowState = 'Maximized' }
 $Win.Add_Closing({ if (-not $Prueba) { [McKayCarScan.Ubicacion]::Guardar($ArchivoVentana, $Win.RestoreBounds, ($Win.WindowState -eq 'Maximized')) } })
 [McKayCarScan.Rueda]::Enganchar($Win)
 
-$Win.Add_Closing({ if ($script:TareaManejo) { $script:TareaManejo.Cancelada = $true }; Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
+$Win.Add_Closing({ param($s, $e)
+    if ($script:TareaManejo -and -not $Prueba) {
+        $resp = [System.Windows.MessageBox]::Show('Se está grabando una prueba de manejo. Si cerrás ahora, se pierde.', 'McKay CarScan', 'OKCancel', 'Warning')
+        if ($resp -ne 'OK') { $e.Cancel = $true }
+    }
+})
+$Win.Add_Closing({ param($s, $e) if ($e.Cancel) { return }; if ($script:TareaManejo) { $script:TareaManejo.Cancelada = $true }; Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
 Update-EstadoAuto
 Update-ListaVivo
 
@@ -1018,9 +1057,30 @@ try {
     Test-Que ($ui.txtPatente.Text -eq 'AB999ZZ' -and $script:Revision.Patente -eq 'AB999ZZ') 'Si se reconecta al mismo auto, conserva la patente'
     Connect-Virtual 'sano'
     Test-Que ($ui.txtPatente.Text -eq '' -and $script:Revision.Patente -eq '' -and $script:Revision.Notas -eq '') 'Si es otro auto, no le pone la patente del anterior'
-    $ui.txtPatente.Text = 'AA111BB'; Invoke-Clic $ui.btnGuardarDatos; $ui.txtPatente.Text = 'AC333DD'; $script:DatosUsados = $false
+    $ui.txtPatente.Text = 'AA111BB'; Invoke-Clic $ui.btnGuardarDatos; $ui.txtPatente.Text = 'AC333DD'
     Connect-Virtual 'fallas'
     Test-Que ($script:Revision.Patente -eq 'AC333DD') 'Si la patente se escribe antes de conectar, la usa'
+    $ui.txtKm.Text = '80000'; Invoke-Clic $ui.btnGuardarDatos
+    Invoke-Clic $ui.btnDesconectar; Wait-Ui 200
+    $informeA = $Ses.UltimoInforme
+    $ui.txtPatente.Text = 'AD444EE'
+    Test-Que ($ui.btnGuardarDatos.Content -like 'Agregar al informe del *Corolla*') "Desconectado, el botón dice a qué auto se lo agrega: $($ui.btnGuardarDatos.Content)"
+    Save-Datos $false
+    Test-Que ((Test-Path $informeA) -and $script:Revision.Patente -eq 'AC333DD') 'Escribir la patente del próximo auto no cambia el informe del anterior'
+    Connect-Virtual 'sinrespuesta'
+    Test-Que (-not $script:Revision -and @($ui.lstCodigos.ItemsSource).Count -eq 0 -and -not $ui.icFicha.ItemsSource -and $ui.txtSinCodigos.Text -notlike 'El auto no informó*') 'Si el auto nuevo no contesta, no quedan a la vista los datos del anterior'
+    Connect-Virtual 'sano'
+    Test-Que ($script:Revision.Patente -eq 'AD444EE' -and $script:Revision.KmTablero -eq '' -and $ui.txtKm.Text -eq '') 'Al auto nuevo le pone su patente, pero no los km del anterior'
+    $obdSano = $Ses.Obd
+    # El adaptador pasó a otro auto sin desconectar, y la primera revisión falla
+    $c = New-Object McKayCarScan.CanalVirtual([McKayCarScan.AutoVirtual]::Crear('fallas'))
+    $ui.txtKm.Text = '120000'; Invoke-Clic $ui.btnGuardarDatos
+    $Ses.Obd = $null
+    Start-Revision
+    Test-Que ($ui.bxRevError.Visibility -eq 'Visible') 'Sin conexión, la revisión avisa'
+    $otro = New-Object McKayCarScan.Obd($c); $otro.Conectar($null); $Ses.Obd = $otro
+    Start-Revision; Wait-Tarea 60
+    Test-Que ($script:Revision.Vin -eq '9BRBD48E2C2512345' -and $script:Revision.Patente -eq '' -and $script:Revision.KmTablero -eq '' -and $ui.txtPatente.Text -eq '') 'Si el chasis es otro, no usa la patente ni los km del auto anterior aunque no se haya vuelto a conectar'
     Show-Pagina 'navInicio'
     Test-Que ($ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Desde Inicio se puede volver al resultado'
     Save-Captura '1-conectado'
