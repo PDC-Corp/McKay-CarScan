@@ -224,6 +224,8 @@ $ui.btnConectar.Add_Click({
     }
     else { $modo = 'serie'; $destino = '' }
     $script:Revision = $null
+    $ui.spResultado.Visibility = 'Collapsed'; Show-Lectura $null; $ui.txtRevPaso.Text = ''; $ui.bxRevError.Visibility = 'Collapsed'
+    Update-BotonesRevision
     Update-EstadoAuto
     Start-Tarea ($Ses.Conectar($modo, $destino)) $ui.txtConPaso $ui.pbCon {
         param($t)
@@ -236,6 +238,8 @@ $ui.btnConectar.Add_Click({
         }
         Update-EstadoAuto
         Reset-TarjetaRegistro
+        # Conectar y revisar es un solo paso: el resultado aparece solo
+        if (-not $t.Error) { Show-Pagina 'navRevisar'; Start-Revision $true }
     }
 })
 $ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto })
@@ -444,33 +448,69 @@ function Show-Visual($rv) {
 }
 
 
-$ui.btnRevisar.Add_Click({
+# Muestra una revisión en todas las pantallas y le pone la imagen al informe
+function Show-Revision($rv) {
+    $script:Revision = $rv
+    Show-Resultado $rv
+    Show-Visual $rv
+    $png = ConvertTo-Png64 $ui.spVisual
+    if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
+    Set-Codigos $rv.Codigos
+    Update-Ficha $rv
+    Update-EstadoAuto
+    Update-BotonesRevision
+}
+# Los datos que escribe la persona: se pueden poner antes o después de leer el auto
+$script:DatosUsados = $false    # lo que está escrito ya se usó en una revisión
+function Get-Datos { [pscustomobject]@{ Patente = $ui.txtPatente.Text.Trim(); Km = $ui.txtKm.Text.Trim(); Notas = $ui.txtNotas.Text.Trim() } }
+function Test-DatosNuevos { $d = Get-Datos; $rv = $script:Revision; [bool]($rv -and ($rv.Patente -ne $d.Patente -or $rv.KmTablero -ne $d.Km -or $rv.Notas -ne $d.Notas)) }
+function Update-BotonesRevision {
+    $ui.btnGuardarDatos.Visibility = if ((Test-DatosNuevos) -and -not $script:Tarea) { 'Visible' } else { 'Collapsed' }
+    $ui.txtRevisarBtn.Text = if ($script:Revision) { 'Revisar de nuevo' } else { 'Empezar la revisión' }
+    $ui.txtIrRevisar.Text = if ($script:Revision) { 'Ver el resultado' } else { 'Revisar este auto' }
+}
+function Save-Datos {
+    if ($script:Tarea -or -not (Test-DatosNuevos)) { return }
+    $d = Get-Datos
+    $Ses.Completar($d.Patente, $d.Km, $d.Notas)
+    $script:DatosUsados = $true
+    Show-Revision $Ses.Ultima
+    $ui.txtRevPaso.Text = 'Listo, se agregó al informe.'
+}
+foreach ($c in 'txtPatente', 'txtKm', 'txtNotas') { $ui[$c].Add_TextChanged({ Update-BotonesRevision }); $ui[$c].Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Save-Datos } }) }
+$ui.btnGuardarDatos.Add_Click({ Save-Datos })
+
+# $AlConectar: la revisión que arranca sola. Si lo escrito es de una revisión anterior, no se le pone a este auto hasta saber que es el mismo
+function Start-Revision([bool]$AlConectar) {
     $ui.bxRevError.Visibility = 'Collapsed'
     if (-not $Ses.Obd) { $ui.txtRevError.Text = 'Primero conectá el adaptador en «Inicio y conexión».'; $ui.bxRevError.Visibility = 'Visible'; return }
     Stop-Vivo
+    $script:VinAnterior = if ($AlConectar -and $script:DatosUsados) { [string]$script:VinDeLosDatos } else { $null }
+    $d = if ($null -ne $script:VinAnterior) { [pscustomobject]@{ Patente = ''; Km = ''; Notas = '' } } else { Get-Datos }
     $ui.spResultado.Visibility = 'Collapsed'   # lo que se ve abajo es siempre de esta lectura, no de la anterior
     $script:LecturaActual = $null; $script:LecturaAbierta = $true; Show-Lectura $null
     $anterior = $Ses.Obd.Calidad
-    Start-Tarea ($Ses.Revisar($ui.txtPatente.Text.Trim(), $ui.txtKm.Text.Trim(), $ui.txtNotas.Text.Trim())) $ui.txtRevPaso $ui.pbRev {
+    Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)
         if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
-        if ($t.Error) { $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; return }
-        $ui.txtRevPaso.Text = 'Revisión terminada y guardada en el historial.'
-        $script:Revision = $t.Resultado
-        Complete-Lectura $script:Revision.Lectura
-        Show-Resultado $script:Revision
-        Show-Visual $script:Revision
-        # El informe lleva una imagen del resumen visual
-        $png = ConvertTo-Png64 $ui.spVisual
-        if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
-        Set-Codigos $script:Revision.Codigos
-        Update-Ficha $script:Revision
-        Update-EstadoAuto
+        if ($t.Error) { $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; $script:Revision = $null; Update-BotonesRevision; return }
+        $rv = $t.Resultado
+        # ¿Es otro auto? Entonces lo que estaba escrito era del anterior: se borra
+        if ($null -ne $script:VinAnterior -and -not ($rv.Vin -and $rv.Vin -eq $script:VinAnterior)) { $ui.txtPatente.Text = ''; $ui.txtKm.Text = ''; $ui.txtNotas.Text = '' }
+        Complete-Lectura $rv.Lectura
+        Show-Revision $rv
+        Save-Datos      # lo que se escribió mientras leía (o si es el mismo auto de antes)
+        $script:DatosUsados = $true; $script:VinDeLosDatos = $rv.Vin
+        $rpm = @($rv.Instantaneos | Where-Object { $_.Pid -eq 0x0C })
+        $ui.txtRevPaso.Text = "Revisado a las $($rv.Fecha.ToString('HH:mm'))" + $(if (-not $rpm.Count) { '.' } elseif ($rpm[0].Valor -gt 300) { ' con el motor en marcha.' } else { ' con el motor apagado. Si lo arrancás, tocá «Revisar de nuevo».' })
     }
     $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior
-})
-$ui.btnVerInforme.Add_Click({ if ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) { Start-Process $Ses.UltimoInforme } })
+    Update-BotonesRevision
+}
+$ui.btnRevisar.Add_Click({ Start-Revision $false })
+$ui.btnVerInforme.Add_Click({ Save-Datos; if ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) { Start-Process $Ses.UltimoInforme } })
 $ui.btnPdf.Add_Click({
+    Save-Datos
     if (-not ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme))) { return }
     $dlg = New-Object Microsoft.Win32.SaveFileDialog
     $dlg.Filter = 'PDF (*.pdf)|*.pdf'
@@ -868,6 +908,27 @@ Lo que la app muestra es lo que las computadoras del auto informan por OBD-II. N
 Windows y Microsoft Edge son marcas de Microsoft. McKay CarScan no está afiliada a Microsoft ni a ninguna marca de autos.
 '@
 
+# --- Tamaño y lugar de la ventana: siempre entera en la pantalla ---------------------------------------------
+$ArchivoVentana = Join-Path $Datos 'ventana.txt'
+function Get-Areas {
+    # La parte útil de cada pantalla, en las unidades de WPF (Windows puede estar agrandado al 125 % o más)
+    $esc = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width / [System.Windows.SystemParameters]::PrimaryScreenWidth
+    $l = New-Object 'System.Collections.Generic.List[System.Windows.Rect]'
+    foreach ($p in @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { -not $_.Primary })) { $a = $p.WorkingArea; $l.Add((New-Object System.Windows.Rect(($a.X / $esc), ($a.Y / $esc), ($a.Width / $esc), ($a.Height / $esc)))) }
+    , $l
+}
+function Set-Ubicacion($Guardada, $Areas) {
+    $r = [McKayCarScan.Ubicacion]::Calcular($Guardada, $Areas)
+    $Win.MinWidth = [Math]::Min([McKayCarScan.Ubicacion]::AnchoMinimo, $r.Width); $Win.MinHeight = [Math]::Min([McKayCarScan.Ubicacion]::AltoMinimo, $r.Height)
+    $Win.Left = $r.X; $Win.Top = $r.Y; $Win.Width = $r.Width; $Win.Height = $r.Height
+}
+$maxim = $false
+$guardada = if ($Prueba) { $null } else { [McKayCarScan.Ubicacion]::Leer($ArchivoVentana, [ref]$maxim) }
+Set-Ubicacion $guardada (Get-Areas)
+if ($maxim) { $Win.WindowState = 'Maximized' }
+$Win.Add_Closing({ if (-not $Prueba) { [McKayCarScan.Ubicacion]::Guardar($ArchivoVentana, $Win.RestoreBounds, ($Win.WindowState -eq 'Maximized')) } })
+[McKayCarScan.Rueda]::Enganchar($Win)
+
 $Win.Add_Closing({ if ($script:TareaManejo) { $script:TareaManejo.Cancelada = $true }; Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
 Update-EstadoAuto
 Update-ListaVivo
@@ -924,7 +985,7 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
 $script:CarpetaRegistros = $Capturas
 [McKayCarScan.Sesion]::CarpetaCopias = Join-Path $Capturas 'copias'
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
-$Win.WindowStartupLocation = 'Manual'; $Win.Left = 0; $Win.Top = 0
+$Win.Left = 0; $Win.Top = 0; $Win.Width = 1240; $Win.Height = 760
 $Win.Show()
 Wait-Ui 800
 try {
@@ -942,6 +1003,26 @@ try {
     Write-Host '--- Auto con fallas (Corolla)'
     Connect-Virtual 'fallas'
     Test-Que ([bool]$Ses.Obd) 'Se conecta al auto virtual'
+    Test-Que ($ui.navRevisar.IsChecked -and $script:Revision -and $ui.spResultado.Visibility -eq 'Visible' -and $script:Revision.Codigos.Count -eq 4) 'Al conectar revisa solo y muestra el resultado'
+    Test-Que ($ui.txtRevisarBtn.Text -eq 'Revisar de nuevo' -and $ui.txtRevPaso.Text -like 'Revisado a las*') "El botón cambia: $($ui.txtRevPaso.Text)"
+    $antes = $Ses.UltimoInforme; $cuantos = @([McKayCarScan.Historial]::Leer()).Count; $pedidos = $Ses.Registrador.Texto(0).Length
+    $ui.txtPatente.Text = 'AB999ZZ'; $ui.txtKm.Text = '150.000'; $ui.txtNotas.Text = 'Prueba de notas'
+    Test-Que ($ui.btnGuardarDatos.Visibility -eq 'Visible') 'Al escribir la patente ofrece agregarla al informe'
+    Save-Captura '1c-agregar-datos'
+    Invoke-Clic $ui.btnGuardarDatos
+    $h = Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8
+    Test-Que ($h -match 'AB999ZZ' -and $h -match 'Prueba de notas' -and $h -match 'data:image/png;base64' -and $script:Revision.Patente -eq 'AB999ZZ') 'El informe queda con la patente, las notas y la imagen'
+    Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq $cuantos -and -not (Test-Path $antes) -and $ui.btnGuardarDatos.Visibility -eq 'Collapsed') 'No duplica la revisión en el historial'
+    Test-Que ($Ses.Registrador.Texto(0).Length -eq $pedidos) 'No le vuelve a preguntar nada al auto'
+    Connect-Virtual 'fallas'
+    Test-Que ($ui.txtPatente.Text -eq 'AB999ZZ' -and $script:Revision.Patente -eq 'AB999ZZ') 'Si se reconecta al mismo auto, conserva la patente'
+    Connect-Virtual 'sano'
+    Test-Que ($ui.txtPatente.Text -eq '' -and $script:Revision.Patente -eq '' -and $script:Revision.Notas -eq '') 'Si es otro auto, no le pone la patente del anterior'
+    $ui.txtPatente.Text = 'AA111BB'; Invoke-Clic $ui.btnGuardarDatos; $ui.txtPatente.Text = 'AC333DD'; $script:DatosUsados = $false
+    Connect-Virtual 'fallas'
+    Test-Que ($script:Revision.Patente -eq 'AC333DD') 'Si la patente se escribe antes de conectar, la usa'
+    Show-Pagina 'navInicio'
+    Test-Que ($ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Desde Inicio se puede volver al resultado'
     Save-Captura '1-conectado'
     $rv = Invoke-Revision 'AB123CD' ''
     Test-Que ($rv -and $rv.Resultado -eq 'problema') "Resultado rojo ($($rv.Resultado))"
@@ -1165,6 +1246,41 @@ try {
     Invoke-Clic $ui.btnConectar
     Wait-Tarea 30
     Test-Que ($ui.txtConError.Text -eq 'Ese archivo no es un registro de McKay CarScan.') 'Avisa si el archivo no es un registro'
+
+    Write-Host '--- Rueda del mouse y pantallas chicas'
+    function Send-Rueda([int]$Delta, [int]$Veces, $En) {
+        for ($i = 0; $i -lt $Veces; $i++) {
+            $e = New-Object System.Windows.Input.MouseWheelEventArgs([System.Windows.Input.Mouse]::PrimaryDevice, 0, $Delta)
+            $e.RoutedEvent = [System.Windows.UIElement]::PreviewMouseWheelEvent
+            $En.RaiseEvent($e)
+        }
+        Wait-Ui 900
+    }
+    Connect-Virtual 'fallas'
+    $ui.pgRevisar.ScrollToHome(); Wait-Ui 300
+    Send-Rueda -120 1 $ui.txtResTitulo
+    $uno = $ui.pgRevisar.VerticalOffset
+    Test-Que ([Math]::Abs($uno - 48) -lt 2) "Un paso de una rueda común mueve lo de siempre ($uno)"
+    $ui.pgRevisar.ScrollToHome(); Wait-Ui 300
+    Send-Rueda -10 12 $ui.txtResTitulo
+    $fino = $ui.pgRevisar.VerticalOffset
+    Test-Que ([Math]::Abs($fino - 48) -lt 3) "El mismo giro en 12 pedacitos mueve lo mismo, no 12 veces más ($fino)"
+    Send-Rueda 120 3 $ui.txtResTitulo
+    Test-Que ($ui.pgRevisar.VerticalOffset -eq 0) 'Hacia arriba llega al principio y no se pasa'
+    $areas = New-Object 'System.Collections.Generic.List[System.Windows.Rect]'; $areas.Add((New-Object System.Windows.Rect(0, 0, 1093, 574)))
+    Set-Ubicacion $null $areas
+    Wait-Ui 500
+    Test-Que ($Win.ActualWidth -le 1093 -and $Win.ActualHeight -le 574 -and $Win.Top -ge 0 -and $Win.Left -ge 0) "En una notebook de 1366x768 al 125 % entra entera ($($Win.ActualWidth) x $($Win.ActualHeight))"
+    Save-Captura '19-pantalla-chica'
+    Show-Pagina 'navInicio'; Save-Captura '19b-pantalla-chica-inicio'
+    Show-Pagina 'navVivo'; Save-Captura '19c-pantalla-chica-vivo'
+    $areas[0] = New-Object System.Windows.Rect(0, 0, 911, 480)
+    Set-Ubicacion $null $areas
+    Show-Pagina 'navRevisar'; Wait-Ui 400
+    Test-Que ($Win.ActualWidth -le 911 -and $Win.ActualHeight -le 480) "Y al 150 % también ($($Win.ActualWidth) x $($Win.ActualHeight))"
+    Save-Captura '19d-pantalla-muy-chica'
+    $Win.MinWidth = 600; $Win.Width = 1240; $Win.Height = 760; $Win.Left = 0; $Win.Top = 0
+    Wait-Ui 300
 
     Write-Host '--- Buscador y otras pantallas'
     Find-Codigo 'P0301'

@@ -38,6 +38,21 @@ namespace McKayCarScan
             return ruta;
         }
 
+        // Vuelve a escribir un informe ya guardado (cambió la patente, los km o las notas) sin dejar el anterior duplicado
+        public static string Actualizar(Revision rv, string rutaVieja)
+        {
+            string vieja = string.IsNullOrEmpty(rutaVieja) ? "" : Path.GetFileName(rutaVieja);
+            if (vieja.Length > 0 && File.Exists(Indice))
+            {
+                var quedan = new List<string>();
+                foreach (var l in File.ReadAllLines(Indice, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length < 9 || p[8] != vieja) quedan.Add(l); }
+                File.WriteAllLines(Indice, quedan.ToArray(), new UTF8Encoding(false));
+            }
+            string nueva = Guardar(rv);
+            if (vieja.Length > 0 && !string.Equals(Path.GetFileName(nueva), vieja, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(Path.Combine(Carpeta, vieja)); } catch { } }
+            return nueva;
+        }
+
         public static string GuardarManejo(ResultadoManejo r)
         {
             Directory.CreateDirectory(Carpeta);
@@ -375,6 +390,17 @@ namespace McKayCarScan
                     return rv;
                 }
             });
+        }
+
+        // Agrega la patente, los km y las notas a la revisión que ya está hecha: no le vuelve a preguntar nada al auto
+        public void Completar(string patente, string km, string notas)
+        {
+            var rv = Ultima;
+            if (rv == null) return;
+            rv.Patente = patente ?? ""; rv.KmTablero = km ?? ""; rv.Notas = notas ?? "";
+            McKayCarScan.Obd.Reconocer(rv);
+            Evaluador.Evaluar(rv);
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
         }
 
         public Tarea LeerCodigos()

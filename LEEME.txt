@@ -14,7 +14,8 @@ PARA USARLA CON UN AUTO
    que suele estar abajo del volante.
 2. Poné el contacto (o arrancá el motor si querés medir la carga de la batería).
 3. Enchufá el USB en la compu, abrí la app y tocá "Conectar".
-4. Andá a "Revisar auto usado" y tocá "Empezar la revisión".
+4. La app conecta y revisa el auto sola. La patente, los km y las notas los
+   podés escribir antes o después, y se agregan al informe.
 
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay autos de mentira

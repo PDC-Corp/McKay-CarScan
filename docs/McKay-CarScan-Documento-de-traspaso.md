@@ -144,5 +144,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Datos en vivo:** `Sesion.SinDato` da por perdido un valor que no llegó dos veces seguidas, o si no contesta nada en 8 segundos.
   - **Suspensión:** `Energia.NoSuspender` mientras se revisa, se ven datos en vivo o se graba. Cerrar la tapa suspende igual.
   - **Copias del registro:** quedan solas en `%LOCALAPPDATA%\McKayCarScan\registros` (las últimas 20, solo de adaptadores reales, con el chasis tapado).
+- **Uso (rama `uso-0.5`), pedido por Juan:**
+  - **Conectar y revisar es un solo paso:** al conectar arranca `Start-Revision` sola. Patente, km y notas se agregan antes o después con `Sesion.Completar`, que vuelve a evaluar y reescribe el informe sin preguntarle nada al auto. Si el VIN es otro, lo escrito para el auto anterior se borra.
+  - **Ventana:** `Ubicacion` (en `app/core/Ventana.cs`) la hace entrar entera en la pantalla, centrada, y recuerda cómo quedó en `ventana.txt`.
+  - **Rueda del mouse:** `Rueda` mueve según cuánto gira. WPF movía 48 píxeles por aviso, sin mirar el giro, y con ruedas finas o touchpads se iba muy rápido.
 - **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
 - **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.

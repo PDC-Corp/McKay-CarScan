@@ -269,6 +269,26 @@ Test-Que ($rv.Vin.Length -eq 17 -and $rv.Lectura.Nivel -eq 'ok') 'Si el auto se 
 Write-Host '== 2i. No suspender, datos que dejan de llegar y copias'
 Test-Que ([McKayCarScan.Energia]::NoSuspender()) 'Windows acepta el pedido de no suspender'
 
+Write-Host '== 2j. La ventana siempre entra en la pantalla'
+function New-Area($x, $y, $w, $h) { New-Object System.Windows.Rect($x, $y, $w, $h) }
+$casos = @(
+    @('Full HD', $null, @(, @(0, 0, 1920, 1040))), @('1366x768', $null, @(, @(0, 0, 1366, 728))), @('1366x768 al 125 %', $null, @(, @(0, 0, 1093, 574))),
+    @('1366x768 al 150 %', $null, @(, @(0, 0, 911, 480))), @('barra de tareas arriba', $null, @(, @(0, 40, 1366, 728))),
+    @('guardada fuera de la pantalla', @(3000, 200, 1240, 760), @(, @(0, 0, 1366, 728))), @('guardada con la X tapada', @(100, -60, 1240, 760), @(, @(0, 0, 1920, 1040))),
+    @('guardada más grande que la pantalla', @(0, 0, 2400, 1300), @(, @(0, 0, 1366, 728))), @('en el segundo monitor', @(2000, 100, 1200, 700), @(@(0, 0, 1920, 1040), @(1920, 0, 1920, 1080))))
+foreach ($k in $casos) {
+    $areas = New-Object 'System.Collections.Generic.List[System.Windows.Rect]'; foreach ($a in $k[2]) { $areas.Add((New-Area $a[0] $a[1] $a[2] $a[3])) }
+    $g = if ($k[1]) { New-Area $k[1][0] $k[1][1] $k[1][2] $k[1][3] } else { $null }
+    $r = [McKayCarScan.Ubicacion]::Calcular($g, $areas)
+    Test-Que (@($areas | Where-Object { $_.Contains($r) }).Count -eq 1) "Ventana: $($k[0]) ($r)"
+}
+$r = [McKayCarScan.Ubicacion]::Calcular((New-Area 2000 100 1200 700), $areas)
+Test-Que ($r.X -eq 2000 -and $r.Y -eq 100 -and $r.Width -eq 1200) 'Recuerda el lugar y el tamaño si entran'
+$f = Join-Path $env:TEMP 'carscan-ventana.txt'; $m = $false
+[McKayCarScan.Ubicacion]::Guardar($f, $r, $true); $v = [McKayCarScan.Ubicacion]::Leer($f, [ref]$m); Test-Que ($v -eq $r -and $m) 'Guarda y lee cómo quedó la ventana'
+Set-Content $f 'cualquier cosa'; Test-Que ($null -eq [McKayCarScan.Ubicacion]::Leer($f, [ref]$m)) 'Si ese archivo está roto, abre centrada'
+Remove-Item $f
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'

@@ -381,10 +381,7 @@ namespace McKayCarScan
             finally { elm.Pedidos = null; }
 
             avisar("Reconociendo el modelo...", 95);
-            int cilLeidos = 0;
-            foreach (var p6 in rv.Modo06) if (p6.Cilindro > cilLeidos) cilLeidos = p6.Cilindro;
-            string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
-            try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos); } catch { }
+            Reconocer(rv);
 
             avisar("Armando el resultado...", 97);
             Evaluador.Evaluar(rv);
@@ -577,6 +574,14 @@ namespace McKayCarScan
             DefPid d;
             if (pedido.Length == 4 && pedido.StartsWith("01", StringComparison.Ordinal) && Pids.Tabla.TryGetValue(Convert.ToInt32(pedido.Substring(2), 16), out d)) return d.Nombre.ToLowerInvariant();
             return "";
+        }
+
+        public static void Reconocer(Revision rv)
+        {
+            int cilLeidos = 0;
+            foreach (var p6 in rv.Modo06) if (p6.Cilindro > cilLeidos) cilLeidos = p6.Cilindro;
+            string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
+            try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos); } catch { }
         }
 
         static bool HayGuardados(Revision rv)
