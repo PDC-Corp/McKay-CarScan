@@ -159,6 +159,7 @@ namespace McKayCarScan
                 if (ajeno && intento == 0) { atrasado = true; continue; }
                 UltimaLectura = limpio && !ajeno && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
                 Anotar(pedido, false, intento > 0, huboLenta);
+                if (Pedidos != null) Pedidos[Pedidos.Count - 1].Ajena = ajeno;
                 return buenos;
             }
         }

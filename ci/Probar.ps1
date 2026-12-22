@@ -246,6 +246,9 @@ Test-Que ($o.Calidad.Nivel -eq 'problema' -and $o.Calidad.Titulo -eq 'La lectura
 $rv = Test-Lento 'sano' $true $null @{ '0105' = 'CAN ERROR'; '010C' = 'CAN ERROR'; '010D' = 'CAN ERROR'; '0142' = 'CAN ERROR' } ''
 Test-Que ($rv.Lectura.Paso('conexion').Estado -eq 'dudoso') "Con muchos cortes, avisa que lo demás también puede estar mal: $($rv.Lectura.Paso('conexion').Detalle)"
 
+$rv = Test-Lento 'sano' $true $null @{ '0600' = '7E8 05 46 C0 00 00 01' } ''
+Test-Que ($rv.Lectura.Paso('autochequeos').Detalle -like '*no entiende*') "Si contesta raro lo dice así: $($rv.Lectura.Paso('autochequeos').Detalle)"
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'

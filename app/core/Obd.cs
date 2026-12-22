@@ -533,19 +533,19 @@ namespace McKayCarScan
             }
             var noLlego = new List<string>();
             var danados = new List<string>();
-            int leidos = 0, nada = 0, fallos = 0, danos = 0;
+            int leidos = 0, fallos = 0, danos = 0, ajenas = 0;
             foreach (var k in orden)
             {
                 var p = ultimos[k];
                 string nombre = NombreDe(k);
                 int pid = k.Length == 4 && k.StartsWith("01", StringComparison.Ordinal) ? Convert.ToInt32(k.Substring(2), 16) : -1;
                 bool prometido = pid >= 0 && Soporta(pid);   // el auto dice que lo tiene
-                if (p.Como == Lectura.Fallo || (p.Como == Lectura.Nada && prometido)) { fallos++; if (nombre.Length > 0) noLlego.Add(nombre); }
-                else if (p.Como == Lectura.Nada) nada++;
-                else { leidos++; if (p.Danada) { danos++; if (nombre.Length > 0) danados.Add(nombre); } }
+                if (p.Como == Lectura.Fallo || (p.Como == Lectura.Nada && prometido)) { fallos++; if (p.Ajena) ajenas++; if (nombre.Length > 0) noLlego.Add(nombre); }
+                else if (p.Como == Lectura.Leida) { leidos++; if (p.Danada) { danos++; if (nombre.Length > 0) danados.Add(nombre); } }
             }
             string det = "";
-            if (fallos > 0) det = noLlego.Count > 0 && orden.Count > 1 ? "No llegó: " + string.Join(", ", noLlego.ToArray()) + "." : leidos > 0 ? "Una parte no llegó." : "No llegó.";
+            if (fallos > 0 && ajenas == fallos && leidos == 0) det = "El auto contestó, pero de una forma que la app no entiende.";
+            else if (fallos > 0) det = noLlego.Count > 0 && orden.Count > 1 ? "No llegó: " + string.Join(", ", noLlego.ToArray()) + "." : leidos > 0 ? "Una parte no llegó." : "No llegó.";
             if (danos > 0) det += (det.Length > 0 ? " " : "") + (danados.Count > 0 && orden.Count > 1 ? "Llegó dañado: " + string.Join(", ", danados.ToArray()) + ". Puede estar mal." : "Llegó dañado o incompleto. Puede estar mal.");
             if (fallos > 0) q.Poner(id, leidos > 0 ? "dudoso" : "fallo", det);
             else if (danos > 0) q.Poner(id, "dudoso", det);

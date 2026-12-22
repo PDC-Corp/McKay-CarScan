@@ -141,6 +141,7 @@ namespace McKayCarScan
         public Lectura Como;
         public bool Danada;      // lo que se usó llegó dañado o incompleto
         public bool Repetida;    // hubo que pedirlo de nuevo
+        public bool Ajena;       // contestó, pero otra cosa o con una forma que la app no entiende
         public bool Lenta;       // tardó más de lo normal
     }
 }
