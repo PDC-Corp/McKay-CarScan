@@ -103,7 +103,9 @@ namespace McKayCarScan
             {
                 string zona = c.Modulo == "Caja" ? "caja" : ZonaDeCodigo(c.Codigo);
                 string grav = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
-                Subir(z, zona, grav, c.Codigo + (c.Info != null && c.Info.Titulo.Length > 0 ? " " + c.Info.Titulo : ""));
+                string que = c.Codigo + (c.Info != null && c.Info.Titulo.Length > 0 ? " " + c.Info.Titulo : "");
+                Subir(z, zona, grav, que);
+                if (zona != "red" && ZonaDeCodigo(c.Codigo) == "red") Subir(z, "red", grav, que);   // lo informa la caja, pero es de comunicación
             }
             if (rv.Monitores != null && rv.Monitores.LuzFalla) Subir(z, "motor", "problema", "Luz de falla prendida");
             foreach (var p in rv.Modo06)

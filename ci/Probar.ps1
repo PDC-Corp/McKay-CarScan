@@ -367,6 +367,8 @@ Test-Que ($rv.Resultado -eq 'problema' -and $rv.Monitores.LuzFalla -and $rv.Lect
 $dato = { param($pid_) @($rv.Instantaneos | Where-Object Pid -eq $pid_)[0].Valor }
 Test-Que ((& $dato 0x05) -eq 50 -and (& $dato 0x0C) -eq 900 -and (& $dato 0x42) -eq 14.4) 'Versa: los datos son los del motor, no los de la caja'
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Autochequeos detallados bien*' }).Count -eq 0 -and @($rv.Hallazgos | Where-Object { $_.Titulo -like '*todavía no se hicieron' -and $_.Nivel -eq 'info' }).Count -eq 1) 'Versa: los autochequeos que no se hicieron no cuentan como que dieron bien'
+$zo = [McKayCarScan.Resumen]::Zonas($rv)
+Test-Que (@($zo | Where-Object { $_.Id -eq 'red' })[0].Nivel -eq 'problema' -and @($zo | Where-Object { $_.Id -eq 'caja' })[0].Nivel -eq 'problema') 'Versa: un error de comunicación que informa la caja también marca la comunicación entre módulos'
 # Lo mismo con las fallas de encendido por cilindro
 $h = '7E8 10 0A 46 A2 0C 24 00 00', '7E8 21 00 00 00 00 00 00 00' -join $cr
 $rv = Test-Lento 'sano' $true $null @{ '06A2' = $h } ''

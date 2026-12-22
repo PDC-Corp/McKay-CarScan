@@ -160,4 +160,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Nissan Versa 2012** en los autos virtuales (`versa`): valores leídos de un auto real, de ECU_Simulator (MIT). `Quieto` hace que no varíen.
   - **La computadora del motor** (`Obd.ElegirMotor`): con CAN de 29 bits no siempre es la `F110`. Se reconoce por los datos que ofrece en el `0100` (mezcla, encendido, aire). Antes, en Honda, VW, Renault o Nissan modernos podía tomar otro módulo como si fuera el motor.
   - **Autochequeos sin hacer** (`Prueba06.SinHacer`): valor y límites en cero quiere decir que la prueba todavía no se hizo. Antes contaba como «bien». Los cilindros sin dato tampoco se pintan de verde.
+  - **Errores de comunicación (U) que informa la caja:** marcan también «Comunicación entre módulos», que quedaba en verde.
 - **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
