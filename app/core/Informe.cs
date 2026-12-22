@@ -25,10 +25,32 @@ namespace McKayCarScan
         public static string Carpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "historial");
         static string Indice { get { return Path.Combine(Carpeta, "historial.tsv"); } }
 
+        // Lo de los autos virtuales no va al historial. El informe se arma igual, aparte, para poder verlo o pasarlo a PDF.
+        public static bool IncluirVirtuales;      // solo para las pruebas automáticas
+        public static string CarpetaPruebas { get { return Carpeta + "-pruebas"; } }
+        const int PruebasQueQuedan = 10;
+        static bool Aparte(bool simulado) { return simulado && !IncluirVirtuales; }
+
+        static string GuardarAparte(string nombre, string html)
+        {
+            Directory.CreateDirectory(CarpetaPruebas);
+            string ruta = Path.Combine(CarpetaPruebas, nombre);
+            File.WriteAllText(ruta, html, new UTF8Encoding(true));
+            try
+            {
+                var viejos = new List<string>(Directory.GetFiles(CarpetaPruebas, "*.html"));
+                viejos.Sort(StringComparer.Ordinal);      // el nombre empieza con la fecha
+                for (int i = 0; i < viejos.Count - PruebasQueQuedan; i++) if (viejos[i] != ruta) File.Delete(viejos[i]);
+            }
+            catch { }   // si uno está abierto queda para la próxima
+            return ruta;
+        }
+
         static string Limpio(string s) { return (s ?? "").Replace("\t", " ").Replace("\r", " ").Replace("\n", " "); }
 
         public static string Guardar(Revision rv)
         {
+            if (Aparte(rv.EsSimulado)) return GuardarAparte(NombreDe(rv), Informe.Html(rv));
             Directory.CreateDirectory(Carpeta);
             string nombre = NombreDe(rv);
             string ruta = Path.Combine(Carpeta, nombre);
@@ -50,6 +72,12 @@ namespace McKayCarScan
         {
             string vieja = string.IsNullOrEmpty(rutaVieja) ? "" : Path.GetFileName(rutaVieja);
             if (vieja.Length == 0) return Guardar(rv);
+            if (Aparte(rv.EsSimulado))
+            {
+                string nueva = GuardarAparte(NombreDe(rv), Informe.Html(rv));
+                if (!string.Equals(Path.GetFileName(nueva), vieja, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(Path.Combine(CarpetaPruebas, vieja)); } catch { } }
+                return nueva;
+            }
             Directory.CreateDirectory(Carpeta);
             string nombre = NombreDe(rv), ruta = Path.Combine(Carpeta, nombre), prov = ruta + ".tmp", indProv = Indice + ".tmp";
             File.WriteAllText(prov, Informe.Html(rv), new UTF8Encoding(true));
@@ -70,8 +98,9 @@ namespace McKayCarScan
 
         public static string GuardarManejo(ResultadoManejo r)
         {
-            Directory.CreateDirectory(Carpeta);
             string nombre = r.Fecha.ToString("yyyyMMdd-HHmmss") + "-manejo-" + Seguro(r.Patente.Length > 0 ? r.Patente : "auto") + ".html";
+            if (Aparte(r.EsSimulado)) return GuardarAparte(nombre, Informe.HtmlManejo(r));
+            Directory.CreateDirectory(Carpeta);
             string ruta = Path.Combine(Carpeta, nombre);
             File.WriteAllText(ruta, Informe.HtmlManejo(r), new UTF8Encoding(true));
             string linea = string.Join("\t", new[] { r.Fecha.ToString("o"), Limpio(r.Patente), "", Limpio(r.Auto), "", r.Resultado, Limpio(r.ResultadoTexto), r.CodigosNuevos.Count.ToString(), nombre, r.EsRegistro ? (r.EsSimulado ? "3" : "2") : r.EsVirtual ? "1" : "0", "manejo" });
@@ -108,6 +137,7 @@ namespace McKayCarScan
                 if (!DateTime.TryParse(p[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f)) continue;
                 int n; int.TryParse(p[7], out n);
                 var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]), EsVirtual = p.Length > 9 && p[9] != "0", EsRegistro = p.Length > 9 && (p[9] == "2" || p[9] == "3"), EsSimulado = p.Length > 9 && (p[9] == "1" || p[9] == "3"), Tipo = p.Length > 10 ? p[10] : "revision" };
+                if (Aparte(e.EsSimulado)) continue;      // las pruebas guardadas por versiones anteriores tampoco se muestran
                 if (File.Exists(e.Archivo)) r.Add(e);
             }
             r.Sort(delegate(EntradaHistorial a, EntradaHistorial b) { return b.Fecha.CompareTo(a.Fecha); });

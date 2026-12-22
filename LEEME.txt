@@ -18,9 +18,9 @@ PARA USARLA CON UN AUTO
    podés escribir antes o después, y se agregan al informe.
 
 SIN AUTO
-En "Inicio y conexión" elegí "Auto virtual (para probar)": hay autos de mentira
-con fallas, con errores recién borrados, un auto viejo y uno sano. El Nissan Versa
-tiene los datos que se leyeron de un auto real.
+En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
+uno con fallas, uno con los errores recién borrados y un Nissan Versa con los datos
+que se leyeron de un auto real. No se guardan en el historial.
 
 SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de

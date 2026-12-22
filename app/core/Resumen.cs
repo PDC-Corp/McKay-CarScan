@@ -12,8 +12,9 @@ namespace McKayCarScan
     {
         public string Id;          // motor, escape, caja, frenos, airbag, bateria, tanque, red
         public string Nombre;
-        public string Nivel;       // problema / atencion / ok / info (info = no se puede leer)
+        public string Nivel;       // problema / atencion / ok / info (info = no se puede leer, o el auto todavía no lo chequeó)
         public string Detalle;
+        public bool SinChequear;   // no hay errores, pero el auto todavía no terminó de revisar esa parte
     }
 
     public class Luz
@@ -39,7 +40,7 @@ namespace McKayCarScan
         static void Subir(Dictionary<string, ZonaAuto> z, string id, string nivel, string detalle)
         {
             var x = z[id];
-            if (Peso(nivel) > Peso(x.Nivel)) { x.Nivel = nivel; x.Detalle = detalle; }
+            if (Peso(nivel) > Peso(x.Nivel)) { x.Nivel = nivel; x.Detalle = detalle; x.SinChequear = false; }
             else if (Peso(nivel) == Peso(x.Nivel) && nivel != "info" && detalle.Length > 0 && x.Detalle.IndexOf(detalle, StringComparison.Ordinal) < 0)
                 x.Detalle = x.Detalle.Length > 0 ? x.Detalle + " · " + detalle : detalle;
         }
@@ -73,6 +74,19 @@ namespace McKayCarScan
             return "motor";
         }
 
+        // Sin errores solo es "bien" si el auto ya terminó de revisar esa parte. Después de un borrado no hay errores porque todavía no miró.
+        static void SegunChequeos(ZonaAuto z, EstadoMonitores mon, string bien, params string[] nombres)
+        {
+            var faltan = new List<string>();
+            int tiene = 0;
+            if (mon != null)
+                foreach (var m in mon.Lista)
+                    if (Array.IndexOf(nombres, m.Nombre) >= 0) { tiene++; if (!m.Completo) faltan.Add(m.Nombre.ToLowerInvariant().Replace("evap", "EVAP").Replace("nox / scr", "NOx / SCR").Replace("dpf", "DPF").Replace("nmhc", "NMHC")); }
+            if (tiene > 0 && faltan.Count == 0) { z.Nivel = "ok"; z.Detalle = bien; return; }
+            z.SinChequear = true;
+            z.Detalle = "No hay errores, pero " + (tiene == 0 ? "este auto no informa si lo chequeó" : "el auto todavía no terminó de chequear: " + string.Join(", ", faltan.ToArray()));
+        }
+
         public static List<ZonaAuto> Zonas(Revision rv)
         {
             var z = new Dictionary<string, ZonaAuto>();
@@ -88,9 +102,10 @@ namespace McKayCarScan
             if (falta) foreach (var id in new[] { "motor", "escape", "tanque", "red" }) z[id].Detalle = "No se pudieron leer todos los errores";
             if (hayMotor && !falta)
             {
-                Subir(z, "motor", "ok", "La computadora del motor contestó");
-                Subir(z, "escape", "ok", "Sin errores de sondas ni catalizador");
-                Subir(z, "tanque", "ok", "Sin errores de EVAP");
+                SegunChequeos(z["motor"], rv.Monitores, "La computadora del motor contestó sin errores", "Fallas de encendido", "Sistema de combustible", "Componentes");
+                SegunChequeos(z["escape"], rv.Monitores, "Sin errores de sondas ni catalizador", "Catalizador", "Catalizador calefaccionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "Catalizador NMHC", "NOx / SCR (urea)", "Sensor de gases de escape", "Filtro de partículas (DPF)");
+                if (rv.Monitores != null && rv.Monitores.Diesel) z["tanque"].Detalle = "Los diésel no suelen tener este sistema";
+                else SegunChequeos(z["tanque"], rv.Monitores, "Sin errores de EVAP", "Sistema de evaporación (EVAP)");
                 Subir(z, "red", "ok", "Sin errores de comunicación");
             }
             if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");

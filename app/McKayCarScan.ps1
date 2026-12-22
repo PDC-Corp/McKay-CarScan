@@ -420,7 +420,7 @@ function Show-Visual($rv) {
     $orden = @{ problema = 0; atencion = 1; ok = 2; info = 3 }
     $ui.icZonas.ItemsSource = @(foreach ($z in ($zonas | Sort-Object { $orden[$_.Nivel] })) {
         $n = Get-Nivel $z.Nivel
-        $estado = switch ($z.Nivel) { 'problema' { 'problema' } 'atencion' { 'revisar' } 'ok' { 'bien' } default { 'no se lee' } }
+        $estado = switch ($z.Nivel) { 'problema' { 'problema' } 'atencion' { 'revisar' } 'ok' { 'bien' } default { if ($z.SinChequear) { 'sin chequear' } else { 'no se lee' } } }
         [pscustomobject]@{ Nombre = "$($z.Nombre): $estado"; Detalle = $z.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta }
     })
     $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
@@ -804,7 +804,7 @@ function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
     $ui.txtManejoTitulo.Text = $(if ($r.EsRegistro) { if ($r.EsSimulado) { '[Registro de auto virtual] ' } else { '[Registro guardado] ' } } elseif ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $nv.Tinta
-    $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · guardada en el historial' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras)
+    $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' }))
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono } })
     $ui.btnManejoInforme.Visibility = if ($Ses.UltimoInformeManejo) { 'Visible' } else { 'Collapsed' }
     # Gráficos del recorrido: vueltas y velocidad, temperatura, batería y mezcla, con el tiempo en minutos
@@ -1008,9 +1008,13 @@ function Save-Captura([string]$Nombre) {
 function Connect-Virtual([string]$Id) {
     Show-Pagina 'navInicio'
     $ui.rbVirtual.IsChecked = $true
-    foreach ($it in $ui.cbVirtual.Items) { if ($it.Tag -eq $Id) { $ui.cbVirtual.SelectedItem = $it } }
+    # Los que son solo para las pruebas no están en la lista: se agregan un momento
+    $extra = @([McKayCarScan.AutoVirtual]::SoloPruebas | Where-Object { $_[0] -eq $Id } | ForEach-Object { $x = New-Object System.Windows.Controls.ComboBoxItem; $x.Content = $_[1]; $x.Tag = $_[0]; $x })
+    foreach ($x in $extra) { [void]$ui.cbVirtual.Items.Add($x) }
+    $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq $Id })[0]
     Invoke-Clic $ui.btnConectar
     Wait-Tarea 60
+    foreach ($x in $extra) { $ui.cbVirtual.Items.Remove($x) }
 }
 function Invoke-Revision([string]$Patente, [string]$Km) {
     Show-Pagina 'navRevisar'
@@ -1044,6 +1048,8 @@ try {
     Test-Que ([bool]$Ses.Obd) 'Se conecta al auto virtual'
     Test-Que ($ui.navRevisar.IsChecked -and $script:Revision -and $ui.spResultado.Visibility -eq 'Visible' -and $script:Revision.Codigos.Count -eq 4) 'Al conectar revisa solo y muestra el resultado'
     Test-Que ($ui.txtRevisarBtn.Text -eq 'Revisar de nuevo' -and $ui.txtRevPaso.Text -like 'Revisado a las*') "El botón cambia: $($ui.txtRevPaso.Text)"
+    Test-Que ($ui.cbVirtual.Items.Count -eq 4) "En la lista quedan 4 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
+    Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq 0 -and (Test-Path $Ses.UltimoInforme)) 'El auto virtual no queda en el historial, pero el informe se puede abrir'
     $antes = $Ses.UltimoInforme; $cuantos = @([McKayCarScan.Historial]::Leer()).Count; $pedidos = $Ses.Registrador.Texto(0).Length
     $ui.txtPatente.Text = 'AB999ZZ'; $ui.txtKm.Text = '150.000'; $ui.txtNotas.Text = 'Prueba de notas'
     Test-Que ($ui.btnGuardarDatos.Visibility -eq 'Visible') 'Al escribir la patente ofrece agregarla al informe'
@@ -1092,7 +1098,7 @@ try {
     Test-Que ($rv.Auto.Modelo -eq 'Corolla' -and $rv.Auto.Como -eq 'por el VIN' -and $ui.txtModelo.Text -like 'Toyota Corolla*') "Reconoce el modelo por el VIN: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
     Test-Que ($rv.Foto -and $rv.Foto.CodigoQueLaProvoco -eq 'P0171') 'Lee la foto del momento de la falla'
     Test-Que (@($ui.icHallazgos.ItemsSource).Count -ge 3) 'Muestra los hallazgos'
-    Test-Que ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) 'Guarda el informe en el historial'
+    Test-Que ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) 'Guarda el informe'
     Save-Captura '2-revision'
     Show-Pagina 'navErrores'
     Test-Que (@($ui.lstCodigos.ItemsSource).Count -eq 4) 'Lista los 4 códigos'
@@ -1234,6 +1240,7 @@ try {
     Test-Que ($rv.Resultado -eq 'problema' -and $rv.Lectura.Nivel -eq 'ok') "Revisa el Versa ($($rv.ResultadoTexto))"
     Test-Que (@($ui.icModo06.ItemsSource | Where-Object { $_.Icono -eq $Nivel.ok.Icono }).Count -eq 0 -and @($ui.icModo06.ItemsSource).Count -eq 12) 'La ficha no pone en verde los autochequeos sin hacer'
     Save-Captura '19-versa'
+    Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -eq 'Escape y catalizador: sin chequear' -and $_.Detalle -like '*catalizador*' }).Count -eq 1) 'El escape no sale en verde si el auto no terminó de chequearlo'
     $ui.pgRevisar.ScrollToVerticalOffset(700)
     Save-Captura '19b-versa-abajo'
     $ui.pgRevisar.ScrollToHome()
@@ -1360,7 +1367,13 @@ try {
     Save-Captura '9-buscador'
     Show-Pagina 'navHistorial'
     Wait-Ui 300
-    Test-Que (@($ui.lstHistorial.ItemsSource).Count -ge 4) 'El historial guarda las revisiones'
+    Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 0 -and $ui.txtHistVacio.Visibility -eq 'Visible') 'Después de probar con todos los autos virtuales, el historial sigue vacío'
+    Save-Captura '10b-historial-vacio'
+    # Para ver la lista llena se guardan dos como si fueran de autos de verdad
+    [McKayCarScan.Historial]::IncluirVirtuales = $true
+    foreach ($x in 'fallas', 'sano') { Connect-Virtual $x }
+    Show-Pagina 'navHistorial'; Wait-Ui 300
+    Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2) 'El historial guarda las revisiones'
     Save-Captura '10-historial'
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'

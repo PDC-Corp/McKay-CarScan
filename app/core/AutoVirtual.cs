@@ -48,14 +48,19 @@ namespace McKayCarScan
         readonly Random azar = new Random(7);
         readonly DateTime inicio = DateTime.UtcNow;
 
+        // Los que se ofrecen en la pantalla de inicio
         public static readonly string[][] Lista =
         {
             new[] { "sano", "VW Gol Trend 2015 (nafta) · sin fallas" },
             new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
+            new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" }
+        };
+        // Los que usan solo las pruebas automáticas: K-line, adaptador trucho y lecturas que salen mal
+        public static readonly string[][] SoloPruebas =
+        {
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "manoso", "Peugeot 206 2008 (nafta) · no se detecta solo, adaptador trucho" },
-            new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "parcial", "Ford Ka 2012 (nafta) · la lectura sale con fallas" },
             new[] { "noconfiable", "Renault Clio 2010 (nafta) · la lectura no es confiable" },
             new[] { "sinrespuesta", "Adaptador enchufado con el contacto apagado" }

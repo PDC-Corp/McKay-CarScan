@@ -12,7 +12,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **Resumen visual**: dibujo del auto (sedán, hatchback o pickup) con las zonas coloreadas según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
 - **Relojes y gráficos**: RPM, velocidad, temperatura y batería con aguja; gráfico en vivo; gráficos del recorrido en la prueba de manejo.
-- **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado, en el informe y en el historial.
+- **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
 La app solo lee. No borra errores ni modifica el auto.
 

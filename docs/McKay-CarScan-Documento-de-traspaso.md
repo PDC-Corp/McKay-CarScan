@@ -70,7 +70,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 
 ### Auto virtual
 - `Obd.EsVirtual` es verdadero cuando el canal es `CanalVirtual`.
-- Se marca en la barra de título («MODO PRUEBA»), en la tarjeta del auto, en el resultado, en el informe HTML y PDF, y en el historial (columna 10 de `historial.tsv`).
+- Se marca en la barra de título («MODO PRUEBA»), en la tarjeta del auto, en el resultado, y en el informe HTML y PDF. No se guarda en el historial.
 
 ## Pruebas
 
@@ -80,7 +80,7 @@ Las pruebas corren en `windows-latest` en cada push y siguen estos pasos:
 2. Compilan el motor.
 3. Prueban el motor contra **ELM327-emulator** (Ircama), un simulador independiente, en dos escenarios: un auto sano y uno con P0420, P0171, P0301, P0300 pendiente y P0420 permanente. El emulador se baja desde su código fuente de GitHub, porque el paquete de PyPI no se instala en Windows.
 4. Compilan el lanzador.
-5. Abren la ventana con `-Prueba`, prueban los 5 autos virtuales (son unas 35 comprobaciones), sacan capturas y arman el PDF.
+5. Abren la ventana con `-Prueba`, prueban todos los autos virtuales, sacan capturas y arman el PDF.
 6. Arman el zip.
 
 Las capturas y el zip quedan como artefactos y además salen en el registro como líneas `CAPTURA64:` y `ZIP64:`. Así se pueden bajar desde sesiones que no tienen acceso a los artefactos.
@@ -161,4 +161,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **La computadora del motor** (`Obd.ElegirMotor`): con CAN de 29 bits no siempre es la `F110`. Se reconoce por los datos que ofrece en el `0100` (mezcla, encendido, aire). Antes, en Honda, VW, Renault o Nissan modernos podía tomar otro módulo como si fuera el motor.
   - **Autochequeos sin hacer** (`Prueba06.SinHacer`): valor y límites en cero quiere decir que la prueba todavía no se hizo. Antes contaba como «bien». Los cilindros sin dato tampoco se pintan de verde.
   - **Errores de comunicación (U) que informa la caja:** marcan también «Comunicación entre módulos», que quedaba en verde.
+- **0.5.3 — Ajustes antes de pasar a `main` (rama `ajustes-0.5.3`), pedidos por Juan:**
+  - **Autos virtuales:** en la pantalla quedan 4 (`AutoVirtual.Lista`). Los otros 5 (`SoloPruebas`) los usan las pruebas automáticas.
+  - **Historial:** lo simulado no se guarda ni se muestra, tampoco lo que guardaron versiones anteriores (los archivos siguen en la carpeta). El informe se arma igual, en `historial-pruebas` (quedan los últimos 10). Las pruebas usan `Historial.IncluirVirtuales`.
+  - **Zonas del auto** (`Resumen.SegunChequeos`): motor, escape y tanque salen en verde solo si el auto terminó sus chequeos (monitores del `0101`). Si no, en gris, «sin chequear».
+  - **Chasis reales en `modelos.tsv`:** Juan decidió dejarlos por ahora y verlo después.
 - **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

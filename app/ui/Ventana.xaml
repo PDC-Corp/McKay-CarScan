@@ -383,7 +383,7 @@
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0" Text="Dibujo genérico. Cada zona toma su color de lo que informó el auto; en gris, lo que no se puede leer por OBD estándar. Pasá el mouse para ver el detalle."/>
+                        <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0" Text="Dibujo genérico. Cada zona toma su color de lo que informó el auto; en gris, lo que no se puede leer por OBD estándar o el auto todavía no chequeó. Pasá el mouse para ver el detalle."/>
                       </StackPanel>
                     </ContentControl>
                   <Grid Margin="0,16,0,0">
@@ -598,7 +598,7 @@
             <Grid>
               <StackPanel>
                 <TextBlock Text="Historial" Style="{StaticResource H1}"/>
-                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Cada auto que revisás queda guardado en esta compu. Doble clic para abrir el informe."/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Cada auto que revisás queda guardado en esta compu. Doble clic para abrir el informe. Los autos virtuales no se guardan acá."/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button x:Name="btnHistAbrir" Style="{StaticResource Btn}" Content="Abrir informe"/>

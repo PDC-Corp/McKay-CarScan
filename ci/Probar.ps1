@@ -321,8 +321,15 @@ Test-Que ($rv.Resultado -eq 'ok' -and $rv.Lectura.Nivel -eq 'ok') 'Si pide que e
 
 Write-Host '== 2l. Lo de un auto no pasa a otro'
 $carpetaAntes = [McKayCarScan.Historial]::Carpeta; [McKayCarScan.Historial]::Carpeta = Join-Path $env:TEMP 'carscan-historial'
-Remove-Item ([McKayCarScan.Historial]::Carpeta) -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item ([McKayCarScan.Historial]::Carpeta), ([McKayCarScan.Historial]::CarpetaPruebas) -Recurse -Force -ErrorAction SilentlyContinue
 $s1 = New-Object McKayCarScan.Sesion
+$s1.Conectar('virtual', 'sano').Esperar(60000); $s1.Revisar('VIR111', '', '').Esperar(60000); $inf1 = $s1.UltimoInforme
+$mal = $s1.Completar('VIR222', '', ''); $inf2 = $s1.UltimoInforme
+Test-Que (-not $mal -and $inf1 -ne $inf2 -and -not (Test-Path $inf1) -and (Get-Content $inf2 -Raw -Encoding UTF8) -match 'VIR222' -and [McKayCarScan.Historial]::Leer().Count -eq 0 -and -not (Test-Path ([McKayCarScan.Historial]::Carpeta))) 'Un auto virtual tiene informe, pero no va al historial'
+1..12 | ForEach-Object { [IO.File]::WriteAllText((Join-Path ([McKayCarScan.Historial]::CarpetaPruebas) "20200101-0000$('{0:00}' -f $_)-X.html"), 'x') }
+$s1.Revisar('VIR333', '', '').Esperar(60000)
+Test-Que (@(Get-ChildItem ([McKayCarScan.Historial]::CarpetaPruebas)).Count -eq 10 -and (Test-Path $s1.UltimoInforme)) 'De las pruebas quedan solo los últimos 10 informes'
+[McKayCarScan.Historial]::IncluirVirtuales = $true      # de acá en más se usan como si fueran autos de verdad
 $s1.Conectar('virtual', 'viejo').Esperar(60000); $s1.Revisar('AAA111', '', '').Esperar(60000)
 $viejo = $s1.UltimoInforme
 $f = [IO.File]::Open((Join-Path ([McKayCarScan.Historial]::Carpeta) 'historial.tsv'), 'Open', 'Read', 'None')
@@ -333,6 +340,9 @@ Test-Que (-not $mal -and [McKayCarScan.Historial]::Leer().Count -eq 1 -and [McKa
 $s1.Conectar('virtual', 'sano').Esperar(60000)
 [void]$s1.ManejoIniciar(''); Test-Que ($s1.Manejo.Auto -eq '') 'La prueba de manejo de un auto sin revisar no lleva el nombre del anterior'
 $s1.Desconectar()
+[McKayCarScan.Historial]::IncluirVirtuales = $false
+Test-Que ([McKayCarScan.Historial]::Leer().Count -eq 0) 'Las pruebas que guardaron las versiones anteriores tampoco se muestran'
+Remove-Item ([McKayCarScan.Historial]::CarpetaPruebas) -Recurse -Force -ErrorAction SilentlyContinue
 [McKayCarScan.Historial]::Carpeta = $carpetaAntes
 [McKayCarScan.Modelos]::Elegir('', '', 'Volkswagen', 'Gol', '', 'hatchback')
 Test-Que ([McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0).Modelo -eq 'Gol') 'Se puede elegir el modelo de un auto sin chasis ni patente'
@@ -369,6 +379,16 @@ Test-Que ((& $dato 0x05) -eq 50 -and (& $dato 0x0C) -eq 900 -and (& $dato 0x42) 
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Autochequeos detallados bien*' }).Count -eq 0 -and @($rv.Hallazgos | Where-Object { $_.Titulo -like '*todavía no se hicieron' -and $_.Nivel -eq 'info' }).Count -eq 1) 'Versa: los autochequeos que no se hicieron no cuentan como que dieron bien'
 $zo = [McKayCarScan.Resumen]::Zonas($rv)
 Test-Que (@($zo | Where-Object { $_.Id -eq 'red' })[0].Nivel -eq 'problema' -and @($zo | Where-Object { $_.Id -eq 'caja' })[0].Nivel -eq 'problema') 'Versa: un error de comunicación que informa la caja también marca la comunicación entre módulos'
+$esc = @($zo | Where-Object { $_.Id -eq 'escape' })[0]
+Test-Que ($esc.Nivel -eq 'info' -and $esc.SinChequear -and $esc.Detalle -like '*catalizador*sensores de ox*') "Versa: el escape no sale en verde ($($esc.Detalle))"
+foreach ($x in @('sano', 'escape', 'ok', 'Sin errores*'), @('sano', 'tanque', 'ok', 'Sin errores*'), @('sano', 'motor', 'ok', '*sin errores*'), @('borrado', 'escape', 'info', '*todavía no terminó*'), @('borrado', 'tanque', 'info', 'Los diésel*'), @('fallas', 'escape', 'problema', '*P0420*')) {
+    $z1 = @([McKayCarScan.Resumen]::Zonas((Test-Lento $x[0] $true $null $null '')) | Where-Object { $_.Id -eq $x[1] })[0]
+    Test-Que ($z1.Nivel -eq $x[2] -and $z1.Detalle -like $x[3]) "Zona $($x[1]) del auto «$($x[0])»: $($z1.Nivel) · $($z1.Detalle)"
+}
+$z1 = @([McKayCarScan.Resumen]::Zonas((Test-Lento 'sano' $true $null @{ '0101' = '7E8 06 41 01 00 77 65 00' } '')) | Where-Object { $_.Id -eq 'motor' })[0]
+Test-Que ($z1.Nivel -eq 'info' -and $z1.SinChequear) "El motor tampoco sale en verde si no terminó sus chequeos: $($z1.Detalle)"
+$z1 = @([McKayCarScan.Resumen]::Zonas((Test-Lento 'sano' $true $null @{ '0101' = '7E8 06 41 01 00 07 61 00' } '')) | Where-Object { $_.Id -eq 'tanque' })[0]
+Test-Que ($z1.SinChequear -and $z1.Detalle -like '*no informa si lo chequeó') "Si el auto no tiene ese chequeo, lo dice: $($z1.Detalle)"
 # Lo mismo con las fallas de encendido por cilindro
 $h = '7E8 10 0A 46 A2 0C 24 00 00', '7E8 21 00 00 00 00 00 00 00' -join $cr
 $rv = Test-Lento 'sano' $true $null @{ '06A2' = $h } ''
@@ -462,7 +482,7 @@ $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana termina bien (código $($p.ExitCode))"
 # La app no deja nada de las pruebas dentro del paquete
-Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial') -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial'), (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial-pruebas') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 6. Zip'
 $version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
