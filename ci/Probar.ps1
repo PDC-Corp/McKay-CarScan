@@ -315,7 +315,7 @@ Test-Caso 'Se pierde una cifra en el medio' 'sano' { param($c) $c.Fijas['07'] = 
 # Auto viejo con caja automática: la caja dice que no tiene errores y la respuesta del motor se pierde
 function Test-ViejoConCaja([string[]]$Respuestas) {
     $c = New-Object McKayCarScan.CanalLento('viejo', $true)
-    $c.Fijas['0100'] = "48 6B 18 41 00 98 18 00 00 BC${cr}48 6B 10 41 00 BE 3E A8 11 B9$cr$cr>"
+    $c.Fijas['0100'] = "48 6B 18 41 00 98 18 00 00 BC${cr}48 6B 10 41 00 98 1A 80 10 46$cr$cr>"
     $c.Fijas['0101'] = "48 6B 18 41 01 00 04 00 00 11${cr}48 6B 10 41 01 00 07 25 00 31$cr$cr>"
     $c.Fijas['03'] = "48 6B 18 43 00 00 00 00 00 00 0E${cr}48 6B 10 43 00 00 00 00 00 00 06$cr$cr>"
     $c.Fijas['07'] = "$($Respuestas[-1])$cr$cr>"

@@ -368,7 +368,7 @@ namespace McKayCarScan
                 var ms = elm.Pedir(modo, intento == 0 ? 4000 : 8000);
                 var como = elm.UltimaLectura;
                 bool malAhora = elm.UltimaDanada || elm.EcusPendientes.Count > 0 || como == Lectura.Fallo;
-                huboMal |= malAhora;
+                huboMal |= malAhora || elm.HuboDano;
                 foreach (var m in ms)
                 {
                     if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;

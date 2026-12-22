@@ -171,7 +171,7 @@ namespace McKayCarScan
             var juntados = new List<Mensaje>();      // lo bueno de los intentos anteriores: un intento peor no lo borra
             byte servicio = Convert.ToByte(pedido.Substring(0, 2), 16);
             EcusPendientes.Clear();
-            UltimaNegada = false;
+            UltimaNegada = false; HuboDano = false;
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
@@ -211,10 +211,12 @@ namespace McKayCarScan
                 if (otraVez)
                 {
                     huboDano = huboDano || danada;
+                    HuboDano |= danada || EcusPendientes.Count > 0;   // dijo «esperá»: si después se calla, no es que no tenga nada
                     juntados = buenos;
                     if (esperado) System.Threading.Thread.Sleep(400);
                     continue;
                 }
+                HuboDano |= danada;
                 // Dañada: la última vez también llegó mal, o hubo que quedarse con lo del intento dañado
                 UltimaDanada = danada || (huboDano && (deAntes || lineas.TrueForAll(EsError))) || buenos.Exists(delegate(Mensaje x) { return x.Danado; });
                 if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; Anotar(pedido, UltimaDanada, intento > 0, huboLenta); return buenos; }
@@ -227,6 +229,7 @@ namespace McKayCarScan
         }
 
         // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
+        public bool HuboDano;        // en algún intento del último Pedir llegó algo dañado, aunque después haya llegado bien
         public bool UltimaDanada;
         public bool UltimaNegada;     // alguna dijo claramente que no tiene ese dato (distinto de no contestar)
         public readonly HashSet<string> EcusPendientes = new HashSet<string>();
