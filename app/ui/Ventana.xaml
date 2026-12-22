@@ -596,9 +596,9 @@
           <Grid x:Name="pgHistorial" Visibility="Collapsed" Margin="28,22,28,20">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid>
-              <StackPanel>
+              <StackPanel Margin="0,0,270,0">
                 <TextBlock Text="Historial" Style="{StaticResource H1}"/>
-                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Cada auto que revisás queda guardado en esta compu. Doble clic para abrir el informe. Los autos virtuales no se guardan acá."/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap" Text="Cada auto que revisás queda guardado en esta compu. Doble clic para abrir el informe. Los autos virtuales no se guardan acá."/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button x:Name="btnHistAbrir" Style="{StaticResource Btn}" Content="Abrir informe"/>

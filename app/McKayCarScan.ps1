@@ -1027,6 +1027,8 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
 [McKayCarScan.Modelos]::ArchivoElegidos = Join-Path $Capturas 'autos-elegidos-prueba.tsv'
 $script:CarpetaRegistros = $Capturas
 [McKayCarScan.Sesion]::CarpetaCopias = Join-Path $Capturas 'copias'
+[McKayCarScan.Historial]::Carpeta = Join-Path $Capturas 'historial'
+Remove-Item ([McKayCarScan.Historial]::Carpeta), ([McKayCarScan.Historial]::CarpetaPruebas) -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 $Win.Left = 0; $Win.Top = 0; $Win.Width = 1240; $Win.Height = 760
 $Win.Show()
