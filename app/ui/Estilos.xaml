@@ -6,7 +6,7 @@
     </Style>
     <Style x:Key="H1" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-      <Setter Property="FontSize" Value="26"/>
+      <Setter Property="FontSize" Value="27"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
@@ -27,15 +27,12 @@
     <!-- Tarjeta blanca con sombra suave (la sombra va aparte para que el texto quede nítido) -->
     <SolidColorBrush x:Key="ChkOn" Color="{{ACC}}"/>
     <Style x:Key="Card" TargetType="ContentControl">
-      <Setter Property="Padding" Value="18"/>
+      <Setter Property="Padding" Value="20,18"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ContentControl">
             <Grid>
-              <Border CornerRadius="12" Background="{{SRF}}" Margin="1,2,1,0">
-                <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="1" Direction="270" Opacity="0.08" Color="{{SHD}}"/></Border.Effect>
-              </Border>
-              <Border CornerRadius="12" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <Border CornerRadius="16" Background="{{SRF}}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter/>
               </Border>
             </Grid>

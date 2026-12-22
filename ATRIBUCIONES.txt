@@ -27,3 +27,109 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+IMÁGENES DE LOS AUTOS (app\datos\autos)
+Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab.
+Se cambió la pintura, los vidrios, la luz y el fondo, y se taparon las patentes.
+A algunos se les agregaron ruedas (al Gol, las del up!; al Bora, las suyas propias).
+Son de referencia: ninguna marca participó ni apoya esta app. Los nombres y logos
+son de sus dueños.
+
+Las imágenes NO llevan la licencia GPL de la app: cada una sigue la licencia de su
+modelo 3D.
+
+  CC BY 4.0        Se puede usar nombrando al autor.
+                   https://creativecommons.org/licenses/by/4.0/
+  CC BY-NC-SA 4.0  Igual, pero NO se puede usar para vender, y lo que se haga con
+                   ellas lleva la misma licencia.
+                   https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Standard         Licencia estándar de Sketchfab.
+                   https://sketchfab.com/licenses
+
+Renault Clio sedán 2006  (sedan-chico-clasico.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-019225ce59964771902ada64fdf0d89b
+Renault Logan 2009  (sedan-chico.jpg)
+  Autor: Dave Love SketchFab (Tyler_Dave). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-bd250be9928342a9b6f632d80da1fdc3
+Volkswagen Bora 2005  (sedan-mediano-clasico.jpg)
+  Autor: Merc_TV (szymonpasterczyk). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-cd7b81c9b9434216ab27d1ea198f236e
+Toyota Corolla 2014  (sedan-mediano.jpg)
+  Autor: Armored Wave (armoredwave). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-36f95efb0585464cae43a25a3b3392e8
+Mercedes-Benz Clase S  (sedan-grande.jpg)
+  Autor: Black Snow (BlackSnow02). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-297e1da45b874276aae24c4a8ec10982
+Volkswagen up!  (auto5-mini.jpg)
+  Autor: esprit3d.website (Shogos_esprit). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-65d0be2f60fe49e6bb7a016efc8e5cb3
+Volkswagen Gol 2008  (auto-chico-clasico.jpg)
+  Autor: Nickzin.X7 (Tr.Nicolas). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-cc47a6a1c2da485bba7c061ab0d5a5c7
+Peugeot 208 2021  (auto5-chico.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c3a458884cf7434fa99b2172c96061a4
+Peugeot 308 2022  (auto5-mediano.jpg)
+  Autor: kevin (sohyalebret). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-0d9c9c265bec42678bfc269c1a8cebc3
+Peugeot 206 2000  (auto3-chico.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-513b76a9909049f49327c0b83bc5b56b
+Fiat 500 Abarth  (auto3-mini.jpg)
+  Autor: attix84work. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c14dac5368f94dc886dbdd78e0cd9644
+Ford Mustang GT 2017  (coupe.jpg)
+  Autor: IsaacOldton. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7dfe5e8c4198432385f596a780c043a3
+Volkswagen Golf Variant 2025  (rural.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-78b7644c27784232b23a81a3e0c1fd51
+Renault Grand Scenic 2018  (monovolumen.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-d33b4426c088419aabbc7a25f3bca8e3
+Ford EcoSport 2020  (suv-chica.jpg)
+  Autor: Gov3dstudio. Licencia: Standard de Sketchfab.
+  https://sketchfab.com/3d-models/none-3c1800331b5743578e4ae8b61b86b876
+Jeep Compass 2021  (suv-mediana.jpg)
+  Autor: fazt.3ds. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7181289a07794a6ead28ffd56bfbbc1d
+Toyota SW4 2021  (suv-grande.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-a70b997f11b7482e9affbf318a508f85
+Jeep Wrangler 2021  (todoterreno.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-49a2914dff81428998a76a3043487404
+Volkswagen Saveiro 2022 cabina simple  (pickup-chica-simple.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-bd312f832dd64eb8acb01923b85283de
+Volkswagen Saveiro 2025 cabina doble  (pickup-chica-doble.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-694b2c9563af4aa68c27e9025c0c87ac
+Chevrolet Montana 2023  (pickup-compacta.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-00a552a0fd534ea1b0d28cff3f84845d
+Toyota Hilux 2009 cabina simple  (pickup-mediana-simple.jpg)
+  Autor: Shawn 684 M (adim09). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-6affe0a25d104920ba33fe4f0d8157be
+Toyota Hilux 2021 cabina doble  (pickup-mediana-doble.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-04ae6d8e07e84f55a9e1d7e3261be171
+Ford F-150 Raptor  (pickup-grande.jpg)
+  Autor: Vehsource, VHS Mods (cyruxies). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-1a7eae85629f4749b494fb1709682f0e
+Renault Kangoo 2010  (utilitario-chico.jpg)
+  Autor: Nieve5677 (niev). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-d96aa1b41936459a83bb2d023bf90d84
+Ford Transit 2021  (furgon.jpg)
+  Autor: gnmsapr. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7f8522ec814443108f02b1ea87e6524d
+Jeep Renegade 2021  (suv-cuadrada.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-9cc773cb7f6e4f10893ea460aa11654b
+Volkswagen Vento 2019  (sedan-vento.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-c9031d4501f74639a2552539fd2dba36
+Renault Mégane II sedán  (sedan-megane.jpg)
+  Autor: lsshikoku (azul88007). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-0b6392dcfbf74641afa77e6e7caa1f01

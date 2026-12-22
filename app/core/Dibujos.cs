@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - Dibujos: auto en estilo "plano técnico", motor por cilindros, relojes, gráficos, tablero y mapa de computadoras.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// Todo se dibuja con WPF (sin imágenes ni librerías de afuera) a partir de los datos reales de la revisión.
+// Todo se dibuja con WPF a partir de los datos reales de la revisión; el auto usa una imagen de referencia (ver Imagenes.cs) y, si falta, el plano.
 // Necesita PresentationCore, PresentationFramework, WindowsBase y System.Xaml.
 
 using System;
@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
 namespace McKayCarScan
@@ -19,7 +20,7 @@ namespace McKayCarScan
         public static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
         public static SolidColorBrush P(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
         public static SolidColorBrush P(string hex, double alfa) { var c = C(hex); c.A = (byte)Math.Round(255 * alfa); var b = new SolidColorBrush(c); b.Freeze(); return b; }
-        public const string Linea = "#66ADF0", Azul = "#4A9BE8", Texto = "#E6EAEE", Texto2 = "#CED4DB", Mudo = "#9CA6B0", Tarjeta = "#1F242C", Fondo = "#14181C", Pista = "#313942";
+        public const string Linea = "#66ADF0", Azul = "#4A9BE8", Texto = "#EEF2F5", Texto2 = "#CBD3DA", Mudo = "#A3AEB8", Tarjeta = "#151A1F", Fondo = "#0B0F12", Pista = "#252D35";
         public static string Nivel(string n) { return n == "problema" ? "#F2756A" : n == "atencion" ? "#E5A84A" : n == "ok" ? "#3CC48E" : "#8F99A4"; }
     }
 
@@ -159,8 +160,65 @@ namespace McKayCarScan
             En(c, new Ellipse { Width = 7, Height = 7, Fill = Paleta.P(col) }, x - 3.5, y - 3.5);
         }
 
+        // Auto con imagen: cada zona que el auto informó lleva un punto y su etiqueta (arriba o abajo, sin pisarse)
+        class Rotulo { public Border Caja; public double X, Y, W, H, Izq; public string Color; public bool Arriba; }
+        static readonly string[] ZonasArriba = { "motor", "bateria", "airbag", "red" };
+        static FrameworkElement AutoFoto(AutoImagen im, ImageSource foto, IList<ZonaAuto> zonas)
+        {
+            const double W = 800, H = 450;
+            var c = new Canvas { Width = W, Height = H };
+            var img = new Image { Source = foto, Width = W, Height = H, Stretch = Stretch.Fill };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            c.Children.Add(img);
+            var todos = new List<Rotulo>();
+            if (zonas != null) foreach (var z in zonas)
+            {
+                Point q;
+                if (z.Nivel == "info" || !im.Puntos.TryGetValue(z.Id, out q)) continue;
+                string col = Paleta.Nivel(z.Nivel);
+                var caja = new Border { Background = Paleta.P(z.Nivel == "problema" ? "#3A2023" : z.Nivel == "atencion" ? "#2E2517" : "#14251F"), BorderBrush = Paleta.P(col, 0.85), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 5, 13, 6), Child = T(z.Nombre, 13.5, z.Nivel == "problema" ? "#F9B4AD" : z.Nivel == "atencion" ? "#F0C987" : "#8FE3BE", true), ToolTip = z.Detalle };
+                caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var r = new Rotulo { Caja = caja, X = q.X * W, Y = q.Y * H, W = caja.DesiredSize.Width, H = caja.DesiredSize.Height, Color = col, Arriba = Array.IndexOf(ZonasArriba, z.Id) >= 0 };
+                r.Izq = r.X - r.W / 2;
+                todos.Add(r);
+            }
+            foreach (bool arriba in new[] { true, false })
+            {
+                var g = todos.FindAll(delegate(Rotulo r) { return r.Arriba == arriba; });
+                g.Sort(delegate(Rotulo a, Rotulo b) { return a.X.CompareTo(b.X); });
+                const double aire = 10, borde = 14;
+                for (int vuelta = 0; vuelta < 60; vuelta++)
+                {
+                    for (int i = 0; i + 1 < g.Count; i++)
+                    {
+                        double falta = g[i].Izq + g[i].W + aire - g[i + 1].Izq;
+                        if (falta > 0) { g[i].Izq -= falta / 2; g[i + 1].Izq += falta / 2; }
+                    }
+                    foreach (var r in g) r.Izq = Math.Min(Math.Max(r.Izq, borde), W - borde - r.W);
+                }
+            }
+            // primero las líneas y los puntos, después las etiquetas
+            foreach (var r in todos)
+            {
+                double yt = r.Arriba ? 12 : H - 14 - r.H;
+                double xl = Math.Min(Math.Max(r.X, r.Izq + 12), r.Izq + r.W - 12);
+                c.Children.Add(new Line { X1 = r.X, Y1 = r.Y, X2 = xl, Y2 = r.Arriba ? yt + r.H : yt, Stroke = Paleta.P(r.Color, 0.9), StrokeThickness = 1.2 });
+                En(c, new Ellipse { Width = 22, Height = 22, Fill = Paleta.P(r.Color, 0.28) }, r.X - 11, r.Y - 11);
+                En(c, new Ellipse { Width = 11, Height = 11, Fill = Paleta.P(r.Color), Stroke = Paleta.P("#0B0F12", 0.55), StrokeThickness = 1 }, r.X - 5.5, r.Y - 5.5);
+                En(c, r.Caja, r.Izq, yt);
+            }
+            return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both };
+        }
+
         public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas)
         {
+            var im = Imagenes.Buscar(tipo);
+            if (im != null)
+            {
+                var foto = Imagenes.Foto(tipo);
+                if (foto != null) return AutoFoto(im, foto, zonas);
+                tipo = tipo.StartsWith("pickup") ? "pickup" : tipo.StartsWith("suv") || tipo == "todoterreno" ? "suv" : tipo.StartsWith("auto") ? "hatchback" : tipo == "furgon" || tipo == "utilitario-chico" ? "utilitario" : "sedan";
+            }
             string nombre = Array.IndexOf(new[] { "pickup", "pickupchica", "hatchback", "suv", "utilitario" }, tipo) >= 0 ? tipo : "sedan";
             var p = Cargar(nombre);
             var porId = new Dictionary<string, ZonaAuto>();

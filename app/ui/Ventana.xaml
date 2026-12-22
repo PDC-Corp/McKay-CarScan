@@ -163,15 +163,23 @@
       </Grid>
 
       <!-- Contenido -->
-      <Border Grid.Column="1" Background="{{SUR}}" CornerRadius="10,0,0,0" BorderBrush="{{LINE}}" BorderThickness="1,1,0,0">
+      <Border Grid.Column="1" Background="{{SUR}}" BorderBrush="{{LINE}}" BorderThickness="1,1,0,0">
         <Grid>
 
           <!-- ============ INICIO Y CONEXIÓN ============ -->
           <ScrollViewer x:Name="pgInicio" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="28,22,28,20">
-              <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
-              <TextBlock Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,1,0,0"/>
-              <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Enchufá el adaptador en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola. Solo lee: no cambia nada en el auto."/>
+              <Border Background="{{SRF}}" CornerRadius="16" MinHeight="222">
+                <Grid>
+                  <Image x:Name="imgInicio" Width="395" HorizontalAlignment="Right" VerticalAlignment="Center" Stretch="Uniform" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="330">
+                    <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
+                    <TextBlock Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,8,0,0" Text="Enchufalo en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola."/>
+                    <TextBlock Foreground="{{OK}}" FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
+                  </StackPanel>
+                </Grid>
+              </Border>
 
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
@@ -299,9 +307,9 @@
               </ContentControl>
 
               <!-- Qué tan confiable fue la lectura (aparte de cómo está el auto) -->
-              <ContentControl x:Name="bxLectura" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+              <ContentControl x:Name="bxLectura" Margin="0,16,0,0" Visibility="Collapsed" Focusable="False">
                 <StackPanel>
-                  <Border x:Name="bdLectura" CornerRadius="8" Padding="12,10">
+                  <Border x:Name="bdLectura" CornerRadius="16" Padding="18,12">
                     <DockPanel>
                       <Button x:Name="btnLecturaDetalle" DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Content="Ver el detalle" VerticalAlignment="Center"/>
                       <TextBlock x:Name="txtLecturaIco" Style="{StaticResource Ico}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -326,15 +334,13 @@
               </ContentControl>
 
               <StackPanel x:Name="spResultado" Visibility="Collapsed">
-                <Border x:Name="bdResultado" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                <Border x:Name="bdResultado" Margin="0,20,0,0">
                   <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <Border x:Name="bdResIco" Width="44" Height="44" CornerRadius="22" HorizontalAlignment="Left">
-                      <TextBlock x:Name="txtResIco" Style="{StaticResource Ico}" FontSize="22" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
-                    </Border>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock x:Name="txtResIco" Style="{StaticResource Ico}" FontSize="30" Margin="2,0,14,0" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                      <TextBlock x:Name="txtResTitulo" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" TextWrapping="Wrap"/>
-                      <TextBlock x:Name="txtResSub" FontSize="12.5" Foreground="{{MUTE}}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                      <TextBlock x:Name="txtResTitulo" FontSize="25" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" TextWrapping="Wrap"/>
+                      <TextBlock x:Name="txtResSub" FontSize="12.5" Foreground="{{MUTE}}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                       <Button x:Name="btnVerInforme" Style="{StaticResource Btn}" Margin="8,0,0,0">
@@ -357,19 +363,26 @@
                           </StackPanel>
                           <Button x:Name="btnElegirModelo" Style="{StaticResource BtnSm}" Content="Cambiar el modelo" HorizontalAlignment="Right" VerticalAlignment="Top"/>
                         </Grid>
-                        <Border x:Name="bxElegir" Background="{{ACCT}}" BorderBrush="{{ACCB}}" BorderThickness="1" CornerRadius="9" Padding="12,10" Margin="0,10,0,0" Visibility="Collapsed">
+                        <Border x:Name="bxElegir" Background="{{ACCT}}" BorderBrush="{{ACCB}}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,12,0,4" Visibility="Collapsed">
                           <StackPanel>
                             <TextBlock x:Name="txtElegirAyuda" TextWrapping="Wrap" FontSize="12.5" Text="Elegí el modelo y el motor. Lo guardo para este auto y la próxima vez lo reconozco solo."/>
-                            <WrapPanel Margin="0,8,0,0">
-                              <ComboBox x:Name="cbMarca" Width="140" Margin="0,0,8,6"/>
-                              <ComboBox x:Name="cbModelo" Width="170" Margin="0,0,8,6"/>
-                              <ComboBox x:Name="cbMotorModelo" Width="420" Margin="0,0,8,6"/>
-                              <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Height="32" Margin="0,0,8,6"/>
-                              <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" Height="32" Margin="0,0,0,6"/>
-                            </WrapPanel>
+                            <Grid Margin="0,10,0,0">
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                              <WrapPanel VerticalAlignment="Center">
+                                <ComboBox x:Name="cbMarca" Width="140" Margin="0,0,8,8"/>
+                                <ComboBox x:Name="cbModelo" Width="170" Margin="0,0,8,8"/>
+                                <ComboBox x:Name="cbMotorModelo" Width="330" Margin="0,0,8,8"/>
+                                <ComboBox x:Name="cbForma" Width="330" Margin="0,0,8,8" ToolTip="Forma del auto en la imagen. Cambiala si, por ejemplo, es de cabina simple."/>
+                                <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Height="32" Margin="0,0,8,0"/>
+                                <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" Height="32" Margin="0,0,0,0"/>
+                              </WrapPanel>
+                              <Border Grid.Column="1" CornerRadius="12" Background="{{SRF}}" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Image x:Name="imgElegir" Width="256" Height="144" Stretch="Uniform" Margin="2" RenderOptions.BitmapScalingMode="HighQuality"/>
+                              </Border>
+                            </Grid>
                           </StackPanel>
                         </Border>
-                        <ContentControl x:Name="ccAuto" Height="420" Margin="0,4,0,0"/>
+                        <ContentControl x:Name="ccAuto" Height="430" Margin="-16,2,-16,0" Focusable="False"/>
                         <ItemsControl x:Name="icZonas" Margin="0,6,0,0">
                           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                           <ItemsControl.ItemTemplate>
@@ -383,7 +396,7 @@
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0" Text="Dibujo genérico. Cada zona toma su color de lo que informó el auto; en gris, lo que no se puede leer por OBD estándar o el auto todavía no chequeó. Pasá el mouse para ver el detalle."/>
+                        <TextBlock x:Name="txtImagenDe" Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0"/>
                       </StackPanel>
                     </ContentControl>
                   <Grid Margin="0,16,0,0">

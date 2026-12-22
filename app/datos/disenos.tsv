@@ -1,0 +1,100 @@
+# McKay CarScan - qué imagen le toca a cada modelo. Se usa la primera fila que coincide; * = cualquiera.
+# marca	modelo	anios	carroceria	imagen
+Chevrolet	Classic	*	sedan	sedan-chico-clasico
+Chevrolet	Corsa	*	hatchback	auto-chico-clasico
+Chevrolet	Cruze	*	hatchback	auto5-mediano
+Chevrolet	Cruze	*	sedan	sedan-mediano
+Chevrolet	Montana	2023-hoy	*	pickup-compacta
+Chevrolet	Montana	*	*	pickup-chica-simple
+Chevrolet	Onix Plus	*	*	sedan-chico
+Chevrolet	Onix	*	*	auto5-chico
+Chevrolet	Prisma	*	*	sedan-chico
+Chevrolet	S10	*	*	pickup-mediana-doble
+Chevrolet	Spin	*	*	monovolumen
+Chevrolet	Tracker	*	*	suv-chica
+Citroën	Berlingo	*	*	utilitario-chico
+Citroën	C3 Aircross	*	*	suv-chica
+Citroën	C3	*	*	auto5-chico
+Citroën	C4 Cactus	*	*	suv-chica
+Citroën	C4 Lounge	*	*	sedan-mediano
+Citroën	C4	*	*	auto5-mediano
+Fiat	Argo	*	*	auto5-chico
+Fiat	Cronos	*	*	sedan-chico
+Fiat	Fastback	*	*	suv-chica
+Fiat	Mobi	*	*	auto5-mini
+Fiat	Palio	*	*	auto-chico-clasico
+Fiat	Pulse	*	*	suv-chica
+Fiat	Siena	*	*	sedan-chico-clasico
+Fiat	Strada	2005-2019	*	pickup-chica-simple
+Fiat	Strada	*	*	pickup-chica-doble
+Fiat	Toro	*	*	pickup-compacta
+Fiat	Uno	2005-2010	*	auto-chico-clasico
+Fiat	Uno	*	*	auto5-mini
+Ford	Bronco Sport	*	*	suv-cuadrada
+Ford	EcoSport	*	*	suv-chica
+Ford	Fiesta	*	sedan	sedan-chico
+Ford	Fiesta	2005-2010	*	auto-chico-clasico
+Ford	Fiesta	*	*	auto5-chico
+Ford	Focus	*	hatchback	auto5-mediano
+Ford	Focus	2005-2012	*	sedan-mediano-clasico
+Ford	Focus	*	*	sedan-mediano
+Ford	Ka sedán	*	*	sedan-chico
+Ford	Ka	2005-2014	*	auto3-chico
+Ford	Ka	*	*	auto5-chico
+Ford	Maverick	*	*	pickup-compacta
+Ford	Ranger	*	*	pickup-mediana-doble
+Ford	Territory	*	*	suv-mediana
+Honda	Civic	*	*	sedan-mediano
+Honda	Fit	*	*	auto5-chico
+Honda	HR-V	*	*	suv-chica
+Jeep	Commander	*	*	suv-mediana
+Jeep	Compass	*	*	suv-mediana
+Jeep	Renegade	*	*	suv-cuadrada
+Nissan	Frontier	*	*	pickup-mediana-doble
+Nissan	Kicks	*	*	suv-chica
+Nissan	March	*	*	auto5-mini
+Nissan	Versa	*	*	sedan-chico
+Peugeot	2008	*	*	suv-chica
+Peugeot	206	*	*	auto3-chico
+Peugeot	207	*	sedan	sedan-chico-clasico
+Peugeot	207	*	*	auto5-chico
+Peugeot	208	*	*	auto5-chico
+Peugeot	3008	*	*	suv-mediana
+Peugeot	308	*	*	auto5-mediano
+Peugeot	Partner	*	*	utilitario-chico
+Renault	Alaskan	*	*	pickup-mediana-doble
+Renault	Clio	*	*	auto-chico-clasico
+Renault	Duster	*	*	suv-mediana
+Renault	Kangoo	*	*	utilitario-chico
+Renault	Kwid	*	*	auto5-mini
+Renault	Logan	*	*	sedan-chico
+Renault	Oroch	*	*	pickup-compacta
+Renault	Sandero	*	*	auto5-chico
+Renault	Stepway	*	*	auto5-chico
+Toyota	Corolla Cross	*	*	suv-mediana
+Toyota	Corolla	2005-2007	*	sedan-mediano-clasico
+Toyota	Corolla	*	*	sedan-mediano
+Toyota	Etios	*	sedan	sedan-chico
+Toyota	Etios	*	*	auto5-chico
+Toyota	Hilux	*	*	pickup-mediana-doble
+Toyota	SW4	*	*	suv-grande
+Toyota	Yaris Cross	*	*	suv-chica
+Toyota	Yaris	*	sedan	sedan-chico
+Toyota	Yaris	*	*	auto5-chico
+Volkswagen	Amarok	*	*	pickup-mediana-doble
+Volkswagen	Fox	*	*	auto5-chico
+Volkswagen	Gol Trend	*	*	auto5-chico
+Volkswagen	Gol	*	*	auto-chico-clasico
+Volkswagen	Nivus	*	*	suv-chica
+Volkswagen	Polo Classic	*	*	sedan-chico-clasico
+Volkswagen	Polo	*	sedan	sedan-chico
+Volkswagen	Polo	*	*	auto5-chico
+Volkswagen	Saveiro	2005-2013	*	pickup-chica-simple
+Volkswagen	Saveiro	*	*	pickup-chica-doble
+Volkswagen	Suran	*	*	monovolumen
+Volkswagen	T-Cross	*	*	suv-chica
+Volkswagen	Taos	*	*	suv-mediana
+Volkswagen	Vento	2019-hoy	*	sedan-vento
+Volkswagen	Vento	*	*	sedan-mediano
+Volkswagen	Virtus	*	*	sedan-mediano
+Volkswagen	Voyage	*	*	sedan-chico

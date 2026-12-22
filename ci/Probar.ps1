@@ -78,6 +78,27 @@ $a = [McKayCarScan.Modelos]::Reconocer('', 'AE333CC', '', '2015', 'nafta', 0)
 Test-Que ($a.Carroceria -eq 'pickupchica') "La Saveiro se dibuja como pickup chica ($($a.Carroceria))"
 $a = [McKayCarScan.Modelos]::Reconocer('9BWAB45U8FT012345', '', '', '2015', 'nafta', 0)
 Test-Que ($a.Carroceria -eq 'hatchback') "El Gol Trend se dibuja como hatchback ($($a.Carroceria))"
+Write-Host '== 2b2. Imágenes de los autos'
+[McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos'))
+$ims = @([McKayCarScan.Imagenes]::Todas)
+Test-Que ($ims.Count -ge 26) "Hay $($ims.Count) autos con imagen"
+$zonasTodas = 'motor', 'bateria', 'airbag', 'red', 'caja', 'escape', 'tanque', 'frenos'
+$malas = @(foreach ($i in $ims) { if ($null -eq [McKayCarScan.Imagenes]::Foto($i.Id)) { "$($i.Id): no abre" }; foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z)) { "$($i.Id): falta $z" } } })
+Test-Que ($malas.Count -eq 0) "Todas abren y tienen los puntos de cada zona $($malas -join ', ')"
+$sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
+    foreach ($an in 0, 2006, 2015, 2024) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
+Test-Que ($sinImagen.Count -eq 0) "Todos los modelos de la lista tienen su imagen $(@($sinImagen | Select-Object -Unique) -join ', ')"
+foreach ($c in @(@('Toyota', 'Hilux', 2019, 'pickup', 'pickup-mediana-doble'), @('Toyota', 'SW4', 2020, 'suv', 'suv-grande'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Volkswagen', 'Vento', 2012, 'sedan', 'sedan-mediano'), @('Ford', 'EcoSport', 2018, 'suv', 'suv-chica'), @('Fiat', 'Strada', 2012, 'pickupchica', 'pickup-chica-simple'), @('Toyota', 'Etios', 2016, 'sedan', 'sedan-chico'))) {
+    Test-Que ([McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]) -eq $c[4]) "$($c[1]) $($c[2]) $($c[3]) -> $($c[4])"
+}
+[McKayCarScan.Modelos]::Elegir('', 'AF444DD', 'Toyota', 'Hilux', '', 'pickup', 'pickup-mediana-simple')
+$a = [McKayCarScan.Modelos]::Reconocer('', 'AF444DD', '', '2019', 'diesel', 0)
+Test-Que ([McKayCarScan.Imagenes]::De($a, 'pickup') -eq 'pickup-mediana-simple' -and $a.Carroceria -eq 'pickup') 'Recuerda la cabina simple elegida a mano'
+$a = [McKayCarScan.Modelos]::Reconocer('', '', '', '', '', 0)
+Test-Que ([McKayCarScan.Imagenes]::De($a, 'auto') -eq 'sedan-mediano') 'Sin saber el modelo usa uno genérico'
+$atrib = [IO.File]::ReadAllText((Join-Path $raiz 'ATRIBUCIONES.txt'))
+$sinCredito = @(foreach ($i in $ims) { if (-not $atrib.Contains($i.Enlace) -or -not $atrib.Contains($i.Autor)) { $i.Id } })
+Test-Que ($sinCredito.Count -eq 0) "Cada imagen tiene su crédito en ATRIBUCIONES.txt $($sinCredito -join ', ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
