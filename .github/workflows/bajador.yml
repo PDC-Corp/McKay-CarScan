@@ -1,0 +1,22 @@
+name: Bajador
+on:
+  push:
+    branches: [bajador-autos]
+jobs:
+  probar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: |
+          powershell -NoProfile -Command "$f=(Get-Item 'herramientas\bajar-autos\Bajar los otros 100.bat').FullName; $t=[IO.File]::ReadAllText($f).Replace('https://api.carimageryapi.com','http://127.0.0.1:8099').Replace(', 2000, [Action',', 50, [Action'); foreach($k in 'otra','mia'){ $n=[regex]::Replace($t,'(?m)^    \$clave = \[Microsoft.*$','    $clave = '''+$k+''''); if($n.Contains('InputBox')){throw 'x'}; [IO.File]::WriteAllText((Join-Path $pwd ($k+' prueba.bat')),$n,(New-Object Text.UTF8Encoding $false)) }"
+          start /b powershell -NoProfile -ExecutionPolicy Bypass -File herramientas\bajar-autos\simulado.ps1
+          ping -n 4 127.0.0.1 >nul
+          call :uno
+          goto :fin
+          :uno
+          cmd /c ""otra prueba.bat"" <nul
+          cmd /c ""mia prueba.bat"" <nul
+          exit /b
+          :fin
+          powershell -NoProfile -Command "$c=Join-Path $env:USERPROFILE 'Downloads\Autos Carimagery 2'; $n=@(dir $c -Recurse -Filter *.png).Count; 'PNG: '+$n; Get-Content (Join-Path $c 'resultado.txt') -Encoding UTF8 | Select-String -NotMatch ': OK'; if($n -ne 99){exit 1}"
