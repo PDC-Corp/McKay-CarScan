@@ -21,7 +21,7 @@ namespace McKayCarScan
         public int Espera;
         public int Abiertos;
         public ICanal Crear(string p, int b) { return new Canal { C = this, P = p, B = b }; }
-        public ICanal Buscar(Buscador[] quedo, string anterior, int bAnterior, params string[] puertos)
+        public ICanal Buscar(Buscador[] quedo, string anterior, int bAnterior, string[] puertos)
         {
             var l = new List<PuertoCom>();
             foreach (var x in puertos) { var a = x.Split('|'); l.Add(new PuertoCom { Nombre = a[0], Dispositivo = a[1], Tipo = PuertoCom.TipoDe(a[1]) }); }
