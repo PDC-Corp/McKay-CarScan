@@ -28,6 +28,51 @@ if 1:
     bpy.context.view_layer.update()
 def mundo(o):
     n=len(o.data.vertices); v=np.empty(n*3,np.float32); o.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); M=np.array(o.matrix_world); return v@M[:3,:3].T+M[:3,3]
+# recortes: 'quedar' [x0,x1,y0,y1,z0,z1]; 'cortar' lista de zonas, cada zona es lista de planos [nx,ny,nz,d] (borra la cara si cumple todos)
+if OP.get('quedar') or OP.get('cortar'):
+    for o in list(ms):
+        k_=len(o.data.polygons); c_=np.empty(k_*3,np.float32); o.data.polygons.foreach_get('center',c_); c_=c_.reshape(-1,3); fu=np.zeros(k_,bool)
+        if OP.get('quedar'):
+            q=OP['quedar']; fu|=(c_[:,0]<q[0])|(c_[:,0]>q[1])|(c_[:,1]<q[2])|(c_[:,1]>q[3])|(c_[:,2]<q[4])|(c_[:,2]>q[5])
+        for zona in OP.get('cortar',[]):
+            t_=np.ones(k_,bool)
+            for n_ in zona: t_&=(c_@np.array(n_[:3]))>n_[3]
+            fu|=t_
+        if not fu.any(): continue
+        if fu.all(): ms.remove(o); bpy.data.objects.remove(o); continue
+        import bmesh
+        b_=bmesh.new(); b_.from_mesh(o.data); b_.faces.ensure_lookup_table(); bmesh.ops.delete(b_,geom=[b_.faces[i] for i in np.nonzero(fu)[0]],context='FACES'); b_.to_mesh(o.data); b_.free()
+# piezas sueltas (islas): 'islas' cajas -> borra la pieza si su centro cae adentro; 'islamat' [[caja, acabado]] -> le cambia el acabado
+if OP.get('islas') or OP.get('islamat') or OP.get('suave'):
+    import bmesh
+    for o in list(ms):
+        if OP.get('suave') and any(m and m.name in OP['suave'] for m in o.data.materials):
+            b_=bmesh.new(); b_.from_mesh(o.data); bmesh.ops.remove_doubles(b_,verts=b_.verts,dist=OP.get('suave_d',1e-4)); vis_={}; [vis_.setdefault(frozenset(v_.index for v_ in f_.verts),f_) for f_ in b_.faces]; dob_=[f_ for f_ in b_.faces if vis_[frozenset(v_.index for v_ in f_.verts)] is not f_]; bmesh.ops.delete(b_,geom=dob_,context='FACES') if dob_ else None; print('dobles',o.name,len(dob_)); b_.to_mesh(o.data); b_.free()
+            a_=o.data.attributes.get('custom_normal')
+            if a_: o.data.attributes.remove(a_)
+            o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); o.data.set_sharp_from_angle(angle=math.radians(OP.get('suave_a',38))); o.data.update()
+        if not(OP.get('islas') or OP.get('islamat')): continue
+        me=o.data; n_=len(me.vertices); v=np.empty(n_*3,np.float32); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); _,inv=np.unique(v.round(4),axis=0,return_inverse=True); inv=inv.ravel(); par=list(range(int(inv.max())+1))
+        def raiz(a):
+            while par[a]!=a: par[a]=par[par[a]]; a=par[a]
+            return a
+        for e in me.edges:
+            a_,b2=raiz(int(inv[e.vertices[0]])),raiz(int(inv[e.vertices[1]])); par[a_]=b2
+        rr=np.array([raiz(int(i)) for i in inv]); fv=np.array([p_.vertices[0] for p_ in me.polygons]); fr_=rr[fv]; bor=np.zeros(len(fv),bool)
+        for q in np.unique(rr):
+            w_=v[rr==q]; c_=(w_.min(0)+w_.max(0))/2; den=lambda z:z[0]<c_[0]<z[1] and z[2]<c_[1]<z[3] and z[4]<c_[2]<z[5]
+            if any(den(z) for z in OP.get('islas',[])): bor|=fr_==q
+            else:
+                for z,ac,*solo in OP.get('islamat',[]):
+                    if den(z) and (not solo or o.name in solo[0]):
+                        nm_='isla_'+ac; mm_=bpy.data.materials.get(nm_)
+                        if not mm_: mm_=bpy.data.materials.new(nm_); mm_.use_nodes=True; OP.setdefault('mats',{})[nm_]=ac
+                        if nm_ not in [m.name for m in me.materials if m]: me.materials.append(mm_)
+                        ix_=[m.name if m else '' for m in me.materials].index(nm_)
+                        for i_ in np.nonzero(fr_==q)[0]: me.polygons[int(i_)].material_index=ix_
+        if bor.all(): ms.remove(o); bpy.data.objects.remove(o); continue
+        if bor.any():
+            b_=bmesh.new(); b_.from_mesh(me); b_.faces.ensure_lookup_table(); bmesh.ops.delete(b_,geom=[b_.faces[int(i)] for i in np.nonzero(bor)[0]],context='FACES'); b_.to_mesh(me); b_.free()
 if OP.get('sacarmat'):
     import bmesh
     for o in list(ms):
@@ -140,7 +185,7 @@ for q,v in OP.get('cielo',[(.44,.02),(.505,.03),(.53,.22),(.58,.28),(.68,.11),(.
 nt.links.new(cr.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.85
 def luz(loc,to,sx,sy,pw,c=(1,1,1),g=True,d=True):
     l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=pw; l.color=c; q=bpy.data.objects.new('a',l); q.location=loc; q.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); q.visible_glossy=g; q.visible_diffuse=d
-luz((0,.6,5.2),(0,0,0),7.5,3.4,230); luz((0,.6,5.2),(0,0,0),7.5,3.4,330,g=False); luz((0,-6.5,3.2),(0,0,.6),8,2,320,(.94,.97,1),g=False); luz((7,-3.2,2.6),(2,0,.6),1.6,3.4,320,(1,.98,.95)); luz((-6,2.5,3),(0,0,.9),2.5,2.5,130); luz((0,-8.5,2.9),(0,0,.8),10,.5,210,d=False)
+luz((0,.6,5.2),(0,0,0),7.5,3.4,230); luz((0,.6,5.2),(0,0,0),7.5,3.4,330,g=False); luz((0,-6.5,3.2),(0,0,.6),8,2,320,(.94,.97,1),g=False); luz((7,-3.2,2.6),(2,0,.6),1.6,3.4,320,(1,.98,.95),g=True); luz((-6,2.5,3),(0,0,.9),2.5,2.5,130); luz((0,-8.5,2.9),(0,0,.8),10,.5,210,d=False,g=not OP.get('sintira'))
 az=math.radians(OP.get('az',33)); d=L*2.02*OP.get('dist',1); tg=Vector((OP.get('dx',.06),0,H*.45)); cam=bpy.data.cameras.new('c'); cam.lens=62; co=bpy.data.objects.new('c',cam); co.location=(math.sin(az)*d,-math.cos(az)*d,1.35); co.rotation_euler=(tg-co.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(co); sc.camera=co
 if OP.get('anclas'):
     bpy.context.view_layer.update(); p.hide_viewport=True; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); R_=co.matrix_world.to_3x3().transposed()

@@ -181,4 +181,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Colores nuevos** (fondo casi negro) y listas desplegables oscuras.
   - **Cómo se hicieron:** `herramientas/autos/` (Blender como paquete de Python). Los modelos 3D no están en el repo.
   - **Licencias:** en `ATRIBUCIONES.txt`. Clio sedán, Golf Variant, las dos Saveiro y el Vento son «no comercial»: si la app se vende, hay que cambiarlas. EcoSport y Kangoo las consiguió Juan.
+- **0.6.2 — 16 autos más (rama `mas-autos-0.6.2`, sale de `autos-reales-0.6.1`):**
+  - **45 imágenes.** Se suman Amarok, Ranger 2023, Onix Plus, Tracker nueva, Cruze sedán, Etios (los dos), Ka 2015, Argo, Sandero y Stepway viejos, C4 Lounge, Fox, Corsa, Palio, Duster y C3. Antes mostraban uno parecido.
+  - Se usan por año cuando el auto cambió: Ranger desde 2023, Tracker desde 2020, Ka desde 2015, Sandero hasta 2014, C3 hasta 2021.
+  - `estudio3.py` ahora puede borrar o pintar piezas sueltas (`islas`, `islamat`, `cortar`, `quedar`, `suave`): el Corsa y el Palio venían con el capot abierto y la Duster, con dos camionetas.
+  - **Licencia:** la Amarok es «no comercial», igual que las otras cinco.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

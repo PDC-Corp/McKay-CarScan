@@ -31,31 +31,49 @@ DIS=[
 ('suv-cuadrada','SUV chica cuadrada (Renegade)','renegade','Jeep Renegade 2021','tonielpro520',CC,'9cc773cb7f6e4f10893ea460aa11654b'),
 ('sedan-vento','Con baúl, mediano (Vento desde 2019)','jetta','Volkswagen Vento 2019','Ddiaz Design',NC,'c9031d4501f74639a2552539fd2dba36'),
 ('sedan-megane','Con baúl, mediano (Mégane II)','megane','Renault Mégane II sedán','lsshikoku (azul88007)',CC,'0b6392dcfbf74641afa77e6e7caa1f01'),
+('pickup-amarok','Pickup mediana, cabina doble (Amarok)','amarok','Volkswagen Amarok 2017','Ddiaz Design',NC,'3272be01e2f946c4bda1c1b5ed73d3a4'),
+('pickup-ranger','Pickup mediana, cabina doble (Ranger desde 2023)','ranger','Ford Ranger 2023','Asadawut.Kaewma',CC,'e93ac097ee9a46a4a9decca9aceed03c'),
+('sedan-onix','Con baúl, chico (Onix Plus)','onix','Chevrolet Onix Plus','uzb_rx7 (uzbek_supra)',CC,'bfd798c2695847b28ab681d42abc7056'),
+('suv-tracker','SUV chica (Tracker desde 2020)','tracker','Chevrolet Tracker 2026','GARAGISTA (-garagista1753d1)',CC,'fde63e1467a64c688f7072230dfa22c3'),
+('sedan-cruze','Con baúl, mediano (Cruze)','cruze','Chevrolet Cruze 2017','Ddiaz Design',CC,'235872def34f43198c9c2e98ca439109'),
+('auto5-etios','5 puertas, chico (Etios)','etiosh','Toyota Etios','GARAGISTA (-garagista1753d1)',CC,'b1ccdcad8db44a578bf44f7c5b2f9a1b'),
+('sedan-etios','Con baúl, chico (Etios)','etioss','Toyota Etios sedán 2020','GARAGISTA (-garagista1753d1)',CC,'c83906e5609b4475bd37b178a9a269b6'),
+('auto5-ka','5 puertas, chico (Ka desde 2015)','ka','Ford Ka 2016','tonielpro520',CC,'5880bbbd6a9b4038b8043b8684dacbb8'),
+('auto5-argo','5 puertas, chico (Argo)','argo','Fiat Argo','wjmatos',CC,'5fd176af97884d1eabdce909f9a854ed'),
+('auto5-sandero','5 puertas, chico (Sandero hasta 2014)','sandero','Dacia Sandero (Renault Sandero)','tonielpro520',CC,'313c05fa917f451eae848dd361404a85'),
+('sedan-c4-lounge','Con baúl, mediano (C4 Lounge)','c4l','Citroën C4 Lounge 2018','tonielpro520',CC,'e330880f272449709c36050a393e1574'),
+('auto3-fox','3 puertas, chico (Fox)','fox','Volkswagen Fox 2004','tonielpro520',CC,'2673fe0f4af14326abbdb5b8d704b4e7'),
+('auto3-corsa','3 puertas, chico clásico (Corsa)','corsa','Chevrolet Corsa','zapkolenko07',CC,'e6b32a51d2874b188f28529d52226867'),
+('auto5-palio','5 puertas, chico clásico (Palio)','palio','Fiat Palio ELX 2006','zapkolenko07',CC,'8cade8d6612149afb5231594b45985d9'),
+('suv-duster','SUV mediana (Duster)','duster','Renault Duster','ANDREO12',CC,'a253d913f99d4611860e8dd955c476d7'),
+('auto5-c3','5 puertas, chico (C3 hasta 2021)','c3','Citroën C3 2015','tonielpro520',CC,'0761dead5baf4775ac929ec0bf4c8708'),
 ]
 s='sedan-chico-clasico sedan-chico sedan-mediano-clasico sedan-mediano'.split()
 MAP='''Chevrolet|Classic|*|sedan|sedan-chico-clasico
-Chevrolet|Corsa|*|hatchback|auto-chico-clasico
+Chevrolet|Corsa|*|hatchback|auto3-corsa
 Chevrolet|Cruze|*|hatchback|auto5-mediano
-Chevrolet|Cruze|*|sedan|sedan-mediano
+Chevrolet|Cruze|*|sedan|sedan-cruze
 Chevrolet|Montana|2023-hoy|*|pickup-compacta
 Chevrolet|Montana|*|*|pickup-chica-simple
-Chevrolet|Onix Plus|*|*|sedan-chico
+Chevrolet|Onix Plus|*|*|sedan-onix
 Chevrolet|Onix|*|*|auto5-chico
 Chevrolet|Prisma|*|*|sedan-chico
 Chevrolet|S10|*|*|pickup-mediana-doble
 Chevrolet|Spin|*|*|monovolumen
+Chevrolet|Tracker|2020-hoy|*|suv-tracker
 Chevrolet|Tracker|*|*|suv-chica
 Citroën|Berlingo|*|*|utilitario-chico
 Citroën|C3 Aircross|*|*|suv-chica
+Citroën|C3|2005-2021|*|auto5-c3
 Citroën|C3|*|*|auto5-chico
 Citroën|C4 Cactus|*|*|suv-chica
-Citroën|C4 Lounge|*|*|sedan-mediano
+Citroën|C4 Lounge|*|*|sedan-c4-lounge
 Citroën|C4|*|*|auto5-mediano
-Fiat|Argo|*|*|auto5-chico
+Fiat|Argo|*|*|auto5-argo
 Fiat|Cronos|*|*|sedan-chico
 Fiat|Fastback|*|*|suv-chica
 Fiat|Mobi|*|*|auto5-mini
-Fiat|Palio|*|*|auto-chico-clasico
+Fiat|Palio|*|*|auto5-palio
 Fiat|Pulse|*|*|suv-chica
 Fiat|Siena|*|*|sedan-chico-clasico
 Fiat|Strada|2005-2019|*|pickup-chica-simple
@@ -73,8 +91,9 @@ Ford|Focus|2005-2012|*|sedan-mediano-clasico
 Ford|Focus|*|*|sedan-mediano
 Ford|Ka sedán|*|*|sedan-chico
 Ford|Ka|2005-2014|*|auto3-chico
-Ford|Ka|*|*|auto5-chico
+Ford|Ka|*|*|auto5-ka
 Ford|Maverick|*|*|pickup-compacta
+Ford|Ranger|2023-hoy|*|pickup-ranger
 Ford|Ranger|*|*|pickup-mediana-doble
 Ford|Territory|*|*|suv-mediana
 Honda|Civic|*|*|sedan-mediano
@@ -97,25 +116,27 @@ Peugeot|308|*|*|auto5-mediano
 Peugeot|Partner|*|*|utilitario-chico
 Renault|Alaskan|*|*|pickup-mediana-doble
 Renault|Clio|*|*|auto-chico-clasico
-Renault|Duster|*|*|suv-mediana
+Renault|Duster|*|*|suv-duster
 Renault|Kangoo|*|*|utilitario-chico
 Renault|Kwid|*|*|auto5-mini
 Renault|Logan|*|*|sedan-chico
 Renault|Oroch|*|*|pickup-compacta
+Renault|Sandero|2005-2014|*|auto5-sandero
 Renault|Sandero|*|*|auto5-chico
+Renault|Stepway|2005-2014|*|auto5-sandero
 Renault|Stepway|*|*|auto5-chico
 Toyota|Corolla Cross|*|*|suv-mediana
 Toyota|Corolla|2005-2007|*|sedan-mediano-clasico
 Toyota|Corolla|*|*|sedan-mediano
-Toyota|Etios|*|sedan|sedan-chico
-Toyota|Etios|*|*|auto5-chico
+Toyota|Etios|*|sedan|sedan-etios
+Toyota|Etios|*|*|auto5-etios
 Toyota|Hilux|*|*|pickup-mediana-doble
 Toyota|SW4|*|*|suv-grande
 Toyota|Yaris Cross|*|*|suv-chica
 Toyota|Yaris|*|sedan|sedan-chico
 Toyota|Yaris|*|*|auto5-chico
-Volkswagen|Amarok|*|*|pickup-mediana-doble
-Volkswagen|Fox|*|*|auto5-chico
+Volkswagen|Amarok|*|*|pickup-amarok
+Volkswagen|Fox|*|*|auto3-fox
 Volkswagen|Gol Trend|*|*|auto5-chico
 Volkswagen|Gol|*|*|auto-chico-clasico
 Volkswagen|Nivus|*|*|suv-chica

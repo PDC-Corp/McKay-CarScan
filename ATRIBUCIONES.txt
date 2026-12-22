@@ -32,6 +32,7 @@ IMÁGENES DE LOS AUTOS (app\datos\autos)
 Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab.
 Se cambió la pintura, los vidrios, la luz y el fondo, y se taparon las patentes.
 A algunos se les agregaron ruedas (al Gol, las del up!; al Bora, las suyas propias).
+Al Corsa, al Palio y a la Duster se les sacaron piezas repetidas o abiertas.
 Son de referencia: ninguna marca participó ni apoya esta app. Los nombres y logos
 son de sus dueños.
 
@@ -133,3 +134,51 @@ Volkswagen Vento 2019  (sedan-vento.jpg)
 Renault Mégane II sedán  (sedan-megane.jpg)
   Autor: lsshikoku (azul88007). Licencia: CC BY 4.0.
   https://sketchfab.com/3d-models/none-0b6392dcfbf74641afa77e6e7caa1f01
+Volkswagen Amarok 2017  (pickup-amarok.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-3272be01e2f946c4bda1c1b5ed73d3a4
+Ford Ranger 2023  (pickup-ranger.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-e93ac097ee9a46a4a9decca9aceed03c
+Chevrolet Onix Plus  (sedan-onix.jpg)
+  Autor: uzb_rx7 (uzbek_supra). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-bfd798c2695847b28ab681d42abc7056
+Chevrolet Tracker 2026  (suv-tracker.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-fde63e1467a64c688f7072230dfa22c3
+Chevrolet Cruze 2017  (sedan-cruze.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-235872def34f43198c9c2e98ca439109
+Toyota Etios  (auto5-etios.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-b1ccdcad8db44a578bf44f7c5b2f9a1b
+Toyota Etios sedán 2020  (sedan-etios.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c83906e5609b4475bd37b178a9a269b6
+Ford Ka 2016  (auto5-ka.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-5880bbbd6a9b4038b8043b8684dacbb8
+Fiat Argo  (auto5-argo.jpg)
+  Autor: wjmatos. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-5fd176af97884d1eabdce909f9a854ed
+Dacia Sandero (Renault Sandero)  (auto5-sandero.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-313c05fa917f451eae848dd361404a85
+Citroën C4 Lounge 2018  (sedan-c4-lounge.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-e330880f272449709c36050a393e1574
+Volkswagen Fox 2004  (auto3-fox.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-2673fe0f4af14326abbdb5b8d704b4e7
+Chevrolet Corsa  (auto3-corsa.jpg)
+  Autor: zapkolenko07. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-e6b32a51d2874b188f28529d52226867
+Fiat Palio ELX 2006  (auto5-palio.jpg)
+  Autor: zapkolenko07. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-8cade8d6612149afb5231594b45985d9
+Renault Duster  (suv-duster.jpg)
+  Autor: ANDREO12. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-a253d913f99d4611860e8dd955c476d7
+Citroën C3 2015  (auto5-c3.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-0761dead5baf4775ac929ec0bf4c8708
