@@ -189,7 +189,7 @@ namespace McKayCarScan
             return null;
         }
 
-        static bool EsAdaptador(string id)
+        public static bool EsAdaptador(string id)
         {
             foreach (var k in new[] { "ELM", "STN", "OBD" }) if (id.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) return true;
             return false;

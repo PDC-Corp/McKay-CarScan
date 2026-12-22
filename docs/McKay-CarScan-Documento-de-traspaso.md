@@ -119,7 +119,12 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 - **Privacidad:** no lleva la patente. Los últimos 7 lugares del número de chasis salen en ceros. Los 10 primeros quedan solo si la respuesta llegó entera y en orden (CAN de 11 o 29 bits, o K-line); si está cortada, dañada o no se entiende, se tapa toda. El repo es público: igual hay que mirar cada registro antes de subirlo.
 - **«Abrir un registro guardado»:** repite la conversación. Si hay varios intentos, primero van los de adaptadores reales, después el que conectó, el que tiene la revisión y el más nuevo. Lo que no se preguntó al grabar se contesta «NO DATA», y si faltan los errores el resultado nunca es verde. Repetir un registro no se vuelve a grabar. En la app, el informe y el historial queda marcado como registro guardado (columna 10 de `historial.tsv`: `2`, o `3` si era de un auto virtual).
 - **Arreglo:** con «buscarlo solo», la app abría dos veces el mismo puerto COM, lo que Windows rechaza. Corregido y probado en Windows con un puerto COM virtual (com0com).
-- **Problema conocido, anterior a esta versión:** si el auto tarda más que la espera en contestar un pedido, las respuestas siguientes quedan corridas un lugar y la revisión puede no ver errores que existen. Hay que esperar el `>` atrasado antes de mandar otro pedido.
+- **Respuestas corridas (rama `respuestas-0.5`), arreglado:** antes, si el auto contestaba tarde, cada respuesta se tomaba como la del pedido siguiente y la revisión podía dar verde con fallas.
+  - `Elm.Comando` espera el `>`. Si no llega, antes del pedido siguiente manda `ATI` y tira todo lo atrasado (`PonerseAlDia`).
+  - `Elm.Pedir` solo acepta respuestas a ese pedido. Si llega otra, pregunta de nuevo.
+  - Si el adaptador no contesta más, corta con `AdaptadorMudo`: nunca sigue como si nada.
+- **Nunca verde sin haber leído:** `Obd.QueFaltaLeer` compara lo leído con la cantidad de errores que informa el PID 01. Si falta algo, `Revision.FaltaLeer` lo dice y el resultado es ámbar o peor. En autos sin CAN, no contestar el modo 03 es válido solo si el PID 01 informa cero errores.
+- **Pruebas:** `CanalLento` (en `ci/Falsos.cs`) imita un auto lento, con un adaptador que corta (`STOPPED`, como el ELM327) o que contesta en fila.
 - **Búsqueda del adaptador (rama `adaptador-0.5`):**
   1. Empieza por el puerto y la velocidad que anduvieron la última vez (`%LOCALAPPDATA%\McKayCarScan\adaptador.txt`).
   2. Hace una pasada rápida: primero USB, después el resto y al final Bluetooth, con un solo intento por puerto. La primera velocidad es 115200, la del vLinker FS.

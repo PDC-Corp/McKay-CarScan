@@ -18,6 +18,14 @@ namespace McKayCarScan
         public override string ToString() { return Ecu + ": " + BitConverter.ToString(Datos).Replace("-", " "); }
     }
 
+    // Leída: contestó · Nada: dijo que no tiene ese dato · Fallo: no se sabe (se cortó, no llegó o llegó dañada)
+    public enum Lectura { Leida, Nada, Fallo }
+
+    public class AdaptadorMudo : Exception
+    {
+        public AdaptadorMudo() : base("El adaptador dejó de contestar. Fijate que esté bien enchufado en el auto y en la compu, y volvé a conectar.") { }
+    }
+
     public class Elm
     {
         readonly ICanal canal;
@@ -48,12 +56,24 @@ namespace McKayCarScan
             }
         }
 
-        // Manda un comando y devuelve las líneas útiles de la respuesta
+        bool atrasado;   // la última respuesta no terminó: puede llegar mezclada con la del pedido siguiente
+
+        // Manda un comando y devuelve las líneas útiles de la respuesta.
+        // El ELM327 siempre termina con '>': hasta que no llega, no se le pregunta otra cosa.
         public List<string> Comando(string cmd, int msEspera)
         {
-            canal.Vaciar();
-            canal.Escribir(cmd + "\r");
-            string r = canal.LeerHastaPrompt(msEspera);
+            string r;
+            try
+            {
+                if (atrasado) PonerseAlDia();
+                canal.Vaciar();
+                canal.Escribir(cmd + "\r");
+                r = canal.LeerHastaPrompt(msEspera);
+                if (!canal.Termino) r += canal.LeerHastaPrompt(cmd.StartsWith("AT", StringComparison.OrdinalIgnoreCase) ? 2000 : 6000);   // contesta lento
+                atrasado = !canal.Termino;
+            }
+            catch (AdaptadorMudo) { throw; }
+            catch (Exception) { throw new AdaptadorMudo(); }   // se desenchufó (el motivo exacto queda en el registro)
             var lineas = new List<string>();
             foreach (var l0 in r.Replace("\n", "\r").Split('\r'))
             {
@@ -65,6 +85,31 @@ namespace McKayCarScan
                 lineas.Add(l);
             }
             return lineas;
+        }
+
+        // Se le pregunta quién es y se tira todo lo que llegue antes de esa respuesta: así queda claro qué contesta a qué
+        void PonerseAlDia()
+        {
+            for (int intento = 0; intento < 2; intento++)
+            {
+                canal.Vaciar();
+                canal.Escribir("ATI\r");
+                var reloj = System.Diagnostics.Stopwatch.StartNew();
+                while (reloj.ElapsedMilliseconds < 5000)
+                {
+                    string r = canal.LeerHastaPrompt(5000 - (int)reloj.ElapsedMilliseconds);
+                    if (!canal.Termino) break;
+                    if (Buscador.EsAdaptador(r) || r.TrimEnd().EndsWith("?", StringComparison.Ordinal)) { atrasado = false; return; }
+                }
+            }
+            throw new AdaptadorMudo();
+        }
+
+        // Despedida al cerrar: no espera de más, porque puede ser justo que el adaptador ya no esté
+        public void Despedirse()
+        {
+            if (atrasado) return;
+            try { canal.Vaciar(); canal.Escribir("ATPC\r"); canal.LeerHastaPrompt(500); } catch { }
         }
 
         public string ComandoTexto(string cmd, int msEspera)
@@ -80,11 +125,42 @@ namespace McKayCarScan
             return false;
         }
 
-        // Pregunta algo al auto (ej. "010C") y devuelve un mensaje por cada computadora que contestó
+        // Cómo salió el último Pedir
+        public Lectura UltimaLectura = Lectura.Fallo;
+
+        // Pregunta algo al auto (ej. "010C") y devuelve un mensaje por cada computadora que contestó.
+        // Solo devuelve respuestas a ESE pedido: si llega la de otro, se pone al día y pregunta de nuevo.
         public List<Mensaje> Pedir(string pedido, int msEspera)
         {
-            var lineas = Comando(pedido, msEspera);
-            return ArmarMensajes(lineas, pedido);
+            for (int intento = 0; ; intento++)
+            {
+                var lineas = Comando(pedido, msEspera);
+                var buenos = new List<Mensaje>();
+                bool ajeno = false, negado = false, limpio = !atrasado;
+                foreach (var m in ArmarMensajes(lineas, pedido))
+                {
+                    if (Corresponde(m, pedido)) buenos.Add(m);
+                    else if (m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == Convert.ToByte(pedido.Substring(0, 2), 16)) negado = true;
+                    else ajeno = true;
+                }
+                if (buenos.Count > 0) { UltimaLectura = Lectura.Leida; return buenos; }
+                foreach (var l in lineas)
+                {
+                    if (l.StartsWith("STOPPED", StringComparison.OrdinalIgnoreCase)) ajeno = true;
+                    if (!negado && !l.StartsWith("NO DATA", StringComparison.OrdinalIgnoreCase)) limpio = false;
+                }
+                if (ajeno && intento == 0) { atrasado = true; continue; }
+                UltimaLectura = limpio && !ajeno && lineas.Count > 0 ? Lectura.Nada : Lectura.Fallo;
+                return buenos;
+            }
+        }
+
+        static bool Corresponde(Mensaje m, string pedido)
+        {
+            byte[] p = Hex(pedido);
+            if (p == null || m.Datos.Length < 1 || m.Datos[0] != p[0] + 0x40) return false;
+            bool conPid = p.Length > 1 && (p[0] == 1 || p[0] == 2 || p[0] == 6 || p[0] == 9);
+            return !conPid || (m.Datos.Length > 1 && m.Datos[1] == p[1]);
         }
 
         public List<Mensaje> ArmarMensajes(List<string> lineas, string pedido)

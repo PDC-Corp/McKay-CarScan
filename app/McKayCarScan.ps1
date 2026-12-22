@@ -466,7 +466,7 @@ function Set-Codigos($codigos) {
     $filas = @(foreach ($c in $codigos) { ConvertTo-FilaCodigo $c.Info "$($c.Tipo) · $($c.Modulo)" })
     $ui.lstCodigos.ItemsSource = $filas
     $ui.txtSinCodigos.Visibility = if ($filas.Count) { 'Collapsed' } else { 'Visible' }
-    $ui.txtSinCodigos.Text = if ($Ses.Obd) { 'El auto no tiene errores guardados, pendientes ni permanentes.' } else { 'Todavía no se leyeron errores.' }
+    $ui.txtSinCodigos.Text = if ($Ses.Obd) { $(if ($script:Revision -and $script:Revision.FaltaLeer.Count -and [object]::ReferenceEquals($codigos, $script:Revision.Codigos)) { "No se pudo leer: $($script:Revision.FaltaLeer -join ', '). Que no aparezcan no quiere decir que el auto no los tenga." } else { 'El auto no informó errores.' }) } else { 'Todavía no se leyeron errores.' }
     $ui.txtErrSub.Text = if ($filas.Count) { "$($filas.Count) encontrados. Tocá uno para ver qué es y qué decirle al mecánico." } else { 'Los errores que guardaron las computadoras del auto, explicados en criollo.' }
     if ($filas.Count) { $ui.lstCodigos.SelectedIndex = 0 } else { Show-DetalleCodigo $null }
 }
@@ -503,7 +503,7 @@ $ui.btnLeerErrores.Add_Click({
     Stop-Vivo
     Start-Tarea ($Ses.LeerCodigos()) $ui.txtErrSub $ui.pbRev {
         param($t)
-        if ($t.Error) { $ui.txtErrSub.Text = $t.Error; return }
+        if ($t.Error) { Set-Codigos @(); $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; $ui.txtErrSub.Text = $t.Error; return }
         Set-Codigos $t.Resultado
     }
 })
@@ -1017,6 +1017,7 @@ try {
     $rv = Invoke-Revision '' ''
     Test-Que ($Ses.Obd.Elm.Protocolo -eq 5) 'Habla K-line (KWP2000)'
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0130' }).Count -eq 1) 'Lee P0130 por K-line'
+    Test-Que ($rv.FaltaLeer.Count -eq 0) "Se leyó todo lo importante $($rv.FaltaLeer -join ', ')"
     Test-Que ($rv.Vin -eq '9BD17140T95301234') 'Lee el VIN por K-line'
     Test-Que (-not $rv.Auto.Reconocido -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Palio sin reconocer: pide elegirlo ($($ui.txtModeloComo.Text))"
     Save-Captura '6f-sin-reconocer'

@@ -63,6 +63,8 @@ namespace McKayCarScan
         public List<string> NoSoportado = new List<string>();
         public List<Prueba06> Modo06 = new List<Prueba06>();
         public bool EsVirtual;
+        public List<string> FaltaLeer = new List<string>();   // lo que no se pudo saber de los errores: con algo acá nunca da verde
+        public bool RegistroIncompleto;
         public bool EsSimulado;
         public bool EsRegistro;   // se leyó de un registro guardado, no del auto enchufado
         public string AvisoAdaptador = "";
@@ -123,7 +125,7 @@ namespace McKayCarScan
                     ok = Contesto(r);
                 }
                 if (!ok) elm.Comando("ATSP0", 800);
-                else elm.Comando("ATST96", 800);   // se deja una espera más larga que la normal: este auto contesta lento
+                else { espera = "ATST96"; elm.Comando(espera, 800); }   // se deja una espera más larga que la normal: este auto contesta lento
             }
             if (!ok)
             {
@@ -245,8 +247,25 @@ namespace McKayCarScan
 
         public EstadoMonitores LeerMonitores()
         {
-            var d = LeerCrudo("0101", 0x41, 0x01);
+            var d = LeerCrudo("0101", 0x41, 0x01) ?? LeerCrudo("0101", 0x41, 0x01);
             return d == null ? null : EstadoMonitores.Desde(d);
+        }
+
+        string espera = "ATST32";
+        readonly Dictionary<string, Lectura> lecturas = new Dictionary<string, Lectura>();   // cómo salió la última lectura de cada tipo de error
+        public Lectura ComoSalio(string modo) { Lectura l; return lecturas.TryGetValue(modo, out l) ? l : Lectura.Fallo; }
+
+        // Qué no se pudo saber de los errores. Vacío = se leyó todo lo importante.
+        // Los autos viejos (sin CAN) pueden no contestar cuando no tienen errores: ahí manda la cantidad que informa la luz de falla.
+        public List<string> QueFaltaLeer(EstadoMonitores mon, List<CodigoLeido> codigos)
+        {
+            var f = new List<string>();
+            int guardados = 0;
+            foreach (var c in codigos) if (c.Tipo == "Guardado") guardados++;
+            if (NoSeGrabo("03") || (guardados == 0 && mon != null && mon.CantidadCodigos > 0) || ComoSalio("03") == Lectura.Fallo || (ComoSalio("03") == Lectura.Nada && mon == null)) f.Add("los errores guardados");
+            if (NoSeGrabo("07") || ComoSalio("07") == Lectura.Fallo) f.Add("los errores pendientes");
+            if (NoSeGrabo("0101") || mon == null) f.Add("la luz de falla");
+            return f;
         }
 
         // Modo 03 (guardados), 07 (pendientes), 0A (permanentes)
@@ -255,7 +274,17 @@ namespace McKayCarScan
             var res = new List<CodigoLeido>();
             byte esperado = (byte)(Convert.ToByte(modo, 16) + 0x40);
             var ms = elm.Pedir(modo, 4000);
-            if (ms.Count == 0) { Thread.Sleep(200); ms = elm.Pedir(modo, 8000); }
+            if (ms.Count == 0)
+            {
+                // Puede ser un auto lento: se pregunta de nuevo con la espera más larga que permite el adaptador
+                Thread.Sleep(200);
+                elm.Comando("ATSTFF", 800);
+                ms = elm.Pedir(modo, 8000);
+                var como = elm.UltimaLectura;
+                elm.Comando(espera, 800);
+                elm.UltimaLectura = como;
+            }
+            lecturas[modo] = elm.UltimaLectura;
             foreach (var m in ms)
             {
                 if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
@@ -364,6 +393,11 @@ namespace McKayCarScan
             avisar("Buscando errores permanentes (no se pueden borrar)...", 52);
             rv.Codigos.AddRange(LeerCodigos("0A", "Permanente"));
 
+            rv.FaltaLeer = QueFaltaLeer(rv.Monitores, rv.Codigos);
+            rv.RegistroIncompleto = NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101");
+            if (ComoSalio("07") == Lectura.Nada) rv.NoSoportado.Add("Errores pendientes");
+            if (ComoSalio("0A") != Lectura.Leida) rv.NoSoportado.Add("Errores permanentes");
+
             avisar("Leyendo los contadores desde el último borrado...", 62);
             rv.KmDesdeBorrado = Leer(0x31);
             rv.ArranquesDesdeBorrado = Leer(0x30);
@@ -381,10 +415,10 @@ namespace McKayCarScan
             }
 
             avisar("Mirando la foto del momento de la falla...", 80);
-            if (Soporta(0x02) || HayGuardados(rv)) { try { rv.Foto = LeerFoto(); } catch { } }
+            if (Soporta(0x02) || HayGuardados(rv)) { try { rv.Foto = LeerFoto(); } catch (AdaptadorMudo) { throw; } catch { } }
 
             avisar("Leyendo los resultados de los autochequeos (fallas de encendido, catalizador, sondas)...", 84);
-            try { rv.Modo06 = LeerModo06(); } catch { }
+            try { rv.Modo06 = LeerModo06(); } catch (AdaptadorMudo) { throw; } catch { }
 
             avisar("Leyendo temperatura, mezcla y otros datos...", 90);
             foreach (int pid in new[] { 0x05, 0x0C, 0x0D, 0x1F, 0x06, 0x07, 0x08, 0x09, 0x42, 0x2F, 0x5C, 0x46 })
@@ -404,11 +438,6 @@ namespace McKayCarScan
 
             avisar("Armando el resultado...", 97);
             Evaluador.Evaluar(rv);
-            if (NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101"))
-            {
-                rv.Hallazgos.Insert(0, new Hallazgo { Nivel = "atencion", Titulo = "Este registro no tiene la revisión completa", Detalle = "Cuando se grabó no se le preguntaron al auto todos los errores. Que acá no aparezcan no quiere decir que no los tenga." });
-                if (rv.Resultado == "ok") { rv.Resultado = "atencion"; rv.ResultadoTexto = "No se puede saber: el registro está incompleto"; }
-            }
             avisar("Listo", 100);
             return rv;
         }
@@ -428,7 +457,7 @@ namespace McKayCarScan
 
         public void Dispose()
         {
-            try { if (Conectado) elm.Comando("ATPC", 500); } catch { }
+            if (Conectado) elm.Despedirse();
             try { elm.Canal.Dispose(); } catch { }
             Conectado = false;
         }

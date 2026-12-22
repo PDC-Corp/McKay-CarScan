@@ -122,7 +122,8 @@ namespace McKayCarScan
                 sb.AppendFormat("<div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2}</b>{3}</div>", Fondo(h.Nivel), Color(h.Nivel), E(h.Titulo), E(h.Detalle));
 
             sb.Append("<h2>Errores</h2>");
-            if (rv.Codigos.Count == 0) sb.Append("<p>Sin errores.</p>");
+            if (rv.FaltaLeer.Count > 0) sb.Append("<p><b>No se pudo leer: ").Append(E(string.Join(", ", rv.FaltaLeer.ToArray()))).Append(".</b></p>");
+            else if (rv.Codigos.Count == 0) sb.Append("<p>El auto no informó errores.</p>");
             foreach (var c in rv.Codigos)
             {
                 var i = c.Info ?? CodigosDb.Buscar(c.Codigo);
@@ -360,6 +361,11 @@ namespace McKayCarScan
                     l.AddRange(Obd.LeerCodigos("07", "Pendiente"));
                     t.Avisar("Buscando errores permanentes...", 85);
                     l.AddRange(Obd.LeerCodigos("0A", "Permanente"));
+                    if (l.Count == 0)
+                    {
+                        var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);
+                        if (falta.Count > 0) throw new Exception("No se pudo leer: " + string.Join(", ", falta.ToArray()) + ". Que no aparezcan no quiere decir que el auto no los tenga. Probá de nuevo.");
+                    }
                     return l;
                 }
             });

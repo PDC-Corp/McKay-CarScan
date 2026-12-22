@@ -518,7 +518,7 @@ namespace McKayCarScan
                     Sumar(porEstado, prot + "|" + c, r);
                     Sumar(porPedido, c, r);
                 }
-                else if (signo[0] == '<' && r != null) { r.Texto = texto; r.Termino = signo == "<"; r = null; }
+                else if (signo[0] == '<' && r != null) { r.Texto += texto; r.Termino |= signo == "<"; }   // una respuesta lenta puede venir en partes
             }
         }
 
@@ -548,7 +548,7 @@ namespace McKayCarScan
         // Algo que no se preguntó cuando se grabó: no se inventa ningún dato
         static Respuesta SinGrabar(string c)
         {
-            string t = c == "ATRV" || c == "ATDPN" || c == "ATDP" || c == "ATI" ? "\r\r" : c.StartsWith("AT", StringComparison.Ordinal) ? "OK\r\r" : c.StartsWith("ST", StringComparison.Ordinal) ? "?\r\r" : "NO DATA\r\r";
+            string t = c == "ATRV" || c == "ATDPN" || c == "ATDP" ? "\r\r" : c == "ATI" ? "?\r\r" : c.StartsWith("AT", StringComparison.Ordinal) ? "OK\r\r" : c.StartsWith("ST", StringComparison.Ordinal) ? "?\r\r" : "NO DATA\r\r";
             return new Respuesta { Texto = t, Termino = true };
         }
 

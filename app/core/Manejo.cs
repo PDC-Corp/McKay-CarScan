@@ -47,7 +47,7 @@ namespace McKayCarScan
 
         static int Peso(string n) { return n == "problema" ? 3 : n == "atencion" ? 2 : n == "ok" ? 1 : 0; }
 
-        public static ResultadoManejo Analizar(Grabacion g, List<CodigoLeido> codigos, List<Prueba06> m06)
+        public static ResultadoManejo Analizar(Grabacion g, List<CodigoLeido> codigos, List<Prueba06> m06, bool erroresLeidos)
         {
             var ci = new CultureInfo("es-AR");
             var r = new ResultadoManejo { Patente = g.Patente, Auto = g.Auto, EsVirtual = g.EsVirtual, EsRegistro = g.EsRegistro, EsSimulado = g.EsSimulado, Modo06 = m06 ?? new List<Prueba06>() };
@@ -122,6 +122,7 @@ namespace McKayCarScan
                 foreach (var c in codigos) sb.AppendFormat("{0} ({1}: {2}) · ", c.Codigo, c.Tipo.ToLowerInvariant(), c.Info != null ? c.Info.Titulo : "");
                 h.Add(new Hallazgo { Nivel = "problema", Titulo = "Después de manejar el auto tiene errores", Detalle = sb.ToString().TrimEnd(' ', '·') });
             }
+            else if (!erroresLeidos) h.Add(new Hallazgo { Nivel = "atencion", Titulo = "No se pudieron leer los errores al terminar", Detalle = "No se sabe si apareció alguno al manejar. Volvé a conectar y leelos desde «Códigos de falla»." });
             else h.Add(new Hallazgo { Nivel = "ok", Titulo = "No aparecieron errores al manejar", Detalle = "Al terminar no hay errores guardados ni pendientes." });
             Evaluador.AgregarModo06(r.Modo06, h, ci);
 
@@ -151,7 +152,7 @@ namespace McKayCarScan
             var reloj = System.Diagnostics.Stopwatch.StartNew();
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                while (!t.Cancelada)
+                try { while (!t.Cancelada)
                 {
                     var m = new Muestra();
                     foreach (int pid in pids)
@@ -174,7 +175,8 @@ namespace McKayCarScan
                     if (m.Valores.Count > 0) lock (g.Muestras) g.Muestras.Add(m);
                     t.Avisar(string.Format("Grabando: {0:N0} min {1:00} s · {2} lecturas", Math.Floor(m.Segundos / 60), m.Segundos % 60, g.Cantidad), 0);
                     if (pids.Count == 0) Thread.Sleep(500);
-                }
+                } }
+                catch (AdaptadorMudo) { t.Avisar("El adaptador dejó de contestar. Lo grabado hasta acá no se pierde: tocá «Terminar y analizar».", 0); }
                 return g;
             });
         }
@@ -190,13 +192,19 @@ namespace McKayCarScan
                 {
                     t.Avisar("Buscando errores que hayan aparecido al manejar...", 30);
                     var cods = new List<CodigoLeido>();
-                    cods.AddRange(Obd.LeerCodigos("03", "Guardado"));
-                    cods.AddRange(Obd.LeerCodigos("07", "Pendiente"));
+                    bool leidos = false;
+                    try
+                    {
+                        cods.AddRange(Obd.LeerCodigos("03", "Guardado"));
+                        cods.AddRange(Obd.LeerCodigos("07", "Pendiente"));
+                        leidos = Obd.QueFaltaLeer(Obd.LeerMonitores(), cods).Count == 0;
+                    }
+                    catch (AdaptadorMudo) { }   // se analiza igual lo que se grabó
                     t.Avisar("Leyendo los autochequeos (fallas de encendido, catalizador)...", 60);
                     List<Prueba06> m06;
                     try { m06 = Obd.LeerModo06(); } catch { m06 = new List<Prueba06>(); }
                     t.Avisar("Analizando el recorrido...", 90);
-                    var r = AnalizadorManejo.Analizar(g, cods, m06);
+                    var r = AnalizadorManejo.Analizar(g, cods, m06, leidos);
                     UltimoManejo = r;
                     try { UltimoInformeManejo = Historial.GuardarManejo(r); } catch { UltimoInformeManejo = ""; }
                     return r;

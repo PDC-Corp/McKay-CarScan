@@ -84,16 +84,19 @@ namespace McKayCarScan
 
             bool hayMotor = rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Motor"); }) || rv.Monitores != null;
             bool hayCaja = rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Caja"); });
-            if (hayMotor)
+            bool falta = rv.FaltaLeer.Count > 0;   // sin haber leído los errores no se pinta nada de verde
+            if (falta) foreach (var id in new[] { "motor", "escape", "tanque", "red" }) z[id].Detalle = "No se pudieron leer todos los errores";
+            if (hayMotor && !falta)
             {
                 Subir(z, "motor", "ok", "La computadora del motor contestó");
                 Subir(z, "escape", "ok", "Sin errores de sondas ni catalizador");
                 Subir(z, "tanque", "ok", "Sin errores de EVAP");
                 Subir(z, "red", "ok", "Sin errores de comunicación");
             }
-            if (hayCaja) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
+            if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
             z["frenos"].Detalle = "El ABS no se lee por OBD estándar (próximamente, con funciones por marca)";
             z["airbag"].Detalle = "El airbag no se lee por OBD estándar (próximamente, con funciones por marca)";
+            if (hayCaja && falta) z["caja"].Detalle = "No se pudieron leer todos los errores";
             if (!hayCaja) z["caja"].Detalle = "La caja no contestó por OBD estándar (en muchos autos manuales no tiene computadora)";
 
             foreach (var c in rv.Codigos)
@@ -163,11 +166,12 @@ namespace McKayCarScan
             {
                 var p = comp.Split(new[] { " · " }, StringSplitOptions.None);
                 string dir = p[0], nombre = p.Length > 1 ? p[1] : p[0];
-                string nivel = "ok"; int n = 0;
+                bool falta = rv.FaltaLeer.Count > 0;
+                string nivel = falta ? "info" : "ok"; int n = 0;
                 foreach (var c in rv.Codigos)
                     if (c.Ecu == dir) { n++; string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
-                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Consultado = true, Detalle = n == 0 ? "Sin errores" : n + (n == 1 ? " error" : " errores") });
+                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Consultado = true, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
             }
             foreach (var x in new[] { "ABS / frenos", "Airbag", "Tablero", "Carrocería" })
                 l.Add(new NodoMapa { Nombre = x, Direccion = "", Nivel = "info", Consultado = false, Detalle = "No se consulta por OBD estándar" });

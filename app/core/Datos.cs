@@ -113,8 +113,13 @@ namespace McKayCarScan
                 else permanentes++;
                 if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente") graves++;
             }
+            if (rv.FaltaLeer.Count > 0)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Este registro no tiene la revisión completa" : "No se pudieron leer todos los errores", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
             if (rv.Codigos.Count == 0)
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Sin errores guardados", Detalle = "Ninguna computadora del auto tiene errores guardados, pendientes ni permanentes." });
+            {
+                if (rv.FaltaLeer.Count == 0)
+                    h.Add(new Hallazgo { Nivel = "ok", Titulo = "Sin errores guardados", Detalle = "El auto no informó errores." + (rv.NoSoportado.Contains("Errores pendientes") ? " No informa los pendientes (los que vio una sola vez)." : "") + (rv.NoSoportado.Contains("Errores permanentes") ? " No informa los permanentes, es normal en autos anteriores a 2010." : "") });
+            }
             else
             {
                 var sb = new StringBuilder();
@@ -210,7 +215,7 @@ namespace McKayCarScan
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
             rv.Resultado = peor;
-            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? "Hay cosas para preguntar o revisar" : "No se encontraron problemas";
+            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: el registro está incompleto" : rv.FaltaLeer.Count > 0 ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
             h.Sort(delegate(Hallazgo a, Hallazgo b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
         }
 

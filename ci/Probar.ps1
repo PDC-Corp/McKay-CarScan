@@ -191,6 +191,41 @@ if (@($pc | Where-Object { $_.Nombre -in 'COM21', 'COM22' }).Count -eq 2) {
     $otro.Close(); $elm.Dispose()
 } else { Write-Host '::warning::No se pudo armar el cable virtual: el puerto COM real no se probó' }
 
+Write-Host '== 2f. Autos que contestan tarde o no contestan'
+function Test-Lento([string]$Auto, [bool]$Interrumpe, [hashtable]$Demoras, [hashtable]$Fijas, [string]$Mudo, $Reg) {
+    $c = New-Object McKayCarScan.CanalLento($Auto, $Interrumpe)
+    if ($Demoras) { foreach ($k in $Demoras.Keys) { $c.Demoras[$k] = $Demoras[$k] } }
+    if ($Fijas) { foreach ($k in $Fijas.Keys) { $c.Fijas[$k] = $Fijas[$k] + "`r`r>" } }
+    $c.MudoDesde = $Mudo
+    $canal = if ($Reg) { $Reg.EmpezarConexion('auto lento', $false); New-Object McKayCarScan.CanalRegistrado($c, $Reg) } else { $c }
+    $o = New-Object McKayCarScan.Obd($canal)
+    try { $o.Conectar($null); if ($Reg) { $Reg.Conectado('prueba') }; $o.Revisar($null, '', '') } catch { $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; $e.Message } finally { $o.Dispose() }
+}
+foreach ($auto in 'fallas', 'viejo') { foreach ($corta in $false, $true) { foreach ($ms in 3300, 9500) {
+    $reg = New-Object McKayCarScan.Registrador
+    $rv = Test-Lento $auto $corta @{ '0902' = $ms } $null '' $reg
+    $n = if ($auto -eq 'fallas') { 4 } else { 1 }
+    $modo = if ($corta) { 'el adaptador corta' } else { 'el adaptador contesta en fila' }
+    Test-Que ($rv.Resultado -eq 'problema' -and $rv.Codigos.Count -eq $n -and $rv.FaltaLeer.Count -eq 0) "Si el chasis tarda $($ms / 1000) s ($modo), igual lee los errores de «$auto» ($($rv.Codigos.Count))"
+    if ($ms -eq 9500) {
+        $arch = Join-Path $env:TEMP 'carscan-lento.txt'; $reg.Guardar($arch)
+        $s2 = New-Object McKayCarScan.Sesion; $s2.Conectar('registro', $arch).Esperar(60000); $r2 = $s2.Revisar('', '', ''); $r2.Esperar(60000)
+        Test-Que (-not $r2.Error -and $r2.Resultado.Codigos.Count -eq $n) "El registro de ese auto lento se repite igual $($r2.Error)"
+        Remove-Item $arch
+    }
+} } }
+$rv = Test-Lento 'fallas' $true @{ '03' = 9000 } $null ''
+Test-Que ($rv.Codigos.Count -eq 4) 'Si lo que tarda es la lista de errores, la vuelve a pedir'
+$rv = Test-Lento 'sano' $true $null @{ '03' = 'CAN ERROR' } ''
+Test-Que ($rv.Resultado -eq 'atencion' -and $rv.ResultadoTexto -like 'No se pudo saber*') "Si no pudo leer los errores no da verde: $($rv.ResultadoTexto)"
+$rv = Test-Lento 'sano' $true $null @{ '03' = 'NO DATA'; '07' = 'NO DATA'; '0A' = 'NO DATA'; '0101' = '7E8 06 41 01 02 07 65 00' } ''
+Test-Que ($rv.Resultado -eq 'atencion' -and $rv.FaltaLeer.Count -eq 1) "Si el auto avisa que tiene 2 errores y no dice cuáles, no da verde: $($rv.Hallazgos[0].Detalle)"
+Test-Que (@([McKayCarScan.Resumen]::Zonas($rv) | Where-Object { $_.Nivel -eq 'ok' -and $_.Id -ne 'bateria' }).Count -eq 0) 'Tampoco pinta de verde las zonas del auto'
+$rv = Test-Lento 'viejo' $true $null @{ '03' = 'NO DATA'; '07' = 'NO DATA'; '0A' = 'NO DATA'; '0101' = '48 6B 10 41 01 00 07 25 00 31' } ''
+Test-Que ($rv.Resultado -eq 'ok' -and $rv.FaltaLeer.Count -eq 0) 'Un auto viejo sin errores, que no contesta porque no tiene, sigue dando verde'
+$e = Test-Lento 'fallas' $true $null $null '03'
+Test-Que ($e -is [string] -and $e -like 'El adaptador dejó de contestar*') "Si el adaptador se muere en el medio, corta y avisa: $e"
+
 Write-Host '== 3. Motor contra ELM327-emulator'
 # El paquete de PyPI no se arma en Windows: se usa el código fuente directo de GitHub
 $ErrorActionPreference = 'Continue'

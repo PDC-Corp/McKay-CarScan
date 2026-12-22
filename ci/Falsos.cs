@@ -96,4 +96,65 @@ namespace McKayCarScan
         }
         public void Dispose() { seguir = false; try { sp.Close(); } catch { } }
     }
+
+    // Un adaptador con un auto que contesta tarde. interrumpe: como el ELM327 de verdad, si se le habla antes corta con STOPPED;
+    // si no, contesta todo en fila, atrasado (como algunos clones).
+    public class CanalLento : ICanal
+    {
+        readonly AutoVirtual auto;
+        readonly bool interrumpe;
+        readonly Queue<KeyValuePair<long, string>> cola = new Queue<KeyValuePair<long, string>>();
+        readonly System.Diagnostics.Stopwatch reloj = System.Diagnostics.Stopwatch.StartNew();
+        long libre;
+        string buffer = "";
+        public Dictionary<string, int> Demoras = new Dictionary<string, int>();        // pedido -> cuánto tarda
+        public Dictionary<string, string> Fijas = new Dictionary<string, string>();    // pedido -> respuesta a mano
+        public string MudoDesde = "";      // desde este pedido no contesta nunca más
+        bool mudo;
+        public List<string> Pedidos = new List<string>();
+        public CanalLento(string idAuto, bool interrumpe) { auto = AutoVirtual.Crear(idAuto); this.interrumpe = interrumpe; }
+        public string Descripcion { get { return "Adaptador lento de prueba"; } }
+        public bool Termino { get; private set; }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        void Juntar() { while (cola.Count > 0 && cola.Peek().Key <= reloj.ElapsedMilliseconds) buffer += cola.Dequeue().Value; }
+        public void Escribir(string t)
+        {
+            string c = t.Trim();
+            Pedidos.Add(c);
+            if (c == MudoDesde) mudo = true;
+            if (mudo) return;
+            Juntar();
+            long ahora = reloj.ElapsedMilliseconds;
+            if (interrumpe && cola.Count > 0)
+            {
+                cola.Clear();
+                cola.Enqueue(new KeyValuePair<long, string>(ahora + 5, "STOPPED\r\r>"));
+                cola.Enqueue(new KeyValuePair<long, string>(ahora + 10, "?\r\r>"));   // el primer carácter se perdió al cortar
+                libre = ahora + 10;
+                return;
+            }
+            int d; if (!Demoras.TryGetValue(c, out d)) d = 1;
+            string r; if (!Fijas.TryGetValue(c, out r)) r = auto.Responder(c);
+            libre = Math.Max(libre, ahora) + d;
+            cola.Enqueue(new KeyValuePair<long, string>(libre, r));
+        }
+        public string LeerHastaPrompt(int ms)
+        {
+            long fin = reloj.ElapsedMilliseconds + ms;
+            Termino = false;
+            while (true)
+            {
+                Juntar();
+                int p = buffer.IndexOf('>');
+                if (p >= 0) { string r = buffer.Substring(0, p); buffer = buffer.Substring(p + 1); Termino = true; return r; }
+                if (reloj.ElapsedMilliseconds >= fin) { string r = buffer; buffer = ""; return r; }
+                Thread.Sleep(1);
+            }
+        }
+        public string Vaciar() { Juntar(); string r = buffer; buffer = ""; return r; }
+    }
 }
