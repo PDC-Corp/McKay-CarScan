@@ -1,0 +1,1589 @@
+P08BD	Solenoide de control de presión L: falla eléctrica
+P08BE	Solenoide de control de presión L intermitente
+P08BF	Solenoide de control de presión L: circuito de control/abierto
+P08C0	Solenoide de control de presión L: circuito de control rango/funcionamiento
+P08C1	Solenoide de control de presión L: circuito de control bajo
+P08C2	Solenoide de control de presión L: circuito de control alto
+P08C3	Solenoide de control de presión M
+P08C4	Solenoide de control de presión M: funcionamiento/trabado apagado
+P08C5	Solenoide de control de presión M trabado encendido
+P08C6	Solenoide de control de presión M: falla eléctrica
+P08C7	Solenoide de control de presión M intermitente
+P08C8	Solenoide de control de presión M: circuito de control/abierto
+P08C9	Solenoide de control de presión M: circuito de control rango/funcionamiento
+P08CA	Solenoide de control de presión M: circuito de control bajo
+P08CB	Solenoide de control de presión M: circuito de control alto
+P08CC	Solenoide de cambio J
+P08CD	Solenoide de cambio J: funcionamiento/trabado apagado
+P08CE	Solenoide de cambio J trabado encendido
+P08CF	Solenoide de cambio J: falla eléctrica
+P08D0	Solenoide de cambio J intermitente
+P08D1	Solenoide de cambio J: circuito de control rango/funcionamiento
+P08D2	Solenoide de cambio J: circuito de control bajo
+P08D3	Solenoide de cambio J: circuito de control alto
+P08D4	Solenoide de cambio J: circuito de control/abierto
+P08D5	Solenoide de cambio K
+P08D6	Solenoide de cambio K: funcionamiento/trabado apagado
+P08D7	Solenoide de cambio K trabado encendido
+P08D8	Solenoide de cambio K: falla eléctrica
+P08D9	Solenoide de cambio K intermitente
+P08DA	Solenoide de cambio K: circuito de control rango/funcionamiento
+P08DB	Solenoide de cambio K: circuito de control bajo
+P08DC	Solenoide de cambio K: circuito de control alto
+P08DD	Solenoide de cambio K: circuito de control/abierto
+P08DE	Solenoide de cambio L
+P08DF	Solenoide de cambio L: funcionamiento/trabado apagado
+P08E0	Solenoide de cambio L trabado encendido
+P08E1	Solenoide de cambio L: falla eléctrica
+P08E2	Solenoide de cambio L intermitente
+P08E3	Solenoide de cambio L: circuito de control rango/funcionamiento
+P08E4	Solenoide de cambio L: circuito de control bajo
+P08E5	Solenoide de cambio L: circuito de control alto
+P08E6	Solenoide de cambio L: circuito de control/abierto
+P08E7	Motor de tracción A: circuito de habilitación del embrague
+P08E8	Motor de tracción A: circuito de habilitación del embrague bajo
+P08E9	Motor de tracción A: circuito de habilitación del embrague alto
+P08EA	Motor de tracción A: circuito de posición del trinquete del embrague
+P08EB	Motor de tracción A: circuito de posición del trinquete del embrague bajo
+P08EC	Motor de tracción A: circuito de posición del trinquete del embrague alto
+P08ED	Motor de tracción A: funcionamiento de la posición del trinquete del embrague
+P0900	Actuador del embrague A: circuito de control/abierto
+P0901	Actuador del embrague A: circuito de control rango/funcionamiento
+P0902	Actuador del embrague A: circuito de control bajo
+P0903	Actuador del embrague A: circuito de control alto
+P0904	Circuito A de posición de selección de calle
+P0905	Circuito A de posición de selección de calle rango/funcionamiento
+P0906	Circuito A de posición de selección de calle bajo
+P0907	Circuito A de posición de selección de calle alto
+P0908	Circuito A de posición de selección de calle intermitente
+P0909	Error de control de selección de calle
+P090A	Actuador del embrague B: circuito de control/abierto
+P090B	Actuador del embrague B: funcionamiento del circuito de control
+P090C	Actuador del embrague B: circuito de control bajo
+P090D	Actuador del embrague B: circuito de control alto
+P0910	Actuador de selección de calle: circuito/abierto
+P0911	Actuador de selección de calle: circuito rango/funcionamiento
+P0912	Actuador de selección de calle: circuito bajo
+P0913	Actuador de selección de calle: circuito alto
+P0914	Circuito A de posición de cambio
+P0915	Circuito A de posición de cambio rango/funcionamiento
+P0916	Circuito A de posición de cambio bajo
+P0917	Circuito A de posición de cambio alto
+P0918	Circuito A de posición de cambio intermitente
+P0919	Error de control de posición de cambio
+P091A	Circuito B de posición de cambio
+P091B	Circuito B de posición de cambio rango/funcionamiento
+P091C	Circuito B de posición de cambio bajo
+P091D	Circuito B de posición de cambio alto
+P0920	Actuador de cambio hacia adelante: circuito/abierto
+P0921	Actuador de cambio hacia adelante: circuito rango/funcionamiento
+P0922	Actuador de cambio hacia adelante: circuito bajo
+P0923	Actuador de cambio hacia adelante: circuito alto
+P0924	Actuador de cambio hacia atrás: circuito/abierto
+P0925	Actuador de cambio hacia atrás: circuito rango/funcionamiento
+P0926	Actuador de cambio hacia atrás: circuito bajo
+P0927	Actuador de cambio hacia atrás: circuito alto
+P0928	Solenoide/actuador de bloqueo de cambio: circuito de control A/abierto
+P0929	Solenoide/actuador de bloqueo de cambio: circuito de control A rango/funcionamiento
+P092A	Solenoide/actuador de bloqueo de cambio: circuito de control B/abierto
+P092B	Solenoide/actuador de bloqueo de cambio: circuito de control B rango/funcionamiento
+P092C	Solenoide/actuador de bloqueo de cambio: circuito de control B bajo
+P092D	Solenoide/actuador de bloqueo de cambio: circuito de control B alto
+P0930	Solenoide/actuador de bloqueo de cambio: circuito de control A bajo
+P0931	Solenoide/actuador de bloqueo de cambio: circuito de control A alto
+P0932	Circuito del sensor de presión hidráulica
+P0933	Sensor de presión hidráulica rango/funcionamiento
+P0934	Circuito del sensor de presión hidráulica bajo
+P0935	Circuito del sensor de presión hidráulica alto
+P0936	Circuito del sensor de presión hidráulica intermitente
+P0937	Circuito del sensor de temperatura del aceite hidráulico
+P0938	Sensor de temperatura del aceite hidráulico rango/funcionamiento
+P0939	Circuito del sensor de temperatura del aceite hidráulico bajo
+P093A	Solenoide del acumulador hidráulico: circuito/abierto
+P093B	Solenoide del acumulador hidráulico: circuito bajo
+P093C	Solenoide del acumulador hidráulico: circuito alto
+P093D	Solenoide del acumulador hidráulico: funcionamiento
+P0940	Circuito del sensor de temperatura del aceite hidráulico alto
+P0941	Circuito del sensor de temperatura del aceite hidráulico intermitente
+P0942	Unidad de presión hidráulica
+P0943	Unidad de presión hidráulica: período de ciclo demasiado corto
+P0944	Unidad de presión hidráulica: pérdida de presión
+P0945	Relé/circuito de control de la bomba hidráulica/abierto
+P0946	Relé/circuito de control de la bomba hidráulica rango/funcionamiento
+P0947	Relé/circuito de control de la bomba hidráulica bajo
+P0948	Relé/circuito de control de la bomba hidráulica alto
+P0949	Caja manual automatizada: aprendizaje adaptativo incompleto
+P094A	Funcionamiento del excitador de la bomba hidráulica
+P094B	Bomba hidráulica trabada encendida
+P094C	Bomba hidráulica: funcionamiento/trabada apagada
+P094D	Bomba hidráulica: sobretemperatura
+P094E	Bomba hidráulica: circuito de tensión de alimentación/abierto
+P0950	Circuito de control manual del cambio automático
+P0951	Circuito de control manual del cambio automático rango/funcionamiento
+P0952	Circuito de control manual del cambio automático bajo
+P0953	Circuito de control manual del cambio automático alto
+P0954	Circuito de control manual del cambio automático intermitente
+P0955	Circuito de modo manual del cambio automático
+P0956	Circuito de modo manual del cambio automático rango/funcionamiento
+P0957	Circuito de modo manual del cambio automático bajo
+P0958	Circuito de modo manual del cambio automático alto
+P0959	Circuito de modo manual del cambio automático intermitente
+P095A	Circuito C de posición de cambio
+P095B	Circuito C de posición de cambio rango/funcionamiento
+P095C	Circuito C de posición de cambio bajo
+P095D	Circuito C de posición de cambio alto
+P0960	Solenoide de control de presión A: circuito de control/abierto
+P0961	Solenoide de control de presión A: circuito de control rango/funcionamiento
+P0962	Solenoide de control de presión A: circuito de control bajo
+P0963	Solenoide de control de presión A: circuito de control alto
+P0964	Solenoide de control de presión B: circuito de control/abierto
+P0965	Solenoide de control de presión B: circuito de control rango/funcionamiento
+P0966	Solenoide de control de presión B: circuito de control bajo
+P0967	Solenoide de control de presión B: circuito de control alto
+P0968	Solenoide de control de presión C: circuito de control/abierto
+P0969	Solenoide de control de presión C: circuito de control rango/funcionamiento
+P0970	Solenoide de control de presión C: circuito de control bajo
+P0971	Solenoide de control de presión C: circuito de control alto
+P0972	Solenoide de cambio A: circuito de control rango/funcionamiento
+P0973	Solenoide de cambio A: circuito de control bajo
+P0974	Solenoide de cambio A: circuito de control alto
+P0975	Solenoide de cambio B: circuito de control rango/funcionamiento
+P0976	Solenoide de cambio B: circuito de control bajo
+P0977	Solenoide de cambio B: circuito de control alto
+P0978	Solenoide de cambio C: circuito de control rango/funcionamiento
+P0979	Solenoide de cambio C: circuito de control bajo
+P097A	Solenoide de cambio A: circuito de control/abierto
+P097B	Solenoide de cambio B: circuito de control/abierto
+P097C	Solenoide de cambio C: circuito de control/abierto
+P097D	Solenoide de cambio D: circuito de control/abierto
+P097E	Solenoide de cambio E: circuito de control/abierto
+P097F	Solenoide de cambio F: circuito de control/abierto
+P0980	Solenoide de cambio C: circuito de control alto
+P0981	Solenoide de cambio D: circuito de control rango/funcionamiento
+P0982	Solenoide de cambio D: circuito de control bajo
+P0983	Solenoide de cambio D: circuito de control alto
+P0984	Solenoide de cambio E: circuito de control rango/funcionamiento
+P0985	Solenoide de cambio E: circuito de control bajo
+P0986	Solenoide de cambio E: circuito de control alto
+P0987	Sensor/interruptor E de presión del fluido de la caja: circuito
+P0988	Sensor/interruptor E de presión del fluido de la caja: circuito rango/funcionamiento
+P0989	Sensor/interruptor E de presión del fluido de la caja: circuito bajo
+P0990	Sensor/interruptor E de presión del fluido de la caja: circuito alto
+P0991	Sensor/interruptor E de presión del fluido de la caja: circuito intermitente
+P0992	Sensor/interruptor F de presión del fluido de la caja: circuito
+P0993	Sensor/interruptor F de presión del fluido de la caja: circuito rango/funcionamiento
+P0994	Sensor/interruptor F de presión del fluido de la caja: circuito bajo
+P0995	Sensor/interruptor F de presión del fluido de la caja: circuito alto
+P0996	Sensor/interruptor F de presión del fluido de la caja: circuito intermitente
+P0997	Solenoide de cambio F: circuito de control rango/funcionamiento
+P0998	Solenoide de cambio F: circuito de control bajo
+P0999	Solenoide de cambio F: circuito de control alto
+P099A	Solenoide de cambio G: circuito de control rango/funcionamiento
+P099B	Solenoide de cambio G: circuito de control bajo
+P099C	Solenoide de cambio G: circuito de control alto
+P099D	Solenoide de cambio H: circuito de control rango/funcionamiento
+P099E	Solenoide de cambio H: circuito de control bajo
+P099F	Solenoide de cambio H: circuito de control alto
+P09A0	Solenoide de cambio G: circuito de control/abierto
+P09A1	Solenoide de cambio H: circuito de control/abierto
+P09A2	Circuito B de posición de selección de calle
+P09A3	Circuito B de posición de selección de calle rango/funcionamiento
+P09A4	Circuito B de posición de selección de calle bajo
+P09A5	Circuito B de posición de selección de calle alto
+P09A6	Circuito C de posición de selección de calle
+P09A7	Circuito C de posición de selección de calle rango/funcionamiento
+P09A8	Circuito C de posición de selección de calle bajo
+P09A9	Circuito C de posición de selección de calle alto
+P0A00	Sensor A de temperatura del refrigerante de la electrónica del motor eléctrico: circuito
+P0A01	Sensor A de temperatura del refrigerante de la electrónica del motor eléctrico: circuito rango/funcionamiento
+P0A02	Sensor A de temperatura del refrigerante de la electrónica del motor eléctrico: circuito bajo
+P0A03	Sensor A de temperatura del refrigerante de la electrónica del motor eléctrico: circuito alto
+P0A04	Sensor A de temperatura del refrigerante de la electrónica del motor eléctrico: circuito intermitente
+P0A05	Bomba A de refrigerante de la electrónica del motor eléctrico: circuito de control/abierto
+P0A06	Bomba A de refrigerante de la electrónica del motor eléctrico: circuito de control bajo
+P0A07	Bomba A de refrigerante de la electrónica del motor eléctrico: circuito de control alto
+P0A08	Convertidor CC/CC: circuito de estado
+P0A09	Convertidor CC/CC: circuito de estado bajo
+P0A0A	Sistema de alta tensión: circuito de enclavamiento A
+P0A0B	Sistema de alta tensión: funcionamiento del circuito de enclavamiento A
+P0A0C	Sistema de alta tensión: circuito de enclavamiento A bajo
+P0A0D	Sistema de alta tensión: circuito de enclavamiento A alto
+P0A0E	Sistema de alta tensión: circuito de enclavamiento A intermitente
+P0A0F	El motor no arrancó
+P0A10	Convertidor CC/CC: circuito de estado alto
+P0A11	Convertidor CC/CC: circuito de habilitación/abierto
+P0A12	Convertidor CC/CC: circuito de habilitación bajo
+P0A13	Convertidor CC/CC: circuito de habilitación alto
+P0A14	Soporte de motor A: circuito de control/abierto
+P0A15	Soporte de motor A: circuito de control bajo
+P0A16	Soporte de motor A: circuito de control alto
+P0A17	Circuito del sensor de par del motor eléctrico
+P0A18	Circuito del sensor de par del motor eléctrico rango/funcionamiento
+P0A19	Circuito del sensor de par del motor eléctrico bajo
+P0A1A	Módulo de control del generador
+P0A1B	Módulo de control del motor de tracción A: funcionamiento
+P0A1C	Módulo de control del motor de tracción B: funcionamiento
+P0A1D	Módulo de control A del tren motriz híbrido/eléctrico
+P0A1E	Módulo de control del arranque/generador
+P0A1F	Módulo de control de energía de la batería A: funcionamiento
+P0A20	Circuito del sensor de par del motor eléctrico alto
+P0A21	Circuito del sensor de par del motor eléctrico intermitente
+P0A22	Circuito del sensor de par del generador
+P0A23	Circuito del sensor de par del generador rango/funcionamiento
+P0A24	Circuito del sensor de par del generador bajo
+P0A25	Circuito del sensor de par del generador alto
+P0A26	Circuito del sensor de par del generador intermitente
+P0A27	Batería híbrida/eléctrica: circuito de corte de energía
+P0A28	Batería híbrida/eléctrica: circuito de corte de energía bajo
+P0A29	Batería híbrida/eléctrica: circuito de corte de energía alto
+P0A2A	Motor de tracción A: circuito del sensor de temperatura A
+P0A2B	Motor de tracción A: circuito del sensor de temperatura A rango/funcionamiento
+P0A2C	Motor de tracción A: circuito del sensor de temperatura A bajo
+P0A2D	Motor de tracción A: circuito del sensor de temperatura A alto
+P0A2E	Motor de tracción A: circuito del sensor de temperatura A intermitente
+P0A2F	Motor de tracción A: sobretemperatura
+P0A30	Motor de tracción B: circuito del sensor de temperatura
+P0A31	Motor de tracción B: circuito del sensor de temperatura rango/funcionamiento
+P0A32	Motor de tracción B: circuito del sensor de temperatura bajo
+P0A33	Motor de tracción B: circuito del sensor de temperatura alto
+P0A34	Motor de tracción B: circuito del sensor de temperatura intermitente
+P0A35	Motor de tracción B: sobretemperatura
+P0A36	Circuito del sensor de temperatura del generador
+P0A37	Circuito del sensor de temperatura del generador rango/funcionamiento
+P0A38	Circuito del sensor de temperatura del generador bajo
+P0A39	Circuito del sensor de temperatura del generador alto
+P0A3A	Circuito del sensor de temperatura del generador intermitente
+P0A3B	Generador A: sobretemperatura
+P0A3C	Inversor del motor de tracción A: sobretemperatura
+P0A3D	Inversor del motor de tracción B: sobretemperatura
+P0A3E	Inversor del generador: sobretemperatura
+P0A3F	Motor de tracción A: circuito del sensor de posición
+P0A40	Motor de tracción A: circuito del sensor de posición rango/funcionamiento
+P0A41	Motor de tracción A: circuito del sensor de posición bajo
+P0A42	Motor de tracción A: circuito del sensor de posición alto
+P0A43	Motor de tracción A: circuito del sensor de posición intermitente
+P0A44	Motor de tracción A: circuito del sensor de posición, sobrevelocidad
+P0A45	Motor de tracción B: circuito del sensor de posición
+P0A46	Motor de tracción B: circuito del sensor de posición rango/funcionamiento
+P0A47	Motor de tracción B: circuito del sensor de posición bajo
+P0A48	Motor de tracción B: circuito del sensor de posición alto
+P0A49	Motor de tracción B: circuito del sensor de posición intermitente
+P0A4A	Motor de tracción B: circuito del sensor de posición, sobrevelocidad
+P0A4B	Circuito del sensor de posición del generador
+P0A4C	Circuito del sensor de posición del generador rango/funcionamiento
+P0A4D	Circuito del sensor de posición del generador bajo
+P0A4E	Circuito del sensor de posición del generador alto
+P0A4F	Circuito del sensor de posición del generador intermitente
+P0A50	Circuito del sensor de posición del generador, sobrevelocidad
+P0A51	Motor de tracción A: circuito del sensor de corriente
+P0A52	Motor de tracción A: circuito del sensor de corriente rango/funcionamiento
+P0A53	Motor de tracción A: circuito del sensor de corriente bajo
+P0A54	Motor de tracción A: circuito del sensor de corriente alto
+P0A55	Motor de tracción B: circuito del sensor de corriente
+P0A56	Motor de tracción B: circuito del sensor de corriente rango/funcionamiento
+P0A57	Motor de tracción B: circuito del sensor de corriente bajo
+P0A58	Motor de tracción B: circuito del sensor de corriente alto
+P0A59	Circuito del sensor de corriente del generador
+P0A5A	Circuito del sensor de corriente del generador rango/funcionamiento
+P0A5B	Circuito del sensor de corriente del generador bajo
+P0A5C	Circuito del sensor de corriente del generador alto
+P0A5D	Motor de tracción A: corriente de fase U
+P0A5E	Motor de tracción A: corriente de fase U baja
+P0A5F	Motor de tracción A: corriente de fase U alta
+P0A60	Motor de tracción A: corriente de fase V
+P0A61	Motor de tracción A: corriente de fase V baja
+P0A62	Motor de tracción A: corriente de fase V alta
+P0A63	Motor de tracción A: corriente de fase W
+P0A64	Motor de tracción A: corriente de fase W baja
+P0A65	Motor de tracción A: corriente de fase W alta
+P0A66	Motor de tracción B: corriente de fase U
+P0A67	Motor de tracción B: corriente de fase U baja
+P0A68	Motor de tracción B: corriente de fase U alta
+P0A69	Motor de tracción B: corriente de fase V
+P0A6A	Motor de tracción B: corriente de fase V baja
+P0A6B	Motor de tracción B: corriente de fase V alta
+P0A6C	Motor de tracción B: corriente de fase W
+P0A6D	Motor de tracción B: corriente de fase W baja
+P0A6E	Motor de tracción B: corriente de fase W alta
+P0A6F	Generador: corriente de fase U
+P0A70	Generador: corriente de fase U baja
+P0A71	Generador: corriente de fase U alta
+P0A72	Generador: corriente de fase V
+P0A73	Generador: corriente de fase V baja
+P0A74	Generador: corriente de fase V alta
+P0A75	Generador: corriente de fase W
+P0A76	Generador: corriente de fase W baja
+P0A77	Generador: corriente de fase W alta
+P0A78	Inversor del motor de tracción A: funcionamiento
+P0A79	Inversor del motor de tracción B: funcionamiento
+P0A7A	Inversor del generador: funcionamiento
+P0A7B	El módulo de control de energía de la batería pidió encender la luz de falla (MIL)
+P0A7C	Electrónica del motor eléctrico: sobretemperatura
+P0A7D	Batería híbrida/eléctrica: estado de carga bajo
+P0A7E	Batería híbrida/eléctrica: sobretemperatura
+P0A7F	Batería híbrida/eléctrica: deterioro
+P0A80	Reemplazar batería híbrida/eléctrica
+P0A81	Ventilador 1 de la batería híbrida/eléctrica: circuito de control/abierto
+P0A82	Ventilador 1 de la batería híbrida/eléctrica: funcionamiento/trabado apagado
+P0A83	Ventilador 1 de la batería híbrida/eléctrica trabado encendido
+P0A84	Ventilador 1 de la batería híbrida/eléctrica: circuito de control bajo
+P0A85	Ventilador 1 de la batería híbrida/eléctrica: circuito de control alto
+P0A86	Módulo de potencia de 14 V: circuito del sensor de corriente A
+P0A87	Módulo de potencia de 14 V: circuito del sensor de corriente A rango/funcionamiento
+P0A88	Módulo de potencia de 14 V: circuito del sensor de corriente A bajo
+P0A89	Módulo de potencia de 14 V: circuito del sensor de corriente A alto
+P0A8A	Módulo de potencia de 14 V: circuito del sensor de corriente A intermitente
+P0A8B	Módulo de potencia de 14 V: tensión del sistema
+P0A8C	Módulo de potencia de 14 V: tensión del sistema inestable
+P0A8D	Módulo de potencia de 14 V: tensión del sistema baja
+P0A8E	Módulo de potencia de 14 V: tensión del sistema alta
+P0A8F	Módulo de potencia de 14 V: funcionamiento del sistema
+P0A90	Motor de tracción A: funcionamiento
+P0A91	Motor de tracción B: funcionamiento
+P0A92	Generador híbrido: funcionamiento
+P0A93	Sistema de refrigeración del inversor A: funcionamiento
+P0A94	Convertidor CC/CC A: funcionamiento
+P0A95	Fusible de alta tensión A
+P0A96	Ventilador 2 de la batería híbrida/eléctrica: circuito de control/abierto
+P0A97	Ventilador 2 de la batería híbrida/eléctrica: funcionamiento/trabado apagado
+P0A98	Ventilador 2 de la batería híbrida/eléctrica trabado encendido
+P0A99	Ventilador 2 de la batería híbrida/eléctrica: circuito de control bajo
+P0A9A	Ventilador 2 de la batería híbrida/eléctrica: circuito de control alto
+P0A9B	Batería híbrida/eléctrica: circuito del sensor de temperatura A
+P0A9C	Batería híbrida/eléctrica: circuito del sensor de temperatura A rango/funcionamiento
+P0A9D	Batería híbrida/eléctrica: circuito del sensor de temperatura A bajo
+P0A9E	Batería híbrida/eléctrica: circuito del sensor de temperatura A alto
+P0A9F	Batería híbrida/eléctrica: circuito del sensor de temperatura A intermitente/errático
+P0AA0	Batería híbrida/eléctrica: circuito del contactor positivo
+P0AA1	Batería híbrida/eléctrica: circuito del contactor positivo trabado cerrado
+P0AA2	Batería híbrida/eléctrica: circuito del contactor positivo trabado abierto
+P0AA3	Batería híbrida/eléctrica: circuito del contactor negativo
+P0AA4	Batería híbrida/eléctrica: circuito del contactor negativo trabado cerrado
+P0AA5	Batería híbrida/eléctrica: circuito del contactor negativo trabado abierto
+P0AA6	Batería híbrida/eléctrica: falla de aislamiento del sistema de tensión
+P0AA7	Batería híbrida/eléctrica: circuito del sensor de aislamiento de tensión
+P0AA8	Batería híbrida/eléctrica: circuito del sensor de aislamiento de tensión rango/funcionamiento
+P0AA9	Batería híbrida/eléctrica: circuito del sensor de aislamiento de tensión bajo
+P0AAA	Batería híbrida/eléctrica: circuito del sensor de aislamiento de tensión alto
+P0AAB	Batería híbrida/eléctrica: circuito del sensor de aislamiento de tensión intermitente/errático
+P0AAC	Batería híbrida/eléctrica: circuito del sensor A de temperatura del aire
+P0AAD	Batería híbrida/eléctrica: circuito del sensor A de temperatura del aire rango/funcionamiento
+P0AAE	Batería híbrida/eléctrica: circuito del sensor A de temperatura del aire bajo
+P0AAF	Batería híbrida/eléctrica: circuito del sensor A de temperatura del aire alto
+P0AB0	Batería híbrida/eléctrica: circuito del sensor A de temperatura del aire intermitente/errático
+P0AB1	Batería híbrida/eléctrica: circuito del sensor B de temperatura del aire
+P0AB2	Batería híbrida/eléctrica: circuito del sensor B de temperatura del aire rango/funcionamiento
+P0AB3	Batería híbrida/eléctrica: circuito del sensor B de temperatura del aire bajo
+P0AB4	Batería híbrida/eléctrica: circuito del sensor B de temperatura del aire alto
+P0AB5	Batería híbrida/eléctrica: circuito del sensor B de temperatura del aire intermitente/errático
+P0AB6	Soporte de motor B: circuito de control/abierto
+P0AB7	Soporte de motor B: circuito de control bajo
+P0AB8	Soporte de motor B: circuito de control alto
+P0AB9	Sistema híbrido/eléctrico: funcionamiento
+P0ABA	Batería híbrida/eléctrica: circuito A de medición de tensión
+P0ABB	Batería híbrida/eléctrica: circuito A de medición de tensión rango/funcionamiento
+P0ABC	Batería híbrida/eléctrica: circuito A de medición de tensión bajo
+P0ABD	Batería híbrida/eléctrica: circuito A de medición de tensión alto
+P0ABE	Batería híbrida/eléctrica: circuito A de medición de tensión intermitente/errático
+P0ABF	Batería híbrida/eléctrica: circuito del sensor de corriente A
+P0AC0	Batería híbrida/eléctrica: circuito del sensor de corriente A rango/funcionamiento
+P0AC1	Batería híbrida/eléctrica: circuito del sensor de corriente A bajo
+P0AC2	Batería híbrida/eléctrica: circuito del sensor de corriente A alto
+P0AC3	Batería híbrida/eléctrica: circuito del sensor de corriente A intermitente/errático
+P0AC4	El módulo de control del tren motriz híbrido/eléctrico pidió encender la luz de falla (MIL)
+P0AC5	Batería híbrida/eléctrica: circuito del sensor de temperatura B
+P0AC6	Batería híbrida/eléctrica: circuito del sensor de temperatura B rango/funcionamiento
+P0AC7	Batería híbrida/eléctrica: circuito del sensor de temperatura B bajo
+P0AC8	Batería híbrida/eléctrica: circuito del sensor de temperatura B alto
+P0AC9	Batería híbrida/eléctrica: circuito del sensor de temperatura B intermitente/errático
+P0ACA	Batería híbrida/eléctrica: circuito del sensor de temperatura C
+P0ACB	Batería híbrida/eléctrica: circuito del sensor de temperatura C rango/funcionamiento
+P0ACC	Batería híbrida/eléctrica: circuito del sensor de temperatura C bajo
+P0ACD	Batería híbrida/eléctrica: circuito del sensor de temperatura C alto
+P0ACE	Batería híbrida/eléctrica: circuito del sensor de temperatura C intermitente/errático
+P0ACF	Ventilador 3 de la batería híbrida/eléctrica: circuito de control/abierto
+P0AD0	Ventilador 3 de la batería híbrida/eléctrica: funcionamiento/trabado apagado
+P0AD1	Ventilador 3 de la batería híbrida/eléctrica trabado encendido
+P0AD2	Ventilador 3 de la batería híbrida/eléctrica: circuito de control bajo
+P0AD3	Ventilador 3 de la batería híbrida/eléctrica: circuito de control alto
+P0AD4	Batería híbrida/eléctrica: caudal de aire insuficiente en el sistema de ventilación
+P0AD5	Válvula A de caudal de aire de la batería híbrida/eléctrica: circuito de control/abierto
+P0AD6	Válvula A de caudal de aire de la batería híbrida/eléctrica: circuito de control rango/funcionamiento
+P0AD7	Válvula A de caudal de aire de la batería híbrida/eléctrica: circuito de control bajo
+P0AD8	Válvula A de caudal de aire de la batería híbrida/eléctrica: circuito de control alto
+P0AD9	Contactor positivo de la batería híbrida/eléctrica: circuito de control/abierto
+P0ADA	Contactor positivo de la batería híbrida/eléctrica: circuito de control rango/funcionamiento
+P0ADB	Contactor positivo de la batería híbrida/eléctrica: circuito de control bajo
+P0ADC	Contactor positivo de la batería híbrida/eléctrica: circuito de control alto
+P0ADD	Contactor negativo de la batería híbrida/eléctrica: circuito de control/abierto
+P0ADE	Contactor negativo de la batería híbrida/eléctrica: circuito de control rango/funcionamiento
+P0ADF	Contactor negativo de la batería híbrida/eléctrica: circuito de control bajo
+P0AE0	Contactor negativo de la batería híbrida/eléctrica: circuito de control alto
+P0AE1	Contactor de precarga de la batería híbrida/eléctrica: circuito
+P0AE2	Contactor de precarga de la batería híbrida/eléctrica: circuito trabado cerrado
+P0AE3	Contactor de precarga de la batería híbrida/eléctrica: circuito trabado abierto
+P0AE4	Contactor de precarga A de la batería híbrida/eléctrica: circuito de control/abierto
+P0AE5	Contactor de precarga A de la batería híbrida/eléctrica: circuito de control rango/funcionamiento
+P0AE6	Contactor de precarga A de la batería híbrida/eléctrica: circuito de control bajo
+P0AE7	Contactor de precarga A de la batería híbrida/eléctrica: circuito de control alto
+P0AE8	Batería híbrida/eléctrica: circuito del sensor de temperatura D
+P0AE9	Batería híbrida/eléctrica: circuito del sensor de temperatura D rango/funcionamiento
+P0AEA	Batería híbrida/eléctrica: circuito del sensor de temperatura D bajo
+P0AEB	Batería híbrida/eléctrica: circuito del sensor de temperatura D alto
+P0AEC	Batería híbrida/eléctrica: circuito del sensor de temperatura D intermitente/errático
+P0AED	Inversor del motor de tracción: circuito del sensor de temperatura A
+P0AEE	Inversor del motor de tracción: circuito del sensor de temperatura A rango/funcionamiento
+P0AEF	Inversor del motor de tracción: circuito del sensor de temperatura A bajo
+P0AF0	Inversor del motor de tracción: circuito del sensor de temperatura A alto
+P0AF1	Inversor del motor de tracción: circuito del sensor de temperatura A intermitente/errático
+P0AF2	Inversor del motor de tracción: circuito del sensor de temperatura B
+P0AF3	Inversor del motor de tracción: circuito del sensor de temperatura B rango/funcionamiento
+P0AF4	Inversor del motor de tracción: circuito del sensor de temperatura B bajo
+P0AF5	Inversor del motor de tracción: circuito del sensor de temperatura B alto
+P0AF6	Inversor del motor de tracción: circuito del sensor de temperatura B intermitente/errático
+P0AF7	Módulo de potencia de 14 V: temperatura interna demasiado alta
+P0AF8	Batería híbrida/eléctrica: tensión del sistema
+P0AF9	Batería híbrida/eléctrica: tensión del sistema inestable
+P0AFA	Batería híbrida/eléctrica: tensión del sistema baja
+P0AFB	Batería híbrida/eléctrica: tensión del sistema alta
+P0AFC	Módulo de sensores de la batería híbrida/eléctrica
+P0AFD	Batería híbrida/eléctrica: temperatura demasiado baja
+P0AFE	Batería híbrida/eléctrica: tensión del sistema demasiado baja para elevar tensión
+P0AFF	Tensión del sistema demasiado baja para reducir tensión
+P0B00	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase U
+P0B01	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase U baja
+P0B02	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase U alta
+P0B03	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase V
+P0B04	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase V baja
+P0B05	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase V alta
+P0B06	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase W
+P0B07	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase W baja
+P0B08	Motor de la bomba eléctrica/auxiliar de fluido de la caja: corriente de fase W alta
+P0B09	Bomba eléctrica/auxiliar A de fluido de la caja: circuito de tensión de alimentación del motor/abierto
+P0B0A	Bomba eléctrica/auxiliar A de fluido de la caja: circuito de tensión de alimentación del motor bajo
+P0B0B	Bomba eléctrica/auxiliar A de fluido de la caja: circuito de tensión de alimentación del motor alto
+P0B0C	Bomba eléctrica/auxiliar A de fluido de la caja: fuga hidráulica
+P0B0D	Módulo de control del motor de la bomba eléctrica/auxiliar de fluido de la caja
+P0B0E	Batería híbrida/eléctrica: circuito del sensor de corriente B
+P0B0F	Batería híbrida/eléctrica: circuito del sensor de corriente B rango/funcionamiento
+P0B10	Batería híbrida/eléctrica: circuito del sensor de corriente B bajo
+P0B11	Batería híbrida/eléctrica: circuito del sensor de corriente B alto
+P0B12	Batería híbrida/eléctrica: circuito del sensor de corriente B intermitente/errático
+P0B13	Batería híbrida/eléctrica: correlación de sensores de corriente A/B
+P0B14	Batería híbrida/eléctrica: circuito B de medición de tensión
+P0B15	Batería híbrida/eléctrica: circuito B de medición de tensión rango/funcionamiento
+P0B16	Batería híbrida/eléctrica: circuito B de medición de tensión bajo
+P0B17	Batería híbrida/eléctrica: circuito B de medición de tensión alto
+P0B18	Batería híbrida/eléctrica: circuito B de medición de tensión intermitente/errático
+P0B19	Batería híbrida/eléctrica: circuito C de medición de tensión
+P0B1A	Batería híbrida/eléctrica: circuito C de medición de tensión rango/funcionamiento
+P0B1B	Batería híbrida/eléctrica: circuito C de medición de tensión bajo
+P0B1C	Batería híbrida/eléctrica: circuito C de medición de tensión alto
+P0B1D	Batería híbrida/eléctrica: circuito C de medición de tensión intermitente/errático
+P0B1E	Batería híbrida/eléctrica: circuito D de medición de tensión
+P0B1F	Batería híbrida/eléctrica: circuito D de medición de tensión rango/funcionamiento
+P0B20	Batería híbrida/eléctrica: circuito D de medición de tensión bajo
+P0B21	Batería híbrida/eléctrica: circuito D de medición de tensión alto
+P0B22	Batería híbrida/eléctrica: circuito D de medición de tensión intermitente/errático
+P0B23	Batería híbrida/eléctrica A: tensión
+P0B24	Batería híbrida/eléctrica A: tensión inestable
+P0B25	Batería híbrida/eléctrica A: tensión baja
+P0B26	Batería híbrida/eléctrica A: tensión alta
+P0B27	Batería híbrida/eléctrica B: tensión
+P0B28	Batería híbrida/eléctrica B: tensión inestable
+P0B29	Batería híbrida/eléctrica B: tensión baja
+P0B2A	Batería híbrida/eléctrica B: tensión alta
+P0B2B	Batería híbrida/eléctrica C: tensión
+P0B2C	Batería híbrida/eléctrica C: tensión inestable
+P0B2D	Batería híbrida/eléctrica C: tensión baja
+P0B2E	Batería híbrida/eléctrica C: tensión alta
+P0B2F	Batería híbrida/eléctrica D: tensión
+P0B30	Batería híbrida/eléctrica D: tensión inestable
+P0B31	Batería híbrida/eléctrica D: tensión baja
+P0B32	Batería híbrida/eléctrica D: tensión alta
+P0B33	Circuito del desconector de servicio de alta tensión
+P0B34	Circuito del desconector de servicio de alta tensión: funcionamiento
+P0B35	Circuito del desconector de servicio de alta tensión bajo
+P0B36	Circuito del desconector de servicio de alta tensión alto
+P0B37	Desconector de servicio de alta tensión abierto
+P0B38	Bomba B de refrigerante de la electrónica del motor eléctrico: circuito de control/abierto
+P0B39	Bomba B de refrigerante de la electrónica del motor eléctrico: circuito de control bajo
+P0B3A	Bomba B de refrigerante de la electrónica del motor eléctrico: circuito de control alto
+P0B3B	Batería híbrida/eléctrica: circuito A de medición de tensión
+P0B3C	Batería híbrida/eléctrica: circuito A de medición de tensión rango/funcionamiento
+P0B3D	Batería híbrida/eléctrica: circuito A de medición de tensión bajo
+P0B3E	Batería híbrida/eléctrica: circuito A de medición de tensión alto
+P0B3F	Batería híbrida/eléctrica: circuito A de medición de tensión intermitente/errático
+P0B40	Batería híbrida/eléctrica: circuito B de medición de tensión
+P0B41	Batería híbrida/eléctrica: circuito B de medición de tensión rango/funcionamiento
+P0B42	Batería híbrida/eléctrica: circuito B de medición de tensión bajo
+P0B43	Batería híbrida/eléctrica: circuito B de medición de tensión alto
+P0B44	Batería híbrida/eléctrica: circuito B de medición de tensión intermitente/errático
+P0B45	Batería híbrida/eléctrica: circuito C de medición de tensión
+P0B46	Batería híbrida/eléctrica: circuito C de medición de tensión rango/funcionamiento
+P0B47	Batería híbrida/eléctrica: circuito C de medición de tensión bajo
+P0B48	Batería híbrida/eléctrica: circuito C de medición de tensión alto
+P0B49	Batería híbrida/eléctrica: circuito C de medición de tensión intermitente/errático
+P0B4A	Batería híbrida/eléctrica: circuito D de medición de tensión
+P0B4B	Batería híbrida/eléctrica: circuito D de medición de tensión rango/funcionamiento
+P0B4C	Batería híbrida/eléctrica: circuito D de medición de tensión bajo
+P0B4D	Batería híbrida/eléctrica: circuito D de medición de tensión alto
+P0B4E	Batería híbrida/eléctrica: circuito D de medición de tensión intermitente/errático
+P0B4F	Batería híbrida/eléctrica: circuito E de medición de tensión
+P0B50	Batería híbrida/eléctrica: circuito E de medición de tensión rango/funcionamiento
+P0B51	Batería híbrida/eléctrica: circuito E de medición de tensión bajo
+P0B52	Batería híbrida/eléctrica: circuito E de medición de tensión alto
+P0B53	Batería híbrida/eléctrica: circuito E de medición de tensión intermitente/errático
+P0B54	Batería híbrida/eléctrica: circuito F de medición de tensión
+P0B55	Batería híbrida/eléctrica: circuito F de medición de tensión rango/funcionamiento
+P0B56	Batería híbrida/eléctrica: circuito F de medición de tensión bajo
+P0B57	Batería híbrida/eléctrica: circuito F de medición de tensión alto
+P0B58	Batería híbrida/eléctrica: circuito F de medición de tensión intermitente/errático
+P0B59	Batería híbrida/eléctrica: circuito G de medición de tensión
+P0B5A	Batería híbrida/eléctrica: circuito G de medición de tensión rango/funcionamiento
+P0B5B	Batería híbrida/eléctrica: circuito G de medición de tensión bajo
+P0B5C	Batería híbrida/eléctrica: circuito G de medición de tensión alto
+P0B5D	Batería híbrida/eléctrica: circuito G de medición de tensión intermitente/errático
+P0B5E	Batería híbrida/eléctrica: circuito H de medición de tensión
+P0B5F	Batería híbrida/eléctrica: circuito H de medición de tensión rango/funcionamiento
+P0B60	Batería híbrida/eléctrica: circuito H de medición de tensión bajo
+P0B61	Batería híbrida/eléctrica: circuito H de medición de tensión alto
+P0B62	Batería híbrida/eléctrica: circuito H de medición de tensión intermitente/errático
+P0B63	Batería híbrida/eléctrica: circuito I de medición de tensión
+P0B64	Batería híbrida/eléctrica: circuito I de medición de tensión rango/funcionamiento
+P0B65	Batería híbrida/eléctrica: circuito I de medición de tensión bajo
+P0B66	Batería híbrida/eléctrica: circuito I de medición de tensión alto
+P0B67	Batería híbrida/eléctrica: circuito I de medición de tensión intermitente/errático
+P0B68	Batería híbrida/eléctrica: circuito J de medición de tensión
+P0B69	Batería híbrida/eléctrica: circuito J de medición de tensión rango/funcionamiento
+P0B6A	Batería híbrida/eléctrica: circuito J de medición de tensión bajo
+P0B6B	Batería híbrida/eléctrica: circuito J de medición de tensión alto
+P0B6C	Batería híbrida/eléctrica: circuito J de medición de tensión intermitente/errático
+P0B6D	Batería híbrida/eléctrica: circuito K de medición de tensión
+P0B6E	Batería híbrida/eléctrica: circuito K de medición de tensión rango/funcionamiento
+P0B6F	Batería híbrida/eléctrica: circuito K de medición de tensión bajo
+P0B70	Batería híbrida/eléctrica: circuito K de medición de tensión alto
+P0B71	Batería híbrida/eléctrica: circuito K de medición de tensión intermitente/errático
+P0B72	Batería híbrida/eléctrica: circuito L de medición de tensión
+P0B73	Batería híbrida/eléctrica: circuito L de medición de tensión rango/funcionamiento
+P0B74	Batería híbrida/eléctrica: circuito L de medición de tensión bajo
+P0B75	Batería híbrida/eléctrica: circuito L de medición de tensión alto
+P0B76	Batería híbrida/eléctrica: circuito L de medición de tensión intermitente/errático
+P0B77	Batería híbrida/eléctrica: circuito M de medición de tensión
+P0B78	Batería híbrida/eléctrica: circuito M de medición de tensión rango/funcionamiento
+P0B79	Batería híbrida/eléctrica: circuito M de medición de tensión bajo
+P0B7A	Batería híbrida/eléctrica: circuito M de medición de tensión alto
+P0B7B	Batería híbrida/eléctrica: circuito M de medición de tensión intermitente/errático
+P0B7C	Batería híbrida/eléctrica: circuito N de medición de tensión
+P0B7D	Batería híbrida/eléctrica: circuito N de medición de tensión rango/funcionamiento
+P0B7E	Batería híbrida/eléctrica: circuito N de medición de tensión bajo
+P0B7F	Batería híbrida/eléctrica: circuito N de medición de tensión alto
+P0B80	Batería híbrida/eléctrica: circuito N de medición de tensión intermitente/errático
+P0B81	Batería híbrida/eléctrica: circuito O de medición de tensión
+P0B82	Batería híbrida/eléctrica: circuito O de medición de tensión rango/funcionamiento
+P0B83	Batería híbrida/eléctrica: circuito O de medición de tensión bajo
+P0B84	Batería híbrida/eléctrica: circuito O de medición de tensión alto
+P0B85	Batería híbrida/eléctrica: circuito O de medición de tensión intermitente/errático
+P0B86	Batería híbrida/eléctrica: circuito P de medición de tensión
+P0B87	Batería híbrida/eléctrica: circuito P de medición de tensión rango/funcionamiento
+P0B88	Batería híbrida/eléctrica: circuito P de medición de tensión bajo
+P0B89	Batería híbrida/eléctrica: circuito P de medición de tensión alto
+P0B8A	Batería híbrida/eléctrica: circuito P de medición de tensión intermitente/errático
+P0B8B	Batería híbrida/eléctrica: circuito Q de medición de tensión
+P0B8C	Batería híbrida/eléctrica: circuito Q de medición de tensión rango/funcionamiento
+P0B8D	Batería híbrida/eléctrica: circuito Q de medición de tensión bajo
+P0B8E	Batería híbrida/eléctrica: circuito Q de medición de tensión alto
+P0B8F	Batería híbrida/eléctrica: circuito Q de medición de tensión intermitente/errático
+P0B90	Batería híbrida/eléctrica: circuito R de medición de tensión
+P0B91	Batería híbrida/eléctrica: circuito R de medición de tensión rango/funcionamiento
+P0B92	Batería híbrida/eléctrica: circuito R de medición de tensión bajo
+P0B93	Batería híbrida/eléctrica: circuito R de medición de tensión alto
+P0B94	Batería híbrida/eléctrica: circuito R de medición de tensión intermitente/errático
+P0B95	Batería híbrida/eléctrica: circuito S de medición de tensión
+P0B96	Batería híbrida/eléctrica: circuito S de medición de tensión rango/funcionamiento
+P0B97	Batería híbrida/eléctrica: circuito S de medición de tensión bajo
+P0B98	Batería híbrida/eléctrica: circuito S de medición de tensión alto
+P0B99	Batería híbrida/eléctrica: circuito S de medición de tensión intermitente/errático
+P0B9A	Batería híbrida/eléctrica: circuito T de medición de tensión
+P0B9B	Batería híbrida/eléctrica: circuito T de medición de tensión rango/funcionamiento
+P0B9C	Batería híbrida/eléctrica: circuito T de medición de tensión bajo
+P0B9D	Batería híbrida/eléctrica: circuito T de medición de tensión alto
+P0B9E	Batería híbrida/eléctrica: circuito T de medición de tensión intermitente/errático
+P0B9F	Batería híbrida/eléctrica: circuito U de medición de tensión
+P0BA0	Batería híbrida/eléctrica: circuito U de medición de tensión rango/funcionamiento
+P0BA1	Batería híbrida/eléctrica: circuito U de medición de tensión bajo
+P0BA2	Batería híbrida/eléctrica: circuito U de medición de tensión alto
+P0BA3	Batería híbrida/eléctrica: circuito U de medición de tensión intermitente/errático
+P0BA4	Batería híbrida/eléctrica: circuito V de medición de tensión
+P0BA5	Batería híbrida/eléctrica: circuito V de medición de tensión rango/funcionamiento
+P0BA6	Batería híbrida/eléctrica: circuito V de medición de tensión bajo
+P0BA7	Batería híbrida/eléctrica: circuito V de medición de tensión alto
+P0BA8	Batería híbrida/eléctrica: circuito V de medición de tensión intermitente/errático
+P0BA9	Batería híbrida/eléctrica: circuito W de medición de tensión
+P0BAA	Batería híbrida/eléctrica: circuito W de medición de tensión rango/funcionamiento
+P0BAB	Batería híbrida/eléctrica: circuito W de medición de tensión bajo
+P0BAC	Batería híbrida/eléctrica: circuito W de medición de tensión alto
+P0BAD	Batería híbrida/eléctrica: circuito W de medición de tensión intermitente/errático
+P0BAE	Batería híbrida/eléctrica: circuito X de medición de tensión
+P0BAF	Batería híbrida/eléctrica: circuito X de medición de tensión rango/funcionamiento
+P0BB0	Batería híbrida/eléctrica: circuito X de medición de tensión bajo
+P0BB1	Batería híbrida/eléctrica: circuito X de medición de tensión alto
+P0BB2	Batería híbrida/eléctrica: circuito X de medición de tensión intermitente/errático
+P0BB3	Batería híbrida/eléctrica: circuito Y de medición de tensión
+P0BB4	Batería híbrida/eléctrica: circuito Y de medición de tensión rango/funcionamiento
+P0BB5	Batería híbrida/eléctrica: circuito Y de medición de tensión bajo
+P0BB6	Batería híbrida/eléctrica: circuito Y de medición de tensión alto
+P0BB7	Batería híbrida/eléctrica: circuito Y de medición de tensión intermitente/errático
+P0BB8	Batería híbrida/eléctrica: circuito Z de medición de tensión
+P0BB9	Batería híbrida/eléctrica: circuito Z de medición de tensión rango/funcionamiento
+P0BBA	Batería híbrida/eléctrica: circuito Z de medición de tensión bajo
+P0BBB	Batería híbrida/eléctrica: circuito Z de medición de tensión alto
+P0BBC	Batería híbrida/eléctrica: circuito Z de medición de tensión intermitente/errático
+P0BBD	Batería híbrida/eléctrica: variación de tensión superó el límite
+P0BBE	Batería híbrida/eléctrica: variación de tensión
+P0BBF	Ventilador de la batería híbrida/eléctrica: circuito de tensión de alimentación/abierto
+P0BC0	Ventilador de la batería híbrida/eléctrica: circuito de tensión de alimentación bajo
+P0BC1	Ventilador de la batería híbrida/eléctrica: circuito de tensión de alimentación alto
+P0BC2	Batería híbrida/eléctrica: circuito del sensor de temperatura E
+P0BC3	Batería híbrida/eléctrica: circuito del sensor de temperatura E rango/funcionamiento
+P0BC4	Batería híbrida/eléctrica: circuito del sensor de temperatura E bajo
+P0BC5	Batería híbrida/eléctrica: circuito del sensor de temperatura E alto
+P0BC6	Batería híbrida/eléctrica: circuito del sensor de temperatura E intermitente/errático
+P0BC7	Ventilador 1 de la batería híbrida/eléctrica: circuito de medición/abierto
+P0BC8	Ventilador 1 de la batería híbrida/eléctrica: medición rango/funcionamiento
+P0BC9	Ventilador 1 de la batería híbrida/eléctrica: circuito de medición bajo
+P0BCA	Ventilador 1 de la batería híbrida/eléctrica: circuito de medición alto
+P0BCB	Ventilador 1 de la batería híbrida/eléctrica: circuito de medición intermitente/errático
+P0BCC	Inversor del generador: circuito del sensor de temperatura A
+P0BCD	Inversor del generador: circuito del sensor de temperatura A rango/funcionamiento
+P0BCE	Inversor del generador: circuito del sensor de temperatura A bajo
+P0BCF	Inversor del generador: circuito del sensor de temperatura A alto
+P0BD0	Inversor del generador: circuito del sensor de temperatura A intermitente/errático
+P0BD1	Inversor del motor de tracción: circuito del sensor de temperatura C
+P0BD2	Inversor del motor de tracción: circuito del sensor de temperatura C rango/funcionamiento
+P0BD3	Inversor del motor de tracción: circuito del sensor de temperatura C bajo
+P0BD4	Inversor del motor de tracción: circuito del sensor de temperatura C alto
+P0BD5	Inversor del motor de tracción: circuito del sensor de temperatura C intermitente/errático
+P0BD6	Inversor del motor de tracción: circuito del sensor de temperatura D
+P0BD7	Inversor del motor de tracción: circuito del sensor de temperatura D rango/funcionamiento
+P0BD8	Inversor del motor de tracción: circuito del sensor de temperatura D bajo
+P0BD9	Inversor del motor de tracción: circuito del sensor de temperatura D alto
+P0BDA	Inversor del motor de tracción: circuito del sensor de temperatura D intermitente/errático
+P0BDB	Inversor del motor de tracción: circuito del sensor de temperatura E
+P0BDC	Inversor del motor de tracción: circuito del sensor de temperatura E rango/funcionamiento
+P0BDD	Inversor del motor de tracción: circuito del sensor de temperatura E bajo
+P0BDE	Inversor del motor de tracción: circuito del sensor de temperatura E alto
+P0BDF	Inversor del motor de tracción: circuito del sensor de temperatura E intermitente/errático
+P0BE0	Inversor del motor de tracción: circuito del sensor de temperatura F
+P0BE1	Inversor del motor de tracción: circuito del sensor de temperatura F rango/funcionamiento
+P0BE2	Inversor del motor de tracción: circuito del sensor de temperatura F bajo
+P0BE3	Inversor del motor de tracción: circuito del sensor de temperatura F alto
+P0BE4	Inversor del motor de tracción: circuito del sensor de temperatura F intermitente/errático
+P0BE5	Motor de tracción A: circuito del sensor de corriente de fase U
+P0BE6	Motor de tracción A: circuito del sensor de corriente de fase U rango/funcionamiento
+P0BE7	Motor de tracción A: circuito del sensor de corriente de fase U bajo
+P0BE8	Motor de tracción A: circuito del sensor de corriente de fase U alto
+P0BE9	Motor de tracción A: circuito del sensor de corriente de fase V
+P0BEA	Motor de tracción A: circuito del sensor de corriente de fase V rango/funcionamiento
+P0BEB	Motor de tracción A: circuito del sensor de corriente de fase V bajo
+P0BEC	Motor de tracción A: circuito del sensor de corriente de fase V alto
+P0BED	Motor de tracción A: circuito del sensor de corriente de fase W
+P0BEE	Motor de tracción A: circuito del sensor de corriente de fase W rango/funcionamiento
+P0BEF	Motor de tracción A: circuito del sensor de corriente de fase W bajo
+P0BF0	Motor de tracción A: circuito del sensor de corriente de fase W alto
+P0BF1	Motor de tracción B: circuito del sensor de corriente de fase U
+P0BF2	Motor de tracción B: circuito del sensor de corriente de fase U rango/funcionamiento
+P0BF3	Motor de tracción B: circuito del sensor de corriente de fase U bajo
+P0BF4	Motor de tracción B: circuito del sensor de corriente de fase U alto
+P0BF5	Motor de tracción B: circuito del sensor de corriente de fase V
+P0BF6	Motor de tracción B: circuito del sensor de corriente de fase V rango/funcionamiento
+P0BF7	Motor de tracción B: circuito del sensor de corriente de fase V bajo
+P0BF8	Motor de tracción B: circuito del sensor de corriente de fase V alto
+P0BF9	Motor de tracción B: circuito del sensor de corriente de fase W
+P0BFA	Motor de tracción B: circuito del sensor de corriente de fase W rango/funcionamiento
+P0BFB	Motor de tracción B: circuito del sensor de corriente de fase W bajo
+P0BFC	Motor de tracción B: circuito del sensor de corriente de fase W alto
+P0BFD	Motor de tracción A: correlación de sensores de corriente de fases U-V-W
+P0BFE	Motor de tracción B: correlación de sensores de corriente de fases U-V-W
+P0BFF	Motor de tracción A: corriente
+P0C00	Motor de tracción A: corriente baja
+P0C01	Motor de tracción A: corriente alta
+P0C02	Motor de tracción B: corriente
+P0C03	Motor de tracción B: corriente baja
+P0C04	Motor de tracción B: corriente alta
+P0C05	Motor de tracción A: circuito de fases U-V-W/abierto
+P0C06	Motor de tracción A: circuito de fases U-V-W bajo
+P0C07	Motor de tracción A: circuito de fases U-V-W alto
+P0C08	Motor de tracción B: circuito de fases U-V-W/abierto
+P0C09	Motor de tracción B: circuito de fases U-V-W bajo
+P0C0A	Motor de tracción B: circuito de fases U-V-W alto
+P0C0B	Inversor del motor de tracción A: circuito de alimentación/abierto
+P0C0C	Inversor del motor de tracción A: circuito de alimentación bajo
+P0C0D	Inversor del motor de tracción A: circuito de alimentación alto
+P0C0E	Inversor del motor de tracción B: circuito de alimentación/abierto
+P0C0F	Inversor del motor de tracción B: circuito de alimentación bajo
+P0C10	Inversor del motor de tracción B: circuito de alimentación alto
+P0C11	Inversor del motor de tracción A: sobretemperatura en fase U
+P0C12	Inversor del motor de tracción A: sobretemperatura en fase V
+P0C13	Inversor del motor de tracción A: sobretemperatura en fase W
+P0C14	Inversor del motor de tracción B: sobretemperatura en fase U
+P0C15	Inversor del motor de tracción B: sobretemperatura en fase V
+P0C16	Inversor del motor de tracción B: sobretemperatura en fase W
+P0C17	Motor de tracción A: sensor de posición no aprendido
+P0C18	Motor de tracción B: sensor de posición no aprendido
+P0C19	Motor de tracción A: funcionamiento del par entregado
+P0C1A	Motor de tracción B: funcionamiento del par entregado
+P0C1B	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: temperatura interna demasiado alta
+P0C1C	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito del sensor de temperatura interna
+P0C1D	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito del sensor de temperatura interna rango/funcionamiento
+P0C1E	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito del sensor de temperatura interna bajo
+P0C1F	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito del sensor de temperatura interna alto
+P0C20	Bomba eléctrica/auxiliar de fluido de la caja: circuito de fases U-V-W/abierto
+P0C21	Bomba eléctrica/auxiliar de fluido de la caja: circuito de fases U-V-W bajo
+P0C22	Bomba eléctrica/auxiliar de fluido de la caja: circuito de fases U-V-W alto
+P0C23	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito/abierto
+P0C24	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito bajo
+P0C25	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: circuito alto
+P0C26	Bomba eléctrica/auxiliar A de fluido de la caja: corriente del motor
+P0C27	Bomba eléctrica/auxiliar A de fluido de la caja: corriente del motor baja
+P0C28	Bomba eléctrica/auxiliar A de fluido de la caja: corriente del motor alta
+P0C29	Bomba eléctrica/auxiliar A de fluido de la caja: funcionamiento del circuito excitador
+P0C2A	Bomba eléctrica/auxiliar A de fluido de la caja: motor bloqueado
+P0C2B	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: señal de retroalimentación
+P0C2C	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: señal de retroalimentación rango/funcionamiento
+P0C2D	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: señal de retroalimentación baja
+P0C2E	Módulo de control de la bomba eléctrica/auxiliar de fluido de la caja: señal de retroalimentación alta
+P0C2F	Módulo de control interno motor de tracción/generador: funcionamiento del sensor de régimen del motor
+P0C30	Batería híbrida/eléctrica: estado de carga alto
+P0C31	Sistema de refrigeración del inversor B: funcionamiento
+P0C32	Sistema de refrigeración A de la batería híbrida/eléctrica: funcionamiento
+P0C33	Batería híbrida/eléctrica: circuito del sensor de temperatura F
+P0C34	Batería híbrida/eléctrica: circuito del sensor de temperatura F rango/funcionamiento
+P0C35	Batería híbrida/eléctrica: circuito del sensor de temperatura F bajo
+P0C36	Batería híbrida/eléctrica: circuito del sensor de temperatura F alto
+P0C37	Batería híbrida/eléctrica: circuito del sensor de temperatura F intermitente/errático
+P0C38	Convertidor CC/CC: circuito del sensor de temperatura A
+P0C39	Convertidor CC/CC: sensor de temperatura A rango/funcionamiento
+P0C3A	Convertidor CC/CC: sensor de temperatura A bajo
+P0C3B	Convertidor CC/CC: sensor de temperatura A alto
+P0C3C	Convertidor CC/CC: sensor de temperatura A intermitente/errático
+P0C3D	Convertidor CC/CC: circuito del sensor de temperatura B
+P0C3E	Convertidor CC/CC: sensor de temperatura B rango/funcionamiento
+P0C3F	Convertidor CC/CC: sensor de temperatura B bajo
+P0C40	Convertidor CC/CC: sensor de temperatura B alto
+P0C41	Convertidor CC/CC: sensor de temperatura B intermitente/errático
+P0C42	Batería híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante
+P0C43	Batería híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante rango/funcionamiento
+P0C44	Batería híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante bajo
+P0C45	Batería híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante alto
+P0C46	Batería híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante intermitente/errático
+P0C47	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0C48	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0C49	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0C4A	Bomba A de refrigerante de la batería híbrida/eléctrica: funcionamiento del control
+P0C4B	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de tensión de alimentación/abierto
+P0C4C	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de tensión de alimentación bajo
+P0C4D	Bomba A de refrigerante de la batería híbrida/eléctrica: circuito de tensión de alimentación alto
+P0C4E	Motor de tracción A: la posición superó el límite de aprendizaje
+P0C4F	Motor de tracción B: la posición superó el límite de aprendizaje
+P0C50	Motor de tracción A: circuito A del sensor de posición
+P0C51	Motor de tracción A: circuito A del sensor de posición rango/funcionamiento
+P0C52	Motor de tracción A: circuito A del sensor de posición bajo
+P0C53	Motor de tracción A: circuito A del sensor de posición alto
+P0C54	Motor de tracción A: circuito A del sensor de posición intermitente/errático
+P0C55	Motor de tracción B: circuito A del sensor de posición
+P0C56	Motor de tracción B: circuito A del sensor de posición rango/funcionamiento
+P0C57	Motor de tracción B: circuito A del sensor de posición bajo
+P0C58	Motor de tracción B: circuito A del sensor de posición alto
+P0C59	Motor de tracción B: circuito A del sensor de posición intermitente/errático
+P0C5A	Motor de tracción A: circuito B del sensor de posición
+P0C5B	Motor de tracción A: circuito B del sensor de posición rango/funcionamiento
+P0C5C	Motor de tracción A: circuito B del sensor de posición bajo
+P0C5D	Motor de tracción A: circuito B del sensor de posición alto
+P0C5E	Motor de tracción A: circuito B del sensor de posición intermitente/errático
+P0C5F	Motor de tracción B: circuito B del sensor de posición
+P0C60	Motor de tracción B: circuito B del sensor de posición rango/funcionamiento
+P0C61	Motor de tracción B: circuito B del sensor de posición bajo
+P0C62	Motor de tracción B: circuito B del sensor de posición alto
+P0C63	Motor de tracción B: circuito B del sensor de posición intermitente/errático
+P0C64	Circuito A del sensor de posición del generador
+P0C65	Circuito A del sensor de posición del generador rango/funcionamiento
+P0C66	Circuito A del sensor de posición del generador bajo
+P0C67	Circuito A del sensor de posición del generador alto
+P0C68	Circuito A del sensor de posición del generador intermitente/errático
+P0C69	Circuito B del sensor de posición del generador
+P0C6A	Circuito B del sensor de posición del generador rango/funcionamiento
+P0C6B	Circuito B del sensor de posición del generador bajo
+P0C6C	Circuito B del sensor de posición del generador alto
+P0C6D	Circuito B del sensor de posición del generador intermitente/errático
+P0C6E	Batería híbrida/eléctrica: correlación de sensores de temperatura A/B
+P0C6F	Batería híbrida/eléctrica: correlación de sensores de temperatura B/C
+P0C70	Batería híbrida/eléctrica: correlación de sensores de temperatura C/D
+P0C71	Batería híbrida/eléctrica: correlación de sensores de temperatura D/E
+P0C72	Batería híbrida/eléctrica: correlación de sensores de temperatura E/F
+P0C73	Bomba A de refrigerante de la electrónica del motor eléctrico: funcionamiento del control
+P0C74	Bomba B de refrigerante de la electrónica del motor eléctrico: funcionamiento del control
+P0C75	Sistema de batería híbrida/eléctrica: tiempo de descarga demasiado corto
+P0C76	Sistema de batería híbrida/eléctrica: tiempo de descarga demasiado largo
+P0C77	Sistema de batería híbrida/eléctrica: tiempo de precarga demasiado corto
+P0C78	Sistema de batería híbrida/eléctrica: tiempo de precarga demasiado largo
+P0C79	Inversor del motor de tracción A: tensión demasiado alta
+P0C7A	Inversor del motor de tracción B: tensión demasiado alta
+P0C7B	Inversor del generador: tensión demasiado alta
+P0C7C	Batería híbrida/eléctrica: circuito del sensor de temperatura G
+P0C7D	Batería híbrida/eléctrica: circuito del sensor de temperatura G rango/funcionamiento
+P0C7E	Batería híbrida/eléctrica: circuito del sensor de temperatura G bajo
+P0C7F	Batería híbrida/eléctrica: circuito del sensor de temperatura G alto
+P0C80	Batería híbrida/eléctrica: circuito del sensor de temperatura G intermitente/errático
+P0C81	Batería híbrida/eléctrica: circuito del sensor de temperatura H
+P0C82	Batería híbrida/eléctrica: circuito del sensor de temperatura H rango/funcionamiento
+P0C83	Batería híbrida/eléctrica: circuito del sensor de temperatura H bajo
+P0C84	Batería híbrida/eléctrica: circuito del sensor de temperatura H alto
+P0C85	Batería híbrida/eléctrica: circuito del sensor de temperatura H intermitente/errático
+P0C86	Batería híbrida/eléctrica: correlación de sensores de temperatura F/G
+P0C87	Batería híbrida/eléctrica: correlación de sensores de temperatura G/H
+P0C88	Batería híbrida/eléctrica: circuito del sensor de temperatura I
+P0C89	Batería híbrida/eléctrica: circuito del sensor de temperatura I rango/funcionamiento
+P0C8A	Batería híbrida/eléctrica: circuito del sensor de temperatura I bajo
+P0C8B	Batería híbrida/eléctrica: circuito del sensor de temperatura I alto
+P0C8C	Batería híbrida/eléctrica: circuito del sensor de temperatura I intermitente/errático
+P0C8D	Batería híbrida/eléctrica: circuito del sensor de temperatura J
+P0C8E	Batería híbrida/eléctrica: circuito del sensor de temperatura J rango/funcionamiento
+P0C8F	Batería híbrida/eléctrica: circuito del sensor de temperatura J bajo
+P0C90	Batería híbrida/eléctrica: circuito del sensor de temperatura J alto
+P0C91	Batería híbrida/eléctrica: circuito del sensor de temperatura J intermitente/errático
+P0C92	Batería híbrida/eléctrica: circuito del sensor de temperatura K
+P0C93	Batería híbrida/eléctrica: circuito del sensor de temperatura K rango/funcionamiento
+P0C94	Batería híbrida/eléctrica: circuito del sensor de temperatura K bajo
+P0C95	Batería híbrida/eléctrica: circuito del sensor de temperatura K alto
+P0C96	Batería híbrida/eléctrica: circuito del sensor de temperatura K intermitente/errático
+P0C97	Batería híbrida/eléctrica: circuito del sensor de temperatura L
+P0C98	Batería híbrida/eléctrica: circuito del sensor de temperatura L rango/funcionamiento
+P0C99	Batería híbrida/eléctrica: circuito del sensor de temperatura L bajo
+P0C9A	Batería híbrida/eléctrica: circuito del sensor de temperatura L alto
+P0C9B	Batería híbrida/eléctrica: circuito del sensor de temperatura L intermitente/errático
+P0C9C	Módulo de potencia de 14 V: circuito del sensor de corriente B
+P0C9D	Módulo de potencia de 14 V: circuito del sensor de corriente B rango/funcionamiento
+P0C9E	Módulo de potencia de 14 V: circuito del sensor de corriente B bajo
+P0C9F	Módulo de potencia de 14 V: circuito del sensor de corriente B alto
+P0CA0	Módulo de potencia de 14 V: circuito del sensor de corriente B intermitente
+P0CA1	El módulo de control del motor de tracción pidió encender la luz de falla (MIL)
+P0CA2	Convertidor CC/CC: funcionamiento de la reducción de tensión
+P0CA3	Convertidor CC/CC: funcionamiento de la elevación de tensión
+P0CA4	Batería híbrida/eléctrica: tensión de carga alta
+P0CA5	Batería híbrida/eléctrica: tensión de descarga alta
+P0CA6	Batería híbrida/eléctrica: corriente de carga alta
+P0CA7	Batería híbrida/eléctrica: corriente de descarga alta
+P0CA8	Batería híbrida/eléctrica: circuito del sensor de temperatura M
+P0CA9	Batería híbrida/eléctrica: circuito del sensor de temperatura M rango/funcionamiento
+P0CAA	Batería híbrida/eléctrica: circuito del sensor de temperatura M bajo
+P0CAB	Batería híbrida/eléctrica: circuito del sensor de temperatura M alto
+P0CAC	Batería híbrida/eléctrica: circuito del sensor de temperatura M intermitente/errático
+P0CAD	Batería híbrida/eléctrica: circuito del sensor de temperatura N
+P0CAE	Batería híbrida/eléctrica: circuito del sensor de temperatura N rango/funcionamiento
+P0CAF	Batería híbrida/eléctrica: circuito del sensor de temperatura N bajo
+P0CB0	Batería híbrida/eléctrica: circuito del sensor de temperatura N alto
+P0CB1	Batería híbrida/eléctrica: circuito del sensor de temperatura N intermitente/errático
+P0CB2	Batería híbrida/eléctrica: circuito del sensor de temperatura O
+P0CB3	Batería híbrida/eléctrica: circuito del sensor de temperatura O rango/funcionamiento
+P0CB4	Batería híbrida/eléctrica: circuito del sensor de temperatura O bajo
+P0CB5	Batería híbrida/eléctrica: circuito del sensor de temperatura O alto
+P0CB6	Batería híbrida/eléctrica: circuito del sensor de temperatura O intermitente/errático
+P0CB7	Batería híbrida/eléctrica: circuito del sensor de temperatura P
+P0CB8	Batería híbrida/eléctrica: circuito del sensor de temperatura P rango/funcionamiento
+P0CB9	Batería híbrida/eléctrica: circuito del sensor de temperatura P bajo
+P0CBA	Batería híbrida/eléctrica: circuito del sensor de temperatura P alto
+P0CBB	Batería híbrida/eléctrica: circuito del sensor de temperatura P intermitente/errático
+P0CBC	Motor de tracción A: circuito del sensor de temperatura del refrigerante
+P0CBD	Motor de tracción A: circuito del sensor de temperatura del refrigerante rango/funcionamiento
+P0CBE	Motor de tracción A: circuito del sensor de temperatura del refrigerante bajo
+P0CBF	Motor de tracción A: circuito del sensor de temperatura del refrigerante alto
+P0CC0	Motor de tracción A: circuito del sensor de temperatura del refrigerante intermitente
+P0CC1	Motor de tracción A: circuito de control de la bomba de refrigerante/abierto
+P0CC2	Motor de tracción A: circuito de control de la bomba de refrigerante rango/funcionamiento
+P0CC3	Motor de tracción A: circuito de control de la bomba de refrigerante bajo
+P0CC4	Motor de tracción A: circuito de control de la bomba de refrigerante alto
+P0CC5	Módulo de potencia de 14 V: correlación de sensores de corriente A/B
+P0CC6	Tapa A del puerto de carga: circuito de activación del interruptor de apertura
+P0CC7	Tapa A del puerto de carga: circuito del interruptor de pedido de apertura
+P0CC8	Tapa A del puerto de carga: funcionamiento del circuito del interruptor de pedido de apertura
+P0CC9	Tapa A del puerto de carga: circuito del interruptor de pedido de apertura bajo
+P0CCA	Tapa A del puerto de carga: circuito del interruptor de pedido de apertura alto
+P0CCB	Tapa A del puerto de carga: circuito del interruptor de pedido de apertura intermitente/errático
+P0CCC	Tapa A del puerto de carga: circuito del sensor de posición
+P0CCD	Tapa A del puerto de carga: funcionamiento del circuito del sensor de posición
+P0CCE	Tapa A del puerto de carga: circuito del sensor de posición bajo
+P0CCF	Tapa A del puerto de carga: circuito del sensor de posición alto
+P0CD0	Tapa A del puerto de carga: circuito del sensor de posición intermitente/errático
+P0CD1	Tapa A del puerto de carga: circuito de control de destrabe
+P0CD2	Tapa A del puerto de carga: funcionamiento del circuito de control de destrabe
+P0CD3	Tapa A del puerto de carga: circuito de control de destrabe bajo
+P0CD4	Tapa A del puerto de carga: circuito de control de destrabe alto
+P0CD5	Batería híbrida/eléctrica: circuito del sensor B de temperatura del refrigerante
+P0CD6	Batería híbrida/eléctrica: circuito del sensor B de temperatura del refrigerante rango/funcionamiento
+P0CD7	Batería híbrida/eléctrica: circuito del sensor B de temperatura del refrigerante bajo
+P0CD8	Batería híbrida/eléctrica: circuito del sensor B de temperatura del refrigerante alto
+P0CD9	Batería híbrida/eléctrica: circuito del sensor B de temperatura del refrigerante intermitente/errático
+P0CDA	Motor de tracción A: circuito C del sensor de posición
+P0CDB	Motor de tracción A: circuito C del sensor de posición rango/funcionamiento
+P0CDC	Motor de tracción A: circuito C del sensor de posición bajo
+P0CDD	Motor de tracción A: circuito C del sensor de posición alto
+P0CDE	Motor de tracción A: circuito C del sensor de posición intermitente/errático
+P0CDF	Válvula A de control de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0CE0	Válvula A de control de refrigerante de la batería híbrida/eléctrica: funcionamiento/trabada apagada
+P0CE1	Válvula A de control de refrigerante de la batería híbrida/eléctrica trabada encendida
+P0CE2	Válvula A de control de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0CE3	Válvula A de control de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0CE4	Válvula de control de refrigerante de la batería híbrida/eléctrica: circuito del sensor de posición
+P0CE5	Válvula de control de refrigerante de la batería híbrida/eléctrica: circuito del sensor de posición rango/funcionamiento
+P0CE6	Válvula de control de refrigerante de la batería híbrida/eléctrica: circuito del sensor de posición bajo
+P0CE7	Válvula de control de refrigerante de la batería híbrida/eléctrica: circuito del sensor de posición alto
+P0CE8	Válvula de control de refrigerante de la batería híbrida/eléctrica: circuito del sensor de posición intermitente/errático
+P0CE9	Bomba A de refrigerante de la electrónica híbrida/eléctrica: circuito de control/abierto
+P0CEA	Bomba A de refrigerante de la electrónica híbrida/eléctrica: funcionamiento
+P0CEB	Bomba A de refrigerante de la electrónica híbrida/eléctrica: circuito de control bajo
+P0CEC	Bomba A de refrigerante de la electrónica híbrida/eléctrica: circuito de control alto
+P0CED	Bomba A de refrigerante de la electrónica híbrida/eléctrica: circuito de habilitación
+P0CEE	Electrónica híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante
+P0CEF	Electrónica híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante rango/funcionamiento
+P0CF0	Electrónica híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante bajo
+P0CF1	Electrónica híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante alto
+P0CF2	Electrónica híbrida/eléctrica: circuito del sensor A de temperatura del refrigerante intermitente/errático
+P0CF3	Circuito piloto de control (carga)/abierto
+P0CF4	Circuito piloto de control (carga) rango/funcionamiento
+P0CF5	Circuito piloto de control (carga) bajo
+P0CF6	Circuito piloto de control (carga) alto
+P0CF7	Circuito piloto de control (carga) intermitente/errático
+P0CF8	Interruptor de carga A del piloto de control: circuito/abierto
+P0CF9	Interruptor de carga A del piloto de control rango/funcionamiento
+P0CFA	Interruptor de carga A del piloto de control: circuito bajo
+P0CFB	Interruptor de carga A del piloto de control: circuito alto
+P0CFC	Interruptor de carga A del piloto de control intermitente/errático
+P0CFD	Interruptor de carga A del piloto de control trabado apagado
+P0CFE	Interruptor de carga A del piloto de control trabado encendido
+P0CFF	Bomba A de refrigerante de la batería híbrida/eléctrica trabada/bloqueada
+P0D00	Interruptor de ventilación de carga del piloto de control: circuito/abierto
+P0D01	Interruptor de ventilación de carga del piloto de control rango/funcionamiento
+P0D02	Interruptor de ventilación de carga del piloto de control: circuito bajo
+P0D03	Interruptor de ventilación de carga del piloto de control: circuito alto
+P0D04	Interruptor de ventilación de carga del piloto de control intermitente/errático
+P0D05	Interruptor de ventilación de carga del piloto de control trabado apagado
+P0D06	Interruptor de ventilación de carga del piloto de control trabado encendido
+P0D07	Sistema de carga de batería: circuito del contactor positivo A
+P0D08	Sistema de carga de batería: contactor positivo A trabado cerrado
+P0D09	Sistema de carga de batería: contactor positivo A trabado abierto
+P0D0A	Sistema de carga de batería: contactor positivo A, circuito de control/abierto
+P0D0B	Sistema de carga de batería: contactor positivo A, circuito de control rango/funcionamiento
+P0D0C	Sistema de carga de batería: contactor positivo A, circuito de control bajo
+P0D0D	Sistema de carga de batería: contactor positivo A, circuito de control alto
+P0D0E	Sistema de carga de batería: circuito del contactor negativo A
+P0D0F	Sistema de carga de batería: contactor negativo A trabado cerrado
+P0D10	Sistema de carga de batería: contactor negativo A trabado abierto
+P0D11	Sistema de carga de batería: contactor negativo A, circuito de control/abierto
+P0D12	Sistema de carga de batería: contactor negativo A, circuito de control rango/funcionamiento
+P0D13	Sistema de carga de batería: contactor negativo A, circuito de control bajo
+P0D14	Sistema de carga de batería: contactor negativo A, circuito de control alto
+P0D15	Sistema de carga de batería A: circuito de enclavamiento de alta tensión/abierto
+P0D16	Sistema de carga de batería A: funcionamiento del circuito de enclavamiento de alta tensión
+P0D17	Sistema de carga de batería A: circuito de enclavamiento de alta tensión bajo
+P0D18	Sistema de carga de batería A: circuito de enclavamiento de alta tensión alto
+P0D19	Sistema de carga de batería A: circuito de enclavamiento de alta tensión intermitente/errático
+P0D1A	Válvula B de control de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0D1B	Válvula B de control de refrigerante de la batería híbrida/eléctrica: funcionamiento/trabada apagada
+P0D1C	Válvula B de control de refrigerante de la batería híbrida/eléctrica trabada encendida
+P0D1D	Válvula B de control de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0D1E	Válvula B de control de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0D1F	Módulo de control: error de sincronización de fecha/hora
+P0D20	Cargador de batería A: funcionamiento de la tensión de salida
+P0D21	Cargador de batería A: tensión de salida demasiado baja
+P0D22	Cargador de batería A: funcionamiento de la corriente de salida
+P0D23	Cargador de batería A: salida en cortocircuito
+P0D24	Cargador de batería A: temperatura demasiado alta
+P0D25	Sistema del cargador de batería: tiempo de precarga demasiado corto
+P0D26	Sistema del cargador de batería: tiempo de precarga demasiado largo
+P0D27	Cargador de batería: tensión de entrada demasiado baja
+P0D28	Cargador de batería: tensión de entrada demasiado alta
+P0D29	Cargador de batería: corriente de entrada demasiado baja
+P0D2A	Cargador de batería: corriente de entrada demasiado alta
+P0D2B	Indicador del piloto de control: circuito de control/abierto
+P0D2C	Indicador A de estado de carga: circuito de control/abierto
+P0D2D	Inversor del motor de tracción A: circuito del sensor de tensión A
+P0D2E	Inversor del motor de tracción A: circuito del sensor de tensión A rango/funcionamiento
+P0D2F	Inversor del motor de tracción A: circuito del sensor de tensión A bajo
+P0D30	Inversor del motor de tracción A: circuito del sensor de tensión A alto
+P0D31	Inversor del motor de tracción A: circuito del sensor de tensión A intermitente/errático
+P0D32	Convertidor CC/CC A: sobretemperatura
+P0D33	Convertidor CC/CC: corriente alta
+P0D34	Sistema de batería híbrida/eléctrica: corriente
+P0D35	Sistema de batería híbrida/eléctrica: corriente inestable
+P0D36	Sistema de batería híbrida/eléctrica: corriente baja
+P0D37	Sistema de batería híbrida/eléctrica: corriente alta
+P0D38	Cargador de batería A: circuito del sensor de corriente de entrada
+P0D39	Cargador de batería A: circuito del sensor de corriente de entrada rango/funcionamiento
+P0D3A	Cargador de batería A: circuito del sensor de corriente de entrada bajo
+P0D3B	Cargador de batería A: circuito del sensor de corriente de entrada alto
+P0D3C	Cargador de batería A: circuito del sensor de corriente de entrada intermitente/errático
+P0D3D	Cargador de batería A: circuito del sensor A de tensión de entrada
+P0D3E	Cargador de batería A: circuito del sensor A de tensión de entrada rango/funcionamiento
+P0D3F	Cargador de batería A: circuito del sensor A de tensión de entrada bajo
+P0D40	Cargador de batería A: circuito del sensor A de tensión de entrada alto
+P0D41	Cargador de batería A: circuito del sensor A de tensión de entrada intermitente/errático
+P0D42	Cargador de batería: circuito del sensor de tensión de salida de 14 V
+P0D43	Cargador de batería: circuito del sensor de tensión de salida de 14 V rango/funcionamiento
+P0D44	Cargador de batería: circuito del sensor de tensión de salida de 14 V bajo
+P0D45	Cargador de batería: circuito del sensor de tensión de salida de 14 V alto
+P0D46	Cargador de batería: circuito del sensor de tensión de salida de 14 V intermitente/errático
+P0D47	Cargador de batería: circuito del sensor de corriente de salida de 14 V
+P0D48	Cargador de batería: circuito del sensor de corriente de salida de 14 V rango/funcionamiento
+P0D49	Cargador de batería: circuito del sensor de corriente de salida de 14 V bajo
+P0D4A	Cargador de batería: circuito del sensor de corriente de salida de 14 V alto
+P0D4B	Cargador de batería: circuito del sensor de corriente de salida de 14 V intermitente/errático
+P0D4C	Cargador de batería: circuito del sensor de tensión de salida a la batería híbrida/eléctrica
+P0D4D	Cargador de batería: circuito del sensor de tensión de salida a la batería híbrida/eléctrica rango/funcionamiento
+P0D4E	Cargador de batería: circuito del sensor de tensión de salida a la batería híbrida/eléctrica bajo
+P0D4F	Cargador de batería: circuito del sensor de tensión de salida a la batería híbrida/eléctrica alto
+P0D50	Cargador de batería: circuito del sensor de tensión de salida a la batería híbrida/eléctrica intermitente/errático
+P0D51	Cargador de batería: circuito del sensor de corriente de salida a la batería híbrida/eléctrica
+P0D52	Cargador de batería: circuito del sensor de corriente de salida a la batería híbrida/eléctrica rango/funcionamiento
+P0D53	Cargador de batería: circuito del sensor de corriente de salida a la batería híbrida/eléctrica bajo
+P0D54	Cargador de batería: circuito del sensor de corriente de salida a la batería híbrida/eléctrica alto
+P0D55	Cargador de batería: circuito del sensor de corriente de salida a la batería híbrida/eléctrica intermitente/errático
+P0D56	Circuito A de detección de proximidad
+P0D57	Circuito A de detección de proximidad rango/funcionamiento
+P0D58	Circuito A de detección de proximidad bajo
+P0D59	Circuito A de detección de proximidad alto
+P0D5A	Circuito A de detección de proximidad intermitente/errático
+P0D5B	Cargador de batería: funcionamiento de la potencia de salida de 14 V
+P0D5C	Cargador de batería: funcionamiento de la potencia de salida a la batería híbrida/eléctrica
+P0D5D	Cargador de batería: tiempo de descarga del sistema híbrido/eléctrico demasiado corto
+P0D5E	Cargador de batería: tiempo de descarga del sistema híbrido/eléctrico demasiado largo
+P0D5F	Ventilador 2 de la batería híbrida/eléctrica: circuito de medición/abierto
+P0D60	Ventilador 2 de la batería híbrida/eléctrica: medición rango/funcionamiento
+P0D61	Ventilador 2 de la batería híbrida/eléctrica: circuito de medición bajo
+P0D62	Ventilador 2 de la batería híbrida/eléctrica: circuito de medición alto
+P0D63	Ventilador 2 de la batería híbrida/eléctrica: circuito de medición intermitente/errático
+P0D64	Ventilador de la batería híbrida/eléctrica: circuito de habilitación/abierto
+P0D65	Ventilador de la batería híbrida/eléctrica: circuito de habilitación bajo
+P0D66	Ventilador de la batería híbrida/eléctrica: circuito de habilitación alto
+P0D67	Módulo de control A del cargador de batería: funcionamiento
+P0D68	Motor del compresor de A/A: circuito del sensor de tensión A
+P0D69	Motor del compresor de A/A: funcionamiento del sensor de tensión A
+P0D6A	Motor del compresor de A/A: circuito del sensor de tensión A alto
+P0D6B	Motor del compresor de A/A: circuito del sensor de tensión A bajo
+P0D6C	Motor del compresor de A/A: circuito del sensor de tensión A intermitente/errático
+P0D6D	Motor del compresor de A/A: tensión A baja
+P0D6E	Motor del compresor de A/A: tensión A alta
+P0D6F	Motor del compresor de A/A: corriente alta
+P0D70	Módulo de control del compresor de A/A: circuito del sensor A de temperatura interna
+P0D71	Módulo de control del compresor de A/A: funcionamiento del sensor A de temperatura interna
+P0D72	Módulo de control del compresor de A/A: circuito del sensor A de temperatura interna alto
+P0D73	Módulo de control del compresor de A/A: circuito del sensor A de temperatura interna bajo
+P0D74	Módulo de control del compresor de A/A: circuito del sensor A de temperatura interna intermitente/errático
+P0D75	Módulo de control del compresor de A/A: circuito del sensor de temperatura del excitador de salida
+P0D76	Módulo de control del compresor de A/A: funcionamiento del sensor de temperatura del excitador de salida
+P0D77	Módulo de control del compresor de A/A: circuito del sensor de temperatura del excitador de salida alto
+P0D78	Módulo de control del compresor de A/A: circuito del sensor de temperatura del excitador de salida bajo
+P0D79	Módulo de control del compresor de A/A: circuito del sensor de temperatura del excitador de salida intermitente/errático
+P0D7A	Motor del compresor de A/A: corriente de fase U baja
+P0D7B	Motor del compresor de A/A: corriente de fase U alta
+P0D7C	Motor del compresor de A/A: corriente de fase V baja
+P0D7D	Motor del compresor de A/A: corriente de fase V alta
+P0D7E	Motor del compresor de A/A: corriente de fase W baja
+P0D7F	Motor del compresor de A/A: corriente de fase W alta
+P0D80	Cargador de batería: circuito de entrada/abierto
+P0D81	Cargador de batería: circuito de entrada rango/funcionamiento
+P0D82	Cargador de batería: circuito de entrada bajo
+P0D83	Cargador de batería: circuito de entrada alto
+P0D84	Cargador de batería: circuito de entrada intermitente/errático
+P0D85	Carga de batería: tensión de salida demasiado alta
+P0D86	Indicador de estado del conector del cargador: circuito de control A/abierto
+P0D87	Indicador de estado del conector del cargador: circuito de control A bajo
+P0D88	Indicador de estado del conector del cargador: circuito de control A alto
+P0D89	Indicador de estado del conector del cargador: circuito de control B/abierto
+P0D8A	Indicador de estado del conector del cargador: circuito de control B bajo
+P0D8B	Indicador de estado del conector del cargador: circuito de control B alto
+P0D8C	Indicador de estado del conector del cargador: circuito de control C/abierto
+P0D8D	Indicador de estado del conector del cargador: circuito de control C bajo
+P0D8E	Indicador de estado del conector del cargador: circuito de control C alto
+P0D8F	Cargador de batería A: funcionamiento del sistema de refrigeración
+P0D90	Cargador de batería: frecuencia de entrada incorrecta
+P0D91	Conector del cargador: circuito de control de traba/abierto
+P0D92	Conector del cargador: circuito de control de traba bajo
+P0D93	Conector del cargador: circuito de control de traba alto
+P0D94	Conector del cargador: funcionamiento del circuito de control de traba
+P0D95	Conector del cargador: circuito de control de destrabe/abierto
+P0D96	Conector del cargador: circuito de control de destrabe bajo
+P0D97	Conector del cargador: circuito de control de destrabe alto
+P0D98	Conector del cargador: funcionamiento del circuito de control de destrabe
+P0D99	Conector del cargador: circuito del sensor de temperatura A
+P0D9A	Conector del cargador: circuito del sensor de temperatura A rango/funcionamiento
+P0D9B	Conector del cargador: circuito del sensor de temperatura A bajo
+P0D9C	Conector del cargador: circuito del sensor de temperatura A alto
+P0D9D	Conector del cargador: circuito del sensor de temperatura A intermitente/errático
+P0D9E	Cargador de batería A: circuito del sensor de posición de traba del conector
+P0D9F	Cargador de batería A: circuito del sensor de posición de traba del conector rango/funcionamiento
+P0DA0	Cargador de batería A: circuito del sensor de posición de traba del conector bajo
+P0DA1	Cargador de batería A: circuito del sensor de posición de traba del conector alto
+P0DA2	Cargador de batería A: circuito del sensor de posición de traba del conector intermitente/errático
+P0DA3	Inversor del motor de tracción B: circuito del sensor de tensión A
+P0DA4	Inversor del motor de tracción B: circuito del sensor de tensión A rango/funcionamiento
+P0DA5	Inversor del motor de tracción B: circuito del sensor de tensión A bajo
+P0DA6	Inversor del motor de tracción B: circuito del sensor de tensión A alto
+P0DA7	Inversor del motor de tracción B: circuito del sensor de tensión A intermitente/errático
+P0DA8	Correlación tensión de batería híbrida/eléctrica/tensión del inversor del motor de tracción A
+P0DA9	Correlación tensión de batería híbrida/eléctrica/tensión del inversor del motor de tracción B
+P0DAA	Sistema de carga de batería: falla de aislamiento
+P0DAB	Batería híbrida/eléctrica: funcionamiento del balanceo de celdas
+P0DAC	Batería híbrida/eléctrica: circuito A de balanceo de celdas
+P0DAD	Batería híbrida/eléctrica: circuito A de balanceo de celdas trabado encendido
+P0DAE	Batería híbrida/eléctrica: circuito A de balanceo de celdas trabado apagado
+P0DAF	Batería híbrida/eléctrica: circuito A de balanceo de celdas rango/funcionamiento
+P0DB0	Batería híbrida/eléctrica: circuito B de balanceo de celdas
+P0DB1	Batería híbrida/eléctrica: circuito B de balanceo de celdas trabado encendido
+P0DB2	Batería híbrida/eléctrica: circuito B de balanceo de celdas trabado apagado
+P0DB3	Batería híbrida/eléctrica: circuito B de balanceo de celdas rango/funcionamiento
+P0DB4	Batería híbrida/eléctrica: circuito C de balanceo de celdas
+P0DB5	Batería híbrida/eléctrica: circuito C de balanceo de celdas trabado encendido
+P0DB6	Batería híbrida/eléctrica: circuito C de balanceo de celdas trabado apagado
+P0DB7	Batería híbrida/eléctrica: circuito C de balanceo de celdas rango/funcionamiento
+P0DB8	Batería híbrida/eléctrica: circuito D de balanceo de celdas
+P0DB9	Batería híbrida/eléctrica: circuito D de balanceo de celdas trabado encendido
+P0DBA	Batería híbrida/eléctrica: circuito D de balanceo de celdas trabado apagado
+P0DBB	Batería híbrida/eléctrica: circuito D de balanceo de celdas rango/funcionamiento
+P0DBC	Batería híbrida/eléctrica: circuito E de balanceo de celdas
+P0DBD	Batería híbrida/eléctrica: circuito E de balanceo de celdas trabado encendido
+P0DBE	Batería híbrida/eléctrica: circuito E de balanceo de celdas trabado apagado
+P0DBF	Batería híbrida/eléctrica: circuito E de balanceo de celdas rango/funcionamiento
+P0DC0	Batería híbrida/eléctrica: circuito F de balanceo de celdas
+P0DC1	Batería híbrida/eléctrica: circuito F de balanceo de celdas trabado encendido
+P0DC2	Batería híbrida/eléctrica: circuito F de balanceo de celdas trabado apagado
+P0DC3	Batería híbrida/eléctrica: circuito F de balanceo de celdas rango/funcionamiento
+P0DC4	Batería híbrida/eléctrica: circuito G de balanceo de celdas
+P0DC5	Batería híbrida/eléctrica: circuito G de balanceo de celdas trabado encendido
+P0DC6	Batería híbrida/eléctrica: circuito G de balanceo de celdas trabado apagado
+P0DC7	Batería híbrida/eléctrica: circuito G de balanceo de celdas rango/funcionamiento
+P0DC8	Batería híbrida/eléctrica: circuito H de balanceo de celdas
+P0DC9	Batería híbrida/eléctrica: circuito H de balanceo de celdas trabado encendido
+P0DCA	Batería híbrida/eléctrica: circuito H de balanceo de celdas trabado apagado
+P0DCB	Batería híbrida/eléctrica: circuito H de balanceo de celdas rango/funcionamiento
+P0DCC	Batería híbrida/eléctrica: circuito I de balanceo de celdas
+P0DCD	Batería híbrida/eléctrica: circuito I de balanceo de celdas trabado encendido
+P0DCE	Batería híbrida/eléctrica: circuito I de balanceo de celdas trabado apagado
+P0DCF	Batería híbrida/eléctrica: circuito I de balanceo de celdas rango/funcionamiento
+P0DD0	Batería híbrida/eléctrica: circuito J de balanceo de celdas
+P0DD1	Batería híbrida/eléctrica: circuito J de balanceo de celdas trabado encendido
+P0DD2	Batería híbrida/eléctrica: circuito J de balanceo de celdas trabado apagado
+P0DD3	Batería híbrida/eléctrica: circuito J de balanceo de celdas rango/funcionamiento
+P0DD4	Batería híbrida/eléctrica: circuito K de balanceo de celdas
+P0DD5	Batería híbrida/eléctrica: circuito K de balanceo de celdas trabado encendido
+P0DD6	Batería híbrida/eléctrica: circuito K de balanceo de celdas trabado apagado
+P0DD7	Batería híbrida/eléctrica: circuito K de balanceo de celdas rango/funcionamiento
+P0DD8	Batería híbrida/eléctrica: circuito L de balanceo de celdas
+P0DD9	Batería híbrida/eléctrica: circuito L de balanceo de celdas trabado encendido
+P0DDA	Batería híbrida/eléctrica: circuito L de balanceo de celdas trabado apagado
+P0DDB	Batería híbrida/eléctrica: circuito L de balanceo de celdas rango/funcionamiento
+P0DDC	Batería híbrida/eléctrica: circuito M de balanceo de celdas
+P0DDD	Batería híbrida/eléctrica: circuito M de balanceo de celdas trabado encendido
+P0DDE	Batería híbrida/eléctrica: circuito M de balanceo de celdas trabado apagado
+P0DDF	Batería híbrida/eléctrica: circuito M de balanceo de celdas rango/funcionamiento
+P0DE0	Batería híbrida/eléctrica: circuito N de balanceo de celdas
+P0DE1	Batería híbrida/eléctrica: circuito N de balanceo de celdas trabado encendido
+P0DE2	Batería híbrida/eléctrica: circuito N de balanceo de celdas trabado apagado
+P0DE3	Batería híbrida/eléctrica: circuito N de balanceo de celdas rango/funcionamiento
+P0DE4	Bomba eléctrica/auxiliar A de fluido de la caja: sobretemperatura del motor
+P0DE5	Indicador B de estado de carga: circuito de control/abierto
+P0DE6	Batería híbrida/eléctrica: tensión de celda baja
+P0DE7	Batería híbrida/eléctrica: tensión de celda alta
+P0DE8	Válvula C de control de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0DE9	Válvula C de control de refrigerante de la batería híbrida/eléctrica: funcionamiento/trabada apagada
+P0DEA	Válvula C de control de refrigerante de la batería híbrida/eléctrica trabada encendida
+P0DEB	Válvula C de control de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0DEC	Válvula C de control de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0DED	Módulo de control de alerta a peatones: circuito/abierto
+P0DEE	Módulo de control de alerta a peatones: circuito bajo
+P0DEF	Módulo de control de alerta a peatones: circuito alto
+P0DF0	Inversor del generador: circuito del sensor de temperatura B
+P0DF1	Inversor del generador: circuito del sensor de temperatura B intermitente/errático
+P0DF2	Inversor del generador: circuito del sensor de temperatura C
+P0DF3	Inversor del generador: circuito del sensor de temperatura C intermitente/errático
+P0DF4	Inversor del generador: circuito del sensor de temperatura B rango/funcionamiento
+P0DF5	Inversor del generador: circuito del sensor de temperatura B bajo
+P0DF6	Inversor del generador: circuito del sensor de temperatura B alto
+P0DF7	Inversor del generador: circuito del sensor de temperatura C rango/funcionamiento
+P0DF8	Inversor del generador: circuito del sensor de temperatura C bajo
+P0DF9	Inversor del generador: circuito del sensor de temperatura C alto
+P0DFA	Generador: correlación de sensores de corriente de fases U-V-W
+P0DFB	Generador: la posición supera el límite de aprendizaje
+P0DFC	Generador: sensor de posición no aprendido
+P0DFD	Válvula de control de refrigerante del cargador de batería: circuito de control/abierto
+P0DFE	Válvula de control de refrigerante del cargador de batería: circuito de control bajo
+P0DFF	Válvula de control de refrigerante del cargador de batería: circuito de control alto
+P0E00	Generador: circuito del sensor de corriente de fase U
+P0E01	Generador: circuito del sensor de corriente de fase U rango/funcionamiento
+P0E02	Generador: circuito del sensor de corriente de fase U bajo
+P0E03	Generador: circuito del sensor de corriente de fase U alto
+P0E04	Generador: circuito del sensor de corriente de fase V
+P0E05	Generador: circuito del sensor de corriente de fase V rango/funcionamiento
+P0E06	Generador: circuito del sensor de corriente de fase V bajo
+P0E07	Generador: circuito del sensor de corriente de fase V alto
+P0E08	Generador: circuito del sensor de corriente de fase W
+P0E09	Generador: circuito del sensor de corriente de fase W rango/funcionamiento
+P0E0A	Generador: circuito del sensor de corriente de fase W bajo
+P0E0B	Generador: circuito del sensor de corriente de fase W alto
+P0E0C	Generador: circuito de fases U-V-W/abierto
+P0E0D	Generador: circuito de fases U-V-W bajo
+P0E0E	Generador: circuito de fases U-V-W alto
+P0E0F	Inversor del generador: circuito de alimentación A/abierto
+P0E10	Inversor del generador: circuito de alimentación A bajo
+P0E11	Inversor del generador: circuito de alimentación A alto
+P0E12	Calentador A de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0E13	Calentador A de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0E14	Calentador A de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0E15	Calentador A de refrigerante de la batería híbrida/eléctrica: funcionamiento del control
+P0E16	Calentador B de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0E17	Calentador B de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0E18	Calentador B de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0E19	Calentador B de refrigerante de la batería híbrida/eléctrica: funcionamiento del control
+P0E1A	Bomba B de refrigerante de la batería híbrida/eléctrica: circuito de control/abierto
+P0E1B	Bomba B de refrigerante de la batería híbrida/eléctrica: circuito de control bajo
+P0E1C	Bomba B de refrigerante de la batería híbrida/eléctrica: circuito de control alto
+P0E1D	Bomba B de refrigerante de la batería híbrida/eléctrica: funcionamiento del control
+P0E1E	Bomba B de refrigerante de la batería híbrida/eléctrica: corriente/temperatura del excitador del circuito de control demasiado alta
+P0E1F	Bomba A de refrigerante de la batería híbrida/eléctrica: corriente/temperatura del excitador del circuito de control demasiado alta
+P0E20	Válvula A de control de refrigerante de la batería híbrida/eléctrica: corriente/temperatura del excitador del circuito de control demasiado alta
+P0E21	Válvula B de control de refrigerante de la batería híbrida/eléctrica: corriente/temperatura del excitador del circuito de control demasiado alta
+P0E22	Válvula C de control de refrigerante de la batería híbrida/eléctrica: corriente/temperatura del excitador del circuito de control demasiado alta
+P0E23	Inversor del motor de tracción: circuito del sensor de temperatura G
+P0E24	Inversor del motor de tracción: circuito del sensor de temperatura G rango/funcionamiento
+P0E25	Inversor del motor de tracción: circuito del sensor de temperatura G bajo
+P0E26	Inversor del motor de tracción: circuito del sensor de temperatura G alto
+P0E27	Inversor del motor de tracción: circuito del sensor de temperatura G intermitente/errático
+P0E28	Inversor del motor de tracción: circuito del sensor de temperatura H
+P0E29	Inversor del motor de tracción: circuito del sensor de temperatura H rango/funcionamiento
+P0E2A	Inversor del motor de tracción: circuito del sensor de temperatura H bajo
+P0E2B	Inversor del motor de tracción: circuito del sensor de temperatura H alto
+P0E2C	Inversor del motor de tracción: circuito del sensor de temperatura H intermitente/errático
+P0E2D	Módulo de control interno: funcionamiento del monitor de la batería híbrida/eléctrica
+P0E2E	Fusible del cargador de batería A
+P0E2F	Fusible de alta tensión B
+P0E30	Fusible de alta tensión C
+P0E31	Convertidor CC/CC: circuito del sensor de tensión A
+P0E32	Convertidor CC/CC: sensor de tensión A rango/funcionamiento
+P0E33	Convertidor CC/CC: sensor de tensión A bajo
+P0E34	Convertidor CC/CC: sensor de tensión A alto
+P0E35	Convertidor CC/CC: sensor de tensión A intermitente/errático
+P0E36	Convertidor CC/CC: circuito del sensor de tensión B
+P0E37	Convertidor CC/CC: sensor de tensión B rango/funcionamiento
+P0E38	Convertidor CC/CC: sensor de tensión B bajo
+P0E39	Convertidor CC/CC: sensor de tensión B alto
+P0E3A	Convertidor CC/CC: sensor de tensión B intermitente/errático
+P0E3B	Bomba de refrigerante de la batería híbrida/eléctrica: sobrevelocidad
+P0E3C	Bomba de refrigerante de la batería híbrida/eléctrica: velocidad insuficiente
+P0E3D	Indicador del piloto de control: circuito de control bajo
+P0E3E	Indicador del piloto de control: circuito de control alto
+P0E3F	Indicador A de estado de carga: circuito de control bajo
+P0E40	Indicador A de estado de carga: circuito de control alto
+P0E41	Indicador B de estado de carga: circuito de control bajo
+P0E42	Indicador B de estado de carga: circuito de control alto
+P0E43	Módulo de control B del tren motriz híbrido/eléctrico
+P0E44	Batería híbrida/eléctrica: circuito E de medición de tensión
+P0E45	Batería híbrida/eléctrica: circuito E de medición de tensión rango/funcionamiento
+P0E46	Batería híbrida/eléctrica: circuito E de medición de tensión bajo
+P0E47	Batería híbrida/eléctrica: circuito E de medición de tensión alto
+P0E48	Batería híbrida/eléctrica: circuito E de medición de tensión intermitente/errático
+P0E49	Batería híbrida/eléctrica: circuito F de medición de tensión
+P0E4A	Batería híbrida/eléctrica: circuito F de medición de tensión rango/funcionamiento
+P0E4B	Batería híbrida/eléctrica: circuito F de medición de tensión bajo
+P0E4C	Batería híbrida/eléctrica: circuito F de medición de tensión alto
+P0E4D	Batería híbrida/eléctrica: circuito F de medición de tensión intermitente/errático
+P0E4E	El motor no giró al arrancar
+P0E4F	Bomba A de refrigerante de la electrónica del motor eléctrico: circuito de control intermitente/errático
+P0E50	Bomba B de refrigerante de la electrónica del motor eléctrico: circuito de control intermitente/errático
+P0E51	Convertidor CC/CC: circuito del sensor de corriente A
+P0E52	Convertidor CC/CC: circuito del sensor de corriente A rango/funcionamiento
+P0E53	Convertidor CC/CC: circuito del sensor de corriente A bajo
+P0E54	Convertidor CC/CC: circuito del sensor de corriente A alto
+P0E55	Convertidor CC/CC: circuito del sensor de corriente A intermitente/errático
+P0E56	Convertidor CC/CC: tensión de entrada demasiado baja
+P0E57	Convertidor CC/CC: tensión de entrada demasiado alta
+P0E58	Convertidor CC/CC: circuito del sensor de temperatura C
+P0E59	Convertidor CC/CC: circuito del sensor de temperatura C rango/funcionamiento
+P0E5A	Convertidor CC/CC: circuito del sensor de temperatura C bajo
+P0E5B	Convertidor CC/CC: circuito del sensor de temperatura C alto
+P0E5C	Convertidor CC/CC: circuito del sensor de temperatura C intermitente/errático
+P0E5D	Convertidor CC/CC: circuito de habilitación intermitente/errático
+P0E5E	Módulo de control A del cargador de batería: funcionamiento del procesador
+P0E5F	Conector del cargador: temperatura A demasiado alta
+P0E60	Circuito de control del modo de carga de batería rango/funcionamiento
+P0E61	Cargador de batería A: circuito de habilitación/abierto
+P0E62	Cargador de batería A: circuito de habilitación bajo
+P0E63	Cargador de batería A: circuito de habilitación alto
+P0E64	Cargador de batería A: circuito de habilitación rango/funcionamiento
+P0E65	Cargador de batería: circuito de control/abierto
+P0E66	Cargador de batería: circuito de control bajo
+P0E67	Cargador de batería: circuito de control alto
+P0E68	Cargador de batería: circuito de control rango/funcionamiento
+P0E69	Indicador del piloto de control: circuito de control rango/funcionamiento
+P0E6A	Sistema de carga de batería: circuito del contactor de precarga
+P0E6B	Sistema de carga de batería: circuito del contactor de precarga trabado cerrado
+P0E6C	Sistema de carga de batería: circuito del contactor de precarga trabado abierto
+P0E6D	Sistema de carga de batería: contactor de precarga, circuito de control/abierto
+P0E6E	Sistema de carga de batería: contactor de precarga, circuito de control rango/funcionamiento
+P0E6F	Sistema de carga de batería: contactor de precarga, circuito de control bajo
+P0E70	Sistema de carga de batería: contactor de precarga, circuito de control alto
+P0E71	Generador: funcionamiento del par entregado
+P0E72	Señal del piloto de control: frecuencia baja
+P0E73	Señal del piloto de control: frecuencia alta
+P0E74	Batería híbrida/eléctrica: falla de aislamiento interno de tensión
+P0E75	Válvula A de bypass de refrigerante: circuito de control/abierto
+P0E76	Válvula A de bypass de refrigerante: circuito de control bajo
+P0E77	Válvula A de bypass de refrigerante: circuito de control alto
+P0E78	Válvula A de bypass de refrigerante: circuito de control rango/funcionamiento
+P0E79	Válvula A de bypass de refrigerante trabada/abierta
+P0E7A	Válvula A de bypass de refrigerante trabada cerrada
+P0E7B	Válvula B de bypass de refrigerante: circuito de control/abierto
+P0E7C	Válvula B de bypass de refrigerante: circuito de control bajo
+P0E7D	Válvula B de bypass de refrigerante: circuito de control alto
+P0E7E	Válvula B de bypass de refrigerante: circuito de control rango/funcionamiento
+P0E7F	Válvula B de bypass de refrigerante trabada/abierta
+P0E80	Válvula B de bypass de refrigerante trabada cerrada
+P0E81	Sistema de refrigeración auxiliar: circuito del sensor A de temperatura del refrigerante
+P0E82	Sistema de refrigeración auxiliar: circuito del sensor A de temperatura del refrigerante rango/funcionamiento
+P0E83	Sistema de refrigeración auxiliar: circuito del sensor A de temperatura del refrigerante bajo
+P0E84	Sistema de refrigeración auxiliar: circuito del sensor A de temperatura del refrigerante alto
+P0E85	Cargador de batería B: temperatura demasiado alta
+P0E86	Cargador de batería B: tensión de entrada demasiado baja
+P0E87	Cargador de batería B: tensión de entrada demasiado alta
+P0E88	Cargador de batería B: corriente de entrada demasiado baja
+P0E89	Cargador de batería B: corriente de entrada demasiado alta
+P0E8A	Cargador de batería B: circuito del sensor de corriente de entrada
+P0E8B	Cargador de batería B: circuito del sensor de tensión de entrada
+P0E8C	Inversor del motor de tracción A: circuito del sensor de tensión B
+P0E8D	Inversor del motor de tracción A: circuito del sensor de tensión B rango/funcionamiento
+P0E8E	Inversor del motor de tracción A: circuito del sensor de tensión B bajo
+P0E8F	Inversor del motor de tracción A: circuito del sensor de tensión B alto
+P0E90	Inversor del motor de tracción A: circuito del sensor de tensión B intermitente/errático
+P0E91	Inversor del motor de tracción B: circuito del sensor de tensión B
+P0E92	Inversor del motor de tracción B: circuito del sensor de tensión B rango/funcionamiento
+P0E93	Inversor del motor de tracción B: circuito del sensor de tensión B bajo
+P0E94	Inversor del motor de tracción B: circuito del sensor de tensión B alto
+P0E95	Inversor del motor de tracción B: circuito del sensor de tensión B intermitente/errático
+P0E96	Convertidor CC/CC: circuito del sensor de tensión C
+P0E97	Convertidor CC/CC: circuito del sensor de tensión C rango/funcionamiento
+P0E98	Convertidor CC/CC: circuito del sensor de tensión C bajo
+P0E99	Convertidor CC/CC: circuito del sensor de tensión C alto
+P0E9A	Convertidor CC/CC: circuito del sensor de tensión C intermitente/errático
+P0E9B	Convertidor CC/CC: circuito del sensor de corriente B
+P0E9C	Convertidor CC/CC: circuito del sensor de corriente B rango/funcionamiento
+P0E9D	Convertidor CC/CC: circuito del sensor de corriente B bajo
+P0E9E	Convertidor CC/CC: circuito del sensor de corriente B alto
+P0E9F	Convertidor CC/CC: circuito del sensor de corriente B intermitente/errático
+P0EA0	Convertidor CC/CC: circuito del sensor de corriente C
+P0EA1	Convertidor CC/CC: circuito del sensor de corriente C rango/funcionamiento
+P0EA2	Convertidor CC/CC: circuito del sensor de corriente C bajo
+P0EA3	Convertidor CC/CC: circuito del sensor de corriente C alto
+P0EA4	Convertidor CC/CC: circuito del sensor de corriente C intermitente/errático
+P0EA5	Convertidor CC/CC B: funcionamiento
+P0EA6	Convertidor CC/CC B: sobretemperatura
+P0EA7	Sistema de refrigeración auxiliar: funcionamiento
+P0EA8	Motor del compresor de A/A: circuito del sensor de tensión B
+P0EA9	Motor del compresor de A/A: funcionamiento del circuito del sensor de tensión B
+P0EAA	Motor del compresor de A/A: circuito del sensor de tensión B alto
+P0EAB	Motor del compresor de A/A: circuito del sensor de tensión B bajo
+P0EAC	Motor del compresor de A/A: circuito del sensor de tensión B intermitente/errático
+P0EAD	Motor del compresor de A/A: circuito del sensor de corriente
+P0EAE	Motor del compresor de A/A: sensor de corriente rango/funcionamiento
+P0EAF	Motor del compresor de A/A: circuito del sensor de corriente bajo
+P0EB0	Motor del compresor de A/A: circuito del sensor de corriente alto
+P0EB1	Motor del compresor de A/A: circuito del sensor de corriente de fase U
+P0EB2	Motor del compresor de A/A: circuito del sensor de corriente de fase U alto
+P0EB3	Motor del compresor de A/A: circuito del sensor de corriente de fase U bajo
+P0EB4	Motor del compresor de A/A: sensor de corriente de fase U rango/funcionamiento
+P0EB5	Motor del compresor de A/A: circuito del sensor de corriente de fase V alto
+P0EB6	Motor del compresor de A/A: circuito del sensor de corriente de fase V bajo
+P0EB7	Motor del compresor de A/A: sensor de corriente de fase V rango/funcionamiento
+P0EB8	Motor del compresor de A/A: circuito del sensor de corriente de fase W alto
+P0EB9	Motor del compresor de A/A: circuito del sensor de corriente de fase W bajo
+P0EBA	Motor del compresor de A/A: sensor de corriente de fase W rango/funcionamiento
+P0EBB	Motor del compresor de A/A: circuito del sensor de corriente de fase V
+P0EBC	A/A: circuito del sensor A de temperatura del refrigerante (gas)
+P0EBD	A/A: circuito del sensor A de temperatura del refrigerante (gas) alto
+P0EBE	A/A: circuito del sensor A de temperatura del refrigerante (gas) bajo
+P0EBF	A/A: sensor A de temperatura del refrigerante (gas) rango/funcionamiento
+P0EC0	Motor del compresor de A/A: circuito del sensor de corriente de fase W
+P0EC1	A/A: circuito del sensor B de temperatura del refrigerante (gas)
+P0EC2	A/A: circuito del sensor B de temperatura del refrigerante (gas) alto
+P0EC3	A/A: circuito del sensor B de temperatura del refrigerante (gas) bajo
+P0EC4	A/A: sensor B de temperatura del refrigerante (gas) rango/funcionamiento
+P0EC5	Motor del compresor de A/A: sensor de velocidad rango/funcionamiento
+P0EC6	Relé de alimentación del A/A: circuito de control/abierto
+P0EC7	Relé de alimentación del A/A: circuito de control bajo
+P0EC8	Relé de alimentación del A/A: circuito de control alto
+P0EC9	Válvula A de distribución del refrigerante (gas) del A/A trabada/abierta
+P0ECA	Batería híbrida/eléctrica: correlación de varios sensores de temperatura
+P0ECB	Batería híbrida/eléctrica: correlación de varios sensores de tensión
+P0ECC	Batería híbrida/eléctrica E: tensión
+P0ECD	Batería híbrida/eléctrica E: tensión inestable
+P0ECE	Batería híbrida/eléctrica E: tensión baja
+P0ECF	Batería híbrida/eléctrica E: tensión alta
+P0ED0	Batería híbrida/eléctrica F: tensión
+P0ED1	Batería híbrida/eléctrica F: tensión inestable
+P0ED2	Batería híbrida/eléctrica F: tensión baja
+P0ED3	Batería híbrida/eléctrica F: tensión alta
+P0ED4	Generador: corriente de fase X
+P0ED5	Generador: corriente de fase X baja
+P0ED6	Generador: corriente de fase X alta
+P0ED7	Generador: corriente de fase Y
+P0ED8	Generador: corriente de fase Y baja
+P0ED9	Generador: corriente de fase Y alta
+P0EDA	Generador: corriente de fase Z
+P0EDB	Generador: corriente de fase Z baja
+P0EDC	Generador: corriente de fase Z alta
+P0EDD	Batería híbrida/eléctrica B: deterioro
+P0EDE	Batería híbrida/eléctrica C: deterioro
+P0EDF	Batería híbrida/eléctrica D: deterioro
+P0EE0	Batería híbrida/eléctrica E: deterioro
+P0EE1	Batería híbrida/eléctrica F: deterioro
+P0EE2	Válvula B de distribución del refrigerante (gas) del A/A trabada/abierta
+P0EE3	Válvula B de distribución del refrigerante (gas) del A/A: circuito de control/abierto
+P0EE4	Válvula B de distribución del refrigerante (gas) del A/A: circuito de control bajo
+P0EE5	Válvula B de distribución del refrigerante (gas) del A/A: circuito de control alto
+P0EE6	Válvula B de distribución del refrigerante (gas) del A/A: corriente/temperatura del excitador demasiado alta
+P0EE7	Conector del cargador: circuito del sensor de temperatura B
+P0EE8	Conector del cargador: circuito del sensor de temperatura B rango/funcionamiento
+P0EE9	Conector del cargador: circuito del sensor de temperatura B bajo
+P0EEA	Conector del cargador: circuito del sensor de temperatura B alto
+P0EEB	Conector del cargador: circuito del sensor de temperatura B intermitente/errático
+P0EEC	Módulo de control de energía de la batería B: funcionamiento
+P0EED	Sistema de batería híbrida/eléctrica: funcionamiento del circuito de descarga
+P0EEE	Conector del cargador: temperatura B demasiado alta
+P0EEF	Módulo de control del motor de tracción A: sobretemperatura
+P0EF0	Destrabe del conector del cargador desactivado: hay alta tensión presente
+P0EF1	Motor de tracción C: circuito del sensor de temperatura
+P0EF2	Motor de tracción C: sensor de temperatura rango/funcionamiento
+P0EF3	Motor de tracción C: circuito del sensor de temperatura bajo
+P0EF4	Motor de tracción C: circuito del sensor de temperatura alto
+P0EF5	Motor de tracción C: circuito del sensor de temperatura intermitente/errático
+P0EF6	Motor de tracción C: sobretemperatura en el sensor de temperatura
+P0EF7	Cargador de batería A: circuito del sensor B de tensión de entrada
+P0EF8	Cargador de batería A: circuito del sensor B de tensión de entrada rango/funcionamiento
+P0EF9	Cargador de batería A: circuito del sensor B de tensión de entrada bajo
+P0EFA	Cargador de batería A: circuito del sensor B de tensión de entrada alto
+P0EFB	Cargador de batería A: circuito del sensor C de tensión de entrada
+P0EFC	Cargador de batería A: circuito del sensor C de tensión de entrada rango/funcionamiento
+P0EFD	Cargador de batería A: circuito del sensor C de tensión de entrada bajo
+P0EFE	Cargador de batería A: circuito del sensor C de tensión de entrada alto
+P0FFF	No documentado: sin significado definido
+P2000	Eficiencia del adsorbedor de NOx por debajo del umbral (banco 1)
+P2001	Eficiencia del adsorbedor de NOx por debajo del umbral (banco 2)
+P2002	Eficiencia del filtro de partículas (DPF) por debajo del umbral (banco 1)
+P2003	Eficiencia del filtro de partículas (DPF) por debajo del umbral (banco 2)
+P2004	Control de aletas del múltiple de admisión trabado abierto (banco 1)
+P2005	Control de aletas del múltiple de admisión trabado abierto (banco 2)
+P2006	Control de aletas del múltiple de admisión trabado cerrado (banco 1)
+P2007	Control de aletas del múltiple de admisión trabado cerrado (banco 2)
+P2008	Control de aletas del múltiple de admisión: circuito/abierto (banco 1)
+P2009	Control de aletas del múltiple de admisión: circuito bajo (banco 1)
+P200A	Aletas del múltiple de admisión: funcionamiento (banco 1)
+P200B	Aletas del múltiple de admisión: funcionamiento (banco 2)
+P200C	Filtro de partículas: sobretemperatura (banco 1)
+P200D	Filtro de partículas: sobretemperatura (banco 2)
+P200E	Sistema del catalizador: sobretemperatura (banco 1)
+P200F	Sistema del catalizador: sobretemperatura (banco 2)
+P2010	Control de aletas del múltiple de admisión: circuito alto (banco 1)
+P2011	Control de aletas del múltiple de admisión: circuito/abierto (banco 2)
+P2012	Control de aletas del múltiple de admisión: circuito bajo (banco 2)
+P2013	Control de aletas del múltiple de admisión: circuito alto (banco 2)
+P2014	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito (banco 1)
+P2015	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito rango/funcionamiento (banco 1)
+P2016	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito bajo (banco 1)
+P2017	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito alto (banco 1)
+P2018	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito intermitente (banco 1)
+P2019	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito (banco 2)
+P201A	Válvula de inyección de urea (AdBlue): circuito rango/funcionamiento (banco 2, unidad 1)
+P201B	Actuador de aletas del múltiple de admisión: tensión de alimentación baja (banco 1)
+P201C	Actuador de aletas del múltiple de admisión: tensión de alimentación baja (banco 2)
+P201D	Actuador de aletas del múltiple de admisión: funcionamiento interno (banco 1)
+P201E	Actuador de aletas del múltiple de admisión: funcionamiento interno (banco 2)
+P201F	Bomba A de urea (AdBlue) trabada encendida
+P2020	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito rango/funcionamiento (banco 2)
+P2021	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito bajo (banco 2)
+P2022	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito alto (banco 2)
+P2023	Sensor/interruptor de posición de aletas del múltiple de admisión: circuito intermitente (banco 2)
+P2024	Sistema de evaporación (EVAP): circuito del sensor de temperatura de vapores de combustible
+P2025	Sistema de evaporación (EVAP): funcionamiento del sensor de temperatura de vapores de combustible
+P2026	Sistema de evaporación (EVAP): circuito del sensor de temperatura de vapores de combustible, tensión baja
+P2027	Sistema de evaporación (EVAP): circuito del sensor de temperatura de vapores de combustible, tensión alta
+P2028	Sistema de evaporación (EVAP): circuito del sensor de temperatura de vapores de combustible intermitente
+P2029	Calefactor a combustible desactivado
+P202A	Calentador del tanque de urea (AdBlue): circuito de control/abierto
+P202B	Calentador del tanque de urea (AdBlue): circuito de control bajo
+P202C	Calentador del tanque de urea (AdBlue): circuito de control alto
+P202D	Fuga de urea (AdBlue)
+P202E	Válvula de inyección de urea (AdBlue): circuito rango/funcionamiento (banco 1, unidad 1)
+P202F	Control de suministro de urea (AdBlue)/regeneración: circuito rango/funcionamiento
+P2030	Calefactor a combustible: funcionamiento
+P2031	Circuito del sensor de temperatura de gases de escape (banco 1, sensor 2)
+P2032	Circuito del sensor de temperatura de gases de escape bajo (banco 1, sensor 2)
+P2033	Circuito del sensor de temperatura de gases de escape alto (banco 1, sensor 2)
+P2034	Circuito del sensor de temperatura de gases de escape (banco 2, sensor 2)
+P2035	Circuito del sensor de temperatura de gases de escape bajo (banco 2, sensor 2)
+P2036	Circuito del sensor de temperatura de gases de escape alto (banco 2, sensor 2)
+P2037	Inyección de urea (AdBlue): circuito del sensor A de presión de aire
+P2038	Inyección de urea (AdBlue): circuito del sensor A de presión de aire rango/funcionamiento
+P2039	Inyección de urea (AdBlue): circuito del sensor A de presión de aire bajo
+P203A	Circuito del sensor A de nivel de urea (AdBlue)
+P203B	Circuito del sensor A de nivel de urea (AdBlue) rango/funcionamiento
+P203C	Circuito del sensor A de nivel de urea (AdBlue) bajo
+P203D	Circuito del sensor A de nivel de urea (AdBlue) alto
+P203E	Circuito del sensor A de nivel de urea (AdBlue) intermitente/errático
+P203F	Nivel de urea (AdBlue) demasiado bajo
+P2040	Inyección de urea (AdBlue): circuito del sensor A de presión de aire alto
+P2041	Inyección de urea (AdBlue): circuito del sensor A de presión de aire intermitente
+P2042	Circuito del sensor A de temperatura de urea (AdBlue)
+P2043	Circuito del sensor A de temperatura de urea (AdBlue) rango/funcionamiento
+P2044	Circuito del sensor A de temperatura de urea (AdBlue) bajo
+P2045	Circuito del sensor A de temperatura de urea (AdBlue) alto
+P2046	Circuito del sensor A de temperatura de urea (AdBlue) intermitente
+P2047	Válvula de inyección de urea (AdBlue): circuito/abierto (banco 1, unidad 1)
+P2048	Válvula de inyección de urea (AdBlue): circuito bajo (banco 1, unidad 1)
+P2049	Válvula de inyección de urea (AdBlue): circuito alto (banco 1, unidad 1)
+P204A	Circuito del sensor de presión de urea (AdBlue)
+P204B	Circuito del sensor de presión de urea (AdBlue) rango/funcionamiento
+P204C	Circuito del sensor de presión de urea (AdBlue) bajo
+P204D	Circuito del sensor de presión de urea (AdBlue) alto
+P204E	Circuito del sensor de presión de urea (AdBlue) intermitente/errático
+P204F	Sistema de urea (AdBlue): funcionamiento (banco 1)
+P2050	Válvula de inyección de urea (AdBlue): circuito/abierto (banco 2, unidad 1)
+P2051	Válvula de inyección de urea (AdBlue): circuito bajo (banco 2, unidad 1)
+P2052	Válvula de inyección de urea (AdBlue): circuito alto (banco 2, unidad 1)
+P2053	Válvula de inyección de urea (AdBlue): circuito/abierto (banco 1, unidad 2)
+P2054	Válvula de inyección de urea (AdBlue): circuito bajo (banco 1, unidad 2)
+P2055	Válvula de inyección de urea (AdBlue): circuito alto (banco 1, unidad 2)
+P2056	Válvula de inyección de urea (AdBlue): circuito/abierto (banco 2, unidad 2)
+P2057	Válvula de inyección de urea (AdBlue): circuito bajo (banco 2, unidad 2)
+P2058	Válvula de inyección de urea (AdBlue): circuito alto (banco 2, unidad 2)
+P2059	Bomba de aire de inyección de urea (AdBlue): circuito de control/abierto
+P205A	Circuito del sensor A de temperatura del tanque de urea (AdBlue)
+P205B	Circuito del sensor A de temperatura del tanque de urea (AdBlue) rango/funcionamiento
+P205C	Circuito del sensor A de temperatura del tanque de urea (AdBlue) bajo
+P205D	Circuito del sensor A de temperatura del tanque de urea (AdBlue) alto
+P205E	Circuito del sensor A de temperatura del tanque de urea (AdBlue) intermitente/errático
+P205F	Sistema de urea (AdBlue): funcionamiento (banco 2)
+P2060	Bomba de aire de inyección de urea (AdBlue): circuito de control bajo
+P2061	Bomba de aire de inyección de urea (AdBlue): circuito de control alto
+P2062	Control de suministro de urea (AdBlue)/regeneración: circuito/abierto
+P2063	Control de suministro de urea (AdBlue)/regeneración: circuito bajo
+P2064	Control de suministro de urea (AdBlue)/regeneración: circuito alto
+P2065	Circuito del sensor B de nivel de combustible
+P2066	Sensor B de nivel de combustible: funcionamiento
+P2067	Circuito del sensor B de nivel de combustible bajo
+P2068	Circuito del sensor B de nivel de combustible alto
+P2069	Circuito del sensor B de nivel de combustible intermitente
+P206A	Circuito del sensor de calidad de urea (AdBlue)
+P206B	Circuito del sensor de calidad de urea (AdBlue) rango/funcionamiento
+P206C	Circuito del sensor de calidad de urea (AdBlue) bajo
+P206D	Circuito del sensor de calidad de urea (AdBlue) alto
+P206E	Válvula de sintonía del múltiple de admisión (IMT) trabada abierta (banco 2)
+P206F	Válvula de sintonía del múltiple de admisión (IMT) trabada cerrada (banco 2)
+P2070	Válvula de sintonía del múltiple de admisión (IMT) trabada abierta (banco 1)

@@ -1,0 +1,573 @@
+﻿// MCKAY CARSCAN - Registro: graba toda la conversación con el adaptador, la guarda en un archivo y la puede repetir
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+//
+// El archivo es texto simple. Las líneas que empiezan con # son notas. Las demás son:
+//   <segundos desde que empezó>  <signo>  <texto tal cual, con \r \n y \xNN para lo que no se ve>
+//   >  lo que mandó la app          <  lo que contestó el adaptador (terminó bien, con el '>')
+//   <! contestó pero no terminó     ~  llegó tarde y la app lo descartó
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+namespace McKayCarScan
+{
+    public class Registrador
+    {
+        class Linea { public double Seg; public string Signo; public string Texto; }
+
+        public const string Encabezado = "# McKay CarScan - registro del adaptador (formato 1)";
+        public const string MarcaConexion = "# === CONEXION ";
+        public const string MarcaConectado = "# CONECTADO ";
+        const int Maximo = 400000;      // varias horas de datos en vivo
+        const int SeGuardaDelInicio = 3000;   // de cada conexión
+        int limite = Maximo;
+
+        public static string Version = "";
+        readonly object traba = new object();
+        readonly List<Linea> lineas = new List<Linea>();
+        readonly Stopwatch reloj = new Stopwatch();
+        int conexiones;
+        bool hayNuevo;      // hay algo que todavía no se guardó en un archivo
+        bool guardado;
+        bool hayReal;
+        DateTime inicio = DateTime.Now;
+
+        void Agregar(string signo, string texto)
+        {
+            lock (traba)
+            {
+                if (!reloj.IsRunning) reloj.Start();
+                lineas.Add(new Linea { Seg = reloj.Elapsed.TotalSeconds, Signo = signo, Texto = texto });
+                if (lineas.Count > limite) Achicar();
+            }
+        }
+
+        // Si se hace enorme se sacan datos en vivo viejos (01xx). El principio de cada conexión, las revisiones y lo último siempre quedan.
+        void Achicar()
+        {
+            var quedan = new List<Linea>(lineas.Count);
+            int sacadas = 0, desdeConexion = 0;
+            bool enVivo = false;
+            for (int i = 0; i < lineas.Count; i++)
+            {
+                var l = lineas[i];
+                desdeConexion++;
+                if (l.Signo == "#" && l.Texto.StartsWith(MarcaConexion, StringComparison.Ordinal)) desdeConexion = 0;
+                if (l.Signo == ">") enVivo = l.Texto.StartsWith("01", StringComparison.Ordinal) && desdeConexion > SeGuardaDelInicio && sacadas < Maximo / 4 && i < lineas.Count - 1000;
+                if (enVivo && l.Signo != "#") { sacadas++; continue; }
+                quedan.Add(l);
+            }
+            quedan.Add(new Linea { Seg = 0, Signo = "#", Texto = "# (se sacaron " + sacadas + " líneas viejas de datos en vivo porque la grabación era muy larga)" });
+            lineas.Clear();
+            lineas.AddRange(quedan);
+            limite = Math.Max(Maximo, lineas.Count + Maximo / 10);
+        }
+
+        public bool Vacio { get { lock (traba) return conexiones == 0; } }
+        public bool HayReal { get { lock (traba) return hayReal; } }     // hay alguna conexión con un adaptador de verdad
+        public DateTime Inicio { get { lock (traba) return inicio; } }
+        public bool HayNuevo { get { lock (traba) return hayNuevo; } }
+
+        // Empieza una conexión. Los intentos se acumulan hasta que se guarda el archivo; después se arranca de cero.
+        public void EmpezarConexion(string como, bool simulada)
+        {
+            lock (traba)
+            {
+                if (guardado && !hayNuevo) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
+                if (conexiones == 0) inicio = DateTime.Now;
+                if (!simulada) hayReal = true;
+                conexiones++;
+                hayNuevo = true;
+                Agregar("#", MarcaConexion + conexiones + " === " + (simulada ? "SIMULADA" : "REAL") + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " · " + UnaLinea(como));
+            }
+        }
+
+        public void Conectado(string detalle) { Agregar("#", MarcaConectado + UnaLinea(detalle)); }
+        public void Nota(string texto) { Agregar("#", "# " + UnaLinea(texto)); }
+        public void Enviado(string texto)
+        {
+            lock (traba) { if (texto.Trim() != "ATPC") hayNuevo = true; Agregar(">", texto); }
+        }
+        public void Recibido(string texto, bool termino) { Agregar(termino ? "<" : "<!", texto); }
+        public void Descartado(string texto) { if (!string.IsNullOrEmpty(texto)) Agregar("~", texto); }
+
+        static string UnaLinea(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); }
+
+        // Arma el texto, con el número de chasis tapado. ultimas > 0: solo esa cantidad de líneas del final.
+        public string Texto(int ultimas)
+        {
+            List<Linea> copia;
+            lock (traba) copia = new List<Linea>(lineas);
+            var sb = new StringBuilder();
+            int desde = ultimas > 0 ? Math.Max(0, copia.Count - ultimas) : 0;
+            if (desde > 200) { copia.RemoveRange(0, desde - 200); desde = 200; }   // unas líneas de más, para saber en qué venía
+            string cmd = "";
+            int sospecha = 0;   // el chasis no llegó entero: puede terminar de llegar en los pedidos siguientes
+            for (int i = 0; i < copia.Count; i++)
+            {
+                var l = copia[i];
+                if (l.Signo == "#") { if (i >= desde) sb.Append(l.Texto).Append("\r\n"); continue; }
+                string t = l.Texto;
+                if (l.Signo == ">")
+                {
+                    cmd = t.Replace(" ", "").Trim().ToUpperInvariant();
+                    if (sospecha > 0) sospecha--;
+                }
+                else
+                {
+                    bool esChasis = cmd.StartsWith("0902", StringComparison.Ordinal);
+                    bool aparece = Chasis.Aparece(t);
+                    if (esChasis || aparece || sospecha > 0)
+                    {
+                        bool completo;
+                        t = Chasis.Tapar(t, out completo);
+                        if ((esChasis || aparece) && (!completo || l.Signo == "<!")) sospecha = 6;
+                    }
+                }
+                if (i < desde) continue;
+                sb.Append(l.Seg.ToString("0.000", CultureInfo.InvariantCulture).PadLeft(9)).Append("  ").Append(l.Signo.PadRight(2)).Append("  ").Append(Escapar(t)).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        public void Guardar(string ruta)
+        {
+            lock (traba) hayNuevo = false;
+            try { Copiar(ruta); }
+            catch { lock (traba) hayNuevo = true; throw; }
+            lock (traba) guardado = true;
+        }
+
+        // Escribe el archivo sin darlo por guardado
+        public void Copiar(string ruta)
+        {
+            var sb = new StringBuilder();
+            sb.Append(Encabezado).Append("\r\n");
+            sb.Append("# Versión de la app: ").Append(Version).Append(" · ").Append(Environment.OSVersion.VersionString).Append("\r\n");
+            sb.Append("# Guardado: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append("\r\n");
+            sb.Append("# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.\r\n");
+            sb.Append(Texto(0));
+            File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(true));
+        }
+
+        public static string Escapar(string s)
+        {
+            var sb = new StringBuilder(s.Length + 16);
+            foreach (char c in s)
+            {
+                if (c == '\r') sb.Append("\\r");
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\\') sb.Append("\\\\");
+                else if (c < 32 || c > 126) sb.Append("\\x").Append(((int)c & 255).ToString("X2"));
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        public static string Desescapar(string s)
+        {
+            var sb = new StringBuilder(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] != '\\' || i + 1 >= s.Length) { sb.Append(s[i]); continue; }
+                char c = s[++i];
+                int n;
+                if (c == 'r') sb.Append('\r');
+                else if (c == 'n') sb.Append('\n');
+                else if (c == 'x' && i + 2 < s.Length && int.TryParse(s.Substring(i + 1, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out n)) { sb.Append((char)n); i += 2; }
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+    }
+
+    // Tapa los últimos 7 lugares del número de chasis dentro de lo que contestó el auto.
+    // Los 10 primeros (fabricante, modelo y año) quedan solo si la respuesta llegó entera, en orden y con una forma conocida.
+    // Si algo está cortado, dañado o no se entiende, se tapa todo: el archivo puede terminar en un lugar público.
+    public static class Chasis
+    {
+        static readonly Regex Can11 = new Regex("^ *(7E[89A-F])((?: ?[0-9A-F]{2}){1,8}) *$");
+        static readonly Regex Can29 = new Regex("^ *(18 ?DA ?F1 ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
+        static readonly Regex Viejo = new Regex("^ *[0-9A-F]{2}(?: ?[0-9A-F]{2}){4,11} *$");
+        static readonly Regex Inofensiva = new Regex("^(?:[^0-9]*|ELM327 V[0-9][.][0-9][A-Z]?|0902)$");
+
+        // Por computadora: qué tiene que venir ahora
+        class Estado { public int Sigue = -1; public bool Otro; public bool Corrido; public bool Relleno; }
+
+        static string Compacto(string s) { return s.Replace(" ", "").ToUpperInvariant(); }
+        static int Byte(string h, int p) { return p + 1 < h.Length ? Uri.FromHex(h[p]) * 16 + Uri.FromHex(h[p + 1]) : -1; }
+
+        // ¿Hay una respuesta de número de chasis (49 02) aunque se haya pedido otra cosa?
+        public static bool Aparece(string texto)
+        {
+            foreach (var linea in texto.Split('\r', '\n'))
+            {
+                string h = Compacto(linea);
+                if (h.IndexOf("4902", StringComparison.Ordinal) < 0) continue;
+                bool can = h.StartsWith("7E", StringComparison.Ordinal);
+                if (En(h, 7) && can && h[3] == '1') return true;
+                if (En(h, 12) && h.StartsWith("18DA", StringComparison.Ordinal) && h[8] == '1') return true;
+                if (En(h, 6) && !can) return true;
+                if (En(h, 4) && h[0] == '1') return true;
+                if (En(h, 0) && h.Length > 6) return true;
+                if (h.StartsWith("0:4902", StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+        static bool En(string h, int p) { return h.Length >= p + 4 && string.CompareOrdinal(h, p, "4902", 0, 4) == 0; }
+
+        public static string Tapar(string texto) { bool c; return Tapar(texto, out c); }
+
+        // completo: llegó al menos un número de chasis entero y no quedó ninguno por la mitad
+        public static string Tapar(string texto, out bool completo)
+        {
+            var estados = new Dictionary<string, Estado>();
+            int enteros = 0;
+            bool raro = false;
+            var sb = new StringBuilder();
+            int ini = 0;
+            for (int i = 0; i <= texto.Length; i++)
+            {
+                if (i < texto.Length && texto[i] != '\r' && texto[i] != '\n') continue;
+                sb.Append(TaparLinea(texto.Substring(ini, i - ini), estados, ref enteros, ref raro));
+                if (i < texto.Length) sb.Append(texto[i]);
+                ini = i + 1;
+            }
+            completo = enteros > 0 && !raro;
+            foreach (var e in estados.Values) if (!e.Otro && e.Sigue > 0) completo = false;
+            return sb.ToString();
+        }
+
+        static string TaparLinea(string linea, Dictionary<string, Estado> estados, ref int enteros, ref bool raro)
+        {
+            string may = linea.ToUpperInvariant();
+            if (Inofensiva.IsMatch(may.Trim())) return linea;
+            var m = Can11.Match(may);
+            if (!m.Success) m = Can29.Match(may);
+            if (m.Success)
+            {
+                string r = TaparCan(linea, m, estados, ref enteros, raro);
+                if (r != null) return r;
+            }
+            else if (Viejo.IsMatch(may) && !DeCan(may))
+            {
+                string r = TaparViejo(linea, Compacto(may), estados, ref enteros, raro);
+                if (r != null) return r;
+            }
+            // No se entiende: a lo sumo queda el principio de la cabecera (para ver de quién era) y se tapa el resto
+            raro = true;
+            int quedan = DeCan(may) ? 3 : 0;
+            var c = linea.ToCharArray();
+            int n = 0;
+            for (int i = 0; i < c.Length; i++) if (Uri.IsHexDigit(c[i]) && ++n > quedan) c[i] = '0';
+            return new string(c);
+        }
+
+        static bool DeCan(string may) { string h = Compacto(may); return h.StartsWith("7E", StringComparison.Ordinal) || h.StartsWith("18D", StringComparison.Ordinal); }
+
+        static Estado De(Dictionary<string, Estado> d, string ecu)
+        {
+            Estado e;
+            if (!d.TryGetValue(ecu, out e)) { e = new Estado(); d[ecu] = e; }
+            return e;
+        }
+
+        static bool EsServicio(int s) { return (s >= 0x41 && s <= 0x4A) || s == 0x7F; }
+
+        // Un mensaje largo que seguro NO es el chasis: el servicio y el largo tienen que cerrar entre sí
+        static bool OtroMensaje(int serv, int pid, int largo)
+        {
+            if (serv == 0x43 || serv == 0x47 || serv == 0x4A) return largo == 2 + 2 * pid;
+            if (serv == 0x46) return (largo - 1) % 9 == 0;
+            if (serv != 0x49) return false;
+            if (pid == 0x04) return (largo - 3) % 16 == 0;
+            if (pid == 0x06) return (largo - 3) % 4 == 0;
+            return pid == 0x0A && largo == 23;
+        }
+
+        static string TaparCan(string linea, Match m, Dictionary<string, Estado> estados, ref int enteros, bool raro)
+        {
+            string d = Compacto(m.Groups[2].Value);
+            int desde = m.Groups[2].Index, nb = d.Length / 2, tipo = Uri.FromHex(d[0]), num = Uri.FromHex(d[1]);
+            var e = De(estados, Compacto(m.Groups[1].Value));
+            if (tipo == 0)
+            {
+                // Mensaje corto: se deja solo si el largo cierra y lo que sobra es relleno parejo
+                if (num < 1 || num > 7 || num + 1 > nb || !EsServicio(Byte(d, 2))) return null;
+                for (int i = num + 1; i < nb; i++)
+                {
+                    int x = Byte(d, i * 2);
+                    if (x != Byte(d, (num + 1) * 2) || (x != 0 && x != 0x55 && x != 0xAA && x != 0xCC && x != 0xFF)) return null;
+                }
+                return linea;
+            }
+            if (tipo == 1 && nb == 8)
+            {
+                int largo = num * 256 + Byte(d, 2), serv = Byte(d, 4), pid = Byte(d, 6);
+                e.Otro = e.Sigue == -1 && OtroMensaje(serv, pid, largo);
+                bool chasis = !e.Otro && e.Sigue == -1 && serv == 0x49 && pid == 0x02;
+                e.Corrido = Byte(d, 8) != 0x01;      // sin el "01" adelante, el chasis viene un lugar corrido
+                e.Sigue = e.Otro || chasis ? 1 : -2;
+                return e.Sigue == 1 ? linea : null;
+            }
+            if (tipo != 2) return null;
+            if (raro) { e.Otro = false; e.Sigue = -2; }   // algo de esta respuesta llegó dañado: no se confía en el orden
+            if (e.Otro) return linea;
+            if (e.Sigue == 1 && num == 1 && nb == 8) { e.Sigue = 2; return e.Corrido ? TaparHex(linea, desde, 7) : linea; }
+            if (e.Sigue == 2 && num == 2 && nb == 8) { e.Sigue = 0; enteros++; }
+            else e.Sigue = -2;
+            return TaparHex(linea, desde, 1);
+        }
+
+        // Tapa todo menos el relleno, desde el byte "salto" de la parte que empieza en "desde"
+        static string TaparHex(string linea, int desde, int salto)
+        {
+            var c = linea.ToCharArray();
+            var pos = new List<int>();
+            for (int i = desde; i < c.Length; i++) if (Uri.IsHexDigit(c[i])) pos.Add(i);
+            for (int i = salto * 2; i + 1 < pos.Count; i += 2)
+            {
+                int b = Uri.FromHex(c[pos[i]]) * 16 + Uri.FromHex(c[pos[i + 1]]);
+                if (b != 0 && b != 0xAA && b != 0xCC && b != 0xFF) { c[pos[i]] = '3'; c[pos[i + 1]] = '0'; }
+            }
+            return new string(c);
+        }
+
+        // K-line / J1850: cabecera de 3 + 49 02 + número de renglón + 4 letras + suma de control.
+        // Lo normal es que el primer renglón traiga 3 vacías adelante, pero no siempre.
+        static string TaparViejo(string linea, string h, Dictionary<string, Estado> estados, ref int enteros, bool raro)
+        {
+            int nb = h.Length / 2, suma = 0;
+            for (int i = 0; i < nb - 1; i++) suma += Byte(h, i * 2);
+            if ((suma & 255) != Byte(h, h.Length - 2)) return null;
+            if (!EsServicio(Byte(h, 6))) return null;
+            if (Byte(h, 6) != 0x49 || Byte(h, 8) != 0x02) return raro || estados.Count > 0 ? null : linea;
+            var e = De(estados, "K" + h.Substring(4, 2));
+            if (raro) e.Sigue = -2;
+            int ren = Byte(h, 10);
+            if (nb != 11) { e.Sigue = -2; return null; }
+            if (ren == 1 && e.Sigue == -1)
+            {
+                e.Relleno = true;
+                for (int i = 6; i <= 8; i++) { int x = Byte(h, i * 2); if (x != 0 && x != 0xFF && x != 0x20) e.Relleno = false; }
+                e.Sigue = 1;
+            }
+            int dejar = 0;
+            if (e.Sigue == ren && ren >= 1 && ren <= 5)
+            {
+                dejar = Math.Max(0, Math.Min(4, 10 + (e.Relleno ? 3 : 0) - (ren - 1) * 4));
+                e.Sigue = ren == 5 ? 0 : ren + 1;
+                if (ren == 5) enteros++;
+            }
+            else e.Sigue = -2;
+            if (dejar == 4) return linea;
+            // Se tapa y se rehace la suma de control, para que no delate lo tapado y el renglón siga siendo válido
+            int fin = linea.TrimEnd().Length - 2;
+            string t = TaparHex(linea.Substring(0, fin), 0, 6 + dejar);
+            string hh = Compacto(t);
+            int nueva = 0;
+            for (int i = 0; i < nb - 1; i++) nueva += Byte(hh, i * 2);
+            return t + (nueva & 255).ToString("X2") + linea.Substring(fin + 2);
+        }
+    }
+
+    // Se pone delante de cualquier canal y anota todo lo que pasa, sin cambiar nada
+    public class CanalRegistrado : ICanal
+    {
+        readonly ICanal canal;
+        readonly Registrador reg;
+        public CanalRegistrado(ICanal canal, Registrador reg) { this.canal = canal; this.reg = reg; }
+        public string Descripcion { get { return canal.Descripcion; } }
+        public bool EsVirtual { get { return canal.EsVirtual; } }
+        public bool EsRegistro { get { return canal.EsRegistro; } }
+        public bool Termino { get { return canal.Termino; } }
+        public bool EsSimulado { get { return canal.EsSimulado; } }
+
+        string Nombre { get { return Descripcion; } }
+
+        public void Abrir()
+        {
+            try { canal.Abrir(); }
+            catch (Exception ex) { reg.Nota("ERROR al abrir " + Nombre + ": " + ex.Message); throw; }
+            reg.Nota("Abierto: " + Nombre);
+        }
+        public void Escribir(string texto)
+        {
+            reg.Enviado(texto);
+            try { canal.Escribir(texto); }
+            catch (Exception ex) { reg.Nota("ERROR al mandar: " + ex.Message); throw; }
+        }
+        public string LeerHastaPrompt(int milisegundos)
+        {
+            string r;
+            try { r = canal.LeerHastaPrompt(milisegundos); }
+            catch (Exception ex) { reg.Nota("ERROR al leer: " + ex.Message); throw; }
+            reg.Recibido(r, canal.Termino);
+            return r;
+        }
+        public string Vaciar()
+        {
+            string r = canal.Vaciar();
+            reg.Descartado(r);
+            return r;
+        }
+        public void Dispose() { canal.Dispose(); }
+    }
+
+    // Un registro guardado, listo para repetirse como si el auto estuviera enchufado
+    public class CanalRepetido : ICanal
+    {
+        class Respuesta { public string Texto = ""; public bool Termino; }
+
+        readonly Dictionary<string, List<Respuesta>> porEstado = new Dictionary<string, List<Respuesta>>();   // "protocolo|pedido"
+        readonly Dictionary<string, List<Respuesta>> porPedido = new Dictionary<string, List<Respuesta>>();
+        readonly Dictionary<string, int> van = new Dictionary<string, int>();
+        readonly string nombre;
+        string protocolo = "";
+        Respuesta pendiente;
+
+        public string Descripcion { get { return "Registro guardado: " + nombre; } }
+        public bool EsVirtual { get { return true; } }
+        public bool EsRegistro { get { return true; } }
+        public bool Termino { get; private set; }
+        public bool EsSimulado { get; private set; }
+
+        // ¿Se le preguntó esto al auto cuando se grabó? Si no, que no conteste no quiere decir que esté bien
+        public bool SeGrabo(string pedido) { return porPedido.ContainsKey(pedido); }
+
+        public CanalRepetido(string ruta)
+        {
+            nombre = Path.GetFileNameWithoutExtension(ruta);
+            string[] ls = File.ReadAllLines(ruta, Encoding.UTF8);
+            if (ls.Length == 0 || !ls[0].StartsWith("# McKay CarScan - registro del adaptador", StringComparison.Ordinal))
+                throw new Exception("Ese archivo no es un registro de McKay CarScan.");
+            if (!ls[0].Contains("(formato 1)")) throw new Exception("Ese registro es de una versión más nueva de la app. Actualizala para poder abrirlo.");
+            Cargar(ElegirConexion(ls));
+            if (porPedido.Count == 0) throw new Exception("Ese registro no tiene ninguna conversación con el adaptador para repetir.");
+        }
+
+        // Un archivo puede tener varios intentos. Primero van los de adaptadores reales (aunque el auto no haya contestado);
+        // entre esos, el que conectó, después el que tiene la revisión y por último el más nuevo.
+        List<string> ElegirConexion(string[] ls)
+        {
+            List<string> mejor = null, actual = null;
+            int puntosMejor = -1, puntos = 0;
+            bool real = false;
+            for (int i = 1; i <= ls.Length; i++)
+            {
+                bool marca = i < ls.Length && ls[i].StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal);
+                if ((marca || i == ls.Length) && actual != null && puntos >= puntosMejor) { mejor = actual; puntosMejor = puntos; EsSimulado = !real; }
+                if (i == ls.Length) break;
+                if (marca) { actual = new List<string>(); puntos = 0; real = ls[i].Contains("=== REAL"); continue; }
+                if (actual == null) continue;
+                if (ls[i].StartsWith(Registrador.MarcaConectado, StringComparison.Ordinal)) puntos |= 8;
+                string signo, texto; double seg;
+                if (Partir(ls[i], out seg, out signo, out texto) && signo == ">")
+                {
+                    if (texto.Trim() == "ATZ") puntos |= real ? 16 | 2 : 2;
+                    if (texto.Trim() == "03") puntos |= 4;
+                }
+                actual.Add(ls[i]);
+            }
+            return mejor ?? new List<string>();
+        }
+
+        static bool Partir(string l, out double seg, out string signo, out string texto)
+        {
+            signo = ""; texto = ""; seg = 0;
+            if (l.Length == 0 || l[0] == '#') return false;
+            string s = l.TrimStart();
+            int e = s.IndexOf(' ');
+            if (e < 0 || !double.TryParse(s.Substring(0, e), NumberStyles.Float, CultureInfo.InvariantCulture, out seg)) return false;
+            s = s.Substring(e + 1).TrimStart();
+            foreach (var x in new[] { "<!", "<", ">", "~" })
+                if (s.StartsWith(x, StringComparison.Ordinal))
+                {
+                    signo = x;
+                    int desde = Math.Min(s.Length, 4);   // el signo ocupa 2 lugares y van 2 espacios
+                    texto = Registrador.Desescapar(s.Substring(desde));
+                    return true;
+                }
+            return false;
+        }
+
+        static string Limpio(string cmd) { return cmd.Replace(" ", "").Replace("\r", "").Replace("\n", "").ToUpperInvariant(); }
+
+        static void Sumar(Dictionary<string, List<Respuesta>> d, string k, Respuesta r)
+        {
+            List<Respuesta> l;
+            if (!d.TryGetValue(k, out l)) { l = new List<Respuesta>(); d[k] = l; }
+            l.Add(r);
+        }
+
+        void Cargar(List<string> ls)
+        {
+            bool empezo = false;   // lo anterior al ATZ es la búsqueda del adaptador
+            string prot = "";
+            Respuesta r = null;
+            foreach (var l in ls)
+            {
+                string signo, texto; double seg;
+                if (!Partir(l, out seg, out signo, out texto)) continue;
+                if (signo == ">")
+                {
+                    string c = Limpio(texto);
+                    r = null;
+                    if (c == "ATZ") { empezo = true; prot = ""; }
+                    if (!empezo) continue;
+                    if (c.StartsWith("ATSP", StringComparison.Ordinal)) prot = c;
+                    r = new Respuesta();
+                    Sumar(porEstado, prot + "|" + c, r);
+                    Sumar(porPedido, c, r);
+                }
+                else if (signo[0] == '<' && r != null) { r.Texto += texto; r.Termino |= signo == "<"; }   // una respuesta lenta puede venir en partes
+            }
+        }
+
+        public void Abrir() { }
+
+        public void Escribir(string texto)
+        {
+            string c = Limpio(texto);
+            Thread.Sleep(8);
+            if (c == "ATZ") { van.Clear(); protocolo = ""; }   // conexión nueva: se repite desde el principio
+            if (c.StartsWith("ATSP", StringComparison.Ordinal)) protocolo = c;
+            string k = protocolo + "|" + c;
+            List<Respuesta> l;
+            if (!porEstado.TryGetValue(k, out l) && !porPedido.TryGetValue(c, out l)) { pendiente = SinGrabar(c); return; }
+            int n;
+            van.TryGetValue(k, out n);
+            van[k] = n + 1;
+            if (n >= l.Count)
+            {
+                // Se acabó lo grabado: los datos en vivo vuelven a empezar y lo demás repite la última respuesta
+                bool enVivo = c.Length == 4 && c.StartsWith("01", StringComparison.Ordinal) && c != "0100";
+                n = enVivo ? n % l.Count : l.Count - 1;
+            }
+            pendiente = l[n];
+        }
+
+        // Algo que no se preguntó cuando se grabó: no se inventa ningún dato
+        static Respuesta SinGrabar(string c)
+        {
+            string t = c == "ATRV" || c == "ATDPN" || c == "ATDP" ? "\r\r" : c == "ATI" ? "?\r\r" : c.StartsWith("AT", StringComparison.Ordinal) ? "OK\r\r" : c.StartsWith("ST", StringComparison.Ordinal) ? "?\r\r" : "NO DATA\r\r";
+            return new Respuesta { Texto = t, Termino = true };
+        }
+
+        public string LeerHastaPrompt(int milisegundos)
+        {
+            var r = pendiente;
+            pendiente = null;
+            Termino = r != null && r.Termino;
+            return r == null ? "" : r.Texto;
+        }
+        public string Vaciar() { pendiente = null; return ""; }
+        public void Dispose() { }
+    }
+}

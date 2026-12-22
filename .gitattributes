@@ -1,0 +1,7 @@
+*.ps1 -text
+*.cs -text
+*.xaml -text
+LEEME.txt -text
+ATRIBUCIONES.txt -text
+*.tsv text eol=lf
+app/datos/dibujos/*.txt text eol=lf

@@ -1,0 +1,1842 @@
+[
+ {
+  "code": "P0010",
+  "titulo": "Circuito del actuador de posición del árbol de levas \"A\" (banco 1)",
+  "que_es": "La computadora del motor controla una válvula eléctrica que ajusta el árbol de levas de admisión (distribución variable). Detectó una falla eléctrica en ese circuito, así que desactiva el ajuste: el motor sigue andando, pero con menos fuerza y consume más.",
+  "causas": [
+   "Bobina de la válvula de control de aceite cortada o en corto",
+   "Ficha sulfatada, floja o empapada de aceite",
+   "Cableado pelado o cortado",
+   "Falta de alimentación (por ejemplo, fusible quemado)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Menos fuerza en bajas y medias vueltas",
+   "Ralentí irregular en algunos motores",
+   "Consumo un poco más alto"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de control de aceite de la distribución variable, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0011",
+  "titulo": "Posición del árbol de levas \"A\": distribución demasiado adelantada o falla de funcionamiento (banco 1)",
+  "que_es": "La computadora compara dónde debería estar el árbol de levas de admisión con dónde está realmente. Este código aparece cuando queda más adelantado de lo pedido por demasiado tiempo. Suele pasar porque el regulador de la distribución variable no vuelve a su posición de reposo.",
+  "causas": [
+   "Aceite bajo, sucio (con barro) o de viscosidad incorrecta",
+   "Filtrito de la válvula de control de aceite tapado",
+   "Válvula de control de aceite trabada",
+   "Regulador del árbol de levas gastado o con el perno de traba trabado",
+   "Cadena de distribución gastada o mal colocada tras una reparación"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Ralentí irregular o inestable",
+   "El motor puede apagarse en ralentí",
+   "Ruido de cadena al arrancar en frío",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise nivel y estado del aceite, la válvula de control de aceite y su filtro, el regulador del árbol de levas y la cadena de distribución."
+ },
+ {
+  "code": "P0012",
+  "titulo": "Posición del árbol de levas \"A\": distribución demasiado atrasada (banco 1)",
+  "que_es": "La computadora detecta que el árbol de levas de admisión queda más atrasado de lo que pide, por demasiado tiempo. Generalmente es por falta de presión de aceite, una válvula de control que no abre o un filtro tapado. Una cadena de distribución estirada también lo provoca.",
+  "causas": [
+   "Presión o nivel de aceite bajo, aceite vencido",
+   "Válvula de control de aceite trabada cerrada o con el filtro tapado",
+   "Regulador del árbol de levas defectuoso o trabado",
+   "Cadena de distribución estirada o salteada un diente",
+   "Restos de desgaste en el circuito de aceite"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Notablemente menos fuerza",
+   "Mayor consumo",
+   "A veces cuesta arrancar",
+   "Ruido de cadena si está estirada"
+  ],
+  "decile_al_mecanico": "Que revise presión y estado del aceite, la válvula de control de aceite, el regulador del árbol de levas y el estiramiento de la cadena."
+ },
+ {
+  "code": "P0016",
+  "titulo": "Correlación entre posición del cigüeñal y del árbol de levas (banco 1, sensor A)",
+  "que_es": "La computadora compara las señales del cigüeñal y del árbol de levas y detecta que no están sincronizados. Puede ser que la correa o cadena de distribución haya saltado un diente, que la cadena esté estirada o que el regulador de la distribución esté trabado.",
+  "causas": [
+   "Cadena de distribución estirada, o correa/cadena salteada un diente",
+   "Regulador del árbol de levas trabado, válvula de control de aceite o presión de aceite con falla",
+   "Mal armado después de cambiar la correa o cadena",
+   "Señal del sensor de cigüeñal o de árbol de levas alterada",
+   "Rueda dentada del sensor (cigüeñal o leva) corrida"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Tarda en arrancar o cuesta arrancar",
+   "Ralentí irregular y pérdida de potencia",
+   "Ruido de cadena al arrancar en frío",
+   "Riesgo de dañar válvulas si la distribución saltó"
+  ],
+  "decile_al_mecanico": "Que revise la puesta a punto de la distribución (correa o cadena), el regulador del árbol de levas y los sensores de cigüeñal y leva."
+ },
+ {
+  "code": "P0087",
+  "titulo": "Presión del riel/sistema de combustible demasiado baja",
+  "que_es": "En motores diésel common-rail o nafteros de inyección directa, una bomba de alta presión llena el riel de combustible. Este código indica que la presión real queda por debajo de la pedida. No dice qué pieza falla, y el motor suele pasar a modo de potencia reducida.",
+  "causas": [
+   "Alimentación de baja presión débil: bomba de tanque, filtro tapado, poco combustible o gasoil congelado/parafinado",
+   "Bomba de alta presión gastada",
+   "Válvula reguladora de presión o de caudal trabada",
+   "Pérdida de alta presión o retorno excesivo de inyectores",
+   "Sensor de presión del riel descalibrado"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Pérdida de potencia o modo de potencia reducida",
+   "Cuesta arrancar o se apaga",
+   "Tironeo bajo carga"
+  ],
+  "decile_al_mecanico": "Que revise filtro y bomba de combustible, bomba de alta presión, válvula reguladora, pérdidas, retorno de inyectores y sensor de presión del riel."
+ },
+ {
+  "code": "P0088",
+  "titulo": "Presión del riel/sistema de combustible demasiado alta",
+  "que_es": "En motores diésel common-rail o nafteros de inyección directa, la computadora regula la presión del combustible en el riel. Este código indica que la presión real queda por encima de la pedida. Una sobrepresión real puede causar ruido fuerte de combustión y humo.",
+  "causas": [
+   "Válvula reguladora de presión o de caudal trabada",
+   "Sensor de presión del riel descalibrado",
+   "Retorno de combustible tapado (diésel con válvula reguladora)",
+   "Software de la computadora del motor"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Pérdida de potencia o modo de potencia reducida",
+   "Ruido fuerte de combustión",
+   "Humo por el escape"
+  ],
+  "decile_al_mecanico": "Que revise la válvula reguladora de presión, el sensor de presión del riel y el retorno de combustible."
+ },
+ {
+  "code": "P0093",
+  "titulo": "Pérdida grande en el sistema de combustible",
+  "que_es": "La computadora deduce que hay una pérdida en el sistema de combustible de alta presión: la bomba da todo lo que puede y aun así la presión queda muy baja. La pérdida puede ser externa (caños, riel) o interna. Una pérdida externa es riesgo de incendio: hay que apagar el motor y revisarlo.",
+  "causas": [
+   "Caño de alta presión o conexión del riel con pérdida",
+   "Inyector con retorno excesivo",
+   "Válvula de alivio o reguladora con pérdida",
+   "Bomba débil o mala alimentación confundida con pérdida"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Pérdida de potencia o modo de potencia reducida",
+   "Tarda en arrancar",
+   "Olor a combustible o pérdida visible"
+  ],
+  "decile_al_mecanico": "Que busque pérdidas en caños y riel de alta presión, y revise inyectores, válvula de alivio y bomba."
+ },
+ {
+  "code": "P0100",
+  "titulo": "Circuito del sensor de flujo de aire (MAF) A",
+  "que_es": "El caudalímetro (sensor MAF) mide cuánto aire entra al motor, y con eso la computadora calcula la nafta y el encendido. Este código indica que la computadora no recibe ninguna señal útil del sensor, entonces el motor anda con un valor calculado.",
+  "causas": [
+   "Ficha desconectada o sulfatada, cable de señal o alimentación cortado",
+   "Sensor dañado por dentro",
+   "Fusible o relé de alimentación quemado",
+   "Falla en la entrada de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Ralentí irregular, tironeos, falta de potencia",
+   "Cuesta arrancar o se apaga",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise el caudalímetro (MAF), su ficha, cableado, fusible y relé."
+ },
+ {
+  "code": "P0101",
+  "titulo": "Sensor de flujo de aire (MAF) A: fuera de rango o mal funcionamiento",
+  "que_es": "El caudalímetro mide el aire que entra al motor. Acá la señal eléctrica está bien, pero no coincide con lo que la computadora espera según el estado del motor. Suele deberse a entradas de aire después del sensor, un sensor sucio o una manguera de ventilación del cárter suelta.",
+  "causas": [
+   "Entrada de aire entre el sensor y el motor (conducto roto o flojo, pérdida de turbo)",
+   "Sensor sucio (aceite de filtros deportivos, polvo)",
+   "Ventilación del cárter con pérdida o desconectada",
+   "Filtro de aire tapado o mal colocado, admisión modificada",
+   "Sensor viejo o mal contacto en el cableado"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, muchas veces sin otros síntomas",
+   "Tironeos, pozo al acelerar, mala respuesta",
+   "Ralentí irregular o se apaga",
+   "Mayor consumo, a veces con códigos de mezcla pobre P0171/P0174"
+  ],
+  "decile_al_mecanico": "Que busque entradas de aire en la admisión, limpie o revise el caudalímetro, el filtro de aire y la ventilación del cárter."
+ },
+ {
+  "code": "P0102",
+  "titulo": "Sensor de flujo de aire (MAF) A: señal baja",
+  "que_es": "El caudalímetro mide el aire que entra al motor. Este código indica que su señal está por debajo del límite eléctrico mínimo. Normalmente es un cable cortado o a masa, falta de alimentación o el sensor roto. El motor anda con un valor calculado.",
+  "causas": [
+   "Cable de señal cortado o a masa, ficha sulfatada o floja",
+   "Electrónica del sensor rota",
+   "Falta de alimentación (fusible, relé) o mala masa",
+   "Pérdida grande o conducto suelto entre sensor y mariposa"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falta de potencia, tironeos, modo de emergencia",
+   "Ralentí irregular o se apaga",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise el caudalímetro (MAF), su ficha, cableado, alimentación, masa y los conductos de admisión."
+ },
+ {
+  "code": "P0103",
+  "titulo": "Sensor de flujo de aire (MAF) A: señal alta",
+  "que_es": "El caudalímetro mide el aire que entra al motor. Este código indica que su señal está por encima del límite eléctrico máximo. Suele ser un cable en corto con tensión, el sensor roto o interferencias del cableado. El motor pasa a usar un valor calculado.",
+  "causas": [
+   "Cable de señal en corto con tensión o con el cable de alimentación",
+   "Electrónica del sensor rota",
+   "Interferencia por cableado cerca de bobinas, relés o motores",
+   "Agua en la ficha o en el sensor"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia, falta de potencia",
+   "Posible mezcla rica (humo, consumo)",
+   "Ralentí irregular, tironeos"
+  ],
+  "decile_al_mecanico": "Que revise el caudalímetro (MAF), su ficha (humedad) y el recorrido del cableado buscando cortos."
+ },
+ {
+  "code": "P0106",
+  "titulo": "Sensor de presión del múltiple (MAP)/barométrico: fuera de rango o mal funcionamiento",
+  "que_es": "El sensor MAP mide la presión en el múltiple de admisión (y a veces también la presión ambiente). La señal eléctrica está bien, pero el valor no es creíble: está trabado, corrido o va derivando. Además del sensor, muchas veces lo causan entradas de aire o pérdidas del turbo.",
+  "causas": [
+   "Entrada de aire en el múltiple o pérdida del turbo (mangueras, abrazaderas, intercooler)",
+   "Sensor engrasado o con hollín, toma tapada, sensor descalibrado",
+   "Resistencia alta en cables de señal, referencia o masa",
+   "Otro sensor de comparación erróneo, o causa mecánica (mariposa sucia, EGR trabada abierta)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Ralentí irregular, tironeos, mala respuesta",
+   "Mayor consumo, posible humo negro en diésel",
+   "Pérdida de potencia o modo de emergencia en motores turbo"
+  ],
+  "decile_al_mecanico": "Que busque entradas de aire o pérdidas del turbo y revise el sensor MAP, su toma, cableado, la mariposa y la EGR."
+ },
+ {
+  "code": "P0107",
+  "titulo": "Sensor de presión del múltiple (MAP)/barométrico: señal baja",
+  "que_es": "El sensor MAP mide la presión en la admisión. Este código indica que su tensión eléctrica está por debajo del mínimo; no significa que haya poca presión real. Suele ser un cable a masa o cortado, o el sensor roto. La computadora usa un valor calculado en su lugar.",
+  "causas": [
+   "Ficha desconectada o sulfatada, cable de señal o de referencia cortado",
+   "Cable de señal a masa (pelado por roce)",
+   "Referencia de 5 V en corto por otro sensor dañado del mismo circuito",
+   "Sensor MAP roto por dentro",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Cuesta arrancar, ralentí irregular, puede apagarse",
+   "Mezcla incorrecta, mayor consumo",
+   "Pérdida de potencia o modo de emergencia en turbo y diésel"
+  ],
+  "decile_al_mecanico": "Que revise el sensor MAP, su ficha y cableado, y los otros sensores que comparten la alimentación de 5 V."
+ },
+ {
+  "code": "P0108",
+  "titulo": "Sensor de presión del múltiple (MAP)/barométrico: señal alta",
+  "que_es": "El sensor MAP mide la presión en la admisión. Este código indica que su tensión eléctrica está por encima del máximo, no que haya sobrepresión real. Suele ser un cable de masa cortado, un corto con tensión o el sensor roto. El motor usa un valor calculado y la mezcla suele quedar rica.",
+  "causas": [
+   "Cable de masa cortado o ficha sulfatada",
+   "Cable de señal en corto con 5 V o con la batería",
+   "Sensor MAP roto por dentro",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Mezcla rica, hollín, mayor consumo",
+   "Ralentí irregular, pérdida de potencia o modo de emergencia en turbo"
+  ],
+  "decile_al_mecanico": "Que revise el sensor MAP, su masa, ficha y cableado buscando cortos."
+ },
+ {
+  "code": "P0110",
+  "titulo": "Circuito del sensor de temperatura del aire de admisión 1 (banco 1)",
+  "que_es": "Este sensor mide la temperatura del aire que entra al motor; a veces viene dentro del caudalímetro. El código indica una falla general en su circuito. La computadora pasa a usar una temperatura de reemplazo y en algunos autos limita la potencia.",
+  "causas": [
+   "Ficha o cableado del sensor cortado o sulfatado",
+   "Sensor (o caudalímetro con el sensor incorporado) dañado",
+   "Alimentación o masa del sensor con problemas",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "En algunos autos, potencia reducida",
+   "Por lo demás poco notable; arranque en frío algo peor"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de temperatura del aire de admisión (o el caudalímetro), su ficha y cableado."
+ },
+ {
+  "code": "P0112",
+  "titulo": "Sensor de temperatura del aire de admisión 1: señal baja (banco 1)",
+  "que_es": "Este sensor mide la temperatura del aire que entra al motor. Su señal está por debajo de lo normal, lo que suele indicar un cable a masa o el sensor en corto; la computadora leería un aire irrealmente caliente. Algunos autos usan entonces un valor de reemplazo y limitan la fuerza.",
+  "causas": [
+   "Cable de señal a masa (aislación pelada)",
+   "Sensor en corto por dentro",
+   "Humedad o sulfato en la ficha",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Normalmente casi no se nota",
+   "En algunos autos, menos potencia",
+   "Puede costar más arrancar en frío"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de temperatura del aire de admisión, su ficha y el cableado buscando un corto a masa."
+ },
+ {
+  "code": "P0113",
+  "titulo": "Sensor de temperatura del aire de admisión 1: señal alta (banco 1)",
+  "que_es": "Este sensor mide la temperatura del aire que entra al motor. Su señal está por encima de lo normal, casi siempre por un circuito abierto (ficha desconectada, cable cortado) y la computadora leería un aire extremadamente frío. Un caso clásico es dejar el sensor desenchufado al cambiar el filtro de aire.",
+  "causas": [
+   "Ficha desenchufada o floja, o cable cortado",
+   "Sensor abierto por dentro",
+   "Cable de masa del sensor cortado",
+   "Cable de señal en corto con tensión",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Normalmente casi no se nota",
+   "Puede haber mezcla algo más rica y mayor consumo",
+   "En algunos autos, limitación de potencia"
+  ],
+  "decile_al_mecanico": "Que verifique que el sensor de temperatura del aire esté enchufado y revise su ficha y cableado."
+ },
+ {
+  "code": "P0115",
+  "titulo": "Circuito del sensor de temperatura del refrigerante 1",
+  "que_es": "Este sensor mide la temperatura del agua del motor, un dato clave para el arranque en frío, el ralentí, el encendido y el electroventilador. El código indica una falla general en su circuito. La computadora usa un valor de reemplazo y muchas veces deja el electroventilador andando siempre.",
+  "causas": [
+   "Ficha sulfatada o floja",
+   "Cable de señal o masa cortado o pelado",
+   "Sensor dañado por dentro (corto, abierto, con líquido adentro)",
+   "Falla en la entrada de la computadora o en su alimentación de 5 V"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Cuesta arrancar en frío o en caliente",
+   "Electroventilador andando todo el tiempo",
+   "Mayor consumo, ralentí irregular",
+   "Indicador de temperatura raro o que no funciona"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de temperatura del refrigerante, su ficha y cableado."
+ },
+ {
+  "code": "P0116",
+  "titulo": "Sensor de temperatura del refrigerante 1: fuera de rango o mal funcionamiento",
+  "que_es": "El sensor de temperatura del agua da una señal eléctricamente correcta pero poco creíble, casi siempre porque marca más caliente de lo real. Por ejemplo, tras muchas horas parado, debería marcar parecido a la temperatura del aire. Si marca caliente de más, el motor arranca mal en frío.",
+  "causas": [
+   "Sensor descalibrado que marca de más (envejecido, con líquido adentro)",
+   "Sulfato o mal contacto en ficha o cableado",
+   "Calefactor de block no detectado",
+   "Sensor de comparación (aire de admisión, ambiente) erróneo",
+   "Programación de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Mal arranque en frío",
+   "Mayor consumo o problemas de ralentí",
+   "Muchas veces sin síntomas notables"
+  ],
+  "decile_al_mecanico": "Que compare la lectura del sensor de temperatura del refrigerante con la real y revise su ficha y cableado."
+ },
+ {
+  "code": "P0117",
+  "titulo": "Sensor de temperatura del refrigerante 1: señal baja",
+  "que_es": "La tensión del sensor de temperatura del agua es demasiado baja, entonces la computadora creería que el motor está muy caliente. Suele ser un cable a masa, líquido o humedad en la ficha, o el sensor en corto. Muchos autos encienden el electroventilador y cortan el aire acondicionado.",
+  "causas": [
+   "Cable de señal a masa (roce, cableado apretado)",
+   "Sensor en corto o con refrigerante adentro",
+   "Humedad o refrigerante en la ficha",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Electroventilador andando todo el tiempo",
+   "Cuesta arrancar en frío",
+   "Indicador de temperatura al máximo",
+   "El aire acondicionado puede apagarse"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de temperatura del refrigerante, su ficha (humedad, líquido) y el cableado buscando un corto a masa."
+ },
+ {
+  "code": "P0118",
+  "titulo": "Sensor de temperatura del refrigerante 1: señal alta",
+  "que_es": "La tensión del sensor de temperatura del agua es demasiado alta, entonces la computadora creería que el motor está a unos −40 °C. Suele ser una ficha desconectada o sulfatada, un cable cortado o el sensor abierto. Sin corrección, la mezcla quedaría muy rica.",
+  "causas": [
+   "Ficha desenchufada o sulfatada, contacto abierto",
+   "Cable de señal o de masa del sensor cortado",
+   "Sensor abierto por dentro",
+   "Cable de señal en corto con 5 V o con la batería",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Electroventilador andando todo el tiempo",
+   "Indicador de temperatura siempre en frío",
+   "Mezcla rica, mayor consumo, posible humo negro u olor a nafta",
+   "Ralentí acelerado"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de temperatura del refrigerante, su ficha y que el cableado no esté cortado."
+ },
+ {
+  "code": "P0120",
+  "titulo": "Circuito del sensor de posición de la mariposa/pedal A",
+  "que_es": "El sensor A es el sensor de posición de la mariposa del acelerador. Este código indica una falla general en su circuito. En los autos con acelerador electrónico, la mariposa queda en una posición de emergencia y el auto anda con poca potencia.",
+  "causas": [
+   "Ficha del cuerpo de mariposa sulfatada o floja, cable cortado",
+   "Sensor o cuerpo de mariposa dañado",
+   "Alimentación de 5 V alterada (corto en otro sensor del mismo circuito)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (y testigo de llave en aceleradores electrónicos)",
+   "Modo de emergencia con potencia reducida",
+   "Ralentí alto o inestable (acelerador a cable)",
+   "Mala respuesta al acelerar, andar a los tirones"
+  ],
+  "decile_al_mecanico": "Que revise el cuerpo de mariposa, su sensor de posición, la ficha y el cableado."
+ },
+ {
+  "code": "P0121",
+  "titulo": "Sensor de posición de la mariposa/pedal A: fuera de rango o mal funcionamiento",
+  "que_es": "El sensor de posición de la mariposa da una señal eléctricamente válida, pero que no coincide con el estado del motor. Las causas típicas son carbonilla en la mariposa y la pista del sensor gastada. En aceleradores electrónicos puede cortar potencia.",
+  "causas": [
+   "Mariposa con carbonilla o trabada",
+   "Pista del sensor gastada (la señal se traba o salta)",
+   "Entrada de aire o sensor MAF/MAP con falla",
+   "Mal contacto en cable de señal o masa",
+   "Sensor o tope de ralentí mal ajustado (acelerador a cable)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia con potencia reducida (acelerador electrónico)",
+   "Ralentí irregular o muy alto",
+   "Tironeos, respuesta lenta al acelerar",
+   "Problemas de cambios en cajas automáticas"
+  ],
+  "decile_al_mecanico": "Que limpie y revise la mariposa y su sensor de posición, y busque entradas de aire."
+ },
+ {
+  "code": "P0122",
+  "titulo": "Sensor de posición de la mariposa/pedal A: señal baja",
+  "que_es": "La tensión del sensor de posición de la mariposa está por debajo del mínimo eléctrico (no quiere decir que la mariposa esté cerrada). Suele ser un cable cortado o a masa, o falta de alimentación de 5 V. El auto pasa a potencia reducida.",
+  "causas": [
+   "Cable de señal cortado o a masa",
+   "Ficha del cuerpo de mariposa floja o sulfatada",
+   "Falta la alimentación de 5 V (cortada o en corto por otro sensor)",
+   "Sensor o cuerpo de mariposa dañado",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (y testigo de llave en aceleradores electrónicos)",
+   "Modo de emergencia con potencia reducida",
+   "El motor casi no responde al pedal o se apaga en ralentí",
+   "Ralentí alto, aire acondicionado apagado (acelerador a cable)"
+  ],
+  "decile_al_mecanico": "Que revise el cuerpo de mariposa, su sensor, la ficha, el cableado y la alimentación de 5 V."
+ },
+ {
+  "code": "P0123",
+  "titulo": "Sensor de posición de la mariposa/pedal A: señal alta",
+  "que_es": "La tensión del sensor de posición de la mariposa está por encima del máximo eléctrico. Suele ser un cable de masa del sensor cortado o un cable de señal en corto con 5 V o 12 V. En aceleradores electrónicos el auto pasa a modo de emergencia.",
+  "causas": [
+   "Masa del sensor cortada o con mal contacto",
+   "Cable de señal en corto con 5 V o 12 V",
+   "Sensor o cuerpo de mariposa dañado",
+   "Humedad o sulfato en la ficha"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (y testigo de llave en aceleradores electrónicos)",
+   "Modo de emergencia con potencia reducida",
+   "Ralentí alto o respuesta lenta al acelerar",
+   "Problemas de cambios en cajas automáticas"
+  ],
+  "decile_al_mecanico": "Que revise el cuerpo de mariposa, su sensor, la masa, la ficha y el cableado."
+ },
+ {
+  "code": "P0125",
+  "titulo": "Temperatura del refrigerante insuficiente para el control de mezcla en lazo cerrado",
+  "que_es": "El motor recién ajusta la mezcla con las sondas lambda cuando el agua llega a cierta temperatura mínima, y eso debe pasar en un tiempo determinado. Este código indica que el motor tardó demasiado en calentarse. Lo habitual es un termostato trabado abierto o un sensor que marca frío de más.",
+  "causas": [
+   "Termostato trabado abierto (sobre todo con frío)",
+   "Sensor de temperatura del refrigerante que marca frío o reacciona lento",
+   "Nivel de refrigerante bajo o aire en el sensor",
+   "Mucho ralentí o andar en bajada con helada",
+   "Computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "El motor tarda en calentar, la calefacción tarda en salir caliente",
+   "Mayor consumo durante el calentamiento",
+   "Indicador de temperatura marca bajo"
+  ],
+  "decile_al_mecanico": "Que revise el termostato, el sensor de temperatura del refrigerante y el nivel de refrigerante."
+ },
+ {
+  "code": "P0128",
+  "titulo": "Termostato: temperatura del refrigerante por debajo de la de regulación",
+  "que_es": "Después de arrancar en frío, el termostato debe quedar cerrado para que el motor caliente rápido. Este código indica que el agua no llegó a la temperatura esperada en el tiempo previsto. Casi siempre es el termostato trabado abierto; la otra sospecha es un sensor que marca bajo.",
+  "causas": [
+   "Termostato trabado abierto o que abre antes de tiempo",
+   "Sensor de temperatura del refrigerante que marca bajo, o sulfato en su circuito",
+   "Nivel de refrigerante bajo o aire en el sistema",
+   "Electroventilador andando siempre (relé pegado, mal control)",
+   "Forma de manejo o clima (mucho ralentí, frío extremo, calefacción al máximo)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Indicador de temperatura queda bajo o baja mientras se maneja",
+   "La calefacción no calienta bien",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise el termostato, el sensor de temperatura, el nivel de refrigerante y el electroventilador."
+ },
+ {
+  "code": "P0130",
+  "titulo": "Circuito de la sonda lambda (banco 1, sensor 1)",
+  "que_es": "La sonda lambda (sensor de oxígeno) ubicada antes del catalizador es la principal referencia para ajustar la mezcla. Este código indica una falla general en su circuito, y cada marca lo usa de forma algo distinta. Normalmente el motor deja de regular la mezcla con la sonda y consume más.",
+  "causas": [
+   "Cableado o ficha de la sonda delantera dañado, sulfatado o mojado",
+   "Sonda lambda dañada por dentro",
+   "Pérdida de escape antes de la sonda o problema de mezcla",
+   "Sonda de tipo incorrecto o alternativa",
+   "Falla en la computadora o en el chip de la sonda"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Mayor consumo, a veces funcionamiento irregular",
+   "Más emisiones, puede no pasar la verificación de gases",
+   "Monitores de sonda y catalizador no listos"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda delantera del banco 1, su ficha, cableado y que no haya pérdidas de escape."
+ },
+ {
+  "code": "P0131",
+  "titulo": "Sonda lambda: tensión baja (banco 1, sensor 1)",
+  "que_es": "La sonda lambda antes del catalizador da una señal más baja de lo normal. En sondas comunes indica que la señal queda pegada abajo; en sondas de banda ancha significa que uno de sus cables está en corto a masa. No es lo mismo que una mezcla pobre real, que da otros códigos (P0171).",
+  "causas": [
+   "Cable de la sonda en corto a masa (por ejemplo, rozando el escape o la caja)",
+   "Sonda dañada o contaminada (señal siempre pobre)",
+   "Pérdida grande de escape antes de la sonda o fallas de encendido",
+   "Ficha mojada o sulfatada",
+   "Falla en la computadora o en el chip de la sonda"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Mayor consumo, a veces funcionamiento irregular",
+   "Más emisiones, puede no pasar la verificación de gases",
+   "Puede aparecer junto con P0171/P2195"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda delantera del banco 1, su cableado (que no roce el escape), la ficha y pérdidas de escape."
+ },
+ {
+  "code": "P0132",
+  "titulo": "Sonda lambda: tensión alta (banco 1, sensor 1)",
+  "que_es": "La sonda lambda antes del catalizador da una tensión más alta de la que físicamente puede producir. Casi siempre es un problema eléctrico: tensión del calefactor o de la batería metida en el cable de señal, o un corto dentro de la sonda. Si aparece junto con P0138, probablemente haya un corto en el mismo mazo de cables.",
+  "causas": [
+   "Cable de señal en corto con la alimentación del calefactor o la batería (cableado derretido o pelado)",
+   "Sonda dañada por dentro (corto entre calefactor y señal)",
+   "Cable de señal o masa cortado o con mala conexión",
+   "Humedad o sulfato en la ficha",
+   "Sonda contaminada con silicona, refrigerante o aceite"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Mayor consumo, posible hollín u olor a nafta",
+   "Más emisiones, puede no pasar la verificación de gases",
+   "Muchas veces junto con P0138 o códigos del calefactor"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda delantera del banco 1 y su cableado buscando cortos o cables derretidos."
+ },
+ {
+  "code": "P0133",
+  "titulo": "Sonda lambda: respuesta lenta (banco 1, sensor 1)",
+  "que_es": "La sonda lambda antes del catalizador no reacciona lo suficientemente rápido a los cambios de mezcla. Suele pasar con sondas viejas, sucias o contaminadas, o por pérdidas de escape. El motor sigue regulando la mezcla, pero peor.",
+  "causas": [
+   "Sonda delantera vieja, con hollín o contaminada (aceite, silicona, refrigerante, aditivos)",
+   "Pérdida de escape antes de la sonda (junta del múltiple, fisura)",
+   "Calefactor de la sonda débil o que falla a ratos",
+   "Problema de mezcla: entrada de aire, inyectores, presión de combustible, caudalímetro",
+   "Resistencia en el cableado o sonda alternativa de otras características"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (tras dos ciclos de manejo)",
+   "Consumo algo mayor",
+   "Más emisiones, puede no pasar la verificación de gases",
+   "Puede aparecer después P0420"
+  ],
+  "decile_al_mecanico": "Que revise o cambie la sonda lambda delantera del banco 1 y busque pérdidas de escape o problemas de mezcla."
+ },
+ {
+  "code": "P0134",
+  "titulo": "Sonda lambda: sin actividad (banco 1, sensor 1)",
+  "que_es": "La sonda lambda antes del catalizador no da una señal que se mueva. Normalmente es porque el circuito está abierto, o la sonda está fría o muerta. El motor deja de regular la mezcla con la sonda, consume más y contamina más.",
+  "causas": [
+   "Cable de señal o masa cortado o con mala conexión, ficha floja o sulfatada",
+   "Sonda dañada o gastada",
+   "Calefactor de la sonda roto: no llega a calentarse",
+   "Pérdida de escape antes de la sonda o sonda fisurada",
+   "Falla en el circuito de medición de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Sin regulación de mezcla, mayor consumo",
+   "Más emisiones, puede no pasar la verificación de gases"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda delantera del banco 1, su calefactor, ficha y cableado."
+ },
+ {
+  "code": "P0135",
+  "titulo": "Circuito del calefactor de la sonda lambda (banco 1, sensor 1)",
+  "que_es": "La sonda lambda delantera tiene un calefactor eléctrico para llegar rápido a su temperatura de trabajo después de arrancar en frío. La computadora detectó que la corriente de ese calefactor está fuera de lo normal. Sin calefactor, el motor tarda más en regular bien la mezcla. Si aparece junto con P0141, conviene revisar el fusible que comparten.",
+  "causas": [
+   "Calefactor de la sonda quemado (hay que cambiar la sonda)",
+   "Fusible o relé de alimentación del calefactor con falla",
+   "Cableado o ficha del calefactor cortado, sulfatado o en corto",
+   "Sonda de reemplazo inadecuada",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Más tiempo sin regular la mezcla en frío: más consumo y emisiones",
+   "Pueden aparecer P0133/P0134"
+  ],
+  "decile_al_mecanico": "Que revise el calefactor de la sonda lambda delantera del banco 1, su fusible, relé y cableado."
+ },
+ {
+  "code": "P0136",
+  "titulo": "Circuito de la sonda lambda (banco 1, sensor 2)",
+  "que_es": "La sonda lambda después del catalizador sirve para controlar que el catalizador funcione y hacer un ajuste fino de la mezcla. Este código indica una falla general en su circuito; según la marca, puede significar que la sonda no reacciona. El auto no entra en modo de emergencia, pero no puede evaluar el catalizador.",
+  "causas": [
+   "Sonda trasera vieja o contaminada",
+   "Cable de señal o masa cortado o con mala conexión, ficha sulfatada",
+   "Calefactor de la sonda roto (queda fría)",
+   "Pérdida de escape antes de la sonda",
+   "Computadora o software"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (normalmente tras dos ciclos)",
+   "Monitor del catalizador no listo",
+   "Posible consumo algo mayor"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda trasera (después del catalizador) del banco 1, su cableado y pérdidas de escape."
+ },
+ {
+  "code": "P0137",
+  "titulo": "Sonda lambda: tensión baja (banco 1, sensor 2)",
+  "que_es": "La sonda lambda después del catalizador da una señal que queda por debajo del límite mínimo, como si la mezcla fuera siempre pobre. Puede ser un corto a masa, la sonda rota o una pérdida de escape. No hay modo de emergencia, pero el auto no puede evaluar el catalizador.",
+  "causas": [
+   "Cable de señal a masa o derretido contra el escape",
+   "Sonda rota (elemento fisurado, golpe térmico por agua)",
+   "Circuito de señal cortado",
+   "Pérdida de escape antes de la sonda",
+   "Cables de señal y masa invertidos tras una reparación"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (normalmente tras dos ciclos)",
+   "Monitor del catalizador no listo",
+   "Normalmente no se nota al manejar"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda trasera del banco 1, su cableado y que no haya pérdidas de escape."
+ },
+ {
+  "code": "P0138",
+  "titulo": "Sonda lambda: tensión alta (banco 1, sensor 2)",
+  "que_es": "La sonda lambda después del catalizador da una señal más alta de lo que puede producir, lo que suele indicar tensión externa en el cable (por ejemplo, del calefactor). No hay modo de emergencia, pero el auto no puede evaluar el catalizador.",
+  "causas": [
+   "Cable de señal en corto con la alimentación del calefactor o la batería",
+   "Sonda dañada por dentro (corto entre calefactor y señal)",
+   "Circuito de señal cortado o con mala conexión",
+   "Escape realmente rico o contaminación con aceite o refrigerante"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (normalmente tras dos ciclos)",
+   "Monitor del catalizador no listo",
+   "Normalmente no se nota al manejar"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda trasera del banco 1 y su cableado buscando cortos."
+ },
+ {
+  "code": "P0140",
+  "titulo": "Sonda lambda: sin actividad (banco 1, sensor 2)",
+  "que_es": "La sonda lambda después del catalizador no produce tensión propia; la computadora solo ve su propia tensión de referencia. Puede ser un cable cortado, la sonda gastada o un calefactor roto que la deja fría. No hay modo de emergencia, pero no se puede evaluar el catalizador.",
+  "causas": [
+   "Cable de señal o masa cortado, ficha suelta o sulfatada",
+   "Calefactor de la sonda roto, la sonda nunca se activa",
+   "Sonda gastada (ya no genera tensión)",
+   "Falla en la entrada de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (normalmente tras dos ciclos)",
+   "Monitor del catalizador no listo",
+   "En datos en vivo, sensor 2 clavado en unos 450 mV (o 1,9 V)"
+  ],
+  "decile_al_mecanico": "Que revise la sonda lambda trasera del banco 1, su calefactor, ficha y cableado."
+ },
+ {
+  "code": "P0141",
+  "titulo": "Circuito del calefactor de la sonda lambda (banco 1, sensor 2)",
+  "que_es": "La sonda lambda después del catalizador tiene un calefactor eléctrico para llegar rápido a su temperatura. La computadora detectó una falla en ese circuito. Sin calor la señal de la sonda no sirve, así que se suspende el control del catalizador.",
+  "causas": [
+   "Calefactor de la sonda quemado (hay que cambiar la sonda)",
+   "Alimentación del calefactor (fusible, relé) o cable de control cortado",
+   "Corto en el calefactor (corriente demasiado alta)",
+   "Ficha sulfatada, mal contacto"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (normalmente tras dos ciclos)",
+   "Monitor del catalizador no listo",
+   "Pueden aparecer P0140/P0136"
+  ],
+  "decile_al_mecanico": "Que revise el calefactor de la sonda lambda trasera del banco 1, su fusible, relé y ficha."
+ },
+ {
+  "code": "P0171",
+  "titulo": "Mezcla demasiado pobre (banco 1)",
+  "que_es": "La computadora corrige la nafta que inyecta según lo que lee la sonda lambda. Este código indica que ya agrega el máximo de nafta y la mezcla sigue pobre (le falta nafta o le sobra aire). Casi nunca es culpa de la sonda: lo más común son entradas de aire o falta de presión de combustible.",
+  "causas": [
+   "Entrada de aire después del caudalímetro (junta del múltiple, mangueras de vacío, junta de mariposa, manguera del servofreno)",
+   "Ventilación del cárter con pérdida o falla (manguera PCV, membrana en la tapa de válvulas, tapa de aceite, varilla)",
+   "Caudalímetro sucio o descalibrado (mide menos aire)",
+   "Presión o caudal de combustible bajo (bomba débil, filtro tapado, regulador, tanque casi vacío)",
+   "Inyectores tapados, o pérdida de escape antes de la sonda"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (tras dos ciclos)",
+   "Ralentí irregular o inestable, puede apagarse",
+   "Tironeos o falta de fuerza al acelerar",
+   "Silbido en el motor (entrada de aire, PCV)"
+  ],
+  "decile_al_mecanico": "Que busque entradas de aire (con prueba de humo), revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores."
+ },
+ {
+  "code": "P0172",
+  "titulo": "Mezcla demasiado rica (banco 1)",
+  "que_es": "La computadora corrige la nafta que inyecta según la sonda lambda. Este código indica que ya quita el máximo de nafta y la mezcla sigue rica (sobra combustible). Una mezcla rica constante puede recalentar el catalizador y diluir el aceite con nafta.",
+  "causas": [
+   "Válvula de purga del canister trabada abierta o canister saturado",
+   "Inyectores que gotean o pierden",
+   "Presión de combustible demasiado alta (regulador, retorno tapado, manguera de vacío del regulador)",
+   "Nafta en el aceite del motor (viajes cortos, inyectores con pérdida)",
+   "Filtro de aire o admisión tapada, caudalímetro que mide de más; en autos flex, contenido de etanol mal aprendido"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (tras dos ciclos)",
+   "Mayor consumo, olor a nafta",
+   "Humo negro, bujías con hollín",
+   "Ralentí irregular o problemas para arrancar tras cargar combustible; con el tiempo puede dañarse el catalizador"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de purga del canister, los inyectores, la presión de combustible, el filtro de aire y el caudalímetro."
+ },
+ {
+  "code": "P0174",
+  "titulo": "Mezcla demasiado pobre (banco 2)",
+  "que_es": "Es lo mismo que P0171 pero en el segundo banco de cilindros (motores en V o bóxer). La computadora ya agrega el máximo de nafta y la mezcla sigue pobre. Si aparece solo, apunta a algo del banco 2; junto con P0171, a una causa común como el caudalímetro, la presión de combustible o la ventilación del cárter.",
+  "causas": [
+   "Entrada de aire en el banco 2 (junta del múltiple, mangueras de vacío, junta de mariposa, manguera del servofreno)",
+   "Ventilación del cárter con pérdida o falla (manguera PCV, membrana en la tapa de válvulas, tapa de aceite, varilla)",
+   "Caudalímetro sucio o descalibrado (mide menos aire)",
+   "Presión o caudal de combustible bajo (bomba débil, filtro tapado, regulador, tanque casi vacío)",
+   "Inyectores tapados, o pérdida de escape antes de la sonda"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (tras dos ciclos)",
+   "Ralentí irregular o inestable, puede apagarse",
+   "Tironeos o falta de fuerza al acelerar",
+   "Silbido en el motor (entrada de aire, PCV)"
+  ],
+  "decile_al_mecanico": "Que busque entradas de aire en el banco 2 y revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores."
+ },
+ {
+  "code": "P0175",
+  "titulo": "Mezcla demasiado rica (banco 2)",
+  "que_es": "Es lo mismo que P0172 pero en el segundo banco de cilindros. La computadora ya quita el máximo de nafta y la mezcla sigue rica. Si aparece solo, apunta a algo del banco 2 (por ejemplo, un inyector que pierde); junto con P0172, a la presión de combustible, la purga del canister o nafta en el aceite.",
+  "causas": [
+   "Válvula de purga del canister trabada abierta o canister saturado",
+   "Inyectores del banco 2 que gotean o pierden",
+   "Presión de combustible demasiado alta (regulador, retorno tapado, manguera de vacío del regulador)",
+   "Nafta en el aceite del motor (viajes cortos, inyectores con pérdida)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (tras dos ciclos)",
+   "Mayor consumo, olor a nafta",
+   "Humo negro, bujías con hollín",
+   "Ralentí irregular o problemas para arrancar tras cargar combustible; con el tiempo puede dañarse el catalizador"
+  ],
+  "decile_al_mecanico": "Que revise los inyectores del banco 2, la válvula de purga del canister y la presión de combustible."
+ },
+ {
+  "code": "P0190",
+  "titulo": "Circuito del sensor de presión del riel de combustible A",
+  "que_es": "Este sensor mide la presión del combustible en el riel de alta presión (diésel common-rail o nafteros de inyección directa). El código indica una falla general en su circuito. Con el sensor en falla, el motor anda en modo de emergencia con poca potencia.",
+  "causas": [
+   "Ficha del sensor sulfatada o con agua",
+   "Sensor de presión del riel dañado",
+   "Cableado dañado (calor, roce)",
+   "Alimentación de 5 V alterada"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia, pérdida de potencia",
+   "Se apaga o no arranca (a veces solo después de esperar)",
+   "Ralentí irregular"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del riel, su ficha (sulfato, agua) y el cableado."
+ },
+ {
+  "code": "P0191",
+  "titulo": "Sensor de presión del riel de combustible A: fuera de rango o mal funcionamiento",
+  "que_es": "El sensor que mide la presión del combustible en el riel da una señal eléctricamente válida pero poco creíble: trabada, corrida o que va derivando. La computadora usa un valor de reemplazo y normalmente limita la potencia.",
+  "causas": [
+   "Sensor de presión del riel descalibrado o trabado",
+   "Falla real de presión: bomba de alta, válvula reguladora, bomba del tanque",
+   "Ficha sulfatada, mal contacto en señal o masa",
+   "Falta de combustible o filtro tapado",
+   "Software de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia o potencia reducida",
+   "Cuesta arrancar, se apaga",
+   "Funcionamiento irregular"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del riel, el filtro de combustible, la bomba de alta presión y la válvula reguladora."
+ },
+ {
+  "code": "P0193",
+  "titulo": "Sensor de presión del riel de combustible A: señal alta",
+  "que_es": "La señal del sensor de presión del riel está por encima de su rango válido. Suele ser una masa cortada o un corto con tensión, no una sobrepresión real (eso sería P0088). La computadora usa un valor de reemplazo y normalmente limita la potencia.",
+  "causas": [
+   "Masa del sensor cortada o con mala conexión",
+   "Cable de señal cortado o en corto con tensión",
+   "Ficha sulfatada",
+   "Sensor dañado",
+   "Computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia o potencia reducida",
+   "Cuesta arrancar, se apaga"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del riel, su masa, ficha y cableado."
+ },
+ {
+  "code": "P0200",
+  "titulo": "Circuito de inyectores abierto",
+  "que_es": "Indica una falla eléctrica en el circuito de los inyectores, sin decir de qué cilindro. Generalmente la causa está en algo que comparten todos los inyectores (alimentación, fusible, relé, masa o etapa de mando), por eso afecta varios cilindros a la vez. En algunos diésel el motor se apaga.",
+  "causas": [
+   "Alimentación común de los inyectores cortada (fusible, relé, ficha del mazo)",
+   "Módulo de potencia de inyectores o su cableado dañado (diésel)",
+   "Etapa de mando de la computadora con falla",
+   "Falla de masa de la computadora o del módulo"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "El motor no arranca o se apaga",
+   "Fallas fuertes en varios cilindros",
+   "Modo de emergencia, pérdida de potencia"
+  ],
+  "decile_al_mecanico": "Que revise la alimentación común de los inyectores (fusible, relé, masa) y el módulo de mando de inyectores."
+ },
+ {
+  "code": "P0201",
+  "titulo": "Circuito del inyector del cilindro 1 abierto",
+  "que_es": "La computadora detectó una falla eléctrica, normalmente un circuito cortado, en el inyector del cilindro 1. Ese cilindro deja de funcionar bien (falla de encendido) y el motor anda irregular.",
+  "causas": [
+   "Ficha del inyector del cilindro 1 floja, sulfatada o con un pin roto o salido",
+   "Bobina del inyector cortada",
+   "Cable entre computadora e inyector cortado o pelado (calor, roedores)",
+   "Falta alimentación del inyector (fusible, relé), en ese caso suelen fallar varios cilindros",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular, código P0301",
+   "Pérdida de potencia, ralentí irregular",
+   "Posible modo de emergencia en diésel e inyección directa"
+  ],
+  "decile_al_mecanico": "Que revise el inyector del cilindro 1, su ficha y el cableado hasta la computadora."
+ },
+ {
+  "code": "P0202",
+  "titulo": "Circuito del inyector del cilindro 2 abierto",
+  "que_es": "La computadora detectó una falla eléctrica, normalmente un circuito cortado, en el inyector del cilindro 2. Ese cilindro deja de funcionar bien (falla de encendido) y el motor anda irregular.",
+  "causas": [
+   "Ficha del inyector del cilindro 2 floja, sulfatada o con un pin roto o salido",
+   "Bobina del inyector cortada",
+   "Cable entre computadora e inyector cortado o pelado (calor, roedores)",
+   "Falta alimentación del inyector (fusible, relé), en ese caso suelen fallar varios cilindros",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular, código P0302",
+   "Pérdida de potencia, ralentí irregular",
+   "Posible modo de emergencia en diésel e inyección directa"
+  ],
+  "decile_al_mecanico": "Que revise el inyector del cilindro 2, su ficha y el cableado hasta la computadora."
+ },
+ {
+  "code": "P0203",
+  "titulo": "Circuito del inyector del cilindro 3 abierto",
+  "que_es": "La computadora detectó una falla eléctrica, normalmente un circuito cortado, en el inyector del cilindro 3. Ese cilindro deja de funcionar bien (falla de encendido) y el motor anda irregular.",
+  "causas": [
+   "Ficha del inyector del cilindro 3 floja, sulfatada o con un pin roto o salido",
+   "Bobina del inyector cortada",
+   "Cable entre computadora e inyector cortado o pelado (calor, roedores)",
+   "Falta alimentación del inyector (fusible, relé), en ese caso suelen fallar varios cilindros",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular, código P0303",
+   "Pérdida de potencia, ralentí irregular",
+   "Posible modo de emergencia en diésel e inyección directa"
+  ],
+  "decile_al_mecanico": "Que revise el inyector del cilindro 3, su ficha y el cableado hasta la computadora."
+ },
+ {
+  "code": "P0204",
+  "titulo": "Circuito del inyector del cilindro 4 abierto",
+  "que_es": "La computadora detectó una falla eléctrica, normalmente un circuito cortado, en el inyector del cilindro 4. Ese cilindro deja de funcionar bien (falla de encendido) y el motor anda irregular.",
+  "causas": [
+   "Ficha del inyector del cilindro 4 floja, sulfatada o con un pin roto o salido",
+   "Bobina del inyector cortada",
+   "Cable entre computadora e inyector cortado o pelado (calor, roedores)",
+   "Falta alimentación del inyector (fusible, relé), en ese caso suelen fallar varios cilindros",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular, código P0304",
+   "Pérdida de potencia, ralentí irregular",
+   "Posible modo de emergencia en diésel e inyección directa"
+  ],
+  "decile_al_mecanico": "Que revise el inyector del cilindro 4, su ficha y el cableado hasta la computadora."
+ },
+ {
+  "code": "P0217",
+  "titulo": "Motor con temperatura excesiva del refrigerante",
+  "que_es": "La computadora avisa que la temperatura del agua del motor superó un límite de protección (recalentamiento). Según la marca, limita la potencia o hasta corta cilindros. Lo habitual es falta de refrigerante, termostato trabado cerrado, electroventilador o bomba de agua rotos, aunque a veces es un sensor que mide mal.",
+  "causas": [
+   "Falta de refrigerante (pérdida, junta de tapa de cilindros)",
+   "Termostato trabado cerrado",
+   "Electroventilador, embrague del ventilador o bomba de agua con falla, radiador tapado",
+   "Sensor de temperatura o cableado con falla (lectura falsa)",
+   "Carga extrema (remolque, pendiente, calor) con el sistema sano"
+  ],
+  "sintomas": [
+   "Indicador de temperatura en rojo, aviso de recalentamiento",
+   "Pérdida de potencia, modo de emergencia, posible corte de cilindros",
+   "El aire acondicionado se apaga",
+   "Vapor u olor a refrigerante, pérdida de líquido"
+  ],
+  "decile_al_mecanico": "Que revise nivel y pérdidas de refrigerante, termostato, electroventilador, bomba de agua, radiador y junta de tapa de cilindros."
+ },
+ {
+  "code": "P0219",
+  "titulo": "Motor pasado de vueltas",
+  "que_es": "El motor superó el límite de vueltas aunque el limitador ya cortaba combustible. Eso significa que lo forzaron desde afuera, normalmente al bajar un cambio a demasiada velocidad, o que la señal de vueltas fue errónea. Después de un exceso real conviene revisar que no haya daño en las válvulas.",
+  "causas": [
+   "Rebaje de cambio a demasiada velocidad (caja manual)",
+   "Bajar una pendiente en un cambio demasiado corto",
+   "Falla en la señal de vueltas (sensor de cigüeñal, cableado)",
+   "Diésel desbocado (aceite aspirado por la admisión) o inyección trabada"
+  ],
+  "sintomas": [
+   "Normalmente no deja síntomas, solo el código guardado",
+   "Vueltas muy altas por un momento, actúa el limitador",
+   "Puede encenderse el testigo de falla del motor (según la marca)",
+   "Tras un exceso real: ruidos, pérdida de potencia"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de cigüeñal y su cableado y, si el exceso de vueltas fue real, que verifique daños en la distribución y las válvulas."
+ },
+ {
+  "code": "P0230",
+  "titulo": "Circuito primario de la bomba de combustible",
+  "que_es": "Indica una falla en el circuito con el que la computadora acciona el relé (o módulo) de la bomba de combustible. Si el mando falla, la bomba no funciona y el motor no arranca o se apaga; si queda en corto, la bomba sigue andando y descarga la batería.",
+  "causas": [
+   "Relé de la bomba de combustible dañado",
+   "Cable de mando entre computadora y relé cortado o en corto",
+   "Falta alimentación, masa o fusible del relé",
+   "Si tiene módulo de bomba: su alimentación, masa o el propio módulo",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "El motor gira pero no arranca",
+   "El motor se apaga andando",
+   "Testigo de falla del motor encendido",
+   "No se escucha la bomba al dar contacto; con corto, la bomba sigue andando y descarga la batería"
+  ],
+  "decile_al_mecanico": "Que revise el relé de la bomba de combustible, su fusible, el cableado de mando y el módulo de bomba si tiene."
+ },
+ {
+  "code": "P0234",
+  "titulo": "Sobrepresión del turbo/compresor A",
+  "que_es": "El turbo está soplando más presión de la que pide la computadora, aunque ella ya intenta bajarla. No es una falla de sensor sino de funcionamiento. El motor limita la presión o entra en modo de emergencia. Las causas típicas son una válvula de descarga (wastegate) trabada o álabes del turbo con hollín.",
+  "causas": [
+   "Wastegate trabada cerrada, actuador o varillaje trabado, manguera de control suelta o tapada",
+   "Álabes de geometría variable con hollín o trabados (diésel)",
+   "Válvula o actuador eléctrico de control del turbo con falla",
+   "Sensor de presión del turbo o del múltiple que marca de más",
+   "Software, calibración o reprogramación (chip)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Modo de emergencia con clara pérdida de potencia",
+   "La presión se pasa al acelerar y luego cae la potencia",
+   "Cascabeleo a plena carga (nafta) o humo (diésel)"
+  ],
+  "decile_al_mecanico": "Que revise la wastegate o geometría variable del turbo, su actuador y mangueras, y el sensor de presión del turbo."
+ },
+ {
+  "code": "P0235",
+  "titulo": "Circuito del sensor de presión del turbo A",
+  "que_es": "El sensor de presión del turbo mide la presión entre el intercooler y la mariposa. Este código indica una falla general en su circuito o señal. Con el sensor en falla se desactiva el control del turbo y queda solo la presión básica, con clara pérdida de potencia.",
+  "causas": [
+   "Ficha del sensor sulfatada o floja, cable cortado",
+   "Sensor de presión dañado, muchas veces engrasado por la ventilación del cárter",
+   "Pérdida de aire del turbo o álabes trabados que dan un valor ilógico",
+   "Alimentación de 5 V en corto por otro sensor"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Clara pérdida de potencia, solo presión básica",
+   "Lectura de presión del turbo ilógica en el escáner"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del turbo, su ficha y cableado, y busque pérdidas de aire del turbo."
+ },
+ {
+  "code": "P0237",
+  "titulo": "Sensor de presión del turbo A: señal baja",
+  "que_es": "La tensión del sensor de presión del turbo está por debajo del mínimo. Las causas son un cable a masa, la alimentación de 5 V cortada o el sensor roto. Se desactiva el control del turbo y el auto pierde bastante potencia.",
+  "causas": [
+   "Cable de señal o de 5 V cortado o a masa",
+   "Ficha desenchufada o sulfatada",
+   "Sensor dañado por dentro",
+   "Alimentación de 5 V tirada abajo por otro sensor",
+   "Computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Clara pérdida de potencia, solo presión básica",
+   "Lectura de presión del turbo ilógica en el escáner"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del turbo, su ficha, cableado y alimentación de 5 V."
+ },
+ {
+  "code": "P0238",
+  "titulo": "Sensor de presión del turbo A: señal alta",
+  "que_es": "La tensión del sensor de presión del turbo está por encima del máximo. Suele ser un corto con 5 V o 12 V, una masa cortada o un cable de señal abierto. Se desactiva el control del turbo y el auto pierde bastante potencia. Si hay varios códigos de señal alta juntos, conviene revisar la masa común.",
+  "causas": [
+   "Masa del sensor cortada, o cable de señal cortado",
+   "Señal en corto con 5 V o 12 V",
+   "Sensor dañado por dentro",
+   "Sulfato o humedad en la ficha o la masa",
+   "Computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Clara pérdida de potencia, solo presión básica",
+   "Lectura de presión del turbo ilógica en el escáner"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de presión del turbo, su masa, ficha y cableado."
+ },
+ {
+  "code": "P0261",
+  "titulo": "Circuito del inyector del cilindro 1: señal baja",
+  "que_es": "El cable de mando del inyector del cilindro 1 está en corto a masa. La mayoría de los sistemas apagan ese inyector, entonces el cilindro 1 deja de funcionar y el motor anda irregular.",
+  "causas": [
+   "Cable de mando del inyector del cilindro 1 pelado y tocando masa",
+   "Ficha del inyector húmeda o sulfatada",
+   "Inyector en corto por dentro",
+   "Cable de mando cortado",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular, código P0301",
+   "Pérdida de potencia, ralentí irregular",
+   "Inyector desactivado, posible modo de emergencia en diésel"
+  ],
+  "decile_al_mecanico": "Que revise el inyector del cilindro 1, su ficha y el cableado buscando un corto a masa."
+ },
+ {
+  "code": "P0299",
+  "titulo": "Falta de presión del turbo/compresor A",
+  "que_es": "El turbo no llega a la presión que pide la computadora, aunque ella ya le pide más. Las causas más comunes son pérdidas de aire en las mangueras del turbo, una wastegate con falla o álabes trabados en diésel. Un sensor de presión defectuoso también puede simularlo. Muchos motores limitan la potencia.",
+  "causas": [
+   "Pérdida en el circuito de aire del turbo (manguera suelta o rota, intercooler pinchado, abrazaderas)",
+   "Wastegate con falla (varilla suelta, vacío o solenoide, membrana)",
+   "Álabes del turbo trabados o turbo gastado (diésel)",
+   "Válvula de alivio (bypass) con pérdida o su control",
+   "Hielo en el intercooler, sensor de presión o ficha, o software"
+  ],
+  "sintomas": [
+   "Pérdida de potencia, acelera con pereza",
+   "Modo de emergencia, potencia limitada",
+   "Testigo de falla del motor encendido",
+   "Silbido o soplido en las mangueras del turbo al acelerar"
+  ],
+  "decile_al_mecanico": "Que revise mangueras, abrazaderas e intercooler buscando pérdidas, y el estado del turbo, la wastegate y el sensor de presión."
+ },
+ {
+  "code": "P0300",
+  "titulo": "Falla de encendido aleatoria o en varios cilindros",
+  "que_es": "La computadora detecta que uno o más cilindros no están explotando bien (el motor \"falla\"), pero no puede atribuirlo a uno solo. Si el testigo parpadea, el problema puede dañar el catalizador. Las causas suelen ser generales: entradas de aire, bujías gastadas, presión o calidad del combustible, o la distribución.",
+  "causas": [
+   "Entrada de aire (pérdida de vacío, ventilación del cárter, junta de admisión)",
+   "Bujías gastadas o incorrectas en varios cilindros, bobinas con falla",
+   "Presión de combustible baja o alta, combustible contaminado",
+   "Distribución (cadena estirada), válvulas o compresión baja en varios cilindros",
+   "Detección falsa: rueda fónica o polea, caminos rotos, vibraciones, software"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise bujías y bobinas, busque entradas de aire, controle presión de combustible y compresión, y la distribución."
+ },
+ {
+  "code": "P0301",
+  "titulo": "Falla de encendido en el cilindro 1",
+  "que_es": "La computadora detecta que el cilindro 1 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 1 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 1 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 1 tapado o con pérdida",
+   "Baja compresión en el cilindro 1 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 1, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0302",
+  "titulo": "Falla de encendido en el cilindro 2",
+  "que_es": "La computadora detecta que el cilindro 2 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 2 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 2 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 2 tapado o con pérdida",
+   "Baja compresión en el cilindro 2 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 2, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0303",
+  "titulo": "Falla de encendido en el cilindro 3",
+  "que_es": "La computadora detecta que el cilindro 3 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 3 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 3 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 3 tapado o con pérdida",
+   "Baja compresión en el cilindro 3 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 3, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0304",
+  "titulo": "Falla de encendido en el cilindro 4",
+  "que_es": "La computadora detecta que el cilindro 4 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 4 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 4 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 4 tapado o con pérdida",
+   "Baja compresión en el cilindro 4 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 4, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0305",
+  "titulo": "Falla de encendido en el cilindro 5",
+  "que_es": "La computadora detecta que el cilindro 5 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 5 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 5 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 5 tapado o con pérdida",
+   "Baja compresión en el cilindro 5 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 5, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0306",
+  "titulo": "Falla de encendido en el cilindro 6",
+  "que_es": "La computadora detecta que el cilindro 6 no está explotando bien (el motor \"falla\"). Si el testigo parpadea, puede dañar el catalizador. Lo habitual es la bobina o la bujía de ese cilindro, su inyector o baja compresión. Una prueba rápida es cambiar la bobina con la de otro cilindro y ver si la falla se mueve.",
+  "causas": [
+   "Bobina del cilindro 6 con falla (bobina, ficha, masa)",
+   "Bujía del cilindro 6 gastada, con hollín, rajada o mal calibrada",
+   "Inyector del cilindro 6 tapado o con pérdida",
+   "Baja compresión en el cilindro 6 (válvula, aros, junta de tapa) o entrada de aire cercana",
+   "Agua o aceite en el pozo de la bujía"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido, parpadea si puede dañar el catalizador",
+   "Ralentí irregular, tironeos, vibraciones",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Olor a nafta sin quemar, mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 6, su inyector y la compresión de ese cilindro."
+ },
+ {
+  "code": "P0320",
+  "titulo": "Circuito de entrada de vueltas del motor (encendido/distribuidor)",
+  "que_es": "Indica un problema con la señal de vueltas del motor, que hoy normalmente viene del sensor del cigüeñal. La computadora detecta que la señal es ilógica o tiene dientes de más o de menos. El motor puede cortarse un instante o tironear.",
+  "causas": [
+   "Sensor de cigüeñal o de distribuidor con falla o mal separado",
+   "Cableado, ficha o blindaje con problemas (falso contacto, interferencias)",
+   "Rueda fónica dañada o sucia (diente faltante, viruta metálica)",
+   "Módulo de encendido con falla en autos viejos",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "El motor se corta o titubea por momentos",
+   "Problemas de arranque, cuentavueltas que salta",
+   "Potencia reducida en aceleradores electrónicos"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de cigüeñal, su ficha y cableado, y el estado de la rueda fónica."
+ },
+ {
+  "code": "P0325",
+  "titulo": "Circuito del sensor de detonación A",
+  "que_es": "El sensor de detonación está atornillado al block y \"escucha\" si el motor cascabelea. Este código indica que su circuito está abierto o la señal es demasiado débil. Como protección, la computadora atrasa el encendido: se nota menos potencia y más consumo.",
+  "causas": [
+   "Cableado o ficha pelado, cortado o sulfatado (el sensor suele estar bajo el múltiple de admisión)",
+   "Sensor de detonación dañado (rajado, humedad, calor)",
+   "Sensor flojo o con torque incorrecto",
+   "Software del motor",
+   "Falla en la entrada de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Pérdida de potencia, respuesta lenta",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de detonación, su ajuste, ficha y cableado."
+ },
+ {
+  "code": "P0327",
+  "titulo": "Sensor de detonación A: señal baja",
+  "que_es": "El sensor de detonación \"escucha\" si el motor cascabelea. Este código indica que el cable de señal o de retorno está en corto a masa. Como protección, la computadora atrasa el encendido: se nota menos potencia y más consumo.",
+  "causas": [
+   "Cable de señal o retorno pelado y tocando masa",
+   "Humedad o sulfato en la ficha o el sensor",
+   "Sensor dañado por dentro (falla de serie en algunos modelos)",
+   "Falla interna de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Pérdida de potencia, respuesta lenta",
+   "Mayor consumo"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de detonación, su ficha y el cableado buscando un corto a masa."
+ },
+ {
+  "code": "P0335",
+  "titulo": "Circuito del sensor de posición del cigüeñal A",
+  "que_es": "El sensor de cigüeñal le dice a la computadora las vueltas y la posición del motor para inyectar y encender. Este código indica que no llegan pulsos aunque el motor gira. Sin esa señal el motor se apaga o no arranca. Es típico que el sensor falle en caliente y vuelva a andar al enfriarse.",
+  "causas": [
+   "Sensor de cigüeñal dañado (calor, antigüedad; típico que falle en caliente)",
+   "Ficha o cableado sulfatado, pelado, empapado de aceite o cortado",
+   "Alimentación de 5 V en corto por otro sensor",
+   "Rueda fónica dañada, floja o con viruta; separación incorrecta tras un trabajo",
+   "Computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "El motor gira pero no arranca",
+   "Se apaga andando o en ralentí",
+   "En caliente no arranca y vuelve a arrancar al enfriarse",
+   "El cuentavueltas se cae, testigo de falla del motor encendido"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de cigüeñal, su ficha, cableado y la rueda fónica."
+ },
+ {
+  "code": "P0336",
+  "titulo": "Sensor de posición del cigüeñal A: fuera de rango o mal funcionamiento",
+  "que_es": "El sensor de cigüeñal manda pulsos, pero su patrón no tiene sentido (faltan o sobran dientes, o la computadora pierde la sincronización). El resultado son fallas, tironeos y cortes breves del motor.",
+  "causas": [
+   "Rueda fónica dañada, torcida, floja o con viruta entre los dientes",
+   "Señal del sensor débil o con ruido (separación, antigüedad)",
+   "Interferencias, mala masa o blindaje",
+   "Rueda fónica o volante incorrecto colocado tras una reparación",
+   "Falso contacto en la ficha"
+  ],
+  "sintomas": [
+   "Fallas, tironeos, motor irregular",
+   "El motor se apaga de vez en cuando",
+   "Cuesta arrancar",
+   "Testigo de falla del motor encendido, pueden sumarse códigos de falla de encendido"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de cigüeñal, la rueda fónica, la ficha y las masas."
+ },
+ {
+  "code": "P0340",
+  "titulo": "Circuito del sensor de posición del árbol de levas A (banco 1 o sensor único)",
+  "que_es": "El sensor de árbol de levas le dice a la computadora en qué tiempo está cada cilindro. Este código indica que no llegan pulsos (o llegan muy pocos) aunque el cigüeñal gira. El motor suele seguir andando, pero tarda más en arrancar y pierde potencia.",
+  "causas": [
+   "Sensor de árbol de levas dañado (calor, humedad)",
+   "Ficha o cableado sulfatado o cortado, alimentación de 5 V alterada",
+   "Rueda dentada del árbol de levas dañada, floja o mal separada",
+   "Distribución salteada o mal armada",
+   "Humedad en el aceite por viajes cortos (algunos híbridos)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Tarda más en arrancar",
+   "Pérdida de potencia",
+   "Ralentí irregular, a veces se apaga"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de árbol de levas, su ficha, cableado y la puesta a punto de la distribución."
+ },
+ {
+  "code": "P0341",
+  "titulo": "Sensor de posición del árbol de levas A: fuera de rango o mal funcionamiento (banco 1 o sensor único)",
+  "que_es": "El sensor de árbol de levas manda pulsos, pero su cantidad o patrón no coincide con el cigüeñal. La computadora no sabe bien la posición del árbol de levas, desactiva la distribución variable y puede costar arrancar.",
+  "causas": [
+   "Sensor con interferencias o señal débil, separación incorrecta",
+   "Rueda dentada del regulador dañada o mal colocada",
+   "Falla en ficha o cableado (sulfato, interferencias)",
+   "Señal del cigüeñal alterada"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Tarda más en arrancar",
+   "Pérdida de potencia",
+   "Ralentí irregular, a veces se apaga"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de árbol de levas, su ficha y cableado, y la sincronización con el cigüeñal."
+ },
+ {
+  "code": "P0351",
+  "titulo": "Circuito de mando primario de la bobina de encendido A abierto",
+  "que_es": "Los motores modernos tienen una bobina por cilindro. Este código indica que el cable de mando de la bobina A (normalmente la del cilindro 1) está cortado o con mucha resistencia. Ese cilindro falla y la computadora puede cortarle la inyección; seguir manejando así arriesga el catalizador.",
+  "causas": [
+   "Bobina A dañada",
+   "Ficha de la bobina sulfatada, floja o con un pin abierto",
+   "Cable de mando, alimentación o masa cortado o pelado",
+   "Fusible o relé de alimentación de las bobinas (en ese caso suele haber varios códigos)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular en el cilindro 1, muchas veces con P0301",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Cilindro desactivado, riesgo para el catalizador si se sigue manejando"
+  ],
+  "decile_al_mecanico": "Que revise la bobina del cilindro 1, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0352",
+  "titulo": "Circuito de mando primario de la bobina de encendido B abierto",
+  "que_es": "Los motores modernos tienen una bobina por cilindro. Este código indica que el cable de mando de la bobina B (normalmente la del cilindro 2) está cortado o con mucha resistencia. Ese cilindro falla y la computadora puede cortarle la inyección; seguir manejando así arriesga el catalizador.",
+  "causas": [
+   "Bobina B dañada",
+   "Ficha de la bobina sulfatada, floja o con un pin abierto",
+   "Cable de mando, alimentación o masa cortado o pelado",
+   "Fusible o relé de alimentación de las bobinas (en ese caso suele haber varios códigos)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular en el cilindro 2, muchas veces con P0302",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Cilindro desactivado, riesgo para el catalizador si se sigue manejando"
+  ],
+  "decile_al_mecanico": "Que revise la bobina del cilindro 2, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0353",
+  "titulo": "Circuito de mando primario de la bobina de encendido C abierto",
+  "que_es": "Los motores modernos tienen una bobina por cilindro. Este código indica que el cable de mando de la bobina C (normalmente la del cilindro 3) está cortado o con mucha resistencia. Ese cilindro falla y la computadora puede cortarle la inyección; seguir manejando así arriesga el catalizador.",
+  "causas": [
+   "Bobina C dañada",
+   "Ficha de la bobina sulfatada, floja o con un pin abierto",
+   "Cable de mando, alimentación o masa cortado o pelado",
+   "Fusible o relé de alimentación de las bobinas (en ese caso suele haber varios códigos)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular en el cilindro 3, muchas veces con P0303",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Cilindro desactivado, riesgo para el catalizador si se sigue manejando"
+  ],
+  "decile_al_mecanico": "Que revise la bobina del cilindro 3, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0354",
+  "titulo": "Circuito de mando primario de la bobina de encendido D abierto",
+  "que_es": "Los motores modernos tienen una bobina por cilindro. Este código indica que el cable de mando de la bobina D (normalmente la del cilindro 4) está cortado o con mucha resistencia. Ese cilindro falla y la computadora puede cortarle la inyección; seguir manejando así arriesga el catalizador.",
+  "causas": [
+   "Bobina D dañada",
+   "Ficha de la bobina sulfatada, floja o con un pin abierto",
+   "Cable de mando, alimentación o masa cortado o pelado",
+   "Fusible o relé de alimentación de las bobinas (en ese caso suele haber varios códigos)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Falla de encendido y motor irregular en el cilindro 4, muchas veces con P0304",
+   "Pérdida de potencia, tironeos al acelerar",
+   "Cilindro desactivado, riesgo para el catalizador si se sigue manejando"
+  ],
+  "decile_al_mecanico": "Que revise la bobina del cilindro 4, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0380",
+  "titulo": "Circuito A de bujías de precalentamiento",
+  "que_es": "Las bujías de precalentamiento ayudan a arrancar los motores diésel en frío. Este código indica una falla en el circuito A (un grupo de bujías, un relé o el módulo que las controla). El síntoma típico es que cuesta arrancar en frío.",
+  "causas": [
+   "Bujía(s) de precalentamiento del circuito A quemadas",
+   "Módulo o relé de precalentamiento con falla",
+   "Falla en cableado o fichas (línea de retorno, ficha de bujía, alimentación)",
+   "Falta alimentación del módulo (fusible)"
+  ],
+  "sintomas": [
+   "Cuesta arrancar en frío, hay que darle mucho arranque",
+   "Humo blanco o azul y motor irregular después de arrancar en frío",
+   "Testigo de precalentamiento o de falla del motor encendido o parpadeando"
+  ],
+  "decile_al_mecanico": "Que revise las bujías de precalentamiento, el relé o módulo de precalentamiento, el fusible y el cableado."
+ },
+ {
+  "code": "P0381",
+  "titulo": "Circuito del testigo de precalentamiento abierto",
+  "que_es": "Este código indica que el testigo de precalentamiento del tablero (la \"resistencia\" en diésel) no se enciende cuando debería, por ejemplo por un circuito cortado o una lámpara quemada. No hay modo de emergencia; el riesgo es arrancar antes de tiempo en frío.",
+  "causas": [
+   "Cable de mando cortado o falla de ficha entre la computadora y el tablero",
+   "Lámpara o LED del tablero quemado",
+   "Tablero con falla o problema de comunicación",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "El testigo de precalentamiento no se enciende al dar contacto",
+   "Testigo de falla del motor encendido",
+   "Se arranca antes de tiempo en frío"
+  ],
+  "decile_al_mecanico": "Que revise el testigo de precalentamiento del tablero y el cableado hasta la computadora."
+ },
+ {
+  "code": "P0400",
+  "titulo": "Flujo de recirculación de gases de escape (EGR) A",
+  "que_es": "El sistema EGR devuelve parte del gas de escape a la admisión para bajar la temperatura de combustión y la contaminación. Este código indica una falla general en el caudal de la EGR, sin decir si es poco o mucho. Normalmente la EGR queda desactivada.",
+  "causas": [
+   "Conductos o válvula EGR con carbonilla",
+   "Válvula EGR dura o con falla",
+   "Pérdida en la admisión o en el caño de la EGR",
+   "Sensor MAP o caudalímetro impreciso"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Cascabeleo al acelerar o ralentí irregular",
+   "Más emisiones, puede no pasar la verificación de gases"
+  ],
+  "decile_al_mecanico": "Que revise y limpie la válvula EGR y sus conductos, y controle pérdidas y los sensores MAP/MAF."
+ },
+ {
+  "code": "P0401",
+  "titulo": "Flujo insuficiente de la EGR A",
+  "que_es": "El sistema EGR devuelve parte del gas de escape a la admisión para bajar la contaminación. Este código indica que está recirculando muy poco gas. En diésel suele ser una válvula o enfriador de EGR con carbonilla; en nafteros, conductos tapados.",
+  "causas": [
+   "Conductos, válvula o enfriador de EGR con carbonilla",
+   "Válvula EGR dañada o trabada cerrada",
+   "En Ford: sensor DPFE o sus mangueras tapadas, rajadas o invertidas",
+   "Diésel: caudalímetro descalibrado o pérdida de aire después del turbo",
+   "Control por vacío de la válvula con falla"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Cascabeleo al acelerar (nafta)",
+   "Más emisiones, puede no pasar la verificación de gases",
+   "Muchas veces sin síntomas notables"
+  ],
+  "decile_al_mecanico": "Que revise y limpie la válvula EGR, sus conductos y el enfriador de EGR."
+ },
+ {
+  "code": "P0402",
+  "titulo": "Flujo excesivo de la EGR A",
+  "que_es": "El sistema EGR devuelve parte del gas de escape a la admisión. Este código indica que recircula demasiado gas, o que pasa gas aunque la válvula debería estar cerrada. En nafteros el ralentí es irregular o el motor se apaga; en diésel larga humo y puede perder potencia.",
+  "causas": [
+   "Válvula EGR trabada abierta, suciedad en el asiento",
+   "En Ford: sensor DPFE descalibrado o manguera mal puesta",
+   "Diésel: pérdida de aire entre caudalímetro y turbo, caudalímetro descalibrado",
+   "El control de la válvula la abre sin querer"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Ralentí irregular o se apaga (nafta)",
+   "Tironeos a carga parcial",
+   "Diésel: humo negro, pérdida de potencia"
+  ],
+  "decile_al_mecanico": "Que revise que la válvula EGR cierre bien (limpieza o cambio) y controle el caudalímetro y su mando."
+ },
+ {
+  "code": "P0403",
+  "titulo": "Circuito de mando de la EGR A abierto",
+  "que_es": "Indica una falla eléctrica en el mando de la válvula EGR (el sistema que devuelve gas de escape a la admisión), normalmente un circuito cortado. La EGR queda desactivada por el resto del viaje; en general no se pierde potencia.",
+  "causas": [
+   "Ficha de la válvula EGR sulfatada o floja",
+   "Cable de mando o de alimentación cortado",
+   "Bobina o motor de la válvula EGR quemado",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "EGR desactivada: cascabeleo (nafta) o más emisiones",
+   "Normalmente sin pérdida de potencia"
+  ],
+  "decile_al_mecanico": "Que revise la válvula EGR, su ficha y el cableado."
+ },
+ {
+  "code": "P0404",
+  "titulo": "Circuito de mando de la EGR A: fuera de rango o mal funcionamiento",
+  "que_es": "La computadora compara la posición pedida de la válvula EGR con la real y detecta que no coinciden: la válvula está trabada, con carbonilla o su motor no tiene fuerza. La EGR queda desactivada.",
+  "causas": [
+   "Válvula con carbonilla o dura",
+   "Mecanismo de la válvula (motor, engranajes) gastado",
+   "Sensor de posición de la válvula impreciso",
+   "Tensión de alimentación baja o falla de masa"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "EGR desactivada",
+   "Ralentí irregular o tironeos si la válvula queda abierta",
+   "Diésel: posible potencia reducida"
+  ],
+  "decile_al_mecanico": "Que revise y limpie o cambie la válvula EGR, y controle su alimentación y masa."
+ },
+ {
+  "code": "P0405",
+  "titulo": "Sensor A de la EGR: señal baja",
+  "que_es": "El sensor A de la EGR suele ser el sensor de posición de la propia válvula (en Ford viejos, el sensor DPFE). Su señal está por debajo del mínimo, por un corto a masa o un cable cortado. La EGR queda desactivada.",
+  "causas": [
+   "Cable o ficha de la válvula EGR cortado o a masa",
+   "Sensor de posición de la válvula EGR dañado (suele venir junto con la válvula)",
+   "Ford viejos: sensor DPFE dañado",
+   "Alimentación de 5 V compartida en corto"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "EGR desactivada",
+   "Diésel: posible potencia reducida",
+   "Por lo demás casi no se nota"
+  ],
+  "decile_al_mecanico": "Que revise la válvula EGR con su sensor de posición, la ficha y el cableado."
+ },
+ {
+  "code": "P0420",
+  "titulo": "Eficiencia del catalizador por debajo del límite (banco 1)",
+  "que_es": "La computadora controla si el catalizador del banco 1 sigue limpiando bien los gases, comparando las sondas lambda de antes y después. Este código indica que ya no limpia lo suficiente. Muchas veces el auto anda igual, pero el catalizador está gastado o contaminado (por ejemplo, porque el motor consume aceite).",
+  "causas": [
+   "Catalizador gastado o contaminado (consumo de aceite, silicona, refrigerante)",
+   "Catalizador recalentado por fallas de encendido o mezcla rica",
+   "Sonda lambda trasera lenta, sucia o inadecuada",
+   "Pérdida de escape antes o en la sonda trasera",
+   "Diésel: catalizador de oxidación con hollín o contaminado"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido; muchas veces el auto anda normal",
+   "No pasa la verificación de gases",
+   "Ruido de sonajero o pérdida de potencia si el catalizador se desarmó"
+  ],
+  "decile_al_mecanico": "Que revise el catalizador, la sonda lambda trasera, pérdidas de escape y si el motor consume aceite o tiene fallas de encendido."
+ },
+ {
+  "code": "P0421",
+  "titulo": "Eficiencia del catalizador 1 por debajo del límite (banco 1)",
+  "que_es": "El catalizador 1 es el primero en el escape del banco 1, el que está cerca del motor y se calienta primero al arrancar. Este código indica que ya no limpia los gases lo suficiente.",
+  "causas": [
+   "Catalizador cercano al motor gastado, recalentado o desarmado",
+   "Fallas de encendido o mezcla rica que lo dañaron",
+   "Sonda después del catalizador lenta o con falla",
+   "Software de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido; muchas veces el auto anda normal",
+   "No pasa la verificación de gases",
+   "Ruido de sonajero o pérdida de potencia si el catalizador se desarmó"
+  ],
+  "decile_al_mecanico": "Que revise el catalizador cercano al motor, su sonda lambda y si hubo fallas de encendido o mezcla rica."
+ },
+ {
+  "code": "P0430",
+  "titulo": "Eficiencia del catalizador por debajo del límite (banco 2)",
+  "que_es": "Es lo mismo que P0420 pero para el catalizador del banco 2 (solo en motores en V o bóxer con un catalizador por lado). La computadora compara las sondas de antes y después y detecta que el catalizador ya no limpia lo suficiente.",
+  "causas": [
+   "Catalizador gastado o contaminado (consumo de aceite, silicona, refrigerante)",
+   "Catalizador recalentado por fallas de encendido o mezcla rica",
+   "Sonda lambda trasera lenta, sucia o inadecuada",
+   "Pérdida de escape antes o en la sonda trasera"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido; muchas veces el auto anda normal",
+   "No pasa la verificación de gases",
+   "Ruido de sonajero o pérdida de potencia si el catalizador se desarmó"
+  ],
+  "decile_al_mecanico": "Que revise el catalizador del banco 2, su sonda lambda trasera y pérdidas de escape."
+ },
+ {
+  "code": "P0440",
+  "titulo": "Sistema de control de vapores de combustible (EVAP)",
+  "que_es": "El sistema EVAP junta los vapores de nafta del tanque en un canister (filtro de carbón) y después el motor los quema. Este código indica una falla general en ese sistema: una pérdida, un problema de caudal o de algún componente. No afecta el manejo.",
+  "causas": [
+   "Tapa del tanque con pérdida, floja o incorrecta",
+   "Válvula de purga con pérdida o trabada",
+   "Mangueras del EVAP, canister o válvula de ventilación con pérdida o rajadas",
+   "Software de la computadora"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Posible leve olor a nafta",
+   "No pasa la verificación de gases",
+   "No cambia el manejo"
+  ],
+  "decile_al_mecanico": "Que revise la tapa del tanque, la válvula de purga, el canister y las mangueras del sistema de vapores."
+ },
+ {
+  "code": "P0441",
+  "titulo": "Sistema EVAP: caudal de purga incorrecto",
+  "que_es": "El sistema EVAP junta los vapores de nafta en un canister y el motor los aspira por una válvula de purga. Este código indica que el caudal de purga no es el esperado: muy poco, o hay paso aunque la válvula debería estar cerrada.",
+  "causas": [
+   "Válvula de purga trabada abierta o que no cierra bien",
+   "Válvula de purga trabada cerrada, manguera tapada, doblada o suelta",
+   "Bomba de detección de pérdidas con falla (VW)",
+   "Canister saturado o dañado, válvula antirretorno de purga con falla (turbo)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Ralentí irregular o cuesta arrancar después de cargar combustible",
+   "Olor a nafta",
+   "Posibles códigos de mezcla"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de purga del canister, sus mangueras y el canister."
+ },
+ {
+  "code": "P0442",
+  "titulo": "Sistema EVAP: pérdida pequeña detectada",
+  "que_es": "El sistema EVAP junta los vapores de nafta del tanque para que no salgan al ambiente. Este código indica una pérdida pequeña en ese sistema. La causa más común es la tapa del tanque gastada o mal cerrada. No afecta el manejo.",
+  "causas": [
+   "Burlete de la tapa del tanque gastado, tapa incorrecta o mal cerrada",
+   "Mangueras del EVAP rajadas o porosas, conexiones con pérdida",
+   "Válvula de purga o de ventilación que no cierra",
+   "Bomba de detección de pérdidas con pérdida (VW/Audi)",
+   "Boca de carga oxidada, junta del tanque o del flotante con pérdida"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Posible leve olor a nafta",
+   "No pasa la verificación de gases",
+   "No cambia el manejo"
+  ],
+  "decile_al_mecanico": "Que revise la tapa del tanque y busque pérdidas en mangueras, válvulas y boca de carga del sistema de vapores."
+ },
+ {
+  "code": "P0443",
+  "titulo": "Circuito de la válvula de purga A del sistema EVAP",
+  "que_es": "Indica una falla eléctrica en la válvula de purga del canister, que deja pasar los vapores de nafta al motor. Mientras tanto se deja de purgar el canister y no se hacen las pruebas de pérdidas.",
+  "causas": [
+   "Ficha de la válvula de purga sulfatada, floja o desconectada",
+   "Bobina de la válvula de purga cortada o en corto",
+   "Cable de mando cortado o pelado, o falta alimentación (fusible, relé principal)",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Posible olor a nafta",
+   "No se hace la prueba de pérdidas del EVAP"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de purga del canister, su ficha, cableado y fusible."
+ },
+ {
+  "code": "P0446",
+  "titulo": "Circuito de control de ventilación del sistema EVAP",
+  "que_es": "La válvula de ventilación del canister normalmente está abierta y se cierra para la prueba de pérdidas. Según la marca, este código indica una falla eléctrica en esa válvula o que la ventilación está tapada. Si está tapada, cuesta cargar combustible.",
+  "causas": [
+   "Válvula o filtro de ventilación tapado por tierra, polvo o agua",
+   "Válvula de ventilación con falla eléctrica (bobina cortada o en corto)",
+   "Ficha o cable de la válvula sulfatado o cortado",
+   "Canister tapado con carbón o líquido (por llenar de más el tanque)",
+   "Manguera de ventilación doblada o tapada (por ejemplo, por un nido de insectos)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Problemas al cargar combustible, el surtidor corta antes de tiempo",
+   "Silbido al abrir la tapa del tanque (vacío)",
+   "No se hace la prueba de pérdidas del EVAP"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de ventilación del canister, su filtro, manguera, ficha y cableado."
+ },
+ {
+  "code": "P0449",
+  "titulo": "Circuito de la válvula de ventilación del sistema EVAP abierto",
+  "que_es": "Indica que el circuito eléctrico de la válvula de ventilación del canister está cortado. No se puede hacer la prueba de pérdidas del sistema de vapores, pero normalmente el manejo no cambia.",
+  "causas": [
+   "Ficha de la válvula de ventilación (suele estar bajo el auto, cerca del canister o el tanque) sulfatada o floja",
+   "Bobina de la válvula cortada",
+   "Alimentación (fusible) o cable de mando cortado",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "No se hace la prueba de pérdidas del EVAP",
+   "Normalmente no cambia el manejo"
+  ],
+  "decile_al_mecanico": "Que revise la válvula de ventilación del canister, su ficha, fusible y cableado."
+ },
+ {
+  "code": "P0455",
+  "titulo": "Sistema EVAP: pérdida grande detectada",
+  "que_es": "El sistema EVAP junta los vapores de nafta del tanque. Este código indica una pérdida grande o que no se logra hacer vacío en el sistema. Lo más típico es la tapa del tanque floja o faltante, o una manguera suelta. También puede ser una válvula de purga trabada cerrada.",
+  "causas": [
+   "Tapa del tanque faltante, mal cerrada o con el burlete dañado",
+   "Manguera suelta o rajada (canister, boca de carga, línea de purga)",
+   "Válvula de ventilación trabada abierta o de purga trabada cerrada",
+   "Canister o boca de carga rajados u oxidados"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (a veces aviso de revisar la tapa del tanque)",
+   "Posible olor a nafta",
+   "No pasa la verificación de gases"
+  ],
+  "decile_al_mecanico": "Que revise la tapa del tanque, las mangueras del canister y las válvulas de purga y ventilación."
+ },
+ {
+  "code": "P0456",
+  "titulo": "Sistema EVAP: pérdida muy pequeña detectada",
+  "que_es": "El sistema EVAP junta los vapores de nafta del tanque. Este código indica una pérdida muy pequeña (alrededor de medio milímetro). Suele aparecer recién después de muchos viajes y depende del clima. No afecta el manejo.",
+  "causas": [
+   "Burlete de la tapa del tanque gastado o tapa mal cerrada",
+   "Válvula de purga o de ventilación que no cierra bien",
+   "Mangueras u o-rings porosos, fisura fina en canister o boca de carga",
+   "Bomba de detección de pérdidas con pérdida (VW/Audi)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido (a veces aviso de revisar la tapa del tanque)",
+   "Posible olor a nafta",
+   "No pasa la verificación de gases"
+  ],
+  "decile_al_mecanico": "Que revise la tapa del tanque y haga una prueba de humo del sistema de vapores para encontrar la pérdida."
+ },
+ {
+  "code": "P0480",
+  "titulo": "Circuito de control del electroventilador 1",
+  "que_es": "La computadora enciende el electroventilador del radiador mediante un relé o un módulo. Este código indica una falla en ese circuito de mando. Si el electroventilador no anda, el motor puede recalentar en el tránsito y el aire acondicionado enfría poco estando parado.",
+  "causas": [
+   "Relé del electroventilador o módulo de control dañado",
+   "Ficha del electroventilador o del relé sulfatada, con agua o con un pin salido",
+   "Cable de mando cortado o a masa",
+   "Motor o conjunto del electroventilador dañado",
+   "Falla en la computadora del motor (ECM)"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "El electroventilador no anda o anda siempre",
+   "Recalentamiento parado o en el tránsito",
+   "El aire acondicionado enfría poco parado"
+  ],
+  "decile_al_mecanico": "Que revise el electroventilador, su relé o módulo, fusibles, fichas y cableado."
+ },
+ {
+  "code": "P0500",
+  "titulo": "Circuito del sensor de velocidad del vehículo A",
+  "que_es": "La señal de velocidad del auto puede venir de un sensor en la caja, de los sensores de rueda del ABS o por la red de comunicación (CAN). Este código indica una falla general en esa señal, por ejemplo que el auto se mueve pero la señal marca cero. Se desactiva el control de crucero.",
+  "causas": [
+   "Módulo ABS/ESP o sensor de rueda con falla",
+   "Sensor de velocidad o de salida de la caja dañado o sucio (viruta en el imán)",
+   "Cable o ficha cortado o en corto, sulfato",
+   "Falla de comunicación CAN",
+   "Medida de cubiertas o datos de diferencial mal programados"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Velocímetro que no marca o salta",
+   "Control de crucero no funciona",
+   "Caja automática que cambia brusco o mal"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de velocidad, los sensores de rueda del ABS, el cableado y la comunicación entre módulos."
+ },
+ {
+  "code": "P0501",
+  "titulo": "Sensor de velocidad del vehículo A: fuera de rango o mal funcionamiento",
+  "que_es": "La señal de velocidad del auto existe, pero no coincide con cómo se está manejando o da valores imposibles. Se compara, por ejemplo, con las vueltas del motor y el cambio puesto, o con los sensores de rueda. Se desactiva el control de crucero.",
+  "causas": [
+   "Sensor de rueda o anillo del ABS dañado o sucio",
+   "Medida de cubiertas, relación de diferencial o codificación incorrecta",
+   "Sensor con señal débil o rueda dentada dañada",
+   "Interferencias por blindaje o masa dañados"
+  ],
+  "sintomas": [
+   "Testigo de falla del motor encendido",
+   "Velocímetro que no marca o salta",
+   "Control de crucero no funciona",
+   "Caja automática que cambia brusco o mal"
+  ],
+  "decile_al_mecanico": "Que revise el sensor de velocidad, los sensores y anillos de rueda del ABS y que la medida de cubiertas sea la correcta."
+ },
+ {
+  "code": "P0505",
+  "titulo": "Sistema de control de ralentí",
+  "que_es": "La computadora controla las vueltas del motor en ralentí (en autos viejos con una válvula de ralentí; en los modernos, con la mariposa electrónica). Este código indica que no logra mantener el ralentí pedido. Lo más común es suciedad en la mariposa o en la válvula de ralentí, o entradas de aire.",
+  "causas": [
+   "Cuerpo de mariposa o válvula de ralentí sucio o engomado",
+   "Entrada de aire (mangueras, junta de admisión, ventilación del cárter)",
+   "Válvula de ralentí con falla mecánica o eléctrica",
+   "No se reiniciaron los valores aprendidos después de limpiar"
+  ],
+  "sintomas": [
+   "Ralentí que sube y baja, muy alto o muy bajo",
+   "El motor se apaga en ralentí o al soltar el acelerador",
+   "El sistema start-stop no funciona"
+  ],
+  "decile_al_mecanico": "Que limpie la mariposa o la válvula de ralentí, busque entradas de aire y haga el reaprendizaje del ralentí."
+ }
+]

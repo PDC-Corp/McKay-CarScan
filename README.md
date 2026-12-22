@@ -1,2 +1,40 @@
-# McKay-CarScan
-Escáner OBD2 para Windows para revisar autos usados
+# McKay CarScan
+
+Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
+
+- **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden (cuando el auto los informa).
+- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Datos en vivo** con gráficos, **ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
+- Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
+- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
+- **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
+- **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
+- **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
+- **Resumen visual**: dibujo del auto (sedán, hatchback o pickup) con las zonas coloreadas según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
+- **Relojes y gráficos**: RPM, velocidad, temperatura y batería con aguja; gráfico en vivo; gráficos del recorrido en la prueba de manejo.
+- **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
+
+La app solo lee. No borra errores ni modifica el auto.
+
+## Cómo está hecha
+
+| Parte | Dónde |
+|---|---|
+| Ventana (WPF, tema Daedalus de McKay System) | `app/McKayCarScan.ps1`, `app/ui/` |
+| Comunicación con el auto (C# 5, se compila en la PC la primera vez) | `app/core/` |
+| Base de códigos en español | `app/datos/`, armada con `herramientas/armar_codigos.py` |
+| Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
+| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
+
+En la carpeta `docs/` está el documento de traspaso.
+
+## Créditos
+
+- Base de códigos: [OBDex](https://github.com/foerbsnavi/OBDex) (CC0 1.0), traducida al español.
+- Ideas para leer las respuestas del ELM327: [python-OBD](https://github.com/brendan-w/python-OBD) y [pyobd](https://github.com/barracuda-fsh/pyobd). El código de esta app es propio y está escrito a partir de las normas SAE J1979 e ISO 15765-4.
+- Pruebas con un simulador: [ELM327-emulator](https://github.com/Ircama/ELM327-emulator) (CC BY-NC-SA 4.0). Se usa solo en las pruebas, no va dentro de la app.
+- Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
+- Pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). La tabla `ci/datos/obdb-lecturas.tsv` conserva esa licencia. Se usa solo en las pruebas, no va dentro de la app.
+- Diseño: McKay System (PDC).
+
+Copyright (c) 2026 PDC. Licencia GPL-3.0.

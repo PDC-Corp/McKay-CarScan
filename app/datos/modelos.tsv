@@ -1,0 +1,31 @@
+# McKay CarScan - cómo leer el modelo en el VIN. Se evalúa en orden: las filas más específicas van primero.
+# Fuentes: VINs reales de catálogos (partsouq), recalls (argentina.gob.ar, autoo.com.br), clubvw.org.au. "probable" = a confirmar.
+# wmi	posiciones	valor	marca	modelo	carroceria	anios	confianza	fuente_url
+8AJ	6-8	59G	Toyota	SW4	suv	2005-2015	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJYZ59G803067934
+8AJ	8	G	Toyota	Hilux	pickup	2005-2015	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJER32G884021429
+8AJ	7-8	FS	Toyota	SW4	suv	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJBA3FS591025604
+8AJ	7-8	CD	Toyota	Hilux	pickup	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJBA3CD0M1644683
+8AJ	7-8	DD	Toyota	Hilux	pickup	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJEB3DD3M4140913
+8AJ	7-8	CB	Toyota	Hilux	pickup	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJFA8CB7L2010096
+MR0	7-8	CD	Toyota	Hilux	pickup	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/MR0BA3CD300000300
+MR0	8	G	Toyota	Hilux	pickup	2005-2015	probable	https://partsouq.com/catalog/toyota/search/MR0HZ22G203506749
+AHT	7-8	CD	Toyota	Hilux	pickup	2016-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/AHTBA3CD706267500
+AHT	7-8	CC	Toyota	Hilux	pickup	2016-2026	probable	https://partsouq.com/catalog/toyota/search/AHTBA3CC006533625
+9BR	8	E	Toyota	Corolla	sedan	2008-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRBD48E8E2623844
+9BR	6-8	AAG	Toyota	Corolla Cross	suv	2021-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRK4AAG5N0048253
+9BR	4,6-8	K,9BT	Toyota	Etios	hatchback	2013-2024	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRK29BT3F0056501
+9BR	4,6-8	B,9BT	Toyota	Etios	sedan	2013-2024	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRB29BT7H2161145
+9BR	4,5-8	K,B3F3	Toyota	Yaris	hatchback	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRKB3F32N8158617
+9BR	4,5-8	B,B3F3	Toyota	Yaris	sedan	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRBB3F34S8310719
+8AF	4-5	BR	Ford	Ranger	pickup	2024-2027	confirmado	https://www.autoo.com.br/ford-faz-recall-da-ranger-2027-por-possivel-falha-nos-freios-veja-unidades-envolvidas/
+9BW	4-8	AL5BZ	Volkswagen	Polo	hatchback	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
+9BW	4-8	DL5BZ	Volkswagen	Virtus	sedan	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
+WV1	7-8	2H	Volkswagen	Amarok	pickup	2010-2022	confirmado	https://carsbat.com/en/detail/wv1zzz2hzkh008000-5cl7iu/
+8AW	7-8	2H	Volkswagen	Amarok	pickup	2010-2026	probable	https://clubvw.org.au/vwvin
+9BW	7-8	5Z	Volkswagen	Fox	hatchback	2004-2021	probable	https://clubvw.org.au/vwvin
+9BW	7-8	5U	Volkswagen	Gol Trend	hatchback	2008-2023	probable	sin fuente verificada (conocimiento previo)
+8AW	7-8	6K	Volkswagen	Polo Classic	sedan	1996-2009	probable	https://clubvw.org.au/vwvin
+3VW	7-8	1K	Volkswagen	Vento	sedan	2006-2010	probable	https://clubvw.org.au/vwvin
+3VW	7-8	16	Volkswagen	Vento	sedan	2011-2018	probable	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/Volkswagen/VIN_Codes
+9BW	7-8	C1	Volkswagen	T-Cross	suv	2019-2026	probable	https://clubvw.org.au/vwvin
+8AW	7-8	CL	Volkswagen	Taos	suv	2021-2026	probable	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/Volkswagen/VIN_Codes

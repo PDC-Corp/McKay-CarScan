@@ -1,0 +1,268 @@
+# McKay CarScan - motores por modelo (Argentina). Fuentes: Wikipedia, Parabrisas, Autocosmos, iProfesional. Años aproximados (±1). "INCIERTO" = dato a confirmar.
+# marca	modelo	anios	motor	combustible	cilindros	disposicion	turbo	carroceria	fuente_url
+Toyota	Hilux	2005-2015	2.7 VVT-i (2TR-FE)	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Toyota_Hilux
+Toyota	Hilux	2005-2015	2.5 D-4D (2KD-FTV)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Toyota_KD_engine
+Toyota	Hilux	2005-2015	3.0 D-4D (1KD-FTV)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Toyota_KD_engine
+Toyota	Hilux	2009-2012	4.0 V6 VVT-i (1GR-FE)	nafta	6	V	no	pickup	INCIERTO https://en.wikipedia.org/wiki/Toyota_GR_engine
+Toyota	Hilux	2016-2026	2.4 GD (2GD-FTV)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Toyota_GD_engine
+Toyota	Hilux	2016-2026	2.8 GD (1GD-FTV)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Toyota_GD_engine
+Toyota	Hilux	2016-2026	2.7 VVT-i (2TR-FE)	nafta	4	linea	no	pickup	https://www.autoblog.com.uy/2016/03/prueba-toyota-hilux-cabina-doble-27-vvt.html
+Toyota	Hilux	2024-2026	2.8 GD MHEV 48V (1GD-FTV)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Toyota_Hilux
+Toyota	SW4	2005-2015	3.0 D-4D (1KD-FTV)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/Toyota_Fortuner
+Toyota	SW4	2009-2015	4.0 V6 VVT-i (1GR-FE)	nafta	6	V	no	suv	https://en.wikipedia.org/wiki/Toyota_Fortuner
+Toyota	SW4	2012-2015	2.7 VVT-i (2TR-FE)	nafta	4	linea	no	suv	https://noticias.autocosmos.com.ar/2013/07/30/toyota-sw4-27-nafta-a-prueba
+Toyota	SW4	2016-2026	2.8 GD (1GD-FTV)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/Toyota_Fortuner
+Toyota	SW4	2016-2020	2.7 VVT-i (2TR-FE)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Toyota_Fortuner
+Toyota	Corolla	2005-2008	1.8 VVT-i (1ZZ-FE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_Corolla_(E120)
+Toyota	Corolla	2005-2008	2.0 D-4D (1CD-FTV)	diesel	4	linea	si	sedan	INCIERTO https://en.wikipedia.org/wiki/Toyota_Corolla_(E120)
+Toyota	Corolla	2008-2014	1.8 Dual VVT-i (2ZR-FE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_ZR_engine
+Toyota	Corolla	2011-2014	2.0 Dual VVT-i (3ZR-FE)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Toyota_ZR_engine
+Toyota	Corolla	2014-2019	1.8 Dual VVT-i (2ZR-FE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_Corolla_(E170)
+Toyota	Corolla	2020-2026	2.0 Dynamic Force (M20A-FKS)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_Dynamic_Force_engine
+Toyota	Corolla	2020-2026	1.8 Hybrid (2ZR-FXE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_ZR_engine
+Toyota	Etios	2013-2023	1.5 Dual VVT-i (2NR-FE)	nafta	4	linea	no	hatchback	https://noticias.autocosmos.com.ar/2013/07/11/toyota-etios-en-argentina-precios-equipamientos-y-mas
+Toyota	Etios	2013-2023	1.5 Dual VVT-i (2NR-FE)	nafta	4	linea	no	sedan	https://noticias.autocosmos.com.ar/2013/07/11/toyota-etios-en-argentina-precios-equipamientos-y-mas
+Toyota	Yaris	2018-2026	1.5 Dual VVT-iE (2NR-FBE)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Toyota_NR_engine
+Toyota	Yaris	2018-2026	1.5 Dual VVT-iE (2NR-FBE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Toyota_NR_engine
+Ford	Ranger	2005-2012	2.3 Duratec	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Ford_Ranger_(Americas)
+Ford	Ranger	2005-2008	2.8 Power Stroke (International HS)	diesel	4	linea	si	pickup	INCIERTO https://en.wikipedia.org/wiki/Ford_Ranger_(Americas)
+Ford	Ranger	2006-2012	3.0 Power Stroke (International/MWM)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Ford_Ranger_(Americas)
+Ford	Ranger	2012-2023	2.5 Duratec	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Ford_Ranger_(T6)
+Ford	Ranger	2012-2023	2.2 TDCi (Duratorq Puma)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Ford_Duratorq_engine
+Ford	Ranger	2012-2023	3.2 TDCi (Duratorq Puma)	diesel	5	linea	si	pickup	https://en.wikipedia.org/wiki/Ford_Duratorq_engine
+Ford	Ranger	2020-2022	2.0 EcoBlue BiTurbo (Raptor)	diesel	4	linea	si	pickup	INCIERTO https://en.wikipedia.org/wiki/Ford_Ranger_(T6)
+Ford	Ranger	2023-2026	2.0 SiT (Panther)	diesel	4	linea	si	pickup	https://parabrisas.perfil.com/noticias/novedades/la-nueva-ford-ranger-ya-se-vende-en-la-argentina.phtml
+Ford	Ranger	2023-2026	2.0 BiT (Panther biturbo)	diesel	4	linea	si	pickup	https://parabrisas.perfil.com/noticias/novedades/la-nueva-ford-ranger-ya-se-vende-en-la-argentina.phtml
+Ford	Ranger	2023-2026	3.0 V6 (Lion)	diesel	6	V	si	pickup	https://parabrisas.perfil.com/noticias/novedades/la-nueva-ford-ranger-ya-se-vende-en-la-argentina.phtml
+Ford	Ranger	2024-2026	3.0 V6 EcoBoost (Raptor)	nafta	6	V	si	pickup	https://en.wikipedia.org/wiki/Ford_Ranger_(P703)
+Ford	EcoSport	2005-2012	1.6 Zetec Rocam	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2005-2012	2.0 Duratec	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2005-2012	1.4 TDCi (PSA DV4)	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2012-2017	1.6 Sigma	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2012-2017	2.0 Duratec	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2012-2017	1.5 TDCi	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	EcoSport	2017-2021	1.5 Dragon (Ti-VCT)	nafta	3	linea	no	suv	https://en.wikipedia.org/wiki/Ford_Dragon_engine
+Ford	EcoSport	2017-2021	2.0 GDI Direct Flex	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Ford_EcoSport
+Ford	Ka	2005-2008	1.0 Zetec Rocam	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Ka
+Ford	Ka	2005-2014	1.6 Zetec Rocam	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Ka
+Ford	Ka	2016-2018	1.5 Sigma	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Ka
+Ford	Ka	2018-2021	1.5 Dragon	nafta	3	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Dragon_engine
+Ford	Ka sedán	2016-2018	1.5 Sigma	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Ford_Ka
+Ford	Ka sedán	2018-2021	1.5 Dragon	nafta	3	linea	no	sedan	https://en.wikipedia.org/wiki/Ford_Dragon_engine
+Ford	Fiesta	2005-2014	1.6 Zetec Rocam	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Fiesta_(fifth_generation)
+Ford	Fiesta	2005-2014	1.4 TDCi (PSA DV4)	diesel	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Ford_Fiesta_(fifth_generation)
+Ford	Fiesta	2011-2019	1.6 Sigma Ti-VCT	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Fiesta_(sixth_generation)
+Ford	Fiesta	2014-2017	1.0 EcoBoost	nafta	3	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Ford_EcoBoost_engine
+Ford	Fiesta	2011-2019	1.6 Sigma Ti-VCT (Fiesta sedán)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Ford_Fiesta_(sixth_generation)
+Ford	Focus	2005-2008	1.6 Zetec Rocam	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Ford_Focus_(first_generation)
+Ford	Focus	2005-2008	2.0 Zetec	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(first_generation)
+Ford	Focus	2005-2008	1.8 TDDi/TDCi (Endura-DI)	diesel	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(first_generation)
+Ford	Focus	2008-2013	1.6 Sigma	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(second_generation)
+Ford	Focus	2008-2013	2.0 Duratec	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(second_generation)
+Ford	Focus	2008-2013	1.8 TDCi	diesel	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(second_generation)
+Ford	Focus	2008-2013	2.0 Duratec (Focus sedán)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Ford_Focus_(second_generation)
+Ford	Focus	2013-2019	1.6 Sigma Ti-VCT	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(third_generation)
+Ford	Focus	2013-2019	2.0 GDI Duratec	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Ford_Focus_(third_generation)
+Ford	Focus	2013-2019	2.0 GDI Duratec (Focus sedán)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Ford_Focus_(third_generation)
+Ford	Territory	2020-2023	1.5 Turbo (JMC)	nafta	4	linea	si	suv	https://parabrisas.perfil.com/noticias/novedades/ford-lanzo-el-nuevo-territory-en-la-argentina.phtml
+Ford	Territory	2023-2026	1.8 EcoBoost	nafta	4	linea	si	suv	https://parabrisas.perfil.com/noticias/novedades/ford-lanzo-el-nuevo-territory-en-la-argentina.phtml
+Ford	Maverick	2022-2026	2.0 EcoBoost	nafta	4	linea	si	pickup	https://en.wikipedia.org/wiki/Ford_Maverick_(2022)
+Ford	Maverick	2023-2026	2.5 Hybrid (Duratec)	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Ford_Maverick_(2022)
+Volkswagen	Amarok	2010-2026	2.0 TDI (EA189, single turbo)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Volkswagen_Amarok
+Volkswagen	Amarok	2010-2026	2.0 BiTDI (EA189, biturbo)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Volkswagen_Amarok
+Volkswagen	Amarok	2017-2026	3.0 V6 TDI	diesel	6	V	si	pickup	https://en.wikipedia.org/wiki/Volkswagen_Amarok
+Volkswagen	Gol	2005-2014	1.4 (EA111)	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Gol	2005-2014	1.6 8v (EA111/AP)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Gol	2005-2010	1.9 SD	diesel	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Gol Trend	2008-2016	1.6 8v (EA111)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Gol Trend	2016-2023	1.6 MSI 16v (EA211)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Voyage	2009-2023	1.6 8v / 1.6 MSI (EA111/EA211)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Volkswagen_Gol
+Volkswagen	Suran	2006-2019	1.6 8v (EA111)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Fox
+Volkswagen	Suran	2017-2019	1.6 MSI 16v (EA211)	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Fox
+Volkswagen	Fox	2005-2021	1.6 8v (EA111) / 1.6 MSI	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Fox
+Volkswagen	Fox	2005-2009	1.9 SDI	diesel	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Fox
+Volkswagen	Vento	2006-2014	2.5 (EA855)	nafta	5	linea	no	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A5)
+Volkswagen	Vento	2006-2014	1.9 TDI	diesel	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A5)
+Volkswagen	Vento	2006-2014	2.0 TSI/TFSI (GLI)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A5)
+Volkswagen	Vento	2010-2014	2.0 TDI	diesel	4	linea	si	sedan	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A5)
+Volkswagen	Vento	2015-2018	1.4 TSI	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A6)
+Volkswagen	Vento	2015-2018	2.5 (EA855)	nafta	5	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A6)
+Volkswagen	Vento	2015-2018	2.0 TSI (GLI)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A6)
+Volkswagen	Vento	2019-2026	1.4 TSI (EA211)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A7)
+Volkswagen	Vento	2019-2026	2.0 TSI GLI (EA888)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A7)
+Volkswagen	Polo	2005-2014	1.6 8v (Polo Classic/9N)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk4
+Volkswagen	Polo	2005-2014	1.9 SDI/TDI	diesel	4	linea	si	sedan	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk4
+Volkswagen	Polo	2018-2026	1.6 MSI (EA211)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk6
+Volkswagen	Polo	2018-2023	1.4 TSI (GTS/Highline)	nafta	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk6
+Volkswagen	Polo	2020-2026	1.0 TSI (EA211)	nafta	3	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk6
+Volkswagen	Virtus	2018-2026	1.6 MSI (EA211)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Volkswagen_Virtus
+Volkswagen	Virtus	2020-2026	1.0 TSI (EA211)	nafta	3	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Virtus
+Volkswagen	Virtus	2018-2026	1.4 TSI (EA211, GTS/Exclusive)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Volkswagen_Virtus
+Volkswagen	T-Cross	2019-2026	1.6 MSI (EA211)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Volkswagen_T-Cross
+Volkswagen	T-Cross	2019-2026	1.0 TSI (EA211)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_T-Cross
+Volkswagen	T-Cross	2019-2026	1.4 TSI (EA211, Highline)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_T-Cross
+Volkswagen	Taos	2021-2026	1.4 TSI (EA211)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_Taos
+Volkswagen	Saveiro	2005-2010	1.6 8v / 1.9 SD	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Saveiro
+Volkswagen	Saveiro	2010-2026	1.6 8v (EA111) / 1.6 MSI (EA211)	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Volkswagen_Saveiro
+Volkswagen	Nivus	2021-2026	1.0 TSI (EA211)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_Nivus
+Volkswagen	Nivus	2024-2026	1.4 TSI (GTS)	nafta	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Volkswagen_Nivus
+Peugeot	206	2005-2010	1.4 8v (TU3)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_206
+Peugeot	206	2005-2010	1.6 16v (TU5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_206
+Peugeot	206	2005-2010	1.9 D (DW8)	diesel	4	linea	no	hatchback	https://en.wikipedia.org/wiki/PSA_DW_engine
+Peugeot	206	2005-2010	2.0 HDi (DW10)	diesel	4	linea	si	hatchback	https://en.wikipedia.org/wiki/PSA_DW_engine
+Peugeot	207	2008-2015	1.4 8v (TU3, 207 Compact)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_207
+Peugeot	207	2008-2015	1.6 16v (TU5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_207
+Peugeot	207	2008-2012	1.9 D (DW8)	diesel	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Peugeot_207
+Peugeot	207	2008-2015	1.4 / 1.6 (207 Compact sedán)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Peugeot_207
+Peugeot	208	2013-2020	1.5 8v	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Peugeot_208
+Peugeot	208	2013-2020	1.6 VTi 16v (EC5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_208
+Peugeot	208	2014-2020	1.6 THP (Prince, GT)	nafta	4	linea	si	hatchback	https://en.wikipedia.org/wiki/PSA_Prince_engine
+Peugeot	208	2017-2020	1.2 PureTech (EB2)	nafta	3	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/PSA_EB_engine
+Peugeot	208	2020-2026	1.6 VTi 16v (EC5)	nafta	4	linea	no	hatchback	https://www.iprofesional.com/autos/410157-ya-llega-el-nuevo-peugeot-208-en-que-se-renueva-y-que-motores-tendra-cada-version
+Peugeot	208	2023-2026	1.0 Turbo 200 (T200 Firefly)	nafta	3	linea	si	hatchback	https://www.iprofesional.com/autos/410157-ya-llega-el-nuevo-peugeot-208-en-que-se-renueva-y-que-motores-tendra-cada-version
+Peugeot	2008	2015-2023	1.6 VTi 16v (EC5)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Peugeot_2008
+Peugeot	2008	2015-2023	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Peugeot_2008
+Peugeot	2008	2024-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Peugeot_2008
+Peugeot	308	2012-2021	1.6 VTi 16v (EC5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Peugeot_308
+Peugeot	308	2012-2021	1.6 THP (Prince)	nafta	4	linea	si	hatchback	https://en.wikipedia.org/wiki/PSA_Prince_engine
+Peugeot	308	2012-2016	2.0 HDi (DW10)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Peugeot_308
+Peugeot	3008	2010-2016	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Peugeot_3008
+Peugeot	3008	2010-2016	2.0 HDi (DW10)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Peugeot_3008
+Peugeot	3008	2017-2026	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Peugeot_3008
+Peugeot	3008	2017-2022	2.0 BlueHDi (DW10)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Peugeot_3008
+Peugeot	Partner	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Peugeot_Partner
+Peugeot	Partner	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Peugeot_Partner
+Peugeot	Partner	2005-2012	1.9 D (DW8)	diesel	4	linea	no	utilitario	https://en.wikipedia.org/wiki/PSA_DW_engine
+Peugeot	Partner	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/PSA_DV_engine
+Citroën	C3	2005-2012	1.4 8v (TU3)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+Citroën	C3	2005-2012	1.6 16v (TU5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+Citroën	C3	2005-2010	1.4 HDi (DV4)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/PSA_DV_engine
+Citroën	C3	2013-2022	1.5 8v	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+Citroën	C3	2013-2022	1.6 VTi 16v (EC5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+Citroën	C3	2017-2022	1.2 PureTech 12v (EB2)	nafta	3	linea	no	hatchback	https://noticias.autocosmos.com.ar/2022/08/30/presentacion-nuevo-citroen-c3-2023-con-gama-que-viene-a-argentina
+Citroën	C3	2022-2026	1.6 VTi 16v (EC5)	nafta	4	linea	no	hatchback	https://noticias.autocosmos.com.ar/2022/08/30/presentacion-nuevo-citroen-c3-2023-con-gama-que-viene-a-argentina
+Citroën	C3	2024-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	hatchback	https://parabrisas.perfil.com/noticias/novedades/el-citroen-c3-tendra-motor-10-turbo-de-120-cv.phtml
+Citroën	C4	2007-2013	1.6 16v (TU5)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+Citroën	C4	2007-2013	2.0 16v (EW10)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+Citroën	C4	2007-2013	2.0 HDi (DW10)	diesel	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+Citroën	C4 Lounge	2013-2023	1.6 VTi (EC5)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_L
+Citroën	C4 Lounge	2013-2023	1.6 THP (Prince)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_L
+Citroën	C4 Lounge	2013-2018	1.6 HDi (DV6)	diesel	4	linea	si	sedan	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_L
+Citroën	C4 Cactus	2018-2024	1.6 VTi (EC5)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Cactus
+Citroën	C4 Cactus	2018-2024	1.6 THP (Prince)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Cactus
+Citroën	Berlingo	2005-2026	1.4 8v (TU3)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+Citroën	Berlingo	2005-2026	1.6 16v (TU5)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+Citroën	Berlingo	2005-2012	1.9 D (DW8)	diesel	4	linea	no	utilitario	https://en.wikipedia.org/wiki/PSA_DW_engine
+Citroën	Berlingo	2010-2026	1.6 HDi (DV6)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/PSA_DV_engine
+Fiat	Palio	2005-2017	1.4 Fire	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Palio
+Fiat	Palio	2005-2010	1.8 8v (GM Powertrain)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Palio
+Fiat	Palio	2005-2010	1.3 JTD Multijet	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Fiat_Palio
+Fiat	Palio	2005-2008	1.7 TD	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Fiat_Palio
+Fiat	Palio	2012-2017	1.6 16v E.torQ	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_E.torQ_engine
+Fiat	Siena	2005-2017	1.4 Fire	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Fiat_Siena
+Fiat	Siena	2005-2010	1.8 8v (GM Powertrain)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Fiat_Siena
+Fiat	Siena	2005-2010	1.3 JTD Multijet	diesel	4	linea	si	sedan	INCIERTO https://en.wikipedia.org/wiki/Fiat_Siena
+Fiat	Siena	2012-2017	1.6 16v E.torQ	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Fiat_E.torQ_engine
+Fiat	Uno	2005-2013	1.3 / 1.4 Fire (Uno Fire)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Uno
+Fiat	Uno	2011-2021	1.4 Fire Evo (Nuevo Uno/Way)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Uno
+Fiat	Uno	2017-2021	1.3 Firefly	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
+Fiat	Cronos	2018-2026	1.3 Firefly	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Fiat_Cronos
+Fiat	Cronos	2018-2022	1.8 E.torQ	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Fiat_Cronos
+Fiat	Argo	2017-2026	1.3 Firefly	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Argo
+Fiat	Argo	2017-2022	1.8 E.torQ	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Fiat_Argo
+Fiat	Toro	2016-2026	2.0 Multijet II	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Fiat_Toro
+Fiat	Toro	2016-2021	1.8 E.torQ	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Fiat_Toro
+Fiat	Toro	2022-2026	1.3 Turbo 270 (T270 Firefly)	nafta	4	linea	si	pickup	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
+Fiat	Strada	2005-2020	1.4 Fire	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2008-2020	1.6 16v E.torQ	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2005-2012	1.3 JTD Multijet / 1.7 TD	diesel	4	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2020-2026	1.3 Firefly	nafta	4	linea	no	pickupchica	https://en.wikipedia.org/wiki/Fiat_Strada
+Fiat	Strada	2024-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	pickupchica	https://en.wikipedia.org/wiki/FCA_Global_Small_Engine
+Fiat	Pulse	2021-2026	1.3 Firefly	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
+Fiat	Pulse	2021-2026	1.0 Turbo 200 (T200)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
+Fiat	Pulse	2022-2026	1.3 Turbo 270 (Abarth)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Pulse
+Chevrolet	Onix	2013-2019	1.4 SPE/4	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Onix	2020-2026	1.2 (CSS Prime)	nafta	3	linea	no	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Onix	2020-2026	1.0 Turbo (CSS Prime)	nafta	3	linea	si	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Onix Plus	2020-2026	1.2 (CSS Prime)	nafta	3	linea	no	sedan	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Onix Plus	2020-2026	1.0 Turbo (CSS Prime)	nafta	3	linea	si	sedan	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Prisma	2013-2019	1.4 SPE/4	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Chevrolet_Onix
+Chevrolet	Corsa	2005-2012	1.6 8v (Family I)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Corsa
+Chevrolet	Corsa	2005-2010	1.7 D (Isuzu)	diesel	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Chevrolet_Corsa
+Chevrolet	Corsa	2005-2012	1.8 8v (Corsa II)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Corsa
+Chevrolet	Classic	2010-2016	1.4 (Family I)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Chevrolet_Classic
+Chevrolet	Classic	2005-2010	1.6 8v (Family I)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Chevrolet_Classic
+Chevrolet	Cruze	2011-2016	1.8 Ecotec	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Chevrolet_Cruze
+Chevrolet	Cruze	2011-2016	2.0 VCDi	diesel	4	linea	si	sedan	https://en.wikipedia.org/wiki/Chevrolet_Cruze
+Chevrolet	Cruze	2016-2023	1.4 Turbo (Ecotec LE2)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Chevrolet_Cruze
+Chevrolet	Cruze	2016-2023	1.4 Turbo (Cruze 5 hatchback)	nafta	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Chevrolet_Cruze
+Chevrolet	S10	2005-2011	2.8 TD (MWM Sprint)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Chevrolet_S-10_(Brazil)
+Chevrolet	S10	2005-2011	2.4 Flexpower	nafta	4	linea	no	pickup	https://en.wikipedia.org/wiki/Chevrolet_S-10_(Brazil)
+Chevrolet	S10	2012-2026	2.8 Duramax (LWN)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Chevrolet_Colorado
+Chevrolet	S10	2012-2022	2.4 Flexpower	nafta	4	linea	no	pickup	INCIERTO https://en.wikipedia.org/wiki/Chevrolet_Colorado
+Chevrolet	Tracker	2013-2019	1.8 Ecotec	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Chevrolet_Trax
+Chevrolet	Tracker	2020-2026	1.2 Turbo (CSS Prime)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Chevrolet_Tracker
+Chevrolet	Spin	2012-2026	1.8 (Family I SPE/4)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Chevrolet_Spin
+Renault	Sandero	2008-2014	1.6 8v (K7M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_K-Type_engine
+Renault	Sandero	2008-2014	1.6 16v (K4M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_K-Type_engine
+Renault	Sandero	2008-2012	1.5 dCi (K9K)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Renault_K-Type_engine
+Renault	Sandero	2014-2026	1.6 8v / 1.6 16v SCe (K7M/H4M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Dacia_Sandero
+Renault	Sandero	2015-2021	2.0 16v (F4R, RS)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_F-Type_engine
+Renault	Logan	2007-2013	1.6 8v / 1.6 16v (K7M/K4M)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Dacia_Logan
+Renault	Logan	2007-2012	1.5 dCi (K9K)	diesel	4	linea	si	sedan	INCIERTO https://en.wikipedia.org/wiki/Dacia_Logan
+Renault	Logan	2014-2026	1.6 8v / 1.6 16v SCe	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Dacia_Logan
+Renault	Stepway	2008-2026	1.6 8v / 1.6 16v (K7M/K4M/H4M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Dacia_Sandero
+Renault	Duster	2011-2020	1.6 16v (K4M)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Duster	2011-2020	2.0 16v (F4R)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Duster	2011-2015	1.5 dCi (K9K)	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Duster	2021-2026	1.6 16v SCe (H4M)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Duster	2021-2026	1.3 TCe (H5H)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Kangoo	2005-2026	1.6 8v / 16v (K7M/K4M)	nafta	4	linea	no	utilitario	https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Kangoo	2005-2026	1.5 dCi (K9K)	diesel	4	linea	si	utilitario	https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Kangoo	2005-2008	1.9 D (F8Q)	diesel	4	linea	no	utilitario	INCIERTO https://en.wikipedia.org/wiki/Renault_Kangoo
+Renault	Clio	2005-2016	1.2 16v (D4F, Clio Mio/II)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_Clio
+Renault	Clio	2005-2012	1.6 (K7M/K4M)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_Clio
+Renault	Clio	2005-2012	1.5 dCi (K9K)	diesel	4	linea	si	hatchback	INCIERTO https://en.wikipedia.org/wiki/Renault_Clio
+Renault	Kwid	2017-2026	1.0 SCe (B4D)	nafta	3	linea	no	hatchback	https://en.wikipedia.org/wiki/Renault_Kwid
+Renault	Alaskan	2020-2026	2.3 dCi (YS23, turbo/biturbo)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Renault_Alaskan
+Renault	Alaskan	2020-2023	2.5 16v (QR25)	nafta	4	linea	no	pickup	INCIERTO https://en.wikipedia.org/wiki/Renault_Alaskan
+Jeep	Renegade	2015-2021	1.8 E.torQ	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Jeep_Renegade
+Jeep	Renegade	2016-2021	2.4 Tigershark (Trailhawk)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Jeep_Renegade
+Jeep	Renegade	2016-2022	2.0 Multijet II	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Renegade
+Jeep	Renegade	2022-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Jeep_Renegade
+Jeep	Compass	2017-2021	2.4 Tigershark	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Jeep_Compass
+Jeep	Compass	2017-2026	2.0 Multijet II	diesel	4	linea	si	suv	https://en.wikipedia.org/wiki/Jeep_Compass
+Jeep	Compass	2022-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Jeep_Compass
+Nissan	Frontier	2008-2015	2.5 dCi (YD25DDTi, D40)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Nissan_Navara
+Nissan	Frontier	2016-2026	2.3 dCi (YS23, turbo/biturbo)	diesel	4	linea	si	pickup	https://en.wikipedia.org/wiki/Nissan_Navara
+Nissan	Frontier	2016-2020	2.5 16v (QR25DE)	nafta	4	linea	no	pickup	INCIERTO https://en.wikipedia.org/wiki/Nissan_Navara
+Nissan	Kicks	2017-2026	1.6 16v (HR16DE)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Nissan_Kicks
+Nissan	Kicks	2025-2026	1.0 Turbo (HR10DET)	nafta	3	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Nissan_Kicks
+Nissan	Versa	2011-2026	1.6 16v (HR16DE)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Nissan_Versa
+Nissan	March	2011-2021	1.6 16v (HR16DE)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Nissan_Micra
+Honda	Civic	2006-2011	1.8 i-VTEC (R18A)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Honda_R_engine
+Honda	Civic	2006-2011	2.0 i-VTEC (K20, Si)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Honda_K_engine
+Honda	Civic	2012-2016	1.8 i-VTEC (R18Z)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Honda_R_engine
+Honda	Civic	2014-2016	2.0 i-VTEC (R20)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Honda_R_engine
+Honda	Civic	2017-2021	2.0 i-VEC (R20/K20C)	nafta	4	linea	no	sedan	https://en.wikipedia.org/wiki/Honda_Civic_(tenth_generation)
+Honda	Civic	2017-2021	1.5 VTEC Turbo (L15B7)	nafta	4	linea	si	sedan	https://en.wikipedia.org/wiki/Honda_L_engine
+Honda	Civic	2022-2026	2.0 e:HEV hybrid (LFC)	nafta	4	linea	no	sedan	INCIERTO https://en.wikipedia.org/wiki/Honda_Civic_(eleventh_generation)
+Honda	HR-V	2015-2022	1.8 i-VTEC (R18)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Honda_HR-V
+Honda	HR-V	2023-2026	1.5 i-VTEC (L15)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Honda_HR-V
+Honda	Fit	2005-2008	1.4 / 1.5 i-DSI/VTEC (L13/L15)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Honda_L_engine
+Honda	Fit	2009-2021	1.5 i-VTEC (L15)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Honda_Fit
+Toyota	Corolla Cross	2021-2026	2.0 Dynamic Force (M20A-FKS)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Toyota_Corolla_Cross
+Toyota	Corolla Cross	2021-2026	1.8 Hybrid (2ZR-FXE)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Toyota_Corolla_Cross
+Toyota	Yaris Cross	2025-2026	1.5 Hybrid (M15A-FXE)	nafta	3	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Toyota_Yaris_Cross
+Fiat	Mobi	2017-2026	1.0 Fire Evo 8v	nafta	4	linea	no	hatchback	INCIERTO https://en.wikipedia.org/wiki/Fiat_Mobi
+Fiat	Fastback	2023-2026	1.0 Turbo 200 (T200 Firefly)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Fastback
+Fiat	Fastback	2023-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Fiat_Fastback
+Renault	Oroch	2016-2026	1.6 16v (SCe)	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Oroch	2016-2022	2.0 16v (F4R)	nafta	4	linea	no	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Renault	Oroch	2023-2026	1.3 TCe	nafta	4	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Dacia_Duster
+Chevrolet	Montana	2023-2026	1.2 Turbo	nafta	3	linea	si	pickupchica	INCIERTO https://en.wikipedia.org/wiki/Chevrolet_Montana
+Ford	Bronco Sport	2021-2026	1.5 EcoBoost	nafta	3	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Ford_Bronco_Sport
+Ford	Bronco Sport	2021-2026	2.0 EcoBoost	nafta	4	linea	si	suv	https://en.wikipedia.org/wiki/Ford_Bronco_Sport
+Jeep	Commander	2022-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
+Jeep	Commander	2022-2026	2.0 Multijet diésel	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
+Citroën	C3 Aircross	2018-2026	1.6 VTi 16v (EC5)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Citro%C3%ABn_C3_Aircross

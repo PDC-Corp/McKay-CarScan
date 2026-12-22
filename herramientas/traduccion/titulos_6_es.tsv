@@ -1,0 +1,1588 @@
+P2DF2	Sistema de alzada de válvulas de admisión: rango/funcionamiento
+P2DF3	Actuador del embrague de desacople del motor: posición no aprendida
+P2DF4	Bomba de refrigerante E: circuito de control/abierto
+P2DF5	Bomba de refrigerante E: circuito de control bajo
+P2DF6	Bomba de refrigerante E: circuito de control alto
+P2DF7	Bomba de refrigerante E: sobrevelocidad/aire en el sistema
+P2DF8	Bomba de refrigerante E: velocidad insuficiente
+P2DF9	Bomba de refrigerante E trabada/detenida
+P2DFA	Bomba de refrigerante E: circuito de tensión de alimentación
+P2DFB	Módulo de control de la bomba de refrigerante E: sobretemperatura
+P2DFC	Fuga de refrigerante de la batería híbrida/eléctrica detectada
+P2DFD	Bomba de purga del sistema de evaporación (EVAP): funcionamiento
+P2E00	Sensor A de posición de la palanca de cambios: circuito
+P2E01	Sensor A de posición de la palanca de cambios: rango/funcionamiento
+P2E02	Sensor A de posición de la palanca de cambios: circuito bajo
+P2E03	Sensor A de posición de la palanca de cambios: circuito alto
+P2E04	Sensor B de posición de la palanca de cambios: circuito
+P2E05	Sensor B de posición de la palanca de cambios: rango/funcionamiento
+P2E06	Sensor B de posición de la palanca de cambios: circuito bajo
+P2E07	Sensor B de posición de la palanca de cambios: circuito alto
+P2E08	Sensor C de posición de la palanca de cambios: circuito
+P2E09	Sensor C de posición de la palanca de cambios: rango/funcionamiento
+P2E0A	Sensor C de posición de la palanca de cambios: circuito bajo
+P2E0B	Sensor C de posición de la palanca de cambios: circuito alto
+P2E0C	Sensor D de posición de la palanca de cambios: circuito
+P2E0D	Sensor D de posición de la palanca de cambios: rango/funcionamiento
+P2E0E	Sensor D de posición de la palanca de cambios: circuito bajo
+P2E0F	Sensor D de posición de la palanca de cambios: circuito alto
+P2E10	Sensor de posición del actuador de selección de marcha: circuito
+P2E11	Sensor de posición del actuador de selección de marcha: funcionamiento
+P2E12	Sensor de posición del actuador de selección de marcha: circuito bajo
+P2E13	Sensor de posición del actuador de selección de marcha: circuito alto
+P2E14	Sensor de posición del actuador de selección de marcha: circuito intermitente/errático
+P2E15	Sensor de posición del actuador de selección del eje intermedio: circuito
+P2E16	Sensor de posición del actuador de selección del eje intermedio: rango/funcionamiento
+P2E17	Sensor de posición del actuador de selección del eje intermedio: circuito bajo
+P2E18	Sensor de posición del actuador de selección del eje intermedio: circuito alto
+P2E19	Sensor de posición del actuador de selección del eje intermedio: circuito intermitente/errático
+P2E1A	Sensores A/B de tensión del inversor del motor de tracción A: correlación
+P2E1B	Sensor de corriente de fase X del motor de tracción A: circuito
+P2E1C	Sensor de corriente de fase X del motor de tracción A: rango/funcionamiento del circuito
+P2E1D	Sensor de corriente de fase X del motor de tracción A: circuito bajo
+P2E1E	Sensor de corriente de fase X del motor de tracción A: circuito alto
+P2E1F	Sensor de corriente de fase Y del motor de tracción A: circuito
+P2E20	Sensor de corriente de fase Y del motor de tracción A: rango/funcionamiento del circuito
+P2E21	Sensor de corriente de fase Y del motor de tracción A: circuito bajo
+P2E22	Sensor de corriente de fase Y del motor de tracción A: circuito alto
+P2E23	Sensor de corriente de fase Z del motor de tracción A: circuito
+P2E24	Sensor de corriente de fase Z del motor de tracción A: rango/funcionamiento del circuito
+P2E25	Sensor de corriente de fase Z del motor de tracción A: circuito bajo
+P2E26	Sensor de corriente de fase Z del motor de tracción A: circuito alto
+P2E27	Sensores de corriente de fase X-Y-Z del motor de tracción A: correlación
+P2E28	Sensor de corriente de excitación del motor de tracción A: funcionamiento
+P2E29	Sensor de corriente de excitación del motor de tracción A: circuito con tensión baja
+P2E2A	Sensor de corriente de excitación del motor de tracción A: circuito con tensión alta
+P2E2B	Motor de tracción A: corriente de excitación demasiado alta
+P2E2C	Módulo del cargador de batería A: funcionamiento de la tensión de alimentación
+P2E2D	Módulo del cargador de batería A: tensión de alimentación baja
+P2E2E	Módulo del cargador de batería A: tensión de alimentación alta
+P2E2F	Módulo del cargador de batería B: funcionamiento de la tensión de alimentación
+P2E30	Módulo del cargador de batería B: tensión de alimentación baja
+P2E31	Módulo del cargador de batería B: tensión de alimentación alta
+P2E32	Módulo del cargador de batería A: funcionamiento de la tensión de apagado forzado
+P2E33	Módulo del cargador de batería A: tensión de apagado forzado baja
+P2E34	Módulo del cargador de batería A: tensión de apagado forzado alta
+P2E35	Cargador de batería B: circuito de habilitación/abierto
+P2E36	Cargador de batería B: circuito de habilitación bajo
+P2E37	Cargador de batería B: circuito de habilitación alto
+P2E38	Cargador de batería B: rango/funcionamiento del circuito de habilitación
+P2E39	Fusible del cargador de batería B
+P2E3A	Cargador de batería B: funcionamiento de la tensión de salida
+P2E3B	Cargador de batería B: tensión de salida demasiado baja
+P2E3C	Cargador de batería B: funcionamiento de la corriente de salida
+P2E3D	Cargador de batería B: salida en cortocircuito
+P2E3E	Módulo del cargador de batería B: funcionamiento de la tensión de apagado forzado
+P2E3F	Módulo del cargador de batería B: tensión de apagado forzado baja
+P2E40	Módulo del cargador de batería B: tensión de apagado forzado alta
+P2E41	Bomba B de refrigerante de la electrónica híbrida/eléctrica: circuito de control/abierto
+P2E42	Bomba B de refrigerante de la electrónica híbrida/eléctrica: funcionamiento
+P2E43	Bomba B de refrigerante de la electrónica híbrida/eléctrica: circuito de control bajo
+P2E44	Bomba B de refrigerante de la electrónica híbrida/eléctrica: circuito de control alto
+P2E45	Bomba B de refrigerante de la electrónica híbrida/eléctrica: circuito de habilitación
+P2E46	Bomba B de refrigerante de la electrónica híbrida/eléctrica: sobrevelocidad, funcionamiento en seco
+P2E47	Bomba B de refrigerante de la electrónica híbrida/eléctrica: velocidad insuficiente
+P2E48	Bomba B de refrigerante de la electrónica híbrida/eléctrica: sobrevelocidad
+P2E49	Bomba B de refrigerante de la electrónica híbrida/eléctrica trabada/detenida
+P2E4A	Sensor C de temperatura del conector del cargador de batería: circuito
+P2E4B	Sensor C de temperatura del conector del cargador de batería: rango/funcionamiento del circuito
+P2E4C	Sensor C de temperatura del conector del cargador de batería: circuito bajo
+P2E4D	Sensor C de temperatura del conector del cargador de batería: circuito alto
+P2E4E	Conector del cargador de batería: temperatura C demasiado alta
+P2E4F	Sensor D de temperatura del conector del cargador de batería: circuito
+P2E50	Sensor D de temperatura del conector del cargador de batería: rango/funcionamiento del circuito
+P2E51	Sensor D de temperatura del conector del cargador de batería: circuito bajo
+P2E52	Sensor D de temperatura del conector del cargador de batería: circuito alto
+P2E53	Conector del cargador de batería: temperatura D demasiado alta
+P2E54	Sensor C de presión de escape: circuito
+P2E55	Sensor C de presión de escape: rango/funcionamiento del circuito
+P2E56	Sensor C de presión de escape: circuito bajo
+P2E57	Sensor C de presión de escape: circuito alto
+P2E58	Combustible alternativo: falla de encendido aleatoria/en varios cilindros detectada
+P2E59	Cilindro 1: falla de encendido con combustible alternativo detectada
+P2E5A	Cilindro 2: falla de encendido con combustible alternativo detectada
+P2E5B	Cilindro 3: falla de encendido con combustible alternativo detectada
+P2E5C	Cilindro 4: falla de encendido con combustible alternativo detectada
+P2E5D	Cilindro 5: falla de encendido con combustible alternativo detectada
+P2E5E	Cilindro 6: falla de encendido con combustible alternativo detectada
+P2E5F	Cilindro 7: falla de encendido con combustible alternativo detectada
+P2E60	Cilindro 8: falla de encendido con combustible alternativo detectada
+P2E61	Falla de encendido con combustible alternativo detectada con nivel de combustible bajo
+P2E62	Válvula E de bypass del refrigerante del motor: circuito de control/abierto
+P2E63	Válvula E de bypass del refrigerante del motor: circuito de control bajo
+P2E64	Válvula E de bypass del refrigerante del motor: circuito de control alto
+P2E65	Válvula E de bypass del refrigerante del motor trabada abierta
+P2E66	Válvula E de bypass del refrigerante del motor: rango/funcionamiento
+P2E67	Válvula E de bypass del refrigerante del motor trabada cerrada
+P2E68	Mezcla demasiado pobre durante la desactivación de cilindros, banco 1
+P2E69	Mezcla demasiado rica durante la desactivación de cilindros, banco 1
+P2E6A	Mezcla demasiado pobre durante la desactivación de cilindros, banco 2
+P2E6B	Mezcla demasiado rica durante la desactivación de cilindros, banco 2
+P2E6C	Módulo A de la batería híbrida/eléctrica: espesor de celda
+P2E6D	Sensor de espesor de celda del módulo A de la batería híbrida/eléctrica: circuito alto
+P2E6E	Sensor de espesor de celda del módulo A de la batería híbrida/eléctrica: circuito bajo
+P2E6F	Sensor de espesor de celda del módulo A de la batería híbrida/eléctrica: funcionamiento del circuito
+P2E70	Módulo B de la batería híbrida/eléctrica: espesor de celda
+P2E71	Sensor de espesor de celda del módulo B de la batería híbrida/eléctrica: circuito alto
+P2E72	Sensor de espesor de celda del módulo B de la batería híbrida/eléctrica: circuito bajo
+P2E73	Sensor de espesor de celda del módulo B de la batería híbrida/eléctrica: funcionamiento del circuito
+P2E74	Sensor D de temperatura del refrigerante de la batería híbrida/eléctrica: circuito
+P2E75	Sensor D de temperatura del refrigerante de la batería híbrida/eléctrica: rango/funcionamiento del circuito
+P2E76	Sensor D de temperatura del refrigerante de la batería híbrida/eléctrica: circuito bajo
+P2E77	Sensor D de temperatura del refrigerante de la batería híbrida/eléctrica: circuito alto
+P2E78	Sensor D de temperatura del refrigerante de la batería híbrida/eléctrica: circuito intermitente/errático
+P2E79	Bomba C de refrigerante de la electrónica híbrida/eléctrica: funcionamiento
+P2E7A	Bomba C de refrigerante de la electrónica híbrida/eléctrica: sobrevelocidad
+P2E7B	Sensor de corriente de excitación del motor de tracción A: circuito
+P2E7C	Sensor B de temperatura interna del módulo de control del compresor del aire acondicionado: circuito
+P2E7D	Sensor B de temperatura interna del módulo de control del compresor del aire acondicionado: funcionamiento
+P2E7E	Sensor B de temperatura interna del módulo de control del compresor del aire acondicionado: circuito alto
+P2E7F	Sensor B de temperatura interna del módulo de control del compresor del aire acondicionado: circuito bajo
+P2E80	Sensor B de temperatura interna del módulo de control del compresor del aire acondicionado: circuito intermitente/errático
+P2E81	Arranque en frío: válvula D de bypass del refrigerante del motor trabada cerrada
+P2E82	Arranque en frío: sobrevelocidad de la bomba de refrigerante del motor
+P2E83	Funcionamiento de la presión del riel de combustible con motor apagado
+P2E84	Sensor de tensión de entrada del cargador de batería B: rango/funcionamiento del circuito
+P2E85	Sensor de tensión de entrada del cargador de batería B: circuito bajo
+P2E86	Sensor de tensión de entrada del cargador de batería B: circuito alto
+P2E87	Circuito B de detección de proximidad
+P2E88	Circuito B de detección de proximidad: rango/funcionamiento
+P2E89	Circuito B de detección de proximidad bajo
+P2E8A	Circuito B de detección de proximidad alto
+P2E8B	Circuito B de detección de proximidad intermitente/errático
+P2E8C	Cargador de batería B: circuito de la señal 1 de secuencia de carga alto
+P2E8D	Cargador de batería B: circuito de la señal 1 de secuencia de carga bajo
+P2E8E	Cargador de batería B: circuito de la señal 2 de secuencia de carga alto
+P2E8F	Cargador de batería B: circuito de la señal 2 de secuencia de carga bajo
+P2E90	Cargador de batería A: funcionamiento de la alimentación interna
+P2E91	Cargador de batería B: funcionamiento de la alimentación interna
+P2E92	Interruptor de solicitud de apertura de la tapa del puerto de carga B: circuito de activación
+P2E93	Interruptor de solicitud de apertura de la tapa del puerto de carga B: circuito
+P2E94	Interruptor de solicitud de apertura de la tapa del puerto de carga B: funcionamiento del circuito
+P2E95	Interruptor de solicitud de apertura de la tapa del puerto de carga B: circuito bajo
+P2E96	Interruptor de solicitud de apertura de la tapa del puerto de carga B: circuito alto
+P2E97	Interruptor de solicitud de apertura de la tapa del puerto de carga B: circuito intermitente/errático
+P2E98	Sensor de posición de la tapa del puerto de carga B: circuito
+P2E99	Sensor de posición de la tapa del puerto de carga B: funcionamiento del circuito
+P2E9A	Sensor de posición de la tapa del puerto de carga B: circuito bajo
+P2E9B	Sensor de posición de la tapa del puerto de carga B: circuito alto
+P2E9C	Sensor de posición de la tapa del puerto de carga B: circuito intermitente/errático
+P2E9D	Destrabe de la tapa del puerto de carga B: circuito de control
+P2E9E	Destrabe de la tapa del puerto de carga B: funcionamiento del circuito de control
+P2E9F	Destrabe de la tapa del puerto de carga B: circuito de control bajo
+P2EA0	Destrabe de la tapa del puerto de carga B: circuito de control alto
+P2EA1	Sensor de temperatura de gases de escape: circuito, banco 1 sensor 6
+P2EA2	Sensor de temperatura de gases de escape: circuito alto, banco 1 sensor 6
+P2EA3	Sensor de temperatura de gases de escape: circuito bajo, banco 1 sensor 6
+P2EA5	Sensor de temperatura de gases de escape: rango/funcionamiento del circuito, banco 1 sensor 6
+P2EA6	Sensor de temperatura de salida del compresor del turbo: circuito
+P2EA7	Convertidor CC/CA A: tensión de entrada demasiado baja
+P2EA8	Convertidor CC/CA A: tensión de entrada demasiado alta
+P2EA9	Convertidor CC/CA A: sobretemperatura
+P2EAA	Módulo A de control activo del flujo de aire del radiador: funcionamiento del circuito de control
+P2EAB	Módulo A de control activo del flujo de aire del radiador: sobretemperatura
+P2EAC	Módulo A de control activo del flujo de aire del radiador: funcionamiento
+P2EAD	Unidad dosificadora de urea (AdBlue) 2: funcionamiento
+P2EAE	Válvula de inyección de urea (AdBlue): rango/funcionamiento del circuito, banco 1 unidad 2
+P2EAF	Válvula de inyección de urea (AdBlue) trabada cerrada, banco 1 unidad 2
+P2EB0	Sensor de presión del aire de admisión en la mariposa: circuito
+P2EB1	Sensor de presión del aire de admisión en la mariposa: circuito bajo
+P2EB2	Sensor de presión del aire de admisión en la mariposa: circuito alto
+P2EB3	Sensor de presión del aire de admisión en la mariposa: rango/funcionamiento del circuito
+P2EB4	Cargador inductivo de la batería híbrida/eléctrica: circuito de interbloqueo de alta tensión/abierto
+P2EB5	Cargador inductivo de la batería híbrida/eléctrica: tensión de entrada baja
+P2EB6	Cargador inductivo de la batería híbrida/eléctrica: tensión de entrada alta
+P2EB7	Reemplazar la batería de 12 V
+P2EB9	Válvula de inyección de urea (AdBlue): rango/funcionamiento del circuito, banco 2 unidad 2
+P2EBB	Sensor de temperatura del cárter: circuito
+P2EBC	Sensor de temperatura del cárter: rango/funcionamiento del circuito
+P2EBD	Sensor de temperatura del cárter: circuito alto
+P2EBE	Sensor de temperatura del cárter: circuito bajo
+P2EBF	Interruptor de modo de carga de la batería trabado
+P2EC0	Sensor de temperatura de salida del compresor del turbo: circuito bajo
+P2EC1	Sensor de temperatura de salida del compresor del turbo: circuito alto
+P2EC2	Sensor de temperatura de salida del compresor del turbo: rango/funcionamiento del circuito
+P3400	Sistema de desactivación de cilindros, banco 1
+P3401	Cilindro 1: circuito de control de desactivación/válvula de admisión/abierto
+P3402	Cilindro 1: funcionamiento del control de desactivación/válvula de admisión
+P3403	Cilindro 1: circuito de control de desactivación/válvula de admisión bajo
+P3404	Cilindro 1: circuito de control de desactivación/válvula de admisión alto
+P3405	Cilindro 1: circuito de control de la válvula de escape/abierto
+P3406	Cilindro 1: funcionamiento del control de la válvula de escape
+P3407	Cilindro 1: circuito de control de la válvula de escape bajo
+P3408	Cilindro 1: circuito de control de la válvula de escape alto
+P3409	Cilindro 2: circuito de control de desactivación/válvula de admisión/abierto
+P340A	Circuito de control de desactivación/válvula de admisión, banco 1
+P340B	Circuito de control de desactivación/válvula de admisión, banco 2
+P340C	Circuito de control de desactivación/válvula de escape, banco 1
+P340D	Circuito de control de desactivación/válvula de escape, banco 2
+P3410	Cilindro 2: funcionamiento del control de desactivación/válvula de admisión
+P3411	Cilindro 2: circuito de control de desactivación/válvula de admisión bajo
+P3412	Cilindro 2: circuito de control de desactivación/válvula de admisión alto
+P3413	Cilindro 2: circuito de control de la válvula de escape/abierto
+P3414	Cilindro 2: funcionamiento del control de la válvula de escape
+P3415	Cilindro 2: circuito de control de la válvula de escape bajo
+P3416	Cilindro 2: circuito de control de la válvula de escape alto
+P3417	Cilindro 3: circuito de control de desactivación/válvula de admisión/abierto
+P3418	Cilindro 3: funcionamiento del control de desactivación/válvula de admisión
+P3419	Cilindro 3: circuito de control de desactivación/válvula de admisión bajo
+P341A	Funcionamiento del circuito de control de desactivación/válvula de admisión, banco 1
+P341B	Funcionamiento del circuito de control de desactivación/válvula de admisión, banco 2
+P341C	Funcionamiento del circuito de control de desactivación/válvula de escape, banco 1
+P341D	Funcionamiento del circuito de control de desactivación/válvula de escape, banco 2
+P3420	Cilindro 3: circuito de control de desactivación/válvula de admisión alto
+P3421	Cilindro 3: circuito de control de la válvula de escape/abierto
+P3422	Cilindro 3: funcionamiento del control de la válvula de escape
+P3423	Cilindro 3: circuito de control de la válvula de escape bajo
+P3424	Cilindro 3: circuito de control de la válvula de escape alto
+P3425	Cilindro 4: circuito de control de desactivación/válvula de admisión/abierto
+P3426	Cilindro 4: funcionamiento del control de desactivación/válvula de admisión
+P3427	Cilindro 4: circuito de control de desactivación/válvula de admisión bajo
+P3428	Cilindro 4: circuito de control de desactivación/válvula de admisión alto
+P3429	Cilindro 4: circuito de control de la válvula de escape/abierto
+P3430	Cilindro 4: funcionamiento del control de la válvula de escape
+P3431	Cilindro 4: circuito de control de la válvula de escape bajo
+P3432	Cilindro 4: circuito de control de la válvula de escape alto
+P3433	Cilindro 5: circuito de control de desactivación/válvula de admisión/abierto
+P3434	Cilindro 5: funcionamiento del control de desactivación/válvula de admisión
+P3435	Cilindro 5: circuito de control de desactivación/válvula de admisión bajo
+P3436	Cilindro 5: circuito de control de desactivación/válvula de admisión alto
+P3437	Cilindro 5: circuito de control de la válvula de escape/abierto
+P3438	Cilindro 5: funcionamiento del control de la válvula de escape
+P3439	Cilindro 5: circuito de control de la válvula de escape bajo
+P3440	Cilindro 5: circuito de control de la válvula de escape alto
+P3441	Cilindro 6: circuito de control de desactivación/válvula de admisión/abierto
+P3442	Cilindro 6: funcionamiento del control de desactivación/válvula de admisión
+P3443	Cilindro 6: circuito de control de desactivación/válvula de admisión bajo
+P3444	Cilindro 6: circuito de control de desactivación/válvula de admisión alto
+P3445	Cilindro 6: circuito de control de la válvula de escape/abierto
+P3446	Cilindro 6: funcionamiento del control de la válvula de escape
+P3447	Cilindro 6: circuito de control de la válvula de escape bajo
+P3448	Cilindro 6: circuito de control de la válvula de escape alto
+P3449	Cilindro 7: circuito de control de desactivación/válvula de admisión/abierto
+P3450	Cilindro 7: funcionamiento del control de desactivación/válvula de admisión
+P3451	Cilindro 7: circuito de control de desactivación/válvula de admisión bajo
+P3452	Cilindro 7: circuito de control de desactivación/válvula de admisión alto
+P3453	Cilindro 7: circuito de control de la válvula de escape/abierto
+P3454	Cilindro 7: funcionamiento del control de la válvula de escape
+P3455	Cilindro 7: circuito de control de la válvula de escape bajo
+P3456	Cilindro 7: circuito de control de la válvula de escape alto
+P3457	Cilindro 8: circuito de control de desactivación/válvula de admisión/abierto
+P3458	Cilindro 8: funcionamiento del control de desactivación/válvula de admisión
+P3459	Cilindro 8: circuito de control de desactivación/válvula de admisión bajo
+P3460	Cilindro 8: circuito de control de desactivación/válvula de admisión alto
+P3461	Cilindro 8: circuito de control de la válvula de escape/abierto
+P3462	Cilindro 8: funcionamiento del control de la válvula de escape
+P3463	Cilindro 8: circuito de control de la válvula de escape bajo
+P3464	Cilindro 8: circuito de control de la válvula de escape alto
+P3465	Cilindro 9: circuito de control de desactivación/válvula de admisión/abierto
+P3466	Cilindro 9: funcionamiento del control de desactivación/válvula de admisión
+P3467	Cilindro 9: circuito de control de desactivación/válvula de admisión bajo
+P3468	Cilindro 9: circuito de control de desactivación/válvula de admisión alto
+P3469	Cilindro 9: circuito de control de la válvula de escape/abierto
+P3470	Cilindro 9: funcionamiento del control de la válvula de escape
+P3471	Cilindro 9: circuito de control de la válvula de escape bajo
+P3472	Cilindro 9: circuito de control de la válvula de escape alto
+P3473	Cilindro 10: circuito de control de desactivación/válvula de admisión/abierto
+P3474	Cilindro 10: funcionamiento del control de desactivación/válvula de admisión
+P3475	Cilindro 10: circuito de control de desactivación/válvula de admisión bajo
+P3476	Cilindro 10: circuito de control de desactivación/válvula de admisión alto
+P3477	Cilindro 10: circuito de control de la válvula de escape/abierto
+P3478	Cilindro 10: funcionamiento del control de la válvula de escape
+P3479	Cilindro 10: circuito de control de la válvula de escape bajo
+P3480	Cilindro 10: circuito de control de la válvula de escape alto
+P3481	Cilindro 11: circuito de control de desactivación/válvula de admisión/abierto
+P3482	Cilindro 11: funcionamiento del control de desactivación/válvula de admisión
+P3483	Cilindro 11: circuito de control de desactivación/válvula de admisión bajo
+P3484	Cilindro 11: circuito de control de desactivación/válvula de admisión alto
+P3485	Cilindro 11: circuito de control de la válvula de escape/abierto
+P3486	Cilindro 11: funcionamiento del control de la válvula de escape
+P3487	Cilindro 11: circuito de control de la válvula de escape bajo
+P3488	Cilindro 11: circuito de control de la válvula de escape alto
+P3489	Cilindro 12: circuito de control de desactivación/válvula de admisión/abierto
+P3490	Cilindro 12: funcionamiento del control de desactivación/válvula de admisión
+P3491	Cilindro 12: circuito de control de desactivación/válvula de admisión bajo
+P3492	Cilindro 12: circuito de control de desactivación/válvula de admisión alto
+P3493	Cilindro 12: circuito de control de la válvula de escape/abierto
+P3494	Cilindro 12: funcionamiento del control de la válvula de escape
+P3495	Cilindro 12: circuito de control de la válvula de escape bajo
+P3496	Cilindro 12: circuito de control de la válvula de escape alto
+P3497	Sistema de desactivación de cilindros, banco 2
+P3498	Cilindro 1: funcionamiento de la desactivación/válvula de admisión
+P3499	Cilindro 2: funcionamiento de la desactivación/válvula de admisión
+P349A	Cilindro 3: funcionamiento de la desactivación/válvula de admisión
+P349B	Cilindro 4: funcionamiento de la desactivación/válvula de admisión
+P349C	Cilindro 5: funcionamiento de la desactivación/válvula de admisión
+P349D	Cilindro 6: funcionamiento de la desactivación/válvula de admisión
+P349E	Cilindro 7: funcionamiento de la desactivación/válvula de admisión
+P349F	Cilindro 8: funcionamiento de la desactivación/válvula de admisión
+P34A0	Cilindro 9: funcionamiento de la desactivación/válvula de admisión
+P34A1	Cilindro 10: funcionamiento de la desactivación/válvula de admisión
+P34A2	Cilindro 11: funcionamiento de la desactivación/válvula de admisión
+P34A3	Cilindro 12: funcionamiento de la desactivación/válvula de admisión
+P34A4	Sensor de temperatura del actuador de posición del árbol de levas A: circuito, banco 1
+P34A5	Sensor de temperatura del actuador de posición del árbol de levas A: rango/funcionamiento, banco 1
+P34A6	Sensor de temperatura del actuador de posición del árbol de levas A: circuito bajo, banco 1
+P34A7	Sensor de temperatura del actuador de posición del árbol de levas A: circuito alto, banco 1
+P34A8	Sensor de temperatura del actuador de posición del árbol de levas A: circuito, banco 2
+P34A9	Sensor de temperatura del actuador de posición del árbol de levas A: rango/funcionamiento, banco 2
+P34AA	Sensor de temperatura del actuador de posición del árbol de levas A: circuito bajo, banco 2
+P34AB	Sensor de temperatura del actuador de posición del árbol de levas A: circuito alto, banco 2
+P34AC	Sensor A de posición del actuador de posición del árbol de levas A: circuito, banco 1
+P34AD	Sensor A de posición del actuador de posición del árbol de levas A: rango/funcionamiento, banco 1
+P34AE	Sensor A de posición del actuador de posición del árbol de levas A: circuito bajo, banco 1
+P34AF	Sensor A de posición del actuador de posición del árbol de levas A: circuito alto, banco 1
+P34B0	Sensor A de posición del actuador de posición del árbol de levas A: circuito, banco 2
+P34B1	Sensor A de posición del actuador de posición del árbol de levas A: rango/funcionamiento, banco 2
+P34B2	Sensor A de posición del actuador de posición del árbol de levas A: circuito bajo, banco 2
+P34B3	Sensor A de posición del actuador de posición del árbol de levas A: circuito alto, banco 2
+P34B4	Sensor de temperatura del actuador de posición del árbol de levas B: circuito, banco 1
+P34B5	Sensor de temperatura del actuador de posición del árbol de levas B: rango/funcionamiento, banco 1
+P34B6	Sensor de temperatura del actuador de posición del árbol de levas B: circuito bajo, banco 1
+P34B7	Sensor de temperatura del actuador de posición del árbol de levas B: circuito alto, banco 1
+P34B8	Sensor de temperatura del actuador de posición del árbol de levas B: circuito, banco 2
+P34B9	Sensor de temperatura del actuador de posición del árbol de levas B: rango/funcionamiento, banco 2
+P34BA	Sensor de temperatura del actuador de posición del árbol de levas B: circuito bajo, banco 2
+P34BB	Sensor de temperatura del actuador de posición del árbol de levas B: circuito alto, banco 2
+P34BC	Sensor A de posición del actuador de posición del árbol de levas B: circuito, banco 1
+P34BD	Sensor A de posición del actuador de posición del árbol de levas B: rango/funcionamiento, banco 1
+P34BE	Sensor A de posición del actuador de posición del árbol de levas B: circuito bajo, banco 1
+P34BF	Sensor A de posición del actuador de posición del árbol de levas B: circuito alto, banco 1
+P34C0	Sensor A de posición del actuador de posición del árbol de levas B: circuito, banco 2
+P34C1	Sensor A de posición del actuador de posición del árbol de levas B: rango/funcionamiento, banco 2
+P34C2	Sensor A de posición del actuador de posición del árbol de levas B: circuito bajo, banco 2
+P34C3	Sensor A de posición del actuador de posición del árbol de levas B: circuito alto, banco 2
+P34C4	Actuador de posición del árbol de levas A: corriente/temperatura del driver del circuito de control demasiado alta, banco 1
+P34C5	Actuador de posición del árbol de levas A: corriente/temperatura del driver del circuito de control demasiado alta, banco 2
+P34C6	Actuador de posición del árbol de levas B: corriente/temperatura del driver del circuito de control demasiado alta, banco 1
+P34C7	Actuador de posición del árbol de levas B: corriente/temperatura del driver del circuito de control demasiado alta, banco 2
+P34C8	Módulo de control de posición del árbol de levas: funcionamiento
+U0001	Red CAN de alta velocidad
+U0002	Red CAN de alta velocidad: funcionamiento
+U0003	Red CAN de alta velocidad: línea (+) abierta
+U0004	Red CAN de alta velocidad: línea (+) baja
+U0005	Red CAN de alta velocidad: línea (+) alta
+U0006	Red CAN de alta velocidad: línea (-) abierta
+U0007	Red CAN de alta velocidad: línea (-) baja
+U0008	Red CAN de alta velocidad: línea (-) alta
+U0009	Red CAN de alta velocidad: línea (-) en cortocircuito con la línea (+)
+U0010	Red CAN de velocidad media
+U0011	Red CAN de velocidad media: funcionamiento
+U0012	Red CAN de velocidad media: línea (+) abierta
+U0013	Red CAN de velocidad media: línea (+) baja
+U0014	Red CAN de velocidad media: línea (+) alta
+U0015	Red CAN de velocidad media: línea (-) abierta
+U0016	Red CAN de velocidad media: línea (-) baja
+U0017	Red CAN de velocidad media: línea (-) alta
+U0018	Red CAN de velocidad media: línea (-) en cortocircuito con la línea (+)
+U0019	Red CAN de baja velocidad
+U0020	Red CAN de baja velocidad: funcionamiento
+U0021	Red CAN de baja velocidad: línea (+) abierta
+U0022	Red CAN de baja velocidad: línea (+) baja
+U0023	Red CAN de baja velocidad: línea (+) alta
+U0024	Red CAN de baja velocidad: línea (-) abierta
+U0025	Red CAN de baja velocidad: línea (-) baja
+U0026	Red CAN de baja velocidad: línea (-) alta
+U0027	Red CAN de baja velocidad: línea (-) en cortocircuito con la línea (+)
+U0028	Red de comunicación del vehículo A
+U0029	Red de comunicación del vehículo A: funcionamiento
+U0030	Red de comunicación del vehículo A: línea (+) abierta
+U0031	Red de comunicación del vehículo A: línea (+) baja
+U0032	Red de comunicación del vehículo A: línea (+) alta
+U0033	Red de comunicación del vehículo A: línea (-) abierta
+U0034	Red de comunicación del vehículo A: línea (-) baja
+U0035	Red de comunicación del vehículo A: línea (-) alta
+U0036	Red de comunicación del vehículo A: línea (-) en cortocircuito con la línea A (+)
+U0037	Red de comunicación del vehículo B
+U0038	Red de comunicación del vehículo B: funcionamiento
+U0039	Red de comunicación del vehículo B: línea (+) abierta
+U0040	Red de comunicación del vehículo B: línea (+) baja
+U0041	Red de comunicación del vehículo B: línea (+) alta
+U0042	Red de comunicación del vehículo B: línea (-) abierta
+U0043	Red de comunicación del vehículo B: línea (-) baja
+U0044	Red de comunicación del vehículo B: línea (-) alta
+U0045	Red de comunicación del vehículo B: línea (-) en cortocircuito con la línea B (+)
+U0046	Red de comunicación del vehículo C
+U0047	Red de comunicación del vehículo C: funcionamiento
+U0048	Red de comunicación del vehículo C: línea (+) abierta
+U0049	Red de comunicación del vehículo C: línea (+) baja
+U0050	Red de comunicación del vehículo C: línea (+) alta
+U0051	Red de comunicación del vehículo C: línea (-) abierta
+U0052	Red de comunicación del vehículo C: línea (-) baja
+U0053	Red de comunicación del vehículo C: línea (-) alta
+U0054	Red de comunicación del vehículo C: línea (-) en cortocircuito con la línea C (+)
+U0055	Red de comunicación del vehículo D
+U0056	Red de comunicación del vehículo D: funcionamiento
+U0057	Red de comunicación del vehículo D: línea (+) abierta
+U0058	Red de comunicación del vehículo D: línea (+) baja
+U0059	Red de comunicación del vehículo D: línea (+) alta
+U0060	Red de comunicación del vehículo D: línea (-) abierta
+U0061	Red de comunicación del vehículo D: línea (-) baja
+U0062	Red de comunicación del vehículo D: línea (-) alta
+U0063	Red de comunicación del vehículo D: línea (-) en cortocircuito con la línea D (+)
+U0064	Red de comunicación del vehículo E
+U0065	Red de comunicación del vehículo E: funcionamiento
+U0066	Red de comunicación del vehículo E: línea (+) abierta
+U0067	Red de comunicación del vehículo E: línea (+) baja
+U0068	Red de comunicación del vehículo E: línea (+) alta
+U0069	Red de comunicación del vehículo E: línea (-) abierta
+U0070	Red de comunicación del vehículo E: línea (-) baja
+U0071	Red de comunicación del vehículo E: línea (-) alta
+U0072	Red de comunicación del vehículo E: línea (-) en cortocircuito con la línea E (+)
+U0073	Módulo de control: red de comunicación A apagada (bus off)
+U0074	Módulo de control: red de comunicación B apagada (bus off)
+U0075	Módulo de control: red de comunicación C apagada (bus off)
+U0076	Módulo de control: red de comunicación D apagada (bus off)
+U0077	Módulo de control: red de comunicación E apagada (bus off)
+U0078	Módulo de control: red de comunicación F apagada (bus off)
+U0079	Módulo de control: red de comunicación G apagada (bus off)
+U007A	Módulo de control: red de comunicación H apagada (bus off)
+U007B	Módulo de control: red de comunicación I apagada (bus off)
+U007C	Módulo de control: red de comunicación J apagada (bus off)
+U007D	Módulo de control: red de comunicación K apagada (bus off)
+U007E	Módulo de control: red de comunicación L apagada (bus off)
+U007F	Módulo de control: red de comunicación M apagada (bus off)
+U0080	Red de comunicación del vehículo F
+U0081	Red de comunicación del vehículo F: funcionamiento
+U0082	Red de comunicación del vehículo F: línea (+) abierta
+U0083	Red de comunicación del vehículo F: línea (+) baja
+U0084	Red de comunicación del vehículo F: línea (+) alta
+U0085	Red de comunicación del vehículo F: línea (-) abierta
+U0086	Red de comunicación del vehículo F: línea (-) baja
+U0087	Red de comunicación del vehículo F: línea (-) alta
+U0088	Red de comunicación del vehículo F: línea (-) en cortocircuito con la línea F (+)
+U0089	Red de comunicación del vehículo G
+U008A	Red de comunicación del vehículo G: funcionamiento
+U008B	Red de comunicación del vehículo G: línea (+) abierta
+U008C	Red de comunicación del vehículo G: línea (+) baja
+U008D	Red de comunicación del vehículo G: línea (+) alta
+U008E	Red de comunicación del vehículo G: línea (-) abierta
+U008F	Red de comunicación del vehículo G: línea (-) baja
+U0090	Red de comunicación del vehículo G: línea (-) alta
+U0091	Red de comunicación del vehículo G: línea (-) en cortocircuito con la línea G (+)
+U0092	Red de comunicación del vehículo H
+U0093	Red de comunicación del vehículo H: funcionamiento
+U0094	Red de comunicación del vehículo H: línea (+) abierta
+U0095	Red de comunicación del vehículo H: línea (+) baja
+U0096	Red de comunicación del vehículo H: línea (+) alta
+U0097	Red de comunicación del vehículo H: línea (-) abierta
+U0098	Red de comunicación del vehículo H: línea (-) baja
+U0099	Red de comunicación del vehículo H: línea (-) alta
+U009A	Red de comunicación del vehículo H: línea (-) en cortocircuito con la línea H (+)
+U009B	Red de comunicación del vehículo I
+U009C	Red de comunicación del vehículo I: funcionamiento
+U009D	Red de comunicación del vehículo J
+U009E	Red de comunicación del vehículo J: funcionamiento
+U0100	Sin comunicación con ECM/PCM (computadora del motor) A
+U0101	Sin comunicación con TCM (computadora de la caja)
+U0102	Sin comunicación con el módulo de control de la caja de transferencia
+U0103	Sin comunicación con el módulo de control de cambios A
+U0104	Sin comunicación con el módulo de control de crucero
+U0105	Sin comunicación con el módulo de control de inyectores
+U0106	Sin comunicación con el módulo de control de bujías de precalentamiento 1
+U0107	Sin comunicación con el módulo de control del actuador A de la mariposa
+U0108	Sin comunicación con el módulo de control de combustible alternativo
+U0109	Sin comunicación con el módulo de control de la bomba de combustible A
+U010A	Sin comunicación con el módulo de control de EGR (recirculación de gases de escape) A
+U010B	Sin comunicación con el módulo de control de EGR (recirculación de gases de escape) B
+U010C	Sin comunicación con el módulo de control del turbo/compresor A
+U010D	Sin comunicación con el módulo de control del turbo/compresor B
+U010E	Sin comunicación con el módulo de control de urea (AdBlue)
+U010F	Sin comunicación con el módulo de control del aire acondicionado
+U0110	Sin comunicación con el módulo de control del motor de tracción A
+U0111	Sin comunicación con el módulo de control de energía de la batería A
+U0112	Sin comunicación con el módulo de control de energía de la batería B
+U0113	Sin comunicación con la información de control crítica para emisiones
+U0114	Sin comunicación con el módulo de control del embrague de tracción 4x4
+U0115	Sin comunicación con ECM/PCM (computadora del motor) B
+U0116	Sin comunicación con el módulo de control de temperatura del refrigerante
+U0117	Sin comunicación con el módulo de control de la toma de fuerza (PTO)
+U0118	Sin comunicación con el módulo de control del aditivo de combustible
+U0119	Sin comunicación con el módulo de control de la celda de combustible
+U011A	Sin comunicación con el módulo A del sensor de gases de escape
+U011B	Sin comunicación con el módulo de control de balancines A
+U011C	Sin comunicación con el módulo de control de balancines B
+U011D	Sin comunicación con el módulo de control de tracción integral (AWD)
+U011E	Sin comunicación con el módulo de control del actuador B de la mariposa
+U011F	Sin comunicación con el módulo V2X
+U0120	Sin comunicación con el módulo de control del arrancador/generador
+U0121	Sin comunicación con el módulo de control del ABS A
+U0122	Sin comunicación con el módulo de control de dinámica del vehículo
+U0123	Sin comunicación con el módulo del sensor de velocidad de guiñada
+U0124	Sin comunicación con el módulo del sensor de aceleración lateral
+U0125	Sin comunicación con el módulo A del sensor de aceleración multieje
+U0126	Sin comunicación con el módulo del sensor de ángulo de dirección
+U0127	Sin comunicación con el módulo de monitoreo de presión de neumáticos
+U0128	Sin comunicación con el módulo de control del freno de estacionamiento
+U0129	Sin comunicación con el módulo de control del sistema de frenos A
+U012A	Sin comunicación con el módulo de control del chasis A
+U012B	Sin comunicación con el módulo de control del chasis B
+U012C	Sin comunicación con el módulo de control activo de vibraciones
+U012D	Sin comunicación con el módulo de control del generador A
+U012E	Sin comunicación con el módulo de control de posición del árbol de levas
+U012F	Sin comunicación con el módulo de control del generador B
+U0130	Sin comunicación con el módulo de control del esfuerzo de dirección
+U0131	Sin comunicación con el módulo de control de la dirección asistida A
+U0132	Sin comunicación con el módulo de control de la suspensión A
+U0133	Sin comunicación con el módulo de control activo de rolido
+U0134	Sin comunicación con el módulo de control de la dirección asistida trasera
+U0135	Sin comunicación con el módulo de control del diferencial delantero
+U0136	Sin comunicación con el módulo de control del diferencial trasero
+U0137	Sin comunicación con el módulo de control de frenos del trailer
+U0138	Sin comunicación con el módulo de control todo terreno
+U0139	Sin comunicación con el módulo de control de la suspensión B
+U013C	Sin comunicación con el módulo del pedal del acelerador
+U013D	Sin comunicación con el sensor de vacío A
+U013E	Sin comunicación con el sensor de vacío B
+U013F	Sin comunicación con el módulo de control de alerta a peatones
+U0140	Sin comunicación con el módulo de control de carrocería (BCM)
+U0141	Sin comunicación con el módulo de control de carrocería A
+U0142	Sin comunicación con el módulo de control de carrocería B
+U0143	Sin comunicación con el módulo de control de carrocería C
+U0144	Sin comunicación con el módulo de control de carrocería D
+U0145	Sin comunicación con el módulo de control de carrocería E
+U0146	Sin comunicación con el módulo gateway de datos serie A
+U0147	Sin comunicación con el módulo gateway de datos serie B
+U0148	Sin comunicación con el gateway C
+U0149	Sin comunicación con el gateway D
+U014A	Sin comunicación con el módulo de control de energía de la batería C
+U014B	Sin comunicación con el módulo de carga inductiva de la batería híbrida/eléctrica
+U014C	Sin comunicación con el módulo de control de energía de la batería D
+U014D	Sin comunicación con el módulo de control de espejos B
+U014E	Sin comunicación con el módulo B del sensor de aceleración multieje
+U0150	Sin comunicación con el gateway E
+U0151	Sin comunicación con el módulo de control de sistemas de retención (airbag)
+U0152	Sin comunicación con el módulo de control de retención lateral izquierdo
+U0153	Sin comunicación con el módulo de control de retención lateral derecho
+U0154	Sin comunicación con el módulo del sistema de clasificación de ocupantes
+U0155	Sin comunicación con el módulo de control del tablero de instrumentos (IPC)
+U0156	Sin comunicación con el centro de información A
+U0157	Sin comunicación con el centro de información B
+U0158	Sin comunicación con el head-up display
+U0159	Sin comunicación con el módulo de control de asistencia de estacionamiento A
+U015A	Sin comunicación con el módulo de control del ABS B
+U015B	Sin comunicación con el módulo de control de la dirección asistida B
+U015C	Sin comunicación con el módulo de control del sistema de conducción automatizada A
+U015D	Sin comunicación con el módulo de control del sistema de conducción automatizada B
+U015E	Sin comunicación con el módulo de interfaz del sistema de conducción automatizada A
+U015F	Sin comunicación con el módulo de interfaz del sistema de conducción automatizada B
+U0160	Sin comunicación con el módulo de control de alertas sonoras
+U0161	Sin comunicación con el módulo de brújula
+U0162	Sin comunicación con el módulo de pantalla del navegador
+U0163	Sin comunicación con el módulo de control del navegador
+U0164	Sin comunicación con el módulo de control de climatización (HVAC)
+U0165	Sin comunicación con el módulo de control de climatización (HVAC) trasero
+U0166	Sin comunicación con el módulo de control de la calefacción auxiliar
+U0167	Sin comunicación con el módulo de control del inmovilizador
+U0168	Sin comunicación con el módulo de control de seguridad del vehículo
+U0169	Sin comunicación con el módulo de control del techo solar
+U016A	Sin comunicación con el módulo GPS
+U016B	Sin comunicación con el módulo de control del compresor del aire acondicionado
+U016C	Sin comunicación con el módulo de control de la bomba de combustible B
+U016D	Sin comunicación con el módulo B del sensor de gases de escape
+U0170	Sin comunicación con el sensor A del sistema de retención
+U0171	Sin comunicación con el sensor B del sistema de retención
+U0172	Sin comunicación con el sensor C del sistema de retención
+U0173	Sin comunicación con el sensor D del sistema de retención
+U0174	Sin comunicación con el sensor E del sistema de retención
+U0175	Sin comunicación con el sensor F del sistema de retención
+U0176	Sin comunicación con el sensor G del sistema de retención
+U0177	Sin comunicación con el sensor H del sistema de retención
+U0178	Sin comunicación con el sensor I del sistema de retención
+U0179	Sin comunicación con el sensor J del sistema de retención
+U017A	Sin comunicación con el sensor K del sistema de retención
+U017B	Sin comunicación con el sensor L del sistema de retención
+U017C	Sin comunicación con el sensor M del sistema de retención
+U017D	Sin comunicación con el sensor N del sistema de retención
+U017E	Sin comunicación con el módulo A del pretensor del cinturón
+U017F	Sin comunicación con el módulo B del pretensor del cinturón
+U0180	Sin comunicación con el módulo de control de luces automáticas
+U0181	Sin comunicación con el módulo de control de nivelación de faros
+U0182	Sin comunicación con el módulo de control de luces delanteras
+U0183	Sin comunicación con el módulo de control de luces traseras A
+U0184	Sin comunicación con la radio
+U0185	Sin comunicación con el módulo de control de la antena
+U0186	Sin comunicación con el amplificador de audio A
+U0187	Sin comunicación con el módulo reproductor/cambiador de discos A
+U0188	Sin comunicación con el módulo reproductor/cambiador de discos B
+U0189	Sin comunicación con el módulo reproductor/cambiador de discos C
+U018A	Sin comunicación con el módulo de control de nivelación de faros B
+U0190	Sin comunicación con el módulo reproductor/cambiador de discos D
+U0191	Sin comunicación con la televisión
+U0192	Sin comunicación con la computadora personal
+U0193	Sin comunicación con el módulo de control de audio digital A
+U0194	Sin comunicación con el módulo de control de audio digital B
+U0195	Sin comunicación con el módulo receptor de entretenimiento por suscripción
+U0196	Sin comunicación con el módulo de control de entretenimiento trasero A
+U0197	Sin comunicación con el módulo de control del teléfono
+U0198	Sin comunicación con el módulo de control telemático
+U0199	Sin comunicación con el módulo de control de puerta A
+U019A	Sin comunicación con el módulo del tacógrafo
+U019B	Sin comunicación con el módulo de control del cargador de batería A
+U019C	Sin comunicación con el módulo de control de bujías de precalentamiento 2
+U019D	Sin comunicación con el sensor de temperatura del catalizador de reducción directa de ozono
+U019E	Sin comunicación con el módulo de control de rango de la caja
+U019F	Sin comunicación con el módulo de control de la bomba de refrigerante del motor
+U01A0	Sin comunicación con el módulo de control de interfaz A de la batería híbrida/eléctrica
+U01A1	Sin comunicación con el módulo de control de interfaz B de la batería híbrida/eléctrica
+U01A2	Sin comunicación con el módulo de control de interfaz C de la batería híbrida/eléctrica
+U01A3	Sin comunicación con el módulo de control de interfaz D de la batería híbrida/eléctrica
+U01A4	Sin comunicación con el módulo de control de interfaz E de la batería híbrida/eléctrica
+U01A5	Sin comunicación con el módulo de control de interfaz F de la batería híbrida/eléctrica
+U01A6	Sin comunicación con el módulo de control de interfaz G de la batería híbrida/eléctrica
+U01A7	Sin comunicación con el módulo de control de interfaz H de la batería híbrida/eléctrica
+U01A8	Sin comunicación con el módulo de control de interfaz I de la batería híbrida/eléctrica
+U01A9	Sin comunicación con el módulo de control de interfaz J de la batería híbrida/eléctrica
+U01AA	Sin comunicación con el módulo de control de interfaz K de la batería híbrida/eléctrica
+U01AB	Sin comunicación con el módulo de control de interfaz L de la batería híbrida/eléctrica
+U01AC	Sin comunicación con el módulo de control de interfaz M de la batería híbrida/eléctrica
+U01AD	Sin comunicación con el módulo de control de interfaz N de la batería híbrida/eléctrica
+U01AE	Sin comunicación con el módulo de control de interfaz O de la batería híbrida/eléctrica
+U01AF	Sin comunicación con el módulo de control de interfaz P de la batería híbrida/eléctrica
+U01B0	Sin comunicación con el módulo monitor de batería
+U01B1	Sin comunicación con el sensor B de material particulado
+U01B2	Sin comunicación con el módulo de control del tren planetario
+U01B3	Sin comunicación con el actuador de combinación de frenado
+U01B4	Sin comunicación con el módulo de control del sistema de frenos B
+U01B5	Sin comunicación con el módulo de control del calentador del catalizador
+U01B6	Sin comunicación con el módulo de control del calentador de combustible
+U01B7	Sin comunicación con el módulo de entradas de interruptores A
+U01B8	Sin comunicación con el módulo de entradas de interruptores B
+U01B9	Sin comunicación con el módulo de entradas de interruptores C
+U01BA	Sin comunicación con el módulo de control del bloqueo/trinquete de estacionamiento
+U01BB	Sin comunicación con el módulo de control del cargador de batería B
+U01BC	Sin comunicación con la bomba B de refrigerante del intercooler
+U01BD	Sin comunicación con el módulo de control del convertidor CC/CC C
+U01BE	Sin comunicación con el actuador del embrague del motor de tracción A
+U01BF	Sin comunicación con el módulo de control de gestión de la batería
+U0200	Sin comunicación con el módulo de control de puerta B
+U0201	Sin comunicación con el módulo de control de puerta C
+U0202	Sin comunicación con el módulo de control de puerta D
+U0203	Sin comunicación con el módulo de control de puerta E
+U0204	Sin comunicación con el módulo de control de puerta F
+U0205	Sin comunicación con el módulo de control de puerta G
+U0206	Sin comunicación con el módulo de control de la capota plegable
+U0207	Sin comunicación con el módulo de control del techo móvil A
+U0208	Sin comunicación con el módulo de control de asiento A
+U0209	Sin comunicación con el módulo de control de asiento B
+U020A	Sin comunicación con el módulo de control del techo móvil B
+U020B	Sin comunicación con el módulo de control de puerta H
+U020C	Sin comunicación con el módulo de carga inalámbrica de accesorios A
+U020D	Sin comunicación con el módulo de carga inalámbrica de accesorios B
+U0210	Sin comunicación con el módulo de control de asiento C
+U0211	Sin comunicación con el módulo de control de asiento D
+U0212	Sin comunicación con el módulo de control de la columna de dirección
+U0213	Sin comunicación con el módulo de control de espejos A
+U0214	Sin comunicación con el módulo de accionamiento de funciones remotas
+U0215	Sin comunicación con el interruptor de puerta A
+U0216	Sin comunicación con el interruptor de puerta B
+U0217	Sin comunicación con el interruptor de puerta C
+U0218	Sin comunicación con el interruptor de puerta D
+U0219	Sin comunicación con el interruptor de puerta E
+U0220	Sin comunicación con el interruptor de puerta F
+U0221	Sin comunicación con el interruptor de puerta G
+U0222	Sin comunicación con el motor levantavidrios de puerta A
+U0223	Sin comunicación con el motor levantavidrios de puerta B
+U0224	Sin comunicación con el motor levantavidrios de puerta C
+U0225	Sin comunicación con el motor levantavidrios de puerta D
+U0226	Sin comunicación con el motor levantavidrios de puerta E
+U0227	Sin comunicación con el motor levantavidrios de puerta F
+U0228	Sin comunicación con el motor levantavidrios de puerta G
+U0229	Sin comunicación con el módulo del volante calefaccionado
+U022E	Sin comunicación con el módulo de control de mantenimiento de detección de objetos A
+U022F	Sin comunicación con el módulo de control de mantenimiento de detección de objetos B
+U0230	Sin comunicación con el módulo del portón trasero
+U0231	Sin comunicación con el módulo del sensor de lluvia
+U0232	Sin comunicación con el módulo de control de detección de obstáculos laterales A
+U0233	Sin comunicación con el módulo de control de detección de obstáculos laterales B
+U0234	Sin comunicación con el módulo de memoria de confort
+U0235	Sin comunicación con el sensor de distancia delantero (único o central)
+U0236	Sin comunicación con el módulo de bloqueo de la columna de dirección
+U0237	Sin comunicación con el módulo de control de audio digital C
+U0238	Sin comunicación con el módulo de control de audio digital D
+U0239	Sin comunicación con el módulo de control antiatrapamiento A
+U023A	Sin comunicación con el módulo de procesamiento de imagen A
+U023B	Sin comunicación con el módulo de procesamiento de imagen B
+U023C	Sin comunicación con el módulo de procesamiento de imagen C
+U023D	Sin comunicación con el sensor de distancia delantero izquierdo
+U023E	Sin comunicación con el sensor de distancia delantero derecho
+U0240	Sin comunicación con el módulo de control antiatrapamiento B
+U0241	Sin comunicación con el módulo de control de faros A
+U0242	Sin comunicación con el módulo de control de faros B
+U0243	Sin comunicación con el módulo de control de asistencia de estacionamiento B
+U0244	Sin comunicación con el módulo de control del estribo A
+U0245	Sin comunicación con el módulo de control de entretenimiento delantero
+U0246	Sin comunicación con el módulo de control de asiento E
+U0247	Sin comunicación con el módulo de control de asiento F
+U0248	Sin comunicación con el módulo de accesorios remotos
+U0249	Sin comunicación con el módulo de control de entretenimiento trasero B
+U024A	Sin comunicación con el módulo de control de iluminación interior A
+U024B	Sin comunicación con el módulo de control de asiento G
+U024C	Sin comunicación con el módulo de control de asiento H
+U024D	Sin comunicación con el módulo de control de asiento J
+U024E	Sin comunicación con el módulo de control de detección de obstáculos laterales C
+U024F	Sin comunicación con el módulo de control de detección de obstáculos laterales D
+U0250	Sin comunicación con el módulo del sistema de clasificación de impactos
+U0251	Sin comunicación con el módulo de control del estribo B
+U0252	Sin comunicación con el módulo de control de luces traseras B
+U0253	Sin comunicación con el módulo de interfaz de protocolo de accesorios
+U0254	Sin comunicación con el módulo de arranque remoto
+U0255	Sin comunicación con el módulo de interfaz de la pantalla delantera
+U0256	Sin comunicación con el módulo de interfaz de controles delanteros A
+U0257	Sin comunicación con el módulo de interfaz de controles/pantalla delanteros
+U0258	Sin comunicación con el transceptor de radio
+U0259	Sin comunicación con el módulo de control de vehículo de uso especial A
+U025A	Sin comunicación con el módulo de control de vehículo de uso especial B
+U025B	Sin comunicación con el módulo de control de vehículo de uso especial C
+U025C	Sin comunicación con el módulo de control de vehículo de uso especial D
+U025D	Sin comunicación con el módulo de interfaz de controles delanteros B
+U025E	Sin comunicación con el módulo de control del servofreno electrónico A
+U025F	Sin comunicación con el módulo de control del servofreno electrónico B
+U0260	Sin comunicación con el módulo de interruptores de control de asiento A
+U0261	Sin comunicación con el módulo de interruptores de control de asiento B
+U0262	Sin comunicación con el amplificador de audio B
+U0263	Sin comunicación con el módulo de reconocimiento de voz
+U0264	Sin comunicación con el módulo de cámara trasera
+U0265	Sin comunicación con el sensor de procesamiento de imagen A
+U0266	Sin comunicación con el sensor de procesamiento de imagen B
+U0267	Sin comunicación con el sensor de procesamiento de imagen C
+U0268	Sin comunicación con el sensor de procesamiento de imagen D
+U0269	Sin comunicación con el sensor de procesamiento de imagen E
+U026A	Sin comunicación con el sensor de procesamiento de imagen F
+U026B	Sin comunicación con el sensor de procesamiento de imagen G
+U026C	Sin comunicación con el sensor de procesamiento de imagen H
+U026D	Sin comunicación con el sensor de procesamiento de imagen I
+U026E	Sin comunicación con el sensor de procesamiento de imagen J
+U026F	Sin comunicación con el sensor de procesamiento de imagen K
+U0270	Sin comunicación con el sensor de procesamiento de imagen L
+U0271	Sin comunicación con el módulo de interruptores de control de asiento C
+U0272	Sin comunicación con el módulo de interruptores de control de asiento D
+U0273	Sin comunicación con el módulo de control del driver de iluminación A
+U0274	Sin comunicación con el módulo de control del driver de iluminación B
+U0275	Sin comunicación con el módulo de control del driver de iluminación C
+U0276	Sin comunicación con el módulo de control del driver de iluminación D
+U0277	Sin comunicación con el módulo de control de asiento K
+U0278	Sin comunicación con el módulo de control de asiento L
+U0279	Sin comunicación con el módulo de control háptico
+U027A	Sin comunicación con el módulo de control del cargador de batería C
+U027B	Sin comunicación con el módulo de control del cargador de batería D
+U027C	Sin comunicación con el módulo de control del cargador externo
+U0284	Sin comunicación con el módulo A de la persiana activa de la parrilla
+U0285	Sin comunicación con el módulo B de la persiana activa de la parrilla
+U0286	Sin comunicación con el dispositivo antimanipulación del radiador
+U0287	Sin comunicación con el módulo A de la bomba de aceite de la caja
+U0288	Sin comunicación con el módulo de control del convertidor CC/CA A
+U0289	Sin comunicación con el módulo de control del convertidor CC/CA B
+U028A	Sin comunicación con el módulo B de la bomba de aceite de la caja
+U028B	Sin comunicación con el módulo C de la persiana activa de la parrilla
+U028C	Sin comunicación con el módulo D de la persiana activa de la parrilla
+U028D	Sin comunicación con el módulo de control de aerodinámica activa A
+U028E	Sin comunicación con el módulo de control de aerodinámica activa B
+U028F	Sin comunicación con el módulo de control de aerodinámica activa C
+U0290	Sin comunicación con el módulo de control de aerodinámica activa D
+U0291	Sin comunicación con el módulo de control de cambios B
+U0292	Sin comunicación con el módulo de control del motor de tracción B
+U0293	Sin comunicación con el módulo de control del tren motriz híbrido/eléctrico
+U0294	Sin comunicación con el módulo monitor de control del tren motriz
+U0295	Sin comunicación con el módulo de control del convertidor CA/CA
+U0296	Sin comunicación con el módulo de control del convertidor CA/CC A
+U0297	Sin comunicación con el módulo de control del convertidor CA/CC B
+U0298	Sin comunicación con el módulo de control del convertidor CC/CC A
+U0299	Sin comunicación con el módulo de control del convertidor CC/CC B
+U029A	Sin comunicación con el módulo de sensores de la batería híbrida/eléctrica
+U029B	Sin comunicación con el módulo de control del motor de tracción C
+U029C	Sin comunicación con el módulo de control del motor de tracción D
+U029D	Sin comunicación con el sensor de NOx A
+U029E	Sin comunicación con el sensor de NOx B
+U029F	Sin comunicación con el módulo de control de detección de fugas del sistema de evaporación (EVAP)
+U02A0	Datos inválidos recibidos del módulo de control de interfaz D de la batería híbrida/eléctrica
+U02A1	Sin comunicación con el sensor de NOx C
+U02A2	Sin comunicación con el módulo de calidad de urea (AdBlue)
+U02A3	Sin comunicación con el sensor de material particulado
+U02A4	Sin comunicación con el sensor de NH3
+U02A5	Sin comunicación con el módulo de control del calentador de urea (AdBlue)
+U02A6	Sin comunicación con el módulo de control de integración de seguridad
+U02A7	Sin comunicación con el control de sonido del motor 1
+U02A8	Sin comunicación con el control de sonido del motor 2
+U02A9	Sin comunicación con la bomba A de refrigerante del intercooler
+U02AA	Sin comunicación con el embrague de desacople del motor
+U02AB	Sin comunicación con el módulo de control de gestión térmica del vehículo
+U02AC	Sin comunicación con el control A de presión de sobrealimentación del turbo/compresor
+U02AD	Sin comunicación con el control B de presión de sobrealimentación del turbo/compresor
+U02AE	Sin comunicación con la bomba de refrigerante de la batería híbrida/eléctrica
+U02AF	Sin comunicación con el sensor de posición de la válvula de entrada de la turbina del turbo
+U02B0	Sin comunicación con el sensor de posición del control B de presión de sobrealimentación del turbo/compresor
+U02B1	Sin comunicación con la pantalla de confort A
+U02B2	Sin comunicación con la pantalla de confort B
+U02B3	Sin comunicación con el módulo del sistema de monitoreo del conductor
+U02B4	Sin comunicación con el módulo de radar delantero A
+U02B5	Sin comunicación con el módulo de radar delantero B
+U02B6	Sin comunicación con el módulo de radar trasero A
+U02B7	Sin comunicación con el módulo de radar trasero B
+U02B8	Sin comunicación con el módulo de radar trasero C
+U02B9	Sin comunicación con el módulo de radar trasero D
+U02BA	Sin comunicación con la bomba B de refrigerante de la electrónica híbrida/eléctrica
+U02BB	Sin comunicación con la bomba de purga del sistema de evaporación (EVAP)
+U02BC	Sin comunicación con el módulo de localización y mapeo
+U02BD	Sin comunicación con el módulo de control de visión nocturna
+U02BE	Sin comunicación con el módulo de control de asistencia de marcha atrás con trailer
+U02BF	Sin comunicación con el módulo de control de iluminación interior B
+U02C0	Sin comunicación con el módulo A de control activo del flujo de aire del radiador
+U02C1	Sin comunicación con la bomba C de refrigerante de la electrónica híbrida/eléctrica
+U0300	Incompatibilidad de software del módulo de control interno
+U0301	Software incompatible con ECM/PCM (computadora del motor)
+U0302	Software incompatible con el módulo de control de la caja
+U0303	Software incompatible con el módulo de control de la caja de transferencia
+U0304	Software incompatible con el módulo de control de cambios
+U0305	Software incompatible con el módulo de control de crucero
+U0306	Software incompatible con el módulo de control de inyectores
+U0307	Software incompatible con el módulo de control de bujías de precalentamiento 1
+U0308	Software incompatible con el módulo de control del actuador de la mariposa
+U0309	Software incompatible con el módulo de control de combustible alternativo
+U030A	Software incompatible con el módulo de control de detección de fugas del sistema de evaporación (EVAP)
+U030B	Software incompatible con el módulo de control de bujías de precalentamiento 2
+U030C	Software incompatible con el módulo de calidad de urea (AdBlue)
+U030D	Software incompatible con el sensor de NOx A
+U030E	Software incompatible con el sensor de NOx B
+U030F	Software incompatible con el módulo de control de urea (AdBlue)
+U0310	Software incompatible con el módulo de control de la bomba de combustible
+U0311	Software incompatible con el módulo de control del motor de tracción
+U0312	Software incompatible con el módulo de control de energía de la batería A
+U0313	Software incompatible con el módulo de control de energía de la batería B
+U0314	Software incompatible con el módulo de control del embrague de tracción 4x4
+U0315	Software incompatible con el módulo de control del ABS
+U0316	Software incompatible con el módulo de control de dinámica del vehículo
+U0317	Software incompatible con el módulo de control del freno de estacionamiento
+U0318	Software incompatible con el módulo de control del sistema de frenos
+U0319	Software incompatible con el módulo de control del esfuerzo de dirección
+U031A	Software incompatible con el módulo de control de rango de la caja
+U031B	Software incompatible con el módulo de control del convertidor CC/CC A
+U031C	Software incompatible con el módulo de control del sistema de frenos B
+U031D	Software incompatible con el módulo de control de asistencia de estacionamiento A
+U031E	Software incompatible con el módulo de control de asistencia de estacionamiento B
+U031F	Software incompatible con el módulo de interfaz de protocolo de accesorios
+U0320	Software incompatible con el módulo de control de la dirección asistida
+U0321	Software incompatible con el módulo de control de la suspensión A
+U0322	Software incompatible con el módulo de control de carrocería (BCM)
+U0323	Software incompatible con el módulo de control del tablero de instrumentos
+U0324	Software incompatible con el módulo de control de climatización (HVAC)
+U0325	Software incompatible con el módulo de control de la calefacción auxiliar
+U0326	Software incompatible con el módulo de control del inmovilizador
+U0327	Software incompatible con el módulo de control de seguridad del vehículo
+U0328	Software incompatible con el módulo del sensor de ángulo de dirección
+U0329	Software incompatible con el módulo de control de la columna de dirección
+U032A	Software incompatible con el módulo de control del compresor del aire acondicionado
+U0330	Software incompatible con el módulo de monitoreo de presión de neumáticos
+U0331	Software incompatible con el módulo de control de carrocería A
+U0332	Software incompatible con el módulo A del sensor de aceleración multieje
+U0333	Software incompatible con el módulo de control de cambios B
+U0334	Software incompatible con la radio
+U0335	Software incompatible con el módulo de sensores de la batería híbrida/eléctrica
+U0336	Software incompatible con el módulo de control de sistemas de retención (airbag)
+U0337	Software incompatible con el módulo de control del cargador de batería A
+U0338	Software incompatible con el módulo de accionamiento de funciones remotas
+U0339	Software incompatible con el módulo de control de carrocería B
+U033A	Software incompatible con el módulo de control de interfaz A de la batería híbrida/eléctrica
+U033B	Software incompatible con el módulo de control de interfaz B de la batería híbrida/eléctrica
+U033C	Software incompatible con el módulo de control de interfaz C de la batería híbrida/eléctrica
+U033D	Software incompatible con el módulo de control de interfaz D de la batería híbrida/eléctrica
+U033E	Software incompatible con el módulo de control de interfaz E de la batería híbrida/eléctrica
+U033F	Software incompatible con el módulo de control de interfaz F de la batería híbrida/eléctrica
+U0340	Software incompatible con el módulo de control de interfaz G de la batería híbrida/eléctrica
+U0341	Software incompatible con el módulo de control de interfaz H de la batería híbrida/eléctrica
+U0342	Software incompatible con el módulo de control de interfaz I de la batería híbrida/eléctrica
+U0343	Software incompatible con el módulo de control de interfaz J de la batería híbrida/eléctrica
+U0344	Software incompatible con el módulo de control de interfaz K de la batería híbrida/eléctrica
+U0345	Software incompatible con el módulo de control de interfaz L de la batería híbrida/eléctrica
+U0346	Software incompatible con el módulo de control de interfaz M de la batería híbrida/eléctrica
+U0347	Software incompatible con el módulo de control de interfaz N de la batería híbrida/eléctrica
+U0348	Software incompatible con el módulo de control de interfaz O de la batería híbrida/eléctrica
+U0349	Software incompatible con el módulo de control de interfaz P de la batería híbrida/eléctrica
+U034A	Software incompatible con el embrague de desacople del motor
+U034B	Software incompatible con el control del servofreno
+U034C	Software incompatible con el módulo de control de energía de la batería C
+U034D	Software incompatible con el módulo de control de gestión térmica del vehículo
+U034E	Software incompatible con el módulo A de la persiana activa de la parrilla
+U034F	Software incompatible con el módulo B de la persiana activa de la parrilla
+U0350	Software incompatible con el módulo C de la persiana activa de la parrilla
+U0351	Software incompatible con el módulo D de la persiana activa de la parrilla
+U0352	Software incompatible con el sensor de NOx C
+U0353	Software incompatible con el módulo de detección iónica
+U0354	Software incompatible con el módulo de control del cargador inductivo de la batería híbrida/eléctrica
+U0400	Datos inválidos recibidos
+U0401	Datos inválidos recibidos de ECM/PCM (computadora del motor) A
+U0402	Datos inválidos recibidos de TCM (computadora de la caja)
+U0403	Datos inválidos recibidos del módulo de control de la caja de transferencia
+U0404	Datos inválidos recibidos del módulo de control de cambios A
+U0405	Datos inválidos recibidos del módulo de control de crucero
+U0406	Datos inválidos recibidos del módulo de control de inyectores
+U0407	Datos inválidos recibidos del módulo de control de bujías de precalentamiento
+U0408	Datos inválidos recibidos del módulo de control del actuador de la mariposa
+U0409	Datos inválidos recibidos del módulo de control de combustible alternativo
+U040A	Datos inválidos recibidos del módulo de control del aire acondicionado
+U040B	Datos inválidos recibidos del módulo de control de EGR (recirculación de gases de escape) A
+U040C	Datos inválidos recibidos del módulo de control de EGR (recirculación de gases de escape) B
+U040D	Datos inválidos recibidos del módulo de control del turbo/compresor A
+U040E	Datos inválidos recibidos del módulo de control del turbo/compresor B
+U040F	Datos inválidos recibidos del módulo de control de urea (AdBlue)
+U0410	Datos inválidos recibidos del módulo de control de la bomba de combustible
+U0411	Datos inválidos recibidos del módulo de control del motor de tracción
+U0412	Datos inválidos recibidos del módulo de control de energía de la batería A
+U0413	Datos inválidos recibidos del módulo de control de energía de la batería B
+U0414	Datos inválidos recibidos del módulo de control del embrague de tracción 4x4
+U0415	Datos inválidos recibidos del módulo de control del ABS
+U0416	Datos inválidos recibidos del módulo de control de dinámica del vehículo
+U0417	Datos inválidos recibidos del módulo de control del freno de estacionamiento
+U0418	Datos inválidos recibidos del módulo de control del sistema de frenos A
+U0419	Datos inválidos recibidos del módulo de control del esfuerzo de dirección
+U041A	Datos inválidos recibidos del módulo de control de aislamiento de batería/estabilización de tensión
+U041B	Datos inválidos recibidos del módulo A del sensor de gases de escape
+U041C	Datos inválidos recibidos del módulo de control de balancines A
+U041D	Datos inválidos recibidos del módulo de control de balancines B
+U041E	Datos inválidos recibidos del módulo de control de tracción integral (AWD)
+U041F	Datos inválidos recibidos del módulo de control del actuador B de la mariposa
+U0420	Datos inválidos recibidos del módulo de control de la dirección asistida A
+U0421	Datos inválidos recibidos del módulo de control de la suspensión A
+U0422	Datos inválidos recibidos del módulo de control de carrocería (BCM)
+U0423	Datos inválidos recibidos del módulo de control del tablero de instrumentos
+U0424	Datos inválidos recibidos del módulo de control de climatización (HVAC)
+U0425	Datos inválidos recibidos del módulo de control de la calefacción auxiliar
+U0426	Datos inválidos recibidos del módulo de control del inmovilizador
+U0427	Datos inválidos recibidos del módulo de control de seguridad del vehículo
+U0428	Datos inválidos recibidos del módulo del sensor de ángulo de dirección
+U0429	Datos inválidos recibidos del módulo de control de la columna de dirección
+U042A	Datos inválidos recibidos del módulo V2X
+U042B	Datos inválidos recibidos del módulo de control del chasis A
+U042C	Datos inválidos recibidos del módulo de control del chasis B
+U042D	Datos inválidos recibidos del módulo de control activo de vibraciones
+U042E	Datos inválidos recibidos del módulo de control del generador A
+U042F	Datos inválidos recibidos del módulo de control de posición del árbol de levas
+U0430	Datos inválidos recibidos del módulo de monitoreo de presión de neumáticos
+U0431	Datos inválidos recibidos del módulo de control de carrocería A
+U0432	Datos inválidos recibidos del módulo A del sensor de aceleración multieje
+U0433	Datos inválidos recibidos del sensor de distancia delantero (único o central)
+U0434	Datos inválidos recibidos del módulo de control activo de rolido
+U0435	Datos inválidos recibidos del módulo de control de la dirección asistida trasera
+U0436	Datos inválidos recibidos del módulo de control del diferencial delantero
+U0437	Datos inválidos recibidos del módulo de control del diferencial trasero
+U0438	Datos inválidos recibidos del módulo de control de frenos del trailer
+U0439	Datos inválidos recibidos del módulo de control todo terreno
+U043A	Datos inválidos recibidos del módulo de control de la suspensión B
+U043B	Datos inválidos recibidos del sensor de distancia delantero izquierdo
+U043C	Datos inválidos recibidos del sensor de distancia delantero derecho
+U043D	Datos inválidos recibidos del módulo del pedal del acelerador
+U043E	Datos inválidos recibidos del sensor de vacío A
+U043F	Datos inválidos recibidos del sensor de vacío B
+U0440	Datos inválidos recibidos del módulo de control de alerta a peatones
+U0441	Datos inválidos recibidos de la información de control crítica para emisiones
+U0442	Datos inválidos recibidos de ECM/PCM (computadora del motor) B
+U0443	Datos inválidos recibidos del módulo de control de carrocería B
+U0444	Datos inválidos recibidos del módulo de control de carrocería C
+U0445	Datos inválidos recibidos del módulo de control de carrocería D
+U0446	Datos inválidos recibidos del módulo de control de carrocería E
+U0447	Datos inválidos recibidos del módulo gateway de datos serie A
+U0448	Datos inválidos recibidos del módulo gateway de datos serie B
+U0449	Datos inválidos recibidos del módulo gateway de datos serie C
+U044A	Datos inválidos recibidos del módulo gateway de datos serie D
+U044B	Datos inválidos recibidos del módulo de control de energía de la batería C
+U044C	Datos inválidos recibidos del módulo de carga inductiva de la batería híbrida/eléctrica
+U044D	Datos inválidos recibidos del módulo de control del generador B
+U044F	Datos inválidos recibidos del módulo de control de espejos B
+U0451	Datos inválidos recibidos del módulo gateway de datos serie E
+U0452	Datos inválidos recibidos del módulo de control de sistemas de retención (airbag)
+U0453	Datos inválidos recibidos del módulo de control de retención lateral izquierdo
+U0454	Datos inválidos recibidos del módulo de control de retención lateral derecho
+U0455	Datos inválidos recibidos del módulo del sistema de clasificación de ocupantes
+U0456	Datos inválidos recibidos del módulo de control de temperatura del refrigerante
+U0457	Datos inválidos recibidos del centro de información A
+U0458	Datos inválidos recibidos del centro de información B
+U0459	Datos inválidos recibidos del head-up display
+U045A	Datos inválidos recibidos del módulo de control de asistencia de estacionamiento A
+U045B	Datos inválidos recibidos del módulo de control del ABS B
+U045C	Datos inválidos recibidos del módulo de control de la dirección asistida B
+U045D	Datos inválidos recibidos del módulo de control del sistema de conducción automatizada A
+U045E	Datos inválidos recibidos del módulo de control del sistema de conducción automatizada B
+U045F	Datos inválidos recibidos del módulo de interfaz del sistema de conducción automatizada A
+U0460	Datos inválidos recibidos del módulo de interfaz del sistema de conducción automatizada B
+U0461	Datos inválidos recibidos del módulo de control de alertas sonoras
+U0462	Datos inválidos recibidos del módulo de brújula
+U0463	Datos inválidos recibidos del módulo de pantalla del navegador
+U0464	Datos inválidos recibidos del módulo de control del navegador
+U0465	Datos inválidos recibidos del módulo de control de la toma de fuerza (PTO)
+U0466	Datos inválidos recibidos del módulo de control de climatización (HVAC) trasero
+U0467	Datos inválidos recibidos del módulo de control del aditivo de combustible
+U0468	Datos inválidos recibidos del módulo de control de la celda de combustible
+U0469	Datos inválidos recibidos del módulo de control del arrancador/generador
+U046A	Datos inválidos recibidos del módulo de control del techo solar
+U046B	Datos inválidos recibidos del módulo GPS
+U046C	Datos inválidos recibidos del módulo de control del compresor del aire acondicionado
+U046D	Datos inválidos recibidos del módulo de control de la bomba de combustible B
+U046E	Datos inválidos recibidos del módulo B del sensor de gases de escape
+U0471	Datos inválidos recibidos del sensor A del sistema de retención
+U0472	Datos inválidos recibidos del sensor B del sistema de retención
+U0473	Datos inválidos recibidos del sensor C del sistema de retención
+U0474	Datos inválidos recibidos del sensor D del sistema de retención
+U0475	Datos inválidos recibidos del sensor E del sistema de retención
+U0476	Datos inválidos recibidos del sensor F del sistema de retención
+U0477	Datos inválidos recibidos del sensor G del sistema de retención
+U0478	Datos inválidos recibidos del sensor H del sistema de retención
+U0479	Datos inválidos recibidos del sensor I del sistema de retención
+U047A	Datos inválidos recibidos del sensor J del sistema de retención
+U047B	Datos inválidos recibidos del sensor K del sistema de retención
+U047C	Datos inválidos recibidos del sensor L del sistema de retención
+U047D	Datos inválidos recibidos del sensor M del sistema de retención
+U047E	Datos inválidos recibidos del sensor N del sistema de retención
+U047F	Datos inválidos recibidos del módulo A del pretensor del cinturón
+U0480	Datos inválidos recibidos del módulo B del pretensor del cinturón
+U0481	Datos inválidos recibidos del módulo de control de luces automáticas
+U0482	Datos inválidos recibidos del módulo de control de nivelación de faros A
+U0483	Datos inválidos recibidos del módulo de control de luces delanteras
+U0484	Datos inválidos recibidos del módulo de control de luces traseras A
+U0485	Datos inválidos recibidos de la radio
+U0486	Datos inválidos recibidos del módulo de control de la antena
+U0487	Datos inválidos recibidos del amplificador de audio A
+U0488	Datos inválidos recibidos del módulo reproductor/cambiador de discos A
+U0489	Datos inválidos recibidos del módulo reproductor/cambiador de discos B
+U048A	Datos inválidos recibidos del módulo reproductor/cambiador de discos C
+U048B	Datos inválidos recibidos del módulo de control de nivelación de faros B
+U0491	Datos inválidos recibidos del módulo reproductor/cambiador de discos D
+U0492	Datos inválidos recibidos de la televisión
+U0493	Datos inválidos recibidos de la computadora personal
+U0494	Datos inválidos recibidos del módulo de control de audio digital A
+U0495	Datos inválidos recibidos del módulo de control de audio digital B
+U0496	Datos inválidos recibidos del módulo receptor de entretenimiento por suscripción
+U0497	Datos inválidos recibidos del módulo de control de entretenimiento trasero A
+U0498	Datos inválidos recibidos del módulo de control del teléfono
+U0499	Datos inválidos recibidos del módulo de control telemático
+U049A	Datos inválidos recibidos del módulo de control de puerta A
+U049B	Datos inválidos recibidos del módulo del tacógrafo
+U049C	Datos inválidos recibidos del módulo de control del cargador de batería A
+U049D	Datos inválidos recibidos del módulo de control de bujías de precalentamiento 2
+U049E	Datos inválidos recibidos del sensor de temperatura del catalizador de reducción directa de ozono
+U049F	Datos inválidos recibidos del módulo de control de rango de la caja
+U04A0	Datos inválidos recibidos del módulo de control de la bomba de refrigerante del motor
+U04A1	Datos inválidos recibidos del módulo de control de interfaz A de la batería híbrida/eléctrica
+U04A2	Datos inválidos recibidos del módulo de control de interfaz B de la batería híbrida/eléctrica
+U04A3	Datos inválidos recibidos del módulo de control de interfaz C de la batería híbrida/eléctrica
+U04A4	Datos inválidos recibidos del sensor A de material particulado
+U04A5	Datos inválidos recibidos del módulo de control de interfaz E de la batería híbrida/eléctrica
+U04A6	Datos inválidos recibidos del módulo de control de interfaz F de la batería híbrida/eléctrica
+U04A7	Datos inválidos recibidos del módulo de control de interfaz G de la batería híbrida/eléctrica
+U04A8	Datos inválidos recibidos del módulo de control de interfaz H de la batería híbrida/eléctrica
+U04A9	Datos inválidos recibidos del módulo de control de interfaz I de la batería híbrida/eléctrica
+U04AA	Datos inválidos recibidos del módulo de control de interfaz J de la batería híbrida/eléctrica
+U04AB	Datos inválidos recibidos del módulo de control de interfaz K de la batería híbrida/eléctrica
+U04AC	Datos inválidos recibidos del módulo de control de interfaz L de la batería híbrida/eléctrica
+U04AD	Datos inválidos recibidos del módulo de control de interfaz M de la batería híbrida/eléctrica
+U04AE	Datos inválidos recibidos del módulo de control de interfaz N de la batería híbrida/eléctrica
+U04AF	Datos inválidos recibidos del módulo de control de interfaz O de la batería híbrida/eléctrica
+U04B0	Datos inválidos recibidos del módulo de control de interfaz P de la batería híbrida/eléctrica
+U04B1	Datos inválidos recibidos del módulo monitor de batería
+U04B2	Datos inválidos recibidos del sensor B de material particulado
+U04B3	Datos inválidos recibidos del módulo de control del tren planetario
+U04B4	Datos inválidos recibidos del actuador de combinación de frenado
+U04B5	Datos inválidos recibidos del módulo de control del sistema de frenos B
+U04B6	Datos inválidos recibidos del módulo de control del calentador del catalizador
+U04BA	Datos inválidos recibidos del módulo de entradas de interruptores A
+U04BB	Datos inválidos recibidos del módulo de entradas de interruptores B
+U04BC	Datos inválidos recibidos del módulo de entradas de interruptores C
+U04BD	Datos inválidos recibidos del módulo de control del bloqueo/trinquete de estacionamiento
+U04BE	Datos inválidos recibidos del módulo de control del cargador de batería B
+U04BF	Datos inválidos recibidos del actuador del embrague del motor de tracción A
+U04C0	Datos inválidos recibidos del módulo de control de gestión de la batería
+U0500	Datos inválidos recibidos del módulo de comunicación
+U0501	Datos inválidos recibidos del módulo de control de puerta B
+U0502	Datos inválidos recibidos del módulo de control de puerta C
+U0503	Datos inválidos recibidos del módulo de control de puerta D
+U0504	Datos inválidos recibidos del módulo de control de puerta E
+U0505	Datos inválidos recibidos del módulo de control de puerta F
+U0506	Datos inválidos recibidos del módulo de control de puerta G
+U0507	Datos inválidos recibidos del módulo de control de la capota plegable
+U0508	Datos inválidos recibidos del módulo de control del techo móvil A
+U0509	Datos inválidos recibidos del módulo de control de asiento A
+U050A	Datos inválidos recibidos del módulo de control de asiento B
+U050B	Datos inválidos recibidos del módulo de control del techo móvil B
+U050C	Datos inválidos recibidos del módulo de control de puerta H
+U050D	Datos inválidos recibidos del módulo de carga inalámbrica de accesorios A
+U050E	Datos inválidos recibidos del módulo de carga inalámbrica de accesorios B
+U0511	Datos inválidos recibidos del módulo de control de asiento C
+U0512	Datos inválidos recibidos del módulo de control de asiento D
+U0513	Datos inválidos recibidos del módulo del sensor de velocidad de guiñada
+U0514	Datos inválidos recibidos del módulo de control de espejos A
+U0515	Datos inválidos recibidos del módulo de accionamiento de funciones remotas
+U0516	Datos inválidos recibidos del interruptor de puerta A
+U0517	Datos inválidos recibidos del interruptor de puerta B
+U0518	Datos inválidos recibidos del interruptor de puerta C
+U0519	Datos inválidos recibidos del interruptor de puerta D
+U051A	Datos inválidos recibidos del interruptor de puerta E
+U0521	Datos inválidos recibidos del interruptor de puerta F
+U0522	Datos inválidos recibidos del interruptor de puerta G
+U0523	Datos inválidos recibidos del motor levantavidrios de puerta A
+U0524	Datos inválidos recibidos del motor levantavidrios de puerta B
+U0525	Datos inválidos recibidos del motor levantavidrios de puerta C
+U0526	Datos inválidos recibidos del motor levantavidrios de puerta D
+U0527	Datos inválidos recibidos del motor levantavidrios de puerta E
+U0528	Datos inválidos recibidos del motor levantavidrios de puerta F
+U0529	Datos inválidos recibidos del motor levantavidrios de puerta G
+U052A	Datos inválidos recibidos del módulo del volante calefaccionado
+U052F	Datos inválidos recibidos del módulo de control de mantenimiento de detección de objetos A
+U0530	Datos inválidos recibidos del módulo de control de mantenimiento de detección de objetos B
+U0531	Datos inválidos recibidos del módulo del portón trasero
+U0532	Datos inválidos recibidos del módulo del sensor de lluvia
+U0533	Datos inválidos recibidos del módulo de control de detección de obstáculos laterales A
+U0534	Datos inválidos recibidos del módulo de control de detección de obstáculos laterales B
+U0535	Datos inválidos recibidos del módulo de memoria de confort
+U0536	Datos inválidos recibidos del módulo del sensor de aceleración lateral
+U0537	Datos inválidos recibidos del módulo de bloqueo de la columna de dirección
+U0538	Datos inválidos recibidos del módulo de control de audio digital C
+U0539	Datos inválidos recibidos del módulo de control de audio digital D
+U053A	Datos inválidos recibidos del módulo de control antiatrapamiento A
+U053B	Datos inválidos recibidos del módulo de procesamiento de imagen A
+U053C	Datos inválidos recibidos del módulo de procesamiento de imagen B
+U053D	Datos inválidos recibidos del módulo de procesamiento de imagen C
+U0541	Datos inválidos recibidos del módulo de control antiatrapamiento B
+U0542	Datos inválidos recibidos del módulo de control de faros A
+U0543	Datos inválidos recibidos del módulo de control de faros B
+U0544	Datos inválidos recibidos del módulo de control de asistencia de estacionamiento B
+U0545	Datos inválidos recibidos del módulo de control del estribo A
+U0546	Datos inválidos recibidos del módulo de control de entretenimiento delantero
+U0547	Datos inválidos recibidos del módulo de control de asiento E
+U0548	Datos inválidos recibidos del módulo de control de asiento F
+U0549	Datos inválidos recibidos del módulo de accesorios remotos
+U054A	Datos inválidos recibidos del módulo de control de entretenimiento trasero B
+U054B	Datos inválidos recibidos del módulo de control de iluminación interior A
+U054C	Datos inválidos recibidos del módulo de control de asiento G
+U054D	Datos inválidos recibidos del módulo de control de asiento H
+U054E	Datos inválidos recibidos del módulo de control de asiento J
+U054F	Datos inválidos recibidos del módulo de control de detección de obstáculos laterales C
+U0550	Datos inválidos recibidos del módulo de control de detección de obstáculos laterales D
+U0551	Datos inválidos recibidos del módulo del sistema de clasificación de impactos
+U0552	Datos inválidos recibidos del módulo de control del estribo B
+U0553	Datos inválidos recibidos del módulo de control de luces traseras B
+U0554	Datos inválidos recibidos del módulo de interfaz de protocolo de accesorios
+U0555	Datos inválidos recibidos del módulo de arranque remoto
+U0556	Datos inválidos recibidos del módulo de interfaz de la pantalla delantera
+U0557	Datos inválidos recibidos del módulo de interfaz de controles delanteros A
+U0558	Datos inválidos recibidos del módulo de interfaz de controles/pantalla delanteros
+U0559	Datos inválidos recibidos del transceptor de radio
+U055A	Datos inválidos recibidos del módulo de control de vehículo de uso especial A
+U055B	Datos inválidos recibidos del módulo de control de vehículo de uso especial B
+U055C	Datos inválidos recibidos del módulo de control de vehículo de uso especial C
+U055D	Datos inválidos recibidos del módulo de control de vehículo de uso especial D
+U055E	Datos inválidos recibidos del módulo de interfaz de controles delanteros B
+U055F	Datos inválidos recibidos del módulo de control del servofreno electrónico A
+U0560	Datos inválidos recibidos del módulo de control del servofreno electrónico B
+U0561	Datos inválidos recibidos del módulo de interruptores de control de asiento A
+U0562	Datos inválidos recibidos del módulo de interruptores de control de asiento B
+U0563	Datos inválidos recibidos del amplificador de audio B
+U0564	Datos inválidos recibidos del módulo de reconocimiento de voz
+U0565	Datos inválidos recibidos del módulo de cámara trasera
+U0566	Datos inválidos recibidos del sensor de procesamiento de imagen A
+U0567	Datos inválidos recibidos del sensor de procesamiento de imagen B
+U0568	Datos inválidos recibidos del sensor de procesamiento de imagen C
+U0569	Datos inválidos recibidos del sensor de procesamiento de imagen D
+U056A	Datos inválidos recibidos del sensor de procesamiento de imagen E
+U056B	Datos inválidos recibidos del sensor de procesamiento de imagen F
+U056C	Datos inválidos recibidos del sensor de procesamiento de imagen G
+U056D	Datos inválidos recibidos del sensor de procesamiento de imagen H
+U056E	Datos inválidos recibidos del sensor de procesamiento de imagen I
+U056F	Datos inválidos recibidos del sensor de procesamiento de imagen J
+U0570	Datos inválidos recibidos del sensor de procesamiento de imagen K
+U0571	Datos inválidos recibidos del sensor de procesamiento de imagen L
+U0572	Datos inválidos recibidos del módulo de control de movimiento del vehículo A
+U0573	Datos inválidos recibidos del módulo de control de movimiento del vehículo B
+U0574	Datos inválidos recibidos del módulo de control del driver de iluminación A
+U0575	Datos inválidos recibidos del módulo de control del driver de iluminación B
+U0576	Datos inválidos recibidos del módulo de control del driver de iluminación C
+U0577	Datos inválidos recibidos del módulo de control del driver de iluminación D
+U0578	Datos inválidos recibidos del módulo de asiento K
+U0579	Datos inválidos recibidos del módulo de asiento L
+U057B	Datos inválidos recibidos del módulo de control del cargador de batería C
+U057C	Datos inválidos recibidos del módulo de control del cargador de batería D
+U057D	Datos inválidos recibidos del módulo de control del cargador externo
+U0580	Datos inválidos recibidos del módulo de control háptico
+U0585	Datos inválidos recibidos del módulo A de la persiana activa de la parrilla
+U0586	Datos inválidos recibidos del módulo B de la persiana activa de la parrilla
+U0587	Datos inválidos recibidos del dispositivo antimanipulación del radiador
+U0588	Datos inválidos recibidos del módulo A de la bomba de aceite de la caja
+U0589	Datos inválidos recibidos del módulo de control del convertidor CC/CA A
+U058A	Datos inválidos recibidos del módulo de control del convertidor CC/CA B
+U058B	Datos inválidos recibidos del módulo B de la bomba de aceite de la caja
+U058C	Datos inválidos recibidos del módulo C de la persiana activa de la parrilla
+U058D	Datos inválidos recibidos del módulo D de la persiana activa de la parrilla
+U0592	Datos inválidos recibidos del módulo de control de cambios B
+U0593	Datos inválidos recibidos del módulo de control del motor de tracción B
+U0594	Datos inválidos recibidos del módulo de control del tren motriz híbrido/eléctrico
+U0595	Datos inválidos recibidos del módulo monitor de control del tren motriz
+U0596	Datos inválidos recibidos del módulo de control del convertidor CA/CA
+U0597	Datos inválidos recibidos del módulo de control del convertidor CA/CC A
+U0598	Datos inválidos recibidos del módulo de control del convertidor CA/CC B
+U0599	Datos inválidos recibidos del módulo de control del convertidor CC/CC A
+U059A	Datos inválidos recibidos del módulo de control del convertidor CC/CC B
+U059B	Datos inválidos recibidos del módulo de sensores de la batería híbrida/eléctrica
+U059C	Datos inválidos recibidos del módulo de control del motor de tracción C
+U059D	Datos inválidos recibidos del módulo de control del motor de tracción D
+U059E	Datos inválidos recibidos del sensor de NOx A
+U059F	Datos inválidos recibidos del sensor de NOx B
+U05A0	Datos inválidos recibidos del módulo de control de detección de fugas del sistema de evaporación (EVAP)
+U05A1	El sensor de NOx A recibió datos inválidos de ECM/PCM (computadora del motor)
+U05A2	El sensor de NOx B recibió datos inválidos de ECM/PCM (computadora del motor)
+U05A3	Datos inválidos recibidos del módulo de calidad de urea (AdBlue)
+U05A4	El sensor de material particulado recibió datos inválidos de ECM/PCM (computadora del motor)
+U05A5	Datos inválidos recibidos del sensor de NH3
+U05A6	Datos inválidos recibidos del módulo de control del calentador de urea (AdBlue)
+U05A7	Datos inválidos recibidos del módulo de control de integración de seguridad
+U05A8	Datos inválidos recibidos del sensor de NOx C
+U05A9	El sensor de NOx C recibió datos inválidos de ECM/PCM (computadora del motor)
+U05AA	Datos inválidos recibidos de la bomba de refrigerante del intercooler
+U05AB	Datos inválidos recibidos del embrague de desacople del motor
+U05AC	Datos inválidos recibidos del módulo de control de gestión térmica del vehículo
+U05B2	Datos inválidos recibidos de la pantalla de confort A
+U05B3	Datos inválidos recibidos de la pantalla de confort B
+U05B4	Datos inválidos recibidos del módulo del sistema de monitoreo del conductor
+U05B5	Datos inválidos recibidos del módulo de radar delantero A
+U05B6	Datos inválidos recibidos del módulo de radar delantero B
+U05B7	Datos inválidos recibidos del módulo de radar trasero A
+U05B8	Datos inválidos recibidos del módulo de radar trasero B
+U05B9	Datos inválidos recibidos del módulo de radar trasero C
+U05BA	Datos inválidos recibidos del módulo de radar trasero D
+U05BD	Datos inválidos recibidos del módulo de localización y mapeo
+U05BE	Datos inválidos recibidos del módulo de control de visión nocturna
+U05BF	Datos inválidos recibidos del módulo de control de asistencia de marcha atrás con trailer
+U05C0	Datos inválidos recibidos del módulo de control de iluminación interior B
+U05C1	Datos inválidos recibidos del módulo A de control activo del flujo de aire del radiador
+U0600	Sin comunicación con el sensor A de presión de aceite del motor
+U0601	Sin comunicación con el sensor A de presión del filtro de partículas
+U0602	Sin comunicación con el sensor B de presión del filtro de partículas
+U0603	Sin comunicación con el sensor A de presión de combustible
+U0604	Sin comunicación con el sensor B de presión de combustible
+U0605	Sin comunicación con el sensor A del refrigerante del aire acondicionado
+U0606	Sin comunicación con el sensor/interruptor A de posición de la mariposa/del pedal
+U0607	Sin comunicación con el sensor/interruptor B de posición de la mariposa/del pedal
+U0608	Sin comunicación con el sensor/interruptor C de posición de la mariposa/del pedal
+U0609	Sin comunicación con el sensor de presión absoluta del múltiple (MAP)/presión barométrica
+U060A	Sin comunicación con el sensor B de presión absoluta del múltiple (MAP)
+U060B	Sin comunicación con el sensor A de presión de sobrealimentación del turbo/compresor
+U060C	Sin comunicación con el sensor B de presión de sobrealimentación del turbo/compresor
+U060D	Sin comunicación con el sensor C de presión de sobrealimentación del turbo/compresor
+U060E	Sin comunicación con el sensor de presión del cárter
+U060F	Sin comunicación con el caudalímetro (MAF) A
+U0610	Sin comunicación con el caudalímetro (MAF) B
+U0611	Sin comunicación con el sensor 1 de temperatura del aire de admisión, banco 1
+U0612	Sin comunicación con el sensor 1 de temperatura del aire de admisión, banco 2
+U0613	Sin comunicación con el sensor 2 de temperatura del aire de admisión, banco 1
+U0614	Sin comunicación con el sensor 2 de temperatura del aire de admisión, banco 2
+U0615	Sin comunicación con la válvula A de bypass del refrigerante del motor
+U0616	Sin comunicación con la válvula B de bypass del refrigerante del motor
+U0617	Sin comunicación con la válvula C de bypass del refrigerante del motor
+U0618	Sin comunicación con la válvula D de bypass del refrigerante del motor
+U0619	Sin comunicación con el sensor A de nivel de urea (AdBlue)
+U061A	Sin comunicación con el sensor B de nivel de urea (AdBlue)
+U061B	Sin comunicación con el sensor C de nivel de urea (AdBlue)
+U061C	Sin comunicación con el sensor A de temperatura de la urea (AdBlue)
+U061D	Sin comunicación con el sensor B de temperatura de la urea (AdBlue)
+U061E	Sin comunicación con el módulo de control de aislamiento de batería/estabilización de tensión
+U061F	Sin comunicación con el sensor de temperatura de gases de escape, banco 1 sensor 1
+U0620	Sin comunicación con el sensor de temperatura de gases de escape, banco 1 sensor 2
+U0621	Sin comunicación con el sensor de temperatura de gases de escape, banco 2 sensor 1
+U0622	Sin comunicación con el sensor de temperatura de gases de escape, banco 2 sensor 2
+U0623	Sin comunicación con la bomba de refrigerante A
+U0624	Sin comunicación con la bomba de refrigerante B
+U0625	Sin comunicación con el sensor de presión del riel de combustible, banco 1
+U0626	Sin comunicación con el sensor A de presión del refrigerante del aire acondicionado
+U0627	Sin comunicación con el sensor A de temperatura del refrigerante del aire acondicionado
+U0628	Sin comunicación con el sensor B de presión del refrigerante del aire acondicionado
+U0629	Sin comunicación con el sensor B de temperatura del refrigerante del aire acondicionado
+U062A	Sin comunicación con el actuador A de la válvula de distribución del refrigerante del aire acondicionado
+U062B	Sin comunicación con el actuador B de la válvula de distribución del refrigerante del aire acondicionado
+U062C	Sin comunicación con el actuador C de la válvula de distribución del refrigerante del aire acondicionado
+U062D	Sin comunicación con el actuador D de la válvula de distribución del refrigerante del aire acondicionado
+U062E	Sin comunicación con el actuador de la válvula de expansión del aire acondicionado
+U062F	Sin comunicación con la bomba de refrigerante C
+U0630	Sin comunicación con el sensor 4 de temperatura del refrigerante
+U0631	Sin comunicación con el sensor 5 de temperatura del refrigerante
+U0632	Sin comunicación con el electroventilador 1
+U0633	Sin comunicación con el electroventilador 2
+U0634	Sin comunicación con el sensor A de temperatura del refrigerante de la batería híbrida/eléctrica
+U0635	Sin comunicación con el sensor B de temperatura del refrigerante de la batería híbrida/eléctrica
+U0636	Sin comunicación con la válvula A de control del refrigerante de la batería híbrida/eléctrica
+U0637	Sin comunicación con la válvula B de control del refrigerante de la batería híbrida/eléctrica
+U0638	Sin comunicación con el sensor A de temperatura del refrigerante de la electrónica híbrida/eléctrica
+U0639	Sin comunicación con el sensor B de temperatura del refrigerante de la electrónica híbrida/eléctrica
+U063A	Sin comunicación con el sensor C de temperatura del refrigerante de la electrónica híbrida/eléctrica
+U063B	Sin comunicación con el actuador A de la válvula de bypass del refrigerante
+U063C	Sin comunicación con el actuador B de la válvula de bypass del refrigerante
+U063D	Sin comunicación con la bomba A de refrigerante de la electrónica híbrida/eléctrica
+U063E	Sin comunicación con el actuador A de la válvula de bypass del intercambiador de calor de escape
+U063F	Sin comunicación con el sensor de posición de la válvula de control de flujo del refrigerante del motor
+U0640	Sin comunicación con el circuito del sensor de temperatura de vapores de combustible del sistema de evaporación (EVAP)
+U0641	Sin comunicación con el circuito A del sensor/interruptor de presión del sistema de evaporación (EVAP)
+U0642	Sin comunicación con el circuito B del sensor/interruptor de presión del sistema de evaporación (EVAP)
+U0643	Sin comunicación con el sensor de temperatura del turbo/compresor A
+U0644	Sin comunicación con el sensor A de posición de la wastegate
+U0645	Sin comunicación con el módulo del deflector de aire activo
+U0646	Sin comunicación con la bomba A de refrigerante de la electrónica del motor eléctrico
+U0647	Sin comunicación con la bomba B de refrigerante de la electrónica del motor eléctrico
+U0648	Sin comunicación con la bomba C de refrigerante de la electrónica del motor eléctrico
+U0649	Sin comunicación con la bomba de refrigerante D
+U064A	Sin comunicación con el sensor A de corriente de la batería híbrida/eléctrica
+U064B	Sin comunicación con el sensor B de corriente de la batería híbrida/eléctrica
+U064C	Sin comunicación con el sensor C de corriente de la batería híbrida/eléctrica
+U064D	Sin comunicación con el interruptor de control de frenos del trailer
+U064E	Sin comunicación con el sensor de posición del bypass del enfriador EGR, banco 1
+U064F	Sin comunicación con el sensor de posición de los conductos del múltiple de admisión, banco 1
+U0650	Sin comunicación con el sensor/interruptor de la válvula A de control de presión de escape
+U0651	Sin comunicación con el sensor A de EGR
+U0652	Sin comunicación con el sensor B de EGR
+U0653	Sin comunicación con el sensor C de EGR
+U0654	Sin comunicación con el sensor de posición A del flujo de aire de admisión diésel
+U0655	Sin comunicación con el sensor de posición B del flujo de aire de admisión diésel
+U0656	Sin comunicación con el sensor de posición del control A de presión de sobrealimentación del turbo/compresor
+U0657	Sin comunicación con el sensor de posición de la válvula A de bypass del turbo/compresor
+U0658	Sin comunicación con el sensor de temperatura del parabrisas
+U0659	Sin comunicación con el actuador de temperatura delantero izquierdo
+U065A	Sin comunicación con el actuador de temperatura delantero derecho
+U065B	Sin comunicación con el actuador de modo delantero izquierdo
+U065C	Sin comunicación con el actuador de modo delantero derecho
+U065D	Sin comunicación con el actuador de toma de aire
+U065E	Sin comunicación con el actuador de aire dinámico
+U065F	Sin comunicación con el actuador de temperatura trasero izquierdo A
+U0660	Sin comunicación con el actuador de temperatura trasero izquierdo B
+U0661	Sin comunicación con el actuador de temperatura trasero derecho A
+U0662	Sin comunicación con el actuador de temperatura trasero derecho B
+U0663	Sin comunicación con el actuador de modo trasero
+U0664	Sin comunicación con el actuador de corte de aire de la climatización (HVAC) trasera
+U0665	Sin comunicación con el sensor de presión del riel de combustible, banco 2
+U0666	Sin comunicación con el sensor de presión de urea (AdBlue)
+U0667	Sin comunicación con el sensor A de temperatura del aceite del motor
+U0668	Sin comunicación con el circuito del sensor de nivel de aceite del motor
+U0669	Sin comunicación con el sensor D de EGR
+U066A	Sin comunicación con el sensor E de EGR
+U066B	Sin comunicación con el sensor de posición de la válvula B de bypass del turbo/compresor
+U066C	Sin comunicación con el actuador B de la válvula de bypass del intercambiador de calor de escape
+U066D	Sin comunicación con el sensor de temperatura del intercooler, banco 1
+U066E	Sin comunicación con el sensor de temperatura del intercooler, banco 2
+U066F	Sin comunicación con el sensor del sistema de combustible de baja presión
+U0670	Sin comunicación con el sensor A de temperatura del combustible
+U0671	Sin comunicación con el sensor B de temperatura del combustible
+U0672	Sin comunicación con la bomba de refrigerante del motor
+U0673	Sin comunicación con el módulo de detección iónica
+U0674	Sin comunicación con el sensor B de posición de la wastegate
+U0675	Sin comunicación con el sensor A de velocidad del turbo/compresor
+U0676	Sin comunicación con el sensor A de nivel de combustible
+U0677	Sin comunicación con el sensor B de nivel de combustible
+U0678	Sin comunicación con el sensor C de nivel de combustible
+U0679	Sin comunicación con el sensor/interruptor A de presión del aceite de la caja
+U067A	Sin comunicación con el sensor/interruptor B de presión del aceite de la caja
+U067B	Sin comunicación con el sensor de presión del embrague de desacople del motor
+U067C	Sin comunicación con el electroventilador 3
+U067D	Sin comunicación con el electroventilador 4
+U067E	Sin comunicación con el sensor/interruptor de la válvula B de control de presión de escape
+U067F	Sin comunicación con el sensor A de presión barométrica
+U0680	Sin comunicación con el sensor B de presión barométrica
+U0681	Sin comunicación con el sensor/interruptor D de posición de la mariposa/del pedal
+U0682	Sin comunicación con el sensor/interruptor E de posición de la mariposa/del pedal
+U0683	Sin comunicación con el sensor/interruptor F de posición de la mariposa/del pedal
+U0684	Sin comunicación con el sensor de temperatura del catalizador, banco 1 sensor 1
+U0685	Sin comunicación con el sensor de temperatura del catalizador, banco 1 sensor 2
+U0686	Sin comunicación con el sensor de temperatura del catalizador, banco 2 sensor 1
+U0687	Sin comunicación con el sensor de temperatura del catalizador, banco 2 sensor 2
+U0688	Sin comunicación con el sensor/interruptor G de posición de la mariposa
+U0689	Sin comunicación con el sensor de temperatura del turbo/compresor B
+U068A	Sin comunicación con el sensor C de presión barométrica
+U068B	Sin comunicación con el sensor A de presión de entrada del turbo/compresor
+U068C	Sin comunicación con el sensor B de presión de entrada del turbo/compresor
+U068D	Sin comunicación con el sensor A de temperatura de EGR
+U068E	Sin comunicación con el sensor B de temperatura de EGR
+U068F	Sin comunicación con el sensor C de temperatura de EGR
+U0690	Sin comunicación con el sensor D de temperatura de EGR
+U0691	Sin comunicación con el sensor A de presión de escape
+U0692	Sin comunicación con el sensor B de presión de escape
+U0693	Sin comunicación con el sensor de humedad
+U0694	Sin comunicación con la bomba A de refrigerante de la batería híbrida/eléctrica
+U0695	Sin comunicación con la bomba B de refrigerante de la batería híbrida/eléctrica
+U0696	Sin comunicación con el sensor C de presión del filtro de partículas
+U0697	Sin comunicación con el sensor D de presión del filtro de partículas
+U0698	Sin comunicación con la bomba de refrigerante E
+U0699	Sin comunicación con la bomba de refrigerante F
+U069A	Sin comunicación con el sensor de temperatura de gases de escape, banco 1 sensor 3
+U069B	Sin comunicación con el sensor de temperatura de gases de escape, banco 1 sensor 4
+U069C	Sin comunicación con el sensor de temperatura de gases de escape, banco 2 sensor 3
+U069D	Sin comunicación con el sensor de temperatura de gases de escape, banco 2 sensor 4
+U069E	Sin comunicación con el calentador A del refrigerante
+U069F	Sin comunicación con el sensor C de presión de escape
+U0901	Datos inválidos del módulo de detección iónica
+U3000	Módulo de control
+U3001	Módulo de control: funcionamiento del apagado incorrecto
+U3002	Número de identificación del vehículo (VIN)
+U3003	Tensión de la batería
+U3004	Relé de alimentación de accesorios
+U3005	Alimentación retenida de accesorios
+U3006	Módulo de control: circuito de alimentación de entrada A/abierto
+U3007	Módulo de control: circuito de alimentación de entrada B/abierto
+U3008	Módulo de control: masa A
+U3009	Módulo de control: masa B
+U300A	Llave de contacto
+U300B	Entrada de encendido: accesorios/contacto/arranque
+U300C	Entrada de encendido: apagado/contacto/arranque
+U300D	Entrada de encendido: contacto/arranque
+U300E	Entrada de encendido: contacto
+U300F	Entrada de encendido: accesorios
+U3010	Entrada de encendido: arranque
+U3011	Entrada de encendido: apagado
+U3012	Módulo de control: funcionamiento del despertar incorrecto
+U3013	Módulo de control: circuito de alimentación de entrada C/abierto
+U3014	Módulo de control: circuito de alimentación de entrada D/abierto
+U3015	Módulo de control: masa C
+U3016	Módulo de control: masa D
+U3017	Módulo de control: funcionamiento del temporizador/reloj
+U3018	Módulo de control: correlación de los circuitos de alimentación de entrada A/B
+U3019	Módulo de control: correlación de los circuitos de alimentación de entrada B/C
+U301A	Módulo de control: circuito de despertar A/abierto
+U301B	Módulo de control: circuito de despertar A bajo
+U301C	Módulo de control: circuito de despertar A alto
+U301D	Módulo de control: funcionamiento del circuito de despertar A
+U301E	Módulo de control: circuito de despertar B/abierto
+U301F	Módulo de control: circuito de despertar B bajo
+U3020	Módulo de control: circuito de despertar B alto
+U3021	Módulo de control: funcionamiento del circuito de despertar B
+U3022	Entrada de encendido: accesorios/apagado
+U3023	Módulo de control: correlación entre el circuito de alimentación de entrada A y el circuito de entrada de encendido contacto/arranque
+U3024	Módulo de control: correlación entre el circuito de alimentación de entrada B y el circuito de entrada de encendido contacto/arranque
+U3025	Módulo de control A: circuito de desactivación/abierto
+U3026	Módulo de control A: circuito de desactivación bajo
+U3027	Módulo de control A: circuito de desactivación alto
+U3028	Módulo de control A: circuito de retroalimentación de desactivación
+U3029	Módulo de control A: circuito de retroalimentación de desactivación bajo
+U302A	Módulo de control A: circuito de retroalimentación de desactivación alto
+U302B	Salida de encendido: accesorios/contacto/arranque
+U302C	Salida de encendido: apagado/contacto/arranque
+U302D	Salida de encendido: contacto/arranque
+U302E	Salida de encendido: contacto
+U302F	Salida de encendido: accesorios
+U3030	Salida de encendido: arranque
+U3031	Salida de encendido: apagado
+U3032	Salida de encendido: accesorios/apagado
+U3033	Módulo de control: certificado de seguridad ausente/inválido
+U3034	Autenticación de comunicación: clave/certificado ausente/inválido
+U3035	Señal de autenticación de comunicación: datos inválidos
+U3036	Señal de autenticación de comunicación: funcionamiento
+U3500	Módulo de control: rango/funcionamiento del circuito de alimentación de entrada A
+U3501	Módulo de control: circuito de alimentación de entrada A bajo
+U3502	Módulo de control: circuito de alimentación de entrada A alto
+U3503	Módulo de control: circuito de alimentación de entrada A intermitente/errático
+U3504	Módulo de control: rango/funcionamiento del circuito de alimentación de entrada B
+U3505	Módulo de control: circuito de alimentación de entrada B bajo
+U3506	Módulo de control: circuito de alimentación de entrada B alto
+U3507	Módulo de control: circuito de alimentación de entrada B intermitente/errático
+U3508	Módulo de control: rango/funcionamiento del circuito de alimentación de entrada C
+U3509	Módulo de control: circuito de alimentación de entrada C bajo
+U350A	Módulo de control: circuito de alimentación de entrada C alto
+U350B	Módulo de control: circuito de alimentación de entrada C intermitente/errático
+U350C	Ventilador de refrigeración del módulo de control: circuito/abierto
+U350D	Ventilador de refrigeración del módulo de control: circuito bajo
+U350E	Ventilador de refrigeración del módulo de control: circuito alto
+U350F	Ventilador de refrigeración del módulo de control: rango/funcionamiento del circuito
+U3510	Módulo de control: falta la calibración
+U3511	Sistema de alta tensión: circuito de interbloqueo B
+U3512	Sistema de alta tensión: funcionamiento del circuito de interbloqueo B
+U3513	Sistema de alta tensión: circuito de interbloqueo B bajo
+U3514	Sistema de alta tensión: circuito de interbloqueo B alto
+U3515	Sistema de alta tensión: circuito de interbloqueo C
+U3516	Sistema de alta tensión: funcionamiento del circuito de interbloqueo C
+U3517	Sistema de alta tensión: circuito de interbloqueo C bajo
+U3518	Sistema de alta tensión: circuito de interbloqueo C alto
+U3519	Sistema de alta tensión: circuito de interbloqueo D
+U351A	Sistema de alta tensión: funcionamiento del circuito de interbloqueo D
+U351B	Sistema de alta tensión: circuito de interbloqueo D bajo
+U351C	Sistema de alta tensión: circuito de interbloqueo D alto
+U351D	Sistema de alta tensión: circuito de interbloqueo E
+U351E	Sistema de alta tensión: funcionamiento del circuito de interbloqueo E
+U351F	Sistema de alta tensión: circuito de interbloqueo E bajo
+U3520	Sistema de alta tensión: circuito de interbloqueo E alto
+U3521	Sistema de alta tensión: circuito de interbloqueo F
+U3522	Sistema de alta tensión: funcionamiento del circuito de interbloqueo F
+U3523	Sistema de alta tensión: circuito de interbloqueo F bajo
+U3524	Sistema de alta tensión: circuito de interbloqueo F alto
+U3525	Sistema de alta tensión: circuito de interbloqueo G
+U3526	Sistema de alta tensión: funcionamiento del circuito de interbloqueo G
+U3527	Sistema de alta tensión: circuito de interbloqueo G bajo
+U3528	Sistema de alta tensión: circuito de interbloqueo G alto
+U3529	Sistema de alta tensión: circuito de interbloqueo H
+U352A	Sistema de alta tensión: funcionamiento del circuito de interbloqueo H
+U352B	Sistema de alta tensión: circuito de interbloqueo H bajo
+U352C	Sistema de alta tensión: circuito de interbloqueo H alto
+U352D	Sistema de alta tensión: circuito de interbloqueo J
+U352E	Sistema de alta tensión: funcionamiento del circuito de interbloqueo J
+U352F	Sistema de alta tensión: circuito de interbloqueo J bajo
+U3530	Sistema de alta tensión: circuito de interbloqueo J alto
+U3531	Sistema de alta tensión: circuito de interbloqueo K
+U3532	Sistema de alta tensión: funcionamiento del circuito de interbloqueo K
+U3533	Sistema de alta tensión: circuito de interbloqueo K bajo
+U3534	Sistema de alta tensión: circuito de interbloqueo K alto
+U3535	Sistema de alta tensión: circuito de interbloqueo L
+U3536	Sistema de alta tensión: funcionamiento del circuito de interbloqueo L
+U3537	Sistema de alta tensión: circuito de interbloqueo L bajo
+U3538	Sistema de alta tensión: circuito de interbloqueo L alto
+U3539	Sistema de alta tensión: circuito de interbloqueo M
+U353A	Sistema de alta tensión: funcionamiento del circuito de interbloqueo M
+U353B	Sistema de alta tensión: circuito de interbloqueo M bajo
+U353C	Sistema de alta tensión: circuito de interbloqueo M alto
+U353D	Sistema de alta tensión: circuito de interbloqueo N
+U353E	Sistema de alta tensión: funcionamiento del circuito de interbloqueo N
+U353F	Sistema de alta tensión: circuito de interbloqueo N bajo
+U3540	Sistema de alta tensión: circuito de interbloqueo N alto
+U3541	Sistema de alta tensión: circuito de interbloqueo O
+U3542	Sistema de alta tensión: funcionamiento del circuito de interbloqueo O
+U3543	Sistema de alta tensión: circuito de interbloqueo O bajo
+U3544	Sistema de alta tensión: circuito de interbloqueo O alto
+U3545	Sistema de alta tensión: circuito de interbloqueo P
+U3546	Sistema de alta tensión: funcionamiento del circuito de interbloqueo P
+U3547	Sistema de alta tensión: circuito de interbloqueo P bajo
+U3548	Sistema de alta tensión: circuito de interbloqueo P alto
+U3549	Sensor 1 de alta presión del tanque de hidrógeno: circuito
+U354A	Sensor 1 de temperatura del tanque de hidrógeno A: circuito
+U354B	Sensor 2 de temperatura del tanque de hidrógeno A: circuito
+U354C	Sensor 1 de temperatura del tanque de hidrógeno B: circuito
+U354D	Sensor 2 de temperatura del tanque de hidrógeno B: circuito
+U354E	Sensor 1 de temperatura del tanque de hidrógeno C: circuito
+U354F	Sensor 2 de temperatura del tanque de hidrógeno C: circuito
+U3550	Válvula del tanque de hidrógeno A: circuito de control
+U3551	Válvula del tanque de hidrógeno A: circuito de habilitación
+U3552	Válvula del tanque de hidrógeno A: funcionamiento
+U3553	Válvula del tanque de hidrógeno B: circuito de control
+U3554	Válvula del tanque de hidrógeno B: circuito de habilitación
+U3555	Válvula del tanque de hidrógeno B: funcionamiento
+U3556	Válvula del tanque de hidrógeno C: circuito de control
+U3557	Válvula del tanque de hidrógeno C: circuito de habilitación
+U3558	Válvula del tanque de hidrógeno C
+U3559	Sensor de presión de entrada de aire: circuito
+U355A	Sensor 1 de presión de salida del intercooler: circuito
+U355B	Sensor 2 de presión de salida del intercooler: circuito
+U355C	Sensor de temperatura de salida del intercooler: circuito
+U355D	Sensor 1 de presión de entrada del expansor: circuito
+U355E	Sensor 2 de presión de entrada del expansor: circuito
+U355F	Válvula de contrapresión del cátodo: circuito de control
+U3560	Sensor de posición de la válvula de contrapresión del cátodo: circuito
+U3561	Válvula de bypass del cátodo: circuito de control
+U3562	Válvula de bypass del cátodo
+U3563	Sensor de posición de la válvula de bypass del cátodo: circuito
+U3564	Sensor 1 de presión de la línea A de suministro de hidrógeno: circuito
+U3565	Sensor 2 de presión de la línea A de suministro de hidrógeno: circuito
+U3566	Sensor 1 de presión de entrada del ánodo: circuito
+U3567	Sensor 2 de presión de entrada del ánodo: circuito
+U3568	Válvula multifunción del ánodo: circuito de control
+U3569	Válvula multifunción del ánodo
+U356A	Válvula de drenaje del ánodo: circuito de control
+U356B	Válvula de drenaje del ánodo
+U356C	Válvula de drenaje del colector del ánodo: circuito de control
+U356D	Válvula de drenaje del colector del ánodo
+U356E	Relé del calentador de la válvula de drenaje del ánodo: circuito de control
+U356F	Relé del calentador de la válvula de drenaje del colector del ánodo: circuito de control
+U3570	Sensor de temperatura del refrigerante de entrada de la pila: circuito
+U3571	Sensor 1 de temperatura del refrigerante de salida de la pila: circuito
+U3572	Sensor 2 de temperatura del refrigerante de salida de la pila: circuito
+U3573	Válvula mezcladora de refrigerante: circuito de control
+U3574	Válvula mezcladora de refrigerante
+U3575	Sensor de posición de la válvula mezcladora de refrigerante: circuito
+U3576	Sensor de presión diferencial de la pila: circuito

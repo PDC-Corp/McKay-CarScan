@@ -1,0 +1,171 @@
+# McKay CarScan — Documento de traspaso
+
+Este documento es para quien siga trabajando en la app, sea una persona o Claude. Hay que actualizarlo con cada versión.
+
+## Qué es
+
+McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, usa el tema Daedalus de McKay System y **solo lee**: no borra errores ni modifica nada del auto.
+
+- Repositorio: `PDC-Corp/McKay-CarScan`, público, licencia GPL-3.0.
+- Por ahora es solo un `.exe` para la PC de Juan. No va a la Store ni tiene página.
+
+## Cómo trabaja Juan (reglas)
+
+1. Todo cambio va en una rama, nunca directo en `main`.
+2. Antes de mostrar algo se corren las pruebas automáticas (`Pruebas` en GitHub Actions) y se espera el resultado.
+3. No se hace merge a `main` ni se publica sin que Juan lo diga claro.
+4. Se verifica antes de afirmar algo. Nada de «debería andar».
+5. Nada inventado: si el auto no informa un dato, la app lo dice.
+6. A Juan se le escribe en español rioplatense, con respuestas cortas y sin tecnicismos. Los archivos se le pasan dentro de un `.zip`.
+7. Sin force-push. Las ramas las borra Juan a mano.
+
+## Arquitectura
+
+| Archivo | Qué hace |
+|---|---|
+| `app/McKayCarScan.ps1` | Ventana WPF, pantallas y modo `-Prueba`, que recorre toda la app con autos virtuales. |
+| `app/ui/Ventana.xaml`, `app/ui/Estilos.xaml` | La ventana. Los estilos vienen de McKay System y los colores se reemplazan en los `{{CLAVE}}`. |
+| `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth), TCP (WiFi) y auto virtual. |
+| `app/core/Elm.cs` | Comandos AT y armado de las respuestas: ISO-TP en CAN 11 y 29 bits, y tramas K-line/J1850. |
+| `app/core/Buscador.cs` | Encuentra el adaptador entre los puertos COM y recuerda el último que anduvo. |
+| `app/core/Registro.cs` | Graba toda la conversación con el adaptador (`Registrador`), la guarda en un `.txt`, tapa el número de chasis (`Chasis`) y repite un registro guardado como si fuera un auto (`CanalRepetido`). |
+| `app/core/Pids.cs` | Fórmulas de los PIDs del modo 01, decodificación de los códigos de falla y de los monitores. |
+| `app/core/Obd.cs` | Conectar, leer y hacer la revisión completa. También decodifica el VIN (fabricante y año). |
+| `app/core/Datos.cs` | Base de códigos y el **semáforo**, en `Evaluador`. |
+| `app/core/Informe.cs` | Informe HTML, historial, tareas en segundo plano (`Tarea`) y la clase `Sesion`, que es la que llama la ventana. |
+| `app/core/Modo06.cs` | Resultados de los autochequeos del modo 06 (solo CAN): nombres de los MID, escalas y si pasa o no. Las fallas de encendido se leen por cilindro (MID A2 a AD, TID 0B y 0C). |
+| `app/core/Resumen.cs` | Decide el color de cada zona del auto, cada luz del tablero y cada computadora, **solo con datos leídos**. Lo que no se lee por OBD estándar queda en «info» (gris, «no se lee»). |
+| `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; motor por cilindro; tablero; mapa de computadoras; mezcla; `Reloj`; `GraficoLineas`. Se compila con las librerías de WPF. |
+| `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
+| `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
+| `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
+| `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
+| `ci/Probar.ps1` | Todas las pruebas (ver más abajo). |
+
+- **El motor en C#** se compila la primera vez con `Add-Type` y queda en `%LOCALAPPDATA%\McKayCarScan\cache\motor-<hash>.dll`. Se recompila solo cuando cambia el código.
+- **Datos de Juan:** `%LOCALAPPDATA%\McKayCarScan\historial\`. Cada revisión se guarda como un `.html` y además se anota en `historial.tsv`.
+- **PDF:** lo arma Microsoft Edge en modo `--headless --print-to-pdf`, sin abrir ninguna ventana.
+
+### Reglas técnicas
+
+- **C# 5:** no se pueden usar `$"..."`, `?.` ni `=>` en propiedades.
+- **Archivos `.ps1`, `.cs` y `.xaml`:** UTF-8 con BOM y saltos CRLF. Las pruebas lo verifican.
+- **PowerShell:** no usar `$pid` como variable, porque es de solo lectura (es el número del proceso).
+
+## Qué revisa el semáforo
+
+| Qué mira | Qué indica |
+|---|---|
+| Códigos guardados, pendientes y permanentes | Permanentes o graves dan rojo. Los guardados dan ámbar. |
+| Luz de falla prendida | Rojo. |
+| Borrado reciente | Se fija en los km desde el borrado (menos de 200), los arranques (menos de 20), los minutos (menos de 300) y cuántos autochequeos están sin terminar (2 o más). Con 2 pistas da ámbar. Si además hay permanentes, rojo. |
+| Odómetro (PID A6) contra los km del tablero | Si la diferencia pasa de 1 % o de 500 km, rojo. |
+| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el motor apagado, por debajo de 12,2 V da ámbar. |
+| Temperatura del motor | 110 °C o más da rojo. |
+
+### Compatibilidad
+- **Conexión:** si `ATSP0` no detecta el auto, se prueban los protocolos 6, 8, 7, 9, 5, 4, 3, 2 y 1 con `ATSTFF`. Cuando conecta queda `ATST96`.
+- **Reintentos:** se reintenta una vez con más espera los PIDs que el auto dice soportar y los códigos que no contestan.
+- **Clones:** se detectan con `STI` (los chips STN genuinos contestan) y con `AT@1`, `ATPPS`, `ATST32`, `ATR1` y `ATAT1`. Si faltan 2 o más, o 1 y el adaptador dice «v2.1», se avisa.
+
+### Auto virtual
+- `Obd.EsVirtual` es verdadero cuando el canal es `CanalVirtual`.
+- Se marca en la barra de título («MODO PRUEBA»), en la tarjeta del auto, en el resultado, y en el informe HTML y PDF. No se guarda en el historial.
+
+## Pruebas
+
+Las pruebas corren en `windows-latest` en cada push y siguen estos pasos:
+
+1. Revisan la sintaxis y la codificación de los archivos.
+2. Compilan el motor.
+3. Prueban el motor contra **ELM327-emulator** (Ircama), un simulador independiente, en dos escenarios: un auto sano y uno con P0420, P0171, P0301, P0300 pendiente y P0420 permanente. El emulador se baja desde su código fuente de GitHub, porque el paquete de PyPI no se instala en Windows.
+4. Compilan el lanzador.
+5. Abren la ventana con `-Prueba`, prueban todos los autos virtuales, sacan capturas y arman el PDF.
+6. Arman el zip.
+
+Las capturas y el zip quedan como artefactos y además salen en el registro como líneas `CAPTURA64:` y `ZIP64:`. Así se pueden bajar desde sesiones que no tienen acceso a los artefactos.
+
+## Historial de versiones
+
+- **0.3.0 (dic-2026):** agrega el resumen visual (dibujo del auto con zonas, tablero honesto, motor por cilindro, mezcla y mapa de computadoras), los relojes y el gráfico en vivo, los gráficos de la prueba de manejo y las imágenes en los informes.
+- **0.2.0 (dic-2026):** agrega el modo 06, el análisis de mezcla, termostato y carga, la prueba de manejo grabada, la conexión protocolo por protocolo con reintentos, la detección de clones y la marca bien visible de auto virtual.
+- **0.1.0 (dic-2026):** primera versión. Incluye conexión USB, Bluetooth, WiFi y virtual; revisión de auto usado con semáforo; códigos en español; datos en vivo; ficha del auto; foto del momento de la falla; historial; PDF; autos virtuales y pruebas.
+
+## Pendientes y próximos pasos
+
+- **Probar con el vLinker FS real.** Puede haber mañas de cada auto que el simulador no reproduce.
+- **Funciones por marca:** leer ABS, airbag y caja, y comparar los km guardados en varios módulos. El orden sugerido es VW (UDS), Renault (bases de DDT4ALL, GPL), Ford y Fiat.
+- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200) y agregar los códigos propios de cada marca (P1xxx).
+- **Temas:** sumar Oscuro y Claro de McKay System.
+- **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
+- **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces van en gris.
+- **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
+
+## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
+- **Cómo reconoce el auto:**
+  1. Si ya elegiste el modelo de ese auto, usa tu elección. Se guarda por VIN, o por patente si el auto no da el VIN, en `%LOCALAPPDATA%\McKayCarScan\autos.tsv`.
+  2. Si no, lo busca por el VIN en `app/datos/modelos.tsv`. Ese archivo tiene 28 patrones con fuente: Toyota (Hilux, SW4, Corolla, Corolla Cross, Etios, Yaris), VW (Polo, Virtus, Amarok; además Gol Trend, Fox, Vento, T-Cross y Taos marcados como "probable") y la Ranger 2024+.
+  3. Si no lo encuentra, no inventa nada: muestra el botón "Elegir el modelo".
+- **Motor:** sale de `app/datos/motores.tsv`, que tiene 251 motores de 72 modelos. Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
+- **Cilindros:**
+  - Si el motor los informa (modo 06), usa ese dato.
+  - Si no, los toma del modelo, siempre que todos los motores posibles tengan la misma cantidad.
+- **Dibujos nuevos:** motores en V (V6 y V8) y forma SUV. Las barras de fallas van una por cilindro, en orden. En los V la numeración de los bancos es esquemática y lo dice.
+- **Pendiente:** falta la tabla de VIN de Ford (salvo la Ranger nueva), Fiat, Chevrolet, Peugeot, Citroën, Renault y Nissan. No hay fuentes públicas con VIN completos. Se puede completar con VINs reales de autos que Juan revise.
+
+## 0.5.0 — Registro para revisar (rama `registro-0.5`)
+- **Botón «Guardar registro para revisar»** (Inicio): deja en el Escritorio un `.txt` con todo lo que se habló con el adaptador, tal cual y con tiempos. También sirve cuando la conexión falla, e incluye la búsqueda del adaptador puerto por puerto.
+- **Cuándo se borra:** los intentos se acumulan en la memoria mientras la app está abierta. Después de guardar, la conexión siguiente arranca de cero. Si se cierra la app sin guardar, se pierde.
+- **Privacidad:** no lleva la patente. Los últimos 7 lugares del número de chasis salen en ceros. Los 10 primeros quedan solo si la respuesta llegó entera y en orden (CAN de 11 o 29 bits, o K-line); si está cortada, dañada o no se entiende, se tapa toda. El repo es público: igual hay que mirar cada registro antes de subirlo.
+- **«Abrir un registro guardado»:** repite la conversación. Si hay varios intentos, primero van los de adaptadores reales, después el que conectó, el que tiene la revisión y el más nuevo. Lo que no se preguntó al grabar se contesta «NO DATA», y si faltan los errores el resultado nunca es verde. Repetir un registro no se vuelve a grabar. En la app, el informe y el historial queda marcado como registro guardado (columna 10 de `historial.tsv`: `2`, o `3` si era de un auto virtual).
+- **Arreglo:** con «buscarlo solo», la app abría dos veces el mismo puerto COM, lo que Windows rechaza. Corregido y probado en Windows con un puerto COM virtual (com0com).
+- **Respuestas corridas (rama `respuestas-0.5`), arreglado:** antes, si el auto contestaba tarde, cada respuesta se tomaba como la del pedido siguiente y la revisión podía dar verde con fallas.
+  - `Elm.Comando` espera el `>`. Si no llega, antes del pedido siguiente manda `ATI` y tira todo lo atrasado (`PonerseAlDia`).
+  - `Elm.Pedir` solo acepta respuestas a ese pedido. Si llega otra, pregunta de nuevo.
+  - Si el adaptador no contesta más, corta con `AdaptadorMudo`: nunca sigue como si nada.
+- **Nunca verde sin haber leído:** `Obd.QueFaltaLeer` compara lo leído con la cantidad de errores que informa el PID 01. Si falta algo, `Revision.FaltaLeer` lo dice y el resultado es ámbar o peor. En autos sin CAN, no contestar el modo 03 es válido solo si el PID 01 informa cero errores.
+- **Pruebas:** `CanalLento` (en `ci/Falsos.cs`) imita un auto lento, con un adaptador que corta (`STOPPED`, como el ELM327) o que contesta en fila.
+- **Búsqueda del adaptador (rama `adaptador-0.5`):**
+  1. Empieza por el puerto y la velocidad que anduvieron la última vez (`%LOCALAPPDATA%\McKayCarScan\adaptador.txt`).
+  2. Hace una pasada rápida: primero USB, después el resto y al final Bluetooth, con un solo intento por puerto. La primera velocidad es 115200, la del vLinker FS.
+  3. Si no aparece, hace una pasada más lenta.
+  - Los puertos que no se abren se saltean, y se avisa si los usa otro programa o si falta el driver.
+  - «Elegir el puerto» muestra si es USB o Bluetooth y trae velocidad automática.
+- **Prueba con un puerto COM:** `ci/CableVirtual.ps1` arma un cable virtual y `ci/Falsos.cs` pone un ELM327 de mentira en la otra punta. El cable no simula la velocidad: esa parte se prueba con puertos de mentira.
+- **Qué tan confiable fue la lectura (rama `lectura-0.5`):** `app/core/Calidad.cs`. Es un cartel aparte del semáforo: uno dice cómo está el auto y el otro si la lectura salió bien.
+  - Son 11 pasos, que se marcan en vivo. Cada uno queda bien, dudoso (llegó dañado, en parte o con un valor imposible), falló, o «no lo informa», que es normal y no baja la nota.
+  - **Perfecta:** todo bien. **Con fallas:** algo falló o quedó dudoso. **No confiable:** faltan los errores guardados o la luz de falla, o se cortó.
+  - `Elm` anota cómo salió cada pedido (`PedidoHecho`). Lo dañado se pide una vez más. En K-line se controla la suma.
+  - Un sensor que mide mal pero manda un número creíble no se puede detectar.
+  - Autos virtuales para verlo: «Ford Ka» (con fallas) y «Renault Clio» (no confiable).
+- **Arreglos (rama `arreglos-0.5`):**
+  - **Batería:** se mide en cada revisión, junto con las vueltas (`MedirBateria`). Antes valía la del momento de conectar y daba «Carga baja» en autos sanos.
+  - **Reinicio del adaptador:** si aparece `LV RESET`, el cartel del ELM327 o el eco, `Elm` manda de nuevo toda la `Configuracion` y repite el pedido. Si el bus se corta, espera 1,5 s una sola vez.
+  - **Datos en vivo:** `Sesion.SinDato` da por perdido un valor que no llegó dos veces seguidas, o si no contesta nada en 8 segundos.
+  - **Suspensión:** `Energia.NoSuspender` mientras se revisa, se ven datos en vivo o se graba. Cerrar la tapa suspende igual.
+  - **Copias del registro:** quedan solas en `%LOCALAPPDATA%\McKayCarScan\registros` (las últimas 20, solo de adaptadores reales, con el chasis tapado).
+- **Uso (rama `uso-0.5`), pedido por Juan:**
+  - **Conectar y revisar es un solo paso:** al conectar arranca `Start-Revision` sola. Patente, km y notas se agregan antes o después con `Sesion.Completar`, que vuelve a evaluar y reescribe el informe sin preguntarle nada al auto. Si el VIN es otro, lo escrito para el auto anterior se borra.
+  - **Ventana:** `Ubicacion` (en `app/core/Ventana.cs`) la hace entrar entera en la pantalla, centrada, y recuerda cómo quedó en `ventana.txt`.
+  - **Rueda del mouse:** `Rueda` mueve según cuánto gira. WPF movía 48 píxeles por aviso, sin mirar el giro, y con ruedas finas o touchpads se iba muy rápido.
+- **0.5.1 — Revisión final (rama `revision-0.5.1`)**, hecha por un agente aparte sobre todo lo nuevo:
+  - **Nunca verde sin leer:** la luz de falla junta a todas las computadoras y exige la del motor. En CAN la del motor tiene que contestar los errores. `7F xx 78/21/22/23` quiere decir «esperá», no «no lo tengo»: se insiste. Lo cortado o dañado cuenta como no leído. Si falta algún error, se pregunta de nuevo por la luz, por si cortaron el contacto.
+  - **Una trama perdida** corta el mensaje ahí: antes corría los bytes e inventaba códigos.
+  - **Datos de cada auto:** cada casillero sabe si lo escrito ya se usó (`$script:Editado`). Lo usado solo se conserva si el chasis es el mismo. Al conectar o si falla la revisión se limpian todas las pantallas (`Clear-Auto`).
+  - **Historial:** `Actualizar` escribe lo nuevo antes de borrar lo viejo, y avisa si no pudo.
+  - **Carga:** rojo por debajo de 12,4 V en marcha y ámbar hasta 13 V, por los alternadores inteligentes. En la prueba de manejo no cuenta una lectura suelta.
+- **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
+- **0.5.2 — Autos reales (rama `autos-reales-0.5.2`):**
+  - **Lecturas de OBDb** (`ci/datos/obdb-lecturas.tsv`, CC BY-SA 4.0, solo para las pruebas): respuestas de autos reales con su valor. `CanalLecturas.Comparar` las pasa por el mismo camino que usa la app. Cada modelo mezcla varios autos, así que no sirven para armar «un auto».
+  - **Nissan Versa 2012** en los autos virtuales (`versa`): valores leídos de un auto real, de ECU_Simulator (MIT). `Quieto` hace que no varíen.
+  - **La computadora del motor** (`Obd.ElegirMotor`): con CAN de 29 bits no siempre es la `F110`. Se reconoce por los datos que ofrece en el `0100` (mezcla, encendido, aire). Antes, en Honda, VW, Renault o Nissan modernos podía tomar otro módulo como si fuera el motor.
+  - **Autochequeos sin hacer** (`Prueba06.SinHacer`): valor y límites en cero quiere decir que la prueba todavía no se hizo. Antes contaba como «bien». Los cilindros sin dato tampoco se pintan de verde.
+  - **Errores de comunicación (U) que informa la caja:** marcan también «Comunicación entre módulos», que quedaba en verde.
+- **0.5.3 — Ajustes antes de pasar a `main` (rama `ajustes-0.5.3`), pedidos por Juan:**
+  - **Autos virtuales:** en la pantalla quedan 4 (`AutoVirtual.Lista`). Los otros 5 (`SoloPruebas`) los usan las pruebas automáticas.
+  - **Historial:** lo simulado no se guarda ni se muestra, tampoco lo que guardaron versiones anteriores (los archivos siguen en la carpeta). El informe se arma igual, en `historial-pruebas` (quedan los últimos 10). Las pruebas usan `Historial.IncluirVirtuales`.
+  - **Zonas del auto** (`Resumen.SegunChequeos`): motor, escape y tanque salen en verde solo si el auto terminó sus chequeos (monitores del `0101`). Si no, en gris, «sin chequear».
+  - **Si no aparece la computadora del motor** (`EcuMotor` vacío), se busca de nuevo al revisar. Si sigue sin aparecer, falta leer y nunca da verde. Antes pasaba otra, como la caja, por la del motor.
+  - **Autos viejos con caja automática (K-line):** si contesta la caja y el motor no, se insiste. Si hubo algo dañado y el motor nunca contestó bien, falta leer.
+  - **Chasis reales en `modelos.tsv`:** Juan decidió dejarlos por ahora y verlo después.
+- **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

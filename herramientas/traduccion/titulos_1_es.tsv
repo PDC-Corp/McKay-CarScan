@@ -1,0 +1,1589 @@
+B0001	Control de disparo etapa 1 frontal del conductor
+B0002	Control de disparo etapa 2 frontal del conductor
+B0003	Control de disparo etapa 3 frontal del conductor
+B0004	Control de disparo del protector de rodillas del conductor
+B0005	Control de disparo de la columna de dirección colapsable
+B0006	Circuito de disparo frontal del conductor: cortocircuito a masa
+B0007	Circuito de disparo frontal del conductor: cortocircuito a positivo
+B0010	Control de disparo etapa 1 frontal del acompañante
+B0011	Control de disparo etapa 2 frontal del acompañante
+B0012	Control de disparo etapa 3 frontal del acompañante
+B0013	Control de disparo del protector de rodillas del acompañante
+B0014	Control de disparo del airbag de rodillas del conductor
+B0015	Control de disparo del airbag de rodillas del acompañante
+B0016	Circuito de disparo frontal delantero derecho/acompañante: cortocircuito a masa
+B0017	Circuito de disparo frontal delantero derecho/acompañante: cortocircuito a positivo
+B0018	Control de disparo etapa 1 frontal central
+B0019	Control de disparo etapa 2 frontal central
+B001A	Control de disparo etapa 3 frontal central
+B0020	Control de disparo del airbag lateral izquierdo
+B0021	Control de disparo de cortina izquierda 1
+B0022	Control de disparo de cortina izquierda 2
+B0023	Circuito de disparo lateral izquierdo etapa 1: cortocircuito a masa
+B0024	Control de disparo lateral derecho
+B0025	Control de disparo lateral izquierdo etapa 2
+B0026	Circuito de disparo lateral izquierdo etapa 2 abierto
+B0028	Control de disparo del airbag lateral derecho
+B0029	Control de disparo de cortina derecha 1
+B002A	Control de disparo de cortina derecha 2
+B0030	Control de disparo del airbag lateral izquierdo de segunda fila
+B0031	Control de disparo etapa 1 frontal izquierdo de segunda fila
+B0032	Control de disparo etapa 2 frontal izquierdo de segunda fila
+B0033	Control de disparo etapa 3 frontal izquierdo de segunda fila
+B0034	Control de disparo lateral derecho etapa 2
+B0036	Circuito de disparo lateral derecho etapa 2: cortocircuito a masa
+B0038	Control de disparo del airbag lateral derecho de segunda fila
+B0039	Control de disparo etapa 1 frontal derecho de segunda fila
+B003A	Control de disparo etapa 2 frontal derecho de segunda fila
+B003B	Control de disparo etapa 3 frontal derecho de segunda fila
+B0040	Control de disparo del airbag lateral izquierdo de tercera fila
+B0041	Control de disparo etapa 1 frontal izquierdo de tercera fila
+B0042	Control de disparo etapa 2 frontal izquierdo de tercera fila
+B0043	Control de disparo etapa 3 frontal izquierdo de tercera fila
+B0046	Circuito de disparo de cortina izquierda abierto
+B0047	Circuito de disparo de cortina izquierda: cortocircuito a masa
+B0048	Control de disparo del airbag lateral derecho de tercera fila
+B0049	Control de disparo etapa 1 frontal derecho de tercera fila
+B004A	Control de disparo etapa 2 frontal derecho de tercera fila
+B004B	Control de disparo etapa 3 frontal derecho de tercera fila
+B0050	Sensor del cinturón de seguridad del conductor
+B0051	Sensor del cinturón de seguridad central de primera fila
+B0052	Sensor del cinturón de seguridad del acompañante
+B0053	Sensor del cinturón de seguridad izquierdo de segunda fila
+B0054	Sensor del cinturón de seguridad central de segunda fila
+B0055	Sensor del cinturón de seguridad derecho de segunda fila
+B0056	Sensor del cinturón de seguridad izquierdo de tercera fila
+B0057	Sensor del cinturón de seguridad central de tercera fila
+B0058	Sensor del cinturón de seguridad derecho de tercera fila
+B0060	Sensor de tensión del cinturón del conductor
+B0061	Sensor de tensión del cinturón del acompañante
+B0062	Circuito de disparo del airbag de rodillas: cortocircuito a masa
+B0064	Circuito de disparo del pretensor del cinturón del conductor: resistencia baja
+B0070	Control de disparo del pretensor del cinturón A del conductor
+B0071	Control de disparo del pretensor del cinturón central de primera fila
+B0072	Control de disparo del pretensor del cinturón A del acompañante
+B0073	Control de disparo del pretensor del cinturón izquierdo de segunda fila
+B0074	Control de disparo del pretensor del cinturón central de segunda fila
+B0075	Control de disparo del pretensor del cinturón derecho de segunda fila
+B0076	Control de disparo del pretensor del cinturón izquierdo de tercera fila
+B0077	Control de disparo del pretensor del cinturón central de tercera fila
+B0078	Control de disparo del pretensor del cinturón derecho de tercera fila
+B0079	Control de disparo del pretensor del cinturón B del conductor
+B007A	Control de disparo del pretensor del cinturón B del acompañante
+B007B	Control de disparo del pretensor del cinturón B izquierdo de segunda fila
+B007C	Control de disparo del pretensor del cinturón B derecho de segunda fila
+B007D	Control de disparo del pretensor del cinturón B central de segunda fila
+B007E	Control de disparo del pretensor del cinturón C del conductor
+B007F	Control de disparo del pretensor del cinturón C del acompañante
+B0080	Control de disparo del limitador de carga del cinturón del conductor
+B0081	Control de disparo del limitador de carga del cinturón central de primera fila
+B0082	Control de disparo del limitador de carga del cinturón del acompañante
+B0083	Control de disparo del limitador de carga del cinturón izquierdo de segunda fila
+B0084	Control de disparo del limitador de carga del cinturón central de segunda fila
+B0085	Control de disparo del limitador de carga del cinturón derecho de segunda fila
+B0086	Control de disparo del limitador de carga del cinturón izquierdo de tercera fila
+B0087	Control de disparo del limitador de carga del cinturón central de tercera fila
+B0088	Control de disparo del limitador de carga del cinturón derecho de tercera fila
+B0090	Sensor de retención frontal izquierdo
+B0091	Sensor de retención lateral izquierdo 1
+B0092	Sensor de retención lateral izquierdo 2
+B0093	Sensor de retención lateral izquierdo 3
+B0094	Sensor de retención frontal central
+B0095	Sensor de retención frontal derecho
+B0096	Sensor de retención lateral derecho 1
+B0097	Sensor de retención lateral derecho 2
+B0098	Sensor de retención lateral derecho 3
+B0099	Sensor de vuelco
+B009A	Sensor de retención lateral izquierdo 4
+B009B	Sensor de retención lateral izquierdo 5
+B009C	Sensor de retención lateral izquierdo 6
+B009D	Sensor de retención lateral derecho 4
+B009E	Sensor de retención lateral derecho 5
+B009F	Sensor de retención lateral derecho 6
+B00A0	Sistema de clasificación de ocupantes
+B00A1	Sistema de posición del ocupante
+B00B0	Sensor de clasificación de ocupante del asiento del conductor A
+B00B1	Sensor de clasificación de ocupante del asiento del conductor B
+B00B2	Sensor de clasificación de ocupante del asiento del conductor C
+B00B3	Sensor de clasificación de ocupante del asiento del conductor D
+B00B4	Sensor de clasificación de ocupante del asiento del conductor E
+B00B5	Sensor de retención de posición del riel del asiento del conductor
+B00B6	Sensor de retención de inclinación del respaldo del conductor
+B00B7	Sensor de posición de ocupante del asiento del conductor A
+B00B8	Sensor de posición de ocupante del asiento del conductor B
+B00B9	Sensor de posición de ocupante del asiento del conductor C
+B00BA	Sensor de posición de ocupante del asiento del conductor D
+B00BB	Sensor de posición de ocupante del asiento del conductor E
+B00C0	Sensor de clasificación de ocupante del asiento del acompañante A
+B00C1	Sensor de clasificación de ocupante del asiento del acompañante B
+B00C2	Sensor de clasificación de ocupante del asiento del acompañante C
+B00C3	Sensor de clasificación de ocupante del asiento del acompañante D
+B00C4	Sensor de clasificación de ocupante del asiento del acompañante E
+B00C5	Sensor de retención de posición del riel del asiento del acompañante
+B00C6	Sensor de retención de inclinación del respaldo del acompañante
+B00C7	Sensor de posición de ocupante del asiento del acompañante A
+B00C8	Sensor de posición de ocupante del asiento del acompañante B
+B00C9	Sensor de posición de ocupante del asiento del acompañante C
+B00CA	Sensor de posición de ocupante del asiento del acompañante D
+B00CB	Sensor de posición de ocupante del asiento del acompañante E
+B00D0	Testigo del cinturón de seguridad del conductor
+B00D1	Testigo del cinturón de seguridad del acompañante
+B00D2	Testigo de falla del sistema de retención 1
+B00D3	Testigo de falla del sistema de retención 2
+B00D4	Aviso sonoro de falla del sistema de retención
+B00D5	Testigo de desactivación del sistema de retención del acompañante
+B00DF	Interruptor de desactivación de retención del acompañante
+B00E0	Control de disparo del pretensor del cinturón B izquierdo de tercera fila
+B00E1	Control de disparo del pretensor del cinturón B derecho de tercera fila
+B00E2	Control de disparo del pretensor del cinturón B central de tercera fila
+B00E3	Control de disparo del pretensor del cinturón C izquierdo de segunda fila
+B00E4	Control de disparo del pretensor del cinturón C derecho de segunda fila
+B00E5	Control de disparo del pretensor del cinturón C central de segunda fila
+B00E6	Control de disparo del pretensor del cinturón C derecho de tercera fila
+B00E7	Control de disparo del pretensor del cinturón C izquierdo de tercera fila
+B00E8	Control de disparo del pretensor del cinturón C central de tercera fila
+B00F0	Control de disparo del cinturón inflable del conductor
+B00F1	Control de disparo del cinturón inflable del acompañante
+B00F2	Control de disparo del cinturón inflable izquierdo de segunda fila
+B00F3	Control de disparo del cinturón inflable central de segunda fila
+B00F4	Control de disparo del cinturón inflable derecho de segunda fila
+B00F5	Control de disparo del cinturón inflable izquierdo de tercera fila
+B00F6	Control de disparo del cinturón inflable central de tercera fila
+B00F7	Control de disparo del cinturón inflable derecho de tercera fila
+B0100	Actuador A del soplador de aire de limpieza de sensores
+B0101	Actuador B del soplador de aire de limpieza de sensores
+B0102	Control del actuador A del soplador de aire de limpieza de sensores
+B0103	Control del actuador B del soplador de aire de limpieza de sensores
+B0104	Relé de control del actuador A del soplador de aire de limpieza de sensores
+B0105	Relé de control del actuador B del soplador de aire de limpieza de sensores
+B0106	Actuador A del lavador del LIDAR
+B0107	Actuador B del lavador del LIDAR
+B0108	Actuador C del lavador del LIDAR
+B0109	Actuador D del lavador del LIDAR
+B010A	Actuador A del lavador de cámara
+B010B	Actuador B del lavador de cámara
+B010C	Actuador C del lavador de cámara
+B010D	Actuador D del lavador de cámara
+B010E	Actuador E del lavador de cámara
+B010F	Actuador F del lavador de cámara
+B0110	Actuador G del lavador de cámara
+B0111	Actuador H del lavador de cámara
+B0112	Actuador J del lavador de cámara
+B0113	Actuador K del lavador de cámara
+B0114	Actuador L del lavador de cámara
+B0115	Actuador M del lavador de cámara
+B0116	Actuador N del lavador de cámara
+B0117	Actuador O del lavador de cámara
+B0118	Actuador P del lavador de cámara
+B0119	Actuador Q del lavador de cámara
+B011A	Actuador R del lavador de cámara
+B011B	Actuador S del lavador de cámara
+B011C	Sensor de nivel del depósito de líquido A
+B011D	Sensor de nivel del depósito de líquido B
+B011E	Sensor de nivel del depósito de líquido C
+B011F	Sensor de nivel del depósito de líquido D
+B0120	Sensor de nivel del depósito de líquido E
+B0121	Sensor de nivel del depósito de líquido F
+B0122	Parlante de alerta a peatones A
+B0123	Parlante de alerta a peatones B
+B0124	Cámara de visión nocturna
+B0125	Módulo de control de visión nocturna
+B0126	Cámara de monitoreo del conductor
+B0127	Convertidor CC/CA A: tomacorriente de alta tensión "A" circuito/abierto
+B0128	Convertidor CC/CA A: tomacorriente de alta tensión "B" circuito/abierto
+B0129	Convertidor CC/CA A: tomacorriente de alta tensión "C" circuito/abierto
+B012A	Convertidor CC/CA A: tomacorriente de alta tensión "D" circuito/abierto
+B012B	Convertidor CC/CA A: tomacorriente de alta tensión "E" circuito/abierto
+B012C	Convertidor CC/CA A: módulo de control del tomacorriente de alta tensión "A"
+B012D	Convertidor CC/CA A: módulo de control del tomacorriente de alta tensión "B"
+B012E	Convertidor CC/CA A: módulo de control del tomacorriente de alta tensión "C"
+B012F	Circuito de control del líquido lavador A de sensores A/V
+B0130	Circuito de control del líquido lavador B de sensores A/V
+B0131	Circuito de control del líquido lavador C de sensores A/V
+B0132	Circuito de control del líquido lavador D de sensores A/V
+B0133	Circuito de control del líquido lavador E de sensores A/V
+B0134	Circuito de control del líquido lavador F de sensores A/V
+B0140	Circuito del sensor de tensión del cinturón del acompañante
+B0150	Compuerta de modo del climatizador: rango/funcionamiento
+B0152	Falla en el circuito del interruptor de la hebilla del conductor
+B0154	Falla en el circuito del interruptor de la hebilla del acompañante
+B0156	Circuito del sensor de radiación solar
+B0158	Circuito del sensor de temperatura ambiente
+B0159	Sensor de temperatura exterior: rango/funcionamiento
+B0160	Circuito del sensor de temperatura del habitáculo
+B0162	Circuito del sensor de radiación solar 2
+B0164	Circuito del sensor de temperatura del habitáculo del airbag
+B0166	Sensor de temperatura del aire de salida del climatizador
+B0168	Funcionamiento de la compuerta de mezcla de aire del climatizador
+B0170	Sensor de posición de la compuerta de modo del climatizador
+B0173	Circuito del sensor de temperatura del conducto superior izquierdo
+B0175	Funcionamiento de la compuerta de recirculación del climatizador
+B0181	Circuito del motor del ventilador delantero bajo
+B0182	Circuito del sensor de tensión de la hebilla delantera derecha/acompañante
+B0184	Circuito del motor del ventilador trasero
+B0186	Funcionamiento de la velocidad del motor del ventilador delantero
+B0188	Circuito del motor del limpiaparabrisas trasero
+B0190	Circuito del interruptor de posición de reposo del limpiaparabrisas delantero
+B0192	Funcionamiento de la velocidad del limpiaparabrisas delantero
+B0200	Tensión del sistema de airbag fuera de rango
+B0205	Posición de la compuerta de desempañado del climatizador
+B0210	Módulo del sensor de lluvia
+B0220	Circuito de velocidad del motor del limpiaparabrisas delantero
+B0223	Circuito de comando de posición de recirculación 1
+B0226	Sensor delantero de nivelación automática de faros
+B0228	Circuito del faro antiniebla delantero
+B0231	Circuito de la luz de posición delantera
+B0233	Circuito de control del flujo de aire
+B0235	Circuito de la luz de freno
+B0237	Circuito de la luz de marcha atrás
+B0239	Circuito de la luz de patente
+B0240	Circuito del interruptor de faros
+B0245	Circuito del interruptor de ventanilla del conductor
+B0247	Circuito del interruptor de ventanilla del acompañante
+B0250	Circuito del sensor interno de temperatura del aire del climatizador
+B0252	Circuito de bajada del motor de ventanilla del conductor
+B0255	Circuito del sensor externo de temperatura del aire del climatizador
+B0258	Circuito de la compuerta de mezcla de aire 1 del climatizador
+B0260	Circuito de la luz interior
+B0263	Circuito de la compuerta de mezcla de aire 2 del climatizador
+B0265	Circuito del interruptor de bloqueo/desbloqueo de puerta del conductor
+B0268	Circuito de la compuerta de modo 1 del climatizador
+B0270	Circuito del interruptor de bloqueo de puerta del acompañante
+B0272	Circuito del interruptor del cierre centralizado
+B0273	Circuito de la compuerta de recirculación del climatizador
+B0274	Circuito del interruptor de apertura del baúl
+B0278	Circuito de la compuerta de desempañado del climatizador
+B0283	Circuito de control del relé del desempañador trasero
+B0288	Circuito del sensor de presión del aire acondicionado
+B0290	Circuito del interruptor del desempañador trasero
+B0292	Circuito del embrague del compresor del aire acondicionado
+B0300	Circuito del sensor de temperatura del evaporador
+B0305	Circuito del sensor de radiación solar del climatizador
+B0310	Circuito del sensor de posición del asiento del conductor
+B0312	Circuito del interruptor adelante/atrás del asiento del conductor
+B0320	Circuito del sensor de posición del asiento del acompañante
+B0322	Sensor de posición de inclinación del asiento del conductor
+B0325	Interruptor de memoria del asiento del conductor
+B0327	Memoria de posición del asiento del acompañante
+B0330	Circuito del motor del ventilador trasero del climatizador
+B0335	Circuito del calefactor del asiento del conductor
+B0337	Circuito del calefactor del asiento del acompañante
+B0339	Circuito del calefactor del asiento trasero
+B0341	Circuito del asiento calefaccionado del conductor
+B0342	Circuito del asiento calefaccionado del acompañante
+B0420	Falla interna del sistema de audio
+B0425	Falla interna del amplificador de audio
+B0440	Falla del módulo Bluetooth
+B0445	Falla del hub USB
+B0450	Circuito del micrófono
+B0455	Falla interna del módulo de pantalla
+B0460	Circuito de la antena Bluetooth
+B0490	Circuito de la retroiluminación de la pantalla
+B0500	Falla en el circuito del levantavidrios eléctrico del conductor
+B0501	Falla en el circuito del levantavidrios eléctrico del acompañante
+B0502	Falla en el circuito del levantavidrios eléctrico trasero izquierdo
+B0503	Falla en el circuito del levantavidrios eléctrico trasero derecho
+B0510	Interruptor de puerta abierta del conductor
+B0520	Interruptor de puerta abierta del acompañante
+B0530	Circuito del actuador de cerradura de puerta del conductor
+B0531	Circuito del actuador de cerradura de puerta del acompañante
+B0532	Circuito del actuador de cerradura de puerta trasera izquierda
+B0533	Circuito del actuador de cerradura de puerta trasera derecha
+B0540	Circuito del interruptor de puerta entreabierta del conductor
+B0541	Circuito del interruptor de puerta entreabierta del acompañante
+B0560	Circuito adelante/atrás del asiento eléctrico del conductor
+B0561	Circuito arriba/abajo del asiento eléctrico del conductor
+B0562	Circuito de inclinación del asiento eléctrico del conductor
+B0570	Circuito adelante/atrás del asiento eléctrico del acompañante
+B0580	Falla del módulo de memoria del asiento del conductor
+B0600	Circuito de ajuste del espejo del lado del conductor
+B0601	Circuito de ajuste del espejo del lado del acompañante
+B0610	Circuito del calentador del espejo
+B0700	Circuito de apertura/cierre del techo solar
+B0710	Circuito del sensor de posición del techo solar
+B0800	Circuito del interruptor de faros
+B0810	Circuito de luz baja del faro izquierdo
+B0811	Circuito de luz baja del faro derecho
+B0820	Circuito de luz alta del faro izquierdo
+B0821	Circuito de luz alta del faro derecho
+B0830	Circuito del giro delantero izquierdo
+B0831	Circuito del giro delantero derecho
+B0840	Circuito del giro trasero izquierdo
+B0841	Circuito del giro trasero derecho
+B0850	Circuito de la luz de freno izquierda
+B0851	Circuito de la luz de freno derecha
+B0860	Circuito de la luz de patente
+B0900	Circuito del motor del limpiaparabrisas delantero
+B0910	Circuito del motor del limpiaparabrisas trasero
+B0920	Circuito de la bomba del lavaparabrisas
+B0950	Circuito de la luneta térmica trasera
+B0960	Circuito del sensor trasero medio derecho de asistencia de estacionamiento
+B0970	Circuito de la luz interior
+B0980	Circuito de posición marcha/arranque del interruptor de encendido
+B0990	Falla interna del módulo de control de carrocería
+C0001	Válvula 1 del canal A de control de TCS
+C0002	Válvula 2 del canal A de control de TCS
+C0003	Válvula 1 del canal B de control de TCS
+C0004	Válvula 2 del canal B de control de TCS
+C0010	Control de entrada delantera izquierda
+C0011	Control de salida delantera izquierda
+C0012	Liberación hidráulica delantera izquierda demasiado larga
+C0014	Control de entrada delantera derecha
+C0015	Control de salida delantera derecha
+C0016	Liberación hidráulica delantera derecha demasiado larga
+C0018	Control de entrada trasera izquierda
+C0019	Control de salida trasera izquierda
+C001A	Liberación hidráulica trasera izquierda demasiado larga
+C001C	Control de entrada trasera derecha
+C001D	Control de salida trasera derecha
+C001E	Liberación hidráulica trasera derecha demasiado larga
+C0020	Circuito del motor de la bomba del ABS
+C0021	Funcionamiento del servofreno
+C0022	Solenoide del servofreno
+C0023	Control de la luz de freno
+C0024	Circuito del solenoide de presión de reacción del pedal de freno
+C0025	Circuito del sensor de presión de reacción del pedal de freno
+C0030	Rueda fónica delantera izquierda
+C0031	Sensor de velocidad de rueda delantero izquierdo
+C0032	Alimentación del sensor de velocidad de rueda delantero izquierdo
+C0033	Rueda fónica delantera derecha
+C0034	Sensor de velocidad de rueda delantero derecho
+C0035	Alimentación del sensor de velocidad de rueda delantero derecho
+C0036	Rueda fónica trasera izquierda
+C0037	Sensor de velocidad de rueda trasero izquierdo
+C0038	Alimentación del sensor de velocidad de rueda trasero izquierdo
+C0039	Rueda fónica trasera derecha
+C003A	Sensor de velocidad de rueda trasero derecho
+C003B	Alimentación del sensor de velocidad de rueda trasero derecho
+C003C	Rueda fónica trasera
+C003D	Sensor de velocidad de rueda trasero
+C003E	Alimentación del sensor de velocidad de rueda trasero
+C003F	Correlación del sentido de giro de los sensores de velocidad de rueda
+C0040	Interruptor A del pedal de freno
+C0041	Interruptor B del pedal de freno
+C0042	Circuito A del sensor de posición del pedal de freno
+C0043	Circuito B del sensor de posición del pedal de freno
+C0044	Sensor de presión de freno A
+C0045	Sensor de presión de freno B
+C0046	Sensor de presión de freno A/B
+C0047	Sensor de presión del servofreno
+C0048	Sensor de recorrido del servofreno
+C0049	Nivel del líquido de frenos
+C004A	Sensor de desgaste de pastillas de freno
+C004B	Circuito del sensor/interruptor de nivel del líquido de frenos/abierto
+C004C	Sensor de posición del motor A del servofreno: superó el límite de aprendizaje
+C004D	Respuesta lenta de la presión del sistema de frenos
+C004E	Actuador de la válvula de control de presión de frenos trabado
+C004F	Sobretemperatura del módulo de control del ABS
+C0050	Falla en el circuito del sensor de velocidad de rueda trasero derecho
+C0051	Sensor de posición del volante
+C0052	Señal A del sensor de posición del volante
+C0053	Señal B del sensor de posición del volante
+C0054	Señal C del sensor de posición del volante
+C0055	Señal D del sensor de posición del volante
+C0056	Circuito del sensor de velocidad de rueda trasero izquierdo intermitente
+C0060	Circuito del sensor de velocidad de rueda trasero derecho
+C0061	Sensor de aceleración lateral
+C0062	Sensor de aceleración longitudinal
+C0063	Sensor de velocidad de guiñada
+C0064	Sensor de velocidad de rolido
+C0065	Sensor de aceleración vertical
+C0066	Sensor de velocidad de cabeceo
+C0069	Sensores de guiñada/longitudinal
+C006A	Sensor de aceleración multieje
+C006B	Sistema de estabilidad activo demasiado tiempo
+C006C	Sistema de estabilidad
+C0070	Circuito del sensor de velocidad
+C0071	Entrada de estado de tracción 2/4 ruedas
+C0072	Temperatura de frenos demasiado alta
+C0073	Par motor entregado
+C0074	Par motor solicitado
+C0075	Funcionamiento de la posición del pedal de freno
+C0076	PWM del control de tracción
+C0077	Presión de neumáticos baja
+C0078	Diámetro de neumático
+C0079	Dirección de esfuerzo variable
+C0080	Diferencia de velocidad de ruedas (eje delantero)
+C0081	Testigo de falla del ABS
+C0082	Testigo de falla del sistema de frenos
+C0083	Testigo de falla del monitor de presión de neumáticos
+C0084	Testigo de control de tracción activo
+C0085	Testigo de control de tracción desactivado
+C0086	Testigo de dinámica del vehículo
+C0089	Interruptor de desactivación del TCS
+C008A	Control de modo del TCS
+C0090	Actuador de la unidad de transferencia de potencia 4WD/AWD
+C0091	Sensor de posición A de la unidad de transferencia de potencia 4WD/AWD
+C0092	Sensor de posición B de la unidad de transferencia de potencia 4WD/AWD
+C0093	Sensor de temperatura de la unidad de transferencia de potencia 4WD/AWD
+C0094	Sensor de temperatura del diferencial trasero 4WD/AWD
+C0095	Actuador A del diferencial trasero 4WD/AWD
+C0096	Datos del actuador A del diferencial trasero 4WD/AWD
+C0097	Actuador B del diferencial trasero 4WD/AWD
+C0098	Datos del actuador B del diferencial trasero 4WD/AWD
+C0099	Sensor de posición A del actuador A del diferencial trasero 4WD/AWD
+C009A	Sensor de posición B del actuador A del diferencial trasero 4WD/AWD
+C009B	Sensor de posición C del actuador A del diferencial trasero 4WD/AWD
+C009C	Correlación del sensor de posición del actuador A del diferencial trasero 4WD/AWD
+C009D	Sensor de posición A del actuador B del diferencial trasero 4WD/AWD
+C009E	Sensor de posición B del actuador B del diferencial trasero 4WD/AWD
+C009F	Sensor de posición C del actuador B del diferencial trasero 4WD/AWD
+C00A0	Correlación del sensor de posición del actuador B del diferencial trasero 4WD/AWD
+C00A1	Módulo de control de la transmisión de tracción
+C00A2	Módulo de control de tracción: driver del circuito de control de la unidad de transferencia de potencia
+C00A3	Módulo de control de tracción: driver del circuito de control del diferencial trasero A
+C00A4	Módulo de control de tracción: driver del circuito de control del diferencial trasero B
+C00A5	Módulo de control de tracción: driver del circuito de control de la caja de transferencia
+C00A6	Actuador de la caja de transferencia 4WD/AWD
+C00A7	Sensor de posición A del actuador de la caja de transferencia 4WD/AWD
+C00A8	Sensor de posición B del actuador de la caja de transferencia 4WD/AWD
+C0110	Falla en el circuito del motor de la bomba del ABS
+C0111	Activación del ABS demasiado larga
+C0112	Frecuencia de activación del ABS demasiado alta
+C0121	Falla en el circuito del relé de válvulas
+C0128	Nivel bajo de líquido de frenos
+C0131	Sensor de presión de la bomba de freno: rango/funcionamiento
+C0136	Circuito del interruptor de luz de freno
+C0141	Circuito del solenoide de entrada del ABS delantero izquierdo
+C0146	Circuito del solenoide de salida del ABS delantero izquierdo
+C0148	Falla en el circuito del solenoide de salida B del ABS delantero derecho
+C0151	Circuito del solenoide de entrada del ABS delantero derecho
+C0153	Falla en el circuito del solenoide de entrada B del ABS delantero derecho
+C0156	Circuito del solenoide de salida del ABS delantero derecho
+C0158	Falla en el circuito del solenoide de entrada del ABS trasero izquierdo
+C0161	Circuito del interruptor de freno del ABS/TCS
+C0163	Falla en el circuito del solenoide de salida del ABS trasero izquierdo
+C0168	Falla en el circuito del solenoide de entrada del ABS trasero derecho
+C0173	Falla en el circuito del solenoide de salida del ABS trasero derecho
+C0185	Sensor de aceleración lateral: rango/funcionamiento
+C0186	Circuito del sensor de aceleración lateral
+C0196	Circuito del sensor de velocidad de guiñada
+C0200	Circuito de la electroválvula del ABS delantera izquierda
+C0201	Circuito del interruptor de nivel del líquido de frenos
+C0202	Sensor de posición del pedal de freno
+C0203	Circuito de la electroválvula del ABS delantera derecha
+C0205	Circuito del interruptor de luz de freno
+C0206	Circuito de la electroválvula del ABS trasera izquierda
+C0209	Circuito de la electroválvula del ABS trasera derecha
+C0220	Tensión de alimentación del bloque de válvulas del ABS
+C0225	Circuito del relé de válvulas del ABS
+C0230	Circuito del sensor de posición del pedal de freno
+C0234	Error de frecuencia del sensor de velocidad de rueda
+C0235	Señal errática del sensor de velocidad de rueda
+C0237	Pérdida de señal del sensor de velocidad delantero izquierdo
+C0238	Diferencia de velocidad entre ruedas
+C0240	Sensor de presión de freno
+C0241	Circuito de control del testigo del ABS
+C0242	El PCM indica falla del control de tracción
+C0244	Circuito de modulación PWM de presión de freno
+C0245	Diferencia de frecuencia del sensor de velocidad de rueda
+C0246	Funcionamiento interno del módulo de control ABS/TCS
+C0250	Presión de la bomba de dirección asistida
+C0252	Circuito de masa del motor de la bomba abierto
+C0258	Circuito del sensor de vacío del servofreno
+C0265	Circuito del relé del EBCM
+C0266	Servofreno activo
+C0267	Circuito del motor de la bomba de freno
+C0268	Tiempo de funcionamiento de la bomba de freno excedido
+C0269	Sensor de vacío de freno
+C0273	Falla en el circuito del sensor de presión del servofreno
+C0277	Circuito del sensor de posición del pedal de freno
+C0279	Falla en el circuito del sensor de asistencia del servofreno
+C0287	Circuito del sensor de aceleración longitudinal
+C0288	Rango del sensor de velocidad de guiñada
+C0290	Falla en el circuito del sensor de carrera del pedal de freno
+C0291	Falla en el circuito del sensor de accionamiento del pedal de freno
+C0295	El sensor de dirección indica desvío
+C0300	Funcionamiento de la válvula de entrada delantera izquierda
+C0301	Relé del compresor de la suspensión neumática
+C0302	Funcionamiento de la válvula de salida delantera izquierda
+C0303	Funcionamiento de la válvula de entrada delantera derecha
+C0304	Funcionamiento de la válvula de salida delantera derecha
+C0305	Funcionamiento de la válvula de entrada trasera izquierda
+C0306	Circuito del motor A o B de la caja de transferencia
+C0307	Funcionamiento de la válvula de entrada trasera derecha
+C0308	Circuito del motor A/B de la caja de transferencia bajo
+C0309	Funcionamiento de la válvula de salida trasera derecha
+C0310	Circuito del motor A/B de la caja de transferencia abierto
+C0312	Sensor de altura de suspensión trasero derecho
+C0317	Circuito del relé del compresor
+C0327	Motor del codificador
+C0374	Acoplamiento de tracción 4WD
+C0376	Desconexión del eje delantero
+C0387	La caja de transferencia no puede completar el cambio
+C0388	Falla en el circuito del interruptor de alta de la caja de transferencia
+C0389	Falla en el circuito del interruptor de baja de la caja de transferencia
+C0399	Falla en el circuito del interruptor de modo 4WD
+C0400	Circuito de la electroválvula del control de tracción
+C0401	Circuito del interruptor del control de tracción
+C0402	Electroválvula del embrague de tracción trasera
+C0405	Control de tracción activo demasiado tiempo
+C0410	Falla en el circuito del sensor del control crucero adaptativo
+C0420	Funcionamiento interno del módulo del control crucero adaptativo
+C0440	Circuito del sensor de posición del volante
+C0445	Calibración del sensor de posición del volante
+C0450	Circuito del sensor de posición de dirección de ruedas traseras
+C0455	Circuito del sensor de posición del volante
+C0460	Señal de posición de dirección no plausible
+C0496	Circuito del sensor de velocidad de guiñada
+C0497	Sensor de velocidad de guiñada: rango/funcionamiento
+C0498	Circuito del sensor de aceleración lateral
+C0499	Sensor de aceleración lateral: rango/funcionamiento
+C0500	Sensor de velocidad de rueda delantero izquierdo A: circuito/abierto
+C0501	Sensor de velocidad de rueda delantero izquierdo A: rango/funcionamiento
+C0502	Sensor de velocidad de rueda delantero izquierdo A: circuito bajo
+C0503	Sensor de velocidad de rueda delantero izquierdo A: circuito alto
+C0504	Sensor de velocidad de rueda delantero izquierdo A: intermitente/errático
+C0505	Sensor de velocidad de rueda delantero izquierdo A: correlación
+C0506	Sensor de velocidad de rueda delantero derecho A: circuito/abierto
+C0507	Sensor de velocidad de rueda delantero derecho A: rango/funcionamiento
+C0508	Sensor de velocidad de rueda delantero derecho A: circuito bajo
+C0509	Sensor de velocidad de rueda delantero derecho A: circuito alto
+C050A	Sensor de velocidad de rueda delantero derecho A: intermitente/errático
+C050B	Sensor de velocidad de rueda delantero derecho A: correlación
+C050C	Sensor de velocidad de rueda trasero izquierdo A: circuito/abierto
+C050D	Sensor de velocidad de rueda trasero izquierdo A: rango/funcionamiento
+C050E	Sensor de velocidad de rueda trasero izquierdo A: circuito bajo
+C050F	Sensor de velocidad de rueda trasero izquierdo A: circuito alto
+C0510	Sensor de velocidad de rueda trasero izquierdo A: intermitente/errático
+C0511	Sensor de velocidad de rueda trasero izquierdo A: correlación
+C0512	Sensor de velocidad de rueda trasero derecho A: circuito/abierto
+C0513	Sensor de velocidad de rueda trasero derecho A: rango/funcionamiento
+C0514	Sensor de velocidad de rueda trasero derecho A: circuito bajo
+C0515	Sensor de velocidad de rueda trasero derecho A: circuito alto
+C0516	Sensor de velocidad de rueda trasero derecho A: intermitente/errático
+C0517	Sensor de velocidad de rueda trasero derecho A: correlación
+C0518	Sensor de velocidad de rueda delantero izquierdo: falla mecánica
+C0519	Sensor de velocidad de rueda delantero derecho: falla mecánica
+C051A	Sensor de velocidad de rueda trasero izquierdo: falla mecánica
+C051B	Sensor de velocidad de rueda trasero derecho: falla mecánica
+C051C	Módulo A del sensor de aceleración multieje: rango/funcionamiento
+C051D	Módulo A del sensor de aceleración multieje: falta calibración
+C051E	Módulo A del sensor de aceleración multieje: intermitente/errático
+C051F	Módulo A del sensor de aceleración multieje: correlación
+C0520	Módulo A del sensor de aceleración multieje
+C0521	Módulo B del sensor de aceleración multieje: rango/funcionamiento
+C0522	Módulo B del sensor de aceleración multieje: falta calibración
+C0523	Módulo B del sensor de aceleración multieje: intermitente/errático
+C0524	Módulo B del sensor de aceleración multieje: correlación
+C0525	Módulo B del sensor de aceleración multieje
+C0526	Módulo del sensor de ángulo de dirección
+C0527	Módulo del sensor de ángulo de dirección: falla mecánica
+C0528	Módulo del sensor de ángulo de dirección: rango/funcionamiento
+C0529	Módulo del sensor de ángulo de dirección: falta calibración
+C052A	Módulo del sensor de ángulo de dirección: correlación
+C052B	Control del motor de la bomba del ABS: rango/funcionamiento
+C052C	Circuito de control del motor de la bomba del ABS/abierto
+C052D	Circuito de control del motor de la bomba del ABS alto
+C052E	Circuito de control del motor de la bomba del ABS bajo
+C052F	Circuito de tensión de alimentación del motor de la bomba del ABS/abierto
+C0530	Control del motor A: rango/funcionamiento
+C0531	Circuito de control del motor A/abierto
+C0532	Circuito de control del motor A alto
+C0533	Circuito de control del motor A bajo
+C0534	Circuito de tensión de alimentación del control del motor A/abierto
+C0535	Control del motor B: rango/funcionamiento
+C0536	Circuito de control del motor B/abierto
+C0537	Circuito de control del motor B alto
+C0538	Circuito de control del motor B bajo
+C0539	Circuito de tensión de alimentación del control del motor B/abierto
+C053A	Válvulas del ABS: falta calibración
+C053B	Circuito de tensión de alimentación de las válvulas del ABS/abierto
+C053C	Sensor de velocidad de rueda genérico: rango/funcionamiento
+C053D	Sensor de presión de freno A: rango/funcionamiento
+C053E	Circuito del sensor de presión de freno A bajo
+C053F	Circuito del sensor de presión de freno A alto
+C0540	Circuito del sensor de presión de freno A/abierto
+C0541	Sensor de presión de freno B: rango/funcionamiento
+C0542	Circuito del sensor de presión de freno B bajo
+C0543	Circuito del sensor de presión de freno B alto
+C0544	Circuito del sensor de presión de freno B/abierto
+C0545	VIN no programado o incompatible - BSCM
+C0546	VIN no programado o incompatible
+C0547	Circuito de tensión de alimentación del sensor de vacío/abierto
+C0548	Tensión de alimentación del sensor de vacío baja
+C0549	Circuito del sensor de vacío A/abierto
+C054A	Sensor de vacío A: rango/funcionamiento
+C054B	Circuito del sensor de vacío A bajo
+C054C	Circuito del sensor de vacío A alto
+C054D	Circuito del sensor de vacío B/abierto
+C054E	Sensor de vacío B: rango/funcionamiento
+C054F	Circuito del sensor de vacío B bajo
+C0550	Circuito del sensor de vacío B alto
+C0551	Circuito del sensor de aceleración longitudinal/abierto
+C0552	Sensor de aceleración longitudinal: rango/funcionamiento
+C0553	Circuito del sensor de aceleración longitudinal bajo
+C0554	Circuito del sensor de aceleración longitudinal alto
+C0555	Sensor de velocidad de rueda delantero izquierdo A: componente incorrecto instalado
+C0556	Sensor de velocidad de rueda delantero derecho A: componente incorrecto instalado
+C0557	Sensor de velocidad de rueda trasero izquierdo A: componente incorrecto instalado
+C0558	Sensor de velocidad de rueda trasero derecho A: componente incorrecto instalado
+C0559	Módulo de control de dirección asistida trasero: rango/funcionamiento
+C055A	Circuito A de tensión de alimentación del motor de la bomba del ABS alto
+C055B	Circuito A de tensión de alimentación del motor de la bomba del ABS bajo
+C055C	Circuito A de tensión de alimentación del motor de la bomba del ABS: rango/funcionamiento
+C055D	Fuga en el circuito hidráulico de freno B
+C055E	Fuga en el circuito hidráulico de freno A
+C055F	Funcionamiento de la unidad hidráulica BSCM/EBBC
+C0560	Sensor de presión de freno A: falta calibración
+C0561	Correlación de los sensores de vacío A/B
+C0562	Circuito de tensión de alimentación del sensor de posición del pedal de freno/abierto
+C0563	Funcionamiento del módulo de control del ABS
+C0564	Tensión del sistema del módulo de control del ABS baja
+C0565	Tensión del sistema del módulo de control del ABS alta
+C0566	Circuito del solenoide del servofreno/abierto
+C0567	Circuito del solenoide del servofreno bajo
+C0568	Circuito del solenoide del servofreno alto
+C0569	Funcionamiento del circuito del solenoide del servofreno
+C056A	Circuito de alimentación del sensor de presión del servofreno
+C056B	Sensor de presión de freno A intermitente/errático
+C056C	Sensor de presión de freno B intermitente/errático
+C056D	Circuito de tensión de alimentación del sensor de posición del pedal de freno bajo
+C056E	Circuito de tensión de alimentación del sensor de posición del pedal de freno alto
+C056F	Circuito del sensor de recorrido del servofreno bajo
+C0570	Circuito del sensor de recorrido del servofreno alto
+C0571	Circuito del sensor de presión de freno C bajo
+C0572	Circuito del sensor de presión de freno C alto
+C0573	Circuito del sensor de presión de freno C/abierto
+C0574	Circuito del sensor de presión de freno C: rango/funcionamiento
+C0575	Circuito del sensor de presión de freno D bajo
+C0576	Circuito del sensor de presión de freno D alto
+C0577	Circuito del sensor de presión de freno D/abierto
+C0578	Circuito del sensor de presión de freno D: rango/funcionamiento
+C0579	Circuito del sensor de temperatura B del servofreno bajo
+C057A	Circuito del sensor de temperatura B del servofreno alto
+C057B	Circuito del sensor de temperatura B del servofreno/abierto
+C057C	Circuito del sensor de temperatura B del servofreno: rango/funcionamiento
+C057D	Circuito B del sensor de temperatura del servofreno intermitente/errático
+C057E	Correlación de los sensores de temperatura A/B del servofreno
+C057F	Circuito de fases U-V-W del motor A del servofreno/abierto
+C0580	Circuito de fases U-V-W del motor A del servofreno bajo
+C0581	Circuito de fases U-V-W del motor A del servofreno alto
+C0582	Circuito de fases U-V-W del motor A del servofreno: rango/funcionamiento
+C0583	Circuito de fases U-V-W del motor B del servofreno/abierto
+C0584	Circuito de fases U-V-W del motor B del servofreno bajo
+C0585	Circuito de fases U-V-W del motor B del servofreno alto
+C0586	Circuito de fases U-V-W del motor B del servofreno: rango/funcionamiento
+C0587	Circuito del sensor de posición del motor A del servofreno/abierto
+C0588	Circuito del sensor de posición del motor A del servofreno bajo
+C0589	Circuito del sensor de posición del motor A del servofreno alto
+C058A	Circuito del sensor de posición del motor A del servofreno: rango/funcionamiento
+C058B	Circuito del sensor de posición del motor B del servofreno/abierto
+C058C	Circuito del sensor de posición del motor B del servofreno bajo
+C058D	Circuito del sensor de posición del motor B del servofreno alto
+C058E	Circuito del sensor de posición del motor B del servofreno: rango/funcionamiento
+C058F	Funcionamiento del par de regeneración
+C0590	Corriente de fases U-V-W del motor A del servofreno alta
+C0591	Corriente de fases U-V-W del motor A del servofreno baja
+C0592	Corriente de fases U-V-W del motor B del servofreno alta
+C0593	Corriente de fases U-V-W del motor B del servofreno baja
+C0594	Funcionamiento del motor A del servofreno
+C0595	Driver de potencia interno del servofreno: rango/funcionamiento
+C0596	Circuito del sensor de corriente del motor A del servofreno: rango/funcionamiento
+C0597	Funcionamiento del módulo de control del sistema de frenos A
+C0598	Funcionamiento del módulo de control del sistema de frenos B
+C0599	Módulo de control del servofreno: falta calibración
+C059A	Módulo de control de dirección asistida trasero: falta calibración
+C059B	Sensor de presión de freno B: falta calibración
+C059C	Sensor de presión de freno C: falta calibración
+C059D	Sensor de presión de freno D: falta calibración
+C059E	Sensor de presión de freno E: falta calibración
+C059F	Circuito del sensor de presión de freno E bajo
+C05A0	Circuito del sensor de presión de freno E alto
+C05A1	Circuito del sensor de presión de freno E/abierto
+C05A2	Sensor de presión de freno E: rango/funcionamiento
+C05A3	Circuito de alimentación de los sensores de velocidad de rueda alto
+C05A4	Circuito de alimentación de los sensores de velocidad de rueda bajo
+C05A5	Circuito B de tensión de alimentación del motor de la bomba del ABS/abierto
+C05A6	Circuito B de tensión de alimentación del motor de la bomba del ABS alto
+C05A7	Circuito B de tensión de alimentación del motor de la bomba del ABS bajo
+C05A8	Circuito B de tensión de alimentación del motor de la bomba del ABS: rango/funcionamiento
+C05A9	Correlación de circuitos A/B de tensión de alimentación del motor de la bomba del ABS
+C05AA	Temperatura del motor de la bomba del ABS demasiado alta
+C05AB	Funcionamiento de la válvula de separación de frenado combinado
+C05AC	Válvula de separación de frenado combinado trabada cerrada
+C05AD	Funcionamiento del sistema de frenado combinado
+C05AE	Calibración del motor de la bomba del ABS no aprendida
+C05AF	Circuito del sensor de corriente del motor B del servofreno: rango/funcionamiento
+C05B0	Fuga en el circuito hidráulico de freno C
+C05B1	Fuga en el circuito hidráulico de freno D
+C05B2	Correlación entre señal del sensor de ángulo del volante y del sensor de guiñada
+C05B3	Circuito del sensor de temperatura C del servofreno bajo
+C05B4	Circuito del sensor de temperatura C del servofreno alto
+C05B5	Circuito del sensor de temperatura C del servofreno/abierto
+C05B6	Circuito del sensor de temperatura C del servofreno: rango/funcionamiento
+C05B7	Circuito del sensor de temperatura C del servofreno intermitente/errático
+C05B8	Circuito de alimentación del sensor de posición del motor A del servofreno/abierto
+C05B9	Circuito de alimentación del sensor de posición del motor A del servofreno bajo
+C05BA	Circuito de alimentación del sensor de posición del motor A del servofreno alto
+C05BB	Circuito de alimentación del sensor de posición del motor A del servofreno: rango/funcionamiento
+C05BC	Circuito de alimentación del sensor de posición del motor B del servofreno/abierto
+C05BD	Circuito de alimentación del sensor de posición del motor B del servofreno bajo
+C05BE	Circuito de alimentación del sensor de posición del motor B del servofreno alto
+C05BF	Circuito de alimentación del sensor de posición del motor B del servofreno: rango/funcionamiento
+C05C0	Sensor de posición del pedal de freno A no aprendido
+C05C1	Sensor de posición del pedal de freno B no aprendido
+C05C2	Sobretemperatura del motor A del servofreno
+C05C3	Circuito de alimentación del motor A del servofreno
+C05C4	Sensor de presión de freno F: falta calibración
+C05C5	Circuito del sensor de presión de freno F: rango/funcionamiento
+C05C6	Circuito del sensor de presión de freno F bajo
+C05C7	Circuito del sensor de presión de freno F alto
+C05C8	Circuito del sensor de presión de freno F/abierto
+C05C9	Circuito de alimentación del sensor de presión de freno
+C05CA	Tensión del circuito del sensor de posición A del pistón de la bomba de freno alta
+C05CB	Tensión del circuito del sensor de posición A del pistón de la bomba de freno baja
+C05CC	Circuito del sensor de posición A del pistón de la bomba de freno: rango/funcionamiento
+C05CD	Tensión del circuito del sensor de posición B del pistón de la bomba de freno alta
+C05CE	Tensión del circuito del sensor de posición B del pistón de la bomba de freno baja
+C05CF	Circuito del sensor de posición B del pistón de la bomba de freno: rango/funcionamiento
+C05D0	Correlación de los sensores de posición A/B del pistón de la bomba de freno
+C05D1	Circuito de alimentación del sensor de posición del pistón de la bomba de freno
+C05D2	Posición del pistón de la bomba de freno más alta de lo esperado
+C05D3	Presión aplicada por el conductor más alta de lo esperado
+C05D4	Calibración del sensor de posición del pistón de la bomba de freno no aprendida
+C05D5	Válvula de corte de la bomba de freno
+C05D6	Funcionamiento del procesador del módulo de control de dirección asistida
+C05D7	Circuito de control del bloqueo de cambio por freno (BTSI)
+C05D8	Circuito de control del actuador del embrague A 4WD/AWD/abierto
+C05D9	Funcionamiento del circuito de control del actuador del embrague A 4WD/AWD
+C05DA	Circuito de control del actuador del embrague A 4WD/AWD bajo
+C05DB	Circuito de control del actuador del embrague A 4WD/AWD alto
+C05DC	Temperatura del embrague A 4WD/AWD demasiado alta
+C05DD	Embrague A 4WD/AWD: funcionamiento/trabado desacoplado
+C05DE	Embrague A 4WD/AWD trabado acoplado
+C05DF	Falla de acople del embrague A 4WD/AWD
+C05E0	Circuito del sensor de posición del embrague A 4WD/AWD
+C05E1	Circuito del sensor de posición del embrague A 4WD/AWD: rango/funcionamiento
+C05E2	Circuito del sensor de posición del embrague A 4WD/AWD bajo
+C05E3	Circuito del sensor de posición del embrague A 4WD/AWD alto
+C05E4	Circuito del sensor de posición del embrague A 4WD/AWD intermitente
+C05E5	Posición del embrague A 4WD/AWD no aprendida
+C05E6	Error de control de posición del embrague A 4WD/AWD
+C05E7	Circuito de control del actuador del embrague B 4WD/AWD/abierto
+C05E8	Funcionamiento del circuito de control del actuador del embrague B 4WD/AWD
+C05E9	Circuito de control del actuador del embrague B 4WD/AWD bajo
+C05EA	Circuito de control del actuador del embrague B 4WD/AWD alto
+C05EB	Temperatura del embrague B 4WD/AWD demasiado alta
+C05EC	Embrague B 4WD/AWD: funcionamiento/trabado desacoplado
+C05ED	Embrague B 4WD/AWD trabado acoplado
+C05EE	Falla de acople del embrague B 4WD/AWD
+C05EF	Error de control de posición del embrague B 4WD/AWD
+C05F0	Circuito del sensor de velocidad del cardán trasero bajo
+C05F1	Circuito del sensor de velocidad del cardán trasero alto
+C05F2	Circuito del sensor de velocidad del cardán trasero intermitente
+C05F3	Circuito del sensor de velocidad del cardán trasero
+C05F4	Circuito del sensor de velocidad del cardán trasero: rango/funcionamiento
+C05F5	Circuito de control del actuador de rango 4WD/AWD/abierto
+C05F6	Funcionamiento del circuito de control del actuador de rango 4WD/AWD
+C05F7	Circuito de control del actuador de rango 4WD/AWD bajo
+C05F8	Circuito de control del actuador de rango 4WD/AWD alto
+C05F9	Temperatura del actuador de rango 4WD/AWD demasiado alta
+C05FA	Actuador de rango 4WD/AWD: funcionamiento/trabado
+C05FB	Circuito del sensor de posición del actuador de rango 4WD/AWD
+C05FC	Circuito del sensor de posición del actuador de rango 4WD/AWD: rango/funcionamiento
+C05FD	Circuito del sensor de posición del actuador de rango 4WD/AWD bajo
+C05FE	Circuito del sensor de posición del actuador de rango 4WD/AWD alto
+C05FF	Posición del actuador de rango 4WD/AWD no aprendida
+C0600	Error de control de posición del actuador de rango 4WD/AWD
+C0601	Circuito de control del deflector de aire activo/abierto
+C0602	Circuito de control del deflector de aire activo bajo
+C0603	Circuito de control del deflector de aire activo alto
+C0604	Funcionamiento del circuito de control del deflector de aire activo
+C0605	Circuito del sensor de ángulo del volante/abierto
+C0606	Circuito del sensor de ángulo del volante bajo
+C0607	Circuito del sensor de ángulo del volante alto
+C0608	Funcionamiento del circuito del sensor de ángulo del volante
+C0609	Circuito del interruptor del freno de estacionamiento
+C060A	Interruptor del freno de estacionamiento trabado
+C060B	Circuito de control del actuador del freno de estacionamiento izquierdo/abierto
+C060C	Circuito de control del actuador del freno de estacionamiento izquierdo bajo
+C060D	Circuito de control del actuador del freno de estacionamiento izquierdo alto
+C060E	Actuador del freno de estacionamiento izquierdo: funcionamiento/trabado desactivado
+C060F	Actuador del freno de estacionamiento izquierdo trabado activado
+C0610	Circuito de control del actuador del freno de estacionamiento derecho/abierto
+C0611	Circuito de control del actuador del freno de estacionamiento derecho bajo
+C0612	Circuito de control del actuador del freno de estacionamiento derecho alto
+C0613	Actuador del freno de estacionamiento derecho: funcionamiento/trabado desactivado
+C0614	Actuador del freno de estacionamiento derecho trabado activado
+C0615	Circuito de control del módulo del freno de estacionamiento/abierto
+C0616	Funcionamiento del circuito de control del módulo del freno de estacionamiento
+C0617	Circuito de control del módulo del freno de estacionamiento bajo
+C0618	Circuito de control del módulo del freno de estacionamiento alto
+C0619	Desvío del sensor de posición del pedal de freno A superó el límite de aprendizaje
+C061A	Desvío del sensor de posición del pedal de freno B superó el límite de aprendizaje
+C061B	Pedido del ECM: desactivación forzada del control de tracción
+C061C	Circuito de control del actuador de dirección de esfuerzo variable/abierto
+C061D	Circuito de control del actuador de dirección de esfuerzo variable bajo
+C061E	Circuito de control del actuador de dirección de esfuerzo variable alto
+C061F	Funcionamiento del circuito de control del actuador de dirección de esfuerzo variable
+C0620	Circuito de control del actuador de bloqueo/seguridad de dirección de esfuerzo variable/abierto
+C0621	Circuito de control del actuador de bloqueo/seguridad de dirección de esfuerzo variable bajo
+C0622	Circuito de control del actuador de bloqueo/seguridad de dirección de esfuerzo variable alto
+C0623	Funcionamiento del circuito de control del actuador de bloqueo/seguridad de dirección de esfuerzo variable
+C0624	Circuito del sensor de dirección de esfuerzo variable
+C0625	Circuito del sensor de dirección de esfuerzo variable: rango/funcionamiento
+C0626	Circuito del sensor de dirección de esfuerzo variable bajo
+C0627	Circuito del sensor de dirección de esfuerzo variable alto
+C0628	Funcionamiento del módulo de dirección de esfuerzo variable
+C0629	Módulo de control de dirección de esfuerzo variable: componente incorrecto instalado
+C062A	Temperatura del módulo de dirección de esfuerzo variable demasiado alta
+C062B	Temperatura del módulo de dirección de esfuerzo variable demasiado baja
+C062C	Funcionamiento del motor B del servofreno
+C062D	Válvulas del ABS: rango/funcionamiento
+C062E	Circuito de tensión de alimentación del deflector de aire activo bajo
+C062F	Circuito de tensión de alimentación del deflector de aire activo alto
+C0630	Deflector de aire activo trabado
+C0631	Actuador de desconexión del eje delantero
+C0632	Circuito de control de desconexión del eje delantero
+C0633	Sensor de velocidad del semieje delantero
+C0634	Correlación de los sensores de presión de freno A/B
+C0635	Circuito del sensor de presión de freno G/abierto
+C0636	Circuito del sensor de presión de freno G alto
+C0637	Circuito del sensor de presión de freno G bajo
+C0638	Sensor de presión de freno G: rango/funcionamiento
+C0639	Circuito del sensor de presión de freno H/abierto
+C063A	Circuito del sensor de presión de freno H alto
+C063B	Circuito del sensor de presión de freno H bajo
+C063C	Sensor de presión de freno H: rango/funcionamiento
+C063D	Circuito del sensor de presión de freno J/abierto
+C063E	Circuito del sensor de presión de freno J alto
+C063F	Circuito del sensor de presión de freno J bajo
+C0640	Sensor de presión de freno J: rango/funcionamiento
+C0641	Circuito del sensor de presión de freno K/abierto
+C0642	Circuito del sensor de presión de freno K alto
+C0643	Circuito del sensor de presión de freno K bajo
+C0644	Sensor de presión de freno K: rango/funcionamiento
+C0645	Circuito del sensor de presión de freno L/abierto
+C0646	Circuito del sensor de presión de freno L alto
+C0647	Circuito del sensor de presión de freno L bajo
+C0648	Sensor de presión de freno L: rango/funcionamiento
+C0649	Circuito del sensor de presión de freno M/abierto
+C064A	Circuito del sensor de presión de freno M alto
+C064B	Circuito del sensor de presión de freno M bajo
+C064C	Sensor de presión de freno M: rango/funcionamiento
+C064D	Circuito del sensor de presión de freno N/abierto
+C064E	Circuito del sensor de presión de freno N alto
+C064F	Circuito del sensor de presión de freno N bajo
+C0650	Sensor de presión de freno N: rango/funcionamiento
+C0651	Sensor de velocidad de rueda delantero izquierdo B: circuito/abierto
+C0652	Sensor de velocidad de rueda delantero izquierdo B: rango/funcionamiento
+C0653	Sensor de velocidad de rueda delantero izquierdo B: circuito bajo
+C0654	Sensor de velocidad de rueda delantero izquierdo B: circuito alto
+C0655	Sensor de velocidad de rueda delantero izquierdo B: intermitente/errático
+C0656	Sensor de velocidad de rueda delantero izquierdo B: correlación
+C0657	Sensor de velocidad de rueda delantero izquierdo B: componente incorrecto instalado
+C0658	Sensor de velocidad de rueda delantero derecho B: circuito/abierto
+C0659	Sensor de velocidad de rueda delantero derecho B: rango/funcionamiento
+C065A	Sensor de velocidad de rueda delantero derecho B: circuito bajo
+C065B	Sensor de velocidad de rueda delantero derecho B: circuito alto
+C065C	Sensor de velocidad de rueda delantero derecho B: intermitente/errático
+C065D	Sensor de velocidad de rueda delantero derecho B: correlación
+C065E	Sensor de velocidad de rueda delantero derecho B: componente incorrecto instalado
+C065F	Sensor de velocidad de rueda trasero izquierdo B: circuito/abierto
+C0660	Sensor de velocidad de rueda trasero izquierdo B: rango/funcionamiento
+C0661	Sensor de velocidad de rueda trasero izquierdo B: circuito bajo
+C0662	Sensor de velocidad de rueda trasero izquierdo B: circuito alto
+C0663	Sensor de velocidad de rueda trasero izquierdo B: intermitente/errático
+C0664	Sensor de velocidad de rueda trasero izquierdo B: correlación
+C0665	Sensor de velocidad de rueda trasero izquierdo B: componente incorrecto instalado
+C0666	Sensor de velocidad de rueda trasero derecho B: circuito/abierto
+C0667	Sensor de velocidad de rueda trasero derecho B: rango/funcionamiento
+C0668	Sensor de velocidad de rueda trasero derecho B: circuito bajo
+C0669	Sensor de velocidad de rueda trasero derecho B: circuito alto
+C066A	Sensor de velocidad de rueda trasero derecho B: intermitente/errático
+C066B	Sensor de velocidad de rueda trasero derecho B: correlación
+C066C	Sensor de velocidad de rueda trasero derecho B: componente incorrecto instalado
+C066D	Sensor de presión de cámara de freno de servicio/estacionamiento
+C066E	Presión de cámara de freno de servicio/estacionamiento demasiado alta
+C066F	Presión de cámara de freno de servicio/estacionamiento demasiado baja
+C0670	Circuito del sensor de aceleración o posición delantero izquierdo
+C0671	Circuito del actuador derecho del freno de estacionamiento eléctrico
+C0680	Falla interna del módulo del freno de estacionamiento eléctrico
+C0700	Comunicación del módulo de dirección activa
+C0710	Falla de la señal de posición de dirección
+C0712	Sensor de posición de la dirección asistida: rango/funcionamiento
+C0715	Sensor de presión de la dirección asistida: rango/funcionamiento
+C0720	Circuito del sensor de par de la dirección eléctrica
+C0725	Circuito del motor de la dirección eléctrica
+C0727	Falla en el circuito del conector del trailer
+C0730	Circuito del sensor de posición del motor de la dirección eléctrica
+C0735	Falla interna del módulo de la dirección eléctrica
+C0740	Alimentación de tensión de la dirección eléctrica
+C0745	Protección por sobretemperatura de la dirección eléctrica
+C0750	Sensor de presión del neumático delantero izquierdo
+C0784	Falla en el circuito del sensor de fuerza de frenado del trailer
+C0800	Circuito de alimentación del dispositivo 1
+C0805	Calibración del sensor de ángulo de dirección
+C0810	Circuito del compresor de la suspensión neumática
+C0815	Sobretemperatura del compresor de la suspensión neumática
+C0820	Sensor de altura de suspensión neumática delantero izquierdo
+C0821	Sensor de altura de suspensión neumática delantero derecho
+C0822	Sensor de altura de suspensión neumática trasero izquierdo
+C0823	Sensor de altura de suspensión neumática trasero derecho
+C0825	Sensor de esfuerzo de dirección: rango/funcionamiento
+C0827	Sensor de esfuerzo de dirección trabado
+C0830	Posición central del sensor de ángulo del volante no aprendida
+C0840	Circuito de la electroválvula de la suspensión neumática
+C0850	Control de amortiguación activa delantero izquierdo
+C0851	Control de amortiguación activa delantero derecho
+C0852	Control de amortiguación activa trasero izquierdo
+C0853	Control de amortiguación activa trasero derecho
+C0860	Funcionamiento de la asistencia de estabilidad del trailer
+C0870	Circuito de salida de tensión de referencia del módulo de control
+C0900	Batería del sensor TPMS 1
+C0901	Funcionamiento de la posición del sensor TPMS 1
+C0902	Batería del sensor TPMS 2
+C0903	Funcionamiento de la posición del sensor TPMS 2
+C0905	Batería del sensor TPMS 3 baja
+C0907	Batería del sensor TPMS 4 baja
+C0910	Falla en el circuito del receptor TPMS
+C0912	Falla en el circuito del iniciador TPMS delantero
+C0915	Circuito del actuador delantero de estabilización activa de rolido
+C0916	Circuito del actuador trasero de estabilización activa de rolido
+C0920	Falla interna del módulo de control de suspensión
+C0950	Sensor de presión de neumáticos delantero izquierdo
+C0951	Sensor de presión de neumáticos delantero derecho
+C0952	Sensor de presión de neumáticos trasero izquierdo
+C0953	Sensor de presión de neumáticos trasero derecho
+C0960	Falla interna del módulo de monitoreo de presión de neumáticos
+P0001	Circuito de control del regulador de caudal de combustible A/abierto
+P0002	Circuito de control del regulador de caudal de combustible A: rango/funcionamiento
+P0003	Circuito de control del regulador de caudal de combustible A bajo
+P0004	Circuito de control del regulador de caudal de combustible A alto
+P0005	Circuito de control de la válvula de corte de combustible A/abierto
+P0006	Circuito de control de la válvula de corte de combustible A bajo
+P0007	Circuito de control de la válvula de corte de combustible A alto
+P0008	Funcionamiento del sistema de posición del motor banco 1
+P0009	Funcionamiento del sistema de posición del motor banco 2
+P000A	Respuesta lenta de posición del árbol de levas A banco 1
+P000B	Respuesta lenta de posición del árbol de levas B banco 1
+P000C	Respuesta lenta de posición del árbol de levas A banco 2
+P000D	Respuesta lenta de posición del árbol de levas B banco 2
+P000E	Control del regulador de caudal de combustible superó el límite de aprendizaje
+P000F	Válvula de alivio de sobrepresión del sistema de combustible activada
+P0010	Circuito del actuador de posición del árbol de levas "A" (banco 1)
+P0011	Posición del árbol de levas "A": distribución demasiado adelantada o funcionamiento del sistema (banco 1)
+P0012	Posición del árbol de levas "A": distribución demasiado atrasada (banco 1)
+P0013	Circuito del actuador de posición del árbol de levas "B" (banco 1)
+P0014	Posición del árbol de levas "B": distribución demasiado adelantada o funcionamiento del sistema (banco 1)
+P0015	Posición del árbol de levas "B": distribución demasiado atrasada (banco 1)
+P0016	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor A)
+P0017	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor B)
+P0018	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor A)
+P0019	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor B)
+P001A	Circuito de control del actuador A de perfil del árbol de levas A/abierto banco 1
+P001B	Circuito de control del actuador A de perfil del árbol de levas A bajo banco 1
+P001C	Circuito de control del actuador A de perfil del árbol de levas A alto banco 1
+P001D	Circuito de control del actuador A de perfil del árbol de levas A/abierto banco 2
+P001E	Circuito de control del actuador A de perfil del árbol de levas A bajo banco 2
+P001F	Circuito de control del actuador A de perfil del árbol de levas A alto banco 2
+P0020	Circuito del actuador de posición del árbol de levas "A" (banco 2)
+P0021	Posición del árbol de levas "A": distribución demasiado adelantada o funcionamiento del sistema (banco 2)
+P0022	Posición del árbol de levas "A": distribución demasiado atrasada (banco 2)
+P0023	Circuito del actuador de posición del árbol de levas "B" (banco 2)
+P0024	Posición del árbol de levas "B": distribución demasiado adelantada o funcionamiento del sistema (banco 2)
+P0025	Posición del árbol de levas "B": distribución demasiado atrasada (banco 2)
+P0026	Circuito del solenoide de control de válvulas de admisión: rango/funcionamiento (banco 1)
+P0027	Circuito del solenoide de control de válvulas de escape: rango/funcionamiento (banco 1)
+P0028	Circuito del solenoide de control de válvulas de admisión: rango/funcionamiento (banco 2)
+P0029	Circuito del solenoide de control de válvulas de escape: rango/funcionamiento (banco 2)
+P002A	Circuito de control del actuador A de perfil del árbol de levas B/abierto banco 1
+P002B	Circuito de control del actuador A de perfil del árbol de levas B bajo banco 1
+P002C	Circuito de control del actuador A de perfil del árbol de levas B alto banco 1
+P002D	Circuito de control del actuador A de perfil del árbol de levas B/abierto banco 2
+P002E	Circuito de control del actuador A de perfil del árbol de levas B bajo banco 2
+P002F	Circuito de control del actuador A de perfil del árbol de levas B alto banco 2
+P0030	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 1 sensor 1)
+P0031	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 1 sensor 1)
+P0032	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 1 sensor 1)
+P0033	Circuito de control de la válvula de bypass A del turbo/compresor
+P0034	Circuito de control de la válvula de bypass A del turbo/compresor bajo
+P0035	Circuito de control de la válvula de bypass A del turbo/compresor alto
+P0036	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 1 sensor 2)
+P0037	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 1 sensor 2)
+P0038	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 1 sensor 2)
+P0039	Circuito de control de la válvula de bypass A del turbo/compresor: rango/funcionamiento
+P003A	Posición del control de presión de sobrealimentación A del turbo/compresor superó el límite de aprendizaje
+P003B	Posición del control de presión de sobrealimentación B del turbo/compresor superó el límite de aprendizaje
+P003C	Control del actuador A de perfil del árbol de levas A: funcionamiento/trabado desactivado banco 1
+P003D	Control del actuador A de perfil del árbol de levas A trabado activado banco 1
+P003E	Control del actuador A de perfil del árbol de levas A: funcionamiento/trabado desactivado banco 2
+P003F	Control del actuador A de perfil del árbol de levas A trabado activado banco 2
+P0040	Señales del sensor de oxígeno (sonda lambda) invertidas banco 1 sensor 1/banco 2 sensor 1
+P0041	Señales del sensor de oxígeno (sonda lambda) invertidas banco 1 sensor 2/banco 2 sensor 2
+P0042	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 1 sensor 3)
+P0043	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 1 sensor 3)
+P0044	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 1 sensor 3)
+P0045	Circuito de control de presión de sobrealimentación A del turbo/compresor/abierto
+P0046	Circuito de control de presión de sobrealimentación A del turbo/compresor: rango/funcionamiento
+P0047	Circuito de control de presión de sobrealimentación A del turbo/compresor bajo
+P0048	Circuito de control de presión de sobrealimentación A del turbo/compresor alto
+P0049	Sobrevelocidad de la turbina del turbo/compresor A
+P004A	Circuito de control de presión de sobrealimentación B del turbo/compresor/abierto
+P004B	Circuito de control de presión de sobrealimentación B del turbo/compresor: rango/funcionamiento
+P004C	Circuito de control de presión de sobrealimentación B del turbo/compresor bajo
+P004D	Circuito de control de presión de sobrealimentación B del turbo/compresor alto
+P004E	Circuito de control de presión de sobrealimentación A del turbo/compresor intermitente/errático
+P004F	Circuito de control de presión de sobrealimentación B del turbo/compresor intermitente/errático
+P0050	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 2 sensor 1)
+P0051	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 2 sensor 1)
+P0052	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 2 sensor 1)
+P0053	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 1
+P0054	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 2
+P0055	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 3
+P0056	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 2 sensor 2)
+P0057	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 2 sensor 2)
+P0058	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 2 sensor 2)
+P0059	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 1
+P005A	Control del actuador A de perfil del árbol de levas B: funcionamiento/trabado desactivado banco 1
+P005B	Control del actuador A de perfil del árbol de levas B trabado activado banco 1
+P005C	Control del actuador A de perfil del árbol de levas B: funcionamiento/trabado desactivado banco 2
+P005D	Control del actuador A de perfil del árbol de levas B trabado activado banco 2
+P005E	Circuito de tensión de alimentación del control de presión de sobrealimentación B del turbo/compresor bajo
+P005F	Circuito de tensión de alimentación del control de presión de sobrealimentación B del turbo/compresor alto
+P0060	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 2
+P0061	Resistencia del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 3
+P0062	Circuito de control del calentador del sensor de oxígeno (sonda lambda) (banco 2 sensor 3)
+P0063	Circuito de control del calentador del sensor de oxígeno (sonda lambda) bajo (banco 2 sensor 3)
+P0064	Circuito de control del calentador del sensor de oxígeno (sonda lambda) alto (banco 2 sensor 3)
+P0065	Control del inyector asistido por aire: rango/funcionamiento
+P0066	Circuito de control del inyector asistido por aire bajo
+P0067	Circuito de control del inyector asistido por aire alto
+P0068	Correlación MAP/MAF - posición de la mariposa
+P0069	Correlación presión absoluta del múltiple (MAP) - presión barométrica
+P006A	Correlación MAP - caudalímetro (MAF) banco 1
+P006B	Correlación MAP - presión de escape
+P006C	Correlación MAP - presión de entrada del turbo/compresor
+P006D	Correlación presión barométrica - presión de entrada del turbo/compresor banco 1
+P006E	Circuito de tensión de alimentación del control de presión de sobrealimentación A del turbo/compresor bajo
+P006F	Circuito de tensión de alimentación del control de presión de sobrealimentación A del turbo/compresor alto
+P0070	Circuito A del sensor de temperatura ambiente
+P0071	Circuito A del sensor de temperatura ambiente: rango/funcionamiento
+P0072	Circuito A del sensor de temperatura ambiente bajo
+P0073	Circuito A del sensor de temperatura ambiente alto
+P0074	Circuito A del sensor de temperatura ambiente intermitente/errático
+P0075	Circuito del solenoide de control de válvulas de admisión banco 1
+P0076	Circuito del solenoide de control de válvulas de admisión bajo banco 1
+P0077	Circuito del solenoide de control de válvulas de admisión alto banco 1
+P0078	Circuito del solenoide de control de válvulas de escape banco 1
+P0079	Circuito del solenoide de control de válvulas de escape bajo banco 1
+P007A	Circuito del sensor de temperatura del intercooler banco 1
+P007B	Circuito del sensor de temperatura del intercooler: rango/funcionamiento banco 1
+P007C	Circuito del sensor de temperatura del intercooler bajo banco 1
+P007D	Circuito del sensor de temperatura del intercooler alto banco 1
+P007E	Circuito del sensor de temperatura del intercooler intermitente/errático banco 1
+P007F	Correlación del sensor de temperatura del intercooler banco 1/banco 2
+P0080	Circuito del solenoide de control de válvulas de escape alto banco 1
+P0081	Circuito del solenoide de control de válvulas de admisión banco 2
+P0082	Circuito del solenoide de control de válvulas de admisión bajo banco 2
+P0083	Circuito del solenoide de control de válvulas de admisión alto banco 2
+P0084	Circuito del solenoide de control de válvulas de escape banco 2
+P0085	Circuito del solenoide de control de válvulas de escape bajo banco 2
+P0086	Circuito del solenoide de control de válvulas de escape alto banco 2
+P0087	Presión del riel/sistema de combustible demasiado baja
+P0088	Presión del riel/sistema de combustible demasiado alta
+P0089	Funcionamiento del regulador de presión de combustible A
+P008A	Presión del sistema de combustible de baja presión demasiado baja
+P008B	Presión del sistema de combustible de baja presión demasiado alta
+P008C	Circuito de control de la bomba del enfriador de combustible/abierto
+P008D	Circuito de control de la bomba del enfriador de combustible bajo
+P008E	Circuito de control de la bomba del enfriador de combustible alto
+P008F	Correlación temperatura del refrigerante/temperatura del combustible
+P0090	Circuito de control del regulador de presión de combustible A/abierto
+P0091	Circuito de control del regulador de presión de combustible A bajo
+P0092	Circuito de control del regulador de presión de combustible A alto
+P0093	Fuga detectada en el sistema de combustible: fuga grande
+P0094	Fuga detectada en el sistema de combustible: fuga chica
+P0095	Circuito del sensor 2 de temperatura del aire de admisión banco 1
+P0096	Circuito del sensor 2 de temperatura del aire de admisión: rango/funcionamiento banco 1
+P0097	Circuito del sensor 2 de temperatura del aire de admisión bajo banco 1
+P0098	Circuito del sensor 2 de temperatura del aire de admisión alto banco 1
+P0099	Circuito del sensor 2 de temperatura del aire de admisión intermitente/errático banco 1
+P009A	Correlación temperatura del aire de admisión/temperatura ambiente
+P009B	Circuito de control de alivio de presión de combustible/abierto
+P009C	Circuito de control de alivio de presión de combustible bajo
+P009D	Circuito de control de alivio de presión de combustible alto
+P009E	Control de alivio de presión de combustible: funcionamiento/trabado desactivado
+P009F	Control de alivio de presión de combustible trabado activado
+P00A0	Circuito del sensor de temperatura del intercooler banco 2
+P00A1	Circuito del sensor de temperatura del intercooler: rango/funcionamiento banco 2
+P00A2	Circuito del sensor de temperatura del intercooler bajo banco 2
+P00A3	Circuito del sensor de temperatura del intercooler alto banco 2
+P00A4	Circuito del sensor de temperatura del intercooler intermitente/errático banco 2
+P00A5	Circuito del sensor 2 de temperatura del aire de admisión banco 2
+P00A6	Circuito del sensor 2 de temperatura del aire de admisión: rango/funcionamiento banco 2
+P00A7	Circuito del sensor 2 de temperatura del aire de admisión bajo banco 2
+P00A8	Circuito del sensor 2 de temperatura del aire de admisión alto banco 2
+P00A9	Circuito del sensor 2 de temperatura del aire de admisión intermitente/errático banco 2
+P00AA	Circuito del sensor 1 de temperatura del aire de admisión banco 2
+P00AB	Circuito del sensor 1 de temperatura del aire de admisión: rango/funcionamiento banco 2
+P00AC	Circuito del sensor 1 de temperatura del aire de admisión bajo banco 2
+P00AD	Circuito del sensor 1 de temperatura del aire de admisión alto banco 2
+P00AE	Circuito del sensor 1 de temperatura del aire de admisión intermitente banco 2
+P00AF	Funcionamiento del módulo de control de presión de sobrealimentación A del turbo/compresor
+P00B0	Funcionamiento del módulo de control de presión de sobrealimentación B del turbo/compresor
+P00B1	Circuito del sensor de temperatura del refrigerante del radiador
+P00B2	Circuito del sensor de temperatura del refrigerante del radiador: rango/funcionamiento
+P00B3	Circuito del sensor de temperatura del refrigerante del radiador bajo
+P00B4	Circuito del sensor de temperatura del refrigerante del radiador alto
+P00B5	Circuito del sensor de temperatura del refrigerante del radiador intermitente/errático
+P00B6	Correlación temperatura del refrigerante del radiador/temperatura del refrigerante
+P00B7	Caudal de refrigerante del motor bajo/funcionamiento
+P00B8	Correlación MAP - caudalímetro (MAF) banco 2
+P00B9	Presión del sistema de combustible de baja presión demasiado baja con temperatura ambiente baja
+P00BA	Presión de combustible baja: potencia limitada forzada
+P00BB	Caudal insuficiente del inyector de combustible: potencia limitada forzada
+P00BC	Circuito A del caudalímetro (MAF): rango/funcionamiento, caudal de aire demasiado bajo
+P00BD	Circuito A del caudalímetro (MAF): rango/funcionamiento, caudal de aire demasiado alto
+P00BE	Circuito B del caudalímetro (MAF): rango/funcionamiento, caudal de aire demasiado bajo
+P00BF	Circuito B del caudalímetro (MAF): rango/funcionamiento, caudal de aire demasiado alto
+P00C0	Circuito de control de la válvula de bypass B del turbo/compresor
+P00C1	Circuito de control de la válvula de bypass B del turbo/compresor bajo
+P00C2	Circuito de control de la válvula de bypass B del turbo/compresor alto
+P00C3	Circuito de control de la válvula de bypass B del turbo/compresor: rango/funcionamiento
+P00C4	Válvula de bypass B del turbo/compresor: falla mecánica
+P00C5	Sobrevelocidad de la turbina del turbo/compresor B
+P00C6	Presión del riel de combustible demasiado baja durante el arranque
+P00C7	Sistema de medición de presión del aire de admisión: correlación de varios sensores banco 1
+P00C8	Circuito de control de tensión de alimentación del solenoide del regulador de presión de combustible A/abierto
+P00C9	Circuito de control de tensión de alimentación del solenoide del regulador de presión de combustible A bajo
+P00CA	Circuito de control de tensión de alimentación del solenoide del regulador de presión de combustible A alto
+P00CB	Circuito de control de tensión de alimentación del solenoide del regulador de caudal de combustible/abierto
+P00CC	Circuito de control de tensión de alimentación del solenoide del regulador de caudal de combustible bajo
+P00CD	Circuito de control de tensión de alimentación del solenoide del regulador de caudal de combustible alto
+P00CE	Sistema de medición de temperatura del aire de admisión: correlación de varios sensores banco 1
+P00CF	Correlación presión barométrica - sensor de presión de sobrealimentación A del turbo/compresor
+P00D0	Correlación presión barométrica - sensor de presión de sobrealimentación B del turbo/compresor
+P00D1	Circuito de control del calentador del sensor de oxígeno (sonda lambda): rango/funcionamiento banco 1 sensor 1
+P00D2	Circuito de control del calentador del sensor de oxígeno (sonda lambda): rango/funcionamiento banco 1 sensor 2
+P00D3	Circuito de control del calentador del sensor de oxígeno (sonda lambda): rango/funcionamiento banco 2 sensor 1
+P00D4	Circuito de control del calentador del sensor de oxígeno (sonda lambda): rango/funcionamiento banco 2 sensor 2
+P00D5	Correlación del sensor de oxígeno (sonda lambda) banco 1 sensor 1/banco 1 sensor 2
+P00D6	Correlación del sensor de oxígeno (sonda lambda) banco 2 sensor 1/banco 2 sensor 2
+P00D7	Temperatura de la válvula de bypass A del turbo/compresor demasiado alta
+P00D8	Temperatura de la válvula de bypass B del turbo/compresor demasiado alta
+P00D9	Circuito B del sensor de temperatura ambiente
+P00DA	Circuito B del sensor de temperatura ambiente: rango/funcionamiento
+P00DB	Circuito B del sensor de temperatura ambiente bajo
+P00DC	Circuito B del sensor de temperatura ambiente alto
+P00DD	Circuito B del sensor de temperatura ambiente intermitente/errático
+P00DE	Circuito del sensor A de temperatura del refrigerante del intercooler
+P00DF	Circuito del sensor A de temperatura del refrigerante del intercooler: rango/funcionamiento
+P00E0	Circuito del sensor A de temperatura del refrigerante del intercooler bajo
+P00E1	Circuito del sensor A de temperatura del refrigerante del intercooler alto
+P00E2	Sensor A de temperatura del refrigerante del intercooler intermitente/errático
+P00E3	Válvula de bypass de escape A del intercambiador de calor de escape trabada abierta
+P00E4	Válvula de bypass de escape A del intercambiador de calor de escape trabada cerrada
+P00E5	Correlación temperatura del aire de admisión/temperatura del combustible
+P00E6	Sistema de medición de presión del aire de admisión: correlación de varios sensores banco 2
+P00E7	Sistema de medición de temperatura del aire de admisión: correlación de varios sensores banco 2
+P00E8	Circuito del sensor 3 de temperatura del aire de admisión banco 1
+P00E9	Circuito del sensor 3 de temperatura del aire de admisión: rango/funcionamiento banco 1
+P00EA	Circuito del sensor 3 de temperatura del aire de admisión bajo banco 1
+P00EB	Circuito del sensor 3 de temperatura del aire de admisión alto banco 1
+P00EC	Circuito del sensor 3 de temperatura del aire de admisión intermitente/errático banco 1
+P00ED	Circuito del sensor 3 de temperatura del aire de admisión banco 2
+P00EE	Circuito del sensor 3 de temperatura del aire de admisión: rango/funcionamiento banco 2
+P00EF	Circuito del sensor 3 de temperatura del aire de admisión bajo banco 2
+P00F0	Circuito del sensor 3 de temperatura del aire de admisión alto banco 2
+P00F1	Circuito del sensor 3 de temperatura del aire de admisión intermitente/errático banco 2
+P00F2	Circuito del sensor de humedad/abierto
+P00F3	Circuito del sensor de humedad: rango/funcionamiento
+P00F4	Circuito del sensor de humedad bajo
+P00F5	Circuito del sensor de humedad alto
+P00F6	Circuito del sensor de humedad intermitente/errático
+P00F7	Correlación presión barométrica - presión de entrada del turbo/compresor banco 2
+P00F8	Circuito del sensor A de presión de salida del turbo
+P00F9	Sensor A de presión de salida del turbo: rango/funcionamiento
+P00FA	Circuito del sensor A de presión de salida del turbo bajo
+P00FB	Circuito del sensor A de presión de salida del turbo alto
+P00FC	Sensor A de presión de salida del turbo intermitente/errático
+P00FD	Funcionamiento del estado de carga de la batería B
+P00FE	Línea de vapores del tanque del sistema de evaporación (EVAP) restringida/bloqueada
+P00FF	El módulo de control de carrocería pidió encender el testigo de falla (MIL)
+P0100	Circuito del sensor A del caudalímetro (MAF)
+P0101	Circuito del sensor A del caudalímetro (MAF): rango/funcionamiento
+P0102	Circuito del sensor A del caudalímetro (MAF) bajo
+P0103	Circuito del sensor A del caudalímetro (MAF) alto
+P0104	Circuito del sensor A del caudalímetro (MAF) intermitente
+P0105	Circuito del sensor de presión absoluta del múltiple (MAP)/presión barométrica
+P0106	Circuito del sensor de presión absoluta del múltiple (MAP)/presión barométrica: rango/funcionamiento
+P0107	Circuito del sensor de presión absoluta del múltiple (MAP)/presión barométrica bajo
+P0108	Circuito del sensor de presión absoluta del múltiple (MAP)/presión barométrica alto
+P0109	Circuito del sensor de presión absoluta del múltiple (MAP)/presión barométrica intermitente
+P010A	Circuito del sensor B del caudalímetro (MAF)
+P010B	Circuito del sensor B del caudalímetro (MAF): rango/funcionamiento
+P010C	Circuito del sensor B del caudalímetro (MAF) bajo
+P010D	Circuito del sensor B del caudalímetro (MAF) alto
+P010E	Circuito del sensor B del caudalímetro (MAF) intermitente/errático
+P010F	Correlación de los sensores A/B del caudalímetro (MAF)
+P0110	Circuito del sensor 1 de temperatura del aire de admisión banco 1
+P0111	Circuito del sensor 1 de temperatura del aire de admisión: rango/funcionamiento banco 1
+P0112	Circuito del sensor 1 de temperatura del aire de admisión bajo banco 1
+P0113	Circuito del sensor 1 de temperatura del aire de admisión alto banco 1
+P0114	Circuito del sensor 1 de temperatura del aire de admisión intermitente/errático banco 1
+P0115	Circuito del sensor 1 de temperatura del refrigerante
+P0116	Circuito del sensor 1 de temperatura del refrigerante: rango/funcionamiento
+P0117	Circuito del sensor 1 de temperatura del refrigerante bajo
+P0118	Circuito del sensor 1 de temperatura del refrigerante alto
+P0119	Circuito del sensor 1 de temperatura del refrigerante intermitente/errático
+P011A	Correlación de los sensores 1/2 de temperatura del refrigerante
+P011B	Correlación temperatura del refrigerante/temperatura del aire de admisión
+P011C	Correlación temperatura del intercooler/temperatura del aire de admisión banco 1
+P011D	Correlación temperatura del intercooler/temperatura del aire de admisión banco 2
+P011E	Correlación temperatura del refrigerante 1/temperatura ambiente
+P011F	Correlación temperatura del refrigerante 2/temperatura ambiente
+P0120	Circuito del sensor/interruptor A de posición de la mariposa/del pedal
+P0121	Circuito del sensor/interruptor A de posición de la mariposa/del pedal: rango/funcionamiento
+P0122	Circuito del sensor/interruptor A de posición de la mariposa/del pedal bajo
+P0123	Circuito del sensor/interruptor A de posición de la mariposa/del pedal alto
+P0124	Circuito del sensor/interruptor A de posición de la mariposa/del pedal intermitente
+P0125	Temperatura del refrigerante insuficiente para control de combustible en lazo cerrado
+P0126	Temperatura del refrigerante insuficiente para funcionamiento estable
+P0127	Temperatura del aire de admisión demasiado alta
+P0128	Termostato (temperatura del refrigerante por debajo de la temperatura de regulación del termostato)
+P0129	Presión barométrica demasiado baja
+P012A	Circuito del sensor A de presión de entrada del turbo/compresor
+P012B	Circuito del sensor A de presión de entrada del turbo/compresor: rango/funcionamiento
+P012C	Circuito del sensor A de presión de entrada del turbo/compresor bajo
+P012D	Circuito del sensor A de presión de entrada del turbo/compresor alto
+P012E	Circuito del sensor A de presión de entrada del turbo/compresor intermitente/errático
+P012F	Correlación temperatura del refrigerante/temperatura del aceite del motor
+P0130	Circuito del sensor de oxígeno (sonda lambda) banco 1 sensor 1
+P0131	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 1 sensor 1
+P0132	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 1 sensor 1
+P0133	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 1 sensor 1
+P0134	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 1 sensor 1
+P0135	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 1
+P0136	Circuito del sensor de oxígeno (sonda lambda) banco 1 sensor 2
+P0137	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 1 sensor 2
+P0138	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 1 sensor 2
+P0139	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 1 sensor 2
+P013A	Sensor de oxígeno (sonda lambda): respuesta lenta de rica a pobre banco 1 sensor 2
+P013B	Sensor de oxígeno (sonda lambda): respuesta lenta de pobre a rica banco 1 sensor 2
+P013C	Sensor de oxígeno (sonda lambda): respuesta lenta de rica a pobre banco 2 sensor 2
+P013D	Sensor de oxígeno (sonda lambda): respuesta lenta de pobre a rica banco 2 sensor 2
+P013E	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 1 sensor 2
+P013F	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 1 sensor 2
+P0140	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 1 sensor 2
+P0141	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 2
+P0142	Circuito del sensor de oxígeno (sonda lambda) banco 1 sensor 3
+P0143	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 1 sensor 3
+P0144	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 1 sensor 3
+P0145	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 1 sensor 3
+P0146	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 1 sensor 3
+P0147	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 1 sensor 3
+P0148	Error de suministro de combustible
+P0149	Error de sincronización de combustible
+P014A	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 2 sensor 2
+P014B	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 2 sensor 2
+P014C	Sensor de oxígeno (sonda lambda): respuesta lenta de rica a pobre banco 1 sensor 1
+P014D	Sensor de oxígeno (sonda lambda): respuesta lenta de pobre a rica banco 1 sensor 1
+P014E	Sensor de oxígeno (sonda lambda): respuesta lenta de rica a pobre banco 2 sensor 1
+P014F	Sensor de oxígeno (sonda lambda): respuesta lenta de pobre a rica banco 2 sensor 1
+P0150	Circuito del sensor de oxígeno (sonda lambda) banco 2 sensor 1
+P0151	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 2 sensor 1
+P0152	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 2 sensor 1
+P0153	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 2 sensor 1
+P0154	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 2 sensor 1
+P0155	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 1
+P0156	Circuito del sensor de oxígeno (sonda lambda) banco 2 sensor 2
+P0157	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 2 sensor 2
+P0158	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 2 sensor 2
+P0159	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 2 sensor 2
+P015A	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 1 sensor 1
+P015B	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 1 sensor 1
+P015C	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 2 sensor 1
+P015D	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 2 sensor 1
+P015E	Tiempo excesivo para entrar en control de sincronización de combustible en lazo cerrado
+P015F	Tiempo excesivo para entrar en control de balance de cilindros en lazo cerrado
+P0160	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 2 sensor 2
+P0161	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 2
+P0162	Circuito del sensor de oxígeno (sonda lambda) banco 2 sensor 3
+P0163	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 2 sensor 3
+P0164	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 2 sensor 3
+P0165	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 2 sensor 3
+P0166	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 2 sensor 3
+P0167	Circuito del calentador del sensor de oxígeno (sonda lambda) banco 2 sensor 3
+P0168	Temperatura del combustible demasiado alta
+P0169	Composición del combustible incorrecta
+P016A	Tiempo excesivo para entrar en control de relación aire/combustible en lazo cerrado
+P016B	Control de relación aire/combustible en lazo cerrado al límite: mezcla demasiado rica
+P016C	Control de relación aire/combustible en lazo cerrado al límite: mezcla demasiado pobre
+P016D	Tiempo excesivo para entrar en control de presión de combustible en lazo cerrado
+P016E	Control de presión de combustible en lazo cerrado al límite: presión demasiado alta
+P016F	Control de presión de combustible en lazo cerrado al límite: presión demasiado baja
+P0170	Ajuste de combustible banco 1
+P0171	Mezcla demasiado pobre banco 1
+P0172	Mezcla demasiado rica banco 1
+P0173	Ajuste de combustible banco 2
+P0174	Mezcla demasiado pobre banco 2
+P0175	Mezcla demasiado rica banco 2
+P0176	Circuito del sensor de composición del combustible
+P0177	Circuito del sensor de composición del combustible: rango/funcionamiento
+P0178	Circuito del sensor de composición del combustible bajo
+P0179	Circuito del sensor de composición del combustible alto
+P017A	Circuito del sensor A de temperatura de la tapa de cilindros
+P017B	Sensor A de temperatura de la tapa de cilindros: rango/funcionamiento
+P017C	Circuito del sensor A de temperatura de la tapa de cilindros bajo
+P017D	Circuito del sensor A de temperatura de la tapa de cilindros alto
+P017E	Circuito del sensor A de temperatura de la tapa de cilindros intermitente/errático
+P017F	Filtro de aire del módulo de bomba de detección de fugas del sistema de evaporación (EVAP) restringido
+P0180	Circuito del sensor A de temperatura del combustible
+P0181	Circuito del sensor A de temperatura del combustible: rango/funcionamiento
+P0182	Circuito del sensor A de temperatura del combustible bajo
+P0183	Circuito del sensor A de temperatura del combustible alto
+P0184	Circuito del sensor A de temperatura del combustible intermitente
+P0185	Circuito del sensor B de temperatura del combustible
+P0186	Circuito del sensor B de temperatura del combustible: rango/funcionamiento
+P0187	Circuito del sensor B de temperatura del combustible bajo
+P0188	Circuito del sensor B de temperatura del combustible alto
+P0189	Circuito del sensor B de temperatura del combustible intermitente
+P018A	Circuito del sensor B de presión de combustible
+P018B	Circuito del sensor B de presión de combustible: rango/funcionamiento
+P018C	Circuito del sensor B de presión de combustible bajo
+P018D	Circuito del sensor B de presión de combustible alto
+P018E	Circuito del sensor B de presión de combustible intermitente/errático
+P018F	Activación frecuente de la válvula de alivio de sobrepresión del sistema de combustible
+P0190	Circuito del sensor A de presión del riel
+P0191	Circuito del sensor A de presión del riel: rango/funcionamiento
+P0192	Circuito del sensor A de presión del riel bajo
+P0193	Circuito del sensor A de presión del riel alto
+P0194	Circuito del sensor A de presión del riel intermitente/errático
+P0195	Circuito del sensor A de temperatura del aceite del motor
+P0196	Sensor A de temperatura del aceite del motor: rango/funcionamiento
+P0197	Circuito del sensor A de temperatura del aceite del motor bajo
+P0198	Circuito del sensor A de temperatura del aceite del motor alto
+P0199	Circuito del sensor A de temperatura del aceite del motor intermitente/errático
+P019A	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 1 sensor 3
+P019B	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 1 sensor 3
+P019C	Sensor de oxígeno (sonda lambda): respuesta demorada de rica a pobre banco 2 sensor 3
+P019D	Sensor de oxígeno (sonda lambda): respuesta demorada de pobre a rica banco 2 sensor 3
+P019E	Circuito del sensor de presión del tanque A de combustible alternativo
+P019F	Funcionamiento del sensor de presión del tanque A de combustible alternativo
+P01A0	Circuito del sensor de presión del tanque A de combustible alternativo bajo
+P01A1	Circuito del sensor de presión del tanque A de combustible alternativo alto
+P01A2	Circuito del sensor de presión del tanque A de combustible alternativo intermitente/errático
+P01A3	Circuito del sensor de presión del riel de combustible alternativo
+P01A4	Funcionamiento del sensor de presión del riel de combustible alternativo
+P01A5	Circuito del sensor de presión del riel de combustible alternativo bajo
+P01A6	Circuito del sensor de presión del riel de combustible alternativo alto
+P01A7	Circuito del sensor de presión del riel de combustible alternativo intermitente/errático
+P01A8	Presión del riel/sistema de combustible alternativo demasiado baja
+P01A9	Presión del riel/sistema de combustible alternativo demasiado alta
+P01AA	Circuito del sensor de temperatura del tanque de combustible alternativo
+P01AB	Sensor de temperatura del tanque de combustible alternativo: rango/funcionamiento
+P01AC	Circuito del sensor de temperatura del tanque de combustible alternativo bajo
+P01AD	Circuito del sensor de temperatura del tanque de combustible alternativo alto
+P01AE	Circuito del sensor de temperatura del tanque de combustible alternativo intermitente/errático
+P01AF	Circuito del sensor de nivel del tanque A de combustible alternativo
+P01B0	Sensor de nivel del tanque A de combustible alternativo: rango/funcionamiento
+P01B1	Circuito del sensor de nivel del tanque A de combustible alternativo bajo
+P01B2	Circuito del sensor de nivel del tanque A de combustible alternativo alto
+P01B3	Circuito del sensor de nivel del tanque A de combustible alternativo intermitente/errático
+P01B4	Circuito del sensor de temperatura del riel de combustible alternativo
+P01B5	Funcionamiento del sensor de temperatura del riel de combustible alternativo
+P01B6	Circuito del sensor de temperatura del riel de combustible alternativo bajo
+P01B7	Circuito del sensor de temperatura del riel de combustible alternativo alto
+P01B8	Circuito del sensor de temperatura del riel de combustible alternativo intermitente/errático
+P01B9	Circuito del sensor B de temperatura del aceite del motor
+P01BA	Sensor B de temperatura del aceite del motor: rango/funcionamiento
+P01BB	Circuito del sensor B de temperatura del aceite del motor bajo
+P01BC	Circuito del sensor B de temperatura del aceite del motor alto
+P01BD	Circuito del sensor B de temperatura del aceite del motor intermitente/errático
+P01BE	Circuito del sensor de presión del riel banco 2
+P01BF	Circuito del sensor de presión del riel: rango/funcionamiento banco 2
+P01C0	Circuito del sensor de presión del riel bajo banco 2
+P01C1	Circuito del sensor de presión del riel alto banco 2
+P01C2	Circuito del sensor de presión del riel intermitente/errático banco 2
+P01C3	Circuito del sensor A de presión de combustible
+P01C4	Circuito del sensor A de presión de combustible: rango/funcionamiento
+P01C5	Circuito del sensor A de presión de combustible bajo
+P01C6	Circuito del sensor A de presión de combustible alto
+P01C7	Circuito del sensor A de presión de combustible intermitente/errático
+P01C8	Presión del riel/sistema de combustible demasiado baja banco 2
+P01C9	Presión del riel/sistema de combustible demasiado alta banco 2
+P01CA	Presión del riel demasiado baja durante el arranque banco 2
+P01CB	Funcionamiento del punto de inyección del cilindro 1: demasiado atrasado
+P01CC	Funcionamiento del punto de inyección del cilindro 1: demasiado adelantado
+P01CD	Funcionamiento del punto de inyección del cilindro 2: demasiado atrasado
+P01CE	Funcionamiento del punto de inyección del cilindro 2: demasiado adelantado
+P01CF	Funcionamiento del punto de inyección del cilindro 3: demasiado atrasado
+P01D0	Funcionamiento del punto de inyección del cilindro 3: demasiado adelantado
+P01D1	Funcionamiento del punto de inyección del cilindro 4: demasiado atrasado
+P01D2	Funcionamiento del punto de inyección del cilindro 4: demasiado adelantado
+P01D3	Funcionamiento del punto de inyección del cilindro 5: demasiado atrasado
+P01D4	Funcionamiento del punto de inyección del cilindro 5: demasiado adelantado
+P01D5	Funcionamiento del punto de inyección del cilindro 6: demasiado atrasado
+P01D6	Funcionamiento del punto de inyección del cilindro 6: demasiado adelantado
+P01D7	Funcionamiento del punto de inyección del cilindro 7: demasiado atrasado
+P01D8	Funcionamiento del punto de inyección del cilindro 7: demasiado adelantado
+P01D9	Funcionamiento del punto de inyección del cilindro 8: demasiado atrasado
+P01DA	Funcionamiento del punto de inyección del cilindro 8: demasiado adelantado
+P01DB	Funcionamiento del punto de inyección del cilindro 9: demasiado atrasado
+P01DC	Funcionamiento del punto de inyección del cilindro 9: demasiado adelantado
+P01DD	Funcionamiento del punto de inyección del cilindro 10: demasiado atrasado
+P01DE	Funcionamiento del punto de inyección del cilindro 10: demasiado adelantado
+P01DF	Funcionamiento del punto de inyección del cilindro 11: demasiado atrasado
+P01E0	Funcionamiento del punto de inyección del cilindro 11: demasiado adelantado
+P01E1	Funcionamiento del punto de inyección del cilindro 12: demasiado atrasado
+P01E2	Funcionamiento del punto de inyección del cilindro 12: demasiado adelantado
+P01E3	Circuito del sensor 3 de temperatura del refrigerante
+P01E4	Circuito del sensor 3 de temperatura del refrigerante: rango/funcionamiento
+P01E5	Circuito del sensor 3 de temperatura del refrigerante bajo
+P01E6	Circuito del sensor 3 de temperatura del refrigerante alto
+P01E7	Circuito del sensor 3 de temperatura del refrigerante intermitente/errático
+P01E8	Circuito de control del calefactor de refrigerante A/abierto
+P01E9	Circuito de control del calefactor de refrigerante A bajo
+P01EA	Circuito de control del calefactor de refrigerante A alto
+P01EB	Funcionamiento del circuito de control del calefactor de refrigerante A
+P01EC	Circuito de control del calefactor de refrigerante B/abierto
+P01ED	Circuito de control del calefactor de refrigerante B bajo
+P01EE	Circuito de control del calefactor de refrigerante B alto
+P01EF	Funcionamiento del circuito de control del calefactor de refrigerante B
+P01F0	La temperatura del refrigerante volvió a bajar de la temperatura de monitoreo de diagnóstico
+P01F1	Circuito del sensor de oxígeno (sonda lambda) banco 1 sensor 4
+P01F2	Circuito del sensor de oxígeno (sonda lambda): tensión baja banco 1 sensor 4
+P01F3	Circuito del sensor de oxígeno (sonda lambda): tensión alta banco 1 sensor 4
+P01F4	Circuito del sensor de oxígeno (sonda lambda): respuesta lenta banco 1 sensor 4
+P01F5	Circuito del sensor de oxígeno (sonda lambda): sin actividad banco 1 sensor 4
+P01F6	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en pobre banco 1 sensor 4
+P01F7	Señal del sensor de oxígeno (sonda lambda) desviada/trabada en rica banco 1 sensor 4
+P01F8	Corriente/temperatura del driver del circuito de control del calefactor de refrigerante A demasiado alta
+P01F9	Corriente/temperatura del driver del circuito de control del calefactor de refrigerante B demasiado alta
+P01FA	Circuito del sensor B de presión de salida del turbo
+P01FB	Sensor B de presión de salida del turbo: rango/funcionamiento
+P01FC	Circuito del sensor B de presión de salida del turbo bajo
+P01FD	Circuito del sensor B de presión de salida del turbo alto
+P01FE	Sensor B de presión de salida del turbo intermitente/errático
+P01FF	Correlación de los sensores A/B de presión de salida del turbo
+P0200	Circuito del inyector/abierto
+P0201	Circuito del inyector A del cilindro 1/abierto
+P0202	Circuito del inyector A del cilindro 2/abierto
+P0203	Circuito del inyector A del cilindro 3/abierto
+P0204	Circuito del inyector A del cilindro 4/abierto
+P0205	Circuito del inyector A del cilindro 5/abierto
+P0206	Circuito del inyector A del cilindro 6/abierto
+P0207	Circuito del inyector A del cilindro 7/abierto
+P0208	Circuito del inyector A del cilindro 8/abierto
+P0209	Circuito del inyector A del cilindro 9/abierto
+P020A	Punto de inyección del cilindro 1
+P020B	Punto de inyección del cilindro 2
+P020C	Punto de inyección del cilindro 3
+P020D	Punto de inyección del cilindro 4
+P020E	Punto de inyección del cilindro 5
+P020F	Punto de inyección del cilindro 6
+P0210	Circuito del inyector A del cilindro 10/abierto
+P0211	Circuito del inyector A del cilindro 11/abierto
+P0212	Circuito del inyector A del cilindro 12/abierto
+P0213	Inyector de arranque en frío 1
+P0214	Inyector de arranque en frío 2
+P0215	Solenoide de corte del motor
+P0216	Circuito de control del inyector/punto de inyección
+P0217	Sobretemperatura del refrigerante del motor
+P0218	Sobretemperatura del sensor A de temperatura del líquido de la caja
+P0219	Sobrevelocidad del motor
+P021A	Punto de inyección del cilindro 7
+P021B	Punto de inyección del cilindro 8
+P021C	Punto de inyección del cilindro 9
+P021D	Punto de inyección del cilindro 10
+P021E	Punto de inyección del cilindro 11
+P021F	Punto de inyección del cilindro 12
+P0220	Circuito del sensor/interruptor B de posición de la mariposa/del pedal
+P0221	Circuito del sensor/interruptor B de posición de la mariposa/del pedal: rango/funcionamiento
+P0222	Circuito del sensor/interruptor B de posición de la mariposa/del pedal bajo
+P0223	Circuito del sensor/interruptor B de posición de la mariposa/del pedal alto
+P0224	Circuito del sensor/interruptor B de posición de la mariposa/del pedal intermitente
+P0225	Circuito del sensor/interruptor C de posición de la mariposa/del pedal
+P0226	Circuito del sensor/interruptor C de posición de la mariposa/del pedal: rango/funcionamiento
+P0227	Circuito del sensor/interruptor C de posición de la mariposa/del pedal bajo
+P0228	Circuito del sensor/interruptor C de posición de la mariposa/del pedal alto
+P0229	Circuito del sensor/interruptor C de posición de la mariposa/del pedal intermitente
+P022A	Circuito de control A del bypass del intercooler/abierto
+P022B	Circuito de control A del bypass del intercooler bajo
+P022C	Circuito de control A del bypass del intercooler alto
+P022D	Circuito de control B del bypass del intercooler/abierto
+P022E	Circuito de control B del bypass del intercooler bajo
+P022F	Circuito de control B del bypass del intercooler alto
+P0230	Circuito primario de la bomba de combustible
+P0231	Circuito secundario de la bomba de combustible bajo
+P0232	Circuito secundario de la bomba de combustible alto
+P0233	Circuito secundario de la bomba de combustible intermitente
+P0234	Sobrepresión de sobrealimentación del turbo/compresor A
+P0235	Circuito del sensor A de presión de sobrealimentación del turbo/compresor
+P0236	Circuito del sensor A de presión de sobrealimentación del turbo/compresor: rango/funcionamiento
+P0237	Circuito del sensor A de presión de sobrealimentación del turbo/compresor bajo
+P0238	Circuito del sensor A de presión de sobrealimentación del turbo/compresor alto
+P0239	Circuito del sensor B de presión de sobrealimentación del turbo/compresor
+P023A	Circuito de control de la bomba A de refrigerante del intercooler/abierto
+P023B	Circuito de control de la bomba A de refrigerante del intercooler bajo
+P023C	Circuito de control de la bomba A de refrigerante del intercooler alto
+P023D	Correlación presión absoluta del múltiple (MAP) - sensor A de presión de sobrealimentación del turbo/compresor
+P023E	Correlación presión absoluta del múltiple (MAP) - sensor B de presión de sobrealimentación del turbo/compresor
+P023F	Circuito secundario de la bomba de combustible/abierto
+P0240	Circuito del sensor B de presión de sobrealimentación del turbo/compresor: rango/funcionamiento
+P0241	Circuito del sensor B de presión de sobrealimentación del turbo/compresor bajo
+P0242	Circuito del sensor B de presión de sobrealimentación del turbo/compresor alto
+P0243	Actuador A de la wastegate del turbo/compresor
+P0244	Actuador A de la wastegate del turbo/compresor: rango/funcionamiento
+P0245	Actuador A de la wastegate del turbo/compresor bajo
+P0246	Actuador A de la wastegate del turbo/compresor alto
+P0247	Actuador B de la wastegate del turbo/compresor
+P0248	Actuador B de la wastegate del turbo/compresor: rango/funcionamiento
+P0249	Actuador B de la wastegate del turbo/compresor bajo
+P024A	Control A del bypass del intercooler: rango/funcionamiento
+P024B	Control A del bypass del intercooler trabado
+P024C	Circuito del sensor A de posición del bypass del intercooler
+P024D	Circuito del sensor A de posición del bypass del intercooler: rango/funcionamiento
+P024E	Circuito del sensor A de posición del bypass del intercooler bajo
+P024F	Circuito del sensor A de posición del bypass del intercooler alto
+P0250	Actuador B de la wastegate del turbo/compresor alto
+P0251	Control A de dosificación de combustible de la bomba inyectora (leva/rotor/inyector)
+P0252	Control A de dosificación de combustible de la bomba inyectora: rango/funcionamiento (leva/rotor/inyector)
+P0253	Control A de dosificación de combustible de la bomba inyectora bajo (leva/rotor/inyector)
+P0254	Control A de dosificación de combustible de la bomba inyectora alto (leva/rotor/inyector)
+P0255	Control A de dosificación de combustible de la bomba inyectora intermitente (leva/rotor/inyector)
+P0256	Control B de dosificación de combustible de la bomba inyectora (leva/rotor/inyector)
+P0257	Control B de dosificación de combustible de la bomba inyectora: rango/funcionamiento (leva/rotor/inyector)
+P0258	Control B de dosificación de combustible de la bomba inyectora bajo (leva/rotor/inyector)
+P0259	Control B de dosificación de combustible de la bomba inyectora alto (leva/rotor/inyector)
+P025A	Circuito de control del módulo A de la bomba de combustible/abierto
+P025B	Circuito de control del módulo A de la bomba de combustible: rango/funcionamiento
+P025C	Circuito de control del módulo A de la bomba de combustible bajo
+P025D	Circuito de control del módulo A de la bomba de combustible alto
+P025E	Sensor A de presión de sobrealimentación del turbo/compresor intermitente/errático
+P025F	Sensor B de presión de sobrealimentación del turbo/compresor intermitente/errático
+P0260	Control B de dosificación de combustible de la bomba inyectora intermitente (leva/rotor/inyector)
+P0261	Circuito del inyector A del cilindro 1 bajo
+P0262	Circuito del inyector A del cilindro 1 alto
+P0263	Contribución/balance del cilindro 1
+P0264	Circuito del inyector A del cilindro 2 bajo
+P0265	Circuito del inyector A del cilindro 2 alto
+P0266	Contribución/balance del cilindro 2
+P0267	Circuito del inyector A del cilindro 3 bajo
+P0268	Circuito del inyector A del cilindro 3 alto
+P0269	Contribución/balance del cilindro 3
+P026A	Eficiencia del intercooler por debajo del umbral
+P026B	Funcionamiento del punto de inyección
+P026C	Cantidad de inyección de combustible A menor a la esperada
+P026D	Cantidad de inyección de combustible A mayor a la esperada
+P026E	Funcionamiento de la bomba A de refrigerante del intercooler
+P026F	Funcionamiento del termostato
+P0270	Circuito del inyector A del cilindro 4 bajo
+P0271	Circuito del inyector A del cilindro 4 alto
+P0272	Contribución/balance del cilindro 4
+P0273	Circuito del inyector A del cilindro 5 bajo
+P0274	Circuito del inyector A del cilindro 5 alto
+P0275	Contribución/balance del cilindro 5
+P0276	Circuito del inyector A del cilindro 6 bajo
+P0277	Circuito del inyector A del cilindro 6 alto
+P0278	Contribución/balance del cilindro 6
+P0279	Circuito del inyector A del cilindro 7 bajo
+P027A	Circuito de control del módulo B de la bomba de combustible/abierto
+P027B	Circuito de control del módulo B de la bomba de combustible: rango/funcionamiento
+P027C	Circuito de control del módulo B de la bomba de combustible bajo
+P027D	Circuito de control del módulo B de la bomba de combustible alto
+P027E	Cantidad de inyección de combustible A en arranque en frío menor a la esperada
+P027F	Cantidad de inyección de combustible A en arranque en frío mayor a la esperada
+P0280	Circuito del inyector A del cilindro 7 alto
