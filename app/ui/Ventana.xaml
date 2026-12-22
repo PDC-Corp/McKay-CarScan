@@ -29,10 +29,62 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- Listas desplegables oscuras -->
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{{INK2}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="t_it" Background="Transparent" CornerRadius="6" Padding="10,6" Margin="4,1">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="t_it" Property="Background" Value="{{ACCT}}"/><Setter Property="Foreground" Value="{{INK}}"/></Trigger>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="t_it" Property="Background" Value="{{BTNH}}"/><Setter Property="Foreground" Value="{{INK}}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="ComboBox">
       <Setter Property="Height" Value="32"/>
-      <Setter Property="Foreground" Value="#13161B"/>
+      <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MaxDropDownHeight" Value="320"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton x:Name="t_btn" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="t_cb" Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8">
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xE70D;" FontSize="10" Foreground="{{MUTE}}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_cb" Property="Background" Value="{{HOV}}"/></Trigger>
+                      <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_cb" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border x:Name="t_foco" BorderBrush="{{ACC}}" BorderThickness="1" CornerRadius="8" Visibility="Collapsed" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="11,0,28,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}">
+                <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></ContentPresenter.Resources>
+              </ContentPresenter>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade" IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="10" Padding="0,4" Margin="0,4,8,10" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_foco" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <!-- Fila de hallazgo (semáforo) -->
     <DataTemplate x:Key="TplHallazgo">
@@ -171,7 +223,7 @@
             <StackPanel Margin="28,22,28,20">
               <Border Background="{{SRF}}" CornerRadius="16" MinHeight="222">
                 <Grid>
-                  <Image x:Name="imgInicio" Width="395" HorizontalAlignment="Right" VerticalAlignment="Center" Stretch="Uniform" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <Border x:Name="imgInicio" Width="400" HorizontalAlignment="Right" CornerRadius="0,16,16,0"/>
                   <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="330">
                     <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
                     <TextBlock Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>

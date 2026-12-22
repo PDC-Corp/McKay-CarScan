@@ -1,0 +1,31 @@
+206 /mnt/user-data/uploads/Downloads/2000_peugeot_206.glb
+clio /mnt/user-data/uploads/Downloads/2006_renault_symbol_-_clio_sedan_-_thalia.glb
+gol /mnt/user-data/uploads/Downloads/2008_volkswagen_gol_g4_trend.glb
+logan /home/claude/modelos/z_2009-dacia-logan/source/dacia_logan.glb
+mustang /mnt/user-data/uploads/Downloads/2017_ford_mustang_gt.glb
+jetta /mnt/user-data/uploads/Downloads/2019_volkswagen_jetta.glb
+p308 /mnt/user-data/uploads/Downloads/2022__peugeot_308.glb
+variant /mnt/user-data/uploads/Downloads/2025_volkswagen_golf_r_variant.glb
+montana /mnt/user-data/uploads/Downloads/chevrolet_montana_2023.glb
+f500 /mnt/user-data/uploads/Downloads/fiat_500_abarth.glb
+megane /home/claude/modelos/z_renault-megane-2-phase-2-sedan/source/Renault Megane 2 phase 2 sedan 3d model.glb
+hsc /mnt/user-data/uploads/Downloads/toyota-hilux-2009-single-cab.glb
+golf /mnt/user-data/uploads/Downloads/volkswagen_golf_gti_mk7.glb
+up /mnt/user-data/uploads/Downloads/volkswagen_up.glb
+transit /mnt/user-data/uploads/Downloads/ford-transit-van-l3h3-trend-2021.glb
+compass /mnt/user-data/uploads/Downloads/jeep_compass_2021.glb
+wrangler /mnt/user-data/uploads/Downloads/2021_jeep_wrangler.glb
+sw4 /mnt/user-data/uploads/Downloads/toyota_fortuner_2021.glb
+p208 /home/claude/modelos/p208/7c117978-f0c2-4fae-bc73-9dbd301b0063.obj
+kangoo /home/claude/modelos/kangoo/Renault_Kangoo_2010.obj
+ecosport /home/claude/modelos/z_ford-ecosport/source/Ford Ecosport 2020.gltf
+hdc /home/claude/modelos/z_toyota-hilux-revo-prerunner-2021/source/hilux_revo_21.fbx
+scenic /mnt/user-data/uploads/Downloads/2018_renault_grand_scenic.glb
+savs /mnt/user-data/uploads/Downloads/2022_volkswagen_saveiro_1.6_robust.glb
+savd /mnt/user-data/uploads/Downloads/2025_volkswagen_saveiro_extreme.glb
+bora /mnt/user-data/uploads/Downloads/volkswagen_borajetta_mk4_2005.glb
+f150 /home/claude/modelos/z_f150/source/Sketchfab_2026_11_09_21_07_40.glb
+corolla /mnt/user-data/uploads/Downloads/2014_toyota_corolla_e180_eu_with_interior.glb
+sprinter /mnt/user-data/uploads/Downloads/2019_mercedes-benz_sprinter.glb
+renegade /mnt/user-data/uploads/Downloads/2021_jeep_renegade.glb
+mb /mnt/user-data/uploads/Mercedes-Benz_S-Class_W223_Brabus.blend

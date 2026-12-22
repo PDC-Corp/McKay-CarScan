@@ -79,7 +79,12 @@ try {
     if (Test-Path $logo) { $ui.imgLogoBarra.Source = Get-Imagen $logo }
 } catch {}
 # Auto de la pantalla de inicio: se esconde si la ventana es angosta
-$ui.imgInicio.Source = [McKayCarScan.Imagenes]::Foto('pickup-mediana-doble')
+$fotoInicio = [McKayCarScan.Imagenes]::Foto('pickup-mediana-doble')
+if ($fotoInicio) {
+    $br = New-Object System.Windows.Media.ImageBrush $fotoInicio; $br.Stretch = 'UniformToFill'
+    [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($br, 'HighQuality')
+    $ui.imgInicio.Background = $br
+}
 $ui.pgInicio.Add_SizeChanged({ $ui.imgInicio.Visibility = if ($ui.pgInicio.ActualWidth -lt 660) { 'Collapsed' } else { 'Visible' } })
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
@@ -1228,6 +1233,7 @@ try {
     Wait-Ui 300
     Test-Que ($null -ne $ui.imgElegir.Source) 'Al elegir muestra cómo es el auto'
     $ui.bxElegir.BringIntoView(); Save-Captura '6h-elegir-forma'
+    $ui.cbForma.IsDropDownOpen = $true; Wait-Ui 500; Test-Que $ui.cbForma.IsDropDownOpen 'La lista de formas se abre'; $ui.cbForma.IsDropDownOpen = $false; Wait-Ui 200
     Invoke-Clic $ui.btnGuardarModelo
     Wait-Ui 400
     $rv = $script:Revision
