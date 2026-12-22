@@ -123,7 +123,7 @@ using System.Threading;
 public static class Bajador
 {
     class Resp { public int Codigo; public string Texto = ""; }
-    class Auto { public string Marca, Modelo, Anio, Color, MarcaAca, ModeloAca, App, Res = "no se llegó a pedir"; public bool Listo, Bien; public int Vueltas;
+    class Auto { public string Marca, Modelo, Anio, Color, MarcaAca, ModeloAca, App, Res = "no se llegó a pedir"; public bool Listo, Bien;
         public string Nombre { get { return MarcaAca + " " + ModeloAca + " " + Anio; } }
         public string Rel { get { return MarcaAca + "/" + Nombre + ".png"; } } }
 

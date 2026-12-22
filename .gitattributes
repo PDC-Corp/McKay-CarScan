@@ -5,3 +5,4 @@ LEEME.txt -text
 ATRIBUCIONES.txt -text
 *.tsv text eol=lf
 app/datos/dibujos/*.txt text eol=lf
+herramientas/bajar-autos/*.bat -text
