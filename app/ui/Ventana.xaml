@@ -390,8 +390,8 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                       <ContentControl Style="{StaticResource Card}">
                         <StackPanel>
-                          <TextBlock Text="Tablero" Style="{StaticResource H2}"/>
-                          <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,3,0,10" Text="Solo la luz del motor se lee del auto. Temperatura y carga se calculan con los datos; las demás no se pueden saber por OBD estándar."/>
+                          <TextBlock Text="Luz del motor, temperatura y batería" Style="{StaticResource H2}"/>
+                          <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,3,0,10" Text="Las luces de ABS, airbag, aceite y freno todavía no las lee la app: miralas en el tablero. Al poner el contacto se tienen que prender, y después apagar."/>
                           <ContentControl x:Name="ccTablero"/>
                         </StackPanel>
                       </ContentControl>
@@ -413,8 +413,9 @@
                       </ContentControl>
                     <ContentControl Grid.Column="2" Style="{StaticResource Card}">
                       <StackPanel>
-                        <TextBlock Text="Computadoras del auto" Style="{StaticResource H2}"/>
-                        <ContentControl x:Name="ccMapa" Height="210" Margin="0,8,0,0"/>
+                        <TextBlock Text="Computadoras que contestaron" Style="{StaticResource H2}"/>
+                        <ContentControl x:Name="ccMapa" Height="150" Margin="0,8,0,0"/>
+                        <TextBlock Style="{StaticResource Mute}" FontSize="11.5" Margin="0,4,0,0" Text="Por ahora la app les pregunta al motor y a la caja. ABS, airbag y los demás módulos vienen en una próxima versión."/>
                       </StackPanel>
                     </ContentControl>
                   </Grid>

@@ -60,7 +60,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | Luz de falla prendida | Rojo. |
 | Borrado reciente | Se fija en los km desde el borrado (menos de 200), los arranques (menos de 20), los minutos (menos de 300) y cuántos autochequeos están sin terminar (2 o más). Con 2 pistas da ámbar. Si además hay permanentes, rojo. |
 | Odómetro (PID A6) contra los km del tablero | Si la diferencia pasa de 1 % o de 500 km, rojo. |
-| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el motor apagado, por debajo de 12,2 V da ámbar. |
+| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el contacto puesto y el motor apagado, por debajo de 11,5 V da ámbar; entre 11,5 y 12,2 V lo dice sin alarma. |
 | Temperatura del motor | 110 °C o más da rojo. |
 
 ### Compatibilidad
@@ -98,7 +98,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 - **Explicaciones:** sumar más códigos con explicación completa (hoy son 200) y agregar los códigos propios de cada marca (P1xxx).
 - **Temas:** sumar Oscuro y Claro de McKay System.
 - **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
-- **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces van en gris.
+- **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces no se dibujan (0.6).
 - **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
 
 ## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
@@ -168,4 +168,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Si no aparece la computadora del motor** (`EcuMotor` vacío), se busca de nuevo al revisar. Si sigue sin aparecer, falta leer y nunca da verde. Antes pasaba otra, como la caja, por la del motor.
   - **Autos viejos con caja automática (K-line):** si contesta la caja y el motor no, se insiste. Si hubo algo dañado y el motor nunca contestó bien, falta leer.
   - **Chasis reales en `modelos.tsv`:** Juan decidió dejarlos por ahora y verlo después.
-- **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
+- **0.6.0 — Falsas alarmas y adorno (rama `correcciones-0.6`):**
+  - **Fallas de encendido** (`Modo06.NivelFallas`): rojo si el promedio de los últimos 10 recorridos llega a 10 o el último recorrido a 50; ámbar si el último llega a 10. Menos que eso se cuenta en «Autochequeos detallados bien», sin alarma. Son límites de criterio, no de la norma (otros dos proyectos usan 10 de promedio y 20 en el último recorrido).
+  - **Mezcla** (`Obd.LeerMezcla`): solo con el motor en marcha, a 70 °C o más y regulando (`0103`). Promedia 6 lecturas de la corrección corta. Si no se puede juzgar, `Revision.MezclaPorque` dice por qué. La prueba de manejo tampoco la cuenta en frío.
+  - **Unidades del modo 06:** tabla completa de la norma, con signo y corrimiento. No cambia si la prueba pasa o no.
+  - **Se sacó lo que no informaba nada:** las luces en gris del tablero, los módulos que no se consultan del mapa, el verde de «Comunicación entre módulos» y el dibujo del motor cuando el auto no cuenta las fallas por cilindro.
+  - **Honda Odyssey 2023 real** (`ci/datos/honda-odyssey-2023.tsv`, `CanalGrabado`): grabación pública de wtfault-scanner. Le falta el `0101`. Es un auto sano que informa 5, 1, 1, 1, 2 y 3 fallas sueltas.
+- **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

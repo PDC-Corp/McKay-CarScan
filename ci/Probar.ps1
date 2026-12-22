@@ -502,6 +502,39 @@ Copy-Item (Join-Path $raiz 'ATRIBUCIONES.txt') $paquete
 $salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
 Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
 
+Write-Host '== 2n. Falsas alarmas'
+# Un auto real sano, grabado entero: informa 5, 1, 1, 1, 2 y 3 fallas de encendido sueltas
+$honda = Join-Path $PSScriptRoot 'datos\honda-odyssey-2023.tsv'
+$c = New-Object McKayCarScan.CanalGrabado($honda)
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+$cil = 0; $fc = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
+Test-Que ($rv.Vin.StartsWith('5FNRL6H8') -and $rv.Odometro -eq 43830 -and $cil -eq 6 -and (@(1..6 | ForEach-Object { $fc[$_] }) -join ' ') -eq '5 1 1 1 2 3') "Honda Odyssey 2023 real: lee chasis, $($rv.Odometro) km y las fallas de los $cil cilindros"
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encendido*' }).Count -eq 0) 'Honda: unas pocas fallas sueltas no dan alarma'
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Autochequeos detallados bien' -and $_.Detalle -like '*cilindro 1: 5*son normales*' }).Count -eq 1) 'Honda: igual cuenta cuántas hubo'
+Test-Que (@([McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06).Values | Where-Object { $_ -ne 'ok' }).Count -eq 0) 'Honda: el dibujo del motor no marca ningún cilindro'
+Test-Que ($rv.FaltaLeer -contains 'la luz de falla' -and $rv.Resultado -ne 'ok') 'Honda: como no se grabó la luz de falla, no da verde'
+foreach ($x in @(0, 9, 'ok'), @(0, 10, 'atencion'), @(0, 49, 'atencion'), @(0, 50, 'problema'), @(9, 0, 'ok'), @(10, 0, 'problema')) { Test-Que ([McKayCarScan.Modo06]::NivelFallas($x[0], $x[1]) -eq $x[2]) "Fallas de encendido: promedio $($x[0]), último recorrido $($x[1]) -> $($x[2])" }
+# Mezcla: el auto «fallas» la tiene mal, pero en frío no se puede juzgar
+$mezcla = { param($r) @($r.Hallazgos | Where-Object { $_.Titulo -like 'La computadora * mucho combustible*' }).Count }
+$rv = Test-Lento 'fallas' $true $null $null ''
+Test-Que ((& $mezcla $rv) -eq 1 -and [math]::Abs($rv.MezclaB1 - 33) -lt 5) "Con el motor caliente avisa la mezcla ($([math]::Round($rv.MezclaB1)) %)"
+$rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
+Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*frío*') "A 40 °C no: $($rv.MezclaPorque)"
+$rv = Test-Lento 'fallas' $true $null @{ '010C' = '7E8 04 41 0C 00 00' } ''
+Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*en marcha*') "Con el motor apagado tampoco: $($rv.MezclaPorque)"
+# Batería con el contacto puesto y el motor apagado
+foreach ($x in @('12.4V', 'ok'), @('12.1V', 'info'), @('11.7V', 'info'), @('11.3V', 'atencion')) {
+    $rv = Test-Lento 'sano' $true $null @{ 'ATRV' = $x[0]; '0142' = 'NO DATA'; '010C' = '7E8 04 41 0C 00 00' } ''
+    $h = @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Batería*' })
+    Test-Que ($h.Count -eq 1 -and $h[0].Nivel -eq $x[1]) "Contacto puesto, $($x[0]) -> $($h[0].Titulo) ($($h[0].Nivel))"
+}
+# Unidades de la norma: valor crudo 1000 (o -1000 con signo)
+foreach ($x in @(0x14, '1000 ohm'), @(0x16, '60 °C'), @(0x17, '10 kPa'), @(0x0B, '1 V'), @(0x96, '-100 °C'), @(0xFD, '-1 kPa'), @(0x7F, '1000')) {
+    $n = if ($x[0] -ge 0x80) { 0xFC, 0x18 } else { 0x03, 0xE8 }
+    $p6 = [McKayCarScan.Modo06]::Desde([byte[]](0x46, 0x21, 0x80, $x[0], $n[0], $n[1], 0, 0, 0xFF, 0xFF))[0]
+    Test-Que ($p6.Detalle -like "*: $($x[1]), límite*" -or $p6.Detalle -like "*: $($x[1] -replace '(\d)(\d{3})', '$1.$2'), límite*") ("Unidad {0:X2}: {1}" -f $x[0], $p6.Detalle)
+}
+
 Write-Host '== 5. Ventana con autos virtuales'
 $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
@@ -513,7 +546,7 @@ Write-Host '== 6. Zip'
 $version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
 $zip = Join-Path $dist "McKay-CarScan-$version.zip"
 Compress-Archive -Path $paquete -DestinationPath $zip -Force
-Test-Que (-not (Get-ChildItem $paquete -Recurse -Filter 'obdb*')) 'Las lecturas de OBDb no van dentro de la app'
+Test-Que (-not (Get-ChildItem $paquete -Recurse -Include 'obdb*', 'honda*')) 'Las lecturas de autos reales no van dentro de la app'
 Test-Que (Test-Path $zip) "Arma $([IO.Path]::GetFileName($zip)) ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
 if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }

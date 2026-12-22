@@ -196,7 +196,7 @@ namespace McKayCarScan
         }
 
         // ---------------------------------------------------------------- Motor ----
-        public static FrameworkElement Motor(int cilindros, bool enV, IDictionary<int, double> fallas)
+        public static FrameworkElement Motor(int cilindros, bool enV, IDictionary<int, double> fallas, IDictionary<int, string> niveles)
         {
             int usar = 8;
             string plano;
@@ -212,9 +212,8 @@ namespace McKayCarScan
                 int cil;
                 if (!id.StartsWith("cil") || !int.TryParse(id.Substring(3), out cil)) return "info";
                 if (cil > cilindros) return "info";
-                double v;
-                if (!fallas.TryGetValue(cil, out v)) return "info";   // el auto no lo informa: no se pinta de verde
-                return v >= 10 ? "problema" : v > 0 ? "atencion" : "ok";
+                string nivel;
+                return niveles.TryGetValue(cil, out nivel) ? nivel : "info";   // el auto no lo informa: no se pinta de verde
             };
             const double abajo = 150;
             var c = DibujarPlano(p, nivelDe, 0, abajo);
@@ -223,8 +222,8 @@ namespace McKayCarScan
             {
                 int cil;
                 if (!a.Zona.StartsWith("cil") || !int.TryParse(a.Zona.Substring(3), out cil) || cil > cilindros) continue;
-                double v; fallas.TryGetValue(cil, out v);
-                if (v > 0) Brillo(c, a.Pts[0].X, a.Pts[0].Y + 10, Paleta.Nivel(nivelDe(a.Zona)), 26);
+                string nivel = nivelDe(a.Zona);
+                if (nivel == "atencion" || nivel == "problema") Brillo(c, a.Pts[0].X, a.Pts[0].Y + 10, Paleta.Nivel(nivelDe(a.Zona)), 26);
             }
             // barras de fallas: una por cilindro, repartidas de izquierda a derecha en orden (en los motores en V los bancos se superponen)
             double alto = 50, by = p.H + 26, margen = 40, paso = (p.W - 2 * margen) / Math.Max(1, cilindros);
@@ -275,7 +274,7 @@ namespace McKayCarScan
             foreach (var l in luces)
             {
                 bool on = l.Estado == "encendida", nose = l.Estado == "desconocida";
-                string col = on ? Paleta.Nivel(l.Nivel) : nose ? "#5C6772" : "#3A4552";
+                string col = on ? Paleta.Nivel(l.Nivel) : nose ? "#5C6772" : "#7C8996";
                 var sp = new StackPanel { Width = 104 };
                 var ico = Icono(l.Id, Paleta.P(col));
                 ico.HorizontalAlignment = HorizontalAlignment.Center;
@@ -291,7 +290,7 @@ namespace McKayCarScan
                 sp.Children.Add(g);
                 var n = T(l.Nombre, 12, Paleta.Texto2, true); n.TextAlignment = TextAlignment.Center; n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(0, 4, 0, 0);
                 sp.Children.Add(n);
-                var est = T(on ? "Encendida" : nose ? "No se lee" : "Apagada", 11.5, on ? col : nose ? Paleta.Mudo : "#3CC48E", on);
+                var est = l.Valor.Length > 0 ? T(l.Valor, 17, on ? col : Paleta.Texto, true) : T(on ? "Encendida" : nose ? "No se sabe" : "Apagada", 14, on ? col : nose ? Paleta.Mudo : "#3CC48E", true);
                 est.TextAlignment = TextAlignment.Center; sp.Children.Add(est);
                 var f = T(l.Fuente, 10.5, Paleta.Mudo, false); f.TextAlignment = TextAlignment.Center; f.TextWrapping = TextWrapping.Wrap; f.Opacity = 0.85;
                 sp.Children.Add(f);
@@ -308,7 +307,7 @@ namespace McKayCarScan
             var consultados = new List<NodoMapa>(); var otros = new List<NodoMapa>();
             foreach (var x in nodos) (x.Consultado ? consultados : otros).Add(x);
             int cols = Math.Max(4, Math.Max(consultados.Count, otros.Count));
-            double ancho = 132, sep = 12, W = 40 + cols * (ancho + sep), H = 250;
+            double ancho = 132, sep = 12, W = 40 + cols * (ancho + sep), H = otros.Count > 0 ? 250 : 160;
             var c = new Canvas { Width = W, Height = H };
             var adapt = new Border { Width = 150, Height = 40, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(Paleta.Linea), BorderThickness = new Thickness(1.4), Background = Paleta.P(Paleta.Azul, 0.12) };
             var ta = T("Adaptador OBD", 14, Paleta.Texto, true); ta.HorizontalAlignment = HorizontalAlignment.Center; ta.VerticalAlignment = VerticalAlignment.Center; adapt.Child = ta;
@@ -341,7 +340,7 @@ namespace McKayCarScan
 
         // ---------------------------------------------------------------- Mezcla ----
         // Barra centrada: a la izquierda la computadora saca combustible (rica), a la derecha agrega (pobre)
-        public static FrameworkElement Mezcla(double porcentaje)
+        public static FrameworkElement Mezcla(double porcentaje, string porque)
         {
             var c = new Canvas { Width = 420, Height = 70 };
             double x0 = 20, ancho = 380, medio = x0 + ancho / 2;
@@ -359,7 +358,7 @@ namespace McKayCarScan
                 c.Children.Add(Poli(new[] { new Point(x, 22), new Point(x - 7, 10), new Point(x + 7, 10) }, Paleta.P(Paleta.Texto), null, 0));
                 En(c, T(porcentaje.ToString("+0;-0", CultureInfo.InvariantCulture) + " %", 12.5, Paleta.Texto, true), x - 14, -6);
             }
-            else En(c, T("El auto no informa la corrección de mezcla", 11.5, Paleta.Mudo, false), medio - 120, 4);
+            else { var tp = T(porque.Length > 0 ? porque : "Sin dato", 12.5, Paleta.Texto2, false); tp.Width = 420; tp.TextAlignment = TextAlignment.Center; En(c, tp, 0, 2); }
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
     }

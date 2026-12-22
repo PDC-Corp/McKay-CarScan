@@ -35,6 +35,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Pruebas con un simulador: [ELM327-emulator](https://github.com/Ircama/ELM327-emulator) (CC BY-NC-SA 4.0). Se usa solo en las pruebas, no va dentro de la app.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). La tabla `ci/datos/obdb-lecturas.tsv` conserva esa licencia. Se usa solo en las pruebas, no va dentro de la app.
+- Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
 - Diseño: McKay System (PDC).
 
 Copyright (c) 2026 PDC. Licencia GPL-3.0.

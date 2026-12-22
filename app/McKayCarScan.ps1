@@ -424,23 +424,17 @@ function Show-Visual($rv) {
         [pscustomobject]@{ Nombre = "$($z.Nombre): $estado"; Detalle = $z.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta }
     })
     $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
-    $mez = [double]::NaN
-    $rpm = @($rv.Instantaneos | Where-Object Pid -eq 0x0C)
-    if ($rpm.Count -and $rpm[0].Valor -gt 300) {
-        $t = @($rv.Instantaneos | Where-Object { $_.Pid -eq 0x06 -or $_.Pid -eq 0x07 })
-        if ($t.Count) { $mez = ($t | Measure-Object Valor -Sum).Sum }
-    }
-    $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($mez)
+    $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($rv.MezclaB1, $rv.MezclaPorque)
     $cil = 0
     $fallas = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
     $cilMotor = if ($rv.Auto.Cilindros -gt 0) { $rv.Auto.Cilindros } else { $cil }
-    if ($cilMotor -gt 0) {
-        $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cilMotor, $rv.Auto.EnV, $fallas); $ui.ccMotor.Visibility = 'Visible'
-        $ui.txtMotorSin.Visibility = if ($cil -gt 0) { 'Collapsed' } else { 'Visible' }
-        $ui.txtMotorSin.Text = 'Este auto no informa las fallas de encendido por cilindro (es normal en autos viejos o por K-line): el dibujo muestra el motor según el modelo.'
+    # El motor se dibuja solo si el auto contó las fallas de cada cilindro
+    if ($fallas.Count -gt 0) {
+        $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cilMotor, $rv.Auto.EnV, $fallas, [McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06)); $ui.ccMotor.Visibility = 'Visible'
+        $ui.txtMotorSin.Visibility = 'Collapsed'
     } else {
         $ui.ccMotor.Content = $null; $ui.ccMotor.Visibility = 'Collapsed'; $ui.txtMotorSin.Visibility = 'Visible'
-        $ui.txtMotorSin.Text = 'No se sabe cuántos cilindros tiene este motor: el auto no lo informa. Elegí el modelo arriba y lo dibujo.'
+        $ui.txtMotorSin.Text = if ($cil -gt 0) { 'El auto todavía no contó las fallas de encendido: pasa cuando borraron los errores hace poco.' } else { 'Este auto no informa las fallas de encendido por cilindro. Es normal en autos viejos y en algunos modelos.' }
     }
     $ui.ccMapa.Content = [McKayCarScan.Dibujos]::Mapa($rv.Protocolo, [McKayCarScan.Resumen]::Mapa($rv))
 }
@@ -1132,9 +1126,10 @@ try {
     Test-Que ($ui.ccAuto.Content -ne $null -and @($ui.icZonas.ItemsSource).Count -eq 8) 'Dibuja el auto con sus 8 zonas'
     Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -like 'Motor: problema' }).Count -eq 1) 'El motor sale en rojo'
     Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -like 'Frenos / ABS: no se lee' }).Count -eq 1) 'Frenos/ABS en gris: no se lee por OBD'
-    Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 7) 'Dibuja el tablero con 7 luces'
+    Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 3) 'Muestra solo lo que se lee: luz del motor, temperatura y batería'
     $luces = [McKayCarScan.Resumen]::Luces($rv)
-    Test-Que ((@($luces | Where-Object { $_.Id -eq 'motor' })[0].Estado -eq 'encendida') -and (@($luces | Where-Object { $_.Estado -eq 'desconocida' }).Count -ge 4)) 'Luz del motor real y las que no se leen en gris'
+    Test-Que ((@($luces | Where-Object { $_.Id -eq 'motor' })[0].Estado -eq 'encendida') -and (@($luces | Where-Object { $_.Id -ne 'motor' -and $_.Valor }).Count -eq 2)) "La luz del motor y los valores leídos ($(@($luces | ForEach-Object Valor) -join ' '))"
+    Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -eq 'Comunicación entre módulos: sin chequear' }).Count -eq 1) 'La comunicación entre módulos no sale en verde si no se les preguntó a todos'
     Test-Que ($ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor por cilindro'
     Test-Que ($ui.ccMapa.Content -ne $null) 'Dibuja el mapa de computadoras'
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'data:image/png;base64') 'El informe lleva la imagen del resumen'
@@ -1198,10 +1193,11 @@ try {
     $rv2 = Invoke-Revision 'AC456EF' '98000'
     Test-Que ($rv2.Auto.Modelo -eq 'Hilux') 'La próxima vez la reconoce sola por el VIN'
     $f6 = New-Object 'System.Collections.Generic.Dictionary[int,double]'; foreach ($n in 1..6) { $f6[$n] = 0 }; $f6[2] = 14; $f6[5] = 3
-    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(6, $true, $f6)
+    $n6 = New-Object 'System.Collections.Generic.Dictionary[int,string]'; foreach ($n in 1..6) { $n6[$n] = 'ok' }; $n6[2] = 'problema'; $n6[5] = 'atencion'
+    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(6, $true, $f6, $n6)
     $ui.pgRevisar.ScrollToVerticalOffset(700)
     Save-Captura '6c-motor-v6'
-    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(5, $false, $f6)
+    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(5, $false, $f6, $n6)
     Save-Captura '6d-motor-5'
     $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto('suv', $null)
     $ui.pgRevisar.ScrollToVerticalOffset(0)

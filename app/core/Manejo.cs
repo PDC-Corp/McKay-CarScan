@@ -73,7 +73,8 @@ namespace McKayCarScan
                 if (!double.IsNaN(t)) { r.TempMax = double.IsNaN(r.TempMax) ? t : Math.Max(r.TempMax, t); r.TempFinal = t; }
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 400;
 if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
-                if (enMarcha)
+                // Con el motor frío la corrección no dice nada. Si no se sabe la temperatura, se esperan 5 minutos
+                if (enMarcha && (double.IsNaN(t) ? m.Segundos > 300 : t >= 70))
                 {
                     double s = m.V(0x06), l = m.V(0x07);
                     if (!double.IsNaN(s) || !double.IsNaN(l)) { mezSum += (double.IsNaN(s) ? 0 : s) + (double.IsNaN(l) ? 0 : l); mezN++; }

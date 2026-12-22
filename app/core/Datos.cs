@@ -190,7 +190,9 @@ namespace McKayCarScan
                 if (enMarcha && v >= 12.4 && v < 13.0) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: tendría que subir." });
                 else if (enMarcha && v < 12.4) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
                 else if (enMarcha && v > 15.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
-                else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el motor apagado una batería sana tiene unos 12,6 V. Puede estar gastada o descargada." });
+                // Para leer el auto hay que poner el contacto, y eso ya le baja la tensión: hay registros reales con 11,7 y 12,1 V que no son una falla
+                else if (!enMarcha && v < 11.5) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Es poco, aun con el contacto puesto. Puede estar gastada o descargada: fijate si arranca con fuerza." });
+                else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "info", Titulo = string.Format(ci, "Batería algo baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el contacto puesto un rato es común y no alcanza para decir que esté mal. Arrancá el motor y revisá de nuevo: ahí se ve si carga." });
                 else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado." });
             }
             double temp = Valor(rv, 0x05);
@@ -205,9 +207,8 @@ namespace McKayCarScan
             bool motorEnMarcha = !double.IsNaN(rpmM) && rpmM > 300;
             if (motorEnMarcha)
             {
-                double m1 = Suma(Valor(rv, 0x06), Valor(rv, 0x07)), m2 = Suma(Valor(rv, 0x08), Valor(rv, 0x09));
-                AgregarMezcla(h, m1, "banco 1", ci);
-                AgregarMezcla(h, m2, "banco 2", ci);
+                AgregarMezcla(h, rv.MezclaB1, "banco 1", ci);      // NaN si no se podía juzgar (motor frío, por ejemplo)
+                AgregarMezcla(h, rv.MezclaB2, "banco 2", ci);
                 double seg = Valor(rv, 0x1F);
                 if (!double.IsNaN(temp) && !double.IsNaN(seg) && seg > 900 && temp < 70)
                     h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "El motor no llega a temperatura ({0:N0} °C)", temp), Detalle = string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });
@@ -219,12 +220,6 @@ namespace McKayCarScan
             rv.Resultado = peor;
             rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: el registro está incompleto" : rv.FaltaLeer.Count > 0 ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
             h.Sort(delegate(Hallazgo a, Hallazgo b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
-        }
-
-        static double Suma(double a, double b)
-        {
-            if (double.IsNaN(a) && double.IsNaN(b)) return double.NaN;
-            return (double.IsNaN(a) ? 0 : a) + (double.IsNaN(b) ? 0 : b);
         }
 
         public static void AgregarMezcla(List<Hallazgo> h, double total, string banco, CultureInfo ci)
@@ -240,6 +235,7 @@ namespace McKayCarScan
         {
             if (lista == null || lista.Count == 0) return;
             var cilindros = new SortedDictionary<int, double>();
+            string peorCil = "ok";
             var noPasan = new List<string>();
             int sinHacer = 0;
             foreach (var p in lista)
@@ -247,25 +243,31 @@ namespace McKayCarScan
                 if (p.SinHacer) { sinHacer++; continue; }
                 if (p.EsConteoFallas)
                 {
-                    if (p.Cilindro > 0 && p.Valor > 0) { double v; cilindros.TryGetValue(p.Cilindro, out v); cilindros[p.Cilindro] = Math.Max(v, p.Valor); }
+                    if (p.Cilindro > 0 && p.Valor > 0)
+                    {
+                        double v; cilindros.TryGetValue(p.Cilindro, out v); cilindros[p.Cilindro] = Math.Max(v, p.Valor);
+                        string n = Modo06.NivelFallas(p.Tid == 0x0B ? p.Valor : 0, p.Tid == 0x0C ? p.Valor : 0);
+                        if (Peso(n) > Peso(peorCil)) peorCil = n;
+                    }
                     continue;
                 }
                 if (!p.Pasa && !noPasan.Contains(p.Nombre)) noPasan.Add(p.Nombre);
             }
-            if (cilindros.Count > 0)
+            string cuentas = "";
+            foreach (var kv in cilindros) cuentas += (cuentas.Length > 0 ? ", " : "") + string.Format(ci, "cilindro {0}: {1:N0}", kv.Key, kv.Value);
+            if (peorCil != "ok")
             {
-                var partes = new List<string>();
-                double max = 0;
-                foreach (var kv in cilindros) { partes.Add(string.Format(ci, "cilindro {0}: {1:N0}", kv.Key, kv.Value)); max = Math.Max(max, kv.Value); }
-                h.Add(new Hallazgo { Nivel = max >= 10 ? "problema" : "atencion", Titulo = "Hay fallas de encendido en " + (cilindros.Count == 1 ? "un cilindro" : cilindros.Count + " cilindros"), Detalle = "Lo cuenta la computadora aunque no haya un código guardado (" + string.Join(", ", partes.ToArray()) + "). Suele ser bujía, bobina o inyector de ese cilindro; si son muchas, puede ser compresión." });
+                int muchos = 0;
+                foreach (var kv in cilindros) if (kv.Value >= Modo06.MuchasFallas) muchos++;
+                h.Add(new Hallazgo { Nivel = peorCil, Titulo = "Hay fallas de encendido en " + (muchos == 1 ? "un cilindro" : muchos + " cilindros"), Detalle = "Lo cuenta la computadora aunque no haya un código guardado (" + cuentas + "). Suele ser bujía, bobina o inyector de ese cilindro; si son muchas, puede ser compresión." });
             }
             if (noPasan.Count > 0)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite, aunque todavía no lo marcó como error: " + string.Join(", ", noPasan.ToArray()) + ". Si sigue así, el error va a aparecer después de algunos días de uso." });
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)
                 h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: hay que usarlo unos días y volver a revisar." });
-            else if (cilindros.Count == 0 && noPasan.Count == 0)
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") });
+            else if (peorCil == "ok" && noPasan.Count == 0)
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") + (cuentas.Length > 0 ? " Contó algunas fallas de encendido sueltas (" + cuentas + "): tan pocas son normales." : "") });
         }
 
         static double Valor(Revision rv, int pid)

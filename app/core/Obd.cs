@@ -47,6 +47,8 @@ namespace McKayCarScan
         public List<string> Calibraciones = new List<string>();
         public List<string> Computadoras = new List<string>();   // "7E8 Motor", "7E9 Caja"
         public double TensionBateria = double.NaN;
+        public double MezclaB1 = double.NaN, MezclaB2 = double.NaN;   // corrección promedio. NaN: no se podía juzgar
+        public string MezclaPorque = "";                                // por qué no se pudo
         public EstadoMonitores Monitores;
         public List<CodigoLeido> Codigos = new List<CodigoLeido>();
         public FotoFalla Foto;
@@ -639,6 +641,7 @@ namespace McKayCarScan
                 if (Pids.Imposible(pid, v.Valor)) raros.Add(v.Nombre + " (" + v.Texto + ")");
             }
             Cerrar(q, "motor", i0);
+            LeerMezcla(rv);
             if (q.Paso("motor").Estado == "fallo") rv.FaltaLeer.Add("los datos del motor");
             if (raros.Count > 0)
             {
@@ -654,6 +657,40 @@ namespace McKayCarScan
             foreach (var p in elm.Pedidos) { if (p.Repetida || p.Danada || p.Como == Lectura.Fallo) tropiezos.Add(p.Pedido); lenta |= p.Lenta; }
             if (tropiezos.Count >= 4) q.Poner("conexion", "dudoso", "Con cortes: " + tropiezos.Count + " datos llegaron mal o hubo que pedirlos de nuevo. Los demás también pueden tener errores.");
             else q.Poner("conexion", "ok", (tropiezos.Count > 0 ? "Estable, con algún tropiezo." : lenta ? "Estable, aunque el auto contesta lento." : "Estable.") + (elm.Reinicios > reiniciosAntes ? " El adaptador se reinició (suele pasar al arrancar) y siguió bien." : "") + (PosibleClon ? " Ojo: el adaptador parece un clon barato y puede cortar respuestas largas." : ""));
+        }
+
+        // La corrección de mezcla solo dice algo con el motor en marcha, caliente y regulando. Va y viene todo el tiempo: se promedia.
+        void LeerMezcla(Revision rv)
+        {
+            double rpm = double.NaN, temp = double.NaN, seg = double.NaN;
+            foreach (var v in rv.Instantaneos) { if (v.Pid == 0x0C) rpm = v.Valor; else if (v.Pid == 0x05) temp = v.Valor; else if (v.Pid == 0x1F) seg = v.Valor; }
+            if (rv.Combustible == "Diésel") { rv.MezclaPorque = "En los diésel no se aplica"; return; }
+            if (!Soporta(0x06) && !Soporta(0x07)) { rv.MezclaPorque = "El auto no informa la corrección de mezcla"; return; }
+            if (double.IsNaN(rpm) || rpm < 300) { rv.MezclaPorque = "Se mide con el motor en marcha"; return; }
+            if (double.IsNaN(temp) ? !(seg > 300) : temp < 70) { rv.MezclaPorque = "El motor todavía está frío: revisá de nuevo cuando caliente"; return; }
+            if (Soporta(0x03))
+            {
+                var d = LeerCrudo("0103", 0x41, 0x03);      // 2: regulando con la sonda; 16: igual, con una falla
+                if (d != null && d.Length > 0 && d[0] != 2 && d[0] != 16) { rv.MezclaPorque = "El motor no estaba regulando la mezcla en ese momento"; return; }
+            }
+            rv.MezclaB1 = PromedioMezcla(0x06, 0x07);
+            rv.MezclaB2 = PromedioMezcla(0x08, 0x09);
+            if (double.IsNaN(rv.MezclaB1)) rv.MezclaPorque = "No llegó la corrección de mezcla";
+        }
+
+        double PromedioMezcla(int corto, int largo)
+        {
+            double c = Promedio(corto, 6), l = Promedio(largo, 1);
+            if (double.IsNaN(c) && double.IsNaN(l)) return double.NaN;
+            return (double.IsNaN(c) ? 0 : c) + (double.IsNaN(l) ? 0 : l);
+        }
+
+        double Promedio(int pid, int veces)
+        {
+            if (!Soporta(pid)) return double.NaN;
+            double suma = 0; int n = 0;
+            for (int i = 0; i < veces; i++) { var v = LeerPidMotor(pid); if (v == null) break; suma += v.Valor; n++; }
+            return n == 0 ? double.NaN : suma / n;
         }
 
         // Cierra un paso mirando cómo salieron sus pedidos (de cada uno vale el último intento)

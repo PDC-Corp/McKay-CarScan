@@ -63,24 +63,42 @@ namespace McKayCarScan
             }
         }
 
-        // Escala de las unidades más comunes (UAS ID). Las que no están se muestran tal cual.
-        static double Escala(int uas, out string unidad)
+        // Unidades de la norma SAE J1979 (UAS ID): escala, corrimiento y nombre. Las que no están se muestran tal cual, sin unidad.
+        class Uas { public double Escala; public double Suma; public string Unidad; }
+        static readonly Dictionary<int, Uas> Unidades = new Dictionary<int, Uas>();
+        static void U(int id, double escala, string unidad, double suma) { Unidades[id] = new Uas { Escala = escala, Unidad = unidad, Suma = suma }; }
+        static void U(int id, double escala, string unidad) { U(id, escala, unidad, 0); }
+        static Modo06()
         {
-            unidad = "";
-            switch (uas & 0x7F)
-            {
-                case 0x01: return 1;
-                case 0x0A: unidad = "mV"; return 0.122;
-                case 0x0B: unidad = "V"; return 0.001;
-                case 0x0C: unidad = "V"; return 0.01;
-                case 0x0D: unidad = "mA"; return 0.00390625;
-                case 0x10: unidad = "ms"; return 1;
-                case 0x14: unidad = "kPa"; return 0.00390625;
-                case 0x16: unidad = "°C"; return 0.1;
-                case 0x24: unidad = "fallas"; return 1;
-                case 0x2F: unidad = "%"; return 0.01;
-                default: return 1;
-            }
+            // Sin signo
+            U(0x01, 1, ""); U(0x02, 0.1, ""); U(0x03, 0.01, ""); U(0x04, 0.001, ""); U(0x05, 0.0000305, ""); U(0x06, 0.000305, "");
+            U(0x07, 0.25, "rpm"); U(0x08, 0.01, "km/h"); U(0x09, 1, "km/h");
+            U(0x0A, 0.122, "mV"); U(0x0B, 0.001, "V"); U(0x0C, 0.01, "V"); U(0x0D, 0.00390625, "mA"); U(0x0E, 0.001, "A"); U(0x0F, 0.01, "A");
+            U(0x10, 1, "ms"); U(0x11, 100, "ms"); U(0x12, 1, "s");
+            U(0x13, 0.001, "ohm"); U(0x14, 1, "ohm"); U(0x15, 1000, "ohm");
+            U(0x16, 0.1, "°C", -40);
+            U(0x17, 0.01, "kPa"); U(0x18, 0.0117, "kPa"); U(0x19, 0.079, "kPa"); U(0x1A, 1, "kPa"); U(0x1B, 10, "kPa");
+            U(0x1C, 0.01, "°"); U(0x1D, 0.5, "°"); U(0x1E, 0.0000305, "lambda"); U(0x1F, 0.05, "aire/combustible"); U(0x20, 0.00390625, "");
+            U(0x21, 0.001, "Hz"); U(0x22, 1, "Hz"); U(0x23, 1000, "Hz"); U(0x24, 1, ""); U(0x25, 1, "km");
+            U(0x27, 0.01, "g/s"); U(0x28, 1, "g/s"); U(0x2F, 0.01, "%"); U(0x30, 0.001526, "%"); U(0x34, 1, "min"); U(0x35, 10, "ms"); U(0x39, 0.01, "%", -327.68);
+            U(0x26, 0.1, "mV"); U(0x29, 0.25, "Pa/s"); U(0x2A, 0.001, "kg/h"); U(0x2B, 1, "cambios"); U(0x2C, 0.01, "g"); U(0x2D, 0.01, "mg"); U(0x31, 0.001, "l");
+            U(0x32, 0.0000305, "pulgadas"); U(0x33, 0.00024414, "lambda"); U(0x36, 0.01, "g"); U(0x37, 0.1, "g"); U(0x38, 1, "g"); U(0x3A, 0.001, "g"); U(0x3B, 0.0001, "g");
+            U(0x3C, 0.1, "µs"); U(0x3D, 0.01, "mA"); U(0x3E, 0.00006103516, "mm"); U(0x3F, 0.01, "l"); U(0x40, 1, "ppm"); U(0x41, 0.01, "µA");
+            // Con signo
+            U(0x81, 1, ""); U(0x82, 0.1, ""); U(0x83, 0.01, ""); U(0x84, 0.001, ""); U(0x85, 0.0000305, ""); U(0x86, 0.000305, "");
+            U(0x8A, 0.122, "mV"); U(0x8B, 0.001, "V"); U(0x8C, 0.01, "V"); U(0x8D, 0.00390625, "mA"); U(0x8E, 0.001, "A"); U(0x90, 1, "ms");
+            U(0x96, 0.1, "°C"); U(0x9C, 0.01, "°"); U(0x9D, 0.5, "°"); U(0xA8, 1, "g/s"); U(0xAF, 0.01, "%"); U(0xB0, 0.003052, "%");
+            U(0x87, 1, "ppm"); U(0x99, 0.1, "kPa"); U(0xA9, 0.25, "Pa/s"); U(0xAD, 0.01, "mg"); U(0xAE, 0.1, "mg"); U(0xB1, 2, "mV/s");
+            U(0xFC, 0.01, "kPa"); U(0xFD, 0.001, "kPa"); U(0xFE, 0.25, "Pa");
+        }
+
+        // Cuántas fallas de encendido son un problema. Unas pocas sueltas las tiene cualquier motor sano: una Honda real informó hasta 5.
+        // El promedio de los últimos 10 recorridos pesa más, porque quiere decir que se repite. Son límites de criterio, no de la norma.
+        public const double MuchasFallas = 10, MuchisimasFallas = 50;
+        public static string NivelFallas(double promedio, double ultimo)
+        {
+            if (promedio >= MuchasFallas || ultimo >= MuchisimasFallas) return "problema";
+            return ultimo >= MuchasFallas ? "atencion" : "ok";
         }
 
         public static List<Prueba06> Desde(byte[] d)
@@ -92,9 +110,10 @@ namespace McKayCarScan
                 int mid = d[i], tid = d[i + 1], uas = d[i + 2];
                 bool conSigno = uas >= 0x80;
                 double v = Num(d[i + 3], d[i + 4], conSigno), mn = Num(d[i + 5], d[i + 6], conSigno), mx = Num(d[i + 7], d[i + 8], conSigno);
-                string unidad;
-                double esc = Escala(uas, out unidad);
-                var p = new Prueba06 { Mid = mid, Tid = tid, Uas = uas, Valor = v * esc, Min = mn * esc, Max = mx * esc, Pasa = v >= mn && v <= mx, Nombre = NombreMid(mid) };
+                Uas un;
+                if (!Unidades.TryGetValue(uas, out un)) un = new Uas { Escala = 1, Unidad = "" };
+                string unidad = un.Unidad;
+                var p = new Prueba06 { Mid = mid, Tid = tid, Uas = uas, Valor = v * un.Escala + un.Suma, Min = mn * un.Escala + un.Suma, Max = mx * un.Escala + un.Suma, Pasa = v >= mn && v <= mx, Nombre = NombreMid(mid) };
                 if (mid >= 0xA2 && mid <= 0xAD) p.Cilindro = mid - 0xA1;
                 // Según la norma, después de borrar los errores todo queda en cero hasta que la prueba se hace. No es que haya dado bien.
                 p.SinHacer = d[i + 3] == 0 && d[i + 4] == 0 && d[i + 5] == 0 && d[i + 6] == 0 && d[i + 7] == 0 && d[i + 8] == 0;
@@ -106,8 +125,8 @@ namespace McKayCarScan
                 }
                 else if (p.EsConteoFallas)
                 {
-                    p.Detalle = string.Format("{0:N0} fallas de encendido {1}", p.Valor, tid == 0x0C ? "en el último recorrido" : "(promedio de los últimos 10 recorridos)");
-                    p.Pasa = p.Valor == 0;
+                    p.Detalle = string.Format("{0:N0} {1} de encendido {2}", p.Valor, p.Valor == 1 ? "falla" : "fallas", tid == 0x0C ? "en el último recorrido" : "(promedio de los últimos 10 recorridos)");
+                    p.Pasa = p.Valor < MuchasFallas;
                 }
                 else
                 {

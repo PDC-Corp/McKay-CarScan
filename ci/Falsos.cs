@@ -206,6 +206,39 @@ namespace McKayCarScan
         public bool ConCabeceras { get { return cab; } }
     }
 
+    // Repite un auto real grabado entero (ci/datos/honda-odyssey-2023.tsv). Lo que no está grabado contesta NO DATA.
+    public class CanalGrabado : ICanal
+    {
+        readonly Dictionary<string, string> d = new Dictionary<string, string>();
+        string cola = "";
+        public readonly Dictionary<string, string> Fijas = new Dictionary<string, string>();   // para completar o cambiar algo a mano
+        public CanalGrabado(string archivo)
+        {
+            foreach (var l in System.IO.File.ReadAllLines(archivo))
+            {
+                if (l.Length == 0 || l[0] == '#') continue;
+                int i = l.IndexOf('\t');
+                d[l.Substring(0, i)] = l.Substring(i + 1).Replace("|", "\r");
+            }
+        }
+        public string Descripcion { get { return "Auto real grabado"; } }
+        public bool Termino { get { return true; } }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        public string Vaciar() { cola = ""; return ""; }
+        public string LeerHastaPrompt(int ms) { string r = cola; cola = ""; return r.Replace(">", ""); }
+        public void Escribir(string t)
+        {
+            string c = t.Trim(), v;
+            if (c.StartsWith("AT", StringComparison.Ordinal) && !Fijas.ContainsKey(c) && !d.ContainsKey(c)) v = "OK";
+            else if (!Fijas.TryGetValue(c, out v) && !d.TryGetValue(c, out v)) v = "NO DATA";
+            cola = v + "\r\r>";
+        }
+    }
+
     // Contesta a cada pedido con una respuesta leída de un auto real (ci/datos/obdb-lecturas.tsv)
     public class CanalLecturas : ICanal
     {
