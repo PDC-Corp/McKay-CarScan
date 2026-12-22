@@ -8,6 +8,8 @@
   </WindowChrome.WindowChrome>
   <Window.Resources>
 {{ESTILOS}}
+    <!-- La esquina entre las dos barras de desplazamiento -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="{{SRF}}"/>
     <Style x:Key="Campo" TargetType="TextBox">
       <Setter Property="Background" Value="{{SRF}}"/>
       <Setter Property="Foreground" Value="{{INK}}"/>
@@ -582,7 +584,7 @@
                       <ItemsControl x:Name="icManejo" ItemTemplate="{StaticResource TplHallazgo}"/>
                     </StackPanel>
                   </ContentControl>
-                <UniformGrid x:Name="ugRelojes" Columns="4" Margin="0,0,14,14" Visibility="Collapsed"/>
+                <UniformGrid x:Name="ugRelojes" Columns="4" Margin="0,0,14,4" Visibility="Collapsed"/>
                 <ContentControl x:Name="bxGraficoVivo" Style="{StaticResource Card}" Margin="0,0,14,14" Visibility="Collapsed">
                   <StackPanel>
                     <TextBlock Text="Cómo vino variando" Style="{StaticResource H2}" Margin="0,0,0,10"/>

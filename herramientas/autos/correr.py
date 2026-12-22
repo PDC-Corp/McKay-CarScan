@@ -1,5 +1,5 @@
 import sys,json,subprocess,time
-sys.path.insert(0,'/tmp/s3'); from autos import *
+sys.path.insert(0,'.'); from autos import *
 W,N,O=sys.argv[1],sys.argv[2],sys.argv[3]
 import os
 SO=os.environ.get('SONDA')
@@ -8,6 +8,6 @@ for k in sys.argv[4:]:
     if SO: op['sonda']=SO; op['top']=int(os.environ.get('TOP','30'))
     if os.environ.get('PTS'): op['puntos']=json.loads(os.environ['PTS'])
     if os.environ.get('REC'): op['rec']=json.loads(os.environ['REC'])
-    r=subprocess.run(['python3','-I','/tmp/s3/estudio3.py',f[k],f'{O}/{k}{os.environ.get("SUF","")}.png',W,N,json.dumps(op)],capture_output=True,text=True)
+    r=subprocess.run(['python3','-I','./estudio3.py',f[k],f'{O}/{k}{os.environ.get("SUF","")}.png',W,N,json.dumps(op)],capture_output=True,text=True)
     z=[l for l in (r.stdout+r.stderr).splitlines() if any(q in l for q in('Error','error','chapa','faltan','MATS','xxx','SONDA'))]
     print(k,'%.0fs'%(time.time()-t),*(['\n'+l for l in z if 'INFO' not in l] if SO else [z[-4:]]),flush=True)

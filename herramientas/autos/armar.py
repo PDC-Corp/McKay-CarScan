@@ -1,18 +1,18 @@
 # Arma las imágenes de la app (vidriera oscura + auto) y las tablas
 import sys,json,os
-sys.path.insert(0,'/tmp/s3'); from datos import *
+sys.path.insert(0,'.'); from datos import *
 from PIL import Image
 import numpy as np
-AP='/home/claude/mckay-carscan/app/datos/'; os.makedirs(AP+'autos',exist_ok=True); W,H=1280,720; h=round(W*.52); Y=34
+AP='../../app/datos/'; os.makedirs(AP+'autos',exist_ok=True); W,H=1280,720; h=round(W*.52); Y=34
 y,x=np.mgrid[0:H,0:W].astype(np.float32); r=np.hypot((x-W*.5)/(W*.56),(y-H*.76)/(H*.34)); r=np.clip(r,0,1); t=(1-r)**1.6
 a=np.array([0x15,0x1A,0x1F],np.float32); b=np.array([0x36,0x44,0x51],np.float32); F=a+(b-a)*t[...,None]
 rng=np.random.default_rng(1); F=np.where(t[...,None]>0,F+rng.uniform(-.5,.5,(H,W,1)),F)
 fondo=Image.fromarray(np.clip(F+.5,0,255).astype(np.uint8)).convert('RGBA')
-anc=json.load(open('/tmp/s3/anclas.json')); DEF={'caja':[.497,.69],'escape':[.375,.70],'red':[.466,.455]}
+anc=json.load(open('./anclas.json')); DEF={'caja':[.497,.69],'escape':[.375,.70],'red':[.466,.455]}
 filas=[]; falta=[]
 for id_,et,k,nom,aut,lic,uid in DIS:
-    src='/tmp/r3d/mb.png' if k=='mb' else f'/tmp/s3/fin/{k}.png'
-    if not os.path.exists(src): falta.append(k); src=f'/tmp/s3/b1/{k}.png'
+    src='./fin/mb.png' if k=='mb' else f'./fin/{k}.png'
+    if not os.path.exists(src): falta.append(k); src=f'./b1/{k}.png'
     if not os.path.exists(src): continue
     im=Image.open(src).convert('RGBA').resize((W,h),Image.LANCZOS); al=np.array(im).astype(np.float32)
     # la sombra se difumina hacia los bordes para que no se vea el corte de la imagen

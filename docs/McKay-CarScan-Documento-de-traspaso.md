@@ -174,4 +174,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Unidades del modo 06:** tabla completa de la norma, con signo y corrimiento. No cambia si la prueba pasa o no.
   - **Se sacó lo que no informaba nada:** las luces en gris del tablero, los módulos que no se consultan del mapa, el verde de «Comunicación entre módulos» y el dibujo del motor cuando el auto no cuenta las fallas por cilindro.
   - **Honda Odyssey 2023 real** (`ci/datos/honda-odyssey-2023.tsv`, `CanalGrabado`): grabación pública de wtfault-scanner. Le falta el `0101`. Es un auto sano que informa 5, 1, 1, 1, 2 y 3 fallas sueltas.
+- **0.6.1 — Autos con imagen y estilo «vidriera» (rama `autos-reales-0.6.1`, sale de `correcciones-0.6`):**
+  - **29 imágenes** en `app/datos/autos/*.jpg` (1280×720, con el fondo del color de las tarjetas). `app/datos/autos.tsv` tiene los puntos de cada zona y los créditos; `app/datos/disenos.tsv` dice qué imagen le toca a cada modelo y año.
+  - **`Imagenes.cs`** elige la imagen: la que marcó la persona (`AutoReconocido.Forma`, sexta columna de `autos.tsv` del usuario), la del modelo o la de la forma. Si falta el archivo, `Dibujos.Auto` usa el plano de antes.
+  - **«Cambiar el modelo»** muestra cómo queda y deja elegir la forma (por ejemplo, cabina simple).
+  - **Colores nuevos** (fondo casi negro) y listas desplegables oscuras.
+  - **Cómo se hicieron:** `herramientas/autos/` (Blender como paquete de Python). Los modelos 3D no están en el repo.
+  - **Licencias:** en `ATRIBUCIONES.txt`. Clio sedán, Golf Variant, las dos Saveiro y el Vento son «no comercial»: si la app se vende, hay que cambiarlas. EcoSport y Kangoo las consiguió Juan.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

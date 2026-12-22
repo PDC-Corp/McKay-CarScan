@@ -1,4 +1,4 @@
-D='/mnt/user-data/uploads/Downloads/'; M='/home/claude/modelos/'; f=dict(l.strip().split(' ',1) for l in open('/tmp/s3/lista.txt'))
+f=dict(l.strip().split(' ',1) for l in open('./lista.txt'))
 CAR={'Carro_Interno':'I','Carro_Plastico*':'N','Carro_Pneu*':'B','Carro_Metal_Preto*':'AO','Carro_Cromado':'C','Carro_Metal_Farol*':'RF','Carro_Freio*':'AO','Carro_Disco_Freio*':'AO','Carro_Espelhos':'RF','Carro_Vidros_Vermelhos':'VR','Carro_Vidro_Vermelho*':'R','Carro_Metal_Vermelho*':'R'}
 A={
 '206':(-1,3.835,{**CAR,'Carro_Pintura':'P:rojo','Carro_Vidros':'V','Carro_Roda':'A','FrontColor':'N'}),
@@ -33,8 +33,8 @@ A={
 'mb':(0,5.29,{}),
 'renegade':(-1,4.24,{**CAR,'Carro_Pintura':'P:naranja','Carro_Vidros':'V'}),
 }
-EX={'bora':{'sacar':['etk_wheel','BoraVR6_wheel','black-material','BoraVR6_steer'],'sube':.135,'ruedas':{'src':'/tmp/s3/r_bora.blend','xd':1.337,'xt':-1.219,'y':.755,'d':.63},'objs':{'BoraVR6_lights_misc':'R','=BoraVR6_lights_misc-material':{'c':[.5,.15,.01],'r':.6,'s':.1},'ton-material':{'c':[.42,.006,.006],'r':1,'s':0,'e':.12},'BoraVR6_lights_glass':'R','taillight':'R','reverselight':'R','BoraVR6_headlight':'RF','BoraVR6_lights_misc-material.006':'RF'}},
-'gol':{'sube':.17,'ruedas':{'src':'/tmp/s3/r_up.blend','xd':1.17,'xt':-1.30,'y':.70,'d':.585}},
+EX={'bora':{'sacar':['etk_wheel','BoraVR6_wheel','black-material','BoraVR6_steer'],'sube':.135,'ruedas':{'src':'./r_bora.blend','xd':1.337,'xt':-1.219,'y':.755,'d':.63},'objs':{'BoraVR6_lights_misc':'R','=BoraVR6_lights_misc-material':{'c':[.5,.15,.01],'r':.6,'s':.1},'ton-material':{'c':[.42,.006,.006],'r':1,'s':0,'e':.12},'BoraVR6_lights_glass':'R','taillight':'R','reverselight':'R','BoraVR6_headlight':'RF','BoraVR6_lights_misc-material.006':'RF'}},
+'gol':{'sube':.17,'ruedas':{'src':'./r_up.blend','xd':1.17,'xt':-1.30,'y':.70,'d':.585}},
 'hsc':{'rot':[180,0,0],'eje':'x','objs':{'d glass':'VO','chrome':'C','glass__0':'VC','glass02':'VC','glass03':'VC','r glass':'R','red l':'R','o glass':'OR','orange':'OR','gum06':'P:blanco','gum11':'B','gum335':'B','gum336':'B','gum337':'B','object05':'I','_int__':'I','object12':'AO','object13':'AO','object14':'AO','object15':'AO','d glass_':'VO'}},
 'scenic':{'objs':{'=Object_67':'N','=Object_114':'N','=Object_59':'NB','=Object_139':'P:bronce'}},
 'transit':{'dist':1.06,'objs':{'glasswindow_window':{'c':[.006,.006,.007],'r':.4}}},

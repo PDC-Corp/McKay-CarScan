@@ -716,7 +716,7 @@ function New-Relojes {
         $r = New-Object McKayCarScan.Reloj($d[1], [double]$d[2], [double]$d[3], [double[]]$d[4], [string[]]$d[5])
         $r.Height = 170
         $card = New-Object System.Windows.Controls.ContentControl
-        $card.Style = $Win.FindResource('Card'); $card.Margin = '0,0,10,0'; $card.Padding = '8,10'; $card.Content = $r
+        $card.Style = $Win.FindResource('Card'); $card.Margin = '0,0,10,10'; $card.Padding = '8,10'; $card.Content = $r
         [void]$ui.ugRelojes.Children.Add($card)
         $script:Relojes[$d[0]] = $r
     }
@@ -964,7 +964,8 @@ McKay CarScan es software libre (GPL-3.0). Copyright (c) 2026 PDC.
 • Base de códigos de falla: OBDex (github.com/foerbsnavi/OBDex), dominio público (CC0 1.0). Traducida al español para esta app.
 • Ideas y forma de leer las respuestas del ELM327: python-OBD (brendan-w) y pyobd (barracuda-fsh), GPL-2.0. El código de McKay CarScan es propio, escrito a partir de las normas públicas SAE J1979, ISO 15765-4 y la hoja de datos del ELM327.
 • Pruebas con autos simulados: ELM327-emulator (Ircama), CC BY-NC-SA 4.0. Se usa solo en las pruebas automáticas; no va dentro de la app.
-• Diseño, ventana y forma de trabajo: McKay System (PDC).
+• Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab por Ddiaz Design, tonielpro520, Asadawut.Kaewma, Merc_TV y otros. Autores, enlaces y licencias en ATRIBUCIONES.txt. No llevan la licencia de la app.
+• Diseño, ventana y forma de trabajo: PDC.
 
 Lo que la app muestra es lo que las computadoras del auto informan por OBD-II. No reemplaza la revisión de un mecánico.
 Windows y Microsoft Edge son marcas de Microsoft. McKay CarScan no está afiliada a Microsoft ni a ninguna marca de autos.

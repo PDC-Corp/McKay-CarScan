@@ -10,7 +10,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Resumen visual**: dibujo del auto (sedán, hatchback o pickup) con las zonas coloreadas según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
+- **Resumen visual**: imagen de referencia del auto (29 modelos; cada auto de la lista usa el suyo o el más parecido) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
 - **Relojes y gráficos**: RPM, velocidad, temperatura y batería con aguja; gráfico en vivo; gráficos del recorrido en la prueba de manejo.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
@@ -20,9 +20,10 @@ La app solo lee. No borra errores ni modifica el auto.
 
 | Parte | Dónde |
 |---|---|
-| Ventana (WPF, tema Daedalus de McKay System) | `app/McKayCarScan.ps1`, `app/ui/` |
+| Ventana (WPF) | `app/McKayCarScan.ps1`, `app/ui/` |
 | Comunicación con el auto (C# 5, se compila en la PC la primera vez) | `app/core/` |
 | Base de códigos en español | `app/datos/`, armada con `herramientas/armar_codigos.py` |
+| Imágenes de los autos | `app/datos/autos/`, armadas con `herramientas/autos/` |
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
 | Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
 
@@ -36,6 +37,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). La tabla `ci/datos/obdb-lecturas.tsv` conserva esa licencia. Se usa solo en las pruebas, no va dentro de la app.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
-- Diseño: McKay System (PDC).
+- Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.
+- Diseño: PDC.
 
 Copyright (c) 2026 PDC. Licencia GPL-3.0.
