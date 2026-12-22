@@ -86,6 +86,11 @@ for m in bpy.data.materials:
         nt.nodes.clear(); N_=nt.nodes; o_=N_.new('ShaderNodeOutputMaterial'); t=N_.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(*r['vidrio'],1); g=N_.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=0; f=N_.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N_.new('ShaderNodeMixShader')
         for p,q in((f.outputs[0],x.inputs[0]),(t.outputs[0],x.inputs[1]),(g.outputs[0],x.inputs[2]),(x.outputs[0],o_.inputs[0])): nt.links.new(p,q)
         continue
+    if r.get('tex'):
+        n=pr(m); I=n.inputs; lk=I['Base Color'].links[0]; o_=lk.from_socket; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1
+        ga=nt.nodes.new('ShaderNodeGamma'); ga.inputs[1].default_value=r.get('g',.6); nt.links.new(o_,ga.inputs[0]); nt.links.new(ga.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(*r['tex'],1); nt.links.new(mx.outputs[2],I['Base Color'])
+        for l in list(I['Alpha'].links): nt.links.remove(l)
+        I['Alpha'].default_value=1; I['Metallic'].default_value=r.get('m',.85); I['Roughness'].default_value=r.get('r',.3); I['Coat Weight'].default_value=1; I['Coat Roughness'].default_value=.02; continue
     n=pr(m)
     if n is None:
         nt.nodes.clear(); n=nt.nodes.new('ShaderNodeBsdfPrincipled'); o_=nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(n.outputs[0],o_.inputs[0])
