@@ -208,6 +208,9 @@
           <RadioButton x:Name="navHistorial" Style="{StaticResource Nav}" GroupName="nav" Tag="pgHistorial">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE81C;" FontSize="14" Margin="0,0,12,0"/><TextBlock Text="Historial"/></StackPanel>
           </RadioButton>
+          <RadioButton x:Name="navAutos" Style="{StaticResource Nav}" GroupName="nav" Tag="pgAutos">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE804;" FontSize="14" Margin="0,0,12,0"/><TextBlock Text="Autos"/></StackPanel>
+          </RadioButton>
         </StackPanel>
         <Border Grid.Row="1" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Margin="10,0,10,8" Padding="0,6,0,0">
           <RadioButton x:Name="navAjustes" Style="{StaticResource Nav}" GroupName="nav" Tag="pgAjustes">
@@ -430,11 +433,21 @@
                                 <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Height="32" Margin="0,0,8,0"/>
                                 <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" Height="32" Margin="0,0,0,0"/>
                               </WrapPanel>
-                              <Border Grid.Column="1" CornerRadius="12" Background="{{SRF}}" VerticalAlignment="Center" Margin="4,0,0,0">
-                                <Image x:Name="imgElegir" Width="256" Height="144" Stretch="Uniform" Margin="2" RenderOptions.BitmapScalingMode="HighQuality"/>
-                              </Border>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Border CornerRadius="12" Background="{{SRF}}">
+                                  <Image x:Name="imgElegir" Width="256" Height="144" Stretch="Uniform" Margin="2" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <TextBlock x:Name="txtElegirEs" Width="256" FontSize="11.5" TextWrapping="Wrap" Margin="2,6,0,0"/>
+                              </StackPanel>
                             </Grid>
                           </StackPanel>
+                        </Border>
+                        <!-- Si la imagen es de este modelo o de uno parecido -->
+                        <Border x:Name="bxCualEs" CornerRadius="9" Padding="12,6" Margin="0,10,0,0" HorizontalAlignment="Left">
+                          <DockPanel>
+                            <TextBlock x:Name="txtCualEsIco" Style="{StaticResource Ico}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtCualEs" FontSize="12.5" TextWrapping="Wrap" Foreground="{{INK2}}"/>
+                          </DockPanel>
                         </Border>
                         <ContentControl x:Name="ccAuto" Height="430" Margin="-16,2,-16,0" Focusable="False"/>
                         <ItemsControl x:Name="icZonas" Margin="0,6,0,0">
@@ -693,6 +706,85 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <TextBlock x:Name="txtHistVacio" Style="{StaticResource Mute}" FontSize="13" Margin="14" Text="Todavía no revisaste ningún auto."/>
+              </Grid>
+            </ContentControl>
+          </Grid>
+
+          <!-- ============ AUTOS: IMÁGENES Y LISTADO DE ARCA ============ -->
+          <Grid x:Name="pgAutos" Visibility="Collapsed" Margin="28,22,28,20">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid>
+              <StackPanel Margin="0,0,330,0">
+                <TextBlock Text="Autos" Style="{StaticResource H1}"/>
+                <TextBlock x:Name="txtAutosSub" Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <RadioButton x:Name="tabFotos" Style="{StaticResource Tab}" GroupName="autos" IsChecked="True" Content="Imágenes"/>
+                <RadioButton x:Name="tabArca" Style="{StaticResource Tab}" GroupName="autos" Content="Listado de ARCA" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Grid>
+            <DockPanel Grid.Row="1" Margin="0,16,0,12">
+              <Button x:Name="btnArcaExcel" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Abrir el Excel" Height="34" VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="Abre el listado completo, con el valor de cada año"/>
+              <WrapPanel>
+                <Grid Width="230" Margin="0,0,8,6">
+                  <TextBox x:Name="txtAutosBuscar" Style="{StaticResource Campo}" Height="34"/>
+                  <TextBlock x:Name="txtAutosPh" Text="Buscar (ej. golf)" Foreground="{{MUTE}}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0"/>
+                </Grid>
+                <ComboBox x:Name="cbAutosMarca" Width="170" Margin="0,0,8,6"/>
+                <ComboBox x:Name="cbArcaModelo" Width="170" Margin="0,0,8,6"/>
+                <ComboBox x:Name="cbArcaAnio" Width="130" Margin="0,0,8,6" ToolTip="Muestra los que existían ese año y su valor de ese año"/>
+                <ComboBox x:Name="cbArcaCarr" Width="190" Margin="0,0,8,6"/>
+                <Button x:Name="btnAutosLimpiar" Style="{StaticResource BtnLink}" Content="Quitar filtros" VerticalAlignment="Center" Margin="4,0,0,6" Visibility="Collapsed"/>
+              </WrapPanel>
+            </DockPanel>
+            <ScrollViewer x:Name="svFotos" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel>
+                <ItemsControl x:Name="icAutos" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
+                          <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold"/>
+                          <Border Background="{{CHIP}}" CornerRadius="7" Padding="8,2" Margin="10,0,0,0"><TextBlock Text="{Binding Cuenta}" FontSize="12" Foreground="{{MUTE}}"/></Border>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Autos}" Focusable="False">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Border Width="226" Background="{{SRF}}" CornerRadius="12" Margin="0,0,10,10" Padding="0,0,0,10">
+                                <StackPanel>
+                                  <Image Source="{Binding Foto, IsAsync=True}" Width="226" Height="127" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                  <TextBlock Text="{Binding Titulo}" FontSize="13" FontWeight="SemiBold" Margin="12,8,12,0" TextWrapping="Wrap"/>
+                                  <TextBlock Text="{Binding Pie}" FontSize="11.5" Foreground="{{MUTE}}" Margin="12,2,12,0"/>
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="txtSinImagen" Style="{StaticResource Mute}" FontSize="12.5" TextWrapping="Wrap" Margin="2,4,0,10"/>
+              </StackPanel>
+            </ScrollViewer>
+            <ContentControl x:Name="ccArca" Grid.Row="2" Style="{StaticResource Card}" Padding="4,6" Visibility="Collapsed">
+              <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <DataGrid x:Name="dgArca" Style="{StaticResource Planilla}">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="110"/>
+                    <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="120"/>
+                    <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="*" MinWidth="170"/>
+                    <DataGridTextColumn Header="Carrocería" Binding="{Binding Carroceria}" Width="150"/>
+                    <DataGridTextColumn Header="Desde" Binding="{Binding Desde}" Width="62"/>
+                    <DataGridTextColumn Header="Hasta" Binding="{Binding Hasta}" Width="62"/>
+                    <DataGridTextColumn Header="Valor" Binding="{Binding ValorTexto}" SortMemberPath="Valor" Width="120"/>
+                    <DataGridTextColumn Header="Del año" Binding="{Binding AnioValorTexto}" SortMemberPath="AnioValor" Width="70"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="txtArcaVacio" Style="{StaticResource Mute}" FontSize="13" Margin="16,48,16,0" Visibility="Collapsed" Text="No hay ninguna versión con esos filtros."/>
+                <TextBlock Grid.Row="1" Style="{StaticResource Mute}" FontSize="11.5" TextWrapping="Wrap" Margin="14,8,14,6" Text="Lista oficial de ARCA para Bienes Personales, período 2025. El valor es el fiscal, en pesos: no es el precio de mercado. Tocá el título de una columna para ordenar."/>
               </Grid>
             </ContentControl>
           </Grid>

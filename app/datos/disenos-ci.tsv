@@ -10,11 +10,13 @@ Volkswagen	Gol Trend	0	*	ci-volkswagen-gol-trend-2015
 Volkswagen	Amarok	2010-2016	*	ci-volkswagen-amarok-2014
 Volkswagen	Amarok	2017-2023	*	ci-volkswagen-amarok-2019
 Volkswagen	Amarok	0	*	ci-volkswagen-amarok-2014
+Volkswagen	Amarok	2024-hoy	*	ci-volkswagen-amarok-2019
 Volkswagen	Suran	2005-2009	*	ci-volkswagen-suran-2008
 Volkswagen	Suran	2010-hoy	*	ci-volkswagen-suran-2015
 Volkswagen	Suran	0	*	ci-volkswagen-suran-2015
 Volkswagen	Fox	*	*	ci-volkswagen-fox-2008
 Volkswagen	Saveiro	2014-2016	*	ci-volkswagen-saveiro-2015
+Volkswagen	Saveiro	2005-2013	*	ci-volkswagen-saveiro-2015
 Volkswagen	Vento	2005-2010	*	ci-volkswagen-vento-2008
 Volkswagen	Vento	2011-2018	*	ci-volkswagen-vento-2014
 Volkswagen	Vento	0	*	ci-volkswagen-vento-2014
@@ -24,17 +26,20 @@ Volkswagen	Voyage	*	*	ci-volkswagen-voyage-2012
 Volkswagen	Taos	*	*	ci-volkswagen-taos-2022
 Chevrolet	Classic	2010-hoy	*	ci-chevrolet-classic-2013
 Chevrolet	Classic	0	*	ci-chevrolet-classic-2013
+Chevrolet	Classic	*	*	ci-chevrolet-classic-2013
 Chevrolet	Corsa	*	hatchback	ci-chevrolet-corsa-2008
 Chevrolet	Cruze	2009-2015	sedan	ci-chevrolet-cruze-2012
 Chevrolet	Cruze	2016-hoy	sedan	ci-chevrolet-cruze-2018
 Chevrolet	Cruze	0	sedan	ci-chevrolet-cruze-2018
 Chevrolet	Onix	2012-2019	*	ci-chevrolet-onix-2017
 Chevrolet	Onix	0	*	ci-chevrolet-onix-2017
+Chevrolet	Onix	*	*	ci-chevrolet-onix-2021
 Chevrolet	Onix Plus	*	*	ci-chevrolet-onix-2021
 Chevrolet	Prisma	*	*	ci-chevrolet-prisma-2015
 Chevrolet	S10	2005-2011	*	ci-chevrolet-s10-2008
 Chevrolet	S10	2012-2023	*	ci-chevrolet-s10-2015
 Chevrolet	S10	0	*	ci-chevrolet-s10-2015
+Chevrolet	S10	*	*	ci-chevrolet-s10-2015
 Chevrolet	Spin	*	*	ci-chevrolet-spin-2015
 Chevrolet	Tracker	2013-2019	*	ci-chevrolet-tracker-2015
 Chevrolet	Tracker	2020-hoy	*	ci-chevrolet-tracker-2021
@@ -51,6 +56,7 @@ Fiat	Siena	0	*	ci-fiat-siena-2008
 Fiat	Strada	2013-2020	*	ci-fiat-strada-2018
 Fiat	Strada	2021-hoy	*	ci-fiat-strada-2022
 Fiat	Strada	0	*	ci-fiat-strada-2022
+Fiat	Strada	*	*	ci-fiat-strada-2018
 Fiat	Toro	*	*	ci-fiat-toro-2018
 Fiat	Uno	2005-2010	*	ci-fiat-uno-2008
 Fiat	Uno	2011-hoy	*	ci-fiat-uno-2014
@@ -71,16 +77,20 @@ Ford	Ranger	2012-2015	*	ci-ford-ranger-2014
 Ford	Ranger	2016-2022	*	ci-ford-ranger-2018
 Ford	Ranger	2023-hoy	*	ci-ford-ranger-2024
 Ford	Ranger	0	*	ci-ford-ranger-2018
+Ford	Ranger	*	*	ci-ford-ranger-2014
 Honda	Fit	*	*	ci-honda-fit-2011
 Honda	HR-V	2015-2021	*	ci-honda-hr-v-2019
 Honda	HR-V	0	*	ci-honda-hr-v-2019
+Honda	HR-V	*	*	ci-honda-hr-v-2019
 Jeep	Renegade	*	*	ci-jeep-renegade-2018
 Jeep	Compass	*	*	ci-jeep-compass-2018
 Nissan	Frontier	2016-hoy	*	ci-nissan-frontier-2018
 Nissan	Frontier	0	*	ci-nissan-frontier-2018
+Nissan	Frontier	*	*	ci-nissan-frontier-2018
 Nissan	Kicks	*	*	ci-nissan-kicks-2019
 Peugeot	2008	2013-2023	*	ci-peugeot-2008-2016
 Peugeot	2008	0	*	ci-peugeot-2008-2016
+Peugeot	2008	*	*	ci-peugeot-2008-2016
 Peugeot	206	*	*	ci-peugeot-206-2005
 Peugeot	208	2013-2019	*	ci-peugeot-208-2015
 Peugeot	208	2020-hoy	*	ci-peugeot-208-2022
@@ -113,3 +123,40 @@ Toyota	Hilux	2021-hoy	*	ci-toyota-hilux-2022
 Toyota	Hilux	0	*	ci-toyota-hilux-2018
 Toyota	SW4	2016-hoy	*	ci-toyota-sw4-2018
 Toyota	SW4	0	*	ci-toyota-sw4-2018
+Toyota	SW4	*	*	ci-toyota-sw4-2018
+Volkswagen	Bora	*	*	ci-volkswagen-bora-2004
+Volkswagen	Golf	*	*	ci-volkswagen-golf-2017
+Chevrolet	Agile	*	*	ci-chevrolet-agile-2012
+Peugeot	307	*	*	ci-peugeot-307-2006
+Peugeot	408	*	*	ci-peugeot-408-2012
+Renault	Mégane	*	*	ci-renault-megane-2006
+BMW	Serie 1	*	*	ci-bmw-serie-1-2008
+BMW	Serie 3	*	*	ci-bmw-serie-3-2014
+BMW	X1	*	*	ci-bmw-x1-2012
+Volkswagen	Polo	*	sedan	ci-volkswagen-voyage-2012
+Volkswagen	Virtus	*	*	ci-volkswagen-polo-2020
+Volkswagen	Nivus	*	*	ci-volkswagen-taos-2022
+Volkswagen	T-Cross	*	*	ci-volkswagen-taos-2022
+Chevrolet	Cruze	2009-2015	hatchback	ci-chevrolet-cruze-2012
+Chevrolet	Cruze	*	hatchback	ci-chevrolet-cruze-2018
+Citroën	C4 Cactus	*	*	ci-peugeot-2008-2016
+Citroën	C3 Aircross	*	*	ci-peugeot-2008-2016
+Fiat	Mobi	*	*	ci-fiat-uno-2014
+Ford	Fiesta	2005-2010	sedan	ci-ford-fiesta-2004
+Ford	Fiesta	*	sedan	ci-ford-fiesta-2012
+Ford	Focus	2005-2008	sedan	ci-ford-focus-2003
+Ford	Focus	2009-2013	sedan	ci-ford-focus-2010
+Ford	Focus	*	sedan	ci-ford-focus-2017
+Ford	Ka	2008-2014	*	ci-ford-ka-2005
+Ford	Maverick	*	*	ci-fiat-toro-2018
+Ford	Bronco Sport	*	*	ci-jeep-renegade-2018
+Ford	Territory	*	*	ci-jeep-compass-2018
+Jeep	Commander	*	*	ci-jeep-compass-2018
+Peugeot	207	*	hatchback	ci-peugeot-206-2005
+Peugeot	3008	*	*	ci-jeep-compass-2018
+Renault	Alaskan	*	*	ci-nissan-frontier-2018
+Renault	Oroch	*	*	ci-fiat-toro-2018
+Renault	Stepway	2005-2014	*	ci-renault-sandero-2010
+Renault	Stepway	*	*	ci-renault-sandero-2018
+Toyota	Yaris	*	sedan	ci-toyota-etios-2015
+Toyota	Yaris Cross	*	*	ci-toyota-corolla-cross-2022

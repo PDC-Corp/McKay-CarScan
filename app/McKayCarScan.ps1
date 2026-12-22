@@ -110,8 +110,8 @@ $Win.Add_StateChanged({
 })
 
 # --- Menú lateral -------------------------------------------------------------------------------------------
-$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAjustes'
-$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navInfo', 'navHistorial', 'navAjustes'
+$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgAjustes'
+$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes'
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
@@ -119,6 +119,7 @@ foreach ($n in $Navs) {
         switch ($s.Tag) {
             'pgInicio' { if ($ui.btnRegistroMostrar.Visibility -eq 'Visible' -and $Ses.Registrador.HayNuevo) { Reset-TarjetaRegistro } }
             'pgHistorial' { Update-Historial }
+            'pgAutos' { if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos } }
             'pgVivo' { Update-ListaVivo }
             'pgAjustes' { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() }
         }
@@ -337,11 +338,28 @@ function Show-Resultado($rv) {
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
 # Imagen del auto: la del modelo reconocido o, si no se sabe cuál es, una de la misma forma
 function Get-Forma($rv) { [McKayCarScan.Imagenes]::De($rv.Auto, (Get-Carroceria $rv)) }
+# Dice con todas las letras si la imagen es de ese modelo, de otra versión o de un auto parecido
+function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [string]$Carr) {
+    $im = [McKayCarScan.Imagenes]::Buscar($Id)
+    if (-not $im) { return $null }
+    $nota = if ($im.EsNota) { " ($($im.EsNota))" } else { '' }
+    $es = if ($im.EsMarca) { "$($im.EsMarca) $($im.EsModelo)" } else { $im.Modelo }
+    switch ([McKayCarScan.Imagenes]::Parecido($Id, $Marca, $Modelo, $Anio, $Carr)) {
+        'exacto' { [pscustomobject]@{ Nivel = 'ok'; Icono = [string][char]0xE73E; Texto = "Es este modelo: $($im.Modelo)$nota" } }
+        'version' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "Es el mismo modelo, pero otra versión: $($im.Modelo)$nota" } }
+        'parecido' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "Parecido, no es este modelo: la imagen es de un $es" } }
+        default { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = 'Imagen de ejemplo: todavía no sé qué modelo es' } }
+    }
+}
 function Show-Forma($rv, $zonas) {
     $id = Get-Forma $rv
     $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($id, $zonas)
     $im = [McKayCarScan.Imagenes]::Buscar($id)
-    $ui.txtImagenDe.Text = $(if ($im) { "Imagen de referencia ($($im.Modelo)): no es una foto de este auto. " } else { 'Dibujo genérico. ' }) + $(if ($rv.Auto.Reconocido) { '' } else { 'Todavía no sé qué modelo es. ' }) + 'Cada punto toma su color de lo que informó el auto; lo que no se puede leer no lleva punto. Pasá el mouse para ver el detalle.'
+    $anio = 0; [void][int]::TryParse([string]$rv.Auto.Anio, [ref]$anio)
+    $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
+    $ui.bxCualEs.Visibility = if ($q) { 'Visible' } else { 'Collapsed' }
+    if ($q) { $n = Get-Nivel $q.Nivel; $ui.bxCualEs.Background = $n.Fondo; $ui.txtCualEsIco.Foreground = $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
+    $ui.txtImagenDe.Text = $(if ($im) { 'La imagen es una ilustración, no es una foto de este auto. ' } else { 'Dibujo genérico. ' }) + 'Cada punto toma su color de lo que informó el auto; lo que no se puede leer no lleva punto. Pasá el mouse para ver el detalle.'
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {
@@ -393,6 +411,9 @@ function Update-VistaPrevia {
         if ($x) { $x } elseif ($m) { [McKayCarScan.Imagenes]::DeLaForma($m.Carroceria) } else { '' }
     } else { '' }
     $ui.imgElegir.Source = if ($id) { [McKayCarScan.Imagenes]::Foto($id) } else { $null }
+    $q = if ($id -and $ui.cbModelo.SelectedItem) { Get-CualEs $id ([string]$ui.cbMarca.SelectedItem) ([string]$ui.cbModelo.SelectedItem) $(if ($script:Revision) { $x0 = 0; [void][int]::TryParse($script:Revision.AnioModelo, [ref]$x0); $x0 } else { 0 }) $(if ($ui.cbMotorModelo.SelectedItem -and $ui.cbMotorModelo.SelectedItem.Tag) { $ui.cbMotorModelo.SelectedItem.Tag.Carroceria } else { '' }) } else { $null }
+    $ui.txtElegirEs.Text = if ($q) { $q.Texto } else { '' }
+    if ($q) { $ui.txtElegirEs.Foreground = (Get-Nivel $q.Nivel).Tinta }
 }
 $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = 'Automática, según el modelo'; $it.Tag = ''; [void]$ui.cbForma.Items.Add($it)
 foreach ($x in @([McKayCarScan.Imagenes]::Todas | Where-Object { -not $_.Aparte })) { $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $x.Etiqueta; $it.Tag = $x.Id; [void]$ui.cbForma.Items.Add($it) }
@@ -954,6 +975,91 @@ $ui.lstHistorial.Add_MouseDoubleClick($abrirHist)
 $ui.btnHistAbrir.Add_Click($abrirHist)
 $ui.btnHistCarpeta.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Historial]::Carpeta) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Historial]::Carpeta) })
 
+# --- Autos: imágenes por modelo y listado de ARCA -------------------------------------------------------------
+$TodasMarcas = 'Todas las marcas'; $TodosModelos = 'Todos los modelos'; $TodosAnios = 'Todos los años'; $TodasCarr = 'Todas las carrocerías'
+$script:LlenandoAutos = $false; $script:ArcaLista = $false
+function Set-Opciones($cb, [string]$Primera, $Opciones, [string]$Elegida) {
+    $cb.Items.Clear(); [void]$cb.Items.Add($Primera)
+    foreach ($o in $Opciones) { [void]$cb.Items.Add([string]$o) }
+    $cb.SelectedItem = if ($Elegida -and $cb.Items.Contains($Elegida)) { $Elegida } else { $Primera }
+}
+function Get-Opcion($cb) { if ($cb.SelectedIndex -le 0) { '' } else { [string]$cb.SelectedItem } }
+# Al cambiar de pestaña se rearman las marcas; se conserva la elegida si también está en la otra
+function Update-PestanaAutos {
+    $arca = [bool]$ui.tabArca.IsChecked
+    if ($arca -and -not $script:ArcaLista) {
+        [McKayCarScan.Catalogo]::CargarArca((Join-Path $AppDir 'datos\arca.tsv')); $script:ArcaLista = $true
+    }
+    $script:LlenandoAutos = $true
+    try {
+        Set-Opciones $ui.cbAutosMarca $TodasMarcas $(if ($arca) { [McKayCarScan.Catalogo]::Distintos('marca', '') } else { [McKayCarScan.Catalogo]::MarcasConImagen() }) (Get-Opcion $ui.cbAutosMarca)
+        if ($arca) {
+            Set-Opciones $ui.cbArcaModelo $TodosModelos $(if (Get-Opcion $ui.cbAutosMarca) { [McKayCarScan.Catalogo]::Distintos('modelo', (Get-Opcion $ui.cbAutosMarca)) }) (Get-Opcion $ui.cbArcaModelo)
+            if (-not $ui.cbArcaAnio.Items.Count) { Set-Opciones $ui.cbArcaAnio $TodosAnios (2025..2001) '' }
+            if (-not $ui.cbArcaCarr.Items.Count) { Set-Opciones $ui.cbArcaCarr $TodasCarr ([McKayCarScan.Catalogo]::Distintos('carroceria', '')) '' }
+        }
+    } finally { $script:LlenandoAutos = $false }
+    foreach ($n in 'cbArcaModelo', 'cbArcaAnio', 'cbArcaCarr', 'btnArcaExcel', 'ccArca') { $ui[$n].Visibility = if ($arca) { 'Visible' } else { 'Collapsed' } }
+    $ui.cbArcaModelo.IsEnabled = [bool](Get-Opcion $ui.cbAutosMarca)
+    $ui.svFotos.Visibility = if ($arca) { 'Collapsed' } else { 'Visible' }
+    Update-Autos
+}
+function Update-Autos {
+    if ($script:LlenandoAutos) { return }
+    $texto = $ui.txtAutosBuscar.Text.Trim(); $marca = Get-Opcion $ui.cbAutosMarca
+    $filtra = [bool]($texto -or $marca)
+    if ($ui.tabArca.IsChecked) {
+        $anio = 0; [void][int]::TryParse((Get-Opcion $ui.cbArcaAnio), [ref]$anio)
+        $filtra = $filtra -or $anio -or (Get-Opcion $ui.cbArcaCarr)
+        $orden = @($ui.dgArca.Items.SortDescriptions)
+        $l = [McKayCarScan.Catalogo]::Buscar($texto, $marca, (Get-Opcion $ui.cbArcaModelo), $anio, (Get-Opcion $ui.cbArcaCarr))
+        $ui.dgArca.ItemsSource = $l
+        if ($orden.Count) {      # al filtrar se mantiene el orden elegido
+            foreach ($o in $orden) { $ui.dgArca.Items.SortDescriptions.Add($o); foreach ($c in $ui.dgArca.Columns) { $q = if ($c.SortMemberPath) { $c.SortMemberPath } else { $c.Binding.Path.Path }; if ($q -eq $o.PropertyName) { $c.SortDirection = $o.Direction } } }
+        }
+        $ui.txtArcaVacio.Visibility = if ($l.Count) { 'Collapsed' } else { 'Visible' }
+        $total = [McKayCarScan.Catalogo]::CantidadArca
+        $ui.txtAutosSub.Text = if ($filtra) { "$($l.Count.ToString('N0', $Es)) de $($total.ToString('N0', $Es)) versiones." } else { "$($total.ToString('N0', $Es)) versiones de autos y pickups, con su valor fiscal." }
+    } else {
+        $g = @([McKayCarScan.Catalogo]::Grupos($texto, $marca))
+        $n = 0; foreach ($x in $g) { $n += $x.Autos.Count }
+        $ui.icAutos.ItemsSource = $g
+        $nTxt = if ($n -eq 1) { '1 imagen' } else { "$n imágenes" }; $mTxt = if ($g.Count -eq 1) { '1 modelo' } else { "$($g.Count) modelos" }
+        $ui.txtAutosSub.Text = if (-not $n) { 'No hay ninguna imagen con ese nombre.' } else { "$nTxt de $mTxt. Son ilustraciones, no fotos." }
+        $falta = @([McKayCarScan.Catalogo]::SinImagenPropia())
+        $ui.txtSinImagen.Text = if ($filtra -or -not $falta.Count) { '' } else { "Todavía sin imagen de ese modelo ($($falta.Count)), se muestra uno parecido: $($falta -join ', ')." }
+    }
+    $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }
+    $ui.btnAutosLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
+}
+$Es = New-Object System.Globalization.CultureInfo 'es-AR'
+# Mientras se escribe se espera un momento, para no buscar en cada letra
+$RelojAutos = New-Object System.Windows.Threading.DispatcherTimer; $RelojAutos.Interval = [TimeSpan]::FromMilliseconds(220)
+$RelojAutos.Add_Tick({ $RelojAutos.Stop(); Update-Autos })
+$ui.txtAutosBuscar.Add_TextChanged({ $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }; $RelojAutos.Stop(); $RelojAutos.Start() })
+$ui.cbAutosMarca.Add_SelectionChanged({
+    if ($script:LlenandoAutos) { return }
+    if ($ui.tabArca.IsChecked) {
+        $script:LlenandoAutos = $true
+        try { Set-Opciones $ui.cbArcaModelo $TodosModelos $(if (Get-Opcion $ui.cbAutosMarca) { [McKayCarScan.Catalogo]::Distintos('modelo', (Get-Opcion $ui.cbAutosMarca)) }) '' } finally { $script:LlenandoAutos = $false }
+        $ui.cbArcaModelo.IsEnabled = [bool](Get-Opcion $ui.cbAutosMarca)
+    }
+    Update-Autos
+})
+foreach ($n in 'cbArcaModelo', 'cbArcaAnio', 'cbArcaCarr') { $ui[$n].Add_SelectionChanged({ Update-Autos }) }
+$ui.tabFotos.Add_Checked({ Update-PestanaAutos }); $ui.tabArca.Add_Checked({ Update-PestanaAutos })
+$ui.btnAutosLimpiar.Add_Click({
+    $script:LlenandoAutos = $true
+    try { $ui.txtAutosBuscar.Text = ''; foreach ($n in 'cbAutosMarca', 'cbArcaModelo', 'cbArcaAnio', 'cbArcaCarr') { if ($ui[$n].Items.Count) { $ui[$n].SelectedIndex = 0 } } } finally { $script:LlenandoAutos = $false }
+    $RelojAutos.Stop(); Update-PestanaAutos
+})
+$ui.btnArcaExcel.Add_Click({
+    # Se abre una copia: si se cambia algo, el listado de la app queda igual
+    $x = Join-Path $AppDir 'datos\Autos y camionetas Argentina 2025.xlsx'; $c = Join-Path $env:TEMP 'Autos y camionetas Argentina 2025.xlsx'
+    try { Copy-Item $x $c -Force -ErrorAction Stop } catch { }
+    try { Start-Process $(if (Test-Path $c) { $c } else { $x }) } catch { $ui.txtAutosSub.Text = 'No encontré ningún programa para abrir el Excel. El listado completo está acá abajo.' }
+})
+
 # --- Ajustes y créditos -------------------------------------------------------------------------------------
 $ui.btnRegistro.Add_Click({ $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() })
 $ui.btnRegistroCopias.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Sesion]::CarpetaCopias) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Sesion]::CarpetaCopias) })
@@ -964,8 +1070,9 @@ McKay CarScan es software libre (GPL-3.0). Copyright (c) 2026 PDC.
 • Base de códigos de falla: OBDex (github.com/foerbsnavi/OBDex), dominio público (CC0 1.0). Traducida al español para esta app.
 • Ideas y forma de leer las respuestas del ELM327: python-OBD (brendan-w) y pyobd (barracuda-fsh), GPL-2.0. El código de McKay CarScan es propio, escrito a partir de las normas públicas SAE J1979, ISO 15765-4 y la hoja de datos del ELM327.
 • Pruebas con autos simulados: ELM327-emulator (Ircama), CC BY-NC-SA 4.0. Se usa solo en las pruebas automáticas; no va dentro de la app.
-• Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab por Ddiaz Design, tonielpro520, Asadawut.Kaewma, Merc_TV y otros. Autores, enlaces y licencias en ATRIBUCIONES.txt. No llevan la licencia de la app.
-• Otras imágenes de autos, si están instaladas: Carimagery (carimageryapi.com). Son ilustraciones hechas por computadora, no fotos.
+• Imágenes de los autos: ilustraciones hechas a partir de modelos 3D publicados en Sketchfab y 3DExport por Ddiaz Design, tonielpro520, Asadawut.Kaewma, GARAGISTA y otros. Autores, enlaces y licencias en ATRIBUCIONES.txt. No llevan la licencia de la app.
+• Otras imágenes de autos, si están instaladas: Carimagery (carimageryapi.com). También son ilustraciones, no fotos.
+• Listado de autos y pickups con su valor fiscal: ARCA, Bienes Personales, período 2025.
 • Diseño, ventana y forma de trabajo: PDC.
 
 Lo que la app muestra es lo que las computadoras del auto informan por OBD-II. No reemplaza la revisión de un mecánico.
@@ -1228,7 +1335,7 @@ try {
     Test-Que ($rv.Auto.Cilindros -eq 4 -and $ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor de 4 cilindros según el modelo'
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
-    Test-Que ($(if ($ci) { (Get-Forma $rv) -like 'ci-toyota-hilux-*' -and $ui.txtImagenDe.Text -like '*Toyota Hilux 20*no es una foto*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtImagenDe.Text -like '*Hilux 2021*no es una foto*' })) "La Hilux lleva su imagen: $($ui.txtImagenDe.Text)"
+    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2018' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2018*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no es una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6b-hilux-elegida'
     Invoke-Clic $ui.btnElegirModelo
@@ -1255,7 +1362,7 @@ try {
     $ui.pgRevisar.ScrollToVerticalOffset(330)
     $todas = foreach ($e in @('motor', 'problema'), @('bateria', 'ok'), @('airbag', 'ok'), @('red', 'atencion'), @('caja', 'ok'), @('escape', 'atencion'), @('tanque', 'ok'), @('frenos', 'problema')) { $z = New-Object McKayCarScan.ZonaAuto; $z.Id = $e[0]; $z.Nivel = $e[1]; $z.Nombre = $e[0].Substring(0, 1).ToUpper() + $e[0].Substring(1); $z.Detalle = 'prueba'; $z }
     $zz = New-Object 'System.Collections.Generic.List[McKayCarScan.ZonaAuto]'; foreach ($z in $todas) { $zz.Add($z) }
-    foreach ($tipo in 'pickup-amarok', 'pickup-ranger', 'auto3-corsa', 'auto5-palio', 'suv-duster', 'sedan-onix') {
+    foreach ($tipo in 'pickup-ranger', 'auto5-palio', 'suv-mediana', 'sedan-chico') {
         $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($tipo, $zz)
         Save-Captura "6g-forma-$tipo"
     }
@@ -1430,6 +1537,36 @@ try {
     Show-Pagina 'navHistorial'; Wait-Ui 300
     Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2) 'El historial guarda las revisiones'
     Save-Captura '10-historial'
+    Write-Host '--- Autos: imágenes y listado de ARCA'
+    Show-Pagina 'navAutos'; Wait-Ui 1500
+    $total = 0; foreach ($g in $ui.icAutos.ItemsSource) { $total += $g.Autos.Count }
+    Test-Que ($total -eq [McKayCarScan.Imagenes]::Todas.Count -and $ui.txtAutosSub.Text -like "$total imágenes de *") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
+    Test-Que ($ui.txtSinImagen.Text -like 'Todavía sin imagen*') "$($ui.txtSinImagen.Text)"
+    Save-Captura '20-autos'
+    $ui.txtAutosBuscar.Text = 'hilux'; Wait-Ui 700
+    $gh = @($ui.icAutos.ItemsSource)
+    Test-Que ($gh.Count -eq 1 -and $gh[0].Titulo -eq 'Toyota Hilux' -and $gh[0].Cuenta -like '* imágenes') "Buscar «hilux» deja solo la Hilux: $($gh[0].Cuenta)"
+    Save-Captura '20b-autos-hilux'
+    $ui.tabArca.IsChecked = $true; Wait-Ui 700
+    Test-Que ($ui.ccArca.Visibility -eq 'Visible' -and $ui.svFotos.Visibility -eq 'Collapsed' -and @($ui.dgArca.ItemsSource).Count -gt 50) "En el listado, «hilux»: $($ui.txtAutosSub.Text)"
+    Save-Captura '21-arca-hilux'
+    Invoke-Clic $ui.btnAutosLimpiar; Wait-Ui 500
+    Test-Que (@($ui.dgArca.ItemsSource).Count -eq 11936 -and $ui.btnAutosLimpiar.Visibility -eq 'Collapsed') "Sin filtros: $($ui.txtAutosSub.Text)"
+    $ui.cbAutosMarca.SelectedItem = 'Volkswagen'; Wait-Ui 200
+    Test-Que ($ui.cbArcaModelo.IsEnabled -and $ui.cbArcaModelo.Items.Contains('GOLF')) 'Al elegir la marca se pueden elegir sus modelos'
+    $ui.cbArcaModelo.SelectedItem = 'GOLF'; $ui.cbArcaAnio.SelectedItem = '2015'; Wait-Ui 300
+    $lg = @($ui.dgArca.ItemsSource)
+    Test-Que ($lg.Count -gt 3 -and -not @($lg | Where-Object { $_.Marca -ne 'Volkswagen' -or $_.Modelo -ne 'GOLF' -or $_.Desde -gt 2015 -or $_.Hasta -lt 2015 }).Count) "Golf de 2015: $($ui.txtAutosSub.Text)"
+    $col = @($ui.dgArca.Columns | Where-Object { $_.SortMemberPath -eq 'Valor' })[0]
+    $ui.dgArca.Items.SortDescriptions.Add((New-Object System.ComponentModel.SortDescription 'Valor', 'Descending')); $col.SortDirection = 'Descending'; Wait-Ui 200
+    Test-Que ($ui.dgArca.Items[0].Valor -ge $ui.dgArca.Items[1].Valor -and $ui.dgArca.Items[0].Valor -gt 0) "Ordena por valor: $($ui.dgArca.Items[0].Version) $($ui.dgArca.Items[0].ValorTexto)"
+    Save-Captura '21b-arca-golf-2015'
+    $ui.txtAutosBuscar.Text = 'gti'; Wait-Ui 700
+    Test-Que ($ui.dgArca.Items.SortDescriptions.Count -eq 1 -and @($ui.dgArca.ItemsSource).Count -ge 1) 'Al filtrar conserva el orden'
+    $ui.txtAutosBuscar.Text = 'zzz'; Wait-Ui 700
+    Test-Que ($ui.txtArcaVacio.Visibility -eq 'Visible') 'Si no hay nada, lo dice'
+    $ui.tabFotos.IsChecked = $true; Wait-Ui 300; Invoke-Clic $ui.btnAutosLimpiar; Wait-Ui 300
+    Test-Que (@($ui.icAutos.ItemsSource).Count -gt 20) 'Vuelve a la galería completa'
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'
 } catch {

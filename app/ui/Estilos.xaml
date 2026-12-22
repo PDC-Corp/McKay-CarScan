@@ -354,6 +354,105 @@
     </Style>
 
     <!-- Listas con filas redondeadas -->
+    <!-- Pestañas (Imágenes / Listado de ARCA) -->
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{{INK2}}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="t_bg" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="9" Padding="14,7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{ROWH}}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="t_bg" Property="Background" Value="{{ACCT}}"/>
+                <Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACC}}"/>
+                <Setter Property="Foreground" Value="{{INK}}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACCH}}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Planilla: tabla que se ordena tocando el título de la columna -->
+    <Style x:Key="PlanillaTitulo" TargetType="DataGridColumnHeader">
+      <Setter Property="Foreground" Value="{{MUTE}}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="DataGridColumnHeader">
+            <Grid>
+              <Border x:Name="t_h" Background="{{CHIP}}" BorderBrush="{{LINE}}" BorderThickness="0,0,1,1" Padding="10,8">
+                <StackPanel Orientation="Horizontal">
+                  <ContentPresenter VerticalAlignment="Center"/>
+                  <TextBlock x:Name="t_f" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{{ACCH}}"/>
+                </StackPanel>
+              </Border>
+              <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE">
+                <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_h" Property="Background" Value="{{ROWH}}"/></Trigger>
+              <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="t_f" Property="Text" Value="&#xE70E;"/></Trigger>
+              <Trigger Property="SortDirection" Value="Descending"><Setter TargetName="t_f" Property="Text" Value="&#xE70D;"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Planilla" TargetType="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="CanUserAddRows" Value="False"/>
+      <Setter Property="CanUserReorderColumns" Value="False"/>
+      <Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="SelectionMode" Value="Extended"/>
+      <Setter Property="SelectionUnit" Value="FullRow"/>
+      <Setter Property="GridLinesVisibility" Value="All"/>
+      <Setter Property="HorizontalGridLinesBrush" Value="{{LINE}}"/>
+      <Setter Property="VerticalGridLinesBrush" Value="{{LINE}}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="RowBackground" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{{INK}}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="RowHeight" Value="30"/>
+      <Setter Property="EnableRowVirtualization" Value="True"/>
+      <Setter Property="ColumnHeaderStyle" Value="{StaticResource PlanillaTitulo}"/>
+      <Setter Property="CellStyle">
+        <Setter.Value>
+          <Style TargetType="DataGridCell">
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                  <Border x:Name="t_c" Background="Transparent" Padding="10,0"><ContentPresenter VerticalAlignment="Center"/></Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="t_c" Property="Background" Value="{{ACCT}}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="RowStyle">
+        <Setter.Value>
+          <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{{ROWH}}"/></Trigger></Style.Triggers>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Lista" TargetType="ListBox">
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="Background" Value="Transparent"/>

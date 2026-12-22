@@ -266,3 +266,45 @@ Ford	Bronco Sport	2021-2026	2.0 EcoBoost	nafta	4	linea	si	suv	https://en.wikiped
 Jeep	Commander	2022-2026	1.3 Turbo 270 (T270)	nafta	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
 Jeep	Commander	2022-2026	2.0 Multijet diésel	diesel	4	linea	si	suv	INCIERTO https://en.wikipedia.org/wiki/Jeep_Commander_(2021)
 Citroën	C3 Aircross	2018-2026	1.6 VTi 16v (EC5)	nafta	4	linea	no	suv	INCIERTO https://en.wikipedia.org/wiki/Citro%C3%ABn_C3_Aircross
+Volkswagen	Bora	2005-2014	2.0	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Bora	2005-2014	1.8 T	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Bora	2005-2014	1.9 TDI	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2005-2012	1.6	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2005-2012	2.0	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2005-2011	1.9 TDI	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2005-2013	GTI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2014-2019	1.6	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2014-2021	1.4 TSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Golf	2015-2021	2.0 TSI GTI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Agile	2009-2017	1.4	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2005-2012	1.6	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2005-2012	2.0	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2005-2012	2.0 HDi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2006-2011	1.6	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2006-2010	2.0	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	307	2006-2011	2.0 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	408	2010-2017	2.0	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	408	2011-2021	1.6 THP	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	408	2015-2021	1.6	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	408	2011-2022	HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2005-2011	1.6 16v	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2005-2011	2.0 16v	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2005-2011	1.5 dCi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2005-2010	1.6 16v	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2005-2011	1.5 dCi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2010-2014	2.0 16v (Mégane III)	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Mégane	2015-2017	1.6 (Mégane III)	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 1	2006-2011	116i / 118i / 120i	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 1	2006-2012	130i	nafta	6	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 1	2005-2013	118d / 120d	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 1	2012-2019	118i / 120i	nafta	4	linea	si	hatchback	INCIERTO (el 118i más nuevo puede ser de 3 cilindros) ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 3	2005-2011	320i	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 3	2005-2012	325i / 330i	nafta	6	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 3	2005-2014	320d	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 3	2007-2014	335i	nafta	6	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	Serie 3	2012-2025	320i / 328i / 330i	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	X1	2010-2015	18i	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	X1	2010-2014	20d	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	X1	2011-2025	20i / 25i	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	X1	2010-2013	28i	nafta	6	linea	no	suv	INCIERTO (desde 2011 puede ser de 4 cilindros con turbo) ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+BMW	X1	2018-2025	18i	nafta	3	linea	si	suv	INCIERTO ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor

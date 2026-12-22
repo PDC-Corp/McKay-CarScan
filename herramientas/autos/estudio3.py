@@ -184,9 +184,10 @@ e[0].position=0; e[0].color=(.015,.016,.018,1); e[1].position=1; e[1].color=(.05
 for q,v in OP.get('cielo',[(.44,.02),(.505,.03),(.53,.22),(.58,.28),(.68,.11),(.85,.05)]): x=e.new(q); x.color=(v*.95,v*.98,v*1.03,1)
 nt.links.new(cr.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.85
 def luz(loc,to,sx,sy,pw,c=(1,1,1),g=True,d=True):
-    l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=pw; l.color=c; q=bpy.data.objects.new('a',l); q.location=loc; q.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); q.visible_glossy=g; q.visible_diffuse=d
+    l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=pw; l.color=c; q=bpy.data.objects.new('a',l); loc=(loc[0],loc[1]*(-1 if OP.get('izq') else 1),loc[2]); q.location=loc; q.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); q.visible_glossy=g; q.visible_diffuse=d
 luz((0,.6,5.2),(0,0,0),7.5,3.4,230); luz((0,.6,5.2),(0,0,0),7.5,3.4,330,g=False); luz((0,-6.5,3.2),(0,0,.6),8,2,320,(.94,.97,1),g=False); luz((7,-3.2,2.6),(2,0,.6),1.6,3.4,320,(1,.98,.95),g=True); luz((-6,2.5,3),(0,0,.9),2.5,2.5,130); luz((0,-8.5,2.9),(0,0,.8),10,.5,210,d=False,g=not OP.get('sintira'))
-az=math.radians(OP.get('az',33)); d=L*2.02*OP.get('dist',1); tg=Vector((OP.get('dx',.06),0,H*.45)); cam=bpy.data.cameras.new('c'); cam.lens=62; co=bpy.data.objects.new('c',cam); co.location=(math.sin(az)*d,-math.cos(az)*d,1.35); co.rotation_euler=(tg-co.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(co); sc.camera=co
+S_=-1 if OP.get('izq') else 1  # izq: el auto mira a la izquierda (se ve el otro costado, sin espejar logos)
+az=math.radians(OP.get('az',33)); d=L*2.02*OP.get('dist',1); tg=Vector((OP.get('dx',.06),0,H*.45)); cam=bpy.data.cameras.new('c'); cam.lens=62; co=bpy.data.objects.new('c',cam); co.location=(math.sin(az)*d,-S_*math.cos(az)*d,OP.get('alto',1.35)); co.rotation_euler=(tg-co.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(co); sc.camera=co
 if OP.get('anclas'):
     bpy.context.view_layer.update(); p.hide_viewport=True; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); R_=co.matrix_world.to_3x3().transposed()
     def arriba(x,y):

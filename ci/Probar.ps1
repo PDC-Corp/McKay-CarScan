@@ -81,14 +81,14 @@ Test-Que ($a.Carroceria -eq 'hatchback') "El Gol Trend se dibuja como hatchback 
 Write-Host '== 2b2. Imágenes de los autos'
 [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos'))
 $ims = @([McKayCarScan.Imagenes]::Todas)
-Test-Que ($ims.Count -eq 46) "Hay $($ims.Count) autos con imagen"
+Test-Que ($ims.Count -eq 37) "Hay $($ims.Count) autos con imagen"
 $zonasTodas = 'motor', 'bateria', 'airbag', 'red', 'caja', 'escape', 'tanque', 'frenos'
 $malas = @(foreach ($i in $ims) { if ($null -eq [McKayCarScan.Imagenes]::Foto($i.Id)) { "$($i.Id): no abre" }; foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z)) { "$($i.Id): falta $z" } } })
 Test-Que ($malas.Count -eq 0) "Todas abren y tienen los puntos de cada zona $($malas -join ', ')"
 $sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
     foreach ($an in 0, 2006, 2015, 2024) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
 Test-Que ($sinImagen.Count -eq 0) "Todos los modelos de la lista tienen su imagen $(@($sinImagen | Select-Object -Unique) -join ', ')"
-foreach ($c in @(@('Toyota', 'Hilux', 2019, 'pickup', 'pickup-mediana-doble'), @('Toyota', 'SW4', 2020, 'suv', 'suv-grande'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Volkswagen', 'Vento', 2012, 'sedan', 'sedan-mediano'), @('Ford', 'EcoSport', 2018, 'suv', 'suv-chica'), @('Fiat', 'Strada', 2012, 'pickupchica', 'pickup-chica-simple'), @('Toyota', 'Etios', 2016, 'sedan', 'sedan-etios'), @('Volkswagen', 'Amarok', 2018, 'pickup', 'pickup-amarok'), @('Ford', 'Ranger', 2024, 'pickup', 'pickup-ranger'), @('Ford', 'Ranger', 2015, 'pickup', 'pickup-mediana-doble'), @('Chevrolet', 'Tracker', 2016, 'suv', 'suv-chica'), @('Chevrolet', 'Tracker', 2022, 'suv', 'suv-tracker'), @('Ford', 'Ka', 2010, 'hatchback', 'auto3-chico'), @('Toyota', 'Corolla', 2006, 'sedan', 'sedan-mediano-clasico'), @('Toyota', 'Corolla', 2012, 'sedan', 'sedan-corolla'), @('Toyota', 'Corolla', 2018, 'sedan', 'sedan-mediano'), @('Ford', 'Ka', 2018, 'hatchback', 'auto5-ka'), @('Chevrolet', 'Corsa', 2008, 'hatchback', 'auto3-corsa'), @('Renault', 'Sandero', 2018, 'hatchback', 'auto5-chico'))) {
+foreach ($c in @(@('Toyota', 'Hilux', 2019, 'pickup', 'pickup-mediana-doble'), @('Toyota', 'SW4', 2020, 'suv', 'suv-grande'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Volkswagen', 'Vento', 2012, 'sedan', 'sedan-mediano'), @('Ford', 'EcoSport', 2018, 'suv', 'suv-chica'), @('Fiat', 'Strada', 2012, 'pickupchica', 'pickup-chica-simple'), @('Toyota', 'Etios', 2016, 'sedan', 'sedan-etios'), @('Volkswagen', 'Golf', 2018, 'hatchback', 'auto5-mediano'), @('Ford', 'Ranger', 2024, 'pickup', 'pickup-ranger'), @('Ford', 'Ranger', 2015, 'pickup', 'pickup-mediana-doble'), @('Chevrolet', 'Tracker', 2016, 'suv', 'suv-chica'), @('Chevrolet', 'Tracker', 2022, 'suv', 'suv-tracker'), @('Ford', 'Ka', 2010, 'hatchback', 'auto3-chico'), @('Toyota', 'Corolla', 2006, 'sedan', 'sedan-corolla'), @('Toyota', 'Corolla', 2012, 'sedan', 'sedan-corolla'), @('Toyota', 'Corolla', 2018, 'sedan', 'sedan-mediano'), @('Ford', 'Ka', 2018, 'hatchback', 'auto5-ka'), @('Chevrolet', 'Corsa', 2008, 'hatchback', 'auto5-palio'), @('Renault', 'Sandero', 2018, 'hatchback', 'auto5-chico'))) {
     Test-Que ([McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]) -eq $c[4]) "$($c[1]) $($c[2]) $($c[3]) -> $($c[4])"
 }
 [McKayCarScan.Modelos]::Elegir('', 'AF444DD', 'Toyota', 'Hilux', '', 'pickup', 'pickup-mediana-simple')
@@ -112,19 +112,46 @@ Test-Que (@($ims | Where-Object { $_.Aparte }).Count -eq 0) 'Sin esas imágenes,
 $conCi = Join-Path $env:TEMP 'carscan-datos-ci'; Remove-Item $conCi -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item (Join-Path $app 'datos') $conCi -Recurse; New-Relleno $conCi
 [McKayCarScan.Imagenes]::Cargar($conCi)
 $cis = @([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte })
-Test-Que ($cis.Count -eq 83 -and [McKayCarScan.Imagenes]::Todas.Count -eq 129) "Con ellas hay $($cis.Count) autos más"
+Test-Que ($cis.Count -eq 92 -and [McKayCarScan.Imagenes]::Todas.Count -eq 129) "Con ellas hay $($cis.Count) autos más"
 $malas = @(foreach ($i in $cis) { foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z) -or $i.Puntos[$z].X -lt 0.05 -or $i.Puntos[$z].X -gt 0.95 -or $i.Puntos[$z].Y -lt 0.1 -or $i.Puntos[$z].Y -gt 0.9) { "$($i.Id): $z" } } })
 Test-Que ($malas.Count -eq 0) "Todas tienen los puntos de cada zona dentro de la imagen $($malas -join ', ')"
+$raras = @(foreach ($i in [McKayCarScan.Imagenes]::Todas) { if (-not $i.EsMarca -or -not $i.EsModelo -or $i.EsHasta -lt $i.EsDesde) { $i.Id } })
+Test-Que ($raras.Count -eq 0) "De cada imagen se sabe qué auto es $($raras -join ', ')"
+foreach ($c in @(@('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 2014, 'hatchback', 'exacto'), @('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 0, 'hatchback', 'exacto'), @('ci-ford-ranger-2014', 'Ford', 'Ranger', 2008, 'pickup', 'version'), @('ci-ford-focus-2017', 'Ford', 'Focus', 2017, 'sedan', 'version'), @('auto5-chico', 'Volkswagen', 'Gol Trend', 2015, 'hatchback', 'parecido'), @('utilitario-chico', 'Renault', 'Kangoo', 2012, 'utilitario', 'version'), @('auto5-chico', '', '', 0, '', ''))) {
+    $q = [McKayCarScan.Imagenes]::Parecido($c[0], $c[1], $c[2], $c[3], $c[4]); Test-Que ($q -eq $c[5]) "$($c[0]) para $($c[1]) $($c[2]) $($c[3]): «$q»"
+}
+$g = @([McKayCarScan.Catalogo]::Grupos('golf', '')); Test-Que ($g.Count -eq 1 -and $g[0].Autos.Count -eq 2) "Golf: $($g[0].Cuenta)"
+Test-Que (@([McKayCarScan.Catalogo]::Grupos('CITROEN', '')).Count -ge 2) 'Busca sin importar tildes ni mayúsculas'
+$cuales = @{ exacto = 0; version = 0; parecido = 0 }; $detalle = New-Object System.Collections.Generic.List[string]
+foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) {
+    $vistos = @{}
+    foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) { $r = $x.Anios.Split('-'); foreach ($an in ([Math]::Max(2005, [int]$r[0]))..([int]$r[-1])) {
+        $k = "$($x.Carroceria)|$an"; if ($vistos.ContainsKey($k)) { continue }; $vistos[$k] = 1
+        $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); $q = [McKayCarScan.Imagenes]::Parecido($id, $ma, $mo, $an, $x.Carroceria)
+        $cuales[$q]++; if ($q -ne 'exacto') { $detalle.Add("$ma $mo $an $($x.Carroceria): $q ($id)") }
+    } }
+} }
+Write-Host "   Modelo por modelo y año: $($cuales.exacto) con su imagen, $($cuales.version) con otra versión, $($cuales.parecido) con uno parecido"
+$detalle | ForEach-Object { Write-Host "   DETALLE $_" }
+Test-Que ($cuales.exacto -gt 700) 'La mayoría muestra su propia imagen'
 $usadas = @{}; $sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
     foreach ($an in @(0) + 2005..2026) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if ($id) { $usadas[$id] = 1 }; if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
 Test-Que ($sinImagen.Count -eq 0) "Todos los modelos siguen teniendo imagen $(@($sinImagen | Select-Object -Unique) -join ', ')"
 $sinUsar = @($cis | Where-Object { -not $usadas.ContainsKey($_.Id) } | ForEach-Object { $_.Id })
 Test-Que ($sinUsar.Count -eq 0) "Todas las nuevas se usan en algún modelo $($sinUsar -join ', ')"
-foreach ($c in @(@('Volkswagen', 'Gol Trend', 2011, 'hatchback', 'ci-volkswagen-gol-trend-2010'), @('Volkswagen', 'Gol Trend', 2019, 'hatchback', 'ci-volkswagen-gol-trend-2020'), @('Volkswagen', 'Gol', 2009, 'hatchback', 'ci-volkswagen-gol-2007'), @('Toyota', 'Hilux', 2013, 'pickup', 'ci-toyota-hilux-2010'), @('Toyota', 'Hilux', 0, 'pickup', 'ci-toyota-hilux-2018'), @('Ford', 'EcoSport', 2009, 'suv', 'ci-ford-ecosport-2008'), @('Chevrolet', 'Onix Plus', 2022, 'sedan', 'ci-chevrolet-onix-2021'), @('Fiat', 'Siena', 2015, 'sedan', 'ci-fiat-grand-siena-2014'), @('Renault', 'Kangoo', 2020, 'utilitario', 'ci-renault-kangoo-2018'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Ford', 'Ka', 2010, 'hatchback', 'auto3-chico'), @('Ford', 'Ranger', 2008, 'pickup', 'pickup-mediana-doble'), @('Citroën', 'C3', 2015, 'hatchback', 'auto5-c3'))) {
+foreach ($c in @(@('Volkswagen', 'Gol Trend', 2011, 'hatchback', 'ci-volkswagen-gol-trend-2010'), @('Volkswagen', 'Gol Trend', 2019, 'hatchback', 'ci-volkswagen-gol-trend-2020'), @('Volkswagen', 'Gol', 2009, 'hatchback', 'ci-volkswagen-gol-2007'), @('Toyota', 'Hilux', 2013, 'pickup', 'ci-toyota-hilux-2010'), @('Toyota', 'Hilux', 0, 'pickup', 'ci-toyota-hilux-2018'), @('Ford', 'EcoSport', 2009, 'suv', 'ci-ford-ecosport-2008'), @('Chevrolet', 'Onix Plus', 2022, 'sedan', 'ci-chevrolet-onix-2021'), @('Fiat', 'Siena', 2015, 'sedan', 'ci-fiat-grand-siena-2014'), @('Renault', 'Kangoo', 2020, 'utilitario', 'ci-renault-kangoo-2018'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Ford', 'Ka', 2010, 'hatchback', 'ci-ford-ka-2005'), @('Ford', 'Ranger', 2008, 'pickup', 'ci-ford-ranger-2014'), @('Volkswagen', 'Golf', 2016, 'hatchback', 'ci-volkswagen-golf-2017'), @('BMW', 'Serie 3', 2015, 'sedan', 'ci-bmw-serie-3-2014'), @('Fiat', 'Argo', 2020, 'hatchback', 'auto5-argo'), @('Citroën', 'C3', 2015, 'hatchback', 'auto5-c3'))) {
     $id = [McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]); Test-Que ($id -eq $c[4]) "Con Carimagery: $($c[1]) $($c[2]) -> $id"
 }
 Remove-Item (Join-Path $conCi 'autos-ci\ci-toyota-hilux-2018.jpg'); [McKayCarScan.Imagenes]::Cargar($conCi)
 Test-Que ([McKayCarScan.Imagenes]::DelModelo('Toyota', 'Hilux', 2018, 'pickup') -eq 'pickup-mediana-doble') 'Si falta una imagen nueva, usa la propia'
+Write-Host '== 2b3. Listado de ARCA'
+[McKayCarScan.Catalogo]::CargarArca((Join-Path $app 'datos\arca.tsv'))
+Test-Que ([McKayCarScan.Catalogo]::CantidadArca -eq 11936) "Carga las $([McKayCarScan.Catalogo]::CantidadArca) versiones"
+Test-Que (Test-Path (Join-Path $app 'datos\Autos y camionetas Argentina 2025.xlsx')) 'Está el Excel completo'
+$b = [McKayCarScan.Catalogo]::Buscar('acura mdx 3.5', '', '', 2003, ''); Test-Que ($b.Count -eq 1 -and $b[0].Valor -eq 5882500 -and $b[0].AnioValor -eq 2003) "Valor de un año: $($b[0].Version) 2003, $($b[0].ValorTexto)"
+$b = [McKayCarScan.Catalogo]::Buscar('acura mdx 3.5', '', '', 0, ''); Test-Que ($b[0].AnioValor -eq 2003) 'Sin elegir el año muestra el valor más nuevo que hay'
+$b = [McKayCarScan.Catalogo]::Buscar('agile', 'Chevrolet', '', 2012, ''); Test-Que ($b.Count -ge 5 -and -not @($b | Where-Object { $_.Desde -gt 2012 -or $_.Hasta -lt 2012 }).Count) "Agile de 2012: $($b.Count) versiones"
+Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 0) 'No mezcla marcas'
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos'))
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
@@ -593,7 +620,7 @@ Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan') -Recurse -Force -ErrorA
 $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas-ci'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paqueteCi\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana con esas imágenes termina bien (código $($p.ExitCode))"
-foreach ($n in '6b-hilux-elegida', '6j-ci') { Get-ChildItem $env:CARSCAN_CAPTURAS -Filter "$n*.png" | ForEach-Object { Copy-Item $_.FullName (Join-Path $dist "capturas\ci-$($_.Name)") } }
+foreach ($n in '6b-hilux-elegida', '6j-ci', '20', '6a-', '2-revision', '7-sano') { Get-ChildItem $env:CARSCAN_CAPTURAS -Filter "$n*.png" | ForEach-Object { Copy-Item $_.FullName (Join-Path $dist "capturas\ci-$($_.Name)") } }
 # La app no deja nada de las pruebas dentro del paquete
 Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial'), (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial-pruebas') -Recurse -Force -ErrorAction SilentlyContinue
 

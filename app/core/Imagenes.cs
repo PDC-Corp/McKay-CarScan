@@ -18,6 +18,10 @@ namespace McKayCarScan
     {
         public string Id = "", Etiqueta = "", Modelo = "", Autor = "", Licencia = "", Enlace = "", Archivo = "";
         public bool Aparte;      // de carimageryapi.com: por modelo y año, no se ofrece como forma
+        // Qué auto es de verdad (cual-es.tsv): marca y modelo de la lista de la app, y los años de esa forma
+        public string EsMarca = "", EsModelo = "", EsCarroceria = "", EsAnios = "", EsNota = "";
+        public int EsDesde, EsHasta;
+        public string AniosTexto { get { return EsHasta >= 2100 ? "Desde " + EsDesde : EsDesde == EsHasta ? EsDesde.ToString() : EsDesde + " a " + EsHasta; } }
         public Dictionary<string, Point> Puntos = new Dictionary<string, Point>();
         public override string ToString() { return Etiqueta; }
     }
@@ -31,9 +35,20 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            lista.Clear(); reglas.Clear(); fotos.Clear();
+            lista.Clear(); reglas.Clear(); fotos.Clear(); lock (chicas) chicas.Clear();
             Leer(carpeta, "autos-ci", "disenos-ci.tsv", true);
             Leer(carpeta, "autos", "disenos.tsv", false);
+            string f = Path.Combine(carpeta, "cual-es.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    var p = l.Split('\t');
+                    var a = p.Length >= 6 && !l.StartsWith("#") ? Buscar(p[0]) : null;
+                    if (a == null) continue;
+                    a.EsMarca = p[1]; a.EsModelo = p[2]; a.EsCarroceria = p[3]; a.EsAnios = p[4]; a.EsNota = p[5];
+                    var q = p[4].Replace("hoy", "2100").Split('-');
+                    int.TryParse(q[0], out a.EsDesde); int.TryParse(q[q.Length - 1], out a.EsHasta);
+                }
         }
 
         static void Leer(string carpeta, string cual, string tabla, bool aparte)
@@ -113,6 +128,39 @@ namespace McKayCarScan
                 if (id.Length > 0) return id;
             }
             return DeLaForma(carroceria);
+        }
+
+        // Qué tanto se parece la imagen al auto: "exacto", "version" (mismo modelo, otra forma), "parecido" (otro modelo) o "" (no se sabe qué auto es)
+        public static string Parecido(string id, string marca, string modelo, int anio, string carroceria)
+        {
+            var a = Buscar(id);
+            if (a == null || string.IsNullOrEmpty(modelo)) return "";
+            if (!string.Equals(a.EsMarca, marca, StringComparison.OrdinalIgnoreCase) || !string.Equals(a.EsModelo, modelo, StringComparison.OrdinalIgnoreCase)) return "parecido";
+            bool baul = (a.EsCarroceria == "sedan" && carroceria == "hatchback") || (a.EsCarroceria == "hatchback" && carroceria == "sedan");
+            if (baul || a.EsDesde < 1900 || (anio > 0 && (anio < a.EsDesde || anio > a.EsHasta))) return "version";
+            return "exacto";
+        }
+
+        static readonly Dictionary<string, ImageSource> chicas = new Dictionary<string, ImageSource>();
+        // Imagen achicada para la galería: ocupa mucha menos memoria. Se puede pedir desde otro hilo.
+        public static ImageSource Miniatura(string id)
+        {
+            lock (chicas)
+            {
+                ImageSource s;
+                if (chicas.TryGetValue(id, out s)) return s;
+                var a = Buscar(id);
+                if (a == null || !File.Exists(a.Archivo)) return null;
+                try
+                {
+                    var b = new BitmapImage();
+                    b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 480; b.UriSource = new Uri(a.Archivo); b.EndInit(); b.Freeze();
+                    s = b;
+                }
+                catch (Exception) { return null; }
+                chicas[id] = s;
+                return s;
+            }
         }
 
         public static ImageSource Foto(string id)
