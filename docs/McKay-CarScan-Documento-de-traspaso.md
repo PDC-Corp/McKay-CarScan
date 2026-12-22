@@ -166,5 +166,6 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Historial:** lo simulado no se guarda ni se muestra, tampoco lo que guardaron versiones anteriores (los archivos siguen en la carpeta). El informe se arma igual, en `historial-pruebas` (quedan los últimos 10). Las pruebas usan `Historial.IncluirVirtuales`.
   - **Zonas del auto** (`Resumen.SegunChequeos`): motor, escape y tanque salen en verde solo si el auto terminó sus chequeos (monitores del `0101`). Si no, en gris, «sin chequear».
   - **Si no aparece la computadora del motor** (`EcuMotor` vacío), se busca de nuevo al revisar. Si sigue sin aparecer, falta leer y nunca da verde. Antes pasaba otra, como la caja, por la del motor.
+  - **Autos viejos con caja automática (K-line):** si contesta la caja y el motor no, se insiste. Si hubo algo dañado y el motor nunca contestó bien, falta leer.
   - **Chasis reales en `modelos.tsv`:** Juan decidió dejarlos por ahora y verlo después.
 - **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

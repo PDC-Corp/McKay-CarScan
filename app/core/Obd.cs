@@ -356,7 +356,7 @@ namespace McKayCarScan
             lecturas[modo] = l;
             byte esperado = (byte)(Convert.ToByte(modo, 16) + 0x40);
             var limpias = new HashSet<string>();    // computadoras que contestaron bien
-            bool mal = false, negada = false;
+            bool mal = false, negada = false, huboMal = false;
             for (int intento = 0; intento < 3; intento++)
             {
                 if (intento == 1)
@@ -368,6 +368,7 @@ namespace McKayCarScan
                 var ms = elm.Pedir(modo, intento == 0 ? 4000 : 8000);
                 var como = elm.UltimaLectura;
                 bool malAhora = elm.UltimaDanada || elm.EcusPendientes.Count > 0 || como == Lectura.Fallo;
+                huboMal |= malAhora;
                 foreach (var m in ms)
                 {
                     if (m.Datos.Length < 1 || m.Datos[0] != esperado) continue;
@@ -394,12 +395,13 @@ namespace McKayCarScan
                 else if (como == Lectura.Nada && l.Como == Lectura.Fallo) l.Como = Lectura.Nada;
                 mal = malAhora && !(limpias.Count > 0 && limpias.Contains(EcuMotor));
                 // En CAN la del motor siempre tiene que contestar, aunque sea "ninguno". En los permanentes, no: muchas no los tienen
-                bool faltaMotor = elm.EsCan && l.Como == Lectura.Leida && modo != "0A" && !limpias.Contains(EcuMotor);
+                // En los autos viejos puede callarse si no tiene errores: si contestó otra y ella no, se insiste, y vale solo si se calló siempre sin nada raro
+                bool faltaMotor = l.Como == Lectura.Leida && modo != "0A" && !limpias.Contains(EcuMotor) && (elm.EsCan || huboMal || intento < 2);
                 l.Incompleta = l.Como == Lectura.Leida && (mal || faltaMotor);
                 if (l.Como == Lectura.Leida && !l.Incompleta) break;
                 if (como == Lectura.Nada && !mal && !faltaMotor && intento >= 1 && !(modo == "07" && elm.EsCan && !negada)) break;
             }
-            if (l.Como == Lectura.Nada && mal) l.Como = Lectura.Fallo;
+            if (l.Como == Lectura.Nada && (mal || (huboMal && !limpias.Contains(EcuMotor)))) l.Como = Lectura.Fallo;
             // En CAN los pendientes se contestan siempre, aunque no haya. Si se calló (y no dijo que no los tiene), no se sabe
             if (l.Como == Lectura.Nada && modo == "07" && elm.EsCan && !negada) l.Como = Lectura.Fallo;
             elm.Comando(espera, 800);

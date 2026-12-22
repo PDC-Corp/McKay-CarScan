@@ -312,6 +312,23 @@ Test-Caso 'Los pendientes no contestan nunca' 'sano' { param($c) $c.Fijas['07'] 
 Test-Caso 'Una lista larga cortada no corre los bytes' 'sano' { param($c) $c.Fijas['07'] = "7E8 10 0E 47 06 03 01 03 02${cr}7E8 21 03 03 03 04 03 05 03${cr}BUFFER FULL$cr$cr>" } { param($r) (@($r.Codigos | ForEach-Object Codigo) -join ' ') -eq 'P0301 P0302 P0303 P0304 P0305' }
 Test-Caso 'Un pedazo del medio llega más corto' 'sano' { param($c) $c.Fijas['07'] = "7E8 10 0E 47 06 03 01 03 02${cr}7E8 21 03 03 03 04${cr}7E8 22 06 00 00 00 00 00 00$cr$cr>" } { param($r) (@($r.Codigos | ForEach-Object Codigo) -join ' ') -eq 'P0301 P0302 P0303 P0304' }
 Test-Caso 'Se pierde una cifra en el medio' 'sano' { param($c) $c.Fijas['07'] = "7E8 04 47 1 03 01$cr$cr>" } { param($r) $r.Codigos.Count -eq 0 -and $r.FaltaLeer -contains 'los errores pendientes' }
+# Auto viejo con caja automática: la caja dice que no tiene errores y la respuesta del motor se pierde
+function Test-ViejoConCaja([string[]]$Respuestas) {
+    $c = New-Object McKayCarScan.CanalLento('viejo', $true)
+    $c.Fijas['0100'] = "48 6B 18 41 00 98 18 00 00 BC${cr}48 6B 10 41 00 BE 3E A8 11 B9$cr$cr>"
+    $c.Fijas['0101'] = "48 6B 18 41 01 00 04 00 00 11${cr}48 6B 10 41 01 00 07 25 00 31$cr$cr>"
+    $c.Fijas['03'] = "48 6B 18 43 00 00 00 00 00 00 0E${cr}48 6B 10 43 00 00 00 00 00 00 06$cr$cr>"
+    $c.Fijas['07'] = "$($Respuestas[-1])$cr$cr>"
+    if ($Respuestas.Count -gt 1) { $c.Secuencia('07', [string[]]$Respuestas[0..($Respuestas.Count - 2)]) }
+    $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $o.Revisar($null, '', ''); $o.Dispose()
+}
+$sinCaja = '48 6B 18 47 00 00 00 00 00 00 12'; $conP0301 = '48 6B 10 47 03 01 00 00 00 00 0E'
+$rv = Test-ViejoConCaja $sinCaja, "$sinCaja$cr$conP0301"
+Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0301' -and $_.Modulo -eq 'Motor' }).Count -eq 1) 'Auto viejo: si contestó solo la caja, insiste y encuentra el error del motor'
+$rv = Test-ViejoConCaja "$sinCaja${cr}48 6B 10 47 <DATA ERROR", $sinCaja
+Test-Que ($rv.Resultado -ne 'ok' -and $rv.FaltaLeer -contains 'los errores pendientes') "Auto viejo: si la respuesta del motor llegó dañada y después se calló, no da verde ($($rv.ResultadoTexto))"
+$rv = Test-ViejoConCaja $sinCaja
+Test-Que ($rv.Lectura.Nivel -eq 'ok' -and $rv.FaltaLeer.Count -eq 0) 'Auto viejo: si el motor se calla siempre, es que no tiene (la norma lo permite)'
 # Al conectar contesta la caja y el motor no (o llega cortado): la caja no puede pasar por el motor
 $soloCaja = '7E9 06 41 00 98 18 80 13'
 foreach ($x in $soloCaja, "$soloCaja${cr}7E8 06 41 00 BE <DATA ERROR") {
