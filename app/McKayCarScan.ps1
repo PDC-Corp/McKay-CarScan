@@ -395,7 +395,7 @@ function Update-VistaPrevia {
     $ui.imgElegir.Source = if ($id) { [McKayCarScan.Imagenes]::Foto($id) } else { $null }
 }
 $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = 'Automática, según el modelo'; $it.Tag = ''; [void]$ui.cbForma.Items.Add($it)
-foreach ($x in [McKayCarScan.Imagenes]::Todas) { $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $x.Etiqueta; $it.Tag = $x.Id; [void]$ui.cbForma.Items.Add($it) }
+foreach ($x in @([McKayCarScan.Imagenes]::Todas | Where-Object { -not $_.Aparte })) { $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = $x.Etiqueta; $it.Tag = $x.Id; [void]$ui.cbForma.Items.Add($it) }
 $ui.cbForma.SelectedIndex = 0
 $ui.cbMarca.Add_SelectionChanged({ Update-ListaModelos })
 $ui.cbModelo.Add_SelectionChanged({ $ui.cbForma.SelectedIndex = 0; Update-ListaMotores; Update-VistaPrevia })
@@ -965,6 +965,7 @@ McKay CarScan es software libre (GPL-3.0). Copyright (c) 2026 PDC.
 • Ideas y forma de leer las respuestas del ELM327: python-OBD (brendan-w) y pyobd (barracuda-fsh), GPL-2.0. El código de McKay CarScan es propio, escrito a partir de las normas públicas SAE J1979, ISO 15765-4 y la hoja de datos del ELM327.
 • Pruebas con autos simulados: ELM327-emulator (Ircama), CC BY-NC-SA 4.0. Se usa solo en las pruebas automáticas; no va dentro de la app.
 • Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab por Ddiaz Design, tonielpro520, Asadawut.Kaewma, Merc_TV y otros. Autores, enlaces y licencias en ATRIBUCIONES.txt. No llevan la licencia de la app.
+• Otras imágenes de autos, si están instaladas: Carimagery (carimageryapi.com). Son ilustraciones hechas por computadora, no fotos.
 • Diseño, ventana y forma de trabajo: PDC.
 
 Lo que la app muestra es lo que las computadoras del auto informan por OBD-II. No reemplaza la revisión de un mecánico.
@@ -1226,7 +1227,8 @@ try {
     Test-Que ($rv.Auto.Modelo -eq 'Hilux' -and $rv.Auto.Como -eq 'elegido por vos') "Queda elegido: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
     Test-Que ($rv.Auto.Cilindros -eq 4 -and $ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor de 4 cilindros según el modelo'
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
-    Test-Que ((Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtImagenDe.Text -like '*Hilux 2021*no es una foto*') "La Hilux lleva su imagen: $($ui.txtImagenDe.Text)"
+    $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
+    Test-Que ($(if ($ci) { (Get-Forma $rv) -like 'ci-toyota-hilux-*' -and $ui.txtImagenDe.Text -like '*Toyota Hilux 20*no es una foto*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtImagenDe.Text -like '*Hilux 2021*no es una foto*' })) "La Hilux lleva su imagen: $($ui.txtImagenDe.Text)"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6b-hilux-elegida'
     Invoke-Clic $ui.btnElegirModelo
@@ -1257,6 +1259,7 @@ try {
         $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($tipo, $zz)
         Save-Captura "6g-forma-$tipo"
     }
+    foreach ($x in @([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Id -in 'ci-volkswagen-gol-trend-2015', 'ci-ford-ecosport-2008', 'ci-fiat-cronos-2021' })) { $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($x.Id, $zz); Save-Captura "6j-$($x.Id)" }
     $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto('suv', $zz)      # sin imagen: queda el plano
     Save-Captura '6e-plano-suv'
     $ui.pgRevisar.ScrollToVerticalOffset(0)

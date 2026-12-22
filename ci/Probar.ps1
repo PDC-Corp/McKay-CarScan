@@ -99,6 +99,33 @@ Test-Que ([McKayCarScan.Imagenes]::De($a, 'auto') -eq 'sedan-mediano') 'Sin sabe
 $atrib = [IO.File]::ReadAllText((Join-Path $raiz 'ATRIBUCIONES.txt'))
 $sinCredito = @(foreach ($i in $ims) { if (-not $atrib.Contains($i.Enlace) -or -not $atrib.Contains($i.Autor)) { $i.Id } })
 Test-Que ($sinCredito.Count -eq 0) "Cada imagen tiene su crédito en ATRIBUCIONES.txt $($sinCredito -join ', ')"
+# Las de carimageryapi.com no están en el repositorio: se prueban con imágenes de relleno
+function New-Relleno($Datos) {
+    Add-Type -AssemblyName System.Drawing
+    $d = Join-Path $Datos 'autos-ci'; New-Item -ItemType Directory $d -Force | Out-Null
+    $b = New-Object System.Drawing.Bitmap 320, 180; $g = [System.Drawing.Graphics]::FromImage($b); $g.Clear([System.Drawing.Color]::FromArgb(255, 0, 255)); $g.Dispose()
+    foreach ($l in [IO.File]::ReadAllLines((Join-Path $Datos 'autos-ci.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $b.Save((Join-Path $d ($l.Split("`t")[0] + '.jpg')), [System.Drawing.Imaging.ImageFormat]::Jpeg) } }
+    $b.Dispose()
+}
+Test-Que (-not (Test-Path (Join-Path $app 'datos\autos-ci'))) 'Las imágenes de Carimagery no están en el repositorio'
+Test-Que (@($ims | Where-Object { $_.Aparte }).Count -eq 0) 'Sin esas imágenes, la app usa las propias'
+$conCi = Join-Path $env:TEMP 'carscan-datos-ci'; Remove-Item $conCi -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item (Join-Path $app 'datos') $conCi -Recurse; New-Relleno $conCi
+[McKayCarScan.Imagenes]::Cargar($conCi)
+$cis = @([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte })
+Test-Que ($cis.Count -eq 83 -and [McKayCarScan.Imagenes]::Todas.Count -eq 129) "Con ellas hay $($cis.Count) autos más"
+$malas = @(foreach ($i in $cis) { foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z) -or $i.Puntos[$z].X -lt 0.05 -or $i.Puntos[$z].X -gt 0.95 -or $i.Puntos[$z].Y -lt 0.1 -or $i.Puntos[$z].Y -gt 0.9) { "$($i.Id): $z" } } })
+Test-Que ($malas.Count -eq 0) "Todas tienen los puntos de cada zona dentro de la imagen $($malas -join ', ')"
+$usadas = @{}; $sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
+    foreach ($an in @(0) + 2005..2026) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if ($id) { $usadas[$id] = 1 }; if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
+Test-Que ($sinImagen.Count -eq 0) "Todos los modelos siguen teniendo imagen $(@($sinImagen | Select-Object -Unique) -join ', ')"
+$sinUsar = @($cis | Where-Object { -not $usadas.ContainsKey($_.Id) } | ForEach-Object { $_.Id })
+Test-Que ($sinUsar.Count -eq 0) "Todas las nuevas se usan en algún modelo $($sinUsar -join ', ')"
+foreach ($c in @(@('Volkswagen', 'Gol Trend', 2011, 'hatchback', 'ci-volkswagen-gol-trend-2010'), @('Volkswagen', 'Gol Trend', 2019, 'hatchback', 'ci-volkswagen-gol-trend-2020'), @('Volkswagen', 'Gol', 2009, 'hatchback', 'ci-volkswagen-gol-2007'), @('Toyota', 'Hilux', 2013, 'pickup', 'ci-toyota-hilux-2010'), @('Toyota', 'Hilux', 0, 'pickup', 'ci-toyota-hilux-2018'), @('Ford', 'EcoSport', 2009, 'suv', 'ci-ford-ecosport-2008'), @('Chevrolet', 'Onix Plus', 2022, 'sedan', 'ci-chevrolet-onix-2021'), @('Fiat', 'Siena', 2015, 'sedan', 'ci-fiat-grand-siena-2014'), @('Renault', 'Kangoo', 2020, 'utilitario', 'ci-renault-kangoo-2018'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Ford', 'Ka', 2010, 'hatchback', 'auto3-chico'), @('Ford', 'Ranger', 2008, 'pickup', 'pickup-mediana-doble'), @('Citroën', 'C3', 2015, 'hatchback', 'auto5-c3'))) {
+    $id = [McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]); Test-Que ($id -eq $c[4]) "Con Carimagery: $($c[1]) $($c[2]) -> $id"
+}
+Remove-Item (Join-Path $conCi 'autos-ci\ci-toyota-hilux-2018.jpg'); [McKayCarScan.Imagenes]::Cargar($conCi)
+Test-Que ([McKayCarScan.Imagenes]::DelModelo('Toyota', 'Hilux', 2018, 'pickup') -eq 'pickup-mediana-doble') 'Si falta una imagen nueva, usa la propia'
+Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos'))
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
@@ -560,6 +587,13 @@ Write-Host '== 5. Ventana con autos virtuales'
 $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana termina bien (código $($p.ExitCode))"
+Write-Host '== 5b. La misma ventana con las imágenes de Carimagery (de relleno)'
+$paqueteCi = Join-Path $env:TEMP 'McKay CarScan ci'; Remove-Item $paqueteCi -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item $paquete $paqueteCi -Recurse; New-Relleno (Join-Path $paqueteCi 'datos')
+Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan') -Recurse -Force -ErrorAction SilentlyContinue
+$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas-ci'
+$p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paqueteCi\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
+Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana con esas imágenes termina bien (código $($p.ExitCode))"
+foreach ($n in '6b-hilux-elegida', '6j-ci') { Get-ChildItem $env:CARSCAN_CAPTURAS -Filter "$n*.png" | ForEach-Object { Copy-Item $_.FullName (Join-Path $dist "capturas\ci-$($_.Name)") } }
 # La app no deja nada de las pruebas dentro del paquete
 Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial'), (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial-pruebas') -Recurse -Force -ErrorAction SilentlyContinue
 

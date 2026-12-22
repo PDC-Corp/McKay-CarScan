@@ -1,6 +1,7 @@
 ﻿// MCKAY CARSCAN - Imágenes de los autos: qué imagen le toca a cada modelo y dónde van los puntos de cada zona.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE). Las imágenes tienen su propia licencia (ver ATRIBUCIONES.txt).
 // Las imágenes están en app\datos\autos\*.jpg; las tablas, en app\datos\autos.tsv y app\datos\disenos.tsv.
+// Las de carimageryapi.com (autos-ci\*.jpg, autos-ci.tsv y disenos-ci.tsv) van primero, pero solo si la imagen está: no se reparten con el código.
 
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ namespace McKayCarScan
     public class AutoImagen
     {
         public string Id = "", Etiqueta = "", Modelo = "", Autor = "", Licencia = "", Enlace = "", Archivo = "";
+        public bool Aparte;      // de carimageryapi.com: por modelo y año, no se ofrece como forma
         public Dictionary<string, Point> Puntos = new Dictionary<string, Point>();
         public override string ToString() { return Etiqueta; }
     }
@@ -30,13 +32,20 @@ namespace McKayCarScan
         public static void Cargar(string carpeta)
         {
             lista.Clear(); reglas.Clear(); fotos.Clear();
-            string f = Path.Combine(carpeta, "autos.tsv");
+            Leer(carpeta, "autos-ci", "disenos-ci.tsv", true);
+            Leer(carpeta, "autos", "disenos.tsv", false);
+        }
+
+        static void Leer(string carpeta, string cual, string tabla, bool aparte)
+        {
+            string f = Path.Combine(carpeta, cual + ".tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
                 {
                     var p = l.Split('\t');
                     if (p.Length < 7 || l.StartsWith("#")) continue;
-                    var a = new AutoImagen { Id = p[0], Etiqueta = p[1], Modelo = p[2], Autor = p[4], Licencia = p[5], Enlace = p[6], Archivo = Path.Combine(carpeta, "autos", p[0] + ".jpg") };
+                    var a = new AutoImagen { Id = p[0], Etiqueta = p[1], Modelo = p[2], Autor = p[4], Licencia = p[5], Enlace = p[6], Aparte = aparte, Archivo = Path.Combine(carpeta, cual, p[0] + ".jpg") };
+                    if (aparte && !File.Exists(a.Archivo)) continue;
                     foreach (var z in p[3].Split(' '))
                     {
                         var q = z.Split(':', ',');
@@ -45,12 +54,12 @@ namespace McKayCarScan
                     }
                     lista.Add(a);
                 }
-            f = Path.Combine(carpeta, "disenos.tsv");
+            f = Path.Combine(carpeta, tabla);
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
                 {
                     var p = l.Split('\t');
-                    if (p.Length >= 5 && !l.StartsWith("#")) reglas.Add(p);
+                    if (p.Length >= 5 && !l.StartsWith("#") && (!aparte || Buscar(p[4]) != null)) reglas.Add(p);
                 }
         }
 
@@ -63,6 +72,7 @@ namespace McKayCarScan
         static bool AnioJusto(string anios, int anio)
         {
             if (anios == "*") return true;
+            if (anios == "0") return anio <= 0;
             if (anio <= 0) return false;      // sin año no se elige una fila que depende del año
             var p = anios.Replace("hoy", "2100").Split('-');
             int a, b;
