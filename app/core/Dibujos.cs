@@ -270,12 +270,12 @@ namespace McKayCarScan
 
         public static FrameworkElement Tablero(IList<Luz> luces)
         {
-            var wp = new WrapPanel();
+            var wp = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(0, 0, -8, 0) };
             foreach (var l in luces)
             {
                 bool on = l.Estado == "encendida", nose = l.Estado == "desconocida";
                 string col = on ? Paleta.Nivel(l.Nivel) : nose ? "#5C6772" : "#7C8996";
-                var sp = new StackPanel { Width = 104 };
+                var sp = new StackPanel();
                 var ico = Icono(l.Id, Paleta.P(col));
                 ico.HorizontalAlignment = HorizontalAlignment.Center;
                 if (on) ico.Effect = new DropShadowEffect { Color = Paleta.C(col), BlurRadius = 18, ShadowDepth = 0, Opacity = 0.9 };
@@ -292,7 +292,7 @@ namespace McKayCarScan
                 sp.Children.Add(n);
                 var est = l.Valor.Length > 0 ? T(l.Valor, 17, on ? col : Paleta.Texto, true) : T(on ? "Encendida" : nose ? "No se sabe" : "Apagada", 14, on ? col : nose ? Paleta.Mudo : "#3CC48E", true);
                 est.TextAlignment = TextAlignment.Center; sp.Children.Add(est);
-                var f = T(l.Fuente, 10.5, Paleta.Mudo, false); f.TextAlignment = TextAlignment.Center; f.TextWrapping = TextWrapping.Wrap; f.Opacity = 0.85;
+                var f = T(l.Fuente, 11, Paleta.Mudo, false); f.TextAlignment = TextAlignment.Center; f.TextWrapping = TextWrapping.Wrap; f.Opacity = 0.85;
                 sp.Children.Add(f);
                 var marco = new Border { Child = sp, Padding = new Thickness(4, 8, 4, 8), Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(10), Background = Paleta.P(Paleta.Fondo, 0.6), BorderBrush = Paleta.P(nose ? "#38424C" : col, nose ? 1 : 0.8), BorderThickness = new Thickness(1), ToolTip = l.Detalle };
                 if (nose) marco.BorderBrush = new SolidColorBrush(Paleta.C("#38424C"));

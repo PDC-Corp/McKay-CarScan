@@ -1137,6 +1137,8 @@ try {
     Save-Captura '2b-resumen-visual'
     $ui.pgRevisar.ScrollToVerticalOffset(700)
     Save-Captura '2c-motor-mapa'
+    $ui.pgRevisar.ScrollToVerticalOffset(1150)
+    Save-Captura '2d-mezcla-computadoras'
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Show-Pagina 'navInfo'
     Test-Que (@($ui.icModo06.ItemsSource).Count -ge 10) "La ficha muestra los autochequeos del modo 06 ($(@($ui.icModo06.ItemsSource).Count))"
