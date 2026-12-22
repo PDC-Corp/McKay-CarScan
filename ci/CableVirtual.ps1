@@ -11,7 +11,7 @@ Expand-Archive $zip $dir -Force
 $exe = Get-ChildItem $dir -Recurse -Filter '*x64*.exe' | Select-Object -First 1
 $env:CNC_INSTALL_CNCA0_CNCB0_PORTS = 'NO'; $env:CNC_INSTALL_COMX_COMX_PORTS = 'NO'
 $p = Start-Process $exe.FullName -ArgumentList '/S' -PassThru
-if (-not $p.WaitForExit(60000)) { Write-Host 'El instalador no terminó'; $p.Kill() }
+if (-not $p.WaitForExit(20000)) { Write-Host 'El instalador no terminó'; $p.Kill() }
 $c0c = 'C:\Program Files (x86)\com0com'
 if (-not (Test-Path "$c0c\setupc.exe")) { $c0c = 'C:\Program Files\com0com' }
 Get-ChildItem $c0c -ErrorAction SilentlyContinue | ForEach-Object Name

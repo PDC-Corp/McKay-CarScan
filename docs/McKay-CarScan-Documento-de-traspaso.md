@@ -25,8 +25,9 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 |---|---|
 | `app/McKayCarScan.ps1` | Ventana WPF, pantallas y modo `-Prueba`, que recorre toda la app con autos virtuales. |
 | `app/ui/Ventana.xaml`, `app/ui/Estilos.xaml` | La ventana. Los estilos vienen de McKay System y los colores se reemplazan en los `{{CLAVE}}`. |
-| `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth, con búsqueda automática), TCP (WiFi) y auto virtual. |
+| `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth), TCP (WiFi) y auto virtual. |
 | `app/core/Elm.cs` | Comandos AT y armado de las respuestas: ISO-TP en CAN 11 y 29 bits, y tramas K-line/J1850. |
+| `app/core/Buscador.cs` | Encuentra el adaptador entre los puertos COM y recuerda el último que anduvo. |
 | `app/core/Registro.cs` | Graba toda la conversación con el adaptador (`Registrador`), la guarda en un `.txt`, tapa el número de chasis (`Chasis`) y repite un registro guardado como si fuera un auto (`CanalRepetido`). |
 | `app/core/Pids.cs` | Fórmulas de los PIDs del modo 01, decodificación de los códigos de falla y de los monitores. |
 | `app/core/Obd.cs` | Conectar, leer y hacer la revisión completa. También decodifica el VIN (fabricante y año). |
@@ -117,6 +118,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 - **Cuándo se borra:** los intentos se acumulan en la memoria mientras la app está abierta. Después de guardar, la conexión siguiente arranca de cero. Si se cierra la app sin guardar, se pierde.
 - **Privacidad:** no lleva la patente. Los últimos 7 lugares del número de chasis salen en ceros. Los 10 primeros quedan solo si la respuesta llegó entera y en orden (CAN de 11 o 29 bits, o K-line); si está cortada, dañada o no se entiende, se tapa toda. El repo es público: igual hay que mirar cada registro antes de subirlo.
 - **«Abrir un registro guardado»:** repite la conversación. Si hay varios intentos, primero van los de adaptadores reales, después el que conectó, el que tiene la revisión y el más nuevo. Lo que no se preguntó al grabar se contesta «NO DATA», y si faltan los errores el resultado nunca es verde. Repetir un registro no se vuelve a grabar. En la app, el informe y el historial queda marcado como registro guardado (columna 10 de `historial.tsv`: `2`, o `3` si era de un auto virtual).
-- **Arreglo:** con «buscarlo solo», la app abría dos veces el mismo puerto COM, lo que Windows rechaza. Se corrigió, pero falta confirmarlo con un adaptador enchufado.
+- **Arreglo:** con «buscarlo solo», la app abría dos veces el mismo puerto COM, lo que Windows rechaza. Corregido y probado en Windows con un puerto COM virtual (com0com).
 - **Problema conocido, anterior a esta versión:** si el auto tarda más que la espera en contestar un pedido, las respuestas siguientes quedan corridas un lugar y la revisión puede no ver errores que existen. Hay que esperar el `>` atrasado antes de mandar otro pedido.
-- **Falta de la 0.5.0:** autos virtuales con grabaciones públicas, guía de la primera prueba y búsqueda más rápida.
+- **Búsqueda del adaptador (rama `adaptador-0.5`):**
+  1. Empieza por el puerto y la velocidad que anduvieron la última vez (`%LOCALAPPDATA%\McKayCarScan\adaptador.txt`).
+  2. Hace una pasada rápida: primero USB, después el resto y al final Bluetooth, con un solo intento por puerto. La primera velocidad es 115200, la del vLinker FS.
+  3. Si no aparece, hace una pasada más lenta.
+  - Los puertos que no se abren se saltean, y se avisa si los usa otro programa o si falta el driver.
+  - «Elegir el puerto» muestra si es USB o Bluetooth y trae velocidad automática.
+- **Prueba con un puerto COM:** `ci/CableVirtual.ps1` arma un cable virtual y `ci/Falsos.cs` pone un ELM327 de mentira en la otra punta. El cable no simula la velocidad: esa parte se prueba con puertos de mentira.
+- **Guía de la primera prueba:** es un documento aparte de Juan, en Claude.
+- **Falta de la 0.5.0:** autos virtuales con grabaciones públicas.

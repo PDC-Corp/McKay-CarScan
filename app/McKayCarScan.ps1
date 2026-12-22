@@ -891,6 +891,10 @@ try {
     $p420 = [McKayCarScan.CodigosDb]::Buscar('P0420')
     Test-Que ($p420.Conocido -and $p420.Titulo -match 'atalizador') "P0420 en español: $($p420.Titulo)"
     Save-Captura '0-inicio'
+    $ui.rbPuerto.IsChecked = $true
+    Test-Que ($ui.cbBaudios.SelectedItem -eq 'Automática' -and @($ui.cbPuerto.Items | Where-Object { $_.Tag -notmatch '^COM\d+$' }).Count -eq 0) "Lista los puertos: $(@($ui.cbPuerto.Items | ForEach-Object { $_.Content }) -join ', ')"
+    Save-Captura '0b-elegir-puerto'
+    $ui.rbAuto.IsChecked = $true
 
     Write-Host '--- Auto con fallas (Corolla)'
     Connect-Virtual 'fallas'
