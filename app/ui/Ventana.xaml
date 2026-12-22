@@ -475,7 +475,7 @@
             <Grid>
               <StackPanel>
                 <TextBlock Text="Datos en vivo" Style="{StaticResource H1}"/>
-                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Lo que miden los sensores del motor ahora mismo. Elegí qué ver a la izquierda."/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,330,0" TextWrapping="Wrap" Text="Lo que miden los sensores del motor ahora mismo. Elegí qué ver a la izquierda."/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button x:Name="btnGrabar" Style="{StaticResource Btn}" Margin="0,0,8,0" ToolTip="Graba los datos mientras manejás y después te dice qué vio raro">
@@ -636,7 +636,6 @@
                   <Grid>
                     <StackPanel>
                       <TextBlock Text="Registro del adaptador" Style="{StaticResource H2}"/>
-                      <TextBlock Style="{StaticResource Mute}" Margin="0,4,0,0" Text="Lo último que la app le pidió al auto y lo que contestó. Para guardar todo, usá «Guardar registro para revisar» en Inicio."/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                       <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar"/>
@@ -644,6 +643,7 @@
                       <Button x:Name="btnRegistroCopiar" Style="{StaticResource BtnSm}" Content="Copiar" Margin="8,0,0,0"/>
                     </StackPanel>
                   </Grid>
+                  <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Lo último que la app le pidió al auto y lo que contestó. Para guardar todo, usá «Guardar registro para revisar» en Inicio."/>
                   <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,12,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
                 </StackPanel>
               </ContentControl>
