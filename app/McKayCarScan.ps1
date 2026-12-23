@@ -44,7 +44,7 @@ Import-Motor
 [McKayCarScan.Imagenes]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Fichas]::Cargar((Join-Path $AppDir 'datos'))
-[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos'))
 
 # --- Colores: vidriera oscura (fondo casi negro, tarjetas apenas más claras) ---------------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.
@@ -118,8 +118,8 @@ $Win.Add_StateChanged({
 })
 
 # --- Menú lateral -------------------------------------------------------------------------------------------
-$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgAjustes'
-$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes'
+$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgPiezas', 'pgAjustes'
+$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navAjustes'
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
@@ -129,6 +129,7 @@ foreach ($n in $Navs) {
             'pgKm' { Show-Km $script:Revision }
             'pgCompu' { Show-Compu $script:Revision }
             'pgHistorial' { Update-Historial }
+            'pgPiezas' { if (-not $ui.icMuestra.ItemsSource) { Update-Muestra } }
             'pgAutos' { if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos } }
             'pgVivo' { Update-ListaVivo }
             'pgAjustes' { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() }
@@ -142,7 +143,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
     param($s, $e)
     $q = $e.OriginalSource
     if ($q -isnot [System.Windows.Controls.Button] -or $q -is [System.Windows.Controls.Primitives.ToggleButton] -or $q.Tag -isnot [string] -or -not $q.Tag) { return }
-    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
+    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
 })
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = '#8FC1F2'; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
@@ -1265,6 +1266,62 @@ $RelojCartas.Add_Tick({
     if (-not $script:CartasFaltan.Count) { $RelojCartas.Stop() }
 })
 # Mientras se escribe se espera un momento, para no buscar en cada letra
+# --- Pantalla «Piezas»: el muestrario. No usa nada de ningún auto ---
+function Update-Muestra {
+    $color = @('tabMuestraG', 'tabMuestraR', 'tabMuestraA', 'tabMuestraV' | Where-Object { $ui[$_].IsChecked })[0]; $color = [string]$ui[$color].Tag
+    $l = @([McKayCarScan.Muestrario]::Filtrar($ui.txtMuestraBuscar.Text.Trim()))
+    $grupos = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($g in @($l | ForEach-Object Grupo | Select-Object -Unique)) {
+        $c = @(foreach ($x in $l) { if ($x.Grupo -eq $g) { $k = New-Object McKayCarScan.CartaPieza; $k.Id = $x.Id; $k.Titulo = $x.Titulo; $k.Color = $color; $k.Pie = $(if ($x.Partes.Count -gt 1) { "$($x.Partes.Count) partes" } else { '1 parte' }); $k } })
+        $grupos.Add([pscustomobject]@{ Titulo = $g; Cuenta = $(if ($c.Count -eq 1) { '1 imagen' } else { "$($c.Count) imágenes" }); Piezas = $c })
+    }
+    $ui.icMuestra.ItemsSource = $grupos
+    $total = [McKayCarScan.Muestrario]::Todas.Count
+    $ui.txtMuestraSub.Text = if (-not $l.Count) { 'No hay ninguna pieza con ese nombre.' } elseif ($l.Count -lt $total) { "$($l.Count) de $total. Tocá una para verla grande." } else { "Las $total que tiene la app, para mirarlas sin un auto. Tocá una para verla grande y prender sus partes." }
+    $ui.txtMuestraFalta.Text = if ($l.Count -lt $total) { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. Ningún auto de la lista de la app los usa. Si aparece uno, la app lo dice y no muestra otro.' }
+    $ui.txtMuestraPh.Visibility = if ($ui.txtMuestraBuscar.Text) { 'Collapsed' } else { 'Visible' }
+}
+$script:PiezaGrande = ''; $script:PiezaParte = ''; $script:LlenandoPieza = $false
+function Update-PiezaGrande {
+    if ($script:LlenandoPieza -or -not $script:PiezaGrande) { return }
+    $t = @('tabPiezaR', 'tabPiezaA', 'tabPiezaV', 'tabPiezaG' | Where-Object { $ui[$_].IsChecked })[0]
+    $ui.ccPieza.Content = [McKayCarScan.Dibujos]::Pieza([McKayCarScan.Muestrario]::Armar($script:PiezaGrande, $script:PiezaParte, [string]$ui[$t].Tag), 1.1)
+    $cod = @([McKayCarScan.Muestrario]::Codigos($script:PiezaGrande, $script:PiezaParte))
+    $ui.txtPiezaCodTit.Text = if ($cod.Count -eq 1) { 'La prende un solo código' } elseif ($cod.Count) { "La prenden $($cod.Count) códigos de falla. Por ejemplo:" } else { '' }
+    $ui.txtPiezaCod.Text = (@($cod | Select-Object -First 4) | ForEach-Object { "$_ · $([McKayCarScan.CodigosDb]::Buscar($_).Titulo)" }) -join "`n"
+    foreach ($x in 'txtPiezaCodTit', 'txtPiezaCod') { $ui[$x].Visibility = if ($cod.Count) { 'Visible' } else { 'Collapsed' } }
+}
+function Show-PiezaGrande([string]$Id) {
+    $x = [McKayCarScan.Muestrario]::Buscar($Id); if (-not $x) { return }
+    $script:LlenandoPieza = $true
+    try {
+        $script:PiezaGrande = $Id
+        $ui.txtPiezaTitulo.Text = $x.Titulo; $ui.txtPiezaQue.Text = $x.Que
+        # Arranca con la primera parte prendida: así se entiende que cada una va por separado
+        $script:PiezaParte = if ($x.Partes.Count -gt 1) { $x.Partes[0].Id } else { '' }
+        $ui.wpPiezaPartes.Children.Clear()
+        $ui.spPiezaPartes.Visibility = if ($x.Partes.Count -gt 1) { 'Visible' } else { 'Collapsed' }
+        if ($x.Partes.Count -gt 1) {
+            foreach ($p in @($x.Partes | ForEach-Object { , @($_.Id, $_.Nombre) }) + , @('', 'Todas')) {
+                $r = New-Object System.Windows.Controls.RadioButton; $r.Style = $Win.FindResource('Tab'); $r.GroupName = 'parte'; $r.Content = $p[1]; $r.Tag = $p[0]; $r.Margin = '0,0,8,6'; $r.IsChecked = $p[0] -eq $script:PiezaParte
+                $r.Add_Checked({ param($s) $script:PiezaParte = [string]$s.Tag; Update-PiezaGrande })
+                [void]$ui.wpPiezaPartes.Children.Add($r)
+            }
+        }
+        $ui.tabPiezaR.IsChecked = $true
+    } finally { $script:LlenandoPieza = $false }
+    Update-PiezaGrande
+    $ui.gdPiezasLista.Visibility = 'Collapsed'; $ui.svPieza.Visibility = 'Visible'; $ui.svPieza.ScrollToTop()
+}
+function Hide-PiezaGrande { $script:PiezaGrande = ''; $ui.ccPieza.Content = $null; $ui.svPieza.Visibility = 'Collapsed'; $ui.gdPiezasLista.Visibility = 'Visible' }
+function Move-Pieza([int]$Paso) {
+    $ids = @([McKayCarScan.Muestrario]::Filtrar($ui.txtMuestraBuscar.Text.Trim()) | ForEach-Object Id); if (-not $ids.Count) { return }
+    Show-PiezaGrande $ids[([Array]::IndexOf($ids, $script:PiezaGrande) + $Paso + $ids.Count) % $ids.Count]
+}
+$ui.btnPiezaVolver.Add_Click({ Hide-PiezaGrande }); $ui.btnPiezaAntes.Add_Click({ Move-Pieza -1 }); $ui.btnPiezaSigue.Add_Click({ Move-Pieza 1 })
+foreach ($n in 'tabMuestraG', 'tabMuestraR', 'tabMuestraA', 'tabMuestraV') { $ui[$n].Add_Checked({ Update-Muestra }) }
+foreach ($n in 'tabPiezaR', 'tabPiezaA', 'tabPiezaV', 'tabPiezaG') { $ui[$n].Add_Checked({ Update-PiezaGrande }) }
+$ui.txtMuestraBuscar.Add_TextChanged({ Update-Muestra })
 $RelojAutos = New-Object System.Windows.Threading.DispatcherTimer; $RelojAutos.Interval = [TimeSpan]::FromMilliseconds(220)
 $RelojAutos.Add_Tick({ $RelojAutos.Stop(); Update-Autos })
 $ui.txtAutosBuscar.Add_TextChanged({ $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }; $RelojAutos.Stop(); $RelojAutos.Start() })
@@ -1900,6 +1957,23 @@ try {
     Save-Captura '10-historial'
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 200; Test-Que (@($ui.icUltimos.ItemsSource).Count -eq 2 -and $ui.spUltimos.Visibility -eq 'Visible') 'En Inicio se ven los últimos'; $ui.pgInicio.ScrollToEnd(); Save-Captura '10c-ultimos'; $ui.pgInicio.ScrollToHome()
     Write-Host '--- Autos: imágenes y listado de ARCA'
+    $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navPiezas'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
+    $mu = @($ui.icMuestra.ItemsSource | ForEach-Object { $_.Piezas })
+    Test-Que ($mu.Count -eq 49 -and @($mu | Where-Object { -not $_.Foto }).Count -eq 0 -and (Measure-Imagenes $ui.icMuestra) -eq 49) "La pantalla Piezas muestra las $($mu.Count) ($ms ms)"
+    Save-Captura '26-piezas'
+    foreach ($t in 'R', 'A', 'V') { $ui["tabMuestra$t"].IsChecked = $true; Wait-Ui 200; Test-Que (@($ui.icMuestra.ItemsSource | ForEach-Object { $_.Piezas } | Where-Object { -not $_.Foto }).Count -eq 0) "Miniaturas en $($ui["tabMuestra$t"].Content): están todas"; if ($t -eq 'R') { $ui.svMuestra.ScrollToVerticalOffset(700); Save-Captura '26b-piezas-con-falla'; $ui.svMuestra.ScrollToEnd(); Save-Captura '26c-piezas-abajo'; $ui.svMuestra.ScrollToTop() } }
+    $ui.txtMuestraBuscar.Text = 'valvula'; Wait-Ui 200; Test-Que (@($ui.icMuestra.ItemsSource | ForEach-Object { $_.Piezas }).Count -in 2..8) "Buscar «valvula»: $($ui.txtMuestraSub.Text)"; $ui.txtMuestraBuscar.Text = 'zzz'; Wait-Ui 100; Test-Que ($ui.txtMuestraSub.Text -like 'No hay*') 'Si no está, lo dice'; $ui.txtMuestraBuscar.Text = ''; $ui.tabMuestraG.IsChecked = $true; Wait-Ui 300
+    $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icMuestra); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'pieza|turbo') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
+    Invoke-Clic $bt; Wait-Ui 200
+    Test-Que ($ui.svPieza.Visibility -eq 'Visible' -and $ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
+    Save-Captura '26d-pieza-turbo'
+    $ui.wpPiezaPartes.Children[1].IsChecked = $true; $ui.tabPiezaA.IsChecked = $true; Test-Que (([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'valvula:a') 'Se prende la parte y el color que uno elige'
+    $ui.wpPiezaPartes.Children[3].IsChecked = $true; $ui.tabPiezaV.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 3) 'Y todas juntas'
+    $ui.tabPiezaG.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 0) 'Y apagada'
+    $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..49) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
+    Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 49 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 49 $($malP -join ', ')"
+    Show-PiezaGrande 'escape4'; Save-Captura '26e-pieza-escape4'; Show-PiezaGrande 'motor-v6'; Save-Captura '26f-pieza-v6'
+    Invoke-Clic $ui.btnPiezaVolver; Test-Que ($ui.svPieza.Visibility -eq 'Collapsed' -and $ui.gdPiezasLista.Visibility -eq 'Visible') 'Vuelve a la lista'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
     Wait-Ui 3500
@@ -1960,7 +2034,7 @@ try {
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 5000; Save-CapturaAncha '22f-ancha-vivo'; Invoke-Clic $ui.btnVivo
     Show-Pagina 'navRevisar'; Start-Revision; for ($i = 0; $i -lt 60 -and $script:Tarea -and $script:Tarea.T.Porcentaje -lt 85; $i++) { Wait-Ui 60 }; Save-CapturaAncha '22g-ancha-leyendo'; Wait-Tarea 60
     Show-Pagina 'navKm'; Wait-Ui 300; Save-CapturaAncha '22h-ancha-km'; Show-Pagina 'navHistorial'; Wait-Ui 300; Save-CapturaAncha '22i-ancha-historial'
-    Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'
+    Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'; Show-Pagina 'navPiezas'; Wait-Ui 400; Save-CapturaAncha '22j-ancha-piezas'
     Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-CapturaAncha '22d-ancha-inicio'
     $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.UpdateLayout(); Show-Pagina 'navRevisar'; Wait-Ui 500
     Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 0 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 2) 'Si se achica la ventana, pasa arriba del auto'

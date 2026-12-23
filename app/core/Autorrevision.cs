@@ -34,7 +34,7 @@ namespace McKayCarScan
             Probar(r, "Modelos de autos", delegate { return Modelos.CantidadModelos > 40 ? "" : "falta una parte"; });
             Probar(r, "Imágenes de las piezas", delegate
             {
-                if (Piezas.Cantidad < 4000 || Piezas.Imagenes < 49) return "falta una parte (" + Piezas.Cantidad + ", " + Piezas.Imagenes + ")";
+                if (Piezas.Cantidad < 4000 || Piezas.Imagenes < 49 || Muestrario.Todas.Count != Piezas.Imagenes) return "falta una parte (" + Piezas.Cantidad + ", " + Piezas.Imagenes + ")";
                 var p = Piezas.DeCodigo("P0420", ""); return p != null && p[0] == "catalizador" && p[1] == "c1" ? "" : "P0420 no señala el catalizador";
             });
             Probar(r, "Las cuentas", delegate

@@ -40,7 +40,7 @@ catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
 
-[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos'))
+[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
 
 Write-Host '== 2b. Reconocer el modelo'
 [McKayCarScan.Modelos]::Cargar((Join-Path $app 'datos'))
@@ -760,12 +760,12 @@ Test-Que ($null -ne $v) "Se abre con doble clic ($([math]::Round($reloj.Elapsed.
 if ($v) {
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
     Start-Sleep -Seconds 3; $visto = @()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes') {
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navAjustes') {
         $e = Get-Pieza $n
-        if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos') { Save-Pantalla "23-abierta-$n" } }
+        if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos', 'navPiezas') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
-    Test-Que ($visto.Count -eq 10 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 10)"
+    Test-Que ($visto.Count -eq 11 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 11)"
     try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'

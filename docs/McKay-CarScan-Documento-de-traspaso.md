@@ -234,4 +234,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Lo medido no tapa una falla:** si el sensor de temperatura tiene un código, el agua no sale en verde aunque el número parezca normal.
   - **Informe:** hasta tres piezas chicas al lado del auto, si entran en la hoja.
   - **Pruebas:** `ci/PruebaPiezas.cs` pasa todos los códigos, uno por uno, por cinco autos distintos; la ventana prende cada parte de cada imagen y controla que se prenda solo esa. Auto virtual nuevo: `piezas` (Vento con muchas fallas).
+- **0.10.1 — Pantalla «Piezas» (misma rama `piezas-1.0`):**
+  - Muestrario con las 49 imágenes, por grupo, con buscador y cuatro colores. Al tocar una se ve grande, se elige la parte y el color, y dice qué códigos la prenden. No usa datos de ningún auto (`Muestrario.cs`, `app/datos/muestrario.tsv`).
+  - Miniaturas en `app/datos/piezas/mini`: se rehacen con `herramientas/piezas/minis.py` cada vez que cambia una imagen.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

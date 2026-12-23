@@ -24,6 +24,26 @@ namespace McKayCarScan
         public static string Nivel(string n) { return n == "problema" ? "#F2756A" : n == "atencion" ? "#E5A84A" : n == "ok" ? "#3CC48E" : n == "leido" ? "#4A9BE8" : n == "leyendo" ? "#CBD3DA" : "#8F99A4"; }
     }
 
+    // Una tarjeta de la pantalla «Piezas», con su miniatura ya pintada (g apagada, v bien, a revisar, r falla)
+    public class CartaPieza
+    {
+        static readonly Dictionary<string, ImageSource> fotos = new Dictionary<string, ImageSource>();
+        public string Id { get; set; }
+        public string Titulo { get; set; }
+        public string Pie { get; set; }
+        public string Color { get; set; }
+        public string Etiqueta { get { return "pieza|" + Id; } }
+        public ImageSource Foto
+        {
+            get
+            {
+                ImageSource f; string k = Id + "-" + Color;
+                if (!fotos.TryGetValue(k, out f)) fotos[k] = f = Imagenes.Abrir(System.IO.Path.Combine(Piezas.Carpeta, "mini", k + ".jpg"));
+                return f;
+            }
+        }
+    }
+
     public static class Dibujos
     {
         static TextBlock T(string s, double tam, string color, bool negrita)

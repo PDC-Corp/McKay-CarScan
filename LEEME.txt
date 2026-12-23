@@ -33,6 +33,10 @@ QUÉ FALLA, PIEZA POR PIEZA
   dice: nunca muestra una de otro.
 - Para verlas sin un auto: conectá el auto virtual "VW Vento 2017".
 
+PARA MIRAR LAS PIEZAS SIN CONECTAR NADA
+En "Piezas" están todas las imágenes. Tocá una para verla grande, prender cada
+parte y ver qué códigos de falla la prenden. Es un muestrario, no es de ningún auto.
+
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra

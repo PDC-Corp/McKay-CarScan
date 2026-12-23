@@ -438,6 +438,15 @@ namespace McKayCarScan
             return "";
         }
 
+        public static string NombreDeSonda(string id, string esc) { return NombreSonda(id, esc); }
+        // Cómo se llama una parte de una pieza con varias; null si es de una sola
+        public static string NombreDeParte(string pieza, string parte)
+        {
+            string ps; if (!Partes.TryGetValue(pieza, out ps)) return null;
+            foreach (var p in ps.Split('|')) if (p.Split(':')[0] == parte) return p.Split(':')[1];
+            return null;
+        }
+
         static string NombreSonda(string id, string esc)
         {
             char b = id[1], n = id[2];
