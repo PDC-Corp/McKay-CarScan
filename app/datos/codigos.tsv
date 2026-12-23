@@ -346,20 +346,20 @@ C0023	Control de la luz de freno	atencion	media	1
 C0024	Circuito del solenoide de presión de reacción del pedal de freno	problema	de taller	1
 C0025	Circuito del sensor de presión de reacción del pedal de freno	problema	de taller	1
 C0030	Rueda fónica delantera izquierda	atencion	media	1
-C0031	Sensor de velocidad de rueda delantero izquierdo	atencion	media	1
-C0032	Alimentación del sensor de velocidad de rueda delantero izquierdo	atencion	media	1
+C0031	Sensor de velocidad de la rueda delantera izquierda	atencion	media	1
+C0032	Alimentación del sensor de velocidad de la rueda delantera izquierda	atencion	media	1
 C0033	Rueda fónica delantera derecha	atencion	media	1
-C0034	Sensor de velocidad de rueda delantero derecho	atencion	media	1
-C0035	Alimentación del sensor de velocidad de rueda delantero derecho	atencion	media	1
+C0034	Sensor de velocidad de la rueda delantera derecha	atencion	media	1
+C0035	Alimentación del sensor de velocidad de la rueda delantera derecha	atencion	media	1
 C0036	Rueda fónica trasera izquierda	atencion	media	1
-C0037	Sensor de velocidad de rueda trasero izquierdo	atencion	media	1
-C0038	Alimentación del sensor de velocidad de rueda trasero izquierdo	atencion	media	1
+C0037	Sensor de velocidad de la rueda trasera izquierda	atencion	media	1
+C0038	Alimentación del sensor de velocidad de la rueda trasera izquierda	atencion	media	1
 C0039	Rueda fónica trasera derecha	atencion	media	1
-C003A	Sensor de velocidad de rueda trasero derecho	atencion	media	1
-C003B	Alimentación del sensor de velocidad de rueda trasero derecho	atencion	media	1
+C003A	Sensor de velocidad de la rueda trasera derecha	atencion	media	1
+C003B	Alimentación del sensor de velocidad de la rueda trasera derecha	atencion	media	1
 C003C	Rueda fónica trasera	atencion	media	1
-C003D	Sensor de velocidad de rueda trasero	atencion	media	1
-C003E	Alimentación del sensor de velocidad de rueda trasero	atencion	media	1
+C003D	Sensor de velocidad de la rueda trasera	atencion	media	1
+C003E	Alimentación del sensor de velocidad de la rueda trasera	atencion	media	1
 C003F	Correlación del sentido de giro de los sensores de velocidad de rueda	atencion	media	1
 C0040	Interruptor A del pedal de freno	problema	fácil	1
 C0041	Interruptor B del pedal de freno	problema	fácil	1
@@ -377,14 +377,14 @@ C004C	Sensor de posición del motor A del servofreno: superó el límite de apre
 C004D	Respuesta lenta de la presión del sistema de frenos	problema	de taller	1
 C004E	Actuador de la válvula de control de presión de frenos trabado	problema	de taller	1
 C004F	Sobretemperatura del módulo de control del ABS	problema	de taller	1
-C0050	Falla en el circuito del sensor de velocidad de rueda trasero derecho	atencion	media	1
+C0050	Falla en el circuito del sensor de velocidad de la rueda trasera derecha	atencion	media	1
 C0051	Sensor de posición del volante	atencion	media	1
 C0052	Señal A del sensor de posición del volante	atencion	media	1
 C0053	Señal B del sensor de posición del volante	atencion	media	1
 C0054	Señal C del sensor de posición del volante	atencion	media	1
 C0055	Señal D del sensor de posición del volante	atencion	media	1
-C0056	Circuito del sensor de velocidad de rueda trasero izquierdo intermitente	atencion	media	1
-C0060	Circuito del sensor de velocidad de rueda trasero derecho	atencion	media	1
+C0056	Circuito del sensor de velocidad de la rueda trasera izquierda intermitente	atencion	media	1
+C0060	Circuito del sensor de velocidad de la rueda trasera derecha	atencion	media	1
 C0061	Sensor de aceleración lateral	atencion	media	1
 C0062	Sensor de aceleración longitudinal	atencion	media	1
 C0063	Sensor de velocidad de guiñada	atencion	media	1
@@ -402,13 +402,13 @@ C0073	Par motor entregado	atencion	media	1
 C0074	Par motor solicitado	atencion	media	1
 C0075	Funcionamiento de la posición del pedal de freno	problema	media	1
 C0076	PWM del control de tracción	atencion	media	1
-C0077	Presión de neumáticos baja	atencion	fácil	0
-C0078	Diámetro de neumático	atencion	fácil	0
+C0077	Presión de las cubiertas baja	atencion	fácil	0
+C0078	Diámetro de la cubierta	atencion	fácil	0
 C0079	Dirección de esfuerzo variable	atencion	media	0
 C0080	Diferencia de velocidad de ruedas (eje delantero)	atencion	media	1
 C0081	Testigo de falla del ABS	atencion	media	0
 C0082	Testigo de falla del sistema de frenos	problema	media	0
-C0083	Testigo de falla del monitor de presión de neumáticos	atencion	media	0
+C0083	Testigo de falla del monitor de presión de las cubiertas	atencion	media	0
 C0084	Testigo de control de tracción activo	atencion	media	0
 C0085	Testigo de control de tracción desactivado	atencion	media	0
 C0086	Testigo de dinámica del vehículo	atencion	media	0
@@ -531,34 +531,34 @@ C0496	Circuito del sensor de velocidad de guiñada	atencion	media	1
 C0497	Sensor de velocidad de guiñada: rango/funcionamiento	atencion	media	1
 C0498	Circuito del sensor de aceleración lateral	atencion	media	1
 C0499	Sensor de aceleración lateral: rango/funcionamiento	atencion	media	1
-C0500	Sensor de velocidad de rueda delantero izquierdo A: circuito/abierto	atencion	media	1
-C0501	Sensor de velocidad de rueda delantero izquierdo A: rango/funcionamiento	atencion	media	1
-C0502	Sensor de velocidad de rueda delantero izquierdo A: circuito bajo	atencion	media	1
-C0503	Sensor de velocidad de rueda delantero izquierdo A: circuito alto	atencion	media	1
-C0504	Sensor de velocidad de rueda delantero izquierdo A: intermitente/errático	atencion	media	1
-C0505	Sensor de velocidad de rueda delantero izquierdo A: correlación	atencion	fácil	1
-C0506	Sensor de velocidad de rueda delantero derecho A: circuito/abierto	atencion	media	1
-C0507	Sensor de velocidad de rueda delantero derecho A: rango/funcionamiento	atencion	media	1
-C0508	Sensor de velocidad de rueda delantero derecho A: circuito bajo	atencion	media	1
-C0509	Sensor de velocidad de rueda delantero derecho A: circuito alto	atencion	media	1
-C050A	Sensor de velocidad de rueda delantero derecho A: intermitente/errático	atencion	media	1
-C050B	Sensor de velocidad de rueda delantero derecho A: correlación	atencion	fácil	1
-C050C	Sensor de velocidad de rueda trasero izquierdo A: circuito/abierto	atencion	media	1
-C050D	Sensor de velocidad de rueda trasero izquierdo A: rango/funcionamiento	atencion	media	1
-C050E	Sensor de velocidad de rueda trasero izquierdo A: circuito bajo	atencion	media	1
-C050F	Sensor de velocidad de rueda trasero izquierdo A: circuito alto	atencion	media	1
-C0510	Sensor de velocidad de rueda trasero izquierdo A: intermitente/errático	atencion	media	1
-C0511	Sensor de velocidad de rueda trasero izquierdo A: correlación	atencion	fácil	1
-C0512	Sensor de velocidad de rueda trasero derecho A: circuito/abierto	atencion	media	1
-C0513	Sensor de velocidad de rueda trasero derecho A: rango/funcionamiento	atencion	media	1
-C0514	Sensor de velocidad de rueda trasero derecho A: circuito bajo	atencion	media	1
-C0515	Sensor de velocidad de rueda trasero derecho A: circuito alto	atencion	media	1
-C0516	Sensor de velocidad de rueda trasero derecho A: intermitente/errático	atencion	media	1
-C0517	Sensor de velocidad de rueda trasero derecho A: correlación	problema	media	1
-C0518	Sensor de velocidad de rueda delantero izquierdo: falla mecánica	atencion	media	1
-C0519	Sensor de velocidad de rueda delantero derecho: falla mecánica	atencion	media	1
-C051A	Sensor de velocidad de rueda trasero izquierdo: falla mecánica	atencion	media	1
-C051B	Sensor de velocidad de rueda trasero derecho: falla mecánica	atencion	media	1
+C0500	Sensor de velocidad de la rueda delantera izquierda A: circuito/abierto	atencion	media	1
+C0501	Sensor de velocidad de la rueda delantera izquierda A: rango/funcionamiento	atencion	media	1
+C0502	Sensor de velocidad de la rueda delantera izquierda A: circuito bajo	atencion	media	1
+C0503	Sensor de velocidad de la rueda delantera izquierda A: circuito alto	atencion	media	1
+C0504	Sensor de velocidad de la rueda delantera izquierda A: intermitente/errático	atencion	media	1
+C0505	Sensor de velocidad de la rueda delantera izquierda A: correlación	atencion	fácil	1
+C0506	Sensor de velocidad de la rueda delantera derecha A: circuito/abierto	atencion	media	1
+C0507	Sensor de velocidad de la rueda delantera derecha A: rango/funcionamiento	atencion	media	1
+C0508	Sensor de velocidad de la rueda delantera derecha A: circuito bajo	atencion	media	1
+C0509	Sensor de velocidad de la rueda delantera derecha A: circuito alto	atencion	media	1
+C050A	Sensor de velocidad de la rueda delantera derecha A: intermitente/errático	atencion	media	1
+C050B	Sensor de velocidad de la rueda delantera derecha A: correlación	atencion	fácil	1
+C050C	Sensor de velocidad de la rueda trasera izquierda A: circuito/abierto	atencion	media	1
+C050D	Sensor de velocidad de la rueda trasera izquierda A: rango/funcionamiento	atencion	media	1
+C050E	Sensor de velocidad de la rueda trasera izquierda A: circuito bajo	atencion	media	1
+C050F	Sensor de velocidad de la rueda trasera izquierda A: circuito alto	atencion	media	1
+C0510	Sensor de velocidad de la rueda trasera izquierda A: intermitente/errático	atencion	media	1
+C0511	Sensor de velocidad de la rueda trasera izquierda A: correlación	atencion	fácil	1
+C0512	Sensor de velocidad de la rueda trasera derecha A: circuito/abierto	atencion	media	1
+C0513	Sensor de velocidad de la rueda trasera derecha A: rango/funcionamiento	atencion	media	1
+C0514	Sensor de velocidad de la rueda trasera derecha A: circuito bajo	atencion	media	1
+C0515	Sensor de velocidad de la rueda trasera derecha A: circuito alto	atencion	media	1
+C0516	Sensor de velocidad de la rueda trasera derecha A: intermitente/errático	atencion	media	1
+C0517	Sensor de velocidad de la rueda trasera derecha A: correlación	problema	media	1
+C0518	Sensor de velocidad de la rueda delantera izquierda: falla mecánica	atencion	media	1
+C0519	Sensor de velocidad de la rueda delantera derecha: falla mecánica	atencion	media	1
+C051A	Sensor de velocidad de la rueda trasera izquierda: falla mecánica	atencion	media	1
+C051B	Sensor de velocidad de la rueda trasera derecha: falla mecánica	atencion	media	1
 C051C	Módulo A del sensor de aceleración multieje: rango/funcionamiento	atencion	media	1
 C051D	Módulo A del sensor de aceleración multieje: falta calibración	atencion	media	1
 C051E	Módulo A del sensor de aceleración multieje: intermitente/errático	atencion	media	1
@@ -616,10 +616,10 @@ C0551	Circuito del sensor de aceleración longitudinal/abierto	atencion	media	1
 C0552	Sensor de aceleración longitudinal: rango/funcionamiento	atencion	media	1
 C0553	Circuito del sensor de aceleración longitudinal bajo	atencion	media	1
 C0554	Circuito del sensor de aceleración longitudinal alto	atencion	media	1
-C0555	Sensor de velocidad de rueda delantero izquierdo A: componente incorrecto instalado	atencion	fácil	1
-C0556	Sensor de velocidad de rueda delantero derecho A: componente incorrecto instalado	atencion	fácil	1
-C0557	Sensor de velocidad de rueda trasero izquierdo A: componente incorrecto instalado	atencion	media	1
-C0558	Sensor de velocidad de rueda trasero derecho A: componente incorrecto instalado	atencion	media	1
+C0555	Sensor de velocidad de la rueda delantera izquierda A: componente incorrecto instalado	atencion	fácil	1
+C0556	Sensor de velocidad de la rueda delantera derecha A: componente incorrecto instalado	atencion	fácil	1
+C0557	Sensor de velocidad de la rueda trasera izquierda A: componente incorrecto instalado	atencion	media	1
+C0558	Sensor de velocidad de la rueda trasera derecha A: componente incorrecto instalado	atencion	media	1
 C0559	Módulo de control de dirección asistida trasero: rango/funcionamiento	atencion	de taller	1
 C055A	Circuito A de tensión de alimentación del motor de la bomba del ABS alto	atencion	media	1
 C055B	Circuito A de tensión de alimentación del motor de la bomba del ABS bajo	atencion	fácil	1
@@ -868,34 +868,34 @@ C064D	Circuito del sensor de presión de freno N/abierto	problema	difícil	1
 C064E	Circuito del sensor de presión de freno N alto	problema	media	1
 C064F	Circuito del sensor de presión de freno N bajo	problema	difícil	1
 C0650	Sensor de presión de freno N: rango/funcionamiento	problema	difícil	1
-C0651	Sensor de velocidad de rueda delantero izquierdo B: circuito/abierto	atencion	media	1
-C0652	Sensor de velocidad de rueda delantero izquierdo B: rango/funcionamiento	atencion	media	1
-C0653	Sensor de velocidad de rueda delantero izquierdo B: circuito bajo	atencion	media	1
-C0654	Sensor de velocidad de rueda delantero izquierdo B: circuito alto	atencion	media	1
-C0655	Sensor de velocidad de rueda delantero izquierdo B: intermitente/errático	atencion	media	1
-C0656	Sensor de velocidad de rueda delantero izquierdo B: correlación	atencion	media	1
-C0657	Sensor de velocidad de rueda delantero izquierdo B: componente incorrecto instalado	atencion	fácil	1
-C0658	Sensor de velocidad de rueda delantero derecho B: circuito/abierto	atencion	media	1
-C0659	Sensor de velocidad de rueda delantero derecho B: rango/funcionamiento	atencion	media	1
-C065A	Sensor de velocidad de rueda delantero derecho B: circuito bajo	atencion	media	1
-C065B	Sensor de velocidad de rueda delantero derecho B: circuito alto	atencion	media	1
-C065C	Sensor de velocidad de rueda delantero derecho B: intermitente/errático	atencion	media	1
-C065D	Sensor de velocidad de rueda delantero derecho B: correlación	atencion	media	1
-C065E	Sensor de velocidad de rueda delantero derecho B: componente incorrecto instalado	atencion	fácil	1
-C065F	Sensor de velocidad de rueda trasero izquierdo B: circuito/abierto	atencion	media	1
-C0660	Sensor de velocidad de rueda trasero izquierdo B: rango/funcionamiento	atencion	media	1
-C0661	Sensor de velocidad de rueda trasero izquierdo B: circuito bajo	atencion	media	1
-C0662	Sensor de velocidad de rueda trasero izquierdo B: circuito alto	atencion	media	1
-C0663	Sensor de velocidad de rueda trasero izquierdo B: intermitente/errático	atencion	media	1
-C0664	Sensor de velocidad de rueda trasero izquierdo B: correlación	atencion	media	1
-C0665	Sensor de velocidad de rueda trasero izquierdo B: componente incorrecto instalado	atencion	media	1
-C0666	Sensor de velocidad de rueda trasero derecho B: circuito/abierto	atencion	media	1
-C0667	Sensor de velocidad de rueda trasero derecho B: rango/funcionamiento	atencion	media	1
-C0668	Sensor de velocidad de rueda trasero derecho B: circuito bajo	atencion	media	1
-C0669	Sensor de velocidad de rueda trasero derecho B: circuito alto	atencion	media	1
-C066A	Sensor de velocidad de rueda trasero derecho B: intermitente/errático	atencion	media	1
-C066B	Sensor de velocidad de rueda trasero derecho B: correlación	atencion	media	1
-C066C	Sensor de velocidad de rueda trasero derecho B: componente incorrecto instalado	atencion	media	1
+C0651	Sensor de velocidad de la rueda delantera izquierda B: circuito/abierto	atencion	media	1
+C0652	Sensor de velocidad de la rueda delantera izquierda B: rango/funcionamiento	atencion	media	1
+C0653	Sensor de velocidad de la rueda delantera izquierda B: circuito bajo	atencion	media	1
+C0654	Sensor de velocidad de la rueda delantera izquierda B: circuito alto	atencion	media	1
+C0655	Sensor de velocidad de la rueda delantera izquierda B: intermitente/errático	atencion	media	1
+C0656	Sensor de velocidad de la rueda delantera izquierda B: correlación	atencion	media	1
+C0657	Sensor de velocidad de la rueda delantera izquierda B: componente incorrecto instalado	atencion	fácil	1
+C0658	Sensor de velocidad de la rueda delantera derecha B: circuito/abierto	atencion	media	1
+C0659	Sensor de velocidad de la rueda delantera derecha B: rango/funcionamiento	atencion	media	1
+C065A	Sensor de velocidad de la rueda delantera derecha B: circuito bajo	atencion	media	1
+C065B	Sensor de velocidad de la rueda delantera derecha B: circuito alto	atencion	media	1
+C065C	Sensor de velocidad de la rueda delantera derecha B: intermitente/errático	atencion	media	1
+C065D	Sensor de velocidad de la rueda delantera derecha B: correlación	atencion	media	1
+C065E	Sensor de velocidad de la rueda delantera derecha B: componente incorrecto instalado	atencion	fácil	1
+C065F	Sensor de velocidad de la rueda trasera izquierda B: circuito/abierto	atencion	media	1
+C0660	Sensor de velocidad de la rueda trasera izquierda B: rango/funcionamiento	atencion	media	1
+C0661	Sensor de velocidad de la rueda trasera izquierda B: circuito bajo	atencion	media	1
+C0662	Sensor de velocidad de la rueda trasera izquierda B: circuito alto	atencion	media	1
+C0663	Sensor de velocidad de la rueda trasera izquierda B: intermitente/errático	atencion	media	1
+C0664	Sensor de velocidad de la rueda trasera izquierda B: correlación	atencion	media	1
+C0665	Sensor de velocidad de la rueda trasera izquierda B: componente incorrecto instalado	atencion	media	1
+C0666	Sensor de velocidad de la rueda trasera derecha B: circuito/abierto	atencion	media	1
+C0667	Sensor de velocidad de la rueda trasera derecha B: rango/funcionamiento	atencion	media	1
+C0668	Sensor de velocidad de la rueda trasera derecha B: circuito bajo	atencion	media	1
+C0669	Sensor de velocidad de la rueda trasera derecha B: circuito alto	atencion	media	1
+C066A	Sensor de velocidad de la rueda trasera derecha B: intermitente/errático	atencion	media	1
+C066B	Sensor de velocidad de la rueda trasera derecha B: correlación	atencion	media	1
+C066C	Sensor de velocidad de la rueda trasera derecha B: componente incorrecto instalado	atencion	media	1
 C066D	Sensor de presión de cámara de freno de servicio/estacionamiento	problema	difícil	1
 C066E	Presión de cámara de freno de servicio/estacionamiento demasiado alta	problema	difícil	0
 C066F	Presión de cámara de freno de servicio/estacionamiento demasiado baja	problema	difícil	1
@@ -913,7 +913,7 @@ C0730	Circuito del sensor de posición del motor de la dirección eléctrica	ate
 C0735	Falla interna del módulo de la dirección eléctrica	atencion	de taller	1
 C0740	Alimentación de tensión de la dirección eléctrica	atencion	media	1
 C0745	Protección por sobretemperatura de la dirección eléctrica	problema	media	1
-C0750	Sensor de presión del neumático delantero izquierdo	atencion	media	0
+C0750	Sensor de presión de la cubierta delantera izquierda	atencion	media	0
 C0784	Falla en el circuito del sensor de fuerza de frenado del trailer	problema	media	0
 C0800	Circuito de alimentación del dispositivo 1	problema	media	1
 C0805	Calibración del sensor de ángulo de dirección	atencion	fácil	1
@@ -944,11 +944,11 @@ C0912	Falla en el circuito del iniciador TPMS delantero	atencion	media	0
 C0915	Circuito del actuador delantero de estabilización activa de rolido	atencion	de taller	1
 C0916	Circuito del actuador trasero de estabilización activa de rolido	atencion	de taller	1
 C0920	Falla interna del módulo de control de suspensión	atencion	difícil	1
-C0950	Sensor de presión de neumáticos delantero izquierdo	atencion	media	0
-C0951	Sensor de presión de neumáticos delantero derecho	atencion	media	0
-C0952	Sensor de presión de neumáticos trasero izquierdo	atencion	media	0
-C0953	Sensor de presión de neumáticos trasero derecho	atencion	media	0
-C0960	Falla interna del módulo de monitoreo de presión de neumáticos	atencion	de taller	0
+C0950	Sensor de presión de la cubierta delantera izquierda	atencion	media	0
+C0951	Sensor de presión de la cubierta delantera derecha	atencion	media	0
+C0952	Sensor de presión de la cubierta trasera izquierda	atencion	media	0
+C0953	Sensor de presión de la cubierta trasera derecha	atencion	media	0
+C0960	Falla interna del módulo de monitoreo de presión de las cubiertas	atencion	de taller	0
 P0001	Circuito de control del regulador de caudal de combustible A/abierto	atencion	media	1
 P0002	Circuito de control del regulador de caudal de combustible A: rango/funcionamiento	atencion	difícil	1
 P0003	Circuito de control del regulador de caudal de combustible A bajo	atencion	media	1
@@ -970,10 +970,10 @@ P0012	Posición del árbol de levas "A": distribución demasiado atrasada (banco
 P0013	Circuito del actuador de posición del árbol de levas "B" (banco 1)	atencion	media	1
 P0014	Posición del árbol de levas "B": distribución demasiado adelantada o funcionamiento del sistema (banco 1)	atencion	media	1
 P0015	Posición del árbol de levas "B": distribución demasiado atrasada (banco 1)	atencion	media	1
-P0016	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor A)	atencion	difícil	0
-P0017	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor B)	atencion	difícil	0
-P0018	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor A)	atencion	difícil	0
-P0019	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor B)	atencion	difícil	0
+P0016	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor A)	problema	difícil	0
+P0017	Correlación posición del cigüeñal - posición del árbol de levas (banco 1 sensor B)	problema	difícil	0
+P0018	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor A)	problema	difícil	0
+P0019	Correlación posición del cigüeñal - posición del árbol de levas (banco 2 sensor B)	problema	difícil	0
 P001A	Circuito de control del actuador A de perfil del árbol de levas A/abierto banco 1	atencion	media	1
 P001B	Circuito de control del actuador A de perfil del árbol de levas A bajo banco 1	atencion	media	1
 P001C	Circuito de control del actuador A de perfil del árbol de levas A alto banco 1	atencion	media	1
@@ -2802,7 +2802,7 @@ P073D	No puede engranar punto muerto	atencion	difícil	1
 P073E	No puede engranar marcha atrás	atencion	difícil	1
 P073F	No puede engranar 1.ª	atencion	difícil	1
 P0740	Circuito del embrague del convertidor de par/abierto	atencion	media	0
-P0741	Circuito del embrague del convertidor de par: funcionamiento/trabado desactivado	atencion	difícil	1
+P0741	Circuito del embrague del convertidor de par: funcionamiento/trabado desactivado	problema	difícil	1
 P0742	Circuito del embrague del convertidor de par trabado activado	atencion	difícil	1
 P0743	Circuito del embrague del convertidor de par: falla eléctrica	atencion	media	1
 P0744	Circuito del embrague del convertidor de par intermitente	atencion	media	0
@@ -3095,7 +3095,7 @@ P0864	Circuito de comunicación del TCM: rango/funcionamiento	atencion	media	1
 P0865	Circuito de comunicación del TCM bajo	atencion	media	0
 P0866	Circuito de comunicación del TCM alto	atencion	media	1
 P0867	Presión del líquido de la caja	atencion	difícil	1
-P0868	Presión del líquido de la caja baja	atencion	difícil	1
+P0868	Presión del líquido de la caja baja	problema	difícil	1
 P0869	Presión del líquido de la caja alta	atencion	difícil	1
 P086A	Circuito del sensor A de posición de punto muerto/abierto	atencion	media	0
 P086B	Sensor A de posición de punto muerto: rango/funcionamiento	atencion	media	0
@@ -8459,7 +8459,7 @@ U0123	Sin comunicación con el módulo del sensor de velocidad de guiñada	atenc
 U0124	Sin comunicación con el módulo del sensor de aceleración lateral	atencion	media	0
 U0125	Sin comunicación con el módulo A del sensor de aceleración multieje	atencion	media	0
 U0126	Sin comunicación con el módulo del sensor de ángulo de dirección	atencion	media	0
-U0127	Sin comunicación con el módulo de monitoreo de presión de neumáticos	atencion	media	0
+U0127	Sin comunicación con el módulo de monitoreo de presión de las cubiertas	atencion	media	0
 U0128	Sin comunicación con el módulo de control del freno de estacionamiento	problema	media	0
 U0129	Sin comunicación con el módulo de control del sistema de frenos A	problema	media	1
 U012A	Sin comunicación con el módulo de control del chasis A	atencion	media	1
@@ -8819,7 +8819,7 @@ U0327	Software incompatible con el módulo de control de seguridad del vehículo
 U0328	Software incompatible con el módulo del sensor de ángulo de dirección	atencion	de taller	1
 U0329	Software incompatible con el módulo de control de la columna de dirección	atencion	de taller	0
 U032A	Software incompatible con el módulo de control del compresor del aire acondicionado	atencion	de taller	0
-U0330	Software incompatible con el módulo de monitoreo de presión de neumáticos	atencion	de taller	0
+U0330	Software incompatible con el módulo de monitoreo de presión de las cubiertas	atencion	de taller	0
 U0331	Software incompatible con el módulo de control de carrocería A	atencion	de taller	0
 U0332	Software incompatible con el módulo A del sensor de aceleración multieje	atencion	de taller	0
 U0333	Software incompatible con el módulo de control de cambios B	atencion	de taller	1
@@ -8904,7 +8904,7 @@ U042C	Datos inválidos recibidos del módulo de control del chasis B	atencion	de
 U042D	Datos inválidos recibidos del módulo de control activo de vibraciones	atencion	de taller	0
 U042E	Datos inválidos recibidos del módulo de control del generador A	atencion	media	0
 U042F	Datos inválidos recibidos del módulo de control de posición del árbol de levas	atencion	de taller	1
-U0430	Datos inválidos recibidos del módulo de monitoreo de presión de neumáticos	atencion	media	0
+U0430	Datos inválidos recibidos del módulo de monitoreo de presión de las cubiertas	atencion	media	0
 U0431	Datos inválidos recibidos del módulo de control de carrocería A	atencion	de taller	0
 U0432	Datos inválidos recibidos del módulo A del sensor de aceleración multieje	atencion	de taller	1
 U0433	Datos inválidos recibidos del sensor de distancia delantero (único o central)	atencion	de taller	0

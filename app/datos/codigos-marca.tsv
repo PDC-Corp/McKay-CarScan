@@ -30,28 +30,28 @@ fca	B1298	Sensor 11 de ayuda al estacionamiento	atencion	probable	marca	10139706
 fca	B1299	Sensor 12 de ayuda al estacionamiento	atencion	probable	marca	10162552 10181617
 fca	B12B0	Temperatura del indicador del estado de carga	atencion	probable	marca	10175729 10180210 10218556
 fca	B12B4	Falla interna del módulo indicador del estado de carga	atencion	probable	marca	10244387 11001128 11012829 11026766
-fca	B1400	Altavoz delantero izquierdo	atencion	probable	marca	10150535 10159935 10225218 10227679
-fca	B1404	Altavoz delantero derecho	atencion	probable	marca	10150535 10159935 10225218 10227679
-fca	B1408	Altavoz trasero izquierdo	atencion	probable	marca	10159935 10225218 10227679
-fca	B140C	Altavoz trasero derecho	atencion	probable	marca	10159935 10225218 10227679
+fca	B1400	Parlante delantero izquierdo	atencion	probable	marca	10150535 10159935 10225218 10227679
+fca	B1404	Parlante delantero derecho	atencion	probable	marca	10150535 10159935 10225218 10227679
+fca	B1408	Parlante trasero izquierdo	atencion	probable	marca	10159935 10225218 10227679
+fca	B140C	Parlante trasero derecho	atencion	probable	marca	10159935 10225218 10227679
 fca	B1431	Antena Bluetooth - rendimiento	atencion	probable	marca	10184429 10223935 10187059
 fca	B143B	Micrófono 1 de la cancelación de ruido	atencion	probable	marca	10222997 11023586 11023587 11023588
 fca	B143C	Micrófono 2 de la cancelación de ruido	atencion	probable	marca	10222997 11023586 11023587 11023588
 fca	B143E	Micrófono 3 de la cancelación de ruido	atencion	probable	marca	10222997 11023586 11023587 11023588
 fca	B143F	Micrófono 4 de la cancelación de ruido	atencion	probable	marca	10222997 11023586 11023587 11023588
-fca	B1460	Salida de altavoz del amplificador de audio canal 1	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B1465	Salida de altavoz del amplificador de audio canal 2	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B146A	Salida de altavoz del amplificador de audio canal 3	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B146F	Salida de altavoz del amplificador de audio canal 4	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B1474	Salida de altavoz del amplificador de audio canal 5	atencion	probable	marca	10136853 10141225 10151741 10151778
-fca	B1479	Salida de altavoz del amplificador de audio canal 6	atencion	probable	marca	10136853 10151741
-fca	B147E	Salida de altavoz del amplificador de audio canal 7	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B1483	Salida de altavoz del amplificador de audio canal 8	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B1460	Salida de parlante del amplificador de audio canal 1	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B1465	Salida de parlante del amplificador de audio canal 2	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B146A	Salida de parlante del amplificador de audio canal 3	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B146F	Salida de parlante del amplificador de audio canal 4	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B1474	Salida de parlante del amplificador de audio canal 5	atencion	probable	marca	10136853 10141225 10151741 10151778
+fca	B1479	Salida de parlante del amplificador de audio canal 6	atencion	probable	marca	10136853 10151741
+fca	B147E	Salida de parlante del amplificador de audio canal 7	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B1483	Salida de parlante del amplificador de audio canal 8	atencion	probable	marca	10136853 10141225 10188675 10215980
 fca	B1498	Concentrador USB	atencion	probable	marca	10184429 11029704 10187059
-fca	B14B9	Salida de altavoz del amplificador de audio canal 9	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B14BE	Salida de altavoz del amplificador de audio canal 10	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B14C3	Salida de altavoz del amplificador de audio canal 11	atencion	probable	marca	10136853 10141225 10188675 10215980
-fca	B14C8	Salida de altavoz del amplificador de audio canal 12	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B14B9	Salida de parlante del amplificador de audio canal 9	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B14BE	Salida de parlante del amplificador de audio canal 10	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B14C3	Salida de parlante del amplificador de audio canal 11	atencion	probable	marca	10136853 10141225 10188675 10215980
+fca	B14C8	Salida de parlante del amplificador de audio canal 12	atencion	probable	marca	10136853 10141225 10188675 10215980
 fca	B14DB	Puerto USB de la unidad telemática	atencion	probable	marca	10241061 10242802
 fca	B154F	Falta la señal de impulsos del cigüeñal	atencion	probable	marca	10175714 10228049
 fca	B1552	Botón de llamada de emergencia	atencion	probable	marca	10198353 11015048 11024031
@@ -59,7 +59,7 @@ fca	B1560	Antena de teléfono 1	atencion	probable	marca	10224734 11027726 110288
 fca	B1561	Antena de teléfono 2	atencion	probable	marca	10187050 11027726 11028870 11030115
 fca	B1562	Antena GPS	atencion	probable	marca	10139616 11027726 11028870 11030115
 fca	B156B	Antena de radio por satélite	atencion	probable	marca	10139616 10174171 10217941 10218782
-fca	B156D	Conexión de vídeo (LVDS)	atencion	probable	marca	10184411 10187040
+fca	B156D	Conexión de video (LVDS)	atencion	probable	marca	10184411 10187040
 fca	B1570	Comunicación del puerto USB	atencion	probable	marca	10212425 10236857
 fca	B15A1	Conexión del puerto multimedia 1	atencion	probable	marca	10212387 10212391 11005692
 fca	B15A2	Conexión del puerto multimedia 2	atencion	probable	marca	10212387 11005692
@@ -67,8 +67,8 @@ fca	B15A3	Conexión del puerto multimedia 3	atencion	probable	marca	10212387 102
 fca	B15A4	Conexión del puerto multimedia 4	atencion	probable	marca	10212387 10212391 11005692
 fca	B15AA	Conexión de la pantalla 1 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
 fca	B15AB	Conexión de la pantalla 2 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
-fca	B15AD	Conexión de vídeo del puerto multimedia 1 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
-fca	B15AE	Conexión de vídeo del puerto multimedia 2 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
+fca	B15AD	Conexión de video del puerto multimedia 1 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
+fca	B15AE	Conexión de video del puerto multimedia 2 (LVDS)	atencion	probable	marca	10168442 10180262 10187144 10168444
 fca	B1632	Control de la luz alta izquierda	atencion	probable	marca	10194040 10174152 10221187
 fca	B1636	Control de la luz alta derecha	atencion	probable	marca	10194040 10174152 10221187
 fca	B166E	Luz de posición trasera derecha del remolque	atencion	probable	marca	11016708 10020091
@@ -77,12 +77,12 @@ fca	B1783	Control de la luz de freno	atencion	probable	marca	10187145 10187693
 fca	B178F	Mando de los intermitentes	atencion	probable	marca	11025027 11009542
 fca	B1810	Interruptor de la puerta del conductor	atencion	probable	marca	11038312 11025509 11038502 11038503
 fca	B18AA	Control 1 de apertura del portón trasero	atencion	probable	marca	11029669 11036351 11038763 11031661
-fca	B18BA	Control de los elevalunas eléctricos	atencion	probable	marca	10168434 10187603 10190685 10190686
+fca	B18BA	Control de los levantavidrios eléctricos	atencion	probable	marca	10168434 10187603 10190685 10190686
 fca	B197B	Interruptor del pestillo giratorio de la cerradura de la puerta	atencion	probable	marca	11017363 11031222 11040162 11040167
 fca	B197C	Interruptor del trinquete de la cerradura de la puerta	atencion	probable	marca	11017363 11031222 11040162 11040167
-fca	B1A0A	Llave con mando 3 - rendimiento	atencion	probable	marca	11012034 11025627 11020777
-fca	B1A10	Pila de la llave con mando 1 baja	info	probable	marca	11005310 11005699 11008743 11011719
-fca	B1A11	Pila de la llave con mando 2 baja	info	probable	marca	11005310 11005699 11008743 11011719
+fca	B1A0A	Llave con control 3 - rendimiento	atencion	probable	marca	11012034 11025627 11020777
+fca	B1A10	Pila de la llave con control 1 baja	info	probable	marca	11005310 11005699 11008743 11011719
+fca	B1A11	Pila de la llave con control 2 baja	info	probable	marca	11005310 11005699 11008743 11011719
 fca	B1A25	Llave no reconocida (llave no válida)	atencion	probable	marca	10139703 10138952
 fca	B1A29	La estación base del inmovilizador no coincide	problema	probable	marca	10139703 10138952
 fca	B1A7D	Botón de arranque/parada del motor	atencion	probable	marca	10227701 10234507 10243226 11012032
@@ -108,7 +108,7 @@ fca	B2206	VIN guardado ausente o no coincide	atencion	probable	marca	11023606 11
 fca	B221F	Falla interna del amplificador de audio	atencion	probable	marca	10136853 10212373
 fca	B2225	Módulo de control de la columna de dirección - falla interna	atencion	probable	marca	11023606 11031443 11031444 11031445
 fca	B223B	La configuración del vehículo no coincide	atencion	probable	marca	10149701 11005013
-fca	B223D	Falla guardado en el módulo de clasificación de ocupantes	problema	probable	marca	10129039 10224697
+fca	B223D	Falla guardada en el módulo de clasificación de ocupantes	problema	probable	marca	10129039 10224697
 fca	B2286	Calibración de la unidad de control - sin aprender	atencion	probable	marca	10168383 10190635 10198454 10204339
 fca	B2299	Módulo de cámara - trasera - falla interna	atencion	probable	marca	10193962 10221227 10221109
 fca	B22A9	Electrónica de la unidad de control	atencion	probable	marca	10187117 10187118 10187122 10194049
@@ -116,7 +116,7 @@ fca	B235A	Unidad de control todavía en modo de fábrica o de transporte	atencio
 fca	B23AF	Cargador a bordo	problema	probable	marca	11021822 11034901 11021835 11034902
 fca	B23D7	Control de la señal de estacionamiento conmutada	atencion	probable	marca	10251791 11005310 11008743 11016857
 fca	B2500	Cerradura de la puerta corredera eléctrica	atencion	probable	marca	10188719 11022562
-fca	B2577	Control de los elevalunas eléctricos - sin aprender	atencion	probable	marca	11022553 11023316 11032313 11032320
+fca	B2577	Control de los levantavidrios eléctricos - sin aprender	atencion	probable	marca	11022553 11023316 11032313 11032320
 fca	B25C7	Interruptor 2 de puerta del conductor abierta - circuito bajo	atencion	probable	marca	10169222 10176577 10181610 10183065
 fca	B25C8	Interruptor 2 de puerta del conductor abierta - circuito alto	atencion	probable	marca	10169222 10176577 10181610 10183065
 fca	B25C9	Interruptor 2 de puerta del conductor abierta - atascado cerrado	atencion	probable	marca	10169222 10176577 10181596 10181598
@@ -131,7 +131,7 @@ fca	B2768	Sensor de presión de colisión lateral derecho	problema	probable	marc
 fca	B2811	Iluminación ambiental	atencion	probable	marca	11033956 11025032
 fca	B2834	Faro derecho - rendimiento	atencion	probable	marca	10212428 10218550
 fca	B2835	Faro izquierdo - rendimiento	atencion	probable	marca	10212428 10218550
-fca	B285F	Testigo de ángulo muerto en el retrovisor	atencion	probable	marca	10180219 11014534 11033885
+fca	B285F	Testigo de ángulo muerto en el espejo	atencion	probable	marca	10180219 11014534 11033885
 fca	C10CD	Interruptor del freno de estacionamiento eléctrico	atencion	probable	marca	11027743 11020602 11030153
 fca	C10D0	Freno de estacionamiento electrónico desactivado	atencion	probable	marca	10169222 10176577 10181610 10183065
 fca	C10EA	Actuador izquierdo del freno de estacionamiento	atencion	probable	marca	11020602 11027725 11028876 11036744
@@ -173,18 +173,18 @@ fca	C14A1	El actuador de la caja de transferencia patina	atencion	probable	marca
 fca	C14A4	El sensor de asistencia a la conducción necesita ajuste	atencion	probable	marca	10221469 11016104 11017122 11020105
 fca	C14A5	Cámara delantera	atencion	probable	marca	10251800 11010227
 fca	C14A7	Motor de la unidad de transferencia de potencia (PTU)	atencion	probable	marca	10247452 11011800 11026812
-fca	C1501	Sensor 1 de presión de los cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
-fca	C1502	Sensor 2 de presión de los cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
-fca	C1503	Sensor 3 de presión de los cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
-fca	C1504	Sensor 4 de presión de los cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
-fca	C151D	Posiciones de los sensores de presión de los cubiertas no determinadas	atencion	probable	marca	10144834 10144835 10231795 10231796
+fca	C1501	Sensor 1 de presión de las cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
+fca	C1502	Sensor 2 de presión de las cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
+fca	C1503	Sensor 3 de presión de las cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
+fca	C1504	Sensor 4 de presión de las cubiertas	atencion	probable	marca	10144891 11038633 10221531 10223618
+fca	C151D	Posiciones de los sensores de presión de las cubiertas no determinadas	atencion	probable	marca	10144834 10144835 10231795 10231796
 fca	C151E	Sensor de altura de la carrocería delantero izquierdo - atascado	atencion	probable	marca	10239964 11002799 11002801
 fca	C1522	Sensor de altura de la carrocería delantero derecho - atascado	atencion	probable	marca	10239964 11002799 11002801
 fca	C1526	Sensor de altura de la carrocería trasero izquierdo - atascado	atencion	probable	marca	10239964 11002799 11002801
 fca	C152A	Sensor de altura de la carrocería trasero derecho - atascado	atencion	probable	marca	10239964 11002799 11002801
 fca	C1562	Compresor de la suspensión neumática	atencion	probable	marca	10076287 11037351 10076508
 fca	C156C	Fuga en la suspensión neumática	atencion	probable	marca	10166575 10180255 10204401 10221865
-fca	C1581	Posiciones de los sensores de presión de los cubiertas no determinadas	atencion	probable	marca	10144834 10149017 10144835
+fca	C1581	Posiciones de los sensores de presión de las cubiertas no determinadas	atencion	probable	marca	10144834 10149017 10144835
 fca	C1592	Motor de la dirección asistida eléctrica	problema	probable	marca	10174214 10216306 10226027 10226032
 fca	C1593	Sensor de par de la dirección asistida eléctrica	problema	probable	marca	10216306 10226027 10226032 10227764
 fca	C15A1	La suspensión neumática no alcanza la altura solicitada	atencion	probable	marca	10076287 10204407 10212302 10243264
@@ -233,14 +233,14 @@ fca	P1206	Circuito de la bomba de combustible desde el módulo de control de la 
 fca	P1212	Régimen del motor limitado por temperatura alta	atencion	probable	marca	10243284 11036159
 fca	P1217	Válvula de escape activa 1 - rendimiento	atencion	probable	marca	10076306 10076308 10084055 10148978
 fca	P121B	Válvula de escape activa 2 - rendimiento	atencion	probable	marca	10076306 10076308 10084055 10150624
-fca	P1239	Temperatura del aceite del motor - demasiado bajo	atencion	probable	marca	10084060 10121677 10121870 10121935
+fca	P1239	Temperatura del aceite del motor - demasiado baja	atencion	probable	marca	10084060 10121677 10121870 10121935
 fca	P1296	Respuesta lenta de la EGR - caudal en aumento	atencion	probable	marca	10118801 10139789 10139912 10141269
 fca	P1297	Respuesta lenta de la EGR - caudal en descenso	atencion	probable	marca	10118801 10139789 10139912 10144840
 fca	P1336	Fallas de encendido en varios cilindros	atencion	probable	marca	11023069 11030127
-fca	P1337	Falla de encendido del cilindro 1 detectado	atencion	probable	marca	11023069 11030127
-fca	P1338	Falla de encendido del cilindro 2 detectado	atencion	probable	marca	11023069 11030127
-fca	P1339	Falla de encendido del cilindro 3 detectado	atencion	probable	marca	11023069 11030127
-fca	P1340	Falla de encendido del cilindro 4 detectado	atencion	probable	marca	11023069 11030127 11039996
+fca	P1337	Falla de encendido del cilindro 1	atencion	probable	marca	11023069 11030127
+fca	P1338	Falla de encendido del cilindro 2	atencion	probable	marca	11023069 11030127
+fca	P1339	Falla de encendido del cilindro 3	atencion	probable	marca	11023069 11030127
+fca	P1340	Falla de encendido del cilindro 4	atencion	probable	marca	11023069 11030127 11039996
 fca	P1400	Software del motor modificado detectado (calibración no original)	atencion	probable	marca	10190619 10231739
 fca	P1411	Control de reactivación del cilindro 1 - rendimiento	atencion	probable	marca	11013168 11031694
 fca	P1414	Control de reactivación del cilindro 4 - rendimiento	atencion	probable	marca	11013168 11031694
@@ -252,7 +252,7 @@ fca	P1451	Sistema del filtro de partículas diésel - rendimiento	atencion	proba
 fca	P1471	Protección del catalizador banco 1	atencion	probable	marca	10221670 10231781 10239926
 fca	P1477	Circuito del sensor de posición de la válvula de derivación del aire de admisión - cortocircuito a masa	atencion	probable	marca	10076305 10138979 10141277 10148901
 fca	P1507	Filtro de ventilación del cárter obstruido	atencion	probable	marca	10168471 10174200 10180257 10181614
-fca	P1523	Presión de aceite del accionamiento variable de válvulas - demasiado bajo	atencion	probable	marca	10198417 10223323 10224947
+fca	P1523	Presión de aceite del accionamiento variable de válvulas - demasiado baja	atencion	probable	marca	10198417 10223323 10224947
 fca	P1524	Presión de aceite del motor fuera de rango - variador del árbol de levas desactivado	atencion	probable	marca	10121808 10198417 10198418 10223323
 fca	P152E	Interruptor 2 del capó - circuito alto	atencion	probable	marca	10227743 10227744 10227750 10229785
 fca	P1607	Temporizador interno de apagado de la unidad de control del motor inverosímil	atencion	probable	marca	10025362 10074916 10084053 10118803
@@ -343,7 +343,7 @@ fca	U1123	Comunicación perdida: Módulo de botonera	atencion	probable	marca	102
 fca	U1125	Comunicación perdida: Módulo de mandos de altura de la carrocería	atencion	probable	marca	10223810 10225263 10225264
 fca	U112D	Comunicación perdida: Mandos del volante	atencion	probable	marca	10223810 10225263 10225264 10227756
 fca	U113B	Comunicación perdida: Módulo de botonera	atencion	probable	marca	10223810 10225263 10225264 10227756
-fca	U113D	Comunicación perdida: Módulo de mandos de los elevalunas eléctricos	atencion	probable	marca	10181543 10225999
+fca	U113D	Comunicación perdida: Módulo de control de los levantavidrios eléctricos	atencion	probable	marca	10181543 10225999
 fca	U113E	Comunicación perdida: Sensor de batería	atencion	probable	marca	11023606 11031669
 fca	U113F	Comunicación perdida: Válvula de escape activa 1	atencion	probable	marca	10174175 10229280 10175095 10175508
 fca	U1140	Comunicación perdida: Válvula de escape activa 2	atencion	probable	marca	10174175 10178637
@@ -357,7 +357,7 @@ fca	U115F	Comunicación perdida: Módulo de detección de presencia del conducto
 fca	U1186	Comunicación perdida: Módulo del control de crucero adaptativo	atencion	probable	marca	10222991 11023606
 fca	U1190	Comunicación perdida: Sensor de humedad	atencion	probable	marca	10229766 10231747
 fca	U1191	Comunicación perdida: Módulo de botonera 2	atencion	probable	marca	10223810 10225263 10225264 10227756
-fca	U11BB	Comunicación perdida: Módulo de distribución de vídeo	atencion	probable	marca	10168442 10168444 10168445 10187144
+fca	U11BB	Comunicación perdida: Módulo de distribución de video	atencion	probable	marca	10168442 10168444 10168445 10187144
 fca	U11BC	Falta el mensaje del interruptor de freno	atencion	probable	marca	10144831 10222991 11023606
 fca	U11C1	Datos no válidos recibidos: Módulo de control del motor	atencion	probable	marca	11010636 11015599 11018649 11016060
 fca	U11C2	Falta el mensaje de la transmisión	atencion	probable	marca	10222991 11023606
@@ -417,10 +417,10 @@ fiat	P104C	Electroválvula de alimentación de aceite cilindro 4 (alzada variabl
 fiat	P1066	Electroválvula de alimentación de aceite cilindro 1 (alzada variable de válvulas) - tiempo de desconexión fuera de rango	atencion	probable	marca	10121715 10170394 10170397 10175728
 fiat	P1128	Regulación en bucle cerrado no alcanzada banco 1 (sensor antes del catalizador)	atencion	probable	marca	10076535 10160023 10160078
 fiat	P1185	Los sensores de presión no coinciden entre sí	atencion	probable	marca	10121715 10121806 10137049 10140187
-fiat	P1239	Temperatura del aceite del motor - demasiado bajo	atencion	probable	marca	10139792 10150518 10150541
+fiat	P1239	Temperatura del aceite del motor - demasiado baja	atencion	probable	marca	10139792 10150518 10150541
 fiat	P1300	Aprendizaje del sensor de posición del cigüeñal - sin aprender	atencion	probable	marca	10216318 10170388 10174247 10241149
 fiat	P1302	Autoaprendizaje de la transmisión - sin aprender	atencion	probable	marca	10136949 10150518 10148992 10224947
-fiat	P1523	Presión de aceite del accionamiento variable de válvulas - demasiado bajo	atencion	probable	marca	10121798 10121800 10140020 10198417
+fiat	P1523	Presión de aceite del accionamiento variable de válvulas - demasiado baja	atencion	probable	marca	10121798 10121800 10140020 10198417
 fiat	P1524	Presión de aceite del motor fuera de rango - variador del árbol de levas desactivado	atencion	probable	marca	10121800 10121817 10150538 10160023
 fiat	P1607	Temporizador interno de apagado de la unidad de control del motor inverosímil	atencion	probable	marca	10121715 10137049 10139792 10140187
 fiat	P164E	Control del relé del embrague del A/A - rango/rendimiento	atencion	probable	marca	10170388 10170404 10174245 10174247
@@ -429,8 +429,8 @@ fiat	P1CEA	Conducto de purga EVAP en el lado de sobrealimentación - rendimiento
 fiat	P1D7F	Falla en el autoaprendizaje de la mariposa electrónica	atencion	probable	marca	10121798 10121800 10121802 10198417
 fiat	P1DAD	Los sentidos de giro del eje de entrada y del eje de salida no coinciden	atencion	probable	marca	10121931 10148681 10160027 10160071
 fiat	P1DBA	Sistema de refrigeración de la batería híbrida/VE	problema	probable	marca	10243182 10248866 11010632 11026679
-fiat	P304A	Sensor 1 de presión del raíl de combustible - alto	atencion	probable	marca	10236913 10241141 11014704 11015526
-fiat	P304E	Sensor 2 de presión del raíl de combustible - alto	atencion	probable	marca	10236913 10241141 11014704 11015526
+fiat	P304A	Sensor 1 de presión del riel de combustible - alto	atencion	probable	marca	10236913 10241141 11014704 11015526
+fiat	P304E	Sensor 2 de presión del riel de combustible - alto	atencion	probable	marca	10236913 10241141 11014704 11015526
 fiat	U1008	Bus LIN 1	atencion	probable	marca	10216318 10170388 10174243 10175728
 fiat	U11F6	Comunicación perdida: Módulo de control telemático	atencion	probable	marca	10137033 10148580
 fiat	U1413	Sensor volumétrico de la alarma	atencion	probable	marca	10247481 11037588 10247485
@@ -565,7 +565,7 @@ hyundai	B1732	Circuito del pretensor del anclaje del cinturón del conductor - c
 hyundai	B1736	Circuito del pretensor del anclaje del cinturón del acompañante - cortocircuito a masa	problema	probable	marca	10212197 11009747
 hyundai	B2473	Motor de vibración del volante - abierto	atencion	probable	marca	10191841 11038597
 hyundai	C1112	Tensión de alimentación de los sensores	atencion	probable	marca	10186037 10186821 10191792
-hyundai	C1126	Tensión de alimentación del receptor de presión de los cubiertas - demasiado bajo	atencion	probable	marca	11002353 11010976
+hyundai	C1126	Tensión de alimentación del receptor de presión de las cubiertas - demasiado baja	atencion	probable	marca	11002353 11010976
 hyundai	C1212	Sensor de velocidad del vehículo	atencion	probable	marca	10082364 10089951
 hyundai	C1259	Sensor de ángulo del volante	atencion	probable	marca	10186037 10186821 10191792
 hyundai	C1604	Electrónica de la unidad de control - falla	atencion	probable	marca	10173450 10182032 10191058 11006101
@@ -596,9 +596,9 @@ hyundai	P1AA7	Diferencia de tensión entre celdas de la batería híbrida/eléct
 hyundai	P1AA8	Falla de aislamiento del sistema de alta tensión	problema	probable	marca	11036619 10236658 11035089
 hyundai	P1AA9	Batería híbrida/VE: variación anómala de la tensión de las celdas después de la carga	problema	probable	marca	10244989 10236658 11006836 11035089
 hyundai	P1AAA	Batería híbrida/VE: desviación durante la carga	problema	probable	marca	10236658 11035089 10244989
-hyundai	P1AAB	Temperatura del paquete de batería híbrida/eléctrica - demasiado alto	problema	probable	marca	10236658 11035089 10244989
-hyundai	P1AAC	Tensión de las celdas de la batería híbrida/eléctrica - demasiado alto	problema	probable	marca	10236658 11035089 10244989
-hyundai	P1AAD	Tensión de las celdas de la batería híbrida/eléctrica - demasiado bajo	problema	probable	marca	10236658 11035089 10244989
+hyundai	P1AAB	Temperatura del paquete de batería híbrida/eléctrica - demasiado alta	problema	probable	marca	10236658 11035089 10244989
+hyundai	P1AAC	Tensión de las celdas de la batería híbrida/eléctrica - demasiado alta	problema	probable	marca	10236658 11035089 10244989
+hyundai	P1AAD	Tensión de las celdas de la batería híbrida/eléctrica - demasiado baja	problema	probable	marca	10236658 11035089 10244989
 hyundai	P1AAE	Batería híbrida/VE: desviación de temperatura	problema	probable	marca	10236658 11035089 10244989
 hyundai	P1AAF	Batería híbrida/VE: desviación de la media móvil de la tensión	problema	probable	marca	10236658 11035089 10244989
 hyundai	P1AD3	Batería híbrida/VE: comportamiento anómalo (supervisión MISD)	problema	probable	marca	11016997 11038467
@@ -606,7 +606,7 @@ hyundai	P1B25	Circuito de alta tensión - falla	problema	probable	marca	10136619
 hyundai	P1B76	Relé de alta tensión - falla	problema	probable	marca	10160095 10238380
 hyundai	P1B77	Precarga de alta tensión - falla	problema	probable	marca	10136619 10141382 10154660 10174515
 hyundai	P1BA7	Sobrecarga de la batería de alta tensión detectada	problema	probable	marca	10109820 10127010
-hyundai	P1BB2	Tensión de las celdas de la batería de litio de 12 voltios - demasiado alto	atencion	probable	marca	10245264 11020798
+hyundai	P1BB2	Tensión de las celdas de la batería de litio de 12 voltios - demasiado alta	atencion	probable	marca	10245264 11020798
 hyundai	P1C2D	Sensor de posición del motor de la bomba de aceite eléctrica de alta presión	atencion	probable	marca	10237182 11006664
 hyundai	P1C2E	Motor de la bomba de aceite eléctrica de alta presión fuera de control	atencion	probable	marca	11006664 11018891
 hyundai	P1CF6	Tensión de carga de CA no detectada	atencion	probable	marca	10123328 10119118
@@ -630,7 +630,7 @@ mercedes	P154B	Contactor de alta tensión atascado	problema	probable	marca	11018
 mercedes	P1644	Configuración de la unidad de control - falla	atencion	probable	marca	11006689 11012806
 mercedes	P1CA0	Unidad de control no inicializada	atencion	probable	marca	11012806 11021800
 mercedes	P3004	Calidad del reductor - demasiado bajo	atencion	probable	marca	11014728 11030629 11016429 11029273
-mercedes	P300A	Presión de sobrealimentación - demasiado bajo	atencion	probable	marca	11017561 11034409 11039067 11034415
+mercedes	P300A	Presión de sobrealimentación - demasiado baja	atencion	probable	marca	11017561 11034409 11039067 11034415
 mercedes	U1160	Una unidad de control mantiene despierto el bus de datos	atencion	probable	marca	10158251 10217159 11000615 11006595
 mercedes	U1427	Datos no válidos recibidos: Radio o unidad central multimedia COMAND	atencion	probable	marca	11032968 11039089
 nissan	B1134	Circuito del airbag lateral del asiento del conductor - abierto	problema	probable	marca	10020081 10044443
@@ -698,13 +698,13 @@ toyota	B15A8	Módulo de control telemático	atencion	probable	marca	10166368 101
 toyota	C1234	Sensor de velocidad de guiñada	atencion	probable	marca	10005249 10129971
 toyota	C13A8	Freno de estacionamiento eléctrico	atencion	probable	marca	10153206 10141572
 toyota	C13B0	Unidad de control del freno de estacionamiento eléctrico - falla	atencion	probable	marca	10170739 10172860
-toyota	C1AB2	Indicador de ángulo muerto en el retrovisor (lado maestro) - cortocircuito a masa	atencion	probable	marca	10093114 10096922 10130008 10134268
-toyota	C1AB3	Indicador de ángulo muerto en el retrovisor (lado esclavo) - cortocircuito a masa	atencion	probable	marca	10093114 10096922 10130008 10134268
-toyota	C1AB4	Indicador de ángulo muerto en el retrovisor (lado maestro)	atencion	probable	marca	10142879 11018355 11018356 11019358
-toyota	C1AB5	Indicador de ángulo muerto en el retrovisor (lado esclavo)	atencion	probable	marca	10142879 11018355 11018356 11019358
+toyota	C1AB2	Indicador de ángulo muerto en el espejo (lado maestro) - cortocircuito a masa	atencion	probable	marca	10093114 10096922 10130008 10134268
+toyota	C1AB3	Indicador de ángulo muerto en el espejo (lado esclavo) - cortocircuito a masa	atencion	probable	marca	10093114 10096922 10130008 10134268
+toyota	C1AB4	Indicador de ángulo muerto en el espejo (lado maestro)	atencion	probable	marca	10142879 11018355 11018356 11019358
+toyota	C1AB5	Indicador de ángulo muerto en el espejo (lado esclavo)	atencion	probable	marca	10142879 11018355 11018356 11019358
 toyota	C1AC1	Sensor principal del control de ángulo muerto - mal alineado	atencion	probable	marca	10162247 10171592
 toyota	C1AC2	Sensor secundario del control de ángulo muerto - mal alineado	atencion	probable	marca	10162247 10171592 11005150
-toyota	P107A	Sensor de presión del raíl de combustible (lado de baja presión) - señal atascada	atencion	probable	marca	10224120 10230364 10235244
+toyota	P107A	Sensor de presión del riel de combustible (lado de baja presión) - señal atascada	atencion	probable	marca	10224120 10230364 10235244
 toyota	P11EA	Desequilibrio de la relación aire-combustible banco 1	atencion	probable	marca	10190467 11003598 11010094 11003582
 toyota	P125D	Válvula reguladora de caudal de la bomba de combustible - atascado	atencion	probable	marca	10096950 10179740 10140639 10142481
 toyota	P162B	Comunicación perdida: Módulo de supervisión de la batería	atencion	probable	marca	11005154 11010098 11010334 11012759
@@ -729,16 +729,16 @@ vw	B1225	Alfombrilla sensora del sistema de clasificación de ocupantes	problema
 vw	B122D	Unidad del cierre centralizado	atencion	probable	marca	10168644 10176752 10201954
 vw	B126A	Interruptor de los faros	atencion	probable	marca	10215584 11005980 11007281
 vw	B126C	Base de datos de mapas de la navegación	atencion	probable	marca	10120831 10171820
-vw	B1278	Línea de vídeo de la cámara delantera	atencion	probable	marca	10161282 10224843
+vw	B1278	Línea de video de la cámara delantera	atencion	probable	marca	10161282 10224843
 vw	B12C6	Tercera luz de freno	atencion	probable	marca	10242975 10251661
 vw	B12F1	Testigo de airbag del acompañante activado	problema	probable	marca	10155417 11030709
 vw	B1304	Módulo de control del pretensor del cinturón delantero izquierdo	problema	probable	marca	10165302 10228822 10236625 10242954
 vw	B1305	Módulo de control del pretensor del cinturón delantero derecho	problema	probable	marca	10165302 10228822 10236625 10242954
 vw	B13C9	Interruptor de encendido/apagado de la unidad de mando de infoentretenimiento	atencion	probable	marca	10233278 10251637
 vw	B143C	Botón de arranque/parada del motor	atencion	probable	marca	10133319 10181437 10183726
-vw	B1479	Llave con mando 1	atencion	probable	marca	10120701 11005822
-vw	B147A	Llave con mando 2	atencion	probable	marca	11005822 11015742
-vw	B1487	Control de los elevalunas eléctricos	atencion	probable	marca	10190098 10217331 10238917 11015324
+vw	B1479	Llave con control 1	atencion	probable	marca	10120701 11005822
+vw	B147A	Llave con control 2	atencion	probable	marca	11005822 11015742
+vw	B1487	Control de los levantavidrios eléctricos	atencion	probable	marca	10190098 10217331 10238917 11015324
 vw	B14FF	Motor del seguro para niños	atencion	probable	marca	10164486 10176752 10193929 10168644
 vw	B1513	Iluminación del testigo de airbag del acompañante	problema	probable	marca	10155417 11030709
 vw	B1538	Calefacción del volante	atencion	probable	marca	10153137 10159809
@@ -781,7 +781,7 @@ vw	C123B	Luz diurna y de posición	atencion	probable	marca	10213118 10233265
 vw	C1246	Interruptor del freno de estacionamiento eléctrico	atencion	probable	marca	10191826 11012193 10201986 10226994
 vw	C1249	Función limitada por las funciones de seguridad de la gestión de carga	atencion	probable	marca	10224843 10233278 11025353
 vw	C1260	Compresor de la suspensión neumática	atencion	probable	marca	10165628 10208435 10210026
-vw	C1283	Luz de carretera láser	atencion	probable	marca	10185231 10204964
+vw	C1283	Luz alta láser	atencion	probable	marca	10185231 10204964
 vw	C12BF	Calibración del sensor de radar	atencion	probable	marca	10158691 10172766 10197970
 vw	C12D5	Módulo de control de asistencia a la conducción	atencion	probable	marca	10238183 10246435 11002152 11016723
 vw	C12E2	Actuador derecho del freno de estacionamiento - señal inverosímil	atencion	probable	marca	10188277 10203037 10204110
@@ -794,7 +794,7 @@ vw	P1322	Sensor 3 de detonación/vibración de la combustión - demasiado alto	a
 vw	P1324	Sensor 4 de detonación/vibración de la combustión - demasiado alto	atencion	probable	marca+lista	10144583
 vw	P1388	Supervisión de la mariposa en la unidad de control del motor - falla interna	problema	probable	marca+lista	10021438
 vw	P148D	Bomba de detección de fugas del sistema EVAP - señal inverosímil	atencion	probable	marca	10211687 10236992 10251622
-vw	P14AB	Unidad de control de la trampilla de escape - falla mecánico	atencion	probable	marca	10164027 10179449
+vw	P14AB	Unidad de control de la trampilla de escape - falla mecánica	atencion	probable	marca	10164027 10179449
 vw	P1572	Electroválvula del soporte izquierdo del motor - cortocircuito a masa	atencion	probable	marca	10218947 10238195
 vw	P1573	Electroválvula del soporte izquierdo del motor - abierto	atencion	probable	marca+lista	10218947
 vw	P1576	Electroválvula del soporte derecho del motor - cortocircuito a masa	atencion	probable	marca	10218947 10238195
@@ -811,16 +811,16 @@ vw	P176E	El embrague 2 se abre sin querer	problema	probable	marca	10243948 10251
 vw	P176F	El embrague 2 se cierra sin querer	problema	probable	marca	10243948 10251625
 vw	P17E6	Sensor de posición de la palanca selectora - señal inverosímil	problema	probable	marca	10199214 11005874
 vw	P18CB	Botón del bloqueo de estacionamiento - señal inverosímil	atencion	probable	marca	10199214 11005874
-vw	P1BB4	Temperatura de la culata - demasiado bajo	atencion	probable	marca	10230953 11008405
+vw	P1BB4	Temperatura de la culata - demasiado baja	atencion	probable	marca	10230953 11008405
 vw	P1CB5	Plug and Charge, instalación del certificado del vehículo - falla de comunicación	atencion	probable	marca	10233278 10251634 10232028
 vw	P1CB6	Plug and Charge, instalación del certificado del vehículo - fallido	atencion	probable	marca	10251634 10232028
 vw	P1CC3	Estación de carga o wallbox - funcionamiento incorrecto	atencion	probable	marca	10233278 10253931
 vw	P1D6C	Batería de 12 voltios - falla	atencion	probable	marca	10203590 11009932
 vw	P1DCB	Estación de carga o wallbox no preparada para la toma de carga A	atencion	probable	marca	10233278 10253931
-vw	P3043	Bomba de combustible A - falla mecánico	problema	probable	marca	10122333 10188208
+vw	P3043	Bomba de combustible A - falla mecánica	problema	probable	marca	10122333 10188208
 vw	P310B	Regulación del suministro de combustible de baja presión - presión fuera de tolerancia	atencion	probable	marca	10033329 10034344
 vw	P33E3	Comunicación de la toma de carga - falla	atencion	probable	marca	11002956 11005978 11011289
-vw	U1011	Tensión del sistema - demasiado bajo	atencion	probable	marca	10124513 10122339 10124506 10122288
+vw	U1011	Tensión del sistema - demasiado baja	atencion	probable	marca	10124513 10122339 10124506 10122288
 vw	U1013	Unidad de control - no codificado	atencion	probable	marca	10177408 11011379 11038131
 vw	U1014	Unidad de control - codificado incorrectamente	atencion	probable	marca	10168730 10174553 11038131
 vw	U1031	Sincronización del bus de datos FlexRay - falla	problema	probable	marca	10185657 10215227

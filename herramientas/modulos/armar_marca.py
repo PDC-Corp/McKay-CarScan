@@ -10,6 +10,8 @@ Los significados salen de Caruspex (github.com/SenseiIssei/Caruspex, MIT), que l
 Los textos en español son los de Caruspex.  Uso: python3 -I armar_marca.py <Caruspex> <dtc-database>
 """
 import collections, glob, json, os, re, sqlite3, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from castellano import criollo
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 car, dtc = sys.argv[1], sys.argv[2]
 FAM = {'VAG': 'vw', 'FORD': 'ford', 'TOYOTA': 'toyota', 'GM': 'gm', 'NISSAN': 'nissan', 'HONDA': 'honda', 'FIAT': 'fiat', 'CHRYSLER': 'fca', 'HYUNDAI': 'hyundai', 'MITSUBISHI': 'mitsubishi', 'MERCEDES': 'mercedes'}
@@ -77,6 +79,7 @@ for p in csv.reader([l for l in open(car + '/tools/dtc/brand_codes.csv', encodin
     if '%' in t: fuera['texto incompleto'] += 1; continue
     tit = (f2[0].upper() + f2[1:] + ': ' + t) if forma == ':' and f2 else t + (' - ' + f2 if f2 else '')
     for a1, b1 in (('aparcamiento', 'estacionamiento'), ('luz de carretera', 'luz alta'), ('luz de cruce', 'luz baja'), ('ordenador', 'computadora'), ('neumático', 'cubierta'), ('bombilla', 'lámpara'), ('maletero', 'baúl'), ('volante calefactable', 'volante calefaccionado'), ('Fallo', 'Falla'), ('fallo', 'falla'), ('un falla', 'una falla'), ('falla interno', 'falla interna'), ('Falla interno', 'Falla interna'), ('cubierta delantero', 'cubierta delantera'), ('cubierta trasero', 'cubierta trasera'), ('derecho del cubierta', 'derecho de la cubierta'), ('del cubierta', 'de la cubierta'), ('cubierta delantera derecho', 'cubierta delantera derecha'), ('cubierta delantera izquierdo', 'cubierta delantera izquierda'), ('cubierta trasera derecho', 'cubierta trasera derecha'), ('cubierta trasera izquierdo', 'cubierta trasera izquierda')): tit = tit.replace(a1, b1)
+    tit = criollo(tit)
     sale.append((FAM[fam], cod, tit.replace('\t', ' '), GRAV[sev], 'probable', n, fuente.replace(',', ' '), en))
 sale.sort()
 with open(RAIZ + '/app/datos/codigos-marca.tsv', 'w', encoding='utf-8-sig', newline='\n') as o:

@@ -94,11 +94,11 @@ namespace McKayCarScan
 
         // Cuántas fallas de encendido son un problema. Unas pocas sueltas las tiene cualquier motor sano: una Honda real informó hasta 5.
         // El promedio de los últimos 10 recorridos pesa más, porque quiere decir que se repite. Son límites de criterio, no de la norma.
-        public const double MuchasFallas = 10, MuchisimasFallas = 50;
+        public const double MuchasFallas = 10, MuchasPorRecorrido = 30, MuchisimasFallas = 50;      // criterio nuestro: la norma no pone un número
         public static string NivelFallas(double promedio, double ultimo)
         {
-            if (promedio >= MuchasFallas || ultimo >= MuchisimasFallas) return "problema";
-            return ultimo >= MuchasFallas ? "atencion" : "ok";
+            if (promedio >= MuchasPorRecorrido || ultimo >= MuchisimasFallas) return "problema";
+            return ultimo >= MuchasFallas || promedio >= MuchasFallas ? "atencion" : "ok";
         }
 
         public static List<Prueba06> Desde(byte[] d)

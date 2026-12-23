@@ -63,7 +63,7 @@ namespace McKayCarScan
 
             double km = 0, mezSum = 0; int mezN = 0;
             var rpmRalenti = new List<double>();
-            var volts = new List<double>();
+            var volts = new List<double>(); var voltsEnOrden = new List<double>();
             for (int i = 0; i < ms.Count; i++)
             {
                 var m = ms[i];
@@ -72,14 +72,15 @@ namespace McKayCarScan
                 if (!double.IsNaN(rpm)) r.RpmMax = Math.Max(r.RpmMax, rpm);
                 if (!double.IsNaN(t)) { r.TempMax = double.IsNaN(r.TempMax) ? t : Math.Max(r.TempMax, t); r.TempFinal = t; }
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 400;
-if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
+                if (enMarcha && !double.IsNaN(volt)) { volts.Add(volt); voltsEnOrden.Add(volt); }
                 // Con el motor frío la corrección no dice nada. Si no se sabe la temperatura, se esperan 5 minutos
                 if (enMarcha && (double.IsNaN(t) ? m.Segundos > 300 : t >= 70))
                 {
                     double s = m.V(0x06), l = m.V(0x07);
                     if (!double.IsNaN(s) || !double.IsNaN(l)) { mezSum += (double.IsNaN(s) ? 0 : s) + (double.IsNaN(l) ? 0 : l); mezN++; }
                 }
-                if (enMarcha && !double.IsNaN(vel) && vel < 1) rpmRalenti.Add(rpm);
+                // En frío gira más rápido y va bajando solo, y los acelerones en punto muerto no son ralentí
+                if (enMarcha && !double.IsNaN(vel) && vel < 1 && rpm < 1800 && (double.IsNaN(t) ? m.Segundos > 300 : t >= 70)) rpmRalenti.Add(rpm);
             }
             r.KmAprox = km;
             if (volts.Count > 0)
@@ -104,7 +105,11 @@ if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
             // Carga
             if (!double.IsNaN(r.VoltMin))
             {
-                if (r.VoltMin >= Limites.CargaMala && r.VoltMin < Limites.CargaJusta && r.VoltMax >= 13.8 && r.VoltMax <= Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga bien ({0:N1} a {1:N1} V)", r.VoltMin, r.VoltMax), Detalle = "El alternador carga y afloja según lo que hace falta: es lo normal en autos nuevos." });
+                // Un alternador inteligente sube y baja; uno que falla en caliente baja y no vuelve: hay que mirar el final del recorrido
+                int altas = 0; for (int i = voltsEnOrden.Count * 2 / 3; i < voltsEnOrden.Count; i++) if (voltsEnOrden[i] >= 13.5) altas++;
+                bool variaBien = r.VoltMin >= Limites.CargaMala && r.VoltMin < Limites.CargaJusta && r.VoltMax >= 13.8 && r.VoltMax <= Limites.CargaMuyAlta;
+                if (variaBien && altas < 2) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Dejó de cargar en el camino ({0:N1} V)", r.VoltMin), Detalle = "Empezó cargando bien y al final ya no. Puede ser el alternador en caliente o la correa: que lo midan." });
+                else if (variaBien) h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga bien ({0:N1} a {1:N1} V)", r.VoltMin, r.VoltMax), Detalle = "El alternador carga y afloja según lo que hace falta: es lo normal en autos nuevos." });
                 else if (r.VoltMin >= Limites.CargaMala && r.VoltMin < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa ({0:N1} V)", r.VoltMin), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Conviene medirla con las luces y el aire prendidos." });
                 else if (r.VoltMin < Limites.CargaMala) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El alternador cargó poco (bajó a {0:N1} V)", r.VoltMin), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Revisar alternador, correa y batería." });
                 else if (r.VoltMax > Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión de carga muy alta ({0:N1} V)", r.VoltMax), Detalle = "Puede ser el regulador del alternador; daña la batería." });

@@ -18,6 +18,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRAD = os.path.join(RAIZ, 'herramientas', 'traduccion')
 SALIDA = os.path.join(RAIZ, 'app', 'datos')
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from castellano import criollo  # noqa: E402
+
 DIFICULTAD = {'easy': 'fácil', 'medium': 'media', 'hard': 'difícil', 'shop_only': 'de taller'}
 
 GRAVE_TITULO = re.compile(r'misfire|over ?temperature|overheat|oil pressure|deployment|squib|pretensioner|'
@@ -26,7 +29,13 @@ GRAVE_TITULO = re.compile(r'misfire|over ?temperature|overheat|oil pressure|depl
 GRAVE_COMPONENTE = ('airbag', 'seat_belt', 'restraint', 'brake', 'oil_pressure')
 
 
+# Distribución fuera de punto, y caja sin presión o que patina: arreglos caros o que rompen el motor
+GRAVES = ('P0016', 'P0017', 'P0018', 'P0019', 'P0741', 'P0868')
+
+
 def gravedad(c):
+    if c['code'] in GRAVES:
+        return 'problema'
     titulo = c['title']['en']
     comps = ' '.join(c.get('affected_components', []))
     if GRAVE_TITULO.search(titulo) or any(x in comps for x in GRAVE_COMPONENTE):
@@ -69,7 +78,7 @@ def main():
                 t = c['title']['en']
             rep = c.get('repair') or {}
             flags = c.get('flags') or {}
-            out.write('\t'.join([c['code'], limpio(t), gravedad(c), DIFICULTAD.get(rep.get('difficulty'), ''),
+            out.write('\t'.join([c['code'], criollo(limpio(t)), gravedad(c), DIFICULTAD.get(rep.get('difficulty'), ''),
                                  '1' if flags.get('limp_mode_possible') else '0']) + '\n')
     with open(os.path.join(SALIDA, 'detalle.tsv'), 'w', encoding='utf-8', newline='\n') as out:
         out.write('# codigo\tque_es\tcausas (separadas por |)\tsintomas (separados por |)\tdecile_al_mecanico\n')

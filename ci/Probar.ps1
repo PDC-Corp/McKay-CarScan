@@ -238,12 +238,12 @@ foreach ($id in 'sano', 'fiesta', 'usada', 'focus', 'viejo', 'fallas') {
     $x = Read-Auto $id; if ($id -eq 'usada') { [void]$x.O.LeerAirbag('Volkswagen', $null) }
     Test-Que ([McKayCarScan.PruebaModulos]::NoEsLeer($x.C.Mandado) -eq '' -and $x.R.Lectura.Paso('conexion').Estado -eq 'ok' -and $null -ne $x.O.LeerPidMotor(5)) "$($id): solo se mandan pedidos de lectura ($($x.C.Mandado.Count)), y después el motor sigue contestando"
 }
-foreach ($c in @('fiesta', '', 'nocoincide', 'problema'), @('fiesta', '45.377', 'nocoincide', 'problema'), @('fiesta', '92000', 'revisar', 'atencion'), @('focus', '235804', 'coincide', 'ok'), @('focus', '120000', 'nocoincide', 'problema'), @('galaxy', '22768', 'coincide', 'ok'), @('galaxy', '36640', 'coincide', 'ok'), @('sano', '', 'coincide', 'ok'), @('sano', '40.000', 'nocoincide', 'problema'), @('usada', '98150', 'revisar', 'problema'), @('borrado', '98000', 'nocoincide', 'problema'), @('viejo', '100000', 'nosesabe', 'problema'), @('versa', '', 'nosesabe', 'problema')) {
+foreach ($c in @('fiesta', '', 'nocoincide', 'problema'), @('fiesta', '45.377', 'nocoincide', 'problema'), @('fiesta', '92000', 'revisar', 'atencion'), @('focus', '235804', 'coincide', 'ok'), @('focus', '120000', 'nocoincide', 'problema'), @('galaxy', '22768', 'revisar', 'atencion'), @('galaxy', '36640', 'coincide', 'ok'), @('sano', '', 'coincide', 'ok'), @('sano', '40.000', 'nocoincide', 'problema'), @('usada', '98150', 'revisar', 'problema'), @('borrado', '98000', 'nocoincide', 'problema'), @('viejo', '100000', 'nosesabe', 'problema'), @('versa', '', 'nosesabe', 'problema')) {
     $rv = (Read-Auto $c[0] $c[1]).R
     Test-Que ($rv.Km.Resultado -eq $c[2] -and $rv.Resultado -eq $c[3]) "Km de «$($c[0])» con $(if ($c[1]) { $c[1] } else { 'nada' }) anotado: $($rv.Km.Corto) · $($rv.Km.Titulo)"
 }
 $casos = [McKayCarScan.PruebaModulos]::Casos(); Test-Que ($casos -eq '') "Lo que no llega, lo que no puede ser y lo que no cuadra nunca da verde ni alarma falsa $casos"
-$rv = (Read-Auto 'galaxy' '22768').R; Test-Que (@($rv.Km.Avisos | Where-Object { $_ -like '*millas*' }).Count -eq 1) 'Se da cuenta de que el tablero está en millas'
+$rv = (Read-Auto 'galaxy' '22768').R; Test-Que ($rv.Km.Titulo -like '*en millas*') 'Se da cuenta de que el tablero puede estar en millas, y lo pregunta'
 $rv = (Read-Auto 'usada').R
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like '*chasis de otro auto*' }).Count -eq 1 -and @($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Frenos (ABS): 2 errores' -and $_.Nivel -eq 'problema' }).Count -eq 1) 'Ve los errores de los frenos y que son de otro auto'
 $o = (Read-Auto 'sano').O; $er = ''; try { [void]$o.LeerAirbag('Volkswagen', $null) } catch { $er = $_.Exception.InnerException.Message }
@@ -665,7 +665,7 @@ Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encend
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Autochequeos detallados bien' -and $_.Detalle -like '*cilindro 1: 5*son normales*' }).Count -eq 1) 'Honda: igual cuenta cuántas hubo'
 Test-Que (@([McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06).Values | Where-Object { $_ -ne 'ok' }).Count -eq 0) 'Honda: el dibujo del motor no marca ningún cilindro'
 Test-Que ($rv.FaltaLeer -contains 'la luz de falla' -and $rv.Resultado -ne 'ok') 'Honda: como no se grabó la luz de falla, no da verde'
-foreach ($x in @(0, 9, 'ok'), @(0, 10, 'atencion'), @(0, 49, 'atencion'), @(0, 50, 'problema'), @(9, 0, 'ok'), @(10, 0, 'problema')) { Test-Que ([McKayCarScan.Modo06]::NivelFallas($x[0], $x[1]) -eq $x[2]) "Fallas de encendido: promedio $($x[0]), último recorrido $($x[1]) -> $($x[2])" }
+foreach ($x in @(0, 9, 'ok'), @(0, 10, 'atencion'), @(0, 49, 'atencion'), @(0, 50, 'problema'), @(9, 0, 'ok'), @(10, 0, 'atencion'), @(30, 0, 'problema')) { Test-Que ([McKayCarScan.Modo06]::NivelFallas($x[0], $x[1]) -eq $x[2]) "Fallas de encendido: promedio $($x[0]), último recorrido $($x[1]) -> $($x[2])" }
 # Mezcla: el auto «fallas» la tiene mal, pero en frío no se puede juzgar
 $mezcla = { param($r) @($r.Hallazgos | Where-Object { $_.Titulo -like 'La computadora * mucho combustible*' }).Count }
 $rv = Test-Lento 'fallas' $true $null $null ''

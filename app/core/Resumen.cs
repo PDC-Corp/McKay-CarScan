@@ -31,7 +31,6 @@ namespace McKayCarScan
     public class NodoMapa
     {
         public string Nombre, Direccion, Nivel, Detalle;
-        public bool Consultado;    // false = no se consulta por OBD estándar (se dibuja en gris punteado)
     }
 
     public static class Resumen
@@ -150,9 +149,9 @@ namespace McKayCarScan
             }
             foreach (var h in rv.Hallazgos)
             {
-                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente"))
+                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
                     Subir(z, "motor", h.Nivel, h.Titulo);
-                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión muy alta") || h.Titulo.StartsWith("Batería baja"))
+                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);
                 if (h.Titulo.StartsWith("Batería algo baja")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
                 if (h.Titulo.StartsWith("Batería bien")) Subir(z, "bateria", "ok", h.Titulo);
@@ -192,7 +191,7 @@ namespace McKayCarScan
                 foreach (var c in rv.Codigos)
                     if (c.Ecu == dir) { n++; string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
-                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Consultado = true, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
+                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
             }
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
             foreach (var m in otras)
@@ -212,7 +211,7 @@ namespace McKayCarScan
                     continue;
                 }
                 string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }) ? "problema" : "atencion";
-                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Consultado = true, Detalle = m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
+                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
             }
             return l;
         }

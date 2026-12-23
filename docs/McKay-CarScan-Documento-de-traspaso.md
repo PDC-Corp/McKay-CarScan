@@ -206,5 +206,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Autorrevisión** (`Autorrevision.cs`): 7 controles al abrir. No mira los modelos que eligió la persona.
   - **Autos virtuales con casos reales:** `fiesta` (los km no coinciden), y para las pruebas `focus`, `galaxy` (millas) y `usada`.
   - **Pruebas nuevas** (`ci/Modulos.cs`, secciones 2d y 2e): 3.755 respuestas de km de autos reales, solo pedidos de lectura, y el QR.
+  - **Revisión de tres agentes** (mecánico, programador y uno que intentó romperla). Lo que cambió:
+    - Lo que no llega nunca da verde: comandos perdidos, km que no llegan, registros cortados (`CanalRepetido.Completo`).
+    - Límites de temperatura, carga y mezcla en un solo lugar (`Limites`, en `Vivo.cs`).
+    - Los km anotados que no se entienden no se adivinan, y lo de las millas se pregunta.
+    - Títulos de los códigos en castellano de acá (`herramientas/castellano.py`).
+    - En los VW y Renault desde 2020 el dato de km puede venir con un lugar de más: OBDb lo lee mal y la app no.
   - **Falta comprobar con un auto real:** todo lo de otras computadoras. Peugeot/Citroën, y el airbag de Ford, Nissan y Renault, no tienen autos reales grabados que lo confirmen.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

@@ -363,10 +363,8 @@ namespace McKayCarScan
         // ---------------------------------------------------------------- Mapa de computadoras ----
         public static FrameworkElement Mapa(string protocolo, IList<NodoMapa> nodos)
         {
-            var consultados = new List<NodoMapa>(); var otros = new List<NodoMapa>();
-            foreach (var x in nodos) (x.Consultado ? consultados : otros).Add(x);
-            int cols = Math.Max(4, Math.Max(consultados.Count, otros.Count));
-            double ancho = 132, sep = 12, W = 40 + cols * (ancho + sep), H = otros.Count > 0 ? 250 : 160;
+            int cols = Math.Max(4, nodos.Count);
+            double ancho = 132, sep = 12, W = 40 + cols * (ancho + sep), H = 160;
             var c = new Canvas { Width = W, Height = H };
             var adapt = new Border { Width = 150, Height = 40, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(Paleta.Linea), BorderThickness = new Thickness(1.4), Background = Paleta.P(Paleta.Azul, 0.12) };
             var ta = T("Adaptador OBD", 14, Paleta.Texto, true); ta.HorizontalAlignment = HorizontalAlignment.Center; ta.VerticalAlignment = VerticalAlignment.Center; adapt.Child = ta;
@@ -374,25 +372,18 @@ namespace McKayCarScan
             c.Children.Add(new Line { X1 = 95, Y1 = 50, X2 = 95, Y2 = 80, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 1.6 });
             c.Children.Add(new Line { X1 = 20, Y1 = 80, X2 = W - 20, Y2 = 80, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 2.2 });
             En(c, T(protocolo, 13, Paleta.Mudo, false), 180, 58);
-            for (int i = 0; i < consultados.Count; i++) Nodo(c, consultados[i], 20 + i * (ancho + sep), 100, ancho, true);
-            if (otros.Count > 0)
-            {
-                c.Children.Add(new Line { X1 = 20, Y1 = 176, X2 = W - 20, Y2 = 176, Stroke = Paleta.P("#5C6772"), StrokeThickness = 1.2, StrokeDashArray = new DoubleCollection { 4, 4 } });
-                En(c, T("No se consultan por OBD estándar (próximamente, por marca):", 13, Paleta.Mudo, false), 20, 154);
-                for (int i = 0; i < otros.Count; i++) Nodo(c, otros[i], 20 + i * (ancho + sep), 188, ancho, false);
-            }
+            for (int i = 0; i < nodos.Count; i++) Nodo(c, nodos[i], 20 + i * (ancho + sep), 100, ancho);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
 
-        static void Nodo(Canvas c, NodoMapa n, double x, double y, double ancho, bool consultado)
+        static void Nodo(Canvas c, NodoMapa n, double x, double y, double ancho)
         {
-            string col = consultado ? Paleta.Nivel(n.Nivel) : "#5C6772";
-            c.Children.Add(new Line { X1 = x + ancho / 2, Y1 = y - (consultado ? 20 : 12), X2 = x + ancho / 2, Y2 = y, Stroke = Paleta.P(consultado ? Paleta.Linea : "#5C6772"), StrokeThickness = 1.4, StrokeDashArray = consultado ? null : new DoubleCollection { 3, 3 } });
-            var b = new Border { Width = ancho, Height = 48, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1.4), Background = Paleta.P(col, consultado ? 0.16 : 0.06), ToolTip = n.Detalle };
-            if (!consultado) b.BorderBrush = Paleta.P("#5C6772", 0.8);
+            string col = Paleta.Nivel(n.Nivel);
+            c.Children.Add(new Line { X1 = x + ancho / 2, Y1 = y - 20, X2 = x + ancho / 2, Y2 = y, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 1.4 });
+            var b = new Border { Width = ancho, Height = 48, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1.4), Background = Paleta.P(col, 0.16), ToolTip = n.Detalle };
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 6, 0) };
-            sp.Children.Add(T(n.Nombre + (n.Direccion.Length > 0 ? " (" + n.Direccion + ")" : ""), 14, consultado ? Paleta.Texto : Paleta.Mudo, true));
-            sp.Children.Add(T(consultado ? n.Detalle : "No se consulta", 13, consultado ? col : Paleta.Mudo, false));
+            sp.Children.Add(T(n.Nombre + (n.Direccion.Length > 0 ? " (" + n.Direccion + ")" : ""), 14, Paleta.Texto, true));
+            sp.Children.Add(T(n.Detalle, 13, col, false));
             b.Child = sp;
             En(c, b, x, y);
         }

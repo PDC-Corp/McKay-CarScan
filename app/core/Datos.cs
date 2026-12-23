@@ -146,7 +146,7 @@ namespace McKayCarScan
             if (rv.Codigos.Count == 0)
             {
                 if (rv.FaltaLeer.Count == 0)
-                    h.Add(new Hallazgo { Nivel = "ok", Titulo = "Sin errores guardados", Detalle = "El auto no informó errores." + (rv.NoSoportado.Contains("Errores pendientes") ? " No informa los pendientes (los que vio una sola vez)." : "") + (rv.NoSoportado.Contains("Errores permanentes") ? " No informa los permanentes, es normal en autos anteriores a 2010." : "") });
+                    h.Add(new Hallazgo { Nivel = "ok", Titulo = "Sin errores guardados", Detalle = "El auto no informó errores." + (rv.NoSoportado.Contains("Errores pendientes") ? " No informa los pendientes (los que vio una sola vez)." : "") + (rv.NoSoportado.Contains("Errores permanentes") ? " No informa los permanentes, es normal en muchos autos vendidos acá." : "") });
             }
             else
             {
@@ -208,7 +208,7 @@ namespace McKayCarScan
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
                 bool noSeSabe = double.IsNaN(rpm);
                 double v = rv.TensionBateria;
-                if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: tendría que subir." });
+                if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: si no sube de 13 V, no está cargando. No lo compres sin que midan el alternador." });
                 else if (enMarcha && v < Limites.CargaMala) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
                 else if (enMarcha && v > Limites.CargaAlta && v <= Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Tensión alta ({0:N1} V)", v), Detalle = "Algunos autos nuevos llegan a esto un rato para recargar la batería. Medí de nuevo en unos minutos: si queda fija, puede ser el regulador del alternador." });
                 else if (enMarcha && v > Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
@@ -235,7 +235,7 @@ namespace McKayCarScan
                 AgregarMezcla(h, rv.MezclaB2, "banco 2", ci);
                 double seg = Valor(rv, 0x1F);
                 if (!double.IsNaN(temp) && !double.IsNaN(seg) && seg > 900 && temp < 70)
-                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "El motor no llega a temperatura ({0:N0} °C)", temp), Detalle = string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });
+                    h.Add(new Hallazgo { Nivel = temp < 55 ? "atencion" : "info", Titulo = string.Format(ci, temp < 55 ? "El motor no llega a temperatura ({0:N0} °C)" : "El motor todavía no calentó ({0:N0} °C)", temp), Detalle = temp >= 55 ? "Regulando y con frío puede tardar, más en un diésel. Andá 15 minutos y medí de nuevo: tendría que pasar los 80 °C. Si no, suele ser el termostato." : string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });
             }
 
             PonerCerteza(rv);
@@ -275,25 +275,27 @@ namespace McKayCarScan
                     if (l.Count < 6) l.Add(e.Texto + (e.Info != null && e.Info.Conocido ? ": " + e.Info.Titulo : "") + " · " + e.Cuando.ToLowerInvariant());
                 }
                 bool seguridad = m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag";
-                h.Add(new Hallazgo { Nivel = seguridad && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "error", "errores"),
-                    Detalle = string.Join(". ", l.ToArray()) + (m.Errores.Count > l.Count ? ". Y " + (m.Errores.Count - l.Count) + " más" : "") + "." + (red ? " Son avisos de comunicación entre computadoras: muchas veces quedan de una batería baja o desconectada." : ahora ? "" : " No está pasando ahora: puede ser algo viejo que nunca se borró."),
+                h.Add(new Hallazgo { Nivel = (seguridad || m.Tipo == "caja") && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "error", "errores"),
+                    Detalle = string.Join(". ", l.ToArray()) + (m.Errores.Count > l.Count ? ". Y " + (m.Errores.Count - l.Count) + " más" : "") + "." + (red ? " Son avisos de comunicación entre computadoras: muchas veces quedan de una batería baja o desconectada." : ahora ? "" : m.Tipo == "frenos" ? " No está pasando ahora, pero con el auto parado algunas fallas del ABS no se ven: andá unas cuadras y fijate si se prende la luz de ABS." : " No está pasando ahora: puede ser algo viejo que nunca se borró."),
                     Certeza = m.Certeza == "dudoso" ? "dudoso" : "probable", Porque = "Lo dio esa computadora y se leyó dos veces igual.", Ficha = m.Ficha });
             }
             if (bien > 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = bien == 1 ? "Otra computadora sin errores" : bien + " computadoras más, sin errores", Detalle = "Contestaron que no tienen ninguno: " + string.Join(", ", nombres.ToArray()) + ".", Certeza = "probable", Porque = "Contestaron que no tienen errores, dos veces.", Ficha = "norma:Errores de cada computadora (ISO 14229)" });
             var otro = new List<string>();
             foreach (var m in todos) if (Kilometros.OtroChasis(rv, m)) otro.Add(m.EnTexto);
-            if (otro.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Hay una computadora con el chasis de otro auto", Detalle = "No es el de este auto: " + string.Join(", ", otro.ToArray()) + ". Suele ser una pieza usada, puesta después de un choque, un robo o una rotura. Preguntá qué pasó.", Certeza = "probable", Porque = "El número de chasis lo dio esa computadora, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
+            if (otro.Count > 0 && Kilometros.MotorDeOtro(rv))
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El chasis que da el motor no es el de las otras computadoras", Detalle = "Las demás coinciden entre ellas: puede que la cambiada sea la del motor. Compará el número de chasis con la cédula y con el grabado del auto.", Certeza = "probable", Porque = "Cada computadora dio su número de chasis, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
+            else if (otro.Count > 0)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Hay una computadora con el chasis de otro auto", Detalle = "No es el de este auto: " + string.Join(", ", otro.ToArray()) + ". Suele ser una pieza usada, puesta después de un choque, un robo o una rotura. Preguntá qué pasó, y compará el chasis con la cédula y con el grabado del auto.", Certeza = "probable", Porque = "El número de chasis lo dio esa computadora, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
         }
 
         public static void AgregarMezcla(List<Hallazgo> h, double total, string banco, CultureInfo ci)
         {
             if (double.IsNaN(total)) return;
             if (total > 15)
-                h.Add(new Hallazgo { Nivel = total > 25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora agrega mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da pobre y la corrige. Causas comunes: entrada de aire falsa (mangueras, juntas), caudalímetro sucio, poca presión de combustible o inyectores tapados." });
+                h.Add(new Hallazgo { Nivel = total > 25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora agrega mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da pobre y la corrige. Causas comunes: entrada de aire falsa (mangueras, juntas), caudalímetro sucio, poca presión de combustible o inyectores tapados. Si tiene GNC, pasalo a nafta, andá unos 15 minutos y medí de nuevo: si ahí da bien, es la regulación del equipo." });
             else if (total < -15)
-                h.Add(new Hallazgo { Nivel = total < -25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora saca mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da rica y la corrige. Causas comunes: inyectores que gotean, presión de combustible alta, sonda lambda o caudalímetro con lectura errónea, filtro de aire tapado." });
+                h.Add(new Hallazgo { Nivel = total < -25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora saca mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da rica y la corrige. Causas comunes: inyectores que gotean, presión de combustible alta, sonda lambda o caudalímetro con lectura errónea, filtro de aire tapado. Si tiene GNC, pasalo a nafta, andá unos 15 minutos y medí de nuevo." });
         }
 
         public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci)
@@ -354,7 +356,7 @@ namespace McKayCarScan
                 else if (t.StartsWith("No hay señales de borrado", StringComparison.Ordinal)) paso = "contadores";
                 else if (t.StartsWith("Autochequeos completos", StringComparison.Ordinal)) paso = "luz";
                 else if (t.Contains("Batería") || t.Contains("Carga ") || t.Contains("Tensión")) { paso = "bateria"; x.Certeza = "probable"; x.Porque = "La mide el adaptador, que puede errar unas décimas."; ficha = "regla:bateria"; }
-                else if (t.StartsWith("Motor muy caliente", StringComparison.Ordinal)) x.Porque = "Lo dio el motor y se leyó dos veces.";
+                else if ((t.StartsWith("Motor muy caliente", StringComparison.Ordinal) || t.StartsWith("Motor recalentado", StringComparison.Ordinal))) x.Porque = "Lo dio el motor y se leyó dos veces.";
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "El número es del motor; la causa puede ser más de una."; }
                 else if (t.StartsWith("El motor no llega", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "Sale de comparar la temperatura con el tiempo en marcha."; ficha = "regla:termostato"; }
                 else if (t.Contains("autochequeo") || t.Contains("Autochequeo") || t.Contains("fallas de encendido")) paso = "autochequeos";

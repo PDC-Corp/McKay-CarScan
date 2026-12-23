@@ -920,7 +920,7 @@ namespace McKayCarScan
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("0A", "Permanente"));
             Cerrar(q, "permanentes", i0);
-            if (q.Paso("permanentes").Estado == "noinforma") q.Poner("permanentes", "noinforma", "Es normal en autos anteriores a 2010.");
+            if (q.Paso("permanentes").Estado == "noinforma") q.Poner("permanentes", "noinforma", "Es normal: solo se los exigen a los autos de Estados Unidos, desde 2010.");
 
             // Se pregunta de nuevo por la luz: si ya no contesta (se cortó el contacto), que no haya errores no quiere decir nada
             bool alguno = ComoSalio("03") != Lectura.Leida || ComoSalio("07") != Lectura.Leida || Incompleta("03") || Incompleta("07");

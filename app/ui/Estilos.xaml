@@ -132,32 +132,6 @@
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="Tile" TargetType="Button">
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-      <Setter Property="Foreground" Value="{{INK}}"/>
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid>
-              <Border CornerRadius="12" Background="{{SRF}}" Margin="1,2,1,0">
-                <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="1" Direction="270" Opacity="0.08" Color="{{SHD}}"/></Border.Effect>
-              </Border>
-              <Border x:Name="t_tlsh" CornerRadius="12" Background="{{SRF}}" Margin="1,2,1,0" Visibility="Hidden">
-                <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.13" Color="{{SHD}}"/></Border.Effect>
-              </Border>
-              <Border x:Name="t_bd" CornerRadius="12" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" Padding="14,12">
-                <ContentPresenter HorizontalAlignment="Stretch"/>
-              </Border>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{ACCB}}"/><Setter TargetName="t_tlsh" Property="Visibility" Value="Visible"/></Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
     <Style x:Key="Cap" TargetType="Button">
       <Setter Property="Width" Value="46"/>
       <Setter Property="Height" Value="44"/>

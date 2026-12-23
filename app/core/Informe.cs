@@ -202,23 +202,33 @@ namespace McKayCarScan
         public static List<string> QueRevisar(Revision rv)
         {
             var l = new List<string>();
-            Action<string> mas = delegate(string s) { if (s.Length > 0 && !l.Contains(s) && l.Count < 6) l.Add(s); };
+            int tope = rv.Juntos().Count > 4 || rv.Notas.Length > 0 ? 5 : 6;      // para que entre en una hoja
+            Action<string> mas = delegate(string s) { if (s.Length > 0 && !l.Contains(s) && l.Count < tope) l.Add(s); };
             foreach (var h in rv.Hallazgos)
             {
                 if (h.Nivel != "problema" && h.Nivel != "atencion") continue;
                 string t = h.Titulo;
                 if (t == "Los km no coinciden" || t == "El auto volvió con menos km") mas("Kilómetros: pedí las facturas de service y la VTV, y que te expliquen la diferencia.");
                 else if (t.StartsWith("Una computadora", StringComparison.Ordinal) || t.StartsWith("Hay computadoras", StringComparison.Ordinal) || t.StartsWith("Las computadoras", StringComparison.Ordinal)) mas("Preguntá si cambiaron alguna computadora o el tablero, y por qué.");
-                else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá si tuvo un choque.");
-                else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal) || t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Borraron los errores hace poco: volvé a revisarlo después de unos días de uso.");
+                else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá cuándo y por qué la cambiaron, y compará el chasis con la cédula y con el grabado.");
+                else if (t.StartsWith("El chasis que da el motor", StringComparison.Ordinal)) mas("Compará el número de chasis con la cédula y con el grabado del auto.");
+                else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) mas("Parece que borraron los errores o desconectaron la batería: volvé a revisarlo después de unos días de uso.");
+                else if (t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Los contadores del motor son nuevos: preguntá si le cambiaron la batería o borraron errores.");
                 else if (t.StartsWith("Hay errores perm", StringComparison.Ordinal)) mas("Tiene errores permanentes: borrarlos no alcanza, hay que arreglar la falla.");
+                else if (t.StartsWith("Motor recalentado", StringComparison.Ordinal)) mas("Está recalentado: no lo andes. Pará el motor, dejalo enfriar y no abras la tapa del agua en caliente.");
                 else if (t.StartsWith("Motor muy", StringComparison.Ordinal)) mas("Temperatura: que un mecánico mire el agua, el electroventilador y el termostato antes de andar.");
                 else if (t.StartsWith("El motor no llega", StringComparison.Ordinal)) mas("Que miren el termostato.");
                 else if (t.StartsWith("Carga", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal)) mas("Que midan el alternador y la batería.");
                 else if (t.StartsWith("Batería", StringComparison.Ordinal)) mas("Que prueben la batería.");
                 else if (t.StartsWith("Hay fallas de encendido", StringComparison.Ordinal)) mas("Fallas de encendido: que miren bujías, bobinas e inyectores.");
-                else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) mas("Mezcla: que busquen entradas de aire y midan la presión de combustible.");
+                else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) mas("Mezcla: que busquen entradas de aire y midan la presión de combustible. Si tiene GNC, probalo primero en nafta.");
                 else if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Quedó algo", StringComparison.Ordinal)) mas("Repetí la revisión: quedaron cosas sin leer.");
+                else if (t.StartsWith("Caja:", StringComparison.Ordinal)) mas("Caja: que la revise un especialista en cajas antes de comprar.");
+                else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea esos errores y diga qué son.");
+                else if (t.StartsWith("La luz de falla", StringComparison.Ordinal)) mas(t.Contains("estuvo") ? "La luz de falla estuvo prendida: preguntá qué le arreglaron." : "Tiene la luz de falla prendida: que un taller vea por qué antes de comprar.");
+                else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un taller los mire aunque la luz esté apagada.");
+                else if (t.StartsWith("¿El tablero", StringComparison.Ordinal)) mas("Mirá si el tablero dice «km» o «mi».");
+                else if (t == rv.Km.Titulo) mas("Mirá de nuevo el tablero y compará los km con las facturas de service y la VTV.");
                 else if (t.StartsWith("Airbag", StringComparison.Ordinal)) mas("Airbag: que lo revise un especialista antes de comprar.");
                 else if (t.StartsWith("Frenos", StringComparison.Ordinal) || t.StartsWith("Dirección", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea y revise ese sistema.");
             }
@@ -269,7 +279,7 @@ namespace McKayCarScan
             foreach (var c in Cuadros(rv)) sb.AppendFormat("<div style=\"background:{0}\">{1}<b style=\"color:{2}\">{3}</b>{4}</div>", Fondo(c[3]), E(c[1]), Color(c[3]), E(c[2]), E(c[4]));
             sb.Append("</div><div class=\"dos\"><div><!--VISUAL--></div>");
 
-            sb.Append("<div><h2 style=\"margin-top:0\">Kilómetros</h2><div>").Append(E(rv.Km.Titulo)).Append(". ").Append(E(Corta(rv.Km.Detalle, 230))).Append("</div>");
+            sb.Append("<div><h2 style=\"margin-top:0\">Kilómetros</h2><div>").Append(E(rv.Km.Titulo)).Append(rv.Km.Titulo.EndsWith("?", StringComparison.Ordinal) ? " " : ". ").Append(E(Oraciones(rv.Km.Detalle, 430))).Append("</div>");
             for (int i = 0; i < rv.Km.Avisos.Count && i < 2; i++) if (!rv.Km.Detalle.Contains(rv.Km.Avisos[i])) sb.Append("<div style=\"margin-top:3px\">• ").Append(E(Corta(rv.Km.Avisos[i], 190))).Append("</div>");
             var lugares = new List<string>();
             sb.Append("<table style=\"margin-top:5px\">");
@@ -301,6 +311,13 @@ namespace McKayCarScan
             if (rv.Notas.Length > 0) sb.Append("<h2>Notas</h2><div>").Append(E(Corta(rv.Notas, 260))).Append("</div>");
             sb.Append("<div class=\"pie\">").Append(q.Terminada && q.Nivel == "ok" ? "Lectura perfecta: se leyó todo lo que este auto informa. " : "").Append("Muestra lo que informan las computadoras del auto. No reemplaza a un mecánico: los golpes, el desgaste y lo que no tiene sensor no aparecen acá. McKay CarScan.</div></body></html>");
             return sb.ToString();
+        }
+        // Corta solo al final de una oración: una frase a medias puede decir lo contrario
+        static string Oraciones(string s, int n)
+        {
+            if (s.Length <= n) return s;
+            int i = s.LastIndexOf(". ", n - 1, StringComparison.Ordinal);
+            return i > 0 ? s.Substring(0, i + 1) : Corta(s, n);
         }
         static string Corta(string s, int n) { if (s.Length <= n) return s; int i = s.LastIndexOf(' ', n - 1); return s.Substring(0, i > n / 2 ? i : n - 1).TrimEnd(',', '.', ' ', ':') + "..."; }
 

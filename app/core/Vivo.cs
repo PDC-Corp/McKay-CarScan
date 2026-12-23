@@ -115,7 +115,8 @@ namespace McKayCarScan
                     if (!c.Caliente) return E("info", "Frío", "Todavía no se puede juzgar: el motor está frío.", -10, 10);
                     if (pid == 0x06 || pid == 0x08) return Math.Abs(v) > 20 ? E("atencion", "Raro", "Va y viene todo el tiempo; que quede tan lejos de cero mucho rato no es normal.", -10, 10) : E("ok", "Normal", "Va y viene todo el tiempo alrededor de cero.", -10, 10);
                     if (Math.Abs(v) > 25) return E("problema", "Mal", v > 0 ? "Agrega mucha nafta: entra aire de más, falta presión o hay un inyector tapado." : "Saca mucha nafta: un inyector que gotea, presión alta o un sensor que mide mal.", -10, 10);
-                    if (Math.Abs(v) > 10) return E("atencion", "Raro", v > 0 ? "Agrega nafta de más para compensar. Puede ser una entrada de aire o un sensor sucio." : "Saca nafta para compensar. Puede ser presión alta o un sensor que mide mal.", -10, 10);
+                    if (Math.Abs(v) > 15) return E("atencion", "Raro", (v > 0 ? "Agrega nafta de más para compensar. Puede ser una entrada de aire o un sensor sucio." : "Saca nafta para compensar. Puede ser presión alta o un sensor que mide mal.") + " Si tiene GNC, medilo en nafta.", -10, 10);
+                    if (Math.Abs(v) > 10) return E("info", "Algo corrida", "Un poco más de lo común. Con GNC es normal que se corra: medilo en nafta.", -10, 10);
                     return E("ok", "Normal", "Lo normal es que quede entre -10 y +10 %.", -10, 10);
                 case 0x0B:
                     if (c.Diesel || !c.Ralenti || !c.Caliente) return E("info", "", c.Diesel ? "En los diésel no se usa para juzgar." : "Se juzga con el motor caliente, parado y regulando.", no, no);
@@ -130,9 +131,15 @@ namespace McKayCarScan
         // Diferencia entre lo más alto y lo más bajo de las últimas mediciones, sin contar la peor de cada lado
         static double Vaiven(IList<double> h)
         {
-            if (h == null || h.Count < 12) return 0;
+            // Solo las últimas seguidas en ralentí: si venía acelerado o recién arranca, no cuenta como que sube y baja
+            const int Acomodarse = 5, Minimo = 12;
+            if (h == null) return 0;
+            int desde = h.Count;
+            while (desde > 0 && h.Count - desde < 30 + Acomodarse && h[desde - 1] >= 300 && h[desde - 1] < 1800) desde--;
+            if (desde > 0) desde += Acomodarse;
+            if (h.Count - desde < Minimo) return 0;
             var l = new List<double>();
-            for (int i = Math.Max(0, h.Count - 30); i < h.Count; i++) l.Add(h[i]);
+            for (int i = desde; i < h.Count; i++) l.Add(h[i]);
             l.Sort();
             return l[l.Count - 2] - l[1];
         }
