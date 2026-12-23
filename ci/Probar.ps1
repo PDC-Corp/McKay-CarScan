@@ -645,7 +645,12 @@ $casa = Join-Path $env:TEMP 'Mis descargas (ñ)'; Remove-Item -LiteralPath $casa
 Expand-Archive -LiteralPath $zip -DestinationPath $casa
 $suya = Join-Path $casa (Split-Path $paquete -Leaf); New-Relleno (Join-Path $suya 'datos')
 Get-ChildItem -LiteralPath $suya -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3" }    # la marca de «bajado de internet»
+Unblock-File -LiteralPath (Join-Path $suya 'McKay CarScan.exe')      # el cartel de Windows que se acepta con «Ejecutar de todas formas»
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
+function Save-Pantalla([string]$Nombre) {
+    $z = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object System.Drawing.Bitmap $z.Width, $z.Height
+    $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $b.Save((Join-Path $dist "capturas\$Nombre.png")); $b.Dispose()
+}
 $UA = [System.Windows.Automation.AutomationElement]
 $exe = Start-Process -FilePath (Join-Path $suya 'McKay CarScan.exe') -PassThru
 $reloj = [Diagnostics.Stopwatch]::StartNew(); $v = $null
@@ -656,10 +661,6 @@ while (-not $v -and $reloj.Elapsed.TotalSeconds -lt 120) {
 Test-Que ($null -ne $v) "Se abre con doble clic ($([math]::Round($reloj.Elapsed.TotalSeconds)) segundos la primera vez)"
 if ($v) {
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
-    function Save-Pantalla([string]$Nombre) {
-        $z = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object System.Drawing.Bitmap $z.Width, $z.Height
-        $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $b.Save((Join-Path $dist "capturas\$Nombre.png")); $b.Dispose()
-    }
     Start-Sleep -Seconds 3; $visto = @()
     foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes') {
         $e = Get-Pieza $n
@@ -671,7 +672,7 @@ if ($v) {
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'
 }
-if (-not $exe.HasExited) { $exe.Kill() }
+if (-not $exe.HasExited) { Save-Pantalla '23-no-cerro'; & taskkill.exe /PID $exe.Id /T /F | Out-Null }
 
 if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }
 Write-Host 'Todas las pruebas pasaron.'
