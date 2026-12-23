@@ -127,10 +127,13 @@ namespace McKayCarScan
                 else if (t.StartsWith("Batería bien", StringComparison.Ordinal)) r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = "ok", Texto = "Medido: " + Minuscula(t) });
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) r.Sueltos.Add(t);
             }
+            // Si el sensor de temperatura tiene una falla, lo que mide no sirve para decir que el agua está bien
+            bool sensorMal = r.Avisos.Exists(delegate(Aviso a) { return a.Pieza == "refrigeracion" && a.Parte == "sensor" && a.Nivel != "ok"; });
             foreach (var v in rv.Instantaneos)
-                if (v.Pid == 0x05 && v.Valor >= 75 && v.Valor < Limites.TempAlta) r.Avisos.Add(new Aviso { Pieza = "refrigeracion", Parte = "agua", Nivel = "ok", Texto = string.Format(Es, "Medido: el agua está a {0:N0} °C", v.Valor) });
-            if (rv.Km.Resultado == "nocoincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = rv.Km.Nivel, Texto = rv.Km.Titulo });
-            else if (rv.Km.Resultado == "coincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = "ok", Texto = rv.Km.Titulo });
+                if (!sensorMal && v.Pid == 0x05 && v.Valor >= 75 && v.Valor < Limites.TempAlta) r.Avisos.Add(new Aviso { Pieza = "refrigeracion", Parte = "agua", Nivel = "ok", Texto = string.Format(Es, "Medido: el agua está a {0:N0} °C", v.Valor) });
+            int punto = rv.Km.Detalle.IndexOf(". ", StringComparison.Ordinal); string km = rv.Km.Titulo + ". " + (punto > 0 ? rv.Km.Detalle.Substring(0, punto + 1) : rv.Km.Detalle);
+            if (rv.Km.Resultado == "nocoincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = rv.Km.Nivel, Texto = km });
+            else if (rv.Km.Resultado == "coincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = "ok", Texto = km });
             // 5. Lo que el auto dio por bueno. Si faltó leer errores, no se da nada por bueno
             if (rv.FaltaLeer.Count == 0) DadoPorBueno(rv, r.Avisos, todos);
             return r;
