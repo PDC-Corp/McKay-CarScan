@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO.Ports;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 
@@ -33,6 +34,7 @@ namespace McKayCarScan
         readonly string puerto;
         int baudios;
         SerialPort sp;
+        bool roto;   // falló al leer o al escribir: seguramente lo desenchufaron
 
         public CanalSerie(string puerto, int baudios)
         {
@@ -59,12 +61,15 @@ namespace McKayCarScan
             sp.DtrEnable = true;
             sp.RtsEnable = true;
             sp.Encoding = Bytes;
+            roto = false;
             sp.Open();
+            // Si se desenchufa, Windows limpia el puerto por su cuenta más tarde y ese error cierra la app de golpe. Acá se cierra a mano.
+            try { GC.SuppressFinalize(sp.BaseStream); } catch { }
         }
 
         public void Escribir(string texto)
         {
-            sp.Write(texto);
+            try { sp.Write(texto); } catch { roto = true; throw; }
         }
 
         public string LeerHastaPrompt(int milisegundos)
@@ -87,19 +92,42 @@ namespace McKayCarScan
                     else Thread.Sleep(5);
                 }
                 catch (TimeoutException) { }
+                catch { roto = true; throw; }
             }
             return sb.ToString().Replace(">", "");
         }
 
         public string Vaciar()
         {
-            try { return sp.BytesToRead > 0 ? sp.ReadExisting() : ""; } catch { return ""; }
+            try { return sp.BytesToRead > 0 ? sp.ReadExisting() : ""; } catch { roto = true; return ""; }
         }
 
         public void Dispose()
         {
-            try { if (sp != null) { sp.Close(); sp.Dispose(); } } catch { }
+            var s = sp;
             sp = null;
+            if (s == null) return;
+            if (roto) FrenarVigilante(s);
+            try { s.Close(); s.Dispose(); } catch { }
+        }
+
+        // SerialPort tiene un hilo propio que vigila el puerto. Si el puerto ya no está y se cierra con ese hilo andando, se puede caer
+        // la app entera (falla conocida de .NET). Por eso primero se lo frena y se espera que termine.
+        public static bool FrenarVigilante(SerialPort s)
+        {
+            try
+            {
+                const BindingFlags f = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+                object flujo = typeof(SerialPort).GetField("internalSerialStream", f).GetValue(s);
+                if (flujo == null) return true;
+                object v = flujo.GetType().GetField("eventRunner", f).GetValue(flujo);
+                if (v == null) return true;
+                var tv = v.GetType();
+                tv.GetField("endEventLoop", f).SetValue(v, true);
+                ((ManualResetEvent)tv.GetField("waitCommEventWaitHandle", f).GetValue(v)).Set();
+                return ((ManualResetEvent)tv.GetField("eventLoopEndedSignal", f).GetValue(v)).WaitOne(1000);
+            }
+            catch { return false; }   // en otra versión de .NET: se cierra como siempre
         }
     }
 

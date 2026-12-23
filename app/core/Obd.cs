@@ -768,6 +768,7 @@ namespace McKayCarScan
         // "" = se puede. Nunca se le pregunta a los frenos o a la dirección con el auto andando
         string PorQueNoModulos(string familia)
         {
+            if (elm.Protocolo == 0) return "No se pudo saber cómo habla este auto. Desconectá, volvé a conectar y probá otra vez.";
             if (!elm.EsCan) return "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
             if (familia.Length == 0) return "No sabemos de qué marca es, o todavía no sabemos preguntarles a las computadoras de esta marca.";
             if (ModulosDb.De(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
