@@ -168,6 +168,8 @@ namespace McKayCarScan
             seguro = false;
             if (x.Motor.Length == 0) return true;
             var re = new Regex(x.Motor, RegexOptions.CultureInvariant);
+            // Un solo motor posible (el que eligió la persona, o el único que queda): manda ese
+            if (a.MotoresPosibles.Count == 1) { seguro = x.Alcanza; return re.IsMatch(NombreDe(x, a.MotoresPosibles[0])); }
             string comb = combustible == "Diésel" ? "diesel" : combustible == "Nafta" ? "nafta" : "";
             int cil = a.ComoCilindros == "informados por el motor" ? a.Cilindros : 0;
             bool alguno = false;
@@ -177,7 +179,6 @@ namespace McKayCarScan
             if (a.MotoresPosibles.Count == 0) return true;
             bool todos = true;
             foreach (var t in a.MotoresPosibles) if (!re.IsMatch(NombreDe(x, t))) todos = false;
-            if (!todos && a.MotoresPosibles.Count == 1) return false;
             seguro = todos && x.Alcanza;
             return true;
         }
