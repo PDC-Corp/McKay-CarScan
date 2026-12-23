@@ -320,12 +320,26 @@ namespace McKayCarScan
             sb.Append("<h2>Qué revisar o preguntar</h2><ul>");
             foreach (var x in QueRevisar(rv)) sb.Append("<li>").Append(E(x)).Append("</li>");
             sb.Append("</ul>");
+            DelModelo(sb, rv, j.Count);
             var q = rv.Lectura;
             if (q.Terminada && q.Nivel != "ok") sb.AppendFormat("<div class=\"av\" style=\"background:{0}\"><b style=\"color:{1}\">{2}.</b> {3}</div>", Fondo(q.Nivel), Color(q.Nivel), E(q.Titulo), E(q.Texto));
             if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"av\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Sobre el adaptador.</b> ").Append(E(Corta(rv.AvisoAdaptador, 190))).Append("</div>");
             if (rv.Notas.Length > 0) sb.Append("<h2>Notas</h2><div>").Append(E(Corta(rv.Notas, 260))).Append("</div>");
             sb.Append("<div class=\"pie\">").Append(q.Terminada && q.Nivel == "ok" ? "Lectura perfecta: se leyó todo lo que este auto informa. " : "").Append("Muestra lo que informan las computadoras del auto. No reemplaza a un mecánico: los golpes, el desgaste y lo que no tiene sensor no aparecen acá. McKay CarScan.</div></body></html>");
             return sb.ToString();
+        }
+        // Campañas de la marca y mala fama: pocas líneas, y se dice que no salieron de la lectura
+        static void DelModelo(StringBuilder sb, Revision rv, int fallas)
+        {
+            var c = Avisos.DeCampanas(rv); var f = Avisos.DeFama(rv);
+            if (c.Count + f.Count == 0) return;
+            int tope = fallas > 6 ? 2 : 3, deFama = Math.Min(f.Count, c.Count == 0 ? tope : 1), deMarca = Math.Min(c.Count, tope - deFama);
+            sb.Append("<h2>Del modelo (no salió de la lectura)</h2><ul>");
+            for (int i = 0; i < deMarca; i++) sb.Append("<li>Revisión de la marca: <b>").Append(E(c[i].Titulo)).Append(".</b> ").Append(E(c[i].Condicion.Length > 0 ? c[i].Condicion + " " : "")).Append("Puede estar incluido: confirmalo con el chasis en la marca.</li>");
+            for (int i = 0; i < deFama; i++) sb.Append("<li>Mala fama: <b>").Append(E(f[i].Titulo)).Append(".</b> ").Append(E(f[i].Condicion)).Append("</li>");
+            int mas = c.Count + f.Count - deMarca - deFama;
+            if (mas > 0) sb.Append("<li>").Append(mas == 1 ? "Hay 1 aviso más" : "Hay " + mas + " avisos más").Append(" en la app.</li>");
+            sb.Append("</ul>");
         }
         // Corta solo al final de una oración: una frase a medias puede decir lo contrario
         static string Oraciones(string s, int n)

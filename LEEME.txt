@@ -56,6 +56,15 @@ antes de comprarlo, quién lo cuenta y la página para leerlo. Se busca por nomb
 ("suran", "focus 2015") y se filtra por marca y por tipo de falla.
 Es la fama del modelo: no dice que un auto en particular esté fallado, y no cambia
 el semáforo. Si un auto no figura, no quiere decir que sea bueno.
+Al revisar un auto, la app avisa sola si el modelo está en la lista. Si depende de
+la caja o del motor y no lo sabe, lo dice: "solo si es automático".
+
+SI LA MARCA LLAMÓ A REVISAR ESE AUTO
+La app compara el chasis con las campañas de revisión que tiene cargadas (Takata,
+frenos, cables y otras). Si está entre los números, dice que PUEDE estar incluido:
+confirmalo con la marca y preguntá si ya se lo hicieron. Dice si el aviso es oficial
+o copiado por la prensa, y tiene el botón para leerlo. No están todas las campañas:
+si no avisa, no quiere decir que no tenga ninguna. No cambia el semáforo.
 
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con

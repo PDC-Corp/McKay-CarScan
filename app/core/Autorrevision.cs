@@ -39,6 +39,12 @@ namespace McKayCarScan
                 var p = Piezas.DeCodigo("P0420", ""); return p != null && p[0] == "catalizador" && p[1] == "c1" ? "" : "P0420 no señala el catalizador";
             });
             Probar(r, "Mala fama", delegate { return MalaFama.Todos.Count >= 82 ? "" : "falta una parte (" + MalaFama.Todos.Count + ")"; });
+            Probar(r, "Campañas de las marcas", delegate
+            {
+                if (Avisos.Campanas.Count < 69) return "falta una parte (" + Avisos.Campanas.Count + ")";
+                var c = new List<Campana>(Avisos.Campanas).Find(delegate(Campana x) { return x.Id == "vw-takata-gol"; });
+                return c != null && Avisos.EnRango(c, "9BWAB45U8FT012345") && !Avisos.EnRango(c, "9BWAB45U8FT093603") ? "" : "no compara bien el chasis";
+            });
             Probar(r, "Las cuentas", delegate
             {
                 var v = Pids.Decodificar(0x0C, new byte[] { 0x1A, 0xF8 }, ""); if (v == null || v.Valor != 1726) return "las vueltas del motor";

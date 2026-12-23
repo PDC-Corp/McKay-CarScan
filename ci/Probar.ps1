@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -175,6 +175,10 @@ $b = [McKayCarScan.Catalogo]::Buscar('acura mdx 3.5', '', '', 0, ''); Test-Que (
 $b = [McKayCarScan.Catalogo]::Buscar('agile', 'Chevrolet', '', 2012, ''); Test-Que ($b.Count -ge 5 -and -not @($b | Where-Object { $_.Desde -gt 2012 -or $_.Hasta -lt 2012 }).Count) "Agile de 2012: $($b.Count) versiones"
 Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 0) 'No mezcla marcas'
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
+Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
+[McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
+Test-Que ($camp.Count -eq 69 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 46) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
+$casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 

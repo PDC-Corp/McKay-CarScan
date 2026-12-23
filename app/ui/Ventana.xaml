@@ -113,6 +113,22 @@
         </Grid>
       </Border>
     </DataTemplate>
+    <!-- Un aviso del modelo: campaña de la marca o mala fama. No lleva colores del semáforo -->
+    <DataTemplate x:Key="TplAviso">
+      <Border BorderBrush="{{LINE2}}" BorderThickness="0,1,0,0" Padding="0,11,0,10">
+        <StackPanel>
+          <TextBlock Text="{Binding Titulo}" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Condicion}" FontSize="13.5" FontWeight="SemiBold" Foreground="{{ACC}}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerCondicion}"/>
+          <TextBlock Text="{Binding Texto}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+          <TextBlock Text="{Binding Porque}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerPorque}"/>
+          <TextBlock Text="{Binding Quien}" Foreground="{{MUTE}}" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding VerPorque}"/>
+          <WrapPanel Margin="0,5,0,0">
+            <Button Style="{StaticResource BtnLink}" Padding="0" Margin="0,0,18,0" Content="{Binding Boton}" Tag="{Binding Ir}"/>
+            <Button Style="{StaticResource BtnLink}" Padding="0" Content="{Binding Boton2}" Tag="{Binding Ir2}" Visibility="{Binding VerBoton2}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
     <!-- Los cuatro cuadros del resultado: llevan a su pantalla -->
     <DataTemplate x:Key="TplCuadro">
       <Button Style="{StaticResource Plano}" Tag="{Binding Ir}" Margin="0,0,10,10" HorizontalContentAlignment="Stretch">
@@ -501,6 +517,28 @@
               </ContentControl>
 
               <StackPanel x:Name="spVisual" Visibility="{Binding Visibility, ElementName=spResultado}">
+                <!-- Avisos del modelo: no salen de la lectura, por eso van en su propio cartel (ver Avisos.cs) -->
+                <ContentControl x:Name="cdAvisos" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock x:Name="txtAvisos" Text="Ojo con este modelo" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0" Text="Esto no salió de la lectura y no cambia el resultado de arriba."/>
+                    <Grid Margin="0,10,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition x:Name="colCampanas" Width="*"/><ColumnDefinition x:Name="colAvisosMedio" Width="28"/><ColumnDefinition x:Name="colFama" Width="*"/></Grid.ColumnDefinitions>
+                      <StackPanel x:Name="spCampanas">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE789;" FontSize="15" Foreground="{{ACC}}" Margin="0,0,8,0"/><TextBlock Text="Revisión de la marca" FontSize="15" FontWeight="SemiBold" Foreground="{{ACC}}"/></StackPanel>
+                        <TextBlock Style="{StaticResource Mute}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,8" Text="La marca llamó a arreglar esto. Preguntá si ya se lo hicieron y pedí el comprobante."/>
+                        <ItemsControl x:Name="icCampanas" ItemTemplate="{StaticResource TplAviso}" Focusable="False"/>
+                        <Button x:Name="btnCampanasMas" Style="{StaticResource BtnLink}" Padding="0" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                      </StackPanel>
+                      <StackPanel x:Name="spFamaAuto" Grid.Column="2">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE8E0;" FontSize="15" Foreground="{{ACC}}" Margin="0,0,8,0"/><TextBlock Text="Mala fama" FontSize="15" FontWeight="SemiBold" Foreground="{{ACC}}"/></StackPanel>
+                        <TextBlock Style="{StaticResource Mute}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,8" Text="Lo cuentan dueños, talleres y prensa. No quiere decir que este auto lo tenga."/>
+                        <ItemsControl x:Name="icFamaAuto" ItemTemplate="{StaticResource TplAviso}" Focusable="False"/>
+                        <Button x:Name="btnFamaAutoMas" Style="{StaticResource BtnLink}" Padding="0" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </ContentControl>
                 <!-- En una ventana ancha, los hallazgos van a la derecha del auto; en una angosta, arriba (ver Set-Diseno) -->
                 <Grid x:Name="gdAuto">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>

@@ -45,7 +45,7 @@ Import-Motor
 [McKayCarScan.Imagenes]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Fichas]::Cargar((Join-Path $AppDir 'datos'))
-[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Avisos]::Cargar((Join-Path $AppDir 'datos'))
 
 # --- Colores: vidriera oscura (fondo casi negro, tarjetas apenas más claras) ---------------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.
@@ -155,7 +155,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
     param($s, $e)
     $q = $e.OriginalSource
     if ($q -isnot [System.Windows.Controls.Button] -or $q -is [System.Windows.Controls.Primitives.ToggleButton] -or $q.Tag -isnot [string] -or -not $q.Tag) { return }
-    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('fama|')) { Show-FamaGrande $q.Tag.Substring(5) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
+    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('fama|')) { if (-not $ui.navFama.IsChecked) { $id = $q.Tag.Substring(5); Show-Pagina 'navFama'; Show-FamaGrande $id; Set-VolverAlAuto $true } else { Show-FamaGrande $q.Tag.Substring(5) } } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
 })
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = '#8FC1F2'; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
@@ -724,8 +724,35 @@ function Show-Piezas($rv) {
     $ui.txtPiezasPie.Visibility = if (@($todas | Where-Object { $_.HayImagen }).Count) { 'Visible' } else { 'Collapsed' }
     Show-PiezasBien
 }
+# Avisos del modelo: campañas de la marca por el chasis y mala fama. Aparte de lo leído: no tocan el resultado
+$script:CampanasAbierto = $false; $script:FamaAutoAbierto = $false
+function ConvertTo-Aviso($a) {
+    $esCampana = $a.Tipo -eq 'campana'
+    [pscustomobject]@{ Id = $a.Id; Titulo = $a.Titulo; Texto = $a.Texto; Condicion = $a.Condicion; VerCondicion = $(if ($a.Condicion) { 'Visible' } else { 'Collapsed' })
+        Porque = $a.Porque; Quien = $a.Quien; VerPorque = $(if ($esCampana) { 'Visible' } else { 'Collapsed' }); Boton = $a.Boton; Ir = $a.Ir; Boton2 = $a.Boton2; Ir2 = $a.Ir2; VerBoton2 = $(if ($a.Boton2) { 'Visible' } else { 'Collapsed' }) }
+}
+function Show-ListaDeAvisos($Lista, [bool]$Abierto, [string]$Donde, [string]$Boton) {
+    $l = @($Lista); $n = if ($Abierto -or $l.Count -le 2) { $l.Count } else { 2 }
+    $ui[$Donde].ItemsSource = @($l | Select-Object -First $n | ForEach-Object { ConvertTo-Aviso $_ })
+    $ui[$Boton].Visibility = if ($l.Count -gt 2) { 'Visible' } else { 'Collapsed' }
+    $ui[$Boton].Content = if ($Abierto) { 'Ver menos' } elseif ($l.Count -eq 3) { 'Ver 1 más' } else { "Ver $($l.Count - 2) más" }
+}
+function Show-Avisos($rv) {
+    $script:AvisosCampana = @([McKayCarScan.Avisos]::DeCampanas($rv)); $script:AvisosFama = @([McKayCarScan.Avisos]::DeFama($rv))
+    $c = $script:AvisosCampana.Count; $f = $script:AvisosFama.Count
+    $ui.cdAvisos.Visibility = if ($c + $f) { 'Visible' } else { 'Collapsed' }
+    $ui.txtAvisos.Text = if ($rv.Auto.Reconocido) { "Ojo con el modelo: $($rv.Auto.Titulo)" } else { 'Ojo con este auto' }
+    $ui.spCampanas.Visibility = if ($c) { 'Visible' } else { 'Collapsed' }; $ui.spFamaAuto.Visibility = if ($f) { 'Visible' } else { 'Collapsed' }
+    $ui.colCampanas.Width = if ($c) { '*' } else { '0' }; $ui.colFama.Width = if ($f) { '*' } else { '0' }; $ui.colAvisosMedio.Width = if ($c -and $f) { '28' } else { '0' }
+    Show-ListaDeAvisos $script:AvisosCampana $script:CampanasAbierto 'icCampanas' 'btnCampanasMas'
+    Show-ListaDeAvisos $script:AvisosFama $script:FamaAutoAbierto 'icFamaAuto' 'btnFamaAutoMas'
+}
+$ui.btnCampanasMas.Add_Click({ $script:CampanasAbierto = -not $script:CampanasAbierto; Show-Avisos $script:Revision })
+$ui.btnFamaAutoMas.Add_Click({ $script:FamaAutoAbierto = -not $script:FamaAutoAbierto; Show-Avisos $script:Revision })
 function Show-Visual($rv) {
     Show-Modelo $rv
+    $script:CampanasAbierto = $false; $script:FamaAutoAbierto = $false
+    Show-Avisos $rv
     $zonas = [McKayCarScan.Resumen]::Zonas($rv)
     Show-Forma $rv $zonas
     $orden = @{ problema = 0; atencion = 1; ok = 2; info = 3 }
@@ -1431,13 +1458,16 @@ function Show-FamaGrande([string]$Id) {
     $ui.spFamaOtras.Visibility = if ($otras.Count) { 'Visible' } else { 'Collapsed' }
     $ui.gdFamaLista.Visibility = 'Collapsed'; $ui.svFama.Visibility = 'Visible'; $ui.svFama.ScrollToTop()
 }
-function Hide-FamaGrande { $script:FamaGrande = ''; $ui.svFama.Visibility = 'Collapsed'; $ui.gdFamaLista.Visibility = 'Visible' }
+# Si se llegó desde el aviso de un auto revisado, el botón vuelve a ese auto
+$script:VolverAlAuto = $false
+function Set-VolverAlAuto([bool]$Si) { $script:VolverAlAuto = $Si; $ui.btnFamaVolver.Content = if ($Si) { 'Volver al auto' } else { 'Volver a todos' } }
+function Hide-FamaGrande { Set-VolverAlAuto $false; $script:FamaGrande = ''; $ui.svFama.Visibility = 'Collapsed'; $ui.gdFamaLista.Visibility = 'Visible' }
 function Move-Fama([int]$Paso) {
     $ids = @((Get-Fama) | ForEach-Object Id); if (-not $ids.Count) { return }
     $i = [Array]::IndexOf($ids, $script:FamaGrande)      # se puede haber llegado por «también se cuenta» a uno que el filtro no muestra
     Show-FamaGrande $ids[$(if ($i -lt 0) { 0 } else { ($i + $Paso + $ids.Count) % $ids.Count })]
 }
-$ui.btnFamaVolver.Add_Click({ Hide-FamaGrande }); $ui.btnFamaAntes.Add_Click({ Move-Fama -1 }); $ui.btnFamaSigue.Add_Click({ Move-Fama 1 })
+$ui.btnFamaVolver.Add_Click({ $alAuto = $script:VolverAlAuto; Hide-FamaGrande; if ($alAuto) { Show-Pagina 'navRevisar' } }); $ui.btnFamaAntes.Add_Click({ Move-Fama -1 }); $ui.btnFamaSigue.Add_Click({ Move-Fama 1 })
 foreach ($n in 'tabFamaTodas', 'tabFamaCorrea', 'tabFamaCaja', 'tabFamaMotor', 'tabFamaOtros') { $ui[$n].Add_Checked({ Update-Fama }) }
 $ui.txtFamaBuscar.Add_TextChanged({ Update-Fama }); $ui.cbFamaMarca.Add_SelectionChanged({ Update-Fama })
 $ui.btnFamaLimpiar.Add_Click({
@@ -2245,6 +2275,34 @@ try {
     Test-Que ($ui.bxErrorApp.Visibility -eq 'Visible' -and (Get-Content $ArchivoErrores -Raw -Encoding UTF8) -match 'Error de prueba') 'Si algo falla, avisa y lo deja anotado sin cerrarse'
     Save-Captura '29-aviso-de-error'; Invoke-Clic $ui.btnErrorCerrar; Test-Que ($ui.bxErrorApp.Visibility -eq 'Collapsed') 'El aviso se cierra'
     Remove-Item $ArchivoErrores -ErrorAction SilentlyContinue
+    Write-Host '--- Avisos del modelo: campañas de la marca y mala fama'
+    Connect-Virtual 'sano'; Show-Pagina 'navRevisar'; $ui.pgRevisar.ScrollToHome(); Wait-Ui 200
+    $a1 = @($ui.icCampanas.ItemsSource)
+    Test-Que ($ui.cdAvisos.Visibility -eq 'Visible' -and $a1.Count -eq 1 -and $a1[0].Id -eq 'vw-takata-gol' -and -not $a1[0].Condicion -and $ui.spFamaAuto.Visibility -eq 'Collapsed') "El chasis del Gol está en una campaña: $($a1[0].Titulo). $($a1[0].Porque)"
+    Test-Que ($script:Revision.Resultado -eq 'ok' -and -not @($script:Revision.Hallazgos | Where-Object { $_.Titulo -like '*Takata*' }).Count) 'El aviso no cambia el semáforo'
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'no sali.{1,8} de la lectura') 'El aviso queda en el informe, y dice que no salió de la lectura'
+    Save-Captura '31-avisos-gol'; $ui.cdAvisos.BringIntoView(); Save-Captura '31b-avisos-gol-cartel'
+    $rv = $script:Revision; $rv.Vin = '9BFZH55L3K8211900'; $rv.Marca = 'Ford (Brasil)'; $rv.AnioModelo = '2019'
+    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Dragon*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Ui 300
+    Test-Que (@($ui.icCampanas.ItemsSource).Count -eq 2 -and @($ui.icFamaAuto.ItemsSource).Count -eq 1 -and -not @($ui.icFamaAuto.ItemsSource)[0].Condicion) "Un Ka 2019 de 3 cilindros: $(@(@($ui.icCampanas.ItemsSource) + @($ui.icFamaAuto.ItemsSource) | ForEach-Object Titulo) -join ', ')"
+    $ui.cdAvisos.BringIntoView(); Save-Captura '31c-avisos-ka'
+    $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icFamaAuto); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'fama|correa-ka|Ford|Ka') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
+    Invoke-Clic $bt; Wait-Ui 200
+    Test-Que ($ui.navFama.IsChecked -and $ui.svFama.Visibility -eq 'Visible' -and $ui.txtFamaTitulo.Text -eq 'Ford Ka' -and $ui.btnFamaVolver.Content -eq 'Volver al auto') 'Desde el aviso se abre qué mirar'
+    Invoke-Clic $ui.btnFamaVolver; Wait-Ui 100; Test-Que ($ui.navRevisar.IsChecked -and $ui.btnFamaVolver.Content -eq 'Volver a todos') 'Y el botón vuelve al auto'
+    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Sigma*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Ui 200
+    Test-Que ($ui.spFamaAuto.Visibility -eq 'Collapsed') 'Con el motor de 4 cilindros no avisa la correa'
+    $rv.Vin = ''; $rv.Marca = ''; $rv.AnioModelo = '2019'; $rv.Combustible = 'Diésel'; $rv.Patente = 'AD123EF'; Save-Modelo 'Ford' 'Ranger' $null; Wait-Ui 300
+    $v = @($ui.icCampanas.ItemsSource); $f = @($ui.icFamaAuto.ItemsSource)
+    Test-Que ($v.Count -eq 2 -and $script:AvisosCampana.Count -ge 2 -and $f.Count -eq 2 -and @($f | Where-Object { $_.Condicion -like 'Solo si*' }).Count -eq 2 -and $v[0].Porque -like '*no dijo su chasis*') "Una Ranger sin chasis y sin saber el motor: $(@($v + $f | ForEach-Object { "$($_.Titulo) ($($_.Condicion))" }) -join ', ')"
+    $ui.cdAvisos.BringIntoView(); Save-Captura '31d-avisos-ranger'
+    $rv.AnioModelo = ''; Save-Modelo 'Chevrolet' 'Tracker' $null; Wait-Ui 300; $n = @($ui.icCampanas.ItemsSource).Count
+    if ($ui.btnCampanasMas.Visibility -eq 'Visible') { Invoke-Clic $ui.btnCampanasMas; Wait-Ui 100 }
+    Test-Que ($n -eq 2 -and @($ui.icCampanas.ItemsSource).Count -eq $script:AvisosCampana.Count) "Con varias muestra dos y el resto con un botón ($n de $($script:AvisosCampana.Count))"
+    $pdf = Join-Path $Capturas 'informe-con-avisos.pdf'; [void](Save-Pdf $Ses.UltimoInforme $pdf)
+    $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
+    Test-Que ($hojas -eq 1) "El informe con los avisos sigue entrando en una hoja ($hojas)"
+    Save-Modelo 'Renault' 'Clio' $null; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Collapsed') 'Un auto sin avisos no muestra el cartel'
     Write-Host '--- Ventana ancha: lo que se encontró va al lado del auto'
     # La pantalla de las pruebas es angosta: se achica todo a 2/3 y así el contenido se acomoda como en una pantalla de 1.560
     function Save-CapturaAncha([string]$Nombre) {

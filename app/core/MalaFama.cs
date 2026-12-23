@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - Pantalla «Mala fama»: autos con una falla que se repite, según dueños, talleres y prensa.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// Es la fama del modelo: no dice nada de un auto en particular, no usa lo que se leyó de ninguno y no cambia el semáforo.
+// Es la fama del modelo: no dice nada de un auto en particular y no cambia el semáforo. El aviso al revisar un auto está en Avisos.cs.
 // Tablas: app\datos\fama.tsv (las fallas, con quién lo cuenta y dónde leerlo) y app\datos\fama-autos.tsv (a qué autos les toca).
 
 using System;
@@ -22,6 +22,8 @@ namespace McKayCarScan
     {
         public FallaFama Falla;
         public string Marca = "", Modelo = "", Version = "", Carroceria = "";
+        public string Motor = "";       // qué motores de motores.tsv la pueden tener
+        public bool Alcanza;            // con saber el motor ya está; si no, falta algo que el auto no dice (la caja)
         public int Desde, Hasta;
         public string Id { get { return Falla.Id + "|" + Marca + "|" + Modelo; } }
         public string Etiqueta { get { return "fama|" + Id; } }
@@ -58,7 +60,7 @@ namespace McKayCarScan
             {
                 FallaFama f; int d, h;
                 if (!fallas.TryGetValue(p[0], out f) || !int.TryParse(p[4], out d) || !int.TryParse(p[5], out h)) continue;
-                var a = new AutoFama { Falla = f, Marca = p[1], Modelo = p[2], Version = p[3], Desde = d, Hasta = h, Carroceria = p[6] };
+                var a = new AutoFama { Falla = f, Marca = p[1], Modelo = p[2], Version = p[3], Desde = d, Hasta = h, Carroceria = p[6], Motor = p.Length > 8 ? p[7] : "", Alcanza = p.Length > 8 && p[8] == "si" };
                 a.Imagen = ImagenDe(a); lista.Add(a);
             }
             // Al final, las marcas de las que solo hay casos de afuera; y dentro de cada marca, lo mismo
