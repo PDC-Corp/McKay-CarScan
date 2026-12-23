@@ -109,13 +109,27 @@ namespace McKayCarScan
                 else SegunChequeos(z["tanque"], rv.Monitores, "Sin errores de EVAP", "Sistema de evaporación (EVAP)");
                 // Solo se le pregunta al motor y a la caja: que ellos no se quejen no alcanza para decir que todo se comunica bien
                 z["red"].SinChequear = true;
-                z["red"].Detalle = "El motor" + (hayCaja ? " y la caja no informan" : " no informa") + " errores de comunicación. A los demás módulos todavía no se les pregunta";
+                z["red"].Detalle = "El motor" + (hayCaja ? " y la caja no informan" : " no informa") + " errores de comunicación";
             }
             if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
-            z["frenos"].Detalle = "El ABS no se lee por OBD estándar (próximamente, con funciones por marca)";
-            z["airbag"].Detalle = "El airbag no se lee por OBD estándar (próximamente, con funciones por marca)";
+            z["frenos"].Detalle = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "La computadora de los frenos no contestó";
+            z["airbag"].Detalle = "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
+            z["airbag"].SinChequear = true;
+            // Las demás computadoras, si se les pudo preguntar. La dirección va con los frenos: son lo que hace falta para doblar y parar
+            var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
+            foreach (var m in otras)
+            {
+                string zm = m.Tipo == "frenos" || m.Tipo == "direccion" ? "frenos" : m.Tipo == "airbag" ? "airbag" : m.Tipo == "caja" ? "caja" : "red";
+                if (m.Estado == "ok" && m.Errores.Count == 0 && m.Tipo != "tablero" && m.Tipo != "carroceria") Subir(z, zm, "ok", m.Nombre + ": contestó sin errores");
+                if (m.Estado == "nosesabe" && z[zm].Nivel == "info" && zm != "red") { z[zm].Detalle = m.Nombre + ": " + m.Detalle; z[zm].SinChequear = true; }
+                foreach (var e in m.Errores)
+                {
+                    string n = e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion";
+                    Subir(z, e.Codigo[0] == 'U' ? "red" : zm, n, m.Nombre + ": " + e.Codigo + (e.Info != null && e.Info.Conocido ? " " + e.Info.Titulo : ""));
+                }
+            }
             if (hayCaja && falta) z["caja"].Detalle = "No se pudieron leer todos los errores";
-            if (!hayCaja) z["caja"].Detalle = "La caja no contestó por OBD estándar (en muchos autos manuales no tiene computadora)";
+            if (!hayCaja && z["caja"].Nivel == "info" && !z["caja"].SinChequear) z["caja"].Detalle = "La caja no contestó por OBD estándar (en muchos autos manuales no tiene computadora)";
 
             foreach (var c in rv.Codigos)
             {
@@ -179,6 +193,34 @@ namespace McKayCarScan
                     if (c.Ecu == dir) { n++; string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
                 l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Consultado = true, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
+            }
+            var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
+            foreach (var m in otras)
+            {
+                if (!m.Contesto || l.Exists(delegate(NodoMapa x) { return x.Direccion == m.Ecu; })) continue;
+                string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }) ? "problema" : "atencion";
+                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Consultado = true, Detalle = m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
+            }
+            return l;
+        }
+
+        // Mientras lee: qué partes del auto ya contestaron. Azul = leído, no quiere decir que esté bien
+        public static List<ZonaAuto> ZonasLeyendo(CalidadLectura q)
+        {
+            var l = new List<ZonaAuto>();
+            foreach (var x in new[] { new[] { "red", "Conexión", "conexion,chasis" }, new[] { "bateria", "Batería", "bateria" }, new[] { "motor", "Motor", "luz,guardados,pendientes,permanentes" }, new[] { "escape", "Autochequeos", "contadores,km,autochequeos,motor" }, new[] { "frenos", "Frenos y otras", "computadoras" } })
+            {
+                int listos = 0, mal = 0, total = 0; bool ahora = false;
+                foreach (var id in x[2].Split(','))
+                {
+                    var p = q.Paso(id); total++;
+                    if (p.Estado == "encurso" && id != "conexion") ahora = true;
+                    if (p.Estado == "ok" || p.Estado == "noinforma" || p.Estado == "dudoso" || id == "conexion") listos++;
+                    if (p.Estado == "fallo") mal++;
+                }
+                if (listos + mal == 0 && !ahora) continue;
+                bool fin = listos + mal == total && !ahora;
+                l.Add(new ZonaAuto { Id = x[0], Nombre = x[1] + (fin ? "" : "..."), Nivel = fin ? "leido" : "leyendo", Detalle = fin ? "Ya se leyó" : "Leyendo" });
             }
             return l;
         }

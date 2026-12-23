@@ -15,6 +15,7 @@ namespace McKayCarScan
         public DateTime Fecha;
         public string Patente, Vin, Marca, Anio, Resultado, ResultadoTexto, Archivo, Tipo = "revision";
         public int Codigos;
+        public string Imagen = "", Km = "", Modelo = "", KmResultado = "";
         public bool EsVirtual, EsRegistro, EsSimulado;
         public string FechaTexto { get { return Fecha.ToString("dd/MM/yyyy HH:mm"); } }
         public string Titulo { get { return (EsRegistro ? (EsSimulado ? "[Registro de auto virtual] " : "[Registro guardado] ") : EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
@@ -59,9 +60,11 @@ namespace McKayCarScan
             return ruta;
         }
 
+        public static Func<Revision, string> ImagenDe;      // la pone Imagenes.cs
         static string Linea(Revision rv, string nombre)
         {
-            return string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Codigos.Count.ToString(), nombre, rv.EsRegistro ? (rv.EsSimulado ? "3" : "2") : rv.EsVirtual ? "1" : "0", "revision" });
+            if (ImagenDe != null) { try { rv.Imagen = ImagenDe(rv); } catch { } }
+            return string.Join("\t", new[] { rv.Fecha.ToString("o"), Limpio(rv.Patente), Limpio(rv.Vin), Limpio(rv.Marca), Limpio(rv.AnioModelo), rv.Resultado, Limpio(rv.ResultadoTexto), rv.Juntos().Count.ToString(), nombre, rv.EsRegistro ? (rv.EsSimulado ? "3" : "2") : rv.EsVirtual ? "1" : "0", "revision", Limpio(rv.Imagen), double.IsNaN(rv.Km.Referencia) ? "" : rv.Km.Referencia.ToString("0", CultureInfo.InvariantCulture), Limpio(rv.Auto.Reconocido ? rv.Auto.Titulo : ""), rv.Km.Resultado });
         }
 
         static string NombreDe(Revision rv) { return rv.Fecha.ToString("yyyyMMdd-HHmmss") + "-" + Seguro(rv.Patente.Length > 0 ? rv.Patente : (rv.Vin.Length > 0 ? rv.Vin : "auto")) + ".html"; }
@@ -121,7 +124,7 @@ namespace McKayCarScan
             if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta) || string.IsNullOrEmpty(pngBase64)) return;
             string html = File.ReadAllText(ruta, Encoding.UTF8);
             if (html.IndexOf("<!--VISUAL-->", StringComparison.Ordinal) < 0) return;
-            html = html.Replace("<!--VISUAL-->", "<img alt=\"Resumen visual\" src=\"data:image/png;base64," + pngBase64 + "\" style=\"width:100%;border-radius:12px;background:#14181C;margin:4px 0 8px\">");
+            html = html.Replace("<!--VISUAL-->", "<img alt=\"Resumen visual\" src=\"data:image/png;base64," + pngBase64 + "\" style=\"width:100%;border-radius:12px;background:#14181C\">");
             File.WriteAllText(ruta, html, new UTF8Encoding(true));
         }
 
@@ -137,6 +140,7 @@ namespace McKayCarScan
                 if (!DateTime.TryParse(p[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f)) continue;
                 int n; int.TryParse(p[7], out n);
                 var e = new EntradaHistorial { Fecha = f, Patente = p[1], Vin = p[2], Marca = p[3], Anio = p[4], Resultado = p[5], ResultadoTexto = p[6], Codigos = n, Archivo = Path.Combine(Carpeta, p[8]), EsVirtual = p.Length > 9 && p[9] != "0", EsRegistro = p.Length > 9 && (p[9] == "2" || p[9] == "3"), EsSimulado = p.Length > 9 && (p[9] == "1" || p[9] == "3"), Tipo = p.Length > 10 ? p[10] : "revision" };
+                if (p.Length > 14) { e.Imagen = p[11]; e.Km = p[12]; e.Modelo = p[13]; e.KmResultado = p[14]; }
                 if (Aparte(e.EsSimulado)) continue;      // las pruebas guardadas por versiones anteriores tampoco se muestran
                 if (File.Exists(e.Archivo)) r.Add(e);
             }
@@ -151,101 +155,143 @@ namespace McKayCarScan
         static string Color(string nivel) { return nivel == "problema" ? "#C62828" : nivel == "atencion" ? "#B26A00" : nivel == "ok" ? "#2E7D32" : "#546E7A"; }
         static string Fondo(string nivel) { return nivel == "problema" ? "#FDECEA" : nivel == "atencion" ? "#FFF4E0" : nivel == "ok" ? "#E8F5E9" : "#ECEFF1"; }
 
+        // El informe: una sola hoja, para llevar o mandar. Lo técnico queda en la ficha de la app
+        const string EstiloHoja = "<style>@page{size:A4;margin:11mm 12mm}*{box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:22px auto;max-width:780px;font-size:14.5px;line-height:1.38}h1{font-size:25px;margin:2px 0 3px;line-height:1.15}h2{font-size:15.5px;margin:15px 0 6px}.sub{color:#56606C;font-size:13.5px}.cab{display:flex;justify-content:space-between;gap:18px}.qr{width:128px;text-align:center;font-size:11.5px;color:#56606C;line-height:1.2;flex:none}.qr svg{width:128px;height:128px;display:block}.res{border-radius:12px;padding:12px 16px;margin:10px 0;font-size:20px;font-weight:700}.res small{display:block;font-size:13.5px;font-weight:400;color:#3A434D;margin-top:2px}.t4{display:flex;gap:8px}.t4>div{flex:1;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#3A434D}.t4 b{display:block;font-size:15.5px;line-height:1.2}.dos{display:flex;gap:14px;align-items:flex-start;margin-top:10px}.dos>*{flex:1.15;min-width:0}.dos>*:first-child{flex:1}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 7px;border-bottom:1px solid #E2E6EC;vertical-align:top;font-size:13.5px}th{color:#56606C;font-weight:600}ul{margin:0;padding-left:19px}li{margin:2px 0}.av{border-radius:8px;padding:6px 11px;margin:7px 0;font-size:13px}.pie{color:#7C8591;font-size:11.5px;margin-top:12px;border-top:1px solid #E2E6EC;padding-top:6px}@media print{body{margin:0;max-width:none;font-size:13.6px;line-height:1.32}h2{margin:11px 0 4px}td,th{padding:3px 6px;font-size:13px}.res{font-size:18px;padding:9px 13px;margin:8px 0}.pie{margin-top:8px}}</style>";
+
+        static string Titulo(Revision rv) { return rv.Auto.Reconocido ? rv.Auto.Titulo : rv.Marca.Length > 0 ? (rv.Marca + " " + rv.AnioModelo).Trim() : "Auto sin identificar"; }
+        static string CortoErrores(Revision rv, out string nivel)
+        {
+            var j = rv.Juntos(); nivel = "ok";
+            if (rv.FaltaLeer.Count > 0 && j.Count == 0) { nivel = "atencion"; return "No se pudo saber"; }
+            foreach (var h in rv.Hallazgos) if (h.Nivel == "problema" && (h.Titulo.StartsWith("Tiene ", StringComparison.Ordinal) || h.Titulo.Contains(": "))) nivel = "problema";
+            if (j.Count > 0 && nivel == "ok") nivel = "atencion";
+            return j.Count == 0 ? "Sin fallas" : j.Count == 1 ? "1 falla" : j.Count + " fallas";
+        }
+
+        // Los cuatro cuadros de arriba: los usan el informe y la pantalla del resultado
+        public static List<string[]> Cuadros(Revision rv)
+        {
+            var ci = new CultureInfo("es-AR"); string nv;
+            var l = new List<string[]>();      // id, título, valor, nivel, detalle
+            string e = CortoErrores(rv, out nv);
+            l.Add(new[] { "errores", "Fallas", e, nv, rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : "Motor" + (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Estado == "ok"; }) ? " y otras computadoras" : "") });
+            l.Add(new[] { "km", "Kilómetros", rv.Km.Corto, rv.Km.Nivel, double.IsNaN(rv.Km.Referencia) ? "El auto no los informa" : rv.Km.Referencia.ToString("N0", ci) + " km" });
+            int si = 0, mal = 0; foreach (var m in rv.Modulos) { if (m.Estado == "ok") si++; if (m.Errores.Count > 0 || Kilometros.OtroChasis(rv, m)) mal++; }
+            bool grave = rv.Hallazgos.Exists(delegate(Hallazgo h) { return h.Nivel == "problema" && (h.Titulo.StartsWith("Frenos", StringComparison.Ordinal) || h.Titulo.StartsWith("Dirección", StringComparison.Ordinal) || h.Titulo.StartsWith("Airbag", StringComparison.Ordinal)); });
+            l.Add(new[] { "computadoras", "Frenos y otras", si == 0 ? "No se leen" : mal == 0 ? "Bien" : grave ? "Con problemas" : "Para revisar", si == 0 ? "info" : grave ? "problema" : mal > 0 ? "atencion" : "ok", si == 0 ? "En este auto" : si + (si == 1 ? " computadora leída" : " computadoras leídas") });
+            l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : "ok", double.IsNaN(rv.TensionBateria) ? "Del motor" : "Batería " + rv.TensionBateria.ToString("N1", ci) + " V" });
+            return l;
+        }
+
+        // Lo que hay que mirar o preguntar, en pocas palabras y sin repetir
+        public static List<string> QueRevisar(Revision rv)
+        {
+            var l = new List<string>();
+            Action<string> mas = delegate(string s) { if (s.Length > 0 && !l.Contains(s) && l.Count < 6) l.Add(s); };
+            foreach (var h in rv.Hallazgos)
+            {
+                if (h.Nivel != "problema" && h.Nivel != "atencion") continue;
+                string t = h.Titulo;
+                if (t == "Los km no coinciden" || t == "El auto volvió con menos km") mas("Kilómetros: pedí las facturas de service y la VTV, y que te expliquen la diferencia.");
+                else if (t.StartsWith("Una computadora", StringComparison.Ordinal) || t.StartsWith("Hay computadoras", StringComparison.Ordinal) || t.StartsWith("Las computadoras", StringComparison.Ordinal)) mas("Preguntá si cambiaron alguna computadora o el tablero, y por qué.");
+                else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá si tuvo un choque.");
+                else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal) || t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Borraron los errores hace poco: volvé a revisarlo después de unos días de uso.");
+                else if (t.StartsWith("Hay errores perm", StringComparison.Ordinal)) mas("Tiene errores permanentes: borrarlos no alcanza, hay que arreglar la falla.");
+                else if (t.StartsWith("Motor muy", StringComparison.Ordinal)) mas("Temperatura: que un mecánico mire el agua, el electroventilador y el termostato antes de andar.");
+                else if (t.StartsWith("El motor no llega", StringComparison.Ordinal)) mas("Que miren el termostato.");
+                else if (t.StartsWith("Carga", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal)) mas("Que midan el alternador y la batería.");
+                else if (t.StartsWith("Batería", StringComparison.Ordinal)) mas("Que prueben la batería.");
+                else if (t.StartsWith("Hay fallas de encendido", StringComparison.Ordinal)) mas("Fallas de encendido: que miren bujías, bobinas e inyectores.");
+                else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) mas("Mezcla: que busquen entradas de aire y midan la presión de combustible.");
+                else if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Quedó algo", StringComparison.Ordinal)) mas("Repetí la revisión: quedaron cosas sin leer.");
+                else if (t.StartsWith("Airbag", StringComparison.Ordinal)) mas("Airbag: que lo revise un especialista antes de comprar.");
+                else if (t.StartsWith("Frenos", StringComparison.Ordinal) || t.StartsWith("Dirección", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea y revise ese sistema.");
+            }
+            foreach (var c in rv.Juntos()) if (c.Info != null && c.Info.Causas.Count > 0) mas(c.Codigo + ": " + SinParentesis(c.Info.Causas[0]) + (c.Info.Causas.Count > 1 ? " o " + SinParentesis(c.Info.Causas[1]) : "") + ".");
+            if (l.Count == 0) mas("Probalo en la calle, en frío y en caliente, y que un mecánico lo mire en la fosa.");
+            return l;
+        }
+        static string SinParentesis(string s) { return System.Text.RegularExpressions.Regex.Replace(Minuscula(s), @"\s*\([^)]*\)?", ""); }
+        static string Minuscula(string s) { return s.Length > 1 && char.IsUpper(s[0]) && !char.IsUpper(s[1]) ? char.ToLower(s[0]) + s.Substring(1).TrimEnd('.') : s.TrimEnd('.'); }
+
+        // Lo que lleva el QR: texto común, se lee con la cámara y sin internet. No lleva el chasis
+        public static string TextoQr(Revision rv)
+        {
+            var ci = new CultureInfo("es-AR");
+            var sb = new StringBuilder();
+            sb.Append("McKay CarScan - ").Append(rv.Fecha.ToString("dd/MM/yyyy")).Append('\n');
+            if (rv.EsVirtual) sb.Append(rv.EsRegistro ? "REGISTRO GUARDADO\n" : "PRUEBA: AUTO VIRTUAL\n");
+            sb.Append(Titulo(rv)).Append(rv.Patente.Length > 0 ? " - " + rv.Patente : "").Append('\n');
+            sb.Append("Resultado: ").Append(rv.ResultadoTexto).Append('\n');
+            sb.Append("Km: ").Append(double.IsNaN(rv.Km.Referencia) ? "no los informa" : rv.Km.Referencia.ToString("N0", ci) + " (" + rv.Km.Corto.ToLowerInvariant() + ")").Append('\n');
+            var j = rv.Juntos();
+            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "Fallas: no se pudieron leer" : "Fallas: ninguna");
+            else
+            {
+                sb.Append("Fallas:");
+                for (int i = 0; i < j.Count && i < 6; i++) { string t = j[i].Info != null ? j[i].Info.Titulo : ""; sb.Append('\n').Append(j[i].Codigo).Append(' ').Append(t.Length > 34 ? t.Substring(0, 32).TrimEnd() + "..." : t); }
+                if (j.Count > 6) sb.Append("\ny ").Append(j.Count - 6).Append(" mas");
+            }
+            return sb.ToString();
+        }
+
         public static string Html(Revision rv)
         {
             var ci = new CultureInfo("es-AR");
             var sb = new StringBuilder();
-            sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Revisión ").Append(E(rv.Patente.Length > 0 ? rv.Patente : rv.Vin)).Append(" - McKay CarScan</title>");
-            sb.Append("<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}@media print{body{margin:10mm}}</style></head><body>");
-            sb.Append("<h1>Revisión de auto usado</h1><div class=\"sub\">McKay CarScan · ").Append(rv.Fecha.ToString("dd/MM/yyyy HH:mm")).Append("</div>");
+            sb.Append("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Revisión ").Append(E(rv.Patente.Length > 0 ? rv.Patente : Titulo(rv))).Append(" - McKay CarScan</title>").Append(EstiloHoja).Append("</head><body>");
+            sb.Append("<div class=\"cab\"><div><div class=\"sub\">Revisión de auto usado · ").Append(rv.Fecha.ToString("dd/MM/yyyy HH:mm")).Append("</div><h1>").Append(E(Titulo(rv))).Append("</h1><div class=\"sub\">");
+            var datos = new List<string>();
+            if (rv.Patente.Length > 0) datos.Add("<b>" + E(rv.Patente) + "</b>");
+            if (rv.Auto.Motor.Length > 0) datos.Add(E(rv.Auto.Motor)); else if (rv.Combustible.Length > 0) datos.Add(E(rv.Combustible));
+            datos.Add("Chasis: " + (rv.Vin.Length > 0 ? E(rv.Vin) : "el auto no lo informa"));
+            sb.Append(string.Join(" · ", datos.ToArray())).Append("</div>");
             if (rv.EsVirtual) sb.Append(rv.EsRegistro ? (rv.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
-            if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"h\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Aviso sobre el adaptador</b>").Append(E(rv.AvisoAdaptador)).Append("</div>");
-            sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
-            HtmlLectura(sb, rv.Lectura);
-            sb.Append("<!--VISUAL-->");
+            sb.AppendFormat("<div class=\"res\" style=\"background:{0};color:{1}\">{2}</div></div>", Fondo(rv.Resultado), Color(rv.Resultado), E(rv.ResultadoTexto));
+            string qr = ""; try { qr = new Qr(TextoQr(rv)).Svg(); } catch { }
+            if (qr.Length > 0) sb.Append("<div class=\"qr\">").Append(qr).Append("Escaneá para llevarte el resumen</div>");
+            sb.Append("</div><div class=\"t4\">");
+            foreach (var c in Cuadros(rv)) sb.AppendFormat("<div style=\"background:{0}\">{1}<b style=\"color:{2}\">{3}</b>{4}</div>", Fondo(c[3]), E(c[1]), Color(c[3]), E(c[2]), E(c[4]));
+            sb.Append("</div><div class=\"dos\"><div><!--VISUAL--></div>");
 
-            sb.Append("<h2>El auto</h2><table>");
-            Fila(sb, "Patente", rv.Patente);
-            Fila(sb, "VIN (número de chasis)", rv.Vin.Length > 0 ? rv.Vin : "El auto no lo informa");
-            Fila(sb, "Fabricante (según el VIN)", rv.Marca);
-            Fila(sb, "Año de modelo (según el VIN)", rv.AnioModelo);
-            Fila(sb, "Combustible", rv.Combustible);
-            Fila(sb, "Norma OBD", rv.Norma);
-            Fila(sb, "Km del tablero (anotados)", rv.KmTablero);
-            Fila(sb, "Odómetro de la computadora", double.IsNaN(rv.Odometro) ? "No lo informa" : rv.Odometro.ToString("N0", ci) + " km");
-            Fila(sb, "Computadoras que contestaron", string.Join(", ", rv.Computadoras.ToArray()));
-            Fila(sb, "Protocolo", rv.Protocolo);
-            Fila(sb, "Adaptador", rv.Adaptador);
-            sb.Append("</table>");
+            sb.Append("<div><h2 style=\"margin-top:0\">Kilómetros</h2><div>").Append(E(rv.Km.Titulo)).Append(". ").Append(E(Corta(rv.Km.Detalle, 230))).Append("</div>");
+            var lugares = new List<string>();
+            sb.Append("<table style=\"margin-top:5px\">");
+            if (rv.KmTablero.Length > 0) { double an = Kilometros.Anotados(rv.KmTablero); Fila(sb, "Tablero (anotado)", double.IsNaN(an) ? rv.KmTablero : an.ToString("N0", ci) + " km"); }
+            foreach (var k in rv.Kms) { if (k.Descartado || lugares.Contains(k.Lugar) || lugares.Count >= 6) continue; lugares.Add(k.Lugar); Fila(sb, k.Nombre, k.Km.ToString("N0", ci) + " km" + (k.Dudoso ? " (dudoso)" : k.Contra == "mas" ? " (más)" : k.Contra == "menos" ? " (menos)" : "")); }
+            sb.Append("</table></div></div>");
 
-            sb.Append("<h2>Qué se encontró</h2>");
-            foreach (var h in rv.Hallazgos)
-                sb.AppendFormat("<div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2}</b>{3}</div>", Fondo(h.Nivel), Color(h.Nivel), E(h.Titulo), E(h.Detalle));
-
-            sb.Append("<h2>Errores</h2>");
-            if (rv.FaltaLeer.Count > 0) sb.Append("<p><b>No se pudo leer: ").Append(E(string.Join(", ", rv.FaltaLeer.ToArray()))).Append(".</b></p>");
-            else if (rv.Codigos.Count == 0) sb.Append("<p>El auto no informó errores.</p>");
-            foreach (var c in rv.Codigos)
+            var j = rv.Juntos();
+            sb.Append("<h2>Fallas</h2>");
+            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "<b>No se pudo leer: " + E(string.Join(", ", rv.FaltaLeer.ToArray())) + ".</b>" : "Las computadoras que contestaron no tienen fallas guardadas.");
+            else
             {
-                var i = c.Info ?? CodigosDb.Buscar(c.Codigo);
-                sb.AppendFormat("<div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2} · {3}</b><span class=\"tag\" style=\"background:#fff\">{4} · {5}</span>", Fondo(i.Gravedad), Color(i.Gravedad), E(c.Codigo), E(i.Titulo), E(c.Tipo), E(c.Modulo));
-                if (i.QueEs.Length > 0) sb.Append("<div>").Append(E(i.QueEs)).Append("</div>");
-                if (i.Causas.Count > 0) sb.Append("<div><i>Causas comunes:</i> ").Append(E(string.Join("; ", i.Causas.ToArray()))).Append("</div>");
-                if (i.Mecanico.Length > 0) sb.Append("<div><i>Para el mecánico:</i> ").Append(E(i.Mecanico)).Append("</div>");
-                sb.Append("</div>");
-            }
-
-            sb.Append("<h2>Contadores</h2><table>");
-            Fila(sb, "Km desde el último borrado de errores", Num(rv.KmDesdeBorrado, " km", ci));
-            Fila(sb, "Arranques en caliente desde el borrado", Num(rv.ArranquesDesdeBorrado, "", ci));
-            Fila(sb, "Minutos de motor desde el borrado", Num(rv.MinutosDesdeBorrado, " min", ci));
-            Fila(sb, "Km con la luz de falla prendida", Num(rv.KmConLuz, " km", ci));
-            Fila(sb, "Minutos con la luz de falla prendida", Num(rv.MinutosConLuz, " min", ci));
-            Fila(sb, "Batería", double.IsNaN(rv.TensionBateria) ? "" : rv.TensionBateria.ToString("N1", ci) + " V");
-            foreach (var v in rv.Instantaneos) Fila(sb, v.Nombre, v.Texto);
-            sb.Append("</table>");
-
-            if (rv.Monitores != null && rv.Monitores.Lista.Count > 0)
-            {
-                sb.Append("<h2>Autochequeos de emisiones</h2><table>");
-                foreach (var m in rv.Monitores.Lista) Fila(sb, m.Nombre, m.Completo ? "Completo" : "Sin terminar");
+                sb.Append("<table><tr><th style=\"width:64px\">Código</th><th>Qué significa</th><th style=\"width:132px\">Dónde</th><th style=\"width:112px\">Cómo está</th></tr>");
+                int tope = 9;
+                for (int i = 0; i < j.Count && i < tope; i++)
+                {
+                    var c = j[i]; string g = c.Info == null ? "atencion" : c.Info.Gravedad;
+                    sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)), E(c.DondeTexto), E(c.ComoTexto));
+                }
+                if (j.Count > tope) sb.Append("<tr><td></td><td colspan=\"3\">Y ").Append(j.Count - tope).Append(" más: están en la app.</td></tr>");
                 sb.Append("</table>");
             }
-            if (rv.Modo06.Count > 0)
-            {
-                sb.Append("<h2>Autochequeos detallados (modo 06)</h2><table>");
-                foreach (var p in rv.Modo06) Fila(sb, p.Nombre, p.Detalle);
-                sb.Append("</table>");
-            }
-            if (rv.Foto != null)
-            {
-                sb.Append("<h2>Foto del momento de la falla (").Append(E(rv.Foto.CodigoQueLaProvoco)).Append(")</h2><table>");
-                foreach (var v in rv.Foto.Valores) Fila(sb, v.Nombre, v.Texto);
-                sb.Append("</table>");
-            }
-            if (rv.Notas.Length > 0) sb.Append("<h2>Notas</h2><p>").Append(E(rv.Notas)).Append("</p>");
-            sb.Append("<div class=\"pie\">Este informe muestra lo que las computadoras del auto informan por OBD-II. No reemplaza la revisión de un mecánico: hay fallas (mecánicas, de chapa, de módulos que no se leen por OBD) que no aparecen acá. Hecho con McKay CarScan.</div>");
-            sb.Append("</body></html>");
+            sb.Append("<h2>Qué revisar o preguntar</h2><ul>");
+            foreach (var x in QueRevisar(rv)) sb.Append("<li>").Append(E(x)).Append("</li>");
+            sb.Append("</ul>");
+            var q = rv.Lectura;
+            if (q.Terminada && q.Nivel != "ok") sb.AppendFormat("<div class=\"av\" style=\"background:{0}\"><b style=\"color:{1}\">{2}.</b> {3}</div>", Fondo(q.Nivel), Color(q.Nivel), E(q.Titulo), E(q.Texto));
+            if (rv.AvisoAdaptador.Length > 0) sb.Append("<div class=\"av\" style=\"background:#FFF4E0\"><b style=\"color:#B26A00\">Sobre el adaptador.</b> ").Append(E(Corta(rv.AvisoAdaptador, 190))).Append("</div>");
+            if (rv.Notas.Length > 0) sb.Append("<h2>Notas</h2><div>").Append(E(Corta(rv.Notas, 260))).Append("</div>");
+            sb.Append("<div class=\"pie\">").Append(q.Terminada && q.Nivel == "ok" ? "Lectura perfecta: se leyó todo lo que este auto informa. " : "").Append("Muestra lo que informan las computadoras del auto. No reemplaza a un mecánico: los golpes, el desgaste y lo que no tiene sensor no aparecen acá. McKay CarScan.</div></body></html>");
             return sb.ToString();
         }
+        static string Corta(string s, int n) { if (s.Length <= n) return s; int i = s.LastIndexOf(' ', n - 1); return s.Substring(0, i > n / 2 ? i : n - 1).TrimEnd(',', '.', ' ', ':') + "..."; }
 
-        public const string BannerVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">PRUEBA CON UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
-        public const string BannerRegistro = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
-        public const string BannerRegistroVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:15px\">REGISTRO GUARDADO DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
+        public const string BannerVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:13.5px;padding:7px 12px\">PRUEBA CON UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
+        public const string BannerRegistro = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:13.5px;padding:7px 12px\">REGISTRO GUARDADO: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
+        public const string BannerRegistroVirtual = "<div class=\"res\" style=\"background:#E3F2FD;color:#1565C0;font-size:13.5px;padding:7px 12px\">REGISTRO GUARDADO DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
         const string Estilo = "<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:32px auto;max-width:820px;font-size:14px;line-height:1.45}h1{font-size:24px;margin:0}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #4A9BE8;padding-bottom:4px}.sub{color:#5B6370}.res{border-radius:10px;padding:14px 18px;margin:18px 0;font-size:18px;font-weight:600}.h{border-radius:8px;padding:8px 12px;margin:6px 0}.h b{display:block}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #E2E6EC;vertical-align:top}th{color:#5B6370;font-weight:600;width:38%}.pie{color:#8A93A0;font-size:12px;margin-top:30px}@media print{body{margin:10mm}}</style>";
-
-        static void HtmlLectura(StringBuilder sb, CalidadLectura q)
-        {
-            if (!q.Terminada) return;
-            sb.AppendFormat("<h2>Qué tan confiable fue la lectura</h2><div class=\"h\" style=\"background:{0}\"><b style=\"color:{1}\">{2}</b>{3} {4}</div><table>", Fondo(q.Nivel), Color(q.Nivel), E(q.Titulo), E(q.Texto), E(q.QueHacer));
-            foreach (var p in q.Ordenados)
-            {
-                string que = p.Estado == "ok" ? "Bien" : p.Estado == "noinforma" ? "No lo informa" : p.Estado == "dudoso" ? "Dudoso" : "Falló";
-                string nivel = p.Estado == "ok" ? "ok" : p.Estado == "noinforma" ? "info" : p.Estado == "dudoso" ? "atencion" : "problema";
-                sb.AppendFormat("<tr><th>{0}{1}</th><td><b style=\"color:{2}\">{3}</b> {4}</td></tr>", E(p.Nombre), p.Importante && (p.Estado == "fallo" || p.Estado == "dudoso") ? " (importante)" : "", Color(nivel), que, E(p.Detalle));
-            }
-            sb.Append("</table>");
-        }
 
         public static string HtmlManejo(ResultadoManejo r)
         {
@@ -277,8 +323,6 @@ namespace McKayCarScan
             sb.Append("<div class=\"pie\">Hecho con McKay CarScan. Lo que muestra es lo que la computadora del motor informa por OBD-II; no reemplaza la revisión de un mecánico.</div></body></html>");
             return sb.ToString();
         }
-
-        static string Num(double v, string unidad, CultureInfo ci) { return double.IsNaN(v) ? "El auto no lo informa" : v.ToString("N0", ci) + unidad; }
 
         static void Fila(StringBuilder sb, string a, string b)
         {
@@ -573,7 +617,7 @@ namespace McKayCarScan
                     {
                         if (t.Cancelada) break;
                         ValorPid v;
-                        lock (this) { v = Obd.LeerPidMotor(pid); }
+                        lock (this) { v = pid == Vivo.Bateria ? Obd.LeerBateria() : Obd.LeerPidMotor(pid); }
                         AnotarVivo(pid, v);
                     }
                     CopiarCadaTanto();
@@ -621,6 +665,15 @@ namespace McKayCarScan
                 List<double> h;
                 return Historia.TryGetValue(pid, out h) ? new List<double>(h) : new List<double>();
             }
+        }
+
+        public ContextoVivo Contexto()
+        {
+            var c = new ContextoVivo { Diesel = Ultima != null && Ultima.Combustible.StartsWith("Diésel", StringComparison.Ordinal) };
+            var v = ValorDe(0x0C); if (v != null && !SinDato(0x0C, true)) c.Rpm = v.Valor;
+            v = ValorDe(0x05); if (v != null && !SinDato(0x05, true)) c.Temp = v.Valor;
+            v = ValorDe(0x0D); if (v != null && !SinDato(0x0D, true)) c.Vel = v.Valor;
+            return c;
         }
 
         public ValorPid ValorDe(int pid)

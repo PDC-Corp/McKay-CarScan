@@ -35,6 +35,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
+            Historial.ImagenDe = delegate(Revision r) { return De(r.Auto, Resumen.Carroceria(r, r.Adaptador)); };
             lista.Clear(); reglas.Clear(); fotos.Clear(); chicas.Clear();
             // primero todas las imágenes: una regla de las aparte puede apuntar a una propia
             LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);

@@ -79,6 +79,7 @@ namespace McKayCarScan
         // Las demás computadoras del auto y los km que guarda cada una
         public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
         public bool VinDudoso;
+        public string Imagen = "";                                // la imagen que le tocó, para el historial
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido Airbag;                                // solo si se tocó el botón
         public string ModulosPorque = "";                         // por qué no se les preguntó
@@ -769,6 +770,18 @@ namespace McKayCarScan
 
         // Cómo salió la última revisión, paso por paso (se va llenando mientras lee)
         public CalidadLectura Calidad;
+
+        // La tensión en vivo: si la computadora no la informa, la mide el adaptador
+        public ValorPid LeerBateria()
+        {
+            if (Soporta(0x42)) return LeerPidMotor(0x42);
+            double v = MedirBateria();
+            if (double.IsNaN(v) || v < 0 || v > 60) return null;
+            int mv = (int)Math.Round(v * 1000);
+            return Pids.Decodificar(0x42, new[] { (byte)(mv >> 8), (byte)(mv & 255) }, "");
+        }
+
+        public string VinLeido { get { return vinConectado; } }     // apenas se lee el chasis, la pantalla puede mostrar qué auto es
 
         // Se mide en el momento: entre que se conecta y se revisa pueden haber arrancado el motor
         double MedirBateria()

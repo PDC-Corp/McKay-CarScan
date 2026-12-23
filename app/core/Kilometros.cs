@@ -115,6 +115,8 @@ namespace McKayCarScan
                 else
                     Poner(j, "revisar", "atencion", "Una computadora tiene más km", dif + " Las otras coinciden con el tablero. Puede ser una pieza cambiada: preguntalo.", "dudoso", "Lo dice una sola computadora y las otras no.");
             }
+            else if (tablero != null && !double.IsNaN(anotado) && !anotadoEnMillas && !Igual(tablero.Km, anotado))
+                Poner(j, "revisar", "atencion", "Lo que anotaste no es lo que dice el tablero", "Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien. Si está bien, puede que hayan cambiado o tocado el tablero.", "probable", "Lo dio la computadora del tablero, dos veces igual.");
             else if (igual.Exists(delegate(KmLeido k) { return k.Lugar != "tablero"; }))
             {
                 igual.RemoveAll(delegate(KmLeido k) { return k.Lugar == "tablero"; });      // el tablero no se confirma a sí mismo
@@ -128,7 +130,7 @@ namespace McKayCarScan
             else SoloTablero(rv, j, tablero, anotado);
 
             if (anotadoEnMillas) j.Avisos.Add("El tablero parece estar en millas: se pasó a km para comparar.");
-            if (tablero != null && !double.IsNaN(anotado) && !Igual(tablero.Km, anotado) && !anotadoEnMillas)
+            if (tablero != null && !double.IsNaN(anotado) && !Igual(tablero.Km, anotado) && !anotadoEnMillas && j.Resultado != "revisar")
                 j.Avisos.Add("Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien.");
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) { j.Avisos.Add("La computadora " + Del(k.Lugar) + " dijo un número distinto cada vez: no se tuvo en cuenta."); break; }
 

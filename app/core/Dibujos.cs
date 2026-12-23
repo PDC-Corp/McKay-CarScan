@@ -21,7 +21,7 @@ namespace McKayCarScan
         public static SolidColorBrush P(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
         public static SolidColorBrush P(string hex, double alfa) { var c = C(hex); c.A = (byte)Math.Round(255 * alfa); var b = new SolidColorBrush(c); b.Freeze(); return b; }
         public const string Linea = "#66ADF0", Azul = "#4A9BE8", Texto = "#EEF2F5", Texto2 = "#CBD3DA", Mudo = "#A3AEB8", Tarjeta = "#151A1F", Fondo = "#0B0F12", Pista = "#252D35";
-        public static string Nivel(string n) { return n == "problema" ? "#F2756A" : n == "atencion" ? "#E5A84A" : n == "ok" ? "#3CC48E" : "#8F99A4"; }
+        public static string Nivel(string n) { return n == "problema" ? "#F2756A" : n == "atencion" ? "#E5A84A" : n == "ok" ? "#3CC48E" : n == "leido" ? "#4A9BE8" : n == "leyendo" ? "#CBD3DA" : "#8F99A4"; }
     }
 
     public static class Dibujos
@@ -176,7 +176,7 @@ namespace McKayCarScan
                 Point q;
                 if (z.Nivel == "info" || !im.Puntos.TryGetValue(z.Id, out q)) continue;
                 string col = Paleta.Nivel(z.Nivel);
-                var caja = new Border { Background = Paleta.P(z.Nivel == "problema" ? "#3A2023" : z.Nivel == "atencion" ? "#2E2517" : "#14251F"), BorderBrush = Paleta.P(col, 0.85), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 5, 13, 6), Child = T(z.Nombre, 13.5, z.Nivel == "problema" ? "#F9B4AD" : z.Nivel == "atencion" ? "#F0C987" : "#8FE3BE", true), ToolTip = z.Detalle };
+                var caja = new Border { Background = Paleta.P(z.Nivel == "problema" ? "#3A2023" : z.Nivel == "atencion" ? "#2E2517" : z.Nivel == "leido" ? "#12222F" : z.Nivel == "leyendo" ? "#212932" : "#14251F"), BorderBrush = Paleta.P(col, 0.85), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 5, 13, 6), Child = T(z.Nombre, 13.5, z.Nivel == "problema" ? "#F9B4AD" : z.Nivel == "atencion" ? "#F0C987" : z.Nivel == "leido" ? "#A9D2F8" : z.Nivel == "leyendo" ? "#EEF2F5" : "#8FE3BE", true), ToolTip = z.Detalle };
                 caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 var r = new Rotulo { Caja = caja, X = q.X * W, Y = q.Y * H, W = caja.DesiredSize.Width, H = caja.DesiredSize.Height, Color = col, Arriba = Array.IndexOf(ZonasArriba, z.Id) >= 0 };
                 r.Izq = r.X - r.W / 2;
@@ -396,6 +396,53 @@ namespace McKayCarScan
             En(c, b, x, y);
         }
 
+        // ---------------------------------------------------------------- Km por computadora ----
+        // Una barra por lugar y una línea donde está el tablero: de un vistazo se ve cuál se sale
+        public static FrameworkElement BarrasKm(Revision rv)
+        {
+            var ci = CultureInfo.GetCultureInfo("es-AR");
+            var g = new Grid();
+            double max = double.IsNaN(rv.Km.Referencia) ? 0 : rv.Km.Referencia;
+            var filas = rv.Kms.FindAll(delegate(KmLeido k) { return !k.Descartado; });
+            foreach (var k in filas) max = Math.Max(max, k.Km);
+            foreach (var w in new[] { 190.0, -1, 120 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
+            if (max <= 0) return g;
+            double anotado = Kilometros.Anotados(rv.KmTablero);
+            int f = 0;
+            if (!double.IsNaN(anotado)) Barra(g, f++, "Tablero (lo que anotaste)", rv.Km.Referencia, max, rv.Km.Referencia, Paleta.Azul, "", ci);
+            foreach (var k in filas)
+            {
+                string col = k.Dudoso ? "#8F99A4" : k.Contra == "mas" ? "#F2756A" : k.Contra == "menos" ? "#E5A84A" : k.Contra == "igual" ? "#3CC48E" : Paleta.Azul;
+                string nota = k.Dudoso ? "Dijo otra cosa cada vez" : k.Contra == "mas" ? "Tiene más km que el tablero" : k.Contra == "menos" ? "Tiene menos km" : k.Millas ? k.Nota : "";
+                Barra(g, f++, k.Nombre, k.Km, max, rv.Km.Referencia, col, nota, ci);
+            }
+            return g;
+        }
+
+        static void Barra(Grid g, int fila, string nombre, double km, double max, double refe, string col, string nota, CultureInfo ci)
+        {
+            g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 8, 12, 8) };
+            var tn = T(nombre, 14.5, Paleta.Texto, true); tn.TextWrapping = TextWrapping.Wrap; sp.Children.Add(tn);
+            if (nota.Length > 0) { var tt = T(nota, 12.5, col, false); tt.TextWrapping = TextWrapping.Wrap; sp.Children.Add(tt); }
+            Grid.SetRow(sp, fila); g.Children.Add(sp);
+            var barra = new Grid { Height = 16, VerticalAlignment = VerticalAlignment.Center };
+            double p = Math.Max(0.01, Math.Min(1, km / max * 0.97));
+            barra.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(p, GridUnitType.Star) }); barra.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - p, GridUnitType.Star) });
+            var fondo = new Border { Background = Paleta.P(Paleta.Pista), CornerRadius = new CornerRadius(8) }; Grid.SetColumnSpan(fondo, 2); barra.Children.Add(fondo);
+            barra.Children.Add(new Border { Background = Paleta.P(col), CornerRadius = new CornerRadius(8) });
+            Grid.SetRow(barra, fila); Grid.SetColumn(barra, 1); g.Children.Add(barra);
+            if (!double.IsNaN(refe))
+            {
+                double q = Math.Max(0.01, Math.Min(0.99, refe / max * 0.97));
+                var linea = new Grid(); linea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(q, GridUnitType.Star) }); linea.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - q, GridUnitType.Star) });
+                linea.Children.Add(new Border { Width = 2, Background = Paleta.P("#EEF2F5", 0.75), HorizontalAlignment = HorizontalAlignment.Right, ToolTip = "Lo que marca el tablero" });
+                Grid.SetRow(linea, fila); Grid.SetColumn(linea, 1); g.Children.Add(linea);
+            }
+            var tk = T(km.ToString("N0", ci) + " km", 15, col == Paleta.Azul || col == "#3CC48E" ? Paleta.Texto : col, true); tk.HorizontalAlignment = HorizontalAlignment.Right; tk.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetRow(tk, fila); Grid.SetColumn(tk, 2); g.Children.Add(tk);
+        }
+
         // ---------------------------------------------------------------- Mezcla ----
         // Barra centrada: a la izquierda la computadora saca combustible (rica), a la derecha agrega (pobre)
         public static FrameworkElement Mezcla(double porcentaje, string porque)
@@ -421,168 +468,64 @@ namespace McKayCarScan
         }
     }
 
-    // ---------------------------------------------------------------- Reloj ----
-    // Arco que se llena hasta el valor (con el color de la zona en la que está), el número grande en el centro
-    // y una marquita en el borde. Nada se superpone: el texto va adentro del arco y el arco no tiene aguja.
-    public class Reloj : Viewbox
+    // ---------------------------------------------------------------- Dato en vivo ----
+    // La línea de los últimos dos minutos, con la franja normal pintada atrás: si la línea se sale de la franja, algo pasa
+    public class GraficoBanda : FrameworkElement
     {
-        readonly Canvas c = new Canvas { Width = 180, Height = 150 };
-        readonly Path lleno;
-        readonly Ellipse marca;
-        readonly TextBlock valor, unidad;
-        readonly double min, max;
-        readonly double[] tramos; readonly string[] niveles;
-        const double Inicio = 135, Barrido = 270, R = 66, Cx = 90, Cy = 76, Grosor = 11;
+        List<double> y = new List<double>();
+        double min = 0, max = 1, desde = double.NaN, hasta = double.NaN;
+        string color = Paleta.Azul;
+        static readonly CultureInfo ci = CultureInfo.GetCultureInfo("es-AR");
+        public GraficoBanda() { Height = 84; SnapsToDevicePixels = true; }
+        public int Puntos { get { return y.Count; } }
 
-        public Reloj(string titulo, double min, double max, double[] tramos, string[] niveles)
+        public void Poner(IList<double> valores, double min, double max, EstadoVivo e)
         {
-            this.min = min; this.max = max; this.tramos = tramos; this.niveles = niveles;
-            Child = c; Stretch = Stretch.Uniform;
-            c.Children.Add(Arco(min, max, R, Paleta.P(Paleta.Pista), Grosor));
-            // franja fina por fuera con las zonas (bien / cuidado / mal)
-            double desde = min;
-            for (int i = 0; i < tramos.Length; i++)
+            y = new List<double>(valores);
+            foreach (var v in y) { if (v < min) min = v; if (v > max) max = v; }
+            this.min = min; this.max = max <= min ? min + 1 : max; desde = e.Desde; hasta = e.Hasta;
+            color = e.Nivel == "problema" || e.Nivel == "atencion" || e.Nivel == "ok" ? Paleta.Nivel(e.Nivel) : Paleta.Azul;
+            InvalidateVisual();
+        }
+
+        static FormattedText F(string s, double tam, string col)
+        {
+#pragma warning disable 618
+            return new FormattedText(s, ci, FlowDirection.LeftToRight, new Typeface("Segoe UI"), tam, Paleta.P(col));
+#pragma warning restore 618
+        }
+        static string N(double v) { return v.ToString(Math.Abs(v) >= 100 ? "N0" : "0.#", ci); }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            double der = 44, w = ActualWidth - der, h = ActualHeight;
+            if (w < 40 || h < 20) return;
+            dc.DrawRoundedRectangle(Paleta.P(Paleta.Fondo, 0.75), null, new Rect(0, 0, w, h), 8, 8);
+            dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), 8, 8));
+            Func<double, double> Y = delegate(double v) { return h - 6 - (h - 12) * (v - min) / (max - min); };
+            if (!double.IsNaN(desde) && !double.IsNaN(hasta))
             {
-                if (niveles[i] != "info" && niveles[i] != "ok") c.Children.Add(Arco(desde, tramos[i], R + 10, Paleta.P(Paleta.Nivel(niveles[i]), 0.9), 3));
-                desde = tramos[i];
+                double a = Y(Math.Min(hasta, max)), b = Y(Math.Max(desde, min));
+                if (b > a) dc.DrawRectangle(Paleta.P("#3CC48E", 0.17), null, new Rect(0, a, w, b - a));
+                var p = new Pen(Paleta.P("#3CC48E", 0.5), 1) { DashStyle = new DashStyle(new double[] { 4, 4 }, 0) };
+                if (hasta < max) dc.DrawLine(p, new Point(0, a), new Point(w, a));
+                if (desde > min) dc.DrawLine(p, new Point(0, b), new Point(w, b));
             }
-            lleno = Arco(min, min, R, Paleta.P(Paleta.Azul), Grosor);
-            c.Children.Add(lleno);
-            marca = new Ellipse { Width = 15, Height = 15, Fill = Paleta.P("#E6EAEE"), Stroke = Paleta.P("#1B2129"), StrokeThickness = 3 };
-            c.Children.Add(marca);
-            // mínimo y máximo en las puntas del arco
-            foreach (var par in new[] { new { V = min, X = Cx - 52.0 }, new { V = max, X = Cx + 22.0 } })
+            if (y.Count >= 2)
             {
-                var t = new TextBlock { Text = par.V.ToString("0.#"), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo), Width = 30, TextAlignment = TextAlignment.Center };
-                Canvas.SetLeft(t, par.X); Canvas.SetTop(t, Cy + 50); c.Children.Add(t);
+                var g = new StreamGeometry();
+                using (var c = g.Open())
+                    for (int i = 0; i < y.Count; i++) { var q = new Point(4 + (w - 12) * i / (y.Count - 1), Y(y[i])); if (i == 0) c.BeginFigure(q, false, false); else c.LineTo(q, true, true); }
+                g.Freeze();
+                dc.DrawGeometry(null, new Pen(Paleta.P(color), 2.2) { LineJoin = PenLineJoin.Round }, g);
+                dc.DrawEllipse(Paleta.P(color), null, new Point(w - 8, Y(y[y.Count - 1])), 4, 4);
             }
-            valor = new TextBlock { Text = "—", FontSize = 30, FontWeight = FontWeights.SemiBold, Foreground = Paleta.P(Paleta.Texto), Width = 180, TextAlignment = TextAlignment.Center };
-            Canvas.SetTop(valor, Cy - 26); c.Children.Add(valor);
-            unidad = new TextBlock { Text = "", FontSize = 12.5, Foreground = Paleta.P(Paleta.Texto2), Width = 180, TextAlignment = TextAlignment.Center };
-            Canvas.SetTop(unidad, Cy + 12); c.Children.Add(unidad);
-            var tt = new TextBlock { Text = titulo, FontSize = 13.5, FontWeight = FontWeights.SemiBold, Foreground = Paleta.P(Paleta.Texto2), Width = 180, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            Canvas.SetTop(tt, Cy + 62); c.Children.Add(tt);
-            Poner(double.NaN, "—");
-        }
-
-        double Ang(double v) { double f = (Math.Max(min, Math.Min(max, v)) - min) / (max - min); return Inicio + f * Barrido; }
-
-        string NivelDe(double v)
-        {
-            double desde = min;
-            for (int i = 0; i < tramos.Length; i++) { if (v <= tramos[i]) return niveles[i]; desde = tramos[i]; }
-            return niveles.Length > 0 ? niveles[niveles.Length - 1] : "ok";
-        }
-
-        Path Arco(double desde, double hasta, double r, Brush color, double grosor)
-        {
-            double a1 = Ang(desde) * Math.PI / 180, a2 = Ang(hasta) * Math.PI / 180;
-            if (a2 - a1 < 0.001) a2 = a1 + 0.001;
-            var fig = new PathFigure { StartPoint = new Point(Cx + r * Math.Cos(a1), Cy + r * Math.Sin(a1)), IsClosed = false };
-            fig.Segments.Add(new ArcSegment(new Point(Cx + r * Math.Cos(a2), Cy + r * Math.Sin(a2)), new Size(r, r), 0, (a2 - a1) > Math.PI, SweepDirection.Clockwise, true));
-            var g = new PathGeometry(); g.Figures.Add(fig);
-            return new Path { Data = g, Stroke = color, StrokeThickness = grosor, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
-        }
-
-        public string Texto { get { return valor.Text; } }
-        // El dato dejó de llegar: se apaga la aguja en vez de dejarla clavada en el último valor
-        public void SinDatos() { Poner(double.NaN, "—"); unidad.Text = "sin datos"; }
-
-        public void Poner(double v, string texto)
-        {
-            // "1.085 rpm" -> número grande y unidad abajo
-            string num = texto ?? "—", uni = "";
-            int esp = num.LastIndexOf(' ');
-            if (esp > 0) { uni = num.Substring(esp + 1); num = num.Substring(0, esp); }
-            valor.Text = num; unidad.Text = uni;
-            if (double.IsNaN(v)) { lleno.Visibility = Visibility.Hidden; marca.Visibility = Visibility.Hidden; valor.Foreground = Paleta.P(Paleta.Mudo); return; }
-            string nivel = NivelDe(v), hex = nivel == "ok" || nivel == "info" ? Paleta.Azul : Paleta.Nivel(nivel);
-            var nuevo = Arco(min, v, R, Paleta.P(hex), Grosor);
-            lleno.Data = nuevo.Data; lleno.Stroke = nuevo.Stroke; lleno.Visibility = Visibility.Visible;
-            double a = Ang(v) * Math.PI / 180;
-            Canvas.SetLeft(marca, Cx + R * Math.Cos(a) - 7.5); Canvas.SetTop(marca, Cy + R * Math.Sin(a) - 7.5); marca.Visibility = Visibility.Visible;
-            valor.Foreground = Paleta.P(nivel == "problema" || nivel == "atencion" ? Paleta.Nivel(nivel) : Paleta.Texto);
-        }
-    }
-
-    // ---------------------------------------------------------------- Tiras: un gráfico chico por dato ----
-    // Cada dato tiene su propia fila con su escala, su valor actual y el mínimo y máximo del rato.
-    public class GraficoTiras : Viewbox
-    {
-        readonly Canvas c;
-        double W;
-        public string EjeX = "";
-        IList<Serie> ultimas;
-
-        // Sin escalar: el texto queda siempre del mismo tamaño y el gráfico se estira al ancho disponible
-        public GraficoTiras(double ancho)
-        {
-            W = ancho; c = new Canvas { Width = ancho, Height = 100 }; Child = c; Stretch = Stretch.None; HorizontalAlignment = HorizontalAlignment.Stretch;
-            SizeChanged += delegate { if (ActualWidth > 300 && Math.Abs(ActualWidth - W) > 4 && ultimas != null) Poner(ultimas); };
-        }
-
-        public void Poner(IList<Serie> series)
-        {
-            ultimas = series;
-            if (ActualWidth > 300) W = ActualWidth;
-            c.Width = W;
-            c.Children.Clear();
-            double alto = 74, izq = 150, der = 70, w = W - izq - der, y0 = 4;
-            foreach (var s in series)
-            {
-                var punto = new Ellipse { Width = 10, Height = 10, Fill = Paleta.P(s.Color) };
-                Canvas.SetLeft(punto, 0); Canvas.SetTop(punto, y0 + 9); c.Children.Add(punto);
-                var tn = new TextBlock { Text = s.Nombre, FontSize = 13, Foreground = Paleta.P(Paleta.Texto2), Width = izq - 22, TextTrimming = TextTrimming.CharacterEllipsis };
-                Canvas.SetLeft(tn, 16); Canvas.SetTop(tn, y0 + 4); c.Children.Add(tn);
-                var tv = new TextBlock { Text = s.Valor.Length > 0 ? s.Valor : "—", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Paleta.P(Paleta.Texto) };
-                Canvas.SetLeft(tv, 16); Canvas.SetTop(tv, y0 + 24); c.Children.Add(tv);
-                // fondo de la tira
-                var fondo = new Rectangle { Width = w, Height = alto - 14, Fill = Paleta.P(Paleta.Azul, 0.05), RadiusX = 6, RadiusY = 6 };
-                Canvas.SetLeft(fondo, izq); Canvas.SetTop(fondo, y0 + 4); c.Children.Add(fondo);
-                if (s.Y.Count >= 2)
-                {
-                    double mn = double.MaxValue, mx = double.MinValue;
-                    foreach (var y in s.Y) { mn = Math.Min(mn, y); mx = Math.Max(mx, y); }
-                    double vmn = mn, vmx = mx;
-                    double marg = Math.Max((mx - mn) * 0.2, Math.Max(0.5, Math.Abs(mx) * 0.03));
-                    mn -= marg; mx += marg;
-                    if (!double.IsNaN(s.Min)) mn = Math.Max(mn, s.Min);
-                    if (mx <= mn) mx = mn + 1;
-                    double ht = alto - 22, top = y0 + 8;
-                    int n = s.Y.Count;
-                    var area = new Polygon { Fill = Paleta.P(s.Color, 0.12) };
-                    var pl = new Polyline { Stroke = Paleta.P(s.Color), StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
-                    for (int i = 0; i < n; i++)
-                    {
-                        var pt = new Point(izq + w * i / (n - 1), top + ht - ht * (s.Y[i] - mn) / (mx - mn));
-                        pl.Points.Add(pt); area.Points.Add(pt);
-                    }
-                    area.Points.Add(new Point(izq + w, top + ht)); area.Points.Add(new Point(izq, top + ht));
-                    c.Children.Add(area); c.Children.Add(pl);
-                    var ult = pl.Points[n - 1];
-                    var p = new Ellipse { Width = 8, Height = 8, Fill = Paleta.P(s.Color) };
-                    Canvas.SetLeft(p, ult.X - 4); Canvas.SetTop(p, ult.Y - 4); c.Children.Add(p);
-                    var tmx = new TextBlock { Text = "máx " + vmx.ToString(Math.Abs(vmx) >= 100 ? "N0" : "0.#", System.Globalization.CultureInfo.GetCultureInfo("es-AR")), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
-                    Canvas.SetLeft(tmx, izq + w + 8); Canvas.SetTop(tmx, top - 2); c.Children.Add(tmx);
-                    var tmn = new TextBlock { Text = "mín " + vmn.ToString(Math.Abs(vmn) >= 100 ? "N0" : "0.#", System.Globalization.CultureInfo.GetCultureInfo("es-AR")), FontSize = 11, Foreground = Paleta.P(Paleta.Mudo) };
-                    Canvas.SetLeft(tmn, izq + w + 8); Canvas.SetTop(tmn, top + ht - 12); c.Children.Add(tmn);
-                }
-                else
-                {
-                    var t = new TextBlock { Text = "Esperando datos...", FontSize = 12, Foreground = Paleta.P(Paleta.Mudo) };
-                    Canvas.SetLeft(t, izq + 12); Canvas.SetTop(t, y0 + 28); c.Children.Add(t);
-                }
-                y0 += alto;
-            }
-            if (EjeX.Length > 0)
-            {
-                var a = new TextBlock { Text = EjeX, FontSize = 11.5, Foreground = Paleta.P(Paleta.Mudo) };
-                Canvas.SetLeft(a, izq); Canvas.SetTop(a, y0); c.Children.Add(a);
-                var b = new TextBlock { Text = "ahora", FontSize = 11.5, Foreground = Paleta.P(Paleta.Mudo), Width = 60, TextAlignment = TextAlignment.Right };
-                Canvas.SetLeft(b, izq + w - 60); Canvas.SetTop(b, y0); c.Children.Add(b);
-                y0 += 18;
-            }
-            c.Height = Math.Max(40, y0);
+            dc.Pop();
+            // al costado: los límites de la franja normal; si no hay, los del gráfico
+            bool hay = !double.IsNaN(desde) && !double.IsNaN(hasta);
+            var arriba = F(N(hay ? hasta : max), 12, hay ? "#8FE3BE" : Paleta.Mudo); var abajo = F(N(hay ? desde : min), 12, hay ? "#8FE3BE" : Paleta.Mudo);
+            double ya = hay ? Math.Max(0, Math.Min(h - 32, Y(Math.Min(hasta, max)) - 8)) : 0, yb = hay ? Math.Max(ya + 15, Math.Min(h - 16, Y(Math.Max(desde, min)) - 8)) : h - 16;
+            dc.DrawText(arriba, new Point(w + 6, ya)); dc.DrawText(abajo, new Point(w + 6, yb));
         }
     }
 

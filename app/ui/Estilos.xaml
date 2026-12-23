@@ -1,7 +1,7 @@
 ﻿    <!-- Estilos tomados de McKay System (PDC): textos, tarjetas, botones, menú lateral, casillas, barras y listas -->
     <Style x:Key="Ico" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
-      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontSize" Value="17"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="H1" TargetType="TextBlock">
@@ -10,17 +10,17 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="14.5"/>
+      <Setter Property="FontSize" Value="15.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="Mute" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Etq" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
@@ -46,7 +46,7 @@
       <Setter Property="Background" Value="{{SRF}}"/>
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="BorderBrush" Value="{{BORD}}"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontSize" Value="14.5"/>
       <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="Height" Value="34"/>
       <Setter Property="Padding" Value="14,0"/>
@@ -69,13 +69,13 @@
     </Style>
     <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource Btn}">
       <Setter Property="Height" Value="30"/>
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="Padding" Value="12,0"/>
     </Style>
     <Style x:Key="BtnAcc" TargetType="Button">
       <Setter Property="Background" Value="{{ACC}}"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontSize" Value="14.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Height" Value="34"/>
       <Setter Property="Padding" Value="16,0"/>
@@ -98,7 +98,7 @@
     </Style>
     <Style x:Key="BtnLink" TargetType="Button">
       <Setter Property="Foreground" Value="{{ACC}}"/>
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -200,7 +200,7 @@
     <!-- Menú lateral -->
     <Style x:Key="Nav" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{{INK2}}"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontSize" Value="14.5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
@@ -357,7 +357,7 @@
     <!-- Pestañas (Imágenes / Listado de ARCA) -->
     <Style x:Key="Tab" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{{INK2}}"/>
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -382,7 +382,7 @@
     <!-- Planilla: tabla que se ordena tocando el título de la columna -->
     <Style x:Key="PlanillaTitulo" TargetType="DataGridColumnHeader">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -423,7 +423,7 @@
       <Setter Property="RowBackground" Value="Transparent"/>
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="RowHeight" Value="30"/>
       <Setter Property="EnableRowVirtualization" Value="True"/>
       <Setter Property="ColumnHeaderStyle" Value="{StaticResource PlanillaTitulo}"/>
