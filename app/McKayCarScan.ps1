@@ -97,7 +97,7 @@ $InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
 Set-FotoInicio 'pickup-mediana-doble'
 function Update-Portada {
     if ($ui.pgInicio.ActualWidth -le 0) { return }      # la pantalla está escondida: no se sabe cuánto lugar hay
-    $con = $ui.pgInicio.ActualWidth -ge 660
+    $con = $ui.pgInicio.ActualWidth -ge 750
     $ui.imgInicio.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
     # Con poco lugar el texto se angosta, para no quedar arriba del auto (que empieza un poco después del borde de la imagen)
     $ui.spInicioTexto.MaxWidth = if ($con) { [Math]::Max(240, [Math]::Min(350, $ui.pgInicio.ActualWidth - 56 - $ui.imgInicio.ActualWidth)) } else { 520 }
@@ -1769,7 +1769,7 @@ try {
     $b = $Ses.Bateria
     Test-Que ($b -and $b.Nivel -eq 'atencion' -and $b.Sostenida -lt 9.6 -and $b.LecturasAbajo -ge 5 -and $b.EnMarcha -and $ui.txtBatTitulo.Text -like '*cae mucho*' -and $GraficoBateria.Puntos -gt 20) "$($ui.txtBatTitulo.Text). $($ui.txtBatTexto.Text -replace "`n", ' / ')"
     Test-Que ($ui.ugBateria.Visibility -eq 'Visible' -and $ui.txtBatAntes.Text -eq '12,3 V' -and $ui.btnBatEmpezar.Content -eq 'Repetir la prueba') "Antes $($ui.txtBatAntes.Text), arrancando $($ui.txtBatAbajo.Text), después $($ui.txtBatDespues.Text)"
-    Test-Que (@($script:Revision.Hallazgos | Where-Object { $_.Titulo -eq $b.Titulo }).Count -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Batería al arrancar:</b> La batería cae mucho') 'Queda en el resultado y en el informe'
+    Test-Que (@($script:Revision.Hallazgos | Where-Object { $_.Titulo -eq $b.Titulo }).Count -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Batería al arrancar:</b> La bater.{1,8}a cae mucho') 'Queda en el resultado y en el informe'
     Save-Captura '28c-bateria-resultado'
     Invoke-Clic $ui.btnBatEmpezar; Wait-Ui 700; Invoke-Clic $ui.btnBatEmpezar; Wait-Tarea 20
     Test-Que ($ui.txtBatTexto.Text -like 'Prueba cancelada*' -and $ui.btnBatEmpezar.IsEnabled -and $ui.btnVivo.IsEnabled) 'Se puede cancelar'
