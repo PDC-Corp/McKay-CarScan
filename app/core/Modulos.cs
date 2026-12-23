@@ -206,6 +206,7 @@ namespace McKayCarScan
         public bool Entrar(string pide, string contesta)
         {
             if (!elm.EsCan || AdaptadorNoPuede || elm.Es29Bits != (pide.Length == 8)) return false;
+            obd.AdaptadorSucio = true;
             if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
             var cab = new List<string>();
             if (pide.Length == 8) { cab.Add("ATCP" + pide.Substring(0, 2)); cab.Add("ATSH" + pide.Substring(2)); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
@@ -224,6 +225,13 @@ namespace McKayCarScan
         {
             if (!SoloLee(pedido)) throw new InvalidOperationException("La app solo lee: no manda " + pedido);
             var r = elm.Pedir(pedido, 2500);
+            if (r.Count == 0 && elm.EcusPendientes.Count > 0)
+            {
+                // Pidió que la esperen: se le da el tiempo más largo que permite el adaptador
+                elm.Comando("ATSTFF", 800);
+                r = elm.Pedir(pedido, 6000);
+                elm.Comando(obd.Espera, 800);
+            }
             r.RemoveAll(delegate(Mensaje m) { return m.Ecu != contesta; });
             return r;
         }
@@ -244,7 +252,7 @@ namespace McKayCarScan
                     if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000);
                 }
                 var r = elm.Pedir("0100", 3000);
-                if (r.Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) return true;
+                if (r.Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
             }
             AntesDeSalirFallo = true;
             return false;

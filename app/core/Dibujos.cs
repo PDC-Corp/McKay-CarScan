@@ -163,7 +163,7 @@ namespace McKayCarScan
         // Auto con imagen: cada zona que el auto informó lleva un punto y su etiqueta (arriba o abajo, sin pisarse)
         class Rotulo { public Border Caja; public double X, Y, W, H, Izq; public string Color; public bool Arriba; }
         static readonly string[] ZonasArriba = { "motor", "bateria", "airbag", "red" };
-        static FrameworkElement AutoFoto(AutoImagen im, ImageSource foto, IList<ZonaAuto> zonas)
+        static FrameworkElement AutoFoto(AutoImagen im, ImageSource foto, IList<ZonaAuto> zonas, double letra)
         {
             const double W = 800, H = 450;
             var c = new Canvas { Width = W, Height = H };
@@ -176,7 +176,7 @@ namespace McKayCarScan
                 Point q;
                 if (z.Nivel == "info" || !im.Puntos.TryGetValue(z.Id, out q)) continue;
                 string col = Paleta.Nivel(z.Nivel);
-                var caja = new Border { Background = Paleta.P(z.Nivel == "problema" ? "#3A2023" : z.Nivel == "atencion" ? "#2E2517" : z.Nivel == "leido" ? "#12222F" : z.Nivel == "leyendo" ? "#212932" : "#14251F"), BorderBrush = Paleta.P(col, 0.85), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 5, 13, 6), Child = T(z.Nombre, 13.5, z.Nivel == "problema" ? "#F9B4AD" : z.Nivel == "atencion" ? "#F0C987" : z.Nivel == "leido" ? "#A9D2F8" : z.Nivel == "leyendo" ? "#EEF2F5" : "#8FE3BE", true), ToolTip = z.Detalle };
+                var caja = new Border { Background = Paleta.P(z.Nivel == "problema" ? "#3A2023" : z.Nivel == "atencion" ? "#2E2517" : z.Nivel == "leido" ? "#12222F" : z.Nivel == "leyendo" ? "#212932" : "#14251F"), BorderBrush = Paleta.P(col, 0.85), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 5, 13, 6), Child = T(z.Nombre, 13.5 * letra, z.Nivel == "problema" ? "#F9B4AD" : z.Nivel == "atencion" ? "#F0C987" : z.Nivel == "leido" ? "#A9D2F8" : z.Nivel == "leyendo" ? "#EEF2F5" : "#8FE3BE", true), ToolTip = z.Detalle };
                 caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 var r = new Rotulo { Caja = caja, X = q.X * W, Y = q.Y * H, W = caja.DesiredSize.Width, H = caja.DesiredSize.Height, Color = col, Arriba = Array.IndexOf(ZonasArriba, z.Id) >= 0 };
                 r.Izq = r.X - r.W / 2;
@@ -210,13 +210,14 @@ namespace McKayCarScan
             return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both };
         }
 
-        public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas)
+        public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas) { return Auto(tipo, zonas, 1); }
+        public static FrameworkElement Auto(string tipo, IList<ZonaAuto> zonas, double letra)
         {
             var im = Imagenes.Buscar(tipo);
             if (im != null)
             {
                 var foto = Imagenes.Foto(tipo);
-                if (foto != null) return AutoFoto(im, foto, zonas);
+                if (foto != null) return AutoFoto(im, foto, zonas, letra);
                 tipo = tipo.StartsWith("pickup") ? "pickup" : tipo.StartsWith("suv") || tipo == "todoterreno" ? "suv" : tipo.StartsWith("auto") ? "hatchback" : tipo == "furgon" || tipo == "utilitario-chico" ? "utilitario" : "sedan";
             }
             string nombre = Array.IndexOf(new[] { "pickup", "pickupchica", "hatchback", "suv", "utilitario" }, tipo) >= 0 ? tipo : "sedan";
@@ -521,6 +522,7 @@ namespace McKayCarScan
                 dc.DrawEllipse(Paleta.P(color), null, new Point(w - 8, Y(y[y.Count - 1])), 4, 4);
             }
             dc.Pop();
+            if (y.Count == 0) return;      // todavía sin datos: no se escriben números que no son nada
             // al costado: los límites de la franja normal; si no hay, los del gráfico
             bool hay = !double.IsNaN(desde) && !double.IsNaN(hasta);
             var arriba = F(N(hay ? hasta : max), 12, hay ? "#8FE3BE" : Paleta.Mudo); var abajo = F(N(hay ? desde : min), 12, hay ? "#8FE3BE" : Paleta.Mudo);

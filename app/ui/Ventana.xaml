@@ -275,7 +275,7 @@
               <Border Background="{{SRF}}" CornerRadius="16" MinHeight="222">
                 <Grid>
                   <Border x:Name="imgInicio" Width="400" HorizontalAlignment="Right" CornerRadius="0,16,16,0"/>
-                  <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="330">
+                  <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="350">
                     <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
                     <TextBlock x:Name="txtInicioTitulo" Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     <TextBlock x:Name="txtInicioTexto" Style="{StaticResource Mute}" FontSize="14" Margin="0,8,0,0" Text="Enchufalo en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola."/>

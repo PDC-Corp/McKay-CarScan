@@ -236,6 +236,7 @@ namespace McKayCarScan
         public static string TaparModulo(string texto, out bool completo)
         {
             var va = new Dictionary<string, int>();      // por computadora: 1 = sigue el segundo pedazo, 2 = el tercero, -1 = se perdió el orden
+            var otros = new Dictionary<string, int[]>();
             bool raro = false; int enteros = 0;
             var ls = texto.Split('\r');
             for (int i = 0; i < ls.Length; i++)
@@ -248,6 +249,11 @@ namespace McKayCarScan
                 string ecu = m.Success ? Compacto(m.Groups[1].Value) : "";
                 int sigue; va.TryGetValue(ecu, out sigue);
                 if (nb >= 2 && d[0] == '0' && Byte(d, 0) >= 1 && Byte(d, 0) <= 7 && Byte(d, 0) < nb && (Byte(d, 2) == 0x7F || (Byte(d, 2) >= 0x41 && Byte(d, 2) <= 0x4A) || Byte(d, 2) == 0x59 || Byte(d, 2) == 0x61)) continue;   // corto: no puede traer un chasis
+                // La lista de errores (59 02) también es larga: si el largo cierra, se deja, y también lo que le sigue en orden
+                int largo = nb == 8 && d[0] == '1' ? (Byte(d, 0) & 15) * 256 + Byte(d, 2) : 0;
+                if (largo > 7 && !raro && sigue == 0 && Byte(d, 4) == 0x59 && Byte(d, 6) == 0x02 && (largo - 3) % 4 == 0) { otros[ecu] = new[] { 1, largo - 6 }; continue; }
+                int[] o;
+                if (nb >= 2 && !raro && d[0] == '2' && otros.TryGetValue(ecu, out o) && o[1] > 0 && (Byte(d, 0) & 15) == (o[0] & 15)) { o[0]++; o[1] -= 7; continue; }
                 if (nb == 8 && !raro && sigue == 0 && d.StartsWith("101462F190", StringComparison.Ordinal)) { va[ecu] = 1; continue; }
                 if (nb == 8 && !raro && sigue == 1 && Byte(d, 0) == 0x21) { va[ecu] = 2; continue; }
                 if (nb == 8 && !raro && sigue == 2 && Byte(d, 0) == 0x22) { va[ecu] = 3; enteros++; ls[i] = TaparHex(ls[i], desde, 1); continue; }

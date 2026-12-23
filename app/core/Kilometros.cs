@@ -15,6 +15,7 @@ namespace McKayCarScan
         public string Lugar = "", Ecu = "", Ficha = "", Certeza = "probable";
         public string Nombre { get { return ModulosDb.Nombre(Lugar); } }
         public double Km = double.NaN;
+        public double Original = double.NaN; public bool MillasDelAuto;      // como se leyó: se vuelve a esto cada vez que se compara
         public double Dijo = double.NaN;     // el número tal como lo dio, si hubo que descartarlo o convertirlo
         public bool Millas;                  // vino en millas y se pasó a km
         public bool Dudoso;                  // cada vez que se le preguntó dijo otra cosa
@@ -30,6 +31,7 @@ namespace McKayCarScan
         public string Nivel = "info";
         public string Titulo = "", Detalle = "", Certeza = "sindato", Porque = "";
         public double Referencia = double.NaN;      // contra qué se comparó
+        public string DelTablero = "";              // "anotado", "leido" o "" (lo que se sabe salió de otra computadora)
         public string DeDonde = "";                 // "el tablero que anotaste", "el tablero"
         public List<string> Avisos = new List<string>();     // otras cosas que llaman la atención
         public string Corto { get { return Resultado == "coincide" ? "Coincide" : Resultado == "nocoincide" ? "Sospechoso" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
@@ -59,6 +61,11 @@ namespace McKayCarScan
             var j = rv.Km = new JuicioKm();
             double anotado = Anotados(rv.KmTablero);
             var lecturas = new List<KmLeido>();
+            foreach (var k in rv.Kms)
+            {
+                if (double.IsNaN(k.Original)) { k.Original = k.Km; k.MillasDelAuto = k.Millas; }
+                else if (k.Millas && !k.MillasDelAuto) { k.Km = k.Original; k.Millas = false; k.Nota = ""; }
+            }
             foreach (var k in rv.Kms) { k.Contra = ""; if (!k.Descartado) lecturas.Add(k); }
             var tablero = lecturas.Find(delegate(KmLeido k) { return k.Lugar == "tablero" && !k.Dudoso; });
 
@@ -72,6 +79,7 @@ namespace McKayCarScan
                 if (enMillas > 0 && enKm == 0) { anotadoEnMillas = true; r = anotado * Milla; }
             }
             j.Referencia = r;
+            j.DelTablero = !double.IsNaN(anotado) ? "anotado" : tablero != null ? "leido" : "";
             j.DeDonde = !double.IsNaN(anotado) ? "los km del tablero que anotaste" : tablero != null ? "lo que dice el tablero" : "";
 
             // 2. Lo que dijo cada lugar (de cada uno vale una sola lectura)
@@ -243,7 +251,7 @@ namespace McKayCarScan
                 {
                     var c = l.Split('\t');
                     DateTime f; double km;
-                    if (c.Length < 4 || !DateTime.TryParse(c[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f) || !double.TryParse(c[3], NumberStyles.Float, CultureInfo.InvariantCulture, out km)) continue;
+                    if (c.Length < 5 || c[4].Length == 0 || !DateTime.TryParse(c[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f) || !double.TryParse(c[3], NumberStyles.Float, CultureInfo.InvariantCulture, out km)) continue;
                     if (Math.Abs((f - rv.Fecha).TotalSeconds) < 1) continue;                       // es esta misma revisión, guardada recién
                     // Con los dos chasis a la vista manda el chasis: la patente se puede escribir mal
                     bool mismo = v.Length > 0 && c[1].Length > 0 ? c[1] == v : p.Length >= 6 && c[2] == p;
@@ -258,7 +266,8 @@ namespace McKayCarScan
             if (rv.EsVirtual && !Historial.IncluirVirtuales) return;
             try
             {
-                double km = rv.Km.Referencia;
+                // Solo lo que marcaba el tablero: lo que guarda otra computadora no sirve para decir después que el auto volvió con menos
+                double km = rv.Km.DelTablero.Length > 0 ? rv.Km.Referencia : double.NaN;
                 string v = Clave(rv.Vin), p = Clave(rv.Patente);
                 if (v.Length != 17 || Tapado(v)) v = "";
                 if (double.IsNaN(km) || (v.Length == 0 && p.Length < 6)) return;
@@ -266,7 +275,7 @@ namespace McKayCarScan
                 string f = rv.Fecha.ToString("o");
                 var ls = new List<string>();
                 if (File.Exists(Archivo)) foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8)) if (!l.StartsWith(f + "\t", StringComparison.Ordinal)) ls.Add(l);
-                ls.Add(string.Join("\t", new[] { f, v, p, km.ToString("0", CultureInfo.InvariantCulture) }));
+                ls.Add(string.Join("\t", new[] { f, v, p, km.ToString("0", CultureInfo.InvariantCulture), rv.Km.DelTablero }));
                 string prov = Archivo + ".tmp";
                 File.WriteAllLines(prov, ls.ToArray(), new UTF8Encoding(false));
                 if (File.Exists(Archivo)) File.Replace(prov, Archivo, null); else File.Move(prov, Archivo);

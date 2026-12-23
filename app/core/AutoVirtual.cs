@@ -454,7 +454,7 @@ namespace McKayCarScan
             if (Quieto) return d;
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
             if (pid == 0x0D) vecesVelocidad++;
-            double vel = vecesVelocidad < 12 ? 0 : Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);
+            double vel = vecesVelocidad < 40 ? 0 : Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);
             if (pid == 0x0D) { if (d[0] == 0 && Id == "viejo") return d; return B((int)vel); }
             if (pid == 0x0C)
             {

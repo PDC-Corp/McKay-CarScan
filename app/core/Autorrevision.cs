@@ -17,6 +17,13 @@ namespace McKayCarScan
         public static List<PuntoRevisado> Hacer()
         {
             var r = new List<PuntoRevisado>();
+            Modelos.SinElegidos = true;
+            try { Controles(r); } finally { Modelos.SinElegidos = false; }
+            return r;
+        }
+
+        static void Controles(List<PuntoRevisado> r)
+        {
             Probar(r, "Listas de códigos", delegate
             {
                 if (CodigosDb.Cantidad < 9500 || CodigosDb.ConDetalle < 190 || CodigosDb.CantidadDeMarca < 700) return "falta una parte (" + CodigosDb.Cantidad + ", " + CodigosDb.ConDetalle + ", " + CodigosDb.CantidadDeMarca + ")";
@@ -53,7 +60,6 @@ namespace McKayCarScan
                 Directory.CreateDirectory(c); File.WriteAllText(f, "ok"); string t = File.ReadAllText(f); File.Delete(f);
                 return t == "ok" ? "" : "no se pudo escribir en la carpeta de la app";
             });
-            return r;
         }
 
         static void Probar(List<PuntoRevisado> r, string nombre, Func<string> f)

@@ -179,8 +179,10 @@ namespace McKayCarScan
         }
         static bool ChasisTapado(string vin) { return Clave(vin).Length == 17 && Clave(vin).EndsWith("0000000", StringComparison.Ordinal); }
 
+        [ThreadStatic] public static bool SinElegidos;      // la autorrevisión no mira lo que eligió la persona
         static string[] BuscarElegido(string vin, string patente)
         {
+            if (SinElegidos) return null;
             if (ChasisTapado(vin)) return elegidoDeRegistro;
             if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return elegidoSinClave;
             if (!File.Exists(ArchivoElegidos)) return null;

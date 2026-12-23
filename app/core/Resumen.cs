@@ -197,7 +197,20 @@ namespace McKayCarScan
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
             foreach (var m in otras)
             {
-                if (!m.Contesto || l.Exists(delegate(NodoMapa x) { return x.Direccion == m.Ecu; })) continue;
+                if (!m.Contesto) continue;
+                var ya = l.Find(delegate(NodoMapa x) { return x.Direccion == m.Ecu; });
+                if (ya != null)
+                {
+                    // Ya había contestado por la norma (la caja): se le suman los errores que dio aparte
+                    int mas = 0; string peor = ya.Nivel;
+                    foreach (var e in m.Errores)
+                    {
+                        if (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Ecu == m.Ecu && c.Codigo == e.Codigo; })) continue;
+                        mas++; string g = e.Ahora && e.Codigo[0] != 'U' ? "problema" : "atencion"; if (Peso(g) > Peso(peor)) peor = g;
+                    }
+                    if (mas > 0) { int n0 = 0; foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu) n0++; ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " error" : " errores"); }
+                    continue;
+                }
                 string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }) ? "problema" : "atencion";
                 l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Consultado = true, Detalle = m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
             }

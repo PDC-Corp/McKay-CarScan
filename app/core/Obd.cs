@@ -321,10 +321,28 @@ namespace McKayCarScan
             return n;
         }
 
+        // Quedó hablándole a otra computadora (se cortó justo ahí): antes de pedir cualquier cosa hay que dejarlo como estaba
+        public bool AdaptadorSucio;
+        public void AsegurarAdaptador()
+        {
+            if (!AdaptadorSucio) return;
+            for (int i = 0; i < 2; i++)
+            {
+                elm.Comando("ATD", 1500);
+                if (elm.Configuracion != null) foreach (var c in elm.Configuracion) elm.Comando(c, 1000);
+                elm.Comando("ATCRA", 1000); elm.Comando("ATAR", 1000);
+                if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000);
+                if (elm.Pedir("0100", 3000).Exists(delegate(Mensaje m) { return EcuMotor.Length == 0 || m.Ecu == EcuMotor; })) { AdaptadorSucio = false; return; }
+            }
+            throw new Exception("El adaptador quedó trabado. Desconectá, volvé a enchufarlo y conectá de nuevo.");
+        }
+        public string Espera { get { return espera; } }
+
         // --- Lecturas ---------------------------------------------------------------------
         public List<ValorPid> LeerPid(int pid)
         {
             var res = new List<ValorPid>();
+            AsegurarAdaptador();
             var ms = elm.Pedir("01" + pid.ToString("X2"), 1500);
             if (ms.Count == 0 && Soporta(pid)) { Thread.Sleep(150); ms = elm.Pedir("01" + pid.ToString("X2"), 3000); }   // reintento con más espera
             foreach (var m in ms)
@@ -414,6 +432,7 @@ namespace McKayCarScan
         // Modo 03 (guardados), 07 (pendientes), 0A (permanentes)
         public List<CodigoLeido> LeerCodigos(string modo, string tipo)
         {
+            AsegurarAdaptador();
             var res = new List<CodigoLeido>();
             var l = new LecturaDeErrores();
             lecturas[modo] = l;
@@ -607,6 +626,7 @@ namespace McKayCarScan
             if (avisar == null) avisar = delegate { };
             var rv = new Revision { Patente = patente ?? "", KmTablero = kmTablero ?? "", Adaptador = elm.Canal.Descripcion + (Chip.Length > 0 ? " · " + Chip : elm.Version.Length > 0 ? " · " + elm.Version : ""), Protocolo = elm.ProtocoloTexto, EsVirtual = EsVirtual, EsRegistro = EsRegistro, EsSimulado = EsSimulado, AvisoAdaptador = AvisoAdaptador };
             var q = Calidad = rv.Lectura = new CalidadLectura();
+            try { AsegurarAdaptador(); } catch (Exception ex) { q.Cortar(ex.Message); throw; }
             elm.Pedidos = new List<PedidoHecho>();
             try
             {
@@ -661,12 +681,14 @@ namespace McKayCarScan
             var leidos = new HashSet<string>();
             try
             {
-                int hechos = 0, total = OrdenModulos.Length + 1;
+                int hechos = 0, total = OrdenModulos.Length + 1, probadas = 0;
                 foreach (var tipo in OrdenModulos)
                 {
                     avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant() + "...", 91 + hechos++ * 7 / total);
                     var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
                     if (d == null) continue;
+                    // Entre una y otra se vuelve a mirar que siga parado
+                    if (probadas++ > 0) { if (!lector.Salir()) break; bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
                     var m = lector.Leer(d, true);
                     if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
@@ -674,7 +696,8 @@ namespace McKayCarScan
                     if (m.Contesto) foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
                 }
                 avisar("Buscando los km guardados en cada computadora...", 97);
-                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) LeerKm(rv, lector, k, leidos);
+                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) { probadas++; LeerKm(rv, lector, k, leidos); }
+                if (probadas == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
@@ -728,7 +751,13 @@ namespace McKayCarScan
         bool SeMueve(out bool seSabe)
         {
             seSabe = true;
-            if (!Soporta(0x0D)) return false;
+            if (!Soporta(0x0D))
+            {
+                // Sin velocidad, solo se sabe que está parado si el motor está apagado
+                var r = LeerPidMotor(0x0C); var r2 = LeerPidMotor(0x0C);
+                seSabe = r != null && r2 != null && r.Valor == 0 && r2.Valor == 0;
+                return false;
+            }
             int si = 0, no = 0;
             for (int i = 0; i < 6 && si < 2 && no < 2; i++) { var v = LeerPidMotor(0x0D); if (v == null) continue; if (v.Valor > 0) si++; else no++; }
             seSabe = si >= 2 || no >= 2;
@@ -765,7 +794,7 @@ namespace McKayCarScan
                 foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, familia);
                 return m;
             }
-            finally { lector.Salir(); }
+            finally { lector.Salir(); }      // si no se pudo dejar como estaba, queda anotado y lo próximo que se pida lo arregla primero
         }
 
         // Cómo salió la última revisión, paso por paso (se va llenando mientras lee)
