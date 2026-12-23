@@ -9,10 +9,11 @@ namespace McKayCarScan
     public static class PruebaPiezas
     {
         public static int ConDibujo, SinDibujo, SinPieza;
-        public static Revision Con(string codigos, string marca, int cil, string disp, string comb, string sondas)
+        public static Revision Con(string codigos, string marca, int cil, string disp, string comb, string sondas) { return Con(codigos, marca, cil, disp, comb, sondas, ""); }
+        public static Revision Con(string codigos, string marca, int cil, string disp, string comb, string sondas, string motor)
         {
             var rv = new Revision { Marca = marca, Combustible = comb };
-            rv.Auto.Marca = marca; rv.Auto.Modelo = "x"; rv.Auto.Cilindros = cil; rv.Auto.Disposicion = disp;
+            rv.Auto.Marca = marca; rv.Auto.Modelo = "x"; rv.Auto.Cilindros = cil; rv.Auto.Disposicion = disp; rv.Auto.Motor = motor;
             if (sondas != "") rv.Sondas = new List<string>(sondas.Split(' '));
             foreach (var c in codigos.Split(' ')) rv.Codigos.Add(new CodigoLeido { Codigo = c, Tipo = "Guardado", Ecu = "7E8", Modulo = "Motor", Info = CodigosDb.Buscar(c) });
             rv.Monitores = new EstadoMonitores();

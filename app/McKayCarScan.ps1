@@ -677,7 +677,7 @@ function Show-PiezasBien {
     $ui.btnPiezasBien.Content = if ($script:PiezasBienAbierto) { 'Ocultar las que dieron bien' } elseif ($n -eq 1) { 'Ver la que el auto controló y dio bien' } else { "Ver las $n que el auto controló y dieron bien" }
     # Se arman recién cuando se piden
     $ui.icPiezasBien.ItemsSource = $null
-    if ($script:PiezasBienAbierto) { $ui.icPiezasBien.ItemsSource = @(foreach ($p in $script:PiezasBuenas) { ConvertTo-Pieza $p $script:PiezasDe 1.15 }) }
+    if ($script:PiezasBienAbierto) { $ui.icPiezasBien.ItemsSource = @(foreach ($p in $script:PiezasBuenas) { ConvertTo-Pieza $p $script:PiezasDe 1.9 }) }
 }
 $script:PiezasBuenas = @(); $script:PiezasDe = $null
 $ui.btnPiezasBien.Add_Click({ $script:PiezasBienAbierto = -not $script:PiezasBienAbierto; Show-PiezasBien })
@@ -692,11 +692,11 @@ function Show-Piezas($rv) {
         elseif ($sueltos.Count) { 'El auto avisó algo, pero no señala ninguna pieza de las que tengo dibujadas.' }
         else { 'El auto no avisó fallas en ninguna pieza.' }
     $ui.wpPiezasRef.Visibility = if (@($mal | Where-Object { $_.HayImagen }).Count) { 'Visible' } else { 'Collapsed' }
-    $ui.icPiezas.ItemsSource = @(foreach ($p in $mal) { ConvertTo-Pieza $p $rv 1 })
+    $ui.icPiezas.ItemsSource = @(foreach ($p in $mal) { ConvertTo-Pieza $p $rv 1.5 })
     $ui.bxPiezasSueltos.Visibility = if ($sueltos.Count) { 'Visible' } else { 'Collapsed' }
     $ui.txtPiezasSueltos.Text = (@($sueltos) | ForEach-Object { "• $_" }) -join "`n"
     $ui.txtPiezasPie.Text = 'Los dibujos son de ejemplo: la pieza de este auto puede tener otra forma.'
-    $ui.txtPiezasPie.Visibility = if ($todas.Count) { 'Visible' } else { 'Collapsed' }
+    $ui.txtPiezasPie.Visibility = if (@($todas | Where-Object { $_.HayImagen }).Count) { 'Visible' } else { 'Collapsed' }
     Show-PiezasBien
 }
 function Show-Visual($rv) {
@@ -1470,7 +1470,7 @@ try {
     Test-Que ([bool]$Ses.Obd) 'Se conecta al auto virtual'
     Test-Que ($ui.navRevisar.IsChecked -and $script:Revision -and $ui.spResultado.Visibility -eq 'Visible' -and $ui.spRevisar.Children[0].Name -eq 'spResultado' -and $script:Revision.Codigos.Count -eq 4) 'Al conectar revisa solo y muestra el resultado'
     Test-Que ($ui.txtRevisarBtn.Text -eq 'Revisar de nuevo' -and $ui.txtRevPaso.Text -like 'Revisado a las*') "El botón cambia: $($ui.txtRevPaso.Text)"
-    Test-Que ($ui.cbVirtual.Items.Count -eq 5) "En la lista quedan 5 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
+    Test-Que ($ui.cbVirtual.Items.Count -eq 6) "En la lista quedan 6 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
     Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq 0 -and (Test-Path $Ses.UltimoInforme)) 'El auto virtual no queda en el historial, pero el informe se puede abrir'
     $antes = $Ses.UltimoInforme; $cuantos = @([McKayCarScan.Historial]::Leer()).Count; $pedidos = $Ses.Registrador.Texto(0).Length
     $ui.txtPatente.Text = 'AB999ZZ'; $ui.txtKm.Text = '150.000'; $ui.txtNotas.Text = 'Prueba de notas'
@@ -1640,7 +1640,10 @@ try {
     Wait-Ui 400
     $rv = $script:Revision
     Test-Que ($rv.Auto.Modelo -eq 'Hilux' -and $rv.Auto.Como -eq 'elegido por vos') "Queda elegido: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
-    Test-Que ($rv.Auto.Cilindros -eq 4 -and @($ui.icPiezas.ItemsSource).Count -eq 0 -and $ui.txtPiezas.Text -eq 'El auto no avisó fallas en ninguna pieza.' -and $ui.wpPiezasRef.Visibility -eq 'Collapsed') "Sin fallas no pone ningún dibujo: $($ui.txtPiezas.Text)"
+    $pz = @([McKayCarScan.Piezas]::Ver($rv) | Where-Object { $_.Nivel -ne 'ok' })
+    Test-Que ($rv.Auto.Cilindros -eq 4 -and $pz.Count -eq 1 -and $pz[0].Imagen -eq 'tablero' -and $pz[0].EnPantalla -eq '98.000' -and @($ui.icPiezas.ItemsSource).Count -eq 1) "Los km que no coinciden van con el tablero, con los km que se anotaron: $($pz[0].EnPantalla)"
+    Test-Que ($ui.ccMezcla.Content -is [System.Windows.Controls.TextBlock] -and $ui.ccMezcla.Content.Text -eq 'En los diésel no se aplica.') "Sin dato de mezcla no pone la barra: $($ui.ccMezcla.Content.Text)"
+    $ui.cdPiezas.BringIntoView(); Save-Captura '6b2-tablero-km'
     Test-Que (@($script:PiezasBuenas | Where-Object { $_.Id -eq 'motor' -and $_.Imagen -eq 'motor-l4-diesel' }).Count -eq 1 -and @($script:PiezasBuenas | Where-Object { $_.Id -eq 'escape' }).Count -eq 0) "Lo que dio por bueno la Hilux: $(@($script:PiezasBuenas | ForEach-Object { "$($_.Titulo) [$($_.Imagen)]" }) -join ', ')"
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
@@ -1736,6 +1739,8 @@ try {
     Connect-Virtual 'sano'
     $rv = Invoke-Revision 'AA000AA' ''
     Test-Que ($rv.Resultado -eq 'ok') "Resultado verde ($($rv.Resultado))"
+    Test-Que (@($ui.icPiezas.ItemsSource).Count -eq 0 -and $ui.txtPiezas.Text -eq 'El auto no avisó fallas en ninguna pieza.' -and $ui.wpPiezasRef.Visibility -eq 'Collapsed' -and $ui.bxPiezasSueltos.Visibility -eq 'Collapsed') "Sin fallas no pone ningún dibujo: $($ui.txtPiezas.Text) $($ui.btnPiezasBien.Content)"
+    $ui.cdPiezas.BringIntoView(); Save-Captura '7b-sano-piezas'; Invoke-Clic $ui.btnPiezasBien; Wait-Ui 300; $ui.icPiezasBien.BringIntoView(); Save-Captura '7c-sano-piezas-bien'; $ui.pgRevisar.ScrollToHome()
     Save-Captura '7-sano'
 
     Write-Host '--- Datos de un auto real (Versa)'

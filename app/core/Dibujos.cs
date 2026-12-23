@@ -321,19 +321,19 @@ namespace McKayCarScan
                 sp.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 En(capa, sp, l.Pantalla.X, l.Pantalla.Y + (l.Pantalla.Height - sp.DesiredSize.Height) / 2);
             }
-            // Carteles: el nombre de lo que falla. En motores e inyectores, además, el número de cada uno
+            // Carteles: el nombre de lo que falla. En motores e inyectores va el número de cada uno
             var puestos = new List<Rect>(); var hechas = new List<string>();
             foreach (bool falla in new[] { true, false })
                 foreach (var k in l.Capas)
                 {
                     var p = v.Partes.Find(delegate(ParteVista x) { return x.Id == k.Parte; });
                     if (k.Color != "a" || p == null || p.Falla != falla || hechas.Contains(p.Id)) continue;
-                    bool numero = !falla && p.Corto.Length > 0;
+                    bool numero = p.Corto.Length > 0;
                     if (!falla && !numero) continue;
                     if (v.Partes.Count == 1) continue;      // una sola parte: ya lo dice el título
                     hechas.Add(p.Id);
                     string col = p.Nivel == "problema" ? "#F2756A" : p.Nivel == "atencion" ? "#E5A84A" : p.Nivel == "ok" ? "#3CC48E" : "#8F99A4";
-                    var caja = new Border { Background = Paleta.P(p.Nivel == "problema" ? "#3A2023" : p.Nivel == "atencion" ? "#2E2517" : p.Nivel == "ok" ? "#14251F" : "#212932"), BorderBrush = Paleta.P(col, falla ? 0.95 : 0.6), BorderThickness = new Thickness(1.4), CornerRadius = new CornerRadius(numero ? 15 : 9), Padding = numero ? new Thickness(9, 2, 9, 3) : new Thickness(12, 4, 12, 6), Child = T(numero ? p.Corto : p.Nombre, (numero ? 17 : 20) * letra, p.Nivel == "problema" ? "#F9B4AD" : p.Nivel == "atencion" ? "#F0C987" : p.Nivel == "ok" ? "#8FE3BE" : "#CBD3DA", true) };
+                    var caja = new Border { Background = Paleta.P(p.Nivel == "problema" ? "#3A2023" : p.Nivel == "atencion" ? "#2E2517" : p.Nivel == "ok" ? "#14251F" : "#212932"), BorderBrush = Paleta.P(col, falla ? 0.95 : 0.6), BorderThickness = new Thickness(1.4), CornerRadius = new CornerRadius(numero ? 15 : 9), Padding = numero ? new Thickness(9, 2, 9, 3) : new Thickness(12, 4, 12, 6), Child = T(numero ? p.Corto : p.Nombre.Split(new[] { " (" }, StringSplitOptions.None)[0], (falla ? 20 : 17) * letra, p.Nivel == "problema" ? "#F9B4AD" : p.Nivel == "atencion" ? "#F0C987" : p.Nivel == "ok" ? "#8FE3BE" : "#CBD3DA", true) };
                     caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     double w = caja.DesiredSize.Width, h = caja.DesiredSize.Height, ax = k.Ax * l.W - l.Vista.X, ay = k.Ay * l.H - l.Vista.Y;
                     var q = new Rect(Math.Min(Math.Max(ax - w / 2, 8), l.Vista.Width - w - 8), Math.Max(6, ay - h - 16), w, h);
@@ -501,6 +501,8 @@ namespace McKayCarScan
         // Barra centrada: a la izquierda la computadora saca combustible (rica), a la derecha agrega (pobre)
         public static FrameworkElement Mezcla(double porcentaje, string porque)
         {
+            // Sin dato no hay barra: se dice por qué
+            if (double.IsNaN(porcentaje)) { var s = T(porque.Length > 0 ? porque + "." : "El auto no lo informó.", 14.5, Paleta.Texto2, true); s.TextWrapping = TextWrapping.Wrap; s.VerticalAlignment = VerticalAlignment.Top; return s; }
             var c = new Canvas { Width = 420, Height = 70 };
             double x0 = 20, ancho = 380, medio = x0 + ancho / 2;
             var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
@@ -510,14 +512,10 @@ namespace McKayCarScan
             c.Children.Add(new Line { X1 = medio, Y1 = 20, X2 = medio, Y2 = 42, Stroke = Paleta.P(Paleta.Texto2), StrokeThickness = 1 });
             En(c, T("Rica (saca)", 13, Paleta.Mudo, false), x0, 42);
             En(c, T("Pobre (agrega)", 13, Paleta.Mudo, false), x0 + ancho - 90, 42);
-            if (!double.IsNaN(porcentaje))
-            {
-                double v = Math.Max(-30, Math.Min(30, porcentaje));
-                double x = medio + v / 30 * ancho / 2;
-                c.Children.Add(Poli(new[] { new Point(x, 22), new Point(x - 7, 10), new Point(x + 7, 10) }, Paleta.P(Paleta.Texto), null, 0));
-                En(c, T(porcentaje.ToString("+0;-0", CultureInfo.InvariantCulture) + " %", 12.5, Paleta.Texto, true), x - 14, -6);
-            }
-            else { var tp = T(porque.Length > 0 ? porque : "Sin dato", 12.5, Paleta.Texto2, false); tp.Width = 420; tp.TextAlignment = TextAlignment.Center; En(c, tp, 0, 2); }
+            double v = Math.Max(-30, Math.Min(30, porcentaje));
+            double x = medio + v / 30 * ancho / 2;
+            c.Children.Add(Poli(new[] { new Point(x, 22), new Point(x - 7, 10), new Point(x + 7, 10) }, Paleta.P(Paleta.Texto), null, 0));
+            En(c, T(porcentaje.ToString("+0;-0", CultureInfo.InvariantCulture) + " %", 12.5, Paleta.Texto, true), x - 14, -6);
             return new Viewbox { Child = c, Stretch = Stretch.Uniform };
         }
     }

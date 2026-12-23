@@ -271,7 +271,7 @@ namespace McKayCarScan
                 if (a.Nivel == "ok" || a.Titulo.Length == 0) continue;
                 string n = "";
                 if (v.Id == "freno") { var m = System.Text.RegularExpressions.Regex.Match(a.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); n = m.Success ? "Sensor de la " + m.Value : "-"; }
-                else if (v.Id == "red" && a.Parte == "computadora") { n = System.Text.RegularExpressions.Regex.Replace(a.Titulo.Substring(a.Titulo.IndexOf(" con ", StringComparison.Ordinal) + 5), "^(el|la|los|las) | [A-Z]$", ""); n = char.ToUpper(n[0], Es) + n.Substring(1); }
+                else if (v.Id == "red" && a.Parte == "computadora") { n = System.Text.RegularExpressions.Regex.Replace(a.Titulo.Substring(a.Titulo.IndexOf(" con ", StringComparison.Ordinal) + 5), "^(el|la|los|las) | [A-Z]$", "").Replace("ECM/PCM (computadora del motor)", "computadora del motor"); n = char.ToUpper(n[0], Es) + n.Substring(1); }
                 else if (v.Id == "ecu") n = a.Donde == "Motor" ? "Computadora del motor" : a.Donde == "Caja" ? "Computadora de la caja" : "Una de las computadoras";
                 if (n.Length > 0 && !nombres.Contains(n)) nombres.Add(n);
             }
@@ -336,6 +336,21 @@ namespace McKayCarScan
         static bool Diesel(Revision rv) { return rv.Combustible.IndexOf("iésel", StringComparison.Ordinal) >= 0; }
         static string Marca(Revision rv) { return rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca; }
 
+        // De qué lado está el cilindro 1 en los motores en línea. Casi todas las marcas cuentan desde la correa. Peugeot, Citroën y Renault
+        // cuentan desde la caja en los motores que se pudieron comprobar; en los demás de esas marcas (PureTech, THP, H4M, los de Fiat o Nissan)
+        // no está claro: ahí no se marca ninguno. Los 1.4 TDCi de Ford son de Peugeot: tampoco
+        public static string DesdeDonde(string marca, string motor, List<string> posibles)
+        {
+            bool francesa = false; foreach (var m in new[] { "Peugeot", "Citro", "Renault", "Dacia" }) francesa |= marca.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0;
+            var l = motor.Length > 0 ? new List<string> { motor } : new List<string>(posibles);
+            if (!francesa) { foreach (var m in l) if (m.IndexOf("PSA", StringComparison.Ordinal) >= 0) return ""; return "correa"; }
+            if (l.Count == 0) return "";
+            foreach (var m in l) if (m.Contains("H4M") || !System.Text.RegularExpressions.Regex.IsMatch(m, @"\b(TU3|TU5|EC5|DV6|DW8|DW10|K4M|K7M|K9K|F4R|F8Q|D4F)\b|1\.5 dCi|2\.0 HDi")) return "";
+            return "caja";
+        }
+        static string DesdeDonde(Revision rv) { return DesdeDonde(Marca(rv), rv.Auto.Motor, rv.Auto.MotoresPosibles); }
+        static string NotaCuenta(string cuenta) { return cuenta == "caja" ? "En este motor el cilindro 1 es el del lado de la caja." : "El cilindro 1 es el del lado de la correa (o la cadena)."; }
+
         static void Motor(Revision rv, List<Aviso> l, List<PiezaVista> r)
         {
             int n = Cilindros(rv); string falta;
@@ -352,14 +367,22 @@ namespace McKayCarScan
             }
             string[] lugar = null; string en;
             if (img.StartsWith("motor-v", StringComparison.Ordinal)) { if (n == 6 && EnV6.TryGetValue(rv.Auto.Marca, out en)) lugar = en.Split(' '); }
-            for (int i = 1; i <= Math.Max(n, 0); i++) v.Partes.Add(new ParteVista { Id = img.StartsWith("motor-v", StringComparison.Ordinal) ? (lugar == null ? "" : lugar[i - 1]) : "cil" + i, Nombre = "Cilindro " + i, Corto = i.ToString() });
+            string cuenta = DesdeDonde(rv);
+            for (int i = 1; i <= Math.Max(n, 0); i++) v.Partes.Add(new ParteVista { Id = img.StartsWith("motor-v", StringComparison.Ordinal) ? (lugar == null ? "" : lugar[i - 1]) : "cil" + (cuenta == "caja" ? n + 1 - i : i), Nombre = "Cilindro " + i, Corto = i.ToString() });
             foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "cil" + p.Corto || (a.Parte == "*" && !varios)) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
             if (img.Length > 0 && v.Nivel != "ok")
             {
                 if (mayor > n) { v.Imagen = ""; v.SinImagen = "El auto habla del cilindro " + mayor + ", pero según el modelo este motor tiene " + Cant(n) + ". Fijate si el modelo elegido es el correcto."; }
                 else if (!marcado) { v.Imagen = ""; v.SinImagen = "El auto avisa fallas de encendido, pero no dice en qué cilindro. Por eso no marco ninguno."; }
                 else if (img.StartsWith("motor-v", StringComparison.Ordinal) && lugar == null) { v.Imagen = ""; v.SinImagen = "En los motores en V cada marca numera los cilindros a su manera, y de este no sé cuál es cuál. Por eso no marco ninguno: usá el número."; }
-                else if (img.StartsWith("motor-l", StringComparison.Ordinal)) v.Nota = "Se cuenta desde el lado de la correa. En muchos Peugeot, Citroën y Renault el 1 es el del otro lado, el de la caja: decile al mecánico el número.";
+                else if (img.StartsWith("motor-l", StringComparison.Ordinal) && cuenta.Length == 0) { v.Imagen = ""; v.SinImagen = "Es el número que dijo el auto, pero en este motor no sé de qué lado está el cilindro 1: algunos cuentan desde la correa y otros desde la caja. Por eso no marco ninguno: usá el número."; }
+                else if (img.StartsWith("motor-l", StringComparison.Ordinal)) v.Nota = NotaCuenta(cuenta);
+            }
+            if (img.Length > 0 && v.Nivel == "ok" && (img.StartsWith("motor-v", StringComparison.Ordinal) ? lugar == null : cuenta.Length == 0))
+            {
+                // Dieron bien, pero no se sabe cuál es cuál: se muestra solo si están todos bien, y sin números
+                if (v.Partes.Exists(delegate(ParteVista p) { return p.Nivel != "ok"; }) || lugar == null && img.StartsWith("motor-v", StringComparison.Ordinal)) v.Imagen = "";
+                foreach (var p in v.Partes) p.Corto = "";
             }
             Agregar(r, v);
         }
@@ -369,16 +392,9 @@ namespace McKayCarScan
             int n = Cilindros(rv), mayor = 0;
             foreach (var a in l) { int k; if (a.Parte.StartsWith("iny", StringComparison.Ordinal) && int.TryParse(a.Parte.Substring(3), out k)) mayor = Math.Max(mayor, k); }
             string falta; string motor = ImagenDeMotor(n, rv.Auto.Disposicion, false, Marca(rv), out falta);
-            // El riel con todos sus inyectores, solo si se sabe que el motor es en línea y cuántos tiene
-            if (motor.StartsWith("motor-l", StringComparison.Ordinal) && mayor <= n && Hay("inyeccion" + n))
-            {
-                var v = Nueva("inyeccion", "inyeccion" + n, l);
-                v.Partes.Add(new ParteVista { Id = "riel", Nombre = "Riel de combustible" });
-                for (int i = 1; i <= n; i++) v.Partes.Add(new ParteVista { Id = "iny" + i, Nombre = "Inyector " + i, Corto = i.ToString() });
-                Pintar(v, l);
-                if (mayor > 0) v.Nota = "Se cuenta desde el lado de la correa. En muchos Peugeot, Citroën y Renault el 1 es el del otro lado, el de la caja: decile al mecánico el número.";
-                Agregar(r, v); return;
-            }
+            // El riel con todos sus inyectores, solo si se sabe que el motor es en línea, cuántos tiene y de qué lado se cuentan
+            bool hay = motor.StartsWith("motor-l", StringComparison.Ordinal) && Hay("inyeccion" + n); string cuenta = DesdeDonde(rv);
+            if (hay && mayor <= n && (mayor == 0 || cuenta.Length > 0)) { Riel(l, n, cuenta, mayor > 0, r); return; }
             var del = new SortedDictionary<int, List<Aviso>>(); var riel = new List<Aviso>();
             foreach (var a in l) { int k; if (a.Parte.StartsWith("iny", StringComparison.Ordinal) && int.TryParse(a.Parte.Substring(3), out k)) { if (!del.ContainsKey(k)) del[k] = new List<Aviso>(); del[k].Add(a); } else riel.Add(a); }
             foreach (var kv in del)
@@ -386,7 +402,18 @@ namespace McKayCarScan
                 var v = Nueva("inyector", "inyector", kv.Value); v.Titulo = "Inyector del cilindro " + kv.Key;
                 v.Partes.Add(new ParteVista { Id = "todo", Nombre = v.Titulo, Nivel = v.Nivel }); Agregar(r, v);
             }
-            if (riel.Count > 0) { var v = Nueva("inyeccion", "", riel); v.Titulo = "Riel de combustible"; v.SinImagen = n > 0 ? "Todavía falta la imagen del riel de este motor." : "No sé cuántos cilindros tiene este motor. Elegí el modelo y, si tengo la imagen, la muestro."; Agregar(r, v); }
+            if (riel.Count > 0 && hay) Riel(riel, n, cuenta, false, r);
+            else if (riel.Count > 0) { var v = Nueva("inyeccion", "", riel); v.Titulo = "Riel de combustible"; v.SinImagen = n > 0 ? "Todavía falta la imagen del riel de este motor." : "No sé cuántos cilindros tiene este motor. Elegí el modelo y, si tengo la imagen, la muestro."; Agregar(r, v); }
+        }
+
+        static void Riel(List<Aviso> l, int n, string cuenta, bool numerados, List<PiezaVista> r)
+        {
+            var v = Nueva("inyeccion", "inyeccion" + n, l);
+            v.Partes.Add(new ParteVista { Id = "riel", Nombre = "Riel de combustible" });
+            for (int i = 1; i <= n; i++) v.Partes.Add(new ParteVista { Id = "iny" + (cuenta == "caja" ? n + 1 - i : i), Nombre = "Inyector " + i, Corto = i.ToString() });
+            foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "*" || a.Parte == (p.Corto.Length > 0 ? "iny" + p.Corto : p.Id)) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
+            if (numerados) v.Nota = NotaCuenta(cuenta); else foreach (var p in v.Partes) p.Corto = "";
+            Agregar(r, v);
         }
 
         // ---- Escape: con las sondas que el auto dice que tiene -------------------------------------------------
