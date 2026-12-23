@@ -307,7 +307,7 @@ namespace McKayCarScan
             else
             {
                 sb.Append("<table><tr><th style=\"width:64px\">Código</th><th>Qué significa</th><th style=\"width:132px\">Dónde</th><th style=\"width:112px\">Cómo está</th></tr>");
-                int tope = 9;
+                int tope = rv.Bateria != null ? 8 : 9;      // para que siga entrando en una hoja
                 for (int i = 0; i < j.Count && i < tope; i++)
                 {
                     var c = j[i]; string g = c.Info == null ? "atencion" : c.Info.Gravedad;

@@ -1951,10 +1951,12 @@ try {
     Test-Que (@($ref.Partes | Where-Object { $_.Nivel -eq 'ok' }).Count -eq 0) 'Con el sensor de temperatura en falla, no dice que el agua está bien'
     $n = 0; foreach ($p in $pz) { $c = $ui.icPiezas.ItemContainerGenerator.ContainerFromItem($p); $c.BringIntoView(); $n++; if ($n % 2) { Save-Captura "20-piezas-$('{0:00}' -f $n)" } }
     Show-Pagina 'navInfo'
+    # El peor caso: con los km anotados y la prueba de la batería también tiene que entrar en una hoja
+    $rv.Bateria = $b; [void]$Ses.Completar('AB123CD', '104000', ''); Show-Revision $rv
     $pdf = Join-Path $Capturas 'informe-con-piezas.pdf'
     Test-Que (Save-Pdf $Ses.UltimoInforme $pdf) 'Arma el PDF del informe del Vento'
     $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
-    Test-Que ($hojas -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -notmatch 'class="pz"') "Con 10 fallas, el informe sigue en una hoja ($hojas)"
+    Test-Que ($hojas -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -notmatch 'class="pz"' -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Batería al arrancar') "Con 10 fallas, los km y la batería, el informe sigue en una hoja ($hojas)"
 
     Write-Host '--- Contacto apagado'
     Connect-Virtual 'sinrespuesta'
