@@ -29,6 +29,9 @@ namespace McKayCarScan
         public readonly HashSet<double> Falsos = new HashSet<double>();
         public string Id { get { return "km:" + Familia + ":" + Lugar + ":" + Pedido + ":" + Pide; } }
 
+        // En VW está confirmado: en el mismo auto, el tablero, la caja o la norma dan el mismo número. En las demás marcas, todavía no
+        public bool SinConfirmar(byte[] d) { return Desde == 0 && d.Length == LargoMax + 1 && Familia != "vw"; }
+
         // NaN: no es un número de km que se pueda creer. crudo: lo que dijo, para contarlo
         public double Leer(byte[] d, out double crudo, out bool millas)
         {

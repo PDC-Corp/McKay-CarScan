@@ -213,4 +213,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
     - Títulos de los códigos en castellano de acá (`herramientas/castellano.py`).
     - En los VW y Renault desde 2020 el dato de km puede venir con un lugar de más: OBDb lo lee mal y la app no.
   - **Falta comprobar con un auto real:** todo lo de otras computadoras. Peugeot/Citroën, y el airbag de Ford, Nissan y Renault, no tienen autos reales grabados que lo confirmen.
+- **0.9.1 — Comprobación de km y GNC (misma rama `diagnostico-0.9`):**
+  - **VW con un lugar de más (22295A): confirmado.** En 9 lecturas del mismo auto, otra fuente da el mismo número: A4 2022 (km de la norma), Arteon 2020 y Tiguan 2023 (tablero), Passat 2022 (caja).
+  - **Renault con un lugar de más (220207): sin confirmar.** Se usa, pero marcado «dudoso» (`DatoKm.SinConfirmar`), y solo no alcanza para dar rojo.
+  - **Tableros que contestan siempre cero** (Renault y Dacia nuevos): se toma como que no lo informan. Antes decía que podía ser un tablero cambiado.
+  - **65.535 km desde el borrado:** muchos Renault, Dacia, Jeep y Honda lo ponen siempre (21 de 25 lecturas del Clio 2022). Ya no da aviso, ni se usa para decir que no borraron errores.
+  - **GNC:** consejo en P0171, P0172, P0174, P0175, P0300 a P0306, P0420 y P0430.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

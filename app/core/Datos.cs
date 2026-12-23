@@ -186,8 +186,11 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = permanentes > 0 ? "problema" : "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué y, si podés, volvé a revisarlo después de unos días de uso." });
             else if (pistas.Count == 1)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Ojo con los contadores", Detalle = "Lo que se ve: " + pistas[0] + ". Solo esto no alcanza para decir que borraron errores, pero conviene preguntar." });
+            // 65.535 es el máximo, pero muchos Renault, Dacia, Jeep y Honda lo ponen siempre: solo, no dice nada
+            else if (rv.KmDesdeBorrado >= 65535 && double.IsNaN(rv.ArranquesDesdeBorrado) && double.IsNaN(rv.MinutosDesdeBorrado))
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "No se sabe si borraron los errores", Detalle = "El contador de km desde el último borrado está en el máximo. Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", Certeza = "sindato", Porque = "Ese contador no sirve en este auto." });
             else if (!double.IsNaN(rv.KmDesdeBorrado))
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = "No hay señales de borrado reciente", Detalle = string.Format(ci, "Hace {0:N0} km que no se borran los errores{1}.", rv.KmDesdeBorrado, rv.KmDesdeBorrado >= 65535 ? " o más (es el máximo que cuenta el auto)" : "") });
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = "No hay señales de borrado reciente", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran los errores.", rv.KmDesdeBorrado) });
 
             if (rv.Monitores != null && rv.Monitores.Lista.Count > 0 && incompletos <= 1)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos completos", Detalle = incompletos == 0 ? "El auto terminó todos sus autochequeos de emisiones." : "Solo falta un autochequeo, es normal." });

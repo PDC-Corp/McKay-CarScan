@@ -1081,7 +1081,7 @@ function Update-Ficha($rv) {
         Dato 'Fabricado por' $(if ($rv.Marca) { $rv.Marca } else { 'No se sabe' })
     )
     $ui.icContadores.ItemsSource = @(
-        Dato 'Km andados' (Num $rv.KmDesdeBorrado ' km')
+        Dato 'Km andados' $(if ($rv.KmDesdeBorrado -ge 65535) { 'No lleva la cuenta, o está en el máximo' } else { Num $rv.KmDesdeBorrado ' km' })
         Dato 'Arranques' (Num $rv.ArranquesDesdeBorrado '')
         Dato 'Tiempo de motor' $(if ([double]::IsNaN($rv.MinutosDesdeBorrado)) { $na } elseif ($rv.MinutosDesdeBorrado -ge 120) { "$([Math]::Round($rv.MinutosDesdeBorrado / 60).ToString('N0', $es)) horas" } else { "$($rv.MinutosDesdeBorrado) minutos" })
         Dato 'Km con la luz de falla prendida' (Num $rv.KmConLuz ' km')

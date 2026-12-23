@@ -121,6 +121,8 @@ namespace McKayCarScan
                 // En Ford los frenos, la dirección y la carrocería pueden copiar el número del tablero: que coincidan no lo confirma
                 bool confirma = igual.Exists(delegate(KmLeido k) { return k.Lugar != "tablero" && (rv.Familia != "ford" || k.Lugar == "motor" || k.Lugar == "caja"); });
                 bool mucho = imposible.Length > 0 || mas.Count >= 2 || max - r > Math.Min(15000, Math.Max(r, 1) * 0.2) || !confirma;
+                // Si el número del tablero no está confirmado, no alcanza para acusar: hay que anotar lo que se ve
+                if (double.IsNaN(anotado) && tablero != null && tablero.Certeza == "dudoso") mucho = false;
                 string quien = peor == null ? "" : mas.Count == 1 ? "La computadora " + Del(peor.Lugar) + " tiene guardados " + N(max) : mas.Count + " computadoras tienen guardados más km (hasta " + N(max) + ")";
                 string dif = peor == null ? imposible : quien + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ": " + N(max - r) + " de diferencia." + (imposible.Length > 0 ? " " + imposible : "");
                 if (otroAuto)
@@ -130,10 +132,10 @@ namespace McKayCarScan
                 else if (mucho)
                     Poner(j, "nocoincide", "problema", "Los km no coinciden", dif + " Puede ser que hayan bajado los km del tablero, o que hayan puesto una computadora o un tablero de otro auto. Pedí que te lo expliquen con papeles antes de comprar.", mas.Count >= 2 || imposible.Length > 0 ? "probable" : Certeza(rv, mas, menos), mas.Count >= 2 ? "Lo dicen " + mas.Count + " computadoras distintas." : imposible.Length > 0 ? "Sale de una cuenta con datos que dio el auto." : "Lo dice una sola computadora, leída dos veces.");
                 else
-                    Poner(j, "revisar", "atencion", "Una computadora tiene más km", dif + " Las otras coinciden con el tablero. Puede ser una pieza cambiada, o que hayan bajado los km: preguntalo.", "dudoso", "Lo dice una sola computadora y las otras no.");
+                    Poner(j, "revisar", "atencion", "Una computadora tiene más km", dif + (confirma ? " Las otras coinciden con el tablero." : " Anotá lo que marca el tablero para estar seguro.") + " Puede ser una pieza cambiada, o que hayan bajado los km: preguntalo.", "dudoso", "Lo dice una sola computadora y las otras no.");
             }
             else if (tablero != null && !double.IsNaN(anotado) && !anotadoEnMillas && !Igual(tablero.Km, anotado))
-                Poner(j, "revisar", "atencion", "Lo que anotaste no es lo que dice el tablero", "Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien. Si está bien, puede que hayan cambiado o tocado el tablero.", "probable", "Lo dio la computadora del tablero, dos veces igual.");
+                Poner(j, "revisar", "atencion", "Lo que anotaste no es lo que dice el tablero", "Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien. Si está bien, puede que hayan cambiado o tocado el tablero.", tablero.Certeza, tablero.Certeza == "dudoso" ? tablero.Nota + "." : "Lo dio la computadora del tablero, dos veces igual.");
             else if (anotadoEnMillas)
                 Poner(j, "revisar", "atencion", "¿El tablero está en millas?", "Anotaste " + N(anotado).Replace(" km", "") + " y el auto tiene guardados " + N(r) + ". Da justo si el tablero marca millas. Si marca km, no coinciden: pueden haberlos bajado.", "dudoso", "Sale de una cuenta: falta que mires si el tablero dice «km» o «mi».");
             else if (igual.Exists(delegate(KmLeido k) { return k.Lugar != "tablero"; }))
@@ -149,16 +151,11 @@ namespace McKayCarScan
             else SoloTablero(rv, j, tablero, anotado);
 
             if (rv.KmTablero.Trim().Length > 0 && double.IsNaN(anotado)) j.Avisos.Add("No se entendió lo que anotaste en km: escribí solo el número.");
-            foreach (var k in rv.Kms) if (k.Lugar == "tablero" && k.Descartado && k.Dijo < 1) { j.Avisos.Add("La computadora del tablero dice 0 km. Puede ser un tablero nuevo o cambiado."); if (Peso(j) < 2 && j.Resultado != "coincide") { j.Resultado = "revisar"; j.Nivel = "atencion"; } break; }
             if (rv.KmSinLeer.Count > 0) j.Avisos.Add("No llegaron bien los km " + ListaLugares(rv.KmSinLeer) + ": repetí la revisión.");
             if (anotadoEnMillas && j.Resultado != "revisar") j.Avisos.Add("Se tomó como si el tablero estuviera en millas. Mirá si dice «km» o «mi».");
             if (tablero != null && !double.IsNaN(anotado) && !Igual(tablero.Km, anotado) && !anotadoEnMillas && j.Resultado != "revisar")
                 j.Avisos.Add("Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien.");
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) { j.Avisos.Add("La computadora " + Del(k.Lugar) + " dijo un número distinto cada vez: no se tuvo en cuenta."); break; }
-
-            // El contador llega hasta 65.535 y ahí se queda: el motor anduvo por lo menos eso
-            if (rv.KmDesdeBorrado >= 65535 && r < 65535 - Margen(65535) && Peso(j) < 2)
-                Poner(j, "revisar", "atencion", "El motor contó más km que los del tablero", "El motor dice que anduvo 65.535 km o más desde el último borrado de errores, y " + j.DeDonde + (double.IsNaN(anotado) ? " es " : " son ") + N(r) + ". Algunos autos ponen ese número cuando no llevan la cuenta: preguntá si cambiaron el tablero o el motor.", "dudoso", "Puede ser un contador lleno o uno que no se usa.");
 
             // 4. Horas de motor contra km
             double km = !double.IsNaN(r) ? r : Max(lecturas), horas = rv.HorasMotor;

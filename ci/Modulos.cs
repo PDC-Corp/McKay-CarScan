@@ -80,6 +80,18 @@ namespace McKayCarScan
             Ver(mal, "más km desde el borrado que los que tiene", Leer(a, "", null), "atencion", "revisar");
             a = Ford(87420, -1, 87420); a.Ecus[0].Pids[0xA6] = new byte[] { 255, 255, 255, 255 };
             Ver(mal, "km de la norma sin cargar", Leer(a, "", null), "ok", "coincide");
+            a = Ford(40000, -1, 40000); a.Ecus[0].Pids[0x31] = new byte[] { 255, 255 }; a.Ecus[0].Pids.Remove(0x30); a.Ecus[0].Pids.Remove(0x4E);
+            var lleno = Leer(a, "", null); Ver(mal, "contador de km que el auto no usa", lleno, "ok", "coincide");
+            if (!lleno.Hallazgos.Exists(delegate(Hallazgo x) { return x.Titulo == "No se sabe si borraron los errores"; })) mal.Add("contador lleno: dice que no hay señales de borrado");
+            Ver(mal, "tablero que contesta siempre cero", Leer(Ford(40000, -1, 0), "40000", null), "ok", "coincide");
+            // La forma nueva, con un lugar de más: en VW se cree; en Renault se dice que falta confirmar
+            foreach (var x in new[] { "vw|motor|22295A|00020B2B|133931|False", "renault|tablero|220207|0000E069|57449|True", "renault|tablero|220207|00000000||True" })
+            {
+                var p = x.Split('|'); var dk = ModulosDb.KmDe(p[0]).Find(delegate(DatoKm y) { return y.Lugar == p[1] && y.Pedido == p[2]; });
+                var b = new byte[4]; for (int i = 0; i < 4; i++) b[i] = Convert.ToByte(p[3].Substring(i * 2, 2), 16);
+                double dijo; bool mi; double v = dk.Leer(b, out dijo, out mi);
+                if ((double.IsNaN(v) ? "" : v.ToString("0", CultureInfo.InvariantCulture)) != p[4] || dk.SinConfirmar(b).ToString() != p[5]) mal.Add("km con un lugar de más: " + x + " -> " + v);
+            }
             a = AutoVirtual.Crear("sano"); a.Voltaje = "141V";
             Ver(mal, "batería de 141 V", Leer(a, "", null), "ok", "coincide");
             foreach (var m in new[] { "?\r\r>", "A\r\r>", "" })

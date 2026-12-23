@@ -18,3 +18,9 @@ Se corren con `python3 -I` y necesitan `pyyaml`. Cada repositorio se baja con `g
 - **Código de la norma:** nivel 3 (lo confirma un documento de una marca o las dos listas), 2 (otra lista dice lo mismo) o 1 (una sola fuente: la app lo marca como dudoso).
 
 Cuando un auto real confirme o desmienta algo, se anota acá y se corrige la tabla.
+
+## Lo que ya se comprobó
+
+- **VW `22295A` con 4 lugares** (autos desde 2020): OBDb lee solo los 3 primeros y da 523 km en un A4 2022. El mismo auto da 133.931,8 km por la norma (`01A6`), igual que los 4 lugares juntos.
+- **Renault `220207` con 4 lugares:** los números tienen sentido, pero ningún otro dato del mismo auto lo confirma.
+- **`0131` = 65.535:** en Renault, Dacia, Jeep y Honda es común aunque el auto tenga menos km.

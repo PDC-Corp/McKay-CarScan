@@ -745,9 +745,10 @@ namespace McKayCarScan
             if (d == null && !lector.DijoQueNo) d = lector.Dato(k.Pedido, k.Contesta, out igual);
             if (d == null) { if (lector.NoLlego && !rv.KmSinLeer.Contains(k.Lugar)) rv.KmSinLeer.Add(k.Lugar); return; }
             double km = k.Leer(d, out dijo, out millas);
-            if (double.IsNaN(dijo)) return;
+            if (double.IsNaN(dijo) || dijo < 1) return;      // cero: hay tableros que contestan siempre cero (Renault y Dacia nuevos). No lo informa
             bool mal = double.IsNaN(km);
-            rv.Kms.Add(new KmLeido { Lugar = k.Lugar, Ecu = k.Contesta, Km = mal ? dijo : km, Dijo = dijo, Millas = millas, Dudoso = !igual, Descartado = mal, Certeza = k.Certeza, Ficha = k.Id, Nota = mal ? "Número que no puede ser: no se tuvo en cuenta" : millas ? "Estaba en millas" : k.Nota });
+            bool nuevo = k.SinConfirmar(d);
+            rv.Kms.Add(new KmLeido { Lugar = k.Lugar, Ecu = k.Contesta, Km = mal ? dijo : km, Dijo = dijo, Millas = millas, Dudoso = !igual, Descartado = mal, Certeza = nuevo ? "dudoso" : k.Certeza, Ficha = k.Id, Nota = nuevo ? "Lo da de una forma nueva: falta confirmarla con otro auto" : mal ? "Número que no puede ser: no se tuvo en cuenta" : millas ? "Estaba en millas" : k.Nota });
             if (!mal && igual) leidos.Add(k.Lugar);
         }
 
