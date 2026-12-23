@@ -14,9 +14,9 @@ for ORI in sys.argv[1:]:
                 if f.endswith('.png') and _id(n) in usadas: assert n not in MALAS,n; hay[_id(n)]=(n,os.path.join(ORI,m,f))
 filas=[]
 for id_,(n,f) in hay.items():
-    im,p=componer(Image.open(f).convert('RGBA'),235,70); im.save(AP+f'autos-ci/{id_}.jpg',quality=88,subsampling=0)
+    im,p=componer(Image.open(f).convert('RGBA'),235,70); guardar(im,'autos-ci',id_)
     filas.append('\t'.join([id_,n,n,p,'Carimagery','Términos de carimageryapi.com','https://carimageryapi.com']))
 print('faltan imágenes de:',usadas-set(hay) or 'ninguna')
 esc('autos-ci.tsv','# McKay CarScan - imágenes de carimageryapi.com (app\\datos\\autos-ci\\<id>.jpg). No están en el repositorio: si falta la imagen, se usa la propia.\n# id\tetiqueta\tmodelo de la imagen\tpuntos\tautor\tlicencia\tenlace\n'+'\n'.join(filas)+'\n')
 esc('disenos-ci.tsv','# McKay CarScan - imagen de Carimagery por modelo y año. Van antes que disenos.tsv. * = cualquiera; 0 = no se sabe el año.\n# marca\tmodelo\tanios\tcarroceria\timagen\n'+REGLAS.strip().replace('|','\t')+'\n')
-cual_es(); print(len(filas),'imágenes,',sum(os.path.getsize(AP+'autos-ci/'+q) for q in os.listdir(AP+'autos-ci'))//1024,'KB')
+cual_es(); print(len(filas),'imágenes,',sum(os.path.getsize(AP+'autos-ci/'+q) for q in os.listdir(AP+'autos-ci') if q.endswith('.jpg'))//1024,'KB')

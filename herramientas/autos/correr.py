@@ -5,7 +5,7 @@ import os
 SO=os.environ.get('SONDA')
 for k in sys.argv[4:]:
     fr,L,m=A[k]; op={'largo':L,'frente':fr,'exp':.35,'mats':m,**EX.get(k,{})}; t=time.time()
-    if os.environ.get('IZQ'): op.update(izq=1,az=float(os.environ['IZQ']),dist=op.get('dist',1)*.93,dx=0,alto=1.55)
+    if os.environ.get('IZQ'): op.update(izq=1,az=float(os.environ['IZQ']),dist=op.get('dist',1)*float(os.environ.get('ACERCA','.93')),dx=0,alto=1.55)
     if SO: op['sonda']=SO; op['top']=int(os.environ.get('TOP','30'))
     if os.environ.get('PTS'): op['puntos']=json.loads(os.environ['PTS'])
     if os.environ.get('REC'): op['rec']=json.loads(os.environ['REC'])

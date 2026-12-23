@@ -187,4 +187,12 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - `estudio3.py` ahora puede borrar o pintar piezas sueltas (`islas`, `islamat`, `cortar`, `quedar`, `suave`): el Corsa y el Palio venían con el capot abierto y la Duster, con dos camionetas.
   - **Licencia:** la Amarok es «no comercial», igual que las otras cinco.
 - **0.6.3 — Corolla 2008 a 2013 (rama `corolla-0.6.3`, sale de `mas-autos-0.6.2`):** imagen número 46, de 3DExport. Su licencia deja usar imágenes en una app, pero no repartir el modelo 3D.
+- **0.6.4 a 0.6.6 — Imágenes por modelo, pantalla «Autos» y lectura doble (ramas `carimagery-0.6.4`, `autos-0.6.5` y `visual-0.6.6`, cada una sale de la anterior):**
+  - **129 imágenes:** 37 propias y 92 de Carimagery. Las de Carimagery van en `app/datos/autos-ci/`, que git ignora, y se agregan solo al `.zip` de Juan: sus términos no dejan repartirlas. Si faltan, la app usa las propias.
+  - Se sacaron 9 propias con rastros de venir de videojuegos. Las 37 que quedan se dibujaron de nuevo mirando a la izquierda.
+  - **Exacto o parecido:** `cual-es.tsv` dice qué auto es cada imagen. `Imagenes.Parecido` lo compara con el modelo y el año, y la app lo escribe debajo del auto.
+  - **Pantalla «Autos»** (`Catalogo.cs`): fotos por marca con buscador y contador, y la planilla de ARCA (`arca.tsv`, 11.936 versiones) con filtros. Las fotos de la grilla son las chicas de `mini/`.
+  - **«Qué se encontró»** va al lado del auto si la ventana es ancha (`$script:AnchoLado`) y arriba si no.
+  - **Lectura doble:** en CAN el adaptador no manda la cuenta de control. Los errores, el chasis, la luz, los autochequeos que dan mal y la temperatura alta se leen dos veces y, si no coinciden, tres (`Obd.Confirmar`, `LeerChasis`, `LeerPruebas`). En la mezcla no cuentan el valor más alto ni el más bajo.
+  - **Simulación:** `CanalSucio` (en `ci/Falsos.cs`) daña las respuestas a propósito.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

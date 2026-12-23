@@ -342,10 +342,11 @@ function Show-Resultado($rv) {
     })
 }
 # Dónde va «Qué se encontró»: a la derecha del auto si hay lugar; si no, arriba. $SoloAuto: sin la lista, para la imagen del informe
+$script:AnchoLado = 860
 function Set-Diseno([bool]$SoloAuto = $false) {
     $w = $ui.gdAuto.ActualWidth
     if ($w -lt 50) { return }
-    $lado = -not $SoloAuto -and $w -ge 860
+    $lado = -not $SoloAuto -and $w -ge $script:AnchoLado
     $c = $ui.gdAuto.ColumnDefinitions; $f = $ui.gdAuto.RowDefinitions
     $c[0].Width = if ($lado) { '1.5*' } else { '*' }; $c[1].Width = if ($lado) { '16' } else { '0' }; $c[2].Width = if ($lado) { '*' } else { '0' }
     $f[1].Height = if ($lado -or $SoloAuto) { '0' } else { '16' }
@@ -1564,8 +1565,14 @@ try {
     Save-Captura '10-historial'
     Write-Host '--- Autos: imágenes y listado de ARCA'
     Show-Pagina 'navAutos'; Wait-Ui 2500
-    $sinFoto = @(foreach ($g in $ui.icAutos.ItemsSource) { foreach ($x in $g.Autos) { if (-not [McKayCarScan.Imagenes]::Miniatura($x.Id) -or -not $x.Foto) { $x.Id } } })
-    Test-Que ($sinFoto.Count -eq 0) "En la galería se ven todas las imágenes $($sinFoto -join ', ')"
+    $sinFoto = @(foreach ($g in $ui.icAutos.ItemsSource) { foreach ($x in $g.Autos) { if (-not $x.Foto) { $x.Id } } })
+    Test-Que ($sinFoto.Count -eq 0) "En la galería están todas las imágenes $($sinFoto -join ', ')"
+    # Además de estar, se tienen que dibujar: se miran los píxeles de las primeras tarjetas
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap(500, 200, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+    $dv = New-Object System.Windows.Media.DrawingVisual; $dc = $dv.RenderOpen(); $vb = New-Object System.Windows.Media.VisualBrush $ui.icAutos; $vb.Stretch = 'None'; $vb.AlignmentX = 'Left'; $vb.AlignmentY = 'Top'
+    $dc.DrawRectangle($vb, $null, (New-Object System.Windows.Rect(0, 0, 500, 200))); $dc.Close(); $rtb.Render($dv)
+    $px = New-Object byte[] (500 * 200 * 4); $rtb.CopyPixels($px, 2000, 0); $tonos = @{}; for ($i = 40 * 2000; $i -lt 150 * 2000; $i += 28) { $tonos[("{0},{1},{2}" -f ($px[$i] -shr 3), ($px[$i + 1] -shr 3), ($px[$i + 2] -shr 3))] = 1 }
+    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $true } else { $tonos.Count -gt 30 })) "Y se dibujan ($($tonos.Count) colores distintos)"
     $total = 0; foreach ($g in $ui.icAutos.ItemsSource) { $total += $g.Autos.Count }
     Test-Que ($total -eq [McKayCarScan.Imagenes]::Todas.Count -and $ui.txtAutosSub.Text -like "$total imágenes de *") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
     Test-Que ($ui.txtSinImagen.Text -like 'Todavía sin imagen*') "$($ui.txtSinImagen.Text)"
@@ -1598,17 +1605,24 @@ try {
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'
     Write-Host '--- Ventana ancha: lo que se encontró va al lado del auto'
-    $an = $Win.Width; $al = $Win.Height; $Win.Width = 1400; $Win.Height = 900; Wait-Ui 300
-    Connect-Virtual 'fallas'; Show-Pagina 'navRevisar'; Wait-Ui 600
-    Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 2 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 0 -and $ui.cdHallazgos.ActualWidth -gt 250 -and $ui.cdHallazgos.Visibility -eq 'Visible') "Con lugar, va a la derecha ($([int]$ui.gdAuto.ActualWidth) de ancho)"
-    $ui.pgRevisar.ScrollToVerticalOffset(0); Save-Captura '22-ancha-arriba'
-    $ui.pgRevisar.ScrollToVerticalOffset(330); Save-Captura '22b-ancha-auto'
-    Show-Pagina 'navAutos'; Wait-Ui 500; Save-Captura '22c-ancha-autos'
-    Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-Captura '22d-ancha-inicio'
-    Show-Pagina 'navRevisar'; $Win.Width = 1000; Wait-Ui 500
+    # La pantalla de las pruebas es angosta: se acomoda el contenido como si la ventana midiera 1500 x 950
+    function Save-CapturaAncha([string]$Nombre, [int]$W = 1500, [int]$H = 950) {
+        $el = $Win.Content
+        foreach ($k in 1..3) { $el.Measure((New-Object System.Windows.Size $W, $H)); $el.Arrange((New-Object System.Windows.Rect 0, 0, $W, $H)); $el.UpdateLayout() }
+        $script:DiseAncho = @([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos), [System.Windows.Controls.Grid]::GetRow($ui.cdAuto), $ui.cdHallazgos.ActualWidth, $ui.gdAuto.ActualWidth)
+        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap($W, $H, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($el)
+        $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+        $fs = [IO.File]::Create((Join-Path $Capturas "$Nombre.png")); $enc.Save($fs); $fs.Close(); Write-Host "  (captura $Nombre)"
+    }
+    Connect-Virtual 'fallas'; Show-Pagina 'navRevisar'; Wait-Ui 500
+    $ui.pgRevisar.ScrollToVerticalOffset(0); Save-CapturaAncha '22-ancha-arriba'; $d = $script:DiseAncho
+    Test-Que ($d[0] -eq 2 -and $d[1] -eq 0 -and $d[2] -gt 350) "Con lugar, va a la derecha ($([int]$d[2]) de $([int]$d[3]))"
+    $ui.pgRevisar.ScrollToVerticalOffset(330); Save-CapturaAncha '22b-ancha-auto'
+    Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'
+    Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-CapturaAncha '22d-ancha-inicio'
+    $Win.Content.InvalidateMeasure(); $Win.UpdateLayout(); Show-Pagina 'navRevisar'; Wait-Ui 500
     Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 0 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 2) 'Si se achica la ventana, pasa arriba del auto'
     $ui.pgRevisar.ScrollToVerticalOffset(150); Save-Captura '22e-angosta'
-    $Win.Width = $an; $Win.Height = $al; Wait-Ui 200
 } catch {
     $Fallas.Add("Error inesperado: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)")
     Write-Host $_

@@ -24,6 +24,9 @@ def componer(im,u=235,nitidez=0):
     if nitidez: al=B.getchannel('A'); B=B.convert('RGB').filter(ImageFilter.UnsharpMask(1.6,nitidez,2)).convert('RGBA'); B.putalpha(al)
     ox,oy=round(W/2-(x0+x1)/2*e),round(585-y1*e); c=fondo.copy(); c.alpha_composite(B.crop((max(0,-ox),max(0,-oy),min(B.width,W-ox),min(B.height,H-oy))),(max(0,ox),max(0,oy)))
     p=puntos(a,u); return c.convert('RGB'),' '.join('%s:%.4f,%.4f'%(z,(q[0]*e+ox)/W,(q[1]*e+oy)/H) for z,q in p.items())
+def guardar(im,carpeta,id_):
+    import os
+    os.makedirs(AP+carpeta+'/mini',exist_ok=True); im.save(AP+f'{carpeta}/{id_}.jpg',quality=88,subsampling=0); im.resize((480,270),Image.LANCZOS).save(AP+f'{carpeta}/mini/{id_}.jpg',quality=86)
 def esc(n,t): open(AP+n,'wb').write(t.replace('\n','\r\n').encode('utf-8-sig'))
 def cual_es():
     from reglas_ci import ES,ES_PROPIAS

@@ -313,7 +313,18 @@ namespace McKayCarScan
                     if (e == null) continue;
                     if (m.Ecu == EcuMotor) motor = e; else if (todo == null) todo = e; else todo.Sumar(e);
                 }
-                if (motor != null) { if (todo != null) motor.Sumar(todo); return motor; }
+                if (motor != null)
+                {
+                    if (todo != null) motor.Sumar(todo);
+                    // Una luz prendida es grave: se pregunta otra vez, y si no dice lo mismo se vuelve a empezar
+                    if (motor.LuzFalla && elm.EsCan && intento < 2)
+                    {
+                        bool otra = false, hubo = false;
+                        foreach (var m in elm.Pedir("0101", 3000)) { var e = EstadoMonitores.Desde(Elm.Sub(m.Datos, 2, m.Datos.Length - 2)); if (e != null) { hubo = true; otra |= e.LuzFalla; } }
+                        if (hubo && !otra) continue;
+                    }
+                    return motor;
+                }
                 Thread.Sleep(150);
             }
             return null;
@@ -406,8 +417,62 @@ namespace McKayCarScan
             if (l.Como == Lectura.Nada && (mal || (huboMal && !limpias.Contains(EcuMotor)))) l.Como = Lectura.Fallo;
             // En CAN los pendientes se contestan siempre, aunque no haya. Si se calló (y no dijo que no los tiene), no se sabe
             if (l.Como == Lectura.Nada && modo == "07" && elm.EsCan && !negada) l.Como = Lectura.Fallo;
+            if (l.Como == Lectura.Leida && !l.Incompleta && res.Count > 0 && elm.EsCan) res = Confirmar(modo, esperado, res, l);
             elm.Comando(espera, 800);
             return res;
+        }
+
+        // En CAN el adaptador no manda la cuenta de control: una letra cambiada en el camino daría un código que el auto no tiene.
+        // Por eso los errores se leen dos veces. Si no coinciden, una tercera desempata: queda lo que salió igual en dos.
+        List<CodigoLeido> Confirmar(string modo, byte esperado, List<CodigoLeido> primera, LecturaDeErrores l)
+        {
+            var veces = new Dictionary<string, int>();
+            var una = new HashSet<string>(); foreach (var c in primera) una.Add(c.Ecu + "|" + c.Codigo);
+            foreach (var k in una) veces[k] = 1;
+            var dos = LeerLista(modo, esperado) ?? LeerLista(modo, esperado);
+            if (dos == null || dos.SetEquals(una)) return primera;      // no contestó otra vez: vale la primera, que llegó sana
+            foreach (var k in dos) { int n; veces.TryGetValue(k, out n); veces[k] = n + 1; }
+            var tres = LeerLista(modo, esperado);
+            if (tres != null) foreach (var k in tres) { int n; veces.TryGetValue(k, out n); veces[k] = n + 1; }
+            if (tres == null || !(tres.SetEquals(una) || tres.SetEquals(dos))) l.Incompleta = true;   // las tres distintas: no se puede asegurar
+            var r = new List<CodigoLeido>(); string tipo = primera[0].Tipo;
+            foreach (var kv in veces)
+            {
+                if (kv.Value < 2) continue;
+                CodigoLeido x = null; foreach (var c in primera) if (c.Ecu + "|" + c.Codigo == kv.Key) x = c;
+                if (x == null) { var q = kv.Key.Split('|'); x = new CodigoLeido { Codigo = q[1], Tipo = tipo, Ecu = q[0], Modulo = Modulo(q[0]), Info = CodigosDb.Buscar(q[1]) }; }
+                r.Add(x);
+            }
+            return r;
+        }
+
+        HashSet<string> LeerLista(string modo, byte esperado)
+        {
+            var h = new HashSet<string>(); bool alguna = false;
+            foreach (var m in elm.Pedir(modo, 4000))
+            {
+                if (m.Datos.Length < 2 || m.Datos[0] != esperado) continue;
+                alguna = true;
+                for (int i = m.Datos.Length % 2 == 0 ? 2 : 1; i + 1 < m.Datos.Length; i += 2) { string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]); if (c != null) h.Add(m.Ecu + "|" + c); }
+            }
+            return alguna && !elm.UltimaDanada && elm.EcusPendientes.Count == 0 && elm.UltimaLectura != Lectura.Fallo ? h : null;
+        }
+
+        // El chasis también se lee dos veces (con el que se leyó al conectar o en otra revisión ya alcanza)
+        string LeerChasis(out bool dudoso)
+        {
+            dudoso = false;
+            string a = LeerTextoModo9(0x02);
+            if (a.Length != 17 || !elm.EsCan || a == vinConectado) return a;
+            var vistos = new List<string> { a };
+            for (int i = 0; i < 3; i++)
+            {
+                string b = LeerTextoModo9(0x02);
+                if (vistos.Contains(b)) return b;
+                if (b.Length == 17) vistos.Add(b);
+            }
+            dudoso = vistos.Count > 1;
+            return a;
         }
 
         public List<Prueba06> LeerModo06()
@@ -428,10 +493,26 @@ namespace McKayCarScan
             }
             foreach (int mid in mids)
             {
-                foreach (var m in elm.Pedir("06" + mid.ToString("X2"), 2000))
-                    res.AddRange(Modo06.Desde(m.Datos));
+                var a = LeerPruebas(mid);
+                if (a.Exists(EsMala))
+                {
+                    // Una prueba que da mal se pide de nuevo: si no sale igual, una tercera desempata
+                    var b = LeerPruebas(mid);
+                    if (b.Count > 0 && Firma(b) != Firma(a)) { var c = LeerPruebas(mid); if (c.Count > 0 && (Firma(c) == Firma(b) || !c.Exists(EsMala))) a = c; }
+                }
+                res.AddRange(a);
             }
             return res;
+        }
+
+        static bool EsMala(Prueba06 p) { return !p.Pasa && !p.SinHacer || (p.EsConteoFallas && p.Valor >= Modo06.MuchasFallas); }
+        static string Firma(List<Prueba06> l) { string s = ""; foreach (var p in l) s += p.Tid + ":" + (EsMala(p) ? "mal " : "bien "); return s; }
+
+        List<Prueba06> LeerPruebas(int mid)
+        {
+            var l = new List<Prueba06>();
+            foreach (var m in elm.Pedir("06" + mid.ToString("X2"), 2000)) l.AddRange(Modo06.Desde(m.Datos));
+            return l;
         }
 
         public string LeerTextoModo9(int pid)
@@ -512,7 +593,8 @@ namespace McKayCarScan
             avisar("Leyendo la identificación del auto (VIN)...", 5);
             q.Poner("chasis", "encurso", "");
             int i0 = elm.Pedidos.Count;
-            rv.Vin = LeerTextoModo9(0x02);
+            bool vinDudoso;
+            rv.Vin = LeerChasis(out vinDudoso);
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
             Cerrar(q, "chasis", i0);
             // Se pasó el adaptador a otro auto sin desconectar (o la lista quedó a medias): se lee de nuevo qué ofrece este
@@ -523,6 +605,7 @@ namespace McKayCarScan
                 if (EcuMotor.Length == 0) { Thread.Sleep(300); m0 = elm.Pedir("0100", 5000); if (m0.Count > 0) LeerMapas(m0); }
             }
             if (rv.Vin.Length > 0) vinConectado = rv.Vin;
+            if (vinDudoso) q.Poner("chasis", "dudoso", "Llegó distinto cada vez que se preguntó. Comparalo con la cédula.");
             if (rv.Vin.Length > 0 && (rv.Vin.Length != 17 || rv.Vin.IndexOfAny(new[] { 'I', 'O', 'Q', ' ' }) >= 0)) q.Poner("chasis", "dudoso", "Llegó, pero no tiene la forma de un número de chasis. Comparalo con la cédula.");
             var cal = LeerTextoModo9(0x04);
             if (cal.Length > 0) rv.Calibraciones.Add(cal);
@@ -631,6 +714,8 @@ namespace McKayCarScan
                 if (!Soporta(pid)) continue;
                 var v = LeerPidMotor(pid);
                 if (v == null) continue;
+                // Un motor recalentado es grave: se pregunta de nuevo antes de decirlo
+                if (pid == 0x05 && v.Valor > 105) { var otra = LeerPidMotor(pid); if (otra != null && Math.Abs(otra.Valor - v.Valor) > 5) { var tercera = LeerPidMotor(pid); v = tercera ?? otra; } }
                 rv.Instantaneos.Add(v);
                 if (pid == 0x0C)
                 {
@@ -680,7 +765,7 @@ namespace McKayCarScan
 
         double PromedioMezcla(int corto, int largo)
         {
-            double c = Promedio(corto, 6), l = Promedio(largo, 1);
+            double c = Promedio(corto, 6), l = Promedio(largo, 3);
             if (double.IsNaN(c) && double.IsNaN(l)) return double.NaN;
             return (double.IsNaN(c) ? 0 : c) + (double.IsNaN(l) ? 0 : l);
         }
@@ -688,9 +773,14 @@ namespace McKayCarScan
         double Promedio(int pid, int veces)
         {
             if (!Soporta(pid)) return double.NaN;
-            double suma = 0; int n = 0;
-            for (int i = 0; i < veces; i++) { var v = LeerPidMotor(pid); if (v == null) break; suma += v.Valor; n++; }
-            return n == 0 ? double.NaN : suma / n;
+            var l = new List<double>();
+            for (int i = 0; i < veces; i++) { var v = LeerPidMotor(pid); if (v == null) break; l.Add(v.Valor); }
+            if (l.Count == 0) return double.NaN;
+            // El más alto y el más bajo no se cuentan: uno solo mal leído no puede torcer el resultado
+            l.Sort();
+            if (l.Count > 2) { l.RemoveAt(l.Count - 1); l.RemoveAt(0); }
+            double suma = 0; foreach (double x in l) suma += x;
+            return suma / l.Count;
         }
 
         // Cierra un paso mirando cómo salieron sus pedidos (de cada uno vale el último intento)

@@ -17,6 +17,12 @@ PARA USARLA CON UN AUTO
 4. La app conecta y revisa el auto sola. La patente, los km y las notas los
    podés escribir antes o después, y se agregan al informe.
 
+PARA MIRAR AUTOS SIN CONECTAR NADA
+En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
+los modelos, los años y los valores de 2025. Se busca escribiendo, se filtra
+arriba y se ordena tocando el título de cada columna.
+Debajo de cada auto dice si la foto es de ese modelo o de uno parecido.
+
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
 uno con fallas, uno con los errores recién borrados y un Nissan Versa con los datos

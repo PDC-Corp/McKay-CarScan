@@ -8,5 +8,9 @@ src={d[0]:d[2] for d in DIS}
 for l in F:
     f=os.path.join(sys.argv[1],src[l[0]]+'.png')
     if not os.path.exists(f): print('falta',l[0]); continue
-    im,l[3]=componer(Image.open(f).convert('RGBA'),250); im.save(AP+f'autos/{l[0]}.jpg',quality=88,subsampling=0)
+    o=np.array(Image.open(f).convert('RGBA')); a=o[...,3]
+    if (a[-1]>250).any() or (a[:,0]>250).any() or (a[:,-1]>250).any(): print('CORTADO',l[0])
+    al,an=a.shape; r=np.minimum(1,(al-1-np.arange(al))/90)[:,None]*np.minimum(1,np.minimum(np.arange(an),an-1-np.arange(an))/130)[None]   # la sombra se va apagando: si no, se ve el borde de la foto
+    o[...,3]=np.where(a>250,a,a*r*r*(3-2*r)).astype('uint8')
+    im,l[3]=componer(Image.fromarray(o),250); guardar(im,'autos',l[0])
 esc('autos.tsv','\n'.join('\t'.join(l) for l in cab+F)+'\n'); cual_es()

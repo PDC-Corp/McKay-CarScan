@@ -4,36 +4,19 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System.Threading;
 using System.Windows.Media;
 
 namespace McKayCarScan
 {
-    public class CartaAuto : INotifyPropertyChanged
+    public class CartaAuto
     {
         public string Id { get; set; }
         public string Titulo { get; set; }
         public string Pie { get; set; }
-        // La imagen se abre en segundo plano la primera vez que se la pide: la pantalla aparece enseguida
-        public event PropertyChangedEventHandler PropertyChanged;
-        ImageSource foto; int pedida;
-        public ImageSource Foto
-        {
-            get
-            {
-                if (foto == null && Interlocked.Exchange(ref pedida, 1) == 0)
-                    ThreadPool.QueueUserWorkItem(delegate
-                    {
-                        foto = Imagenes.Miniatura(Id);
-                        var h = PropertyChanged; if (h != null) h(this, new PropertyChangedEventArgs("Foto"));
-                    });
-                return foto;
-            }
-        }
+        public ImageSource Foto { get { return Imagenes.Miniatura(Id); } }
     }
 
     public class GrupoAutos

@@ -35,7 +35,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            lista.Clear(); reglas.Clear(); fotos.Clear(); lock (chicas) chicas.Clear();
+            lista.Clear(); reglas.Clear(); fotos.Clear(); chicas.Clear();
             // primero todas las imágenes: una regla de las aparte puede apuntar a una propia
             LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);
             foreach (var x in lista) if (x.Aparte) { LeerReglas(Path.Combine(carpeta, "disenos-ci.tsv")); break; }
@@ -147,25 +147,29 @@ namespace McKayCarScan
         }
 
         static readonly Dictionary<string, ImageSource> chicas = new Dictionary<string, ImageSource>();
-        // Imagen achicada para la galería: ocupa mucha menos memoria. Se puede pedir desde otro hilo.
+        // Imagen chica para la galería (carpeta mini): las grandes, todas juntas, ocuparían demasiada memoria
         public static ImageSource Miniatura(string id)
         {
-            lock (chicas)
+            ImageSource s;
+            if (chicas.TryGetValue(id, out s)) return s;
+            var a = Buscar(id);
+            if (a == null) return null;
+            string f = Path.Combine(Path.GetDirectoryName(a.Archivo), "mini", a.Id + ".jpg");
+            s = Abrir(File.Exists(f) ? f : a.Archivo);
+            if (s != null) chicas[id] = s;
+            return s;
+        }
+
+        static ImageSource Abrir(string archivo)
+        {
+            if (!File.Exists(archivo)) return null;
+            try
             {
-                ImageSource s;
-                if (chicas.TryGetValue(id, out s)) return s;
-                var a = Buscar(id);
-                if (a == null || !File.Exists(a.Archivo)) return null;
-                try
-                {
-                    var b = new BitmapImage();
-                    b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 480; b.UriSource = new Uri(a.Archivo); b.EndInit(); b.Freeze();
-                    s = b;
-                }
-                catch (Exception) { return null; }
-                chicas[id] = s;
-                return s;
+                var b = new BitmapImage();
+                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(archivo); b.EndInit(); b.Freeze();
+                return b;
             }
+            catch (Exception) { return null; }    // imagen dañada: se usa el plano
         }
 
         public static ImageSource Foto(string id)
@@ -173,14 +177,9 @@ namespace McKayCarScan
             ImageSource s;
             if (fotos.TryGetValue(id, out s)) return s;
             var a = Buscar(id);
-            if (a == null || !File.Exists(a.Archivo)) return null;
-            try
-            {
-                var b = new BitmapImage();
-                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(a.Archivo); b.EndInit(); b.Freeze();
-                s = b;
-            }
-            catch (Exception) { return null; }    // imagen dañada: se usa el plano
+            if (a == null) return null;
+            s = Abrir(a.Archivo);
+            if (s == null) return null;
             fotos[id] = s;
             return s;
         }

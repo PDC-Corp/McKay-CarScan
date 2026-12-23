@@ -419,6 +419,14 @@ $c = New-Object McKayCarScan.CanalLento('sano', $true); $c.Secuencia('07', '7E8 
 $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Resultado -eq 'ok' -and $rv.Lectura.Nivel -eq 'ok') 'Si pide que espere y después contesta, da verde como corresponde'
 
+# En CAN el adaptador no manda la cuenta de control: una letra cambiada da un dato falso con buena pinta. Lo importante se lee dos veces.
+$c = New-Object McKayCarScan.CanalLento('sano', $true); $c.Secuencia('07', '7E8 04 47 01 03 01')
+$o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Resultado -eq 'ok' -and $rv.Codigos.Count -eq 0) 'Un error que aparece una sola vez y no se repite, no se muestra'
+$leidas = 0; $mal = [McKayCarScan.CanalSucio]::Simular(60, 0.05, [ref]$leidas)
+$mal | Select-Object -First 10 | ForEach-Object { Write-Host "      $_" }
+Test-Que ($mal.Count -eq 0 -and $leidas -gt 200) "Con lecturas dañadas no inventa nada ni da verde de más ($leidas revisiones, $($mal.Count) mal)"
+
 Write-Host '== 2l. Lo de un auto no pasa a otro'
 $carpetaAntes = [McKayCarScan.Historial]::Carpeta; [McKayCarScan.Historial]::Carpeta = Join-Path $env:TEMP 'carscan-historial'
 Remove-Item ([McKayCarScan.Historial]::Carpeta), ([McKayCarScan.Historial]::CarpetaPruebas) -Recurse -Force -ErrorAction SilentlyContinue
