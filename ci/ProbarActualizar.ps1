@@ -76,7 +76,7 @@ foreach ($trabado in 'version.txt', 'datos\fama.tsv', 'core\Viejo.cs') {
     New-Instalada $inst; if ($trabado -eq 'datos\fama.tsv') { [IO.File]::WriteAllText((Join-Path $inst $trabado), 'otra'); Write-Lista $inst }
     $antesM = Get-Mapa $inst; $h = [IO.File]::Open((Join-Path $inst $trabado), 'Open', 'Read', 'Read')
     try { $r = Invoke-Instalar $inst } finally { $h.Dispose() }
-    Test-Que ($r.Codigo -eq 1 -and $r.Aviso.StartsWith('mal') -and (Test-Iguales $antesM (Get-Mapa $inst))) "Con $trabado trabado no cambia nada: $($r.Aviso.Split("`t")[-1])"
+    Test-Que ($r.Codigo -eq 1 -and $r.Aviso -like "mal*otro programa está usando el archivo $(Split-Path $trabado -Leaf)*" -and (Test-Iguales $antesM (Get-Mapa $inst))) "Con $trabado trabado no cambia nada: $($r.Aviso.Split("`t")[-1])"
 }
 # Si la app no se cierra, no toca nada; si tarda un poco, espera
 New-Instalada $inst; $antesM = Get-Mapa $inst; $otro = Start-Process powershell.exe -ArgumentList '-NoProfile -Command Start-Sleep 60' -WindowStyle Hidden -PassThru

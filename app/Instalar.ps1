@@ -22,14 +22,24 @@ function Get-Lista([string]$Carpeta) {
 }
 function Get-Huella([string]$Archivo) { (Get-FileHash -LiteralPath $Archivo -Algorithm SHA256).Hash.ToLowerInvariant() }
 # El antivirus puede tener un archivo abierto un momento: se prueba varias veces
-function Invoke-Insistir([scriptblock]$Que) {
-    for ($i = 1; ; $i++) { try { & $Que; return } catch { if ($i -ge 8) { throw }; Start-Sleep -Milliseconds 350 } }
+function Invoke-Insistir([string]$Cual, [scriptblock]$Que) {
+    for ($i = 1; ; $i++) {
+        try { & $Que; return } catch {
+            if ($i -lt 8) { Start-Sleep -Milliseconds 350; continue }
+            $e = $_.Exception; while ($e -is [System.Management.Automation.RuntimeException] -and $e.InnerException) { $e = $e.InnerException }
+            $n = [IO.Path]::GetFileName($Cual)
+            if ($e -is [UnauthorizedAccessException]) { throw "Windows no dejó cambiar el archivo $n" }
+            if ($e -is [IO.IOException] -and ($e.HResult -band 0xFFFF) -in 32, 33) { throw "otro programa está usando el archivo $n" }
+            if ($e -is [IO.IOException] -and ($e.HResult -band 0xFFFF) -in 39, 112) { throw 'no hay lugar en el disco' }
+            throw
+        }
+    }
 }
 function Copy-Uno([string]$De, [string]$A) {
     [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($A))
-    Invoke-Insistir { [IO.File]::Copy($De, $A, $true) }
+    Invoke-Insistir $A { [IO.File]::Copy($De, $A, $true) }
 }
-function Remove-Uno([string]$Cual) { if ([IO.File]::Exists($Cual)) { Invoke-Insistir { [IO.File]::Delete($Cual) } } }
+function Remove-Uno([string]$Cual) { if ([IO.File]::Exists($Cual)) { Invoke-Insistir $Cual { [IO.File]::Delete($Cual) } } }
 
 $mal = ''; $antes = ''; $ahora = ''; $toco = $false
 try {
