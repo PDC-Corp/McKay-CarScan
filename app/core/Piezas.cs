@@ -44,6 +44,7 @@ namespace McKayCarScan
         static readonly HashSet<string> imagenes = new HashSet<string>();
         public static string Carpeta = "";
         public static int Cantidad { get { return tabla.Count; } }
+        public static int Imagenes { get { return imagenes.Count; } }
         public static IEnumerable<string> Codigos { get { return tabla.Keys; } }
 
         public static void Cargar(string carpeta)
