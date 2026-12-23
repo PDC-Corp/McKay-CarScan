@@ -5,7 +5,7 @@ import sys,os,unicodedata
 from comun import *
 from reglas_ci import MALAS,REGLAS,_id
 os.makedirs(AP+'autos-ci',exist_ok=True)
-usadas={l.split('|')[4] for l in REGLAS.split('\n')}; hay={}
+usadas={l.split('|')[4] for l in REGLAS.split('\n') if '|ci-' in l}; hay={}
 for ORI in sys.argv[1:]:
     for m in sorted(os.listdir(ORI)):
         if os.path.isdir(os.path.join(ORI,m)):

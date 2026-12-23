@@ -79,12 +79,15 @@ try {
     if (Test-Path $logo) { $ui.imgLogoBarra.Source = Get-Imagen $logo }
 } catch {}
 # Auto de la pantalla de inicio: se esconde si la ventana es angosta
-$fotoInicio = [McKayCarScan.Imagenes]::Foto('pickup-mediana-doble')
-if ($fotoInicio) {
-    $br = New-Object System.Windows.Media.ImageBrush $fotoInicio; $br.Stretch = 'UniformToFill'
+function Set-FotoInicio([string]$Id) {
+    $f = [McKayCarScan.Imagenes]::Foto($Id)
+    if (-not $f) { return }
+    $br = New-Object System.Windows.Media.ImageBrush $f; $br.Stretch = 'UniformToFill'
     [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($br, 'HighQuality')
     $ui.imgInicio.Background = $br
 }
+$InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
+Set-FotoInicio 'pickup-mediana-doble'
 $ui.pgInicio.Add_SizeChanged({ $ui.imgInicio.Visibility = if ($ui.pgInicio.ActualWidth -lt 660) { 'Collapsed' } else { 'Visible' } })
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
@@ -207,8 +210,12 @@ function Update-EstadoAuto {
         $ui.btnDesconectar.Visibility = 'Visible'
         $mods = @($o.NombreEcu.GetEnumerator() | ForEach-Object { "$($_.Value) ($($_.Key))" }) -join ', '
         $chip = if ($o.Chip) { $o.Chip } else { $o.Elm.Version }
+        $ui.txtInicioTitulo.Text = if ($o.EsRegistro) { 'Registro abierto' } elseif ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } else { 'Auto conectado' }
+        $ui.txtInicioTexto.Text = if ($o.EsRegistro) { 'En el menú de la izquierda están el resultado, los códigos y la ficha de ese auto.' } else { 'Ya está conectado. En el menú de la izquierda están el resultado, los códigos y los datos en vivo. Para revisar otro auto, pasá el adaptador y tocá Conectar.' }
+        if ($script:Revision -and $script:Revision.Auto.Reconocido) { Set-FotoInicio (Get-Forma $script:Revision) }
         $ui.txtConDetalle.Text = "Adaptador: $($o.Elm.Canal.Descripcion) · $chip`nProtocolo: $($o.Elm.ProtocoloTexto)`nComputadoras que contestaron: $mods`nBatería: $($o.Voltaje)"
     } else {
+        $ui.txtInicioTitulo.Text = $InicioTitulo; $ui.txtInicioTexto.Text = $InicioTexto; Set-FotoInicio 'pickup-mediana-doble'
         $ui.txtAutoNombre.Text = 'Sin conectar'
         $ui.txtAutoSub.Text = 'Enchufá el adaptador'
         $ui.bdAutoIco.Background = New-Pincel $Pal.GRAYT
@@ -334,6 +341,21 @@ function Show-Resultado($rv) {
         [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono }
     })
 }
+# Dónde va «Qué se encontró»: a la derecha del auto si hay lugar; si no, arriba. $SoloAuto: sin la lista, para la imagen del informe
+function Set-Diseno([bool]$SoloAuto = $false) {
+    $w = $ui.gdAuto.ActualWidth
+    if ($w -lt 50) { return }
+    $lado = -not $SoloAuto -and $w -ge 860
+    $c = $ui.gdAuto.ColumnDefinitions; $f = $ui.gdAuto.RowDefinitions
+    $c[0].Width = if ($lado) { '1.5*' } else { '*' }; $c[1].Width = if ($lado) { '16' } else { '0' }; $c[2].Width = if ($lado) { '*' } else { '0' }
+    $f[1].Height = if ($lado -or $SoloAuto) { '0' } else { '16' }
+    $ui.cdHallazgos.Visibility = if ($SoloAuto) { 'Collapsed' } else { 'Visible' }
+    [System.Windows.Controls.Grid]::SetColumn($ui.cdHallazgos, $(if ($lado) { 2 } else { 0 }))
+    [System.Windows.Controls.Grid]::SetRow($ui.cdAuto, $(if ($lado) { 0 } else { 2 }))
+    $ancho = if ($lado) { ($w - 16) * 0.6 } else { $w }
+    $ui.ccAuto.Height = [Math]::Min(430, [Math]::Max(230, $ancho * 0.5625))
+}
+$ui.gdAuto.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-Diseno } })
 # Resumen visual: dibujo del auto con zonas, tablero, mezcla, motor por cilindro y mapa de computadoras
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
 # Imagen del auto: la del modelo reconocido o, si no se sabe cuál es, una de la misma forma
@@ -370,7 +392,7 @@ function Show-Modelo($rv) {
         $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el VIN' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el VIN, pero no es seguro: si no es este, cambialo' } else { 'Modelo elegido por vos' })
         if ($a.Motor) { $partes += "Motor $($a.Motor)" }
         elseif ($a.MotoresPosibles.Count -gt 1) { $partes += "Motor: puede ser $(@($a.MotoresPosibles) -join ' o ')" }
-        if ($a.Cilindros -gt 0 -and -not $a.Motor) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
+        if ($a.Cilindros -gt 0 -and -not $a.Motor -and $a.MotoresPosibles.Count -le 1) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
         $ui.btnElegirModelo.Content = 'Cambiar el modelo'
         $ui.btnElegirModelo.Style = $Win.FindResource('BtnSm')
     } else {
@@ -501,7 +523,10 @@ function Show-Revision($rv) {
     $script:Revision = $rv
     Show-Resultado $rv
     Show-Visual $rv
+    # El informe ya trae la lista de lo que se encontró: en la imagen va solo el auto
+    Set-Diseno $true
     $png = ConvertTo-Png64 $ui.spVisual
+    Set-Diseno
     if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
     Set-Codigos $rv.Codigos
     Update-Ficha $rv
@@ -532,6 +557,7 @@ function Update-BotonesRevision {
     # Sin conexión puede que ya estés anotando el próximo auto: el botón dice a cuál se lo agrega
     $ui.btnGuardarDatos.Content = if ($conectado -or -not $script:Revision) { 'Agregar al informe' } else { "Agregar al informe del $(if ($script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'último auto' })" }
     $ui.txtRevisarBtn.Text = if ($script:Revision) { 'Revisar de nuevo' } else { 'Empezar la revisión' }
+    $ui.txtRevSub.Visibility = if ($script:Revision) { 'Collapsed' } else { 'Visible' }
     $ui.txtIrRevisar.Text = if ($script:Revision) { 'Ver el resultado' } else { 'Revisar este auto' }
 }
 # $APedido: tocaron el botón. Lo automático (Enter, Ver informe, PDF) solo vale con el auto conectado
@@ -680,7 +706,7 @@ function Find-Codigo([string]$Texto) {
     $ui.lstCodigos.ItemsSource = @(foreach ($i in $res) { ConvertTo-FilaCodigo $i 'Resultado de la búsqueda' })
     $ui.txtSinCodigos.Visibility = if ($res.Count) { 'Collapsed' } else { 'Visible' }
     $ui.txtSinCodigos.Text = "No encontré códigos con «$Texto»."
-    $ui.txtErrSub.Text = "Búsqueda: «$Texto» ($($res.Count) resultados). «Volver a leer» muestra los errores del auto."
+    $ui.txtErrSub.Text = "Búsqueda: «$Texto» ($(if ($res.Count -eq 1) { '1 resultado' } else { "$($res.Count) resultados" })). «Volver a leer» muestra los errores del auto."
     if ($res.Count) { $ui.lstCodigos.SelectedIndex = 0 }
 }
 $ui.txtBuscar.Add_TextChanged({ $ui.txtBuscarPh.Visibility = if ($ui.txtBuscar.Text) { 'Collapsed' } else { 'Visible' } })
@@ -1032,7 +1058,6 @@ function Update-Autos {
     $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }
     $ui.btnAutosLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
 }
-$Es = New-Object System.Globalization.CultureInfo 'es-AR'
 # Mientras se escribe se espera un momento, para no buscar en cada letra
 $RelojAutos = New-Object System.Windows.Threading.DispatcherTimer; $RelojAutos.Interval = [TimeSpan]::FromMilliseconds(220)
 $RelojAutos.Add_Tick({ $RelojAutos.Stop(); Update-Autos })
@@ -1538,11 +1563,14 @@ try {
     Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2) 'El historial guarda las revisiones'
     Save-Captura '10-historial'
     Write-Host '--- Autos: imágenes y listado de ARCA'
-    Show-Pagina 'navAutos'; Wait-Ui 1500
+    Show-Pagina 'navAutos'; Wait-Ui 2500
+    $sinFoto = @(foreach ($g in $ui.icAutos.ItemsSource) { foreach ($x in $g.Autos) { if (-not [McKayCarScan.Imagenes]::Miniatura($x.Id) -or -not $x.Foto) { $x.Id } } })
+    Test-Que ($sinFoto.Count -eq 0) "En la galería se ven todas las imágenes $($sinFoto -join ', ')"
     $total = 0; foreach ($g in $ui.icAutos.ItemsSource) { $total += $g.Autos.Count }
     Test-Que ($total -eq [McKayCarScan.Imagenes]::Todas.Count -and $ui.txtAutosSub.Text -like "$total imágenes de *") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
     Test-Que ($ui.txtSinImagen.Text -like 'Todavía sin imagen*') "$($ui.txtSinImagen.Text)"
-    Save-Captura '20-autos'
+    $ui.svFotos.ScrollToVerticalOffset(0); Save-Captura '20-autos'
+    $ui.svFotos.ScrollToVerticalOffset(1500); Save-Captura '20a-autos-abajo'; $ui.svFotos.ScrollToVerticalOffset(0)
     $ui.txtAutosBuscar.Text = 'hilux'; Wait-Ui 700
     $gh = @($ui.icAutos.ItemsSource)
     Test-Que ($gh.Count -eq 1 -and $gh[0].Titulo -eq 'Toyota Hilux' -and $gh[0].Cuenta -like '* imágenes') "Buscar «hilux» deja solo la Hilux: $($gh[0].Cuenta)"
@@ -1569,6 +1597,18 @@ try {
     Test-Que (@($ui.icAutos.ItemsSource).Count -gt 20) 'Vuelve a la galería completa'
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'
+    Write-Host '--- Ventana ancha: lo que se encontró va al lado del auto'
+    $an = $Win.Width; $al = $Win.Height; $Win.Width = 1400; $Win.Height = 900; Wait-Ui 300
+    Connect-Virtual 'fallas'; Show-Pagina 'navRevisar'; Wait-Ui 600
+    Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 2 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 0 -and $ui.cdHallazgos.ActualWidth -gt 250 -and $ui.cdHallazgos.Visibility -eq 'Visible') "Con lugar, va a la derecha ($([int]$ui.gdAuto.ActualWidth) de ancho)"
+    $ui.pgRevisar.ScrollToVerticalOffset(0); Save-Captura '22-ancha-arriba'
+    $ui.pgRevisar.ScrollToVerticalOffset(330); Save-Captura '22b-ancha-auto'
+    Show-Pagina 'navAutos'; Wait-Ui 500; Save-Captura '22c-ancha-autos'
+    Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-Captura '22d-ancha-inicio'
+    Show-Pagina 'navRevisar'; $Win.Width = 1000; Wait-Ui 500
+    Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 0 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 2) 'Si se achica la ventana, pasa arriba del auto'
+    $ui.pgRevisar.ScrollToVerticalOffset(150); Save-Captura '22e-angosta'
+    $Win.Width = $an; $Win.Height = $al; Wait-Ui 200
 } catch {
     $Fallas.Add("Error inesperado: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)")
     Write-Host $_

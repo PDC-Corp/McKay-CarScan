@@ -620,7 +620,7 @@ Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan') -Recurse -Force -ErrorA
 $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas-ci'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paqueteCi\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana con esas imágenes termina bien (código $($p.ExitCode))"
-foreach ($n in '6b-hilux-elegida', '6j-ci', '20', '6a-', '2-revision', '7-sano') { Get-ChildItem $env:CARSCAN_CAPTURAS -Filter "$n*.png" | ForEach-Object { Copy-Item $_.FullName (Join-Path $dist "capturas\ci-$($_.Name)") } }
+foreach ($n in '6b-hilux-elegida', '6j-ci', '20', '22', '6a-') { Get-ChildItem $env:CARSCAN_CAPTURAS -Filter "$n*.png" | ForEach-Object { Copy-Item $_.FullName (Join-Path $dist "capturas\ci-$($_.Name)") } }
 # La app no deja nada de las pruebas dentro del paquete
 Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial'), (Join-Path $env:LOCALAPPDATA 'McKayCarScan\historial-pruebas') -Recurse -Force -ErrorAction SilentlyContinue
 

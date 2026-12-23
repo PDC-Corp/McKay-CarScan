@@ -20,7 +20,7 @@ Chevrolet|S10|2005-2011:2008;2012-2023:2015;0:2015;*:2015
 Chevrolet|Spin|*:2015
 Chevrolet|Tracker|2013-2019:2015;2020-hoy:2021;0:2021
 Citroën|Berlingo|*:2006
-Citroën|C3|2005-2011:2008
+Citroën|C3|2005-2011:2008;2022-hoy:@auto5-c3
 Fiat|Cronos|*:2021
 Fiat|Palio|2005-2011:2008;2012-hoy:2014;0:2008
 Fiat|Siena|2005-2012:2008;2013-hoy:Grand Siena 2014;0:2008
@@ -35,7 +35,7 @@ Ford|Ranger|2012-2015:2014;2016-2022:2018;2023-hoy:2024;0:2018;*:2014
 Honda|Fit|*:2011
 Honda|HR-V|2015-2021:2019;0:2019;*:2019
 Jeep|Renegade|*:2018
-Jeep|Compass|*:2018
+Jeep|Compass|2021-hoy:@suv-mediana;*:2018
 Nissan|Frontier|2016-hoy:2018;0:2018;*:2018
 Nissan|Kicks|*:2019
 Peugeot|2008|2013-2023:2016;0:2016;*:2016
@@ -53,7 +53,7 @@ Toyota|Corolla|2005-2007:2006;2008-2013:2010;2014-2019:2016;2020-hoy:2021;0:2016
 Toyota|Corolla Cross|*:2022
 Toyota|Etios/sedan|*:2015
 Toyota|Hilux|2005-2011:2006;2012-2015:2010;2016-2020:2018;2021-hoy:2022;0:2018
-Toyota|SW4|2016-hoy:2018;0:2018;*:2018
+Toyota|SW4|2016-2020:2018;2021-hoy:@suv-grande;*:2018
 Volkswagen|Bora|*:2004
 Volkswagen|Golf|*:2017
 Chevrolet|Agile|*:2012
@@ -83,6 +83,10 @@ Peugeot|3008|*:=Jeep Compass 2018
 Renault|Alaskan|*:=Nissan Frontier 2018
 Renault|Oroch|*:=Fiat Toro 2018
 Renault|Stepway|2005-2014:Sandero 2010;*:Sandero 2018
+Fiat|Pulse|*:@auto5-argo
+Fiat|Fastback|*:@auto5-argo
+Ford|Ka sedán|*:@auto5-ka
+Toyota|Yaris/hatchback|*:@auto5-etios
 Toyota|Yaris/sedan|*:Etios 2015
 Toyota|Yaris Cross|*:Corolla Cross 2022'''
 import re,unicodedata
@@ -91,7 +95,7 @@ _o=[]
 for l in _R.split('\n'):
     ma,mo,r=l.split('|'); mo,_,ca=mo.partition('/')
     for q in r.split(';'):
-        a,v=q.split(':'); _o.append('|'.join([ma,mo,a,ca or '*',_id(v[1:] if v[0]=='=' else ma+' '+(v if re.search('[A-Za-z]| ',v) else mo+' '+v))]))
+        a,v=q.split(':'); _o.append('|'.join([ma,mo,a,ca or '*',v[1:] if v[0]=='@' else _id(v[1:] if v[0]=='=' else ma+' '+(v if re.search('[A-Za-z]| ',v) else mo+' '+v))]))
 REGLAS='\n'.join(_o)
 
 # Qué auto es de verdad cada imagen: nombre -> marca|modelo de la lista|carrocería|años de esa forma|aclaración. Años aproximados.

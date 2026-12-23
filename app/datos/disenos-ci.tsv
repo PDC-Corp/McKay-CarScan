@@ -46,6 +46,7 @@ Chevrolet	Tracker	2020-hoy	*	ci-chevrolet-tracker-2021
 Chevrolet	Tracker	0	*	ci-chevrolet-tracker-2021
 Citroën	Berlingo	*	*	ci-citroen-berlingo-2006
 Citroën	C3	2005-2011	*	ci-citroen-c3-2008
+Citroën	C3	2022-hoy	*	auto5-c3
 Fiat	Cronos	*	*	ci-fiat-cronos-2021
 Fiat	Palio	2005-2011	*	ci-fiat-palio-2008
 Fiat	Palio	2012-hoy	*	ci-fiat-palio-2014
@@ -83,6 +84,7 @@ Honda	HR-V	2015-2021	*	ci-honda-hr-v-2019
 Honda	HR-V	0	*	ci-honda-hr-v-2019
 Honda	HR-V	*	*	ci-honda-hr-v-2019
 Jeep	Renegade	*	*	ci-jeep-renegade-2018
+Jeep	Compass	2021-hoy	*	suv-mediana
 Jeep	Compass	*	*	ci-jeep-compass-2018
 Nissan	Frontier	2016-hoy	*	ci-nissan-frontier-2018
 Nissan	Frontier	0	*	ci-nissan-frontier-2018
@@ -121,8 +123,8 @@ Toyota	Hilux	2012-2015	*	ci-toyota-hilux-2010
 Toyota	Hilux	2016-2020	*	ci-toyota-hilux-2018
 Toyota	Hilux	2021-hoy	*	ci-toyota-hilux-2022
 Toyota	Hilux	0	*	ci-toyota-hilux-2018
-Toyota	SW4	2016-hoy	*	ci-toyota-sw4-2018
-Toyota	SW4	0	*	ci-toyota-sw4-2018
+Toyota	SW4	2016-2020	*	ci-toyota-sw4-2018
+Toyota	SW4	2021-hoy	*	suv-grande
 Toyota	SW4	*	*	ci-toyota-sw4-2018
 Volkswagen	Bora	*	*	ci-volkswagen-bora-2004
 Volkswagen	Golf	*	*	ci-volkswagen-golf-2017
@@ -158,5 +160,9 @@ Renault	Alaskan	*	*	ci-nissan-frontier-2018
 Renault	Oroch	*	*	ci-fiat-toro-2018
 Renault	Stepway	2005-2014	*	ci-renault-sandero-2010
 Renault	Stepway	*	*	ci-renault-sandero-2018
+Fiat	Pulse	*	*	auto5-argo
+Fiat	Fastback	*	*	auto5-argo
+Ford	Ka sedán	*	*	auto5-ka
+Toyota	Yaris	*	hatchback	auto5-etios
 Toyota	Yaris	*	sedan	ci-toyota-etios-2015
 Toyota	Yaris Cross	*	*	ci-toyota-corolla-cross-2022

@@ -231,8 +231,8 @@
                   <Border x:Name="imgInicio" Width="400" HorizontalAlignment="Right" CornerRadius="0,16,16,0"/>
                   <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="330">
                     <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
-                    <TextBlock Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                    <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,8,0,0" Text="Enchufalo en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola."/>
+                    <TextBlock x:Name="txtInicioTitulo" Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="txtInicioTexto" Style="{StaticResource Mute}" FontSize="13" Margin="0,8,0,0" Text="Enchufalo en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola."/>
                     <TextBlock Foreground="{{OK}}" FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
                   </StackPanel>
                 </Grid>
@@ -326,7 +326,7 @@
           <ScrollViewer x:Name="pgRevisar" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
             <StackPanel Margin="28,22,28,20">
               <TextBlock Text="Revisar auto usado" Style="{StaticResource H1}"/>
-              <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Lee todo lo que el auto informa y te dice si hay algo para preocuparse: errores, luz de falla, si borraron los errores hace poco, km y batería."/>
+              <TextBlock x:Name="txtRevSub" Style="{StaticResource Mute}" FontSize="13" Margin="0,4,0,0" Text="Lee todo lo que el auto informa y te dice si hay algo para preocuparse: errores, luz de falla, si borraron los errores hace poco, km y batería."/>
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
                   <Grid>
@@ -410,10 +410,20 @@
                   </Grid>
                 </Border>
                 <StackPanel x:Name="spVisual">
-                    <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
+                  <!-- En una ventana ancha, los hallazgos van a la derecha del auto; en una angosta, arriba (ver Set-Diseno) -->
+                  <Grid x:Name="gdAuto" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="0"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ContentControl x:Name="cdHallazgos" Style="{StaticResource Card}" Padding="0,8" VerticalAlignment="Top">
+                      <StackPanel>
+                        <TextBlock Text="Qué se encontró" Style="{StaticResource H2}" Margin="18,6,18,8"/>
+                        <ItemsControl x:Name="icHallazgos" ItemTemplate="{StaticResource TplHallazgo}"/>
+                      </StackPanel>
+                    </ContentControl>
+                    <ContentControl x:Name="cdAuto" Grid.Row="2" Style="{StaticResource Card}" VerticalAlignment="Top">
                       <StackPanel>
                         <Grid>
-                          <StackPanel Margin="0,0,170,0">
+                          <StackPanel Margin="0,0,150,0">
                             <TextBlock Text="El auto" Style="{StaticResource H2}"/>
                             <TextBlock x:Name="txtModelo" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"/>
                             <TextBlock x:Name="txtModeloComo" Style="{StaticResource Mute}" FontSize="12.5" Margin="0,2,0,0"/>
@@ -466,6 +476,7 @@
                         <TextBlock x:Name="txtImagenDe" Style="{StaticResource Mute}" FontSize="11.5" Margin="0,2,0,0"/>
                       </StackPanel>
                     </ContentControl>
+                  </Grid>
                   <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                       <ContentControl Style="{StaticResource Card}">
@@ -500,12 +511,6 @@
                     </ContentControl>
                   </Grid>
                 </StackPanel>
-                <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0" Padding="0,8">
-                  <StackPanel>
-                    <TextBlock Text="Qué se encontró" Style="{StaticResource H2}" Margin="18,6,18,8"/>
-                    <ItemsControl x:Name="icHallazgos" ItemTemplate="{StaticResource TplHallazgo}"/>
-                  </StackPanel>
-                </ContentControl>
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
@@ -728,7 +733,7 @@
               <WrapPanel>
                 <Grid Width="230" Margin="0,0,8,6">
                   <TextBox x:Name="txtAutosBuscar" Style="{StaticResource Campo}" Height="34"/>
-                  <TextBlock x:Name="txtAutosPh" Text="Buscar (ej. golf)" Foreground="{{MUTE}}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0"/>
+                  <TextBlock x:Name="txtAutosPh" Text="Buscar (ej. golf)" Foreground="{{MUTE}}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="19,0,0,0"/>
                 </Grid>
                 <ComboBox x:Name="cbAutosMarca" Width="170" Margin="0,0,8,6"/>
                 <ComboBox x:Name="cbArcaModelo" Width="170" Margin="0,0,8,6"/>
@@ -740,10 +745,12 @@
             <ScrollViewer x:Name="svFotos" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <StackPanel>
                 <ItemsControl x:Name="icAutos" Focusable="False">
+                  <!-- los modelos con una sola imagen van uno al lado del otro -->
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <StackPanel Margin="0,0,0,16">
-                        <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
+                      <StackPanel Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal" Margin="2,0,10,8">
                           <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold"/>
                           <Border Background="{{CHIP}}" CornerRadius="7" Padding="8,2" Margin="10,0,0,0"><TextBlock Text="{Binding Cuenta}" FontSize="12" Foreground="{{MUTE}}"/></Border>
                         </StackPanel>
@@ -753,7 +760,7 @@
                             <DataTemplate>
                               <Border Width="226" Background="{{SRF}}" CornerRadius="12" Margin="0,0,10,10" Padding="0,0,0,10">
                                 <StackPanel>
-                                  <Image Source="{Binding Foto, IsAsync=True}" Width="226" Height="127" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                  <Image Source="{Binding Foto}" Width="226" Height="127" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                   <TextBlock Text="{Binding Titulo}" FontSize="13" FontWeight="SemiBold" Margin="12,8,12,0" TextWrapping="Wrap"/>
                                   <TextBlock Text="{Binding Pie}" FontSize="11.5" Foreground="{{MUTE}}" Margin="12,2,12,0"/>
                                 </StackPanel>
@@ -773,18 +780,21 @@
                 <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <DataGrid x:Name="dgArca" Style="{StaticResource Planilla}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="110"/>
-                    <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="120"/>
-                    <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="*" MinWidth="170"/>
-                    <DataGridTextColumn Header="Carrocería" Binding="{Binding Carroceria}" Width="150"/>
-                    <DataGridTextColumn Header="Desde" Binding="{Binding Desde}" Width="62"/>
-                    <DataGridTextColumn Header="Hasta" Binding="{Binding Hasta}" Width="62"/>
-                    <DataGridTextColumn Header="Valor" Binding="{Binding ValorTexto}" SortMemberPath="Valor" Width="120"/>
-                    <DataGridTextColumn Header="Del año" Binding="{Binding AnioValorTexto}" SortMemberPath="AnioValor" Width="70"/>
+                    <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" Width="98"/>
+                    <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="98"/>
+                    <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="*" MinWidth="150">
+                      <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="ToolTip" Value="{Binding Version}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Carrocería" Binding="{Binding Carroceria}" Width="128">
+                      <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="ToolTip" Value="{Binding Carroceria}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Años" Binding="{Binding Anios}" SortMemberPath="Desde" Width="96"/>
+                    <DataGridTextColumn Header="Valor" Binding="{Binding ValorTexto}" SortMemberPath="Valor" Width="112"/>
+                    <DataGridTextColumn Header="Año" Binding="{Binding AnioValorTexto}" SortMemberPath="AnioValor" Width="58"/>
                   </DataGrid.Columns>
                 </DataGrid>
                 <TextBlock x:Name="txtArcaVacio" Style="{StaticResource Mute}" FontSize="13" Margin="16,48,16,0" Visibility="Collapsed" Text="No hay ninguna versión con esos filtros."/>
-                <TextBlock Grid.Row="1" Style="{StaticResource Mute}" FontSize="11.5" TextWrapping="Wrap" Margin="14,8,14,6" Text="Lista oficial de ARCA para Bienes Personales, período 2025. El valor es el fiscal, en pesos: no es el precio de mercado. Tocá el título de una columna para ordenar."/>
+                <TextBlock Grid.Row="1" Style="{StaticResource Mute}" FontSize="11.5" TextWrapping="Wrap" Margin="14,8,14,6" Text="Lista oficial de ARCA para Bienes Personales, período 2025. El valor es el fiscal, en pesos, y «Año» dice de cuándo es: no es el precio de mercado. Tocá el título de una columna para ordenar."/>
               </Grid>
             </ContentControl>
           </Grid>

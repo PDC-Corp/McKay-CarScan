@@ -4,19 +4,36 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Windows.Media;
 
 namespace McKayCarScan
 {
-    public class CartaAuto
+    public class CartaAuto : INotifyPropertyChanged
     {
         public string Id { get; set; }
         public string Titulo { get; set; }
         public string Pie { get; set; }
-        public ImageSource Foto { get { return Imagenes.Miniatura(Id); } }   // se pide en segundo plano (IsAsync)
+        // La imagen se abre en segundo plano la primera vez que se la pide: la pantalla aparece enseguida
+        public event PropertyChangedEventHandler PropertyChanged;
+        ImageSource foto; int pedida;
+        public ImageSource Foto
+        {
+            get
+            {
+                if (foto == null && Interlocked.Exchange(ref pedida, 1) == 0)
+                    ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        foto = Imagenes.Miniatura(Id);
+                        var h = PropertyChanged; if (h != null) h(this, new PropertyChangedEventArgs("Foto"));
+                    });
+                return foto;
+            }
+        }
     }
 
     public class GrupoAutos
@@ -37,6 +54,7 @@ namespace McKayCarScan
         public long Valor { get; set; }          // del año elegido o, si no, el más nuevo que tenga
         public int AnioValor { get; set; }
         public string ValorTexto { get { return Valor > 0 ? "$ " + Valor.ToString("N0", Catalogo.Es) : "—"; } }
+        public string Anios { get { return Desde == Hasta ? Desde.ToString() : Desde + " - " + Hasta; } }
         public string AnioValorTexto { get { return AnioValor > 0 ? AnioValor.ToString() : ""; } }
         internal long[] Valores; internal string Clave;
         internal long ValorDe(int anio) { int i = Catalogo.UltimoAnio - anio; return i >= 0 && i < Valores.Length ? Valores[i] : 0; }

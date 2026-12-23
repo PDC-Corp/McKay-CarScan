@@ -36,8 +36,10 @@ namespace McKayCarScan
         public static void Cargar(string carpeta)
         {
             lista.Clear(); reglas.Clear(); fotos.Clear(); lock (chicas) chicas.Clear();
-            Leer(carpeta, "autos-ci", "disenos-ci.tsv", true);
-            Leer(carpeta, "autos", "disenos.tsv", false);
+            // primero todas las imágenes: una regla de las aparte puede apuntar a una propia
+            LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);
+            foreach (var x in lista) if (x.Aparte) { LeerReglas(Path.Combine(carpeta, "disenos-ci.tsv")); break; }
+            LeerReglas(Path.Combine(carpeta, "disenos.tsv"));
             string f = Path.Combine(carpeta, "cual-es.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -51,7 +53,7 @@ namespace McKayCarScan
                 }
         }
 
-        static void Leer(string carpeta, string cual, string tabla, bool aparte)
+        static void LeerImagenes(string carpeta, string cual, bool aparte)
         {
             string f = Path.Combine(carpeta, cual + ".tsv");
             if (File.Exists(f))
@@ -69,12 +71,15 @@ namespace McKayCarScan
                     }
                     lista.Add(a);
                 }
-            f = Path.Combine(carpeta, tabla);
+        }
+
+        static void LeerReglas(string f)
+        {
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
                 {
                     var p = l.Split('\t');
-                    if (p.Length >= 5 && !l.StartsWith("#") && (!aparte || Buscar(p[4]) != null)) reglas.Add(p);
+                    if (p.Length >= 5 && !l.StartsWith("#") && Buscar(p[4]) != null) reglas.Add(p);
                 }
         }
 
