@@ -1,0 +1,12 @@
+name: Desenchufe
+on:
+  push:
+    branches: [diagnostico-0.9]
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: .\ci\Desenchufe.ps1
