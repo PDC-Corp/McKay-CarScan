@@ -89,6 +89,7 @@ namespace McKayCarScan
             foreach (var x in MalaFama.Todos)
             {
                 bool si = false;
+                if (x.Motor.Length == 0) mal.Add(x.Id + ": falta qué motores");
                 for (int y = x.Desde; y <= x.Hasta && !si; y++) foreach (var m in Modelos.MotoresDe(x.Marca, x.Modelo))
                 {
                     var rv = new Revision { AnioModelo = y.ToString(), Combustible = m.Combustible == "diesel" ? "Diésel" : "Nafta", Auto = new AutoReconocido { Marca = x.Marca, Modelo = x.Modelo, Motor = m.Texto } };
