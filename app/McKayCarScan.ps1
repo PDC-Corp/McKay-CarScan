@@ -95,9 +95,15 @@ function Set-FotoInicio([string]$Id) {
 }
 $InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
 Set-FotoInicio 'pickup-mediana-doble'
-$ui.pgInicio.Add_SizeChanged({ $ui.imgInicio.Visibility = if ($ui.pgInicio.ActualWidth -lt 660) { 'Collapsed' } else { 'Visible' } })
+function Update-Portada {
+    $con = $ui.pgInicio.ActualWidth -ge 660
+    $ui.imgInicio.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
+    # Con poco lugar el texto se angosta, para no quedar arriba del auto (que empieza un poco después del borde de la imagen)
+    $ui.spInicioTexto.MaxWidth = if ($con) { [Math]::Max(240, [Math]::Min(350, $ui.pgInicio.ActualWidth - 56 - $ui.imgInicio.ActualWidth)) } else { 520 }
+}
+$ui.pgInicio.Add_SizeChanged({ Update-Portada })
 # La foto conserva su forma aunque el cartel crezca: así nunca sale cortada
-$ui.imgInicio.Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { $ui.imgInicio.Width = [Math]::Min(460, $ui.imgInicio.ActualHeight * 16 / 9) } })
+$ui.imgInicio.Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { $ui.imgInicio.Width = [Math]::Min(460, $ui.imgInicio.ActualHeight * 16 / 9) }; Update-Portada })
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
 $ui.txtFechaHoy.Text = (Get-Date).ToString("dddd d 'de' MMMM", $es)
@@ -1065,7 +1071,7 @@ $ui.btnVivo.Add_Click({
 })
 
 # Batería al arrancar: mide la tensión seguido mientras la persona le da arranque
-$InstruccionesBateria = 'Con el motor apagado y el contacto puesto, tocá «Empezar». Cuando la app te avise, dale arranque y dejalo en marcha. Si está frío, mejor: es cuando más se le exige.'
+$InstruccionesBateria = 'Con el motor apagado y el contacto puesto, tocá «Empezar la prueba». Cuando la app te avise, dale arranque y dejalo en marcha. Si está frío, mejor: es cuando más se le exige.'
 $GraficoBateria = New-Object McKayCarScan.GraficoArranque
 $ui.ccBateria.Content = $GraficoBateria
 function Reset-Bateria {
@@ -1073,7 +1079,7 @@ function Reset-Bateria {
     $ui.txtBatTitulo.Text = 'Batería al arrancar'; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtBatTexto.Text = $InstruccionesBateria
     foreach ($x in 'txtBatPaso', 'pbBateria', 'ccBateria', 'ugBateria', 'btnBatFicha') { $ui[$x].Visibility = 'Collapsed' }
-    $ui.btnBatEmpezar.Content = 'Empezar'
+    $ui.btnBatEmpezar.Content = 'Empezar la prueba'
 }
 Reset-Bateria
 $ui.btnBateria.Add_Click({ $ui.bxBateria.Visibility = 'Visible'; $ui.svVivo.ScrollToTop() })
@@ -1103,7 +1109,7 @@ $ui.btnBatEmpezar.Add_Click({
     Reset-Bateria; $ui.bxBateria.Visibility = 'Visible'; $ui.txtBatPaso.Visibility = 'Visible'; $GraficoBateria.Poner($null)
     Start-Tarea ($Ses.ProbarBateria()) $ui.txtBatPaso $ui.pbBateria {
         param($t)
-        $ui.txtBatPaso.Visibility = 'Collapsed'; $ui.btnBatEmpezar.Content = 'Empezar'
+        $ui.txtBatPaso.Visibility = 'Collapsed'; $ui.btnBatEmpezar.Content = 'Empezar la prueba'
         if ($t.Error) { $ui.txtBatTexto.Text = $t.Error; $ui.ccBateria.Visibility = 'Collapsed'; return }
         if (-not $t.Resultado) { $ui.txtBatTexto.Text = "Prueba cancelada. $InstruccionesBateria"; $ui.ccBateria.Visibility = 'Collapsed'; return }
         Show-Bateria $t.Resultado

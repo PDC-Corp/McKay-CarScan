@@ -432,7 +432,7 @@ namespace McKayCarScan
                 var n = T(l.Nombre, 12, Paleta.Texto2, true); n.TextAlignment = TextAlignment.Center; n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(0, 4, 0, 0);
                 sp.Children.Add(n);
                 var est = l.Valor.Length > 0 ? T(l.Valor, 17, on ? col : Paleta.Texto, true) : T(on ? "Encendida" : nose ? "No se sabe" : "Apagada", 14, on ? col : nose ? Paleta.Mudo : "#3CC48E", true);
-                est.TextAlignment = TextAlignment.Center; sp.Children.Add(est);
+                est.TextAlignment = TextAlignment.Center; sp.Children.Add(new Viewbox { Child = est, StretchDirection = StretchDirection.DownOnly });      // con poco lugar se achica, no se corta
                 var f = T(l.Fuente, 11, Paleta.Mudo, false); f.TextAlignment = TextAlignment.Center; f.TextWrapping = TextWrapping.Wrap; f.Opacity = 0.85;
                 sp.Children.Add(f);
                 var marco = new Border { Child = sp, Padding = new Thickness(4, 8, 4, 8), Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(10), Background = Paleta.P(Paleta.Fondo, 0.6), BorderBrush = Paleta.P(nose ? "#38424C" : col, nose ? 1 : 0.8), BorderThickness = new Thickness(1), ToolTip = l.Detalle };
@@ -462,9 +462,9 @@ namespace McKayCarScan
         {
             string col = Paleta.Nivel(n.Nivel);
             c.Children.Add(new Line { X1 = x + ancho / 2, Y1 = y - 20, X2 = x + ancho / 2, Y2 = y, Stroke = Paleta.P(Paleta.Linea), StrokeThickness = 1.4 });
-            var b = new Border { Width = ancho, Height = 48, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1.4), Background = Paleta.P(col, 0.16), ToolTip = n.Detalle };
+            var b = new Border { Width = ancho, Height = 48, CornerRadius = new CornerRadius(8), BorderBrush = Paleta.P(col), BorderThickness = new Thickness(1.4), Background = Paleta.P(col, 0.16), ToolTip = n.Nombre + (n.Direccion.Length > 0 ? " (" + n.Direccion + ")" : "") + ": " + n.Detalle };
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 6, 0) };
-            sp.Children.Add(T(n.Nombre + (n.Direccion.Length > 0 ? " (" + n.Direccion + ")" : ""), 14, Paleta.Texto, true));
+            sp.Children.Add(T(n.Nombre, 14, Paleta.Texto, true));
             sp.Children.Add(T(n.Detalle, 13, col, false));
             b.Child = sp;
             En(c, b, x, y);

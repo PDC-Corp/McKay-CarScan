@@ -432,6 +432,7 @@ namespace McKayCarScan
         readonly ICanal canal;
         readonly Registrador reg;
         public CanalRegistrado(ICanal canal, Registrador reg) { this.canal = canal; this.reg = reg; }
+        public ICanal Dentro { get { return canal; } }
         public string Descripcion { get { return canal.Descripcion; } }
         public bool EsVirtual { get { return canal.EsVirtual; } }
         public bool EsRegistro { get { return canal.EsRegistro; } }

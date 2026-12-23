@@ -37,7 +37,7 @@ namespace McKayCarScan
         public static PruebaBateria Batear(string id, double reposo, double arranque, bool apaga)
         {
             var a = AutoVirtual.Crear(id); a.DemoraMs = 4; a.VoltReposo = reposo; a.VoltArranque = arranque; a.SeApagaAlArrancar = apaga;
-            using (var o = new Obd(new CanalVirtual(a))) { o.Conectar(null); o.Virtual = a; return o.ProbarBateria(delegate { }, delegate { return false; }, null); }
+            using (var o = new Obd(new CanalVirtual(a))) { o.Conectar(null); return o.ProbarBateria(delegate { }, delegate { return false; }, null); }
         }
 
         // Devuelve lo que salió mal

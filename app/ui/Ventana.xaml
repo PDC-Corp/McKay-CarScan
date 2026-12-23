@@ -150,7 +150,7 @@
         </Border>
         <StackPanel Grid.Column="1">
           <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding Sub}" Foreground="{{MUTE}}" FontSize="13"/>
+          <TextBlock Text="{Binding Sub}" Foreground="{{MUTE}}" FontSize="13" TextWrapping="Wrap"/>
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -278,7 +278,7 @@
               <Border Background="{{SRF}}" CornerRadius="16" MinHeight="222">
                 <Grid>
                   <Border x:Name="imgInicio" Width="400" HorizontalAlignment="Right" CornerRadius="0,16,16,0"/>
-                  <StackPanel Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="350">
+                  <StackPanel x:Name="spInicioTexto" Margin="24,20,24,20" HorizontalAlignment="Left" MaxWidth="350">
                     <TextBlock x:Name="txtFechaHoy" Style="{StaticResource Mute}"/>
                     <TextBlock x:Name="txtInicioTitulo" Text="Conectá el adaptador" Style="{StaticResource H1}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     <TextBlock x:Name="txtInicioTexto" Style="{StaticResource Mute}" FontSize="14" Margin="0,8,0,0" Text="Enchufalo en la ficha OBD del auto (suele estar abajo del volante), poné el contacto y tocá Conectar: la app conecta y revisa el auto sola."/>
@@ -841,7 +841,7 @@
                     <StackPanel><TextBlock Text="Ya en marcha" Style="{StaticResource Mute}"/><TextBlock x:Name="txtBatDespues" FontSize="22" FontWeight="SemiBold"/></StackPanel>
                   </UniformGrid>
                   <WrapPanel Margin="0,12,0,0">
-                    <Button x:Name="btnBatEmpezar" Style="{StaticResource BtnAcc}" Content="Empezar"/>
+                    <Button x:Name="btnBatEmpezar" Style="{StaticResource BtnAcc}" Content="Empezar la prueba"/>
                     <Button x:Name="btnBatFicha" Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" Tag="arranque:bateria" Margin="10,0,0,0" VerticalAlignment="Center"/>
                   </WrapPanel>
                 </StackPanel>

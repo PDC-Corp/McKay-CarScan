@@ -11,6 +11,7 @@
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
       <Setter Property="FontSize" Value="15.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="Mute" TargetType="TextBlock">

@@ -144,7 +144,7 @@ namespace McKayCarScan
             if (!p.SeVio)
             {
                 if (p.EnMarcha) Poner(p, "info", "Arrancó, pero no se llegó a ver la caída", "Fue demasiado rápido para este adaptador, o el motor ya estaba caliente y arrancó enseguida. Repetila con el motor frío." + carga, "sindato", "Faltan las mediciones del momento justo.");
-                else Poner(p, "info", "No se vio ningún arranque", "La tensión no se movió de " + V(p.Reposo) + ". Tocá «Empezar» y dale arranque recién cuando la app te avise.", "sindato", "No se midió ningún arranque.");
+                else Poner(p, "info", "No se vio ningún arranque", "La tensión no se movió de " + V(p.Reposo) + ". Empezá de nuevo y dale arranque recién cuando la app te avise.", "sindato", "No se midió ningún arranque.");
                 return;
             }
             string medida = "Bajó de " + V(p.Reposo) + " a " + V(p.Sostenida) + " mientras arrancaba" + (p.Minima < p.Sostenida - 0.15 ? " (lo más bajo, " + V(p.Minima) + ")" : "") + ".";
@@ -162,13 +162,15 @@ namespace McKayCarScan
 
     public partial class Obd
     {
-        public AutoVirtual Virtual;       // solo con un auto virtual: para que haga de cuenta que le dan arranque
+        // Solo con un auto virtual: para que haga de cuenta que le dan arranque
+        AutoVirtual Virtual { get { var r = elm.Canal as CanalRegistrado; var v = (r != null ? r.Dentro : elm.Canal) as CanalVirtual; return v == null ? null : v.Auto; } }
 
         // Pide el contador dos veces: si no sale igual, una tercera desempata
         void LeerArranques(Revision rv)
         {
             string pedido = "";
             var mapa = LeerCrudo("0900", 0x49, 0x00);
+            if (mapa == null && !NoSeGrabo("0900")) mapa = LeerCrudo("0900", 0x49, 0x00);      // un «no tengo» suelto puede ser un tropiezo de la conexión
             if (mapa != null && mapa.Length >= 2)
             {
                 if (elm.EsCan == false && mapa.Length == 5) mapa = Elm.Sub(mapa, 1, 4);      // en los viejos viene antes el número de mensaje
@@ -180,11 +182,11 @@ namespace McKayCarScan
             else if (elm.UltimaLectura == Lectura.Nada) { rv.ArranquesComo = "noinforma"; return; }
             else { rv.ArranquesComo = "fallo"; return; }
 
-            var vistos = new List<int>();
+            var vistos = new List<int>(); int nadas = 0;
             for (int i = 0; i < 3; i++)
             {
                 int n = LeerContadorArranques(pedido);
-                if (n < 0) { if (i == 0 && elm.UltimaLectura == Lectura.Nada) { rv.ArranquesComo = "noinforma"; return; } continue; }
+                if (n < 0) { if (elm.UltimaLectura == Lectura.Nada && ++nadas == 2) { rv.ArranquesComo = "noinforma"; return; } continue; }
                 if (vistos.Exists(delegate(int x) { return Math.Abs(x - n) <= 1; }))
                 {
                     if (n == 0 || n == 65535) { rv.ArranquesComo = "cero"; return; }
@@ -212,14 +214,14 @@ namespace McKayCarScan
             if (Virtual != null) Virtual.EmpezarArranque();
             avisar("Mirando que el motor esté apagado...", 5);
             var rpm = Soporta(0x0C) ? LeerPidMotor(0x0C) : null;
-            if (rpm != null && rpm.Valor > 300) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y tocá «Empezar» de nuevo.");
+            if (rpm != null && rpm.Valor > 300) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y empezá de nuevo.");
             avisar("Midiendo la batería antes de arrancar...", 10);
             int reinicios = elm.Reinicios;
             var reposo = new List<double>();
             for (int i = 0; i < 14 && reposo.Count < 8; i++) { double v = Bateria.DeTexto(elm.ComandoTexto("ATRV", 800)); if (!double.IsNaN(v)) reposo.Add(v); Thread.Sleep(25); }
             if (reposo.Count < 4) throw new Exception("Este adaptador no da la tensión de la batería: no se puede hacer la prueba.");
             reposo.Sort(); p.Reposo = reposo[reposo.Count / 2];
-            if (p.Reposo > 13.2 && Virtual == null) throw new Exception("Hay " + p.Reposo.ToString("N1", new CultureInfo("es-AR")) + " V: el motor parece estar en marcha. Apagalo, dejá el contacto puesto y tocá «Empezar» de nuevo.");
+            if (p.Reposo > 13.2 && Virtual == null) throw new Exception("Hay " + p.Reposo.ToString("N1", new CultureInfo("es-AR")) + " V: el motor parece estar en marcha. Apagalo, dejá el contacto puesto y empezá de nuevo.");
 
             var reloj = System.Diagnostics.Stopwatch.StartNew();
             double fin = double.NaN;

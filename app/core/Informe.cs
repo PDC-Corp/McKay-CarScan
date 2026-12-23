@@ -498,7 +498,6 @@ namespace McKayCarScan
                 }
             }
             var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
-            if (canal is CanalVirtual) o.Virtual = ((CanalVirtual)canal).Auto;
             try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); }); }
             catch { o.Dispose(); throw; }
             if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
