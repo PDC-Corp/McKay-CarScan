@@ -90,6 +90,7 @@ namespace McKayCarScan
             return Buscar(codigo);
         }
 
+        public static bool EsDeLaNorma(string codigo) { return tabla.ContainsKey(codigo); }
         public static IEnumerable<InfoCodigo> DeMarcas { get { return marcas.Values; } }
 
         static List<string> Lista(string s)

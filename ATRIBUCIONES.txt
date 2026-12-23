@@ -208,6 +208,11 @@ Toyota Corolla 2012  (sedan-corolla.jpg)
   el modelo 3D no se reparte).
   https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909
 
+IMÁGENES DE LAS PIEZAS (motor, escape, inyección, frenos...) Y SILUETA «SIN RECONOCER»
+Son propias: los modelos 3D están hechos para esta app con los programas de
+herramientas/piezas y se dibujaron con Blender. Llevan la misma licencia GPL-3.0.
+Son de ejemplo: no copian la pieza de ninguna marca.
+
 IMÁGENES DE CARIMAGERY (solo en la copia de Juan; no están en el repositorio)
 Imágenes por modelo y año de https://carimageryapi.com (MULTIFACTUUM S.R.L.).
 Son ilustraciones hechas por computadora, no fotos. Sus términos dejan mostrarlas

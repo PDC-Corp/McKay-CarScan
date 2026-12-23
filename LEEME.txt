@@ -25,6 +25,14 @@ PARA SABER MÁS DEL AUTO
 - El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
 
+QUÉ FALLA, PIEZA POR PIEZA
+- Al terminar la revisión se ve la imagen de cada pieza que el auto nombró, con la
+  parte que avisó en rojo o ámbar. En verde, la que controló y dio bien. En gris,
+  la que no dijo nada.
+- Si el auto no nombró ninguna, no hay imagen. Si falta la imagen de ese motor, lo
+  dice: nunca muestra una de otro.
+- Para verlas sin un auto: conectá el auto virtual "VW Vento 2017".
+
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
@@ -35,7 +43,7 @@ SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
 uno con fallas, uno con los errores recién borrados, uno con los km tocados y
 un Nissan Versa con los datos
-que se leyeron de un auto real. No se guardan en el historial.
+que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas. No se guardan en el historial.
 
 SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de

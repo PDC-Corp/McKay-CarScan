@@ -33,6 +33,10 @@ namespace McKayCarScan
         static readonly Dictionary<string, ImageSource> fotos = new Dictionary<string, ImageSource>();
         public static IList<AutoImagen> Todas { get { return lista; } }
 
+        // Cuando no se sabe qué auto es: una silueta sin marca (dibujo propio), nunca la imagen de un auto de verdad. No sale en la galería
+        public const string SinModelo = "sin-modelo";
+        static AutoImagen silueta;
+
         public static void Cargar(string carpeta)
         {
             Historial.ImagenDe = delegate(Revision r) { return De(r.Auto, Resumen.Carroceria(r, r.Adaptador)); };
@@ -41,6 +45,8 @@ namespace McKayCarScan
             LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);
             foreach (var x in lista) if (x.Aparte) { LeerReglas(Path.Combine(carpeta, "disenos-ci.tsv")); break; }
             LeerReglas(Path.Combine(carpeta, "disenos.tsv"));
+            string si = Path.Combine(carpeta, "autos", SinModelo + ".jpg"); var igual = Buscar("sedan-mediano");
+            silueta = igual == null || !File.Exists(si) ? null : new AutoImagen { Id = SinModelo, Etiqueta = "Sin reconocer", Modelo = "Silueta", Autor = "PDC", Licencia = "GPL-3.0", Archivo = si, Puntos = igual.Puntos };
             string f = Path.Combine(carpeta, "cual-es.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -87,7 +93,7 @@ namespace McKayCarScan
         public static AutoImagen Buscar(string id)
         {
             foreach (var a in lista) if (a.Id == id) return a;
-            return null;
+            return id == SinModelo && silueta != null ? silueta : null;
         }
 
         static bool AnioJusto(string anios, int anio)
@@ -132,8 +138,9 @@ namespace McKayCarScan
                 int anio; int.TryParse(a.Anio, out anio);
                 string id = DelModelo(a.Marca, a.Modelo, anio, a.Carroceria);
                 if (id.Length > 0) return id;
+                return DeLaForma(carroceria);
             }
-            return DeLaForma(carroceria);
+            return silueta != null ? SinModelo : DeLaForma(carroceria);
         }
 
         // Qué tanto se parece la imagen al auto: "exacto", "version" (mismo modelo, otra forma), "parecido" (otro modelo) o "" (no se sabe qué auto es)
@@ -161,7 +168,7 @@ namespace McKayCarScan
             return s;
         }
 
-        static ImageSource Abrir(string archivo)
+        internal static ImageSource Abrir(string archivo)
         {
             if (!File.Exists(archivo)) return null;
             try

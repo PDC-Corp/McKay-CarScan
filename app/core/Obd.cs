@@ -48,6 +48,7 @@ namespace McKayCarScan
         public string AnioModelo = "";
         public string Norma = "";
         public string Combustible = "";
+        public List<string> Sondas;                              // qué sondas lambda dice que tiene: "s11" = fila 1, sonda 1. null: no lo dijo
         public List<string> Calibraciones = new List<string>();
         public List<string> Computadoras = new List<string>();   // "7E8 Motor", "7E9 Caja"
         public double TensionBateria = double.NaN;
@@ -392,6 +393,18 @@ namespace McKayCarScan
                 if (m.Datos.Length >= 2 && m.Datos[0] == respuesta && (pid < 0 || m.Datos[1] == pid))
                     return Elm.Sub(m.Datos, pid < 0 ? 1 : 2, m.Datos.Length - (pid < 0 ? 1 : 2));
             return null;
+        }
+
+        // Qué sondas lambda tiene: dato 13 (dos filas de cuatro) o 1D (cuatro filas de dos). Se lee dos veces: de esto depende qué dibujo se muestra
+        List<string> LeerSondas()
+        {
+            int pid = Soporta(0x13) ? 0x13 : Soporta(0x1D) ? 0x1D : 0;
+            if (pid == 0) return null;
+            byte[] a = LeerCrudo(pid == 0x13 ? "0113" : "011D", 0x41, pid), b = LeerCrudo(pid == 0x13 ? "0113" : "011D", 0x41, pid);
+            if (a == null || b == null || a.Length == 0 || b.Length == 0 || a[0] != b[0] || a[0] == 0) return null;
+            var l = new List<string>(); int por = pid == 0x13 ? 4 : 2;
+            for (int i = 0; i < 8; i++) if ((a[0] & (1 << i)) != 0) l.Add("s" + (i / por + 1) + (i % por + 1));
+            return l;
         }
 
         // Junta lo que dicen todas las computadoras. Sin la del motor no vale: null = no se sabe
@@ -898,6 +911,8 @@ namespace McKayCarScan
 
             if (Soporta(0x1C)) { var d = LeerCrudo("011C", 0x41, 0x1C); if (d != null && d.Length > 0) rv.Norma = Pids.NormaObd(d[0]); }
             if (Soporta(0x51)) { var d = LeerCrudo("0151", 0x41, 0x51); if (d != null && d.Length > 0) rv.Combustible = Pids.TipoCombustible(d[0]); }
+
+            rv.Sondas = LeerSondas();
 
             avisar("Revisando la luz de falla y los autochequeos...", 20);
             q.Poner("luz", "encurso", "");

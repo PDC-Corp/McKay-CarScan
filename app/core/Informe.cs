@@ -130,12 +130,22 @@ namespace McKayCarScan
         }
 
         // Agrega al informe la imagen del resumen visual (la arma la ventana)
-        public static void AgregarImagen(string ruta, string pngBase64)
+        public static void AgregarImagen(string ruta, string pngBase64) { AgregarImagen(ruta, pngBase64, null, null, 0); }
+        // Al lado del auto, debajo de los km, van chicas hasta tres piezas de las que avisó falla: la imagen de cada una y su nombre
+        public static void AgregarImagen(string ruta, string pngBase64, string[] piezas, string[] nombres, int faltan)
         {
             if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta) || string.IsNullOrEmpty(pngBase64)) return;
             string html = File.ReadAllText(ruta, Encoding.UTF8);
             if (html.IndexOf("<!--VISUAL-->", StringComparison.Ordinal) < 0) return;
             html = html.Replace("<!--VISUAL-->", "<img alt=\"Resumen visual\" src=\"data:image/png;base64," + pngBase64 + "\" style=\"width:100%;border-radius:12px;background:#14181C\">");
+            if (piezas != null && piezas.Length > 0 && html.IndexOf("<!--PIEZAS-->", StringComparison.Ordinal) >= 0)
+            {
+                var sb = new StringBuilder("<div class=\"pz\">");
+                for (int i = 0; i < piezas.Length; i++) sb.Append("<div><img alt=\"\" src=\"data:image/png;base64,").Append(piezas[i]).Append("\">").Append(System.Net.WebUtility.HtmlEncode(nombres[i])).Append("</div>");
+                sb.Append("</div>");
+                sb.Append("<div class=\"pzp\">Piezas que nombró el auto").Append(faltan > 0 ? " (hay " + faltan + " más en la app)" : "").Append(". Dibujos de ejemplo.</div>");
+                html = html.Replace("<!--PIEZAS-->", sb.ToString());
+            }
             File.WriteAllText(ruta, html, new UTF8Encoding(true));
         }
 
@@ -170,7 +180,7 @@ namespace McKayCarScan
         static string Fondo(string nivel) { return nivel == "problema" ? "#FDECEA" : nivel == "atencion" ? "#FFF4E0" : nivel == "ok" ? "#E8F5E9" : "#ECEFF1"; }
 
         // El informe: una sola hoja, para llevar o mandar. Lo técnico queda en la ficha de la app
-        const string EstiloHoja = "<style>@page{size:A4;margin:11mm 12mm}*{box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:22px auto;max-width:780px;font-size:14.5px;line-height:1.38}h1{font-size:25px;margin:2px 0 3px;line-height:1.15}h2{font-size:15.5px;margin:15px 0 6px}.sub{color:#56606C;font-size:13.5px}.cab{display:flex;justify-content:space-between;gap:18px}.qr{width:128px;text-align:center;font-size:11.5px;color:#56606C;line-height:1.2;flex:none}.qr svg{width:128px;height:128px;display:block}.res{border-radius:12px;padding:12px 16px;margin:10px 0;font-size:20px;font-weight:700}.res small{display:block;font-size:13.5px;font-weight:400;color:#3A434D;margin-top:2px}.t4{display:flex;gap:8px}.t4>div{flex:1;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#3A434D}.t4 b{display:block;font-size:15.5px;line-height:1.2}.dos{display:flex;gap:14px;align-items:flex-start;margin-top:10px}.dos>*{flex:1.15;min-width:0}.dos>*:first-child{flex:1}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 7px;border-bottom:1px solid #E2E6EC;vertical-align:top;font-size:13.5px}th{color:#56606C;font-weight:600}ul{margin:0;padding-left:19px}li{margin:2px 0}.av{border-radius:8px;padding:6px 11px;margin:7px 0;font-size:13px}.pie{color:#7C8591;font-size:11.5px;margin-top:12px;border-top:1px solid #E2E6EC;padding-top:6px}@media print{body{margin:0;max-width:none;font-size:13.6px;line-height:1.32}h2{margin:11px 0 4px}td,th{padding:3px 6px;font-size:13px}.res{font-size:18px;padding:9px 13px;margin:8px 0}.pie{margin-top:8px}}</style>";
+        const string EstiloHoja = "<style>@page{size:A4;margin:11mm 12mm}*{box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2026;margin:22px auto;max-width:780px;font-size:14.5px;line-height:1.38}h1{font-size:25px;margin:2px 0 3px;line-height:1.15}h2{font-size:15.5px;margin:15px 0 6px}.sub{color:#56606C;font-size:13.5px}.cab{display:flex;justify-content:space-between;gap:18px}.qr{width:128px;text-align:center;font-size:11.5px;color:#56606C;line-height:1.2;flex:none}.qr svg{width:128px;height:128px;display:block}.res{border-radius:12px;padding:12px 16px;margin:10px 0;font-size:20px;font-weight:700}.res small{display:block;font-size:13.5px;font-weight:400;color:#3A434D;margin-top:2px}.t4{display:flex;gap:8px}.t4>div{flex:1;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#3A434D}.t4 b{display:block;font-size:15.5px;line-height:1.2}.dos{display:flex;gap:14px;align-items:flex-start;margin-top:10px}.dos>*{flex:1.15;min-width:0}.dos>*:first-child{flex:1}.pz{display:flex;gap:7px;margin-top:9px}.pz>div{flex:1;max-width:33%;font-size:11.5px;line-height:1.2;text-align:center;color:#3A434D}.pz img{display:block;width:100%;border-radius:8px;margin-bottom:3px;background:#15191D}.pzp{font-size:11px;color:#7C8591;margin-top:3px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 7px;border-bottom:1px solid #E2E6EC;vertical-align:top;font-size:13.5px}th{color:#56606C;font-weight:600}ul{margin:0;padding-left:19px}li{margin:2px 0}.av{border-radius:8px;padding:6px 11px;margin:7px 0;font-size:13px}.pie{color:#7C8591;font-size:11.5px;margin-top:12px;border-top:1px solid #E2E6EC;padding-top:6px}@media print{body{margin:0;max-width:none;font-size:13.6px;line-height:1.32}h2{margin:11px 0 4px}td,th{padding:3px 6px;font-size:13px}.res{font-size:18px;padding:9px 13px;margin:8px 0}.pie{margin-top:8px}}</style>";
 
         static string Titulo(Revision rv) { return rv.Auto.Reconocido ? rv.Auto.Titulo : rv.Marca.Length > 0 ? (rv.Marca + " " + rv.AnioModelo).Trim() : "Auto sin identificar"; }
         static string CortoErrores(Revision rv, out string nivel)
@@ -285,9 +295,10 @@ namespace McKayCarScan
             sb.Append("<table style=\"margin-top:5px\">");
             if (rv.KmTablero.Length > 0) { double an = Kilometros.Anotados(rv.KmTablero); Fila(sb, "Tablero (anotado)", double.IsNaN(an) ? rv.KmTablero : an.ToString("N0", ci) + " km"); }
             foreach (var k in rv.Kms) { if (k.Descartado || lugares.Contains(k.Lugar) || lugares.Count >= 6) continue; lugares.Add(k.Lugar); Fila(sb, k.Nombre, k.Km.ToString("N0", ci) + " km" + (k.Dudoso ? " (dudoso)" : k.Contra == "mas" ? " (más)" : k.Contra == "menos" ? " (menos)" : "")); }
-            sb.Append("</table></div></div>");
-
             var j = rv.Juntos();
+            // Con muchas fallas y muchos km no entran en la hoja: primero va lo escrito
+            sb.Append("</table>").Append(Math.Min(j.Count, 9) + lugares.Count <= 7 ? "<!--PIEZAS-->" : "").Append("</div></div>");
+
             sb.Append("<h2>Fallas</h2>");
             if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "<b>No se pudo leer: " + E(string.Join(", ", rv.FaltaLeer.ToArray())) + ".</b>" : "Las computadoras que contestaron no tienen fallas guardadas.");
             else

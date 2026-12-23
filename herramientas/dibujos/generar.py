@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MCKAY CARSCAN - genera los planos de los dibujos (auto, hatchback, pickup y motores) en app/datos/dibujos/.
+"""MCKAY CARSCAN - genera los planos de los dibujos (auto, hatchback, pickup...) en app/datos/dibujos/.
 
 Cada plano es una lista de figuras ya proyectadas en 3/4 (estilo "plano técnico"). La app (Dibujos.cs) las dibuja
 en el mismo orden y pinta las piezas marcadas con una zona (motor, caja, escape...) según lo que informó el auto.
@@ -259,122 +259,11 @@ def carroceria(nombre):
     return pl
 
 
-# ------------------------------------------------------------------ motor
-def solido(pl, estilo, zona, x0, y0, x1, y1, z0, z1):
-    """Caja maciza vista desde adelante, arriba y a la derecha: solo las caras que se ven."""
-    P = pl.p
-    pl.poly(estilo + '-techo', [P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], zona)
-    pl.poly(estilo + '-lado', [P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], zona)
-    pl.poly(estilo + '-frente', [P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], zona)
-
-
-def motor(cil):
-    paso = 48 if cil <= 4 else 40
-    largo = 44 + cil * paso
-    ox, oy, dx, dy = 30, 236, 80, -46
-    pl = Plano(ox, oy, dx, dy, largo + dx + 70, 272)
-    P = lambda x, y, z=0.0: pl.p(x, y, z)
-    pl.elipse('sombra', P(largo / 2, 4, 0.5), largo * 0.62, 18)
-    # admisión (del lado de allá): pleno y un tubo por cilindro hacia la tapa
-    solido(pl, 'macizo', '-', 18, -146, largo - 18, -132, 0.98, 1.16)
-    for i in range(cil):
-        x = 32 + i * paso
-        pl.linea('caño', [P(x, -140, 0.98), P(x, -146, 0.9), P(x, -150, 0.8)])
-    # cárter, bloque y tapa de cilindros
-    solido(pl, 'macizo', '-', 16, -26, largo - 16, 0, 0.18, 0.82)
-    solido(pl, 'macizo', '-', 0, -116, largo, -26, 0.0, 1.0)
-    solido(pl, 'macizo', '-', 4, -138, largo - 4, -116, 0.08, 0.92)
-    # tapa de válvulas con nervios
-    solido(pl, 'tapa', '-', 12, -154, largo - 12, -138, 0.2, 0.8)
-    for k in range(1, 6):
-        z = 0.2 + k * 0.6 / 6
-        pl.linea('detalle', [P(16, -154, z), P(largo - 16, -154, z)])
-    # bobinas (una por cilindro): se pintan según las fallas de ese cilindro
-    for i in range(cil):
-        x = 32 + i * paso
-        zc = 'cil%d' % (i + 1)
-        pl.poly('pieza', [P(x - 7, -154, 0.5), P(x + 7, -154, 0.5), P(x + 7, -172, 0.5), P(x - 7, -172, 0.5)], zc)
-        pl.elipse('pieza', P(x, -172, 0.5), 7, 3.2, zc)
-    # frente del motor: polea del cigüeñal, polea del árbol de levas y correa
-    fx = largo
-    pl.elipse('polea', P(fx, -46, 0.5), 11, 17)
-    pl.elipse('detalle', P(fx, -46, 0.5), 4, 6)
-    pl.elipse('polea', P(fx, -126, 0.5), 8, 12)
-    pl.linea('detalle', [P(fx, -63, 0.42), P(fx, -138, 0.44)])
-    pl.linea('detalle', [P(fx, -29, 0.58), P(fx, -114, 0.56)])
-    # cilindros en corte sobre la cara de acá: camisa, pistón con aros, biela y cigüeñal
-    for i in range(cil):
-        x = 32 + i * paso
-        zc = 'cil%d' % (i + 1)
-        pl.poly('cilindro', [P(x - 16, -104), P(x + 16, -104), P(x + 16, -46), P(x - 16, -46)], zc)
-        pl.poly('piston', [P(x - 14, -88), P(x + 14, -88), P(x + 14, -68), P(x - 14, -68)], zc)
-        pl.linea('detalle', [P(x - 14, -84), P(x + 14, -84)])
-        pl.linea('detalle', [P(x - 14, -80), P(x + 14, -80)])
-        pl.linea('biela', [P(x, -72), P(x + 5, -36)])
-        pl.ancla(zc, P(x, -96), 'abajo')
-    pl.linea('biela', [P(14, -36), P(largo - 6, -36)])
-    # múltiple de escape (del lado de acá, a la altura de la tapa)
-    for i in range(cil):
-        x = 32 + i * paso
-        pl.linea('caño', [P(x, -130, 0.0), P(x + 4, -124, -0.08)])
-    pl.linea('caño', [P(28, -122, -0.08), P(largo - 8, -122, -0.08), P(largo + 10, -108, -0.08)])
-    pl.guardar('motor%d' % cil)
-    return pl
-
-
-def motor_v(cil):
-    n = cil // 2
-    paso = 48
-    largo = 44 + n * paso
-    ox, oy, dx, dy = 40, 236, 90, -52
-    pl = Plano(ox, oy, dx, dy, largo + dx + 90, 280)
-    P = lambda x, y, z=0.0: pl.p(x, y, z)
-    pl.elipse('sombra', P(largo / 2, 4, 0.5), largo * 0.66, 20)
-    solido(pl, 'macizo', '-', 16, -26, largo - 16, 0, 0.2, 0.8)            # cárter
-    solido(pl, 'macizo', '-', 0, -96, largo, -26, 0.12, 0.88)              # bloque
-    # banco de allá: tapa de cilindros, tapa de válvulas y bobinas (cilindros n+1..2n)
-    solido(pl, 'macizo', '-', 4, -128, largo - 4, -96, 0.66, 1.12)
-    solido(pl, 'tapa', '-', 12, -142, largo - 12, -128, 0.72, 1.06)
-    for i in range(n):
-        x = 32 + i * paso
-        zc = 'cil%d' % (n + i + 1)
-        pl.poly('pieza', [P(x - 7, -142, 0.9), P(x + 7, -142, 0.9), P(x + 7, -158, 0.9), P(x - 7, -158, 0.9)], zc)
-        pl.elipse('pieza', P(x, -158, 0.9), 7, 3.2, zc)
-        pl.ancla(zc, P(x, -150, 0.9), 'arriba')
-    # admisión en el medio de la V
-    solido(pl, 'tapa', '-', 18, -122, largo - 18, -100, 0.4, 0.6)
-    # banco de acá (cilindros 1..n)
-    solido(pl, 'macizo', '-', 4, -128, largo - 4, -96, -0.12, 0.34)
-    solido(pl, 'tapa', '-', 12, -142, largo - 12, -128, -0.06, 0.28)
-    for k in range(1, 5):
-        z = -0.06 + k * 0.34 / 5
-        pl.linea('detalle', [P(16, -142, z), P(largo - 16, -142, z)])
-    for i in range(n):
-        x = 32 + i * paso
-        zc = 'cil%d' % (i + 1)
-        pl.poly('pieza', [P(x - 7, -142, 0.1), P(x + 7, -142, 0.1), P(x + 7, -158, 0.1), P(x - 7, -158, 0.1)], zc)
-        pl.elipse('pieza', P(x, -158, 0.1), 7, 3.2, zc)
-        # cilindros del banco de acá en corte sobre el bloque
-        pl.poly('cilindro', [P(x - 15, -90, 0.12), P(x + 15, -90, 0.12), P(x + 15, -40, 0.12), P(x - 15, -40, 0.12)], zc)
-        pl.poly('piston', [P(x - 13, -78, 0.12), P(x + 13, -78, 0.12), P(x + 13, -60, 0.12), P(x - 13, -60, 0.12)], zc)
-        pl.linea('biela', [P(x, -62, 0.12), P(x + 4, -32, 0.12)])
-        pl.ancla(zc, P(x, -84, 0.12), 'abajo')
-    pl.linea('biela', [P(14, -32, 0.12), P(largo - 6, -32, 0.12)])
-    # frente: poleas y correa
-    pl.elipse('polea', P(largo, -44, 0.5), 11, 17)
-    pl.elipse('polea', P(largo, -116, 0.15), 8, 11)
-    pl.elipse('polea', P(largo, -116, 0.9), 8, 11)
-    pl.linea('detalle', [P(largo, -60, 0.45), P(largo, -126, 0.18)])
-    pl.linea('detalle', [P(largo, -60, 0.55), P(largo, -126, 0.86)])
-    pl.guardar('motor%dv' % cil)
-    return pl
-
-
 # ------------------------------------------------------------------ vista previa (igual que la app)
 def previa(nombre, niveles, archivo):
     import cairocffi as cairo
     COL = {'problema': '#F2756A', 'atencion': '#E5A84A', 'ok': '#3CC48E', 'info': '#8F99A4'}
-    NOMBRES = {**{'cil%d' % i: 'Cil %d' % i for i in range(1, 13)}, 'motor': 'Motor', 'caja': 'Caja', 'escape': 'Escape y catalizador', 'tanque': 'Tanque (EVAP)', 'bateria': 'Batería',
+    NOMBRES = {'motor': 'Motor', 'caja': 'Caja', 'escape': 'Escape y catalizador', 'tanque': 'Tanque (EVAP)', 'bateria': 'Batería',
                'frenos': 'Frenos / ABS', 'airbag': 'Airbag', 'red': 'Red de módulos'}
 
     def rgb(h, a=1.0):
@@ -473,18 +362,9 @@ def previa(nombre, niveles, archivo):
 if __name__ == '__main__':
     for n in MODELOS:
         carroceria(n)
-    for c in (3, 4, 5, 6, 8):
-        motor(c)
-    for c in (6, 8):
-        motor_v(c)
     if len(sys.argv) > 1:
         out = sys.argv[1]
         niveles = dict(motor='problema', escape='atencion', caja='ok', tanque='ok', bateria='ok', red='ok', frenos='info', airbag='info')
         for n in MODELOS:
             previa(n, niveles, os.path.join(out, 'previa-%s.png' % n))
-        previa('motor4', {'cil1': 'ok', 'cil2': 'problema', 'cil3': 'ok', 'cil4': 'atencion'}, os.path.join(out, 'previa-motor4.png'))
-        previa('motor5', {'cil%d' % i: 'ok' for i in range(1, 6)}, os.path.join(out, 'previa-motor5.png'))
-        previa('motor6v', {**{'cil%d' % i: 'ok' for i in range(1, 7)}, 'cil5': 'problema'}, os.path.join(out, 'previa-motor6v.png'))
-        previa('motor3', {'cil%d' % i: 'ok' for i in range(1, 4)}, os.path.join(out, 'previa-motor3.png'))
-        previa('motor6', {'cil%d' % i: 'ok' for i in range(1, 7)}, os.path.join(out, 'previa-motor6.png'))
     print('planos generados en', SALIDA)

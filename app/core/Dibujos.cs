@@ -1,4 +1,4 @@
-﻿// MCKAY CARSCAN - Dibujos: auto en estilo "plano técnico", motor por cilindros, relojes, gráficos, tablero y mapa de computadoras.
+﻿// MCKAY CARSCAN - Dibujos: auto en estilo "plano técnico", piezas, relojes, gráficos, tablero y mapa de computadoras.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
 // Todo se dibuja con WPF a partir de los datos reales de la revisión; el auto usa una imagen de referencia (ver Imagenes.cs) y, si falta, el plano.
 // Necesita PresentationCore, PresentationFramework, WindowsBase y System.Xaml.
@@ -254,52 +254,114 @@ namespace McKayCarScan
             return new Viewbox { Child = c, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both };
         }
 
-        // ---------------------------------------------------------------- Motor ----
-        public static FrameworkElement Motor(int cilindros, bool enV, IDictionary<int, double> fallas, IDictionary<int, string> niveles)
+        // ---------------------------------------------------------------- Piezas ----
+        // Cada pieza es una imagen en gris (app\datos\piezas\*.jpg) y, encima, el recorte de cada parte de la que el auto dijo algo (verde, ámbar o rojo)
+        class Capa { public string Parte, Color; public double X, Y, W, H, Ax, Ay; }
+        class Lamina { public double W = 800, H = 624; public Rect Vista = new Rect(0, 0, 800, 624), Pantalla = Rect.Empty; public ImageSource Base; public List<Capa> Capas = new List<Capa>(); }
+        static readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina>();
+        static readonly Dictionary<string, ImageSource> recortes = new Dictionary<string, ImageSource>();
+
+        static ImageSource Recorte(string archivo)
         {
-            int usar = 8;
-            string plano;
-            if (enV && cilindros >= 6) { usar = cilindros <= 6 ? 6 : 8; plano = "motor" + usar + "v"; }
-            else
+            ImageSource s;
+            if (!recortes.TryGetValue(archivo, out s)) { s = Imagenes.Abrir(System.IO.Path.Combine(Piezas.Carpeta, archivo)); recortes[archivo] = s; }
+            return s;
+        }
+
+        static Lamina LeerLamina(string id)
+        {
+            Lamina l;
+            if (laminas.TryGetValue(id, out l)) return l;
+            l = new Lamina { Base = Recorte(id + ".jpg") };
+            string f = System.IO.Path.Combine(Piezas.Carpeta, id + ".txt");
+            if (l.Base == null || !System.IO.File.Exists(f)) return null;
+            var ci = CultureInfo.InvariantCulture;
+            foreach (var r in System.IO.File.ReadAllLines(f))
             {
-                foreach (int n in new[] { 3, 4, 5, 6, 8 }) if (n >= cilindros) { usar = n; break; }
-                plano = "motor" + usar;
+                var t = r.Split(' ');
+                if (t[0] == "tam") { l.W = double.Parse(t[1], ci); l.H = double.Parse(t[2], ci); }
+                else if (t[0] == "vista" || t[0] == "pantalla") { var q = new Rect(double.Parse(t[1], ci), double.Parse(t[2], ci), double.Parse(t[3], ci), double.Parse(t[4], ci)); if (t[0] == "vista") l.Vista = q; else l.Pantalla = q; }
+                else if (t.Length >= 8) l.Capas.Add(new Capa { Parte = t[0], Color = t[1], X = double.Parse(t[2], ci), Y = double.Parse(t[3], ci), W = double.Parse(t[4], ci), H = double.Parse(t[5], ci), Ax = double.Parse(t[6], ci), Ay = double.Parse(t[7], ci) });
             }
-            var p = Cargar(plano);
-            Func<string, string> nivelDe = delegate(string id)
+            laminas[id] = l;
+            return l;
+        }
+
+        // Las partes que se prendieron de verdad (para las pruebas): "cil2:a"
+        public static readonly List<string> Prendidas = new List<string>();
+
+        public static FrameworkElement Pieza(PiezaVista v) { return Pieza(v, 1); }
+        public static FrameworkElement Pieza(PiezaVista v, double letra)
+        {
+            Prendidas.Clear();
+            var l = v.HayImagen ? LeerLamina(v.Imagen) : null;
+            if (l == null) return null;
+            var c = new Canvas { Width = l.Vista.Width, Height = l.Vista.Height, ClipToBounds = true, Background = Paleta.P("#15191D") };
+            var capa = new Canvas { Width = l.W, Height = l.H }; En(c, capa, -l.Vista.X, -l.Vista.Y);
+            Action<ImageSource, double, double, double, double> pegar = delegate(ImageSource s, double x, double y, double w, double h)
             {
-                int cil;
-                if (!id.StartsWith("cil") || !int.TryParse(id.Substring(3), out cil)) return "info";
-                if (cil > cilindros) return "info";
-                string nivel;
-                return niveles.TryGetValue(cil, out nivel) ? nivel : "info";   // el auto no lo informa: no se pinta de verde
+                if (s == null) return;
+                var im = new Image { Source = s, Width = w, Height = h, Stretch = Stretch.Fill }; RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality); En(capa, im, x, y);
             };
-            const double abajo = 150;
-            var c = DibujarPlano(p, nivelDe, 0, abajo);
-            // brillo sobre los cilindros con fallas
-            foreach (var a in p.Anclas)
+            pegar(l.Base, 0, 0, l.W, l.H);
+            // Primero lo verde y después lo que falla, para que nada lo tape
+            foreach (bool falla in new[] { false, true })
+                foreach (var k in l.Capas)
+                {
+                    var p = v.Partes.Find(delegate(ParteVista x) { return x.Id == k.Parte; });
+                    if (p == null || p.Nivel.Length == 0 || p.Falla != falla || k.Color != (p.Nivel == "problema" ? "r" : p.Nivel == "atencion" ? "a" : "v")) continue;
+                    pegar(Recorte(v.Imagen + "-" + k.Parte + "-" + k.Color + ".png"), k.X, k.Y, k.W, k.H);
+                    Prendidas.Add(k.Parte + ":" + k.Color);
+                }
+            if (v.EnPantalla.Length > 0 && !l.Pantalla.IsEmpty)
             {
-                int cil;
-                if (!a.Zona.StartsWith("cil") || !int.TryParse(a.Zona.Substring(3), out cil) || cil > cilindros) continue;
-                string nivel = nivelDe(a.Zona);
-                if (nivel == "atencion" || nivel == "problema") Brillo(c, a.Pts[0].X, a.Pts[0].Y + 10, Paleta.Nivel(nivelDe(a.Zona)), 26);
+                var sp = new StackPanel { Width = l.Pantalla.Width };
+                var a = T(v.EnPantalla, v.EnPantalla.Length > 7 ? 23 : 27, "#EAF3F8", true); a.TextAlignment = TextAlignment.Center; sp.Children.Add(a);
+                var b = T("km", 17, "#A9C3D0", false); b.TextAlignment = TextAlignment.Center; sp.Children.Add(b);
+                sp.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                En(capa, sp, l.Pantalla.X, l.Pantalla.Y + (l.Pantalla.Height - sp.DesiredSize.Height) / 2);
             }
-            // barras de fallas: una por cilindro, repartidas de izquierda a derecha en orden (en los motores en V los bancos se superponen)
-            double alto = 50, by = p.H + 26, margen = 40, paso = (p.W - 2 * margen) / Math.Max(1, cilindros);
+            // Carteles: el nombre de lo que falla. En motores e inyectores, además, el número de cada uno
+            var puestos = new List<Rect>(); var hechas = new List<string>();
+            foreach (bool falla in new[] { true, false })
+                foreach (var k in l.Capas)
+                {
+                    var p = v.Partes.Find(delegate(ParteVista x) { return x.Id == k.Parte; });
+                    if (k.Color != "a" || p == null || p.Falla != falla || hechas.Contains(p.Id)) continue;
+                    bool numero = !falla && p.Corto.Length > 0;
+                    if (!falla && !numero) continue;
+                    if (v.Partes.Count == 1) continue;      // una sola parte: ya lo dice el título
+                    hechas.Add(p.Id);
+                    string col = p.Nivel == "problema" ? "#F2756A" : p.Nivel == "atencion" ? "#E5A84A" : p.Nivel == "ok" ? "#3CC48E" : "#8F99A4";
+                    var caja = new Border { Background = Paleta.P(p.Nivel == "problema" ? "#3A2023" : p.Nivel == "atencion" ? "#2E2517" : p.Nivel == "ok" ? "#14251F" : "#212932"), BorderBrush = Paleta.P(col, falla ? 0.95 : 0.6), BorderThickness = new Thickness(1.4), CornerRadius = new CornerRadius(numero ? 15 : 9), Padding = numero ? new Thickness(9, 2, 9, 3) : new Thickness(12, 4, 12, 6), Child = T(numero ? p.Corto : p.Nombre, (numero ? 17 : 20) * letra, p.Nivel == "problema" ? "#F9B4AD" : p.Nivel == "atencion" ? "#F0C987" : p.Nivel == "ok" ? "#8FE3BE" : "#CBD3DA", true) };
+                    caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    double w = caja.DesiredSize.Width, h = caja.DesiredSize.Height, ax = k.Ax * l.W - l.Vista.X, ay = k.Ay * l.H - l.Vista.Y;
+                    var q = new Rect(Math.Min(Math.Max(ax - w / 2, 8), l.Vista.Width - w - 8), Math.Max(6, ay - h - 16), w, h);
+                    for (int i = 0; i < 12; i++) { bool choca = false; foreach (var o in puestos) if (o.IntersectsWith(q)) { choca = true; q.Y = o.Y - h - 5 >= 4 ? o.Y - h - 5 : o.Bottom + 5; } if (!choca) break; }
+                    puestos.Add(q);
+                    if (q.Bottom < ay - 2) c.Children.Add(new Line { X1 = ax, Y1 = ay, X2 = Math.Min(Math.Max(ax, q.X + 10), q.Right - 10), Y2 = q.Bottom, Stroke = Paleta.P(col, 0.8), StrokeThickness = 1.4 });
+                    En(c, caja, q.X, q.Y);
+                }
+            return new Viewbox { Child = c, Stretch = Stretch.Uniform };
+        }
+
+        // Cuántas fallas de encendido contó el auto en cada cilindro
+        public static FrameworkElement BarrasCilindros(int cilindros, IDictionary<int, double> fallas, IDictionary<int, string> niveles)
+        {
+            const double alto = 46, paso = 52;
+            var c = new Canvas { Width = paso * cilindros, Height = alto + 44 };
             for (int cil = 1; cil <= cilindros; cil++)
             {
                 double v; bool hay = fallas.TryGetValue(cil, out v);
-                string nivel = nivelDe("cil" + cil), hex = Paleta.Nivel(nivel);
-                double x = margen + paso * (cil - 0.5), ancho = Math.Min(30, paso * 0.6), lleno = Math.Min(alto, Math.Max(3, v * 2));
-                En(c, new Rectangle { Width = ancho, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = hay ? string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) : "Cilindro " + cil + ": sin dato" }, x - ancho / 2, by);
-                En(c, new Rectangle { Width = ancho, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - ancho / 2, by + alto - lleno);
-                var tv = T(hay ? v.ToString("N0") : "–", 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, by - 19);
-                var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, by + alto + 3);
+                string nivel; if (!niveles.TryGetValue(cil, out nivel)) nivel = "info";      // el auto no lo informa: no se pinta de verde
+                string hex = Paleta.Nivel(nivel);
+                double x = paso * (cil - 0.5), lleno = Math.Min(alto, Math.Max(3, v * 1.5));
+                En(c, new Rectangle { Width = 24, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = hay ? string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) : "Cilindro " + cil + ": sin dato" }, x - 12, 20);
+                if (hay) En(c, new Rectangle { Width = 24, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - 12, 20 + alto - lleno);
+                var tv = T(hay ? v.ToString("N0") : "–", 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, 0);
+                var tc = T("Cil " + cil, 12, Paleta.Texto2, true); tc.Width = 50; tc.TextAlignment = TextAlignment.Center; En(c, tc, x - 25, 20 + alto + 4);
             }
-            var nota = T("Fallas de encendido en el último recorrido, según la computadora del motor (modo 06). Dibujo esquemático" + (enV ? "; la numeración de los cilindros de cada banco depende del fabricante." : "."), 12, Paleta.Mudo, false);
-            nota.Width = p.W - 20; nota.TextWrapping = TextWrapping.Wrap;
-            En(c, nota, 10, p.H + abajo - 38);
-            return new Viewbox { Child = c, Stretch = Stretch.Uniform };
+            return c;
         }
 
         // ---------------------------------------------------------------- Tablero ----

@@ -25,7 +25,8 @@ namespace McKayCarScan
         public string Motor = "";            // texto del motor si se pudo saber cuál es
         public List<string> MotoresPosibles = new List<string>();
         public int Cilindros;                // 0 = no se sabe
-        public bool EnV;
+        public bool EnV { get { return Disposicion == "V"; } }
+        public string Disposicion = "";      // "linea", "V", "boxer" o "" (no se sabe)
         public string Como = "";             // "por el VIN", "elegido por vos", ...
         public string ComoCilindros = "";    // "informados por el motor", "según el modelo"
         public bool Reconocido { get { return Modelo.Length > 0; } }
@@ -152,9 +153,9 @@ namespace McKayCarScan
                     if (a.Carroceria.Length == 0) a.Carroceria = cand[0].Carroceria;
                     if (a.MotoresPosibles.Count == 1) a.Motor = cand[0].Texto;
                     // si todos los posibles tienen la misma cantidad de cilindros, se sabe aunque no se sepa el motor exacto
-                    bool igual = true, todosV = true;
-                    foreach (var m in cand) { if (m.Cilindros != cand[0].Cilindros) igual = false; if (m.Disposicion != "V") todosV = false; }
-                    if (igual && cand[0].Cilindros > 0) { a.Cilindros = cand[0].Cilindros; a.EnV = todosV; a.ComoCilindros = "según el modelo"; }
+                    bool igual = true, misma = true;
+                    foreach (var m in cand) { if (m.Cilindros != cand[0].Cilindros) igual = false; if (m.Disposicion != cand[0].Disposicion) misma = false; }
+                    if (igual && cand[0].Cilindros > 0) { a.Cilindros = cand[0].Cilindros; if (misma) a.Disposicion = cand[0].Disposicion; a.ComoCilindros = "según el modelo"; }
                 }
             }
             if (cilindrosLeidos > 0) { a.Cilindros = cilindrosLeidos; a.ComoCilindros = "informados por el motor"; }

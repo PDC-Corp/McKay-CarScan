@@ -44,6 +44,7 @@ Import-Motor
 [McKayCarScan.Imagenes]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Fichas]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos'))
 
 # --- Colores: vidriera oscura (fondo casi negro, tarjetas apenas más claras) ---------------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.
@@ -141,7 +142,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
     param($s, $e)
     $q = $e.OriginalSource
     if ($q -isnot [System.Windows.Controls.Button] -or $q -is [System.Windows.Controls.Primitives.ToggleButton] -or $q.Tag -isnot [string] -or -not $q.Tag) { return }
-    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
+    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
 })
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = '#8FC1F2'; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
@@ -518,7 +519,7 @@ function Set-Diseno([bool]$SoloAuto = $false) {
     $ui.ccAuto.Height = [Math]::Min(430, [Math]::Max(230, $ancho * 0.5625))
 }
 $ui.gdAuto.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-Diseno } })
-# Resumen visual: dibujo del auto con zonas, tablero, mezcla, motor por cilindro y mapa de computadoras
+# Resumen visual: dibujo del auto con zonas, tablero, mezcla, las piezas que fallan y mapa de computadoras
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
 # Imagen del auto: la del modelo reconocido o, si no se sabe cuál es, una de la misma forma
 function Get-Forma($rv) { [McKayCarScan.Imagenes]::De($rv.Auto, (Get-Carroceria $rv)) }
@@ -532,7 +533,7 @@ function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [s
         'exacto' { [pscustomobject]@{ Nivel = 'ok'; Icono = [string][char]0xE73E; Texto = "Es este modelo: $($im.Modelo)$nota" } }
         'version' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "Es el mismo modelo, pero otra versión: $($im.Modelo)$nota" } }
         'parecido' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "Parecido, no es este modelo: la imagen es de un $es" } }
-        default { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = 'Imagen de ejemplo: todavía no sé qué modelo es' } }
+        default { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = 'Todavía no sé qué modelo es: elegilo y te muestro su imagen' } }
     }
 }
 function Show-Forma($rv, $zonas) {
@@ -543,7 +544,7 @@ function Show-Forma($rv, $zonas) {
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q) { 'Visible' } else { 'Collapsed' }
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.bxCualEs.Background = $n.Fondo; $ui.txtCualEsIco.Foreground = $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
-    $ui.txtImagenDe.Text = $(if ($im) { 'La imagen es una ilustración, no es una foto de este auto. ' } else { 'Dibujo genérico. ' }) + 'Cada punto toma su color de lo que informó el auto; lo que no se puede leer no lleva punto. Pasá el mouse para ver el detalle.'
+    $ui.txtImagenDe.Text = $(if ($id -eq 'sin-modelo') { 'Es una silueta cualquiera: falta saber qué auto es. ' } elseif ($im) { 'La imagen es una ilustración, no es una foto de este auto. ' } else { 'Dibujo genérico. ' }) + 'Cada punto toma su color de lo que informó el auto; lo que no se puede leer no lleva punto. Pasá el mouse para ver el detalle.'
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {
@@ -653,6 +654,51 @@ function ConvertTo-Png64($Elemento) {
         [Convert]::ToBase64String($ms.ToArray())
     } catch { $null }
 }
+# Qué falla, pieza por pieza. Regla: solo se prende lo que el auto nombró; sin nada para señalar, no hay dibujo
+$script:PiezasBienAbierto = $false
+function ConvertTo-Pieza($p, $rv, [double]$Letra) {
+    $n = Get-Nivel $p.Nivel
+    $dib = [McKayCarScan.Dibujos]::Pieza($p, $Letra)
+    $barras = $null
+    if ($p.Id -eq 'motor') {
+        $cil = 0; $f = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
+        if ($f.Count) { $barras = [McKayCarScan.Dibujos]::BarrasCilindros([Math]::Max($cil, $rv.Auto.Cilindros), $f, [McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06)) }
+    }
+    $donde = if ($p.Nivel -ne 'ok') { $p.Donde } else { '' }
+    [pscustomobject]@{ Titulo = $p.Titulo; Estado = $(switch ($p.Nivel) { 'problema' { 'Falla' } 'atencion' { 'Revisar' } default { 'Bien' } }); Fondo = $n.Fondo; Tinta = $n.Tinta
+        Dibujo = $dib; VerDibujo = $(if ($dib) { 'Visible' } else { 'Collapsed' }); Sin = $p.SinImagen; VerSin = $(if ($dib) { 'Collapsed' } else { 'Visible' }); Ancho = $(if ($ui.cdPiezas.ActualWidth -gt 0 -and $ui.cdPiezas.ActualWidth -lt 760) { '0.9*' } elseif ($dib) { '1.05*' } else { '0.8*' })
+        Donde = $donde; VerDonde = $(if ($donde) { 'Visible' } else { 'Collapsed' }); Dice = (@($p.Dice) -join "`n"); Nota = $p.Nota; VerNota = $(if ($p.Nota) { 'Visible' } else { 'Collapsed' })
+        Barras = $barras; VerBarras = $(if ($barras) { 'Visible' } else { 'Collapsed' }); Codigo = $(if ($p.Codigos.Count) { 'codigo|' + $p.Codigos[0] } else { '' }); Boton = $(if ($p.Codigos.Count) { "Qué es $($p.Codigos[0]) y qué decirle al mecánico" } else { '' }); VerBoton = $(if ($p.Codigos.Count) { 'Visible' } else { 'Collapsed' }) }
+}
+function Show-PiezasBien {
+    $n = $script:PiezasBuenas.Count
+    $ui.btnPiezasBien.Visibility = if ($n) { 'Visible' } else { 'Collapsed' }
+    $ui.icPiezasBien.Visibility = if ($n -and $script:PiezasBienAbierto) { 'Visible' } else { 'Collapsed' }
+    $ui.btnPiezasBien.Content = if ($script:PiezasBienAbierto) { 'Ocultar las que dieron bien' } elseif ($n -eq 1) { 'Ver la que el auto controló y dio bien' } else { "Ver las $n que el auto controló y dieron bien" }
+    # Se arman recién cuando se piden
+    $ui.icPiezasBien.ItemsSource = $null
+    if ($script:PiezasBienAbierto) { $ui.icPiezasBien.ItemsSource = @(foreach ($p in $script:PiezasBuenas) { ConvertTo-Pieza $p $script:PiezasDe 1.15 }) }
+}
+$script:PiezasBuenas = @(); $script:PiezasDe = $null
+$ui.btnPiezasBien.Add_Click({ $script:PiezasBienAbierto = -not $script:PiezasBienAbierto; Show-PiezasBien })
+function Show-Piezas($rv) {
+    $sueltos = $null
+    $todas = @([McKayCarScan.Piezas]::Ver($rv, [ref]$sueltos))
+    $mal = @($todas | Where-Object { $_.Nivel -ne 'ok' })
+    $script:PiezasBuenas = @($todas | Where-Object { $_.Nivel -eq 'ok' }); $script:PiezasDe = $rv; $script:PiezasBienAbierto = $false
+    $falto = $rv.FaltaLeer.Count -gt 0
+    $ui.txtPiezas.Text = if ($mal.Count) { 'Acá sale solo lo que avisó el auto. Lo que se prende es la parte que él nombró: es para revisar, no quiere decir que haya que cambiarla.' + $(if ($falto) { " Ojo: no se pudo leer todo ($($rv.FaltaLeer -join ', ')), puede haber más." }) }
+        elseif ($falto) { "No se puede decir que esté todo bien: faltó leer $($rv.FaltaLeer -join ', ')." }
+        elseif ($sueltos.Count) { 'El auto avisó algo, pero no señala ninguna pieza de las que tengo dibujadas.' }
+        else { 'El auto no avisó fallas en ninguna pieza.' }
+    $ui.wpPiezasRef.Visibility = if (@($mal | Where-Object { $_.HayImagen }).Count) { 'Visible' } else { 'Collapsed' }
+    $ui.icPiezas.ItemsSource = @(foreach ($p in $mal) { ConvertTo-Pieza $p $rv 1 })
+    $ui.bxPiezasSueltos.Visibility = if ($sueltos.Count) { 'Visible' } else { 'Collapsed' }
+    $ui.txtPiezasSueltos.Text = (@($sueltos) | ForEach-Object { "• $_" }) -join "`n"
+    $ui.txtPiezasPie.Text = 'Los dibujos son de ejemplo: la pieza de este auto puede tener otra forma.'
+    $ui.txtPiezasPie.Visibility = if ($todas.Count) { 'Visible' } else { 'Collapsed' }
+    Show-PiezasBien
+}
 function Show-Visual($rv) {
     Show-Modelo $rv
     $zonas = [McKayCarScan.Resumen]::Zonas($rv)
@@ -665,18 +711,7 @@ function Show-Visual($rv) {
     })
     $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
     $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($rv.MezclaB1, $rv.MezclaPorque)
-    $cil = 0
-    $fallas = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
-    $cilMotor = if ($rv.Auto.Cilindros -gt 0) { $rv.Auto.Cilindros } else { $cil }
-    # El motor se dibuja solo si el auto contó las fallas de cada cilindro
-    if ($fallas.Count -gt 0) {
-        $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor($cilMotor, $rv.Auto.EnV, $fallas, [McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06)); $ui.ccMotor.Visibility = 'Visible'
-        $ui.txtMotorSin.Visibility = 'Collapsed'
-    } else {
-        $ui.ccMotor.Content = $null; $ui.ccMotor.Visibility = 'Collapsed'; $ui.txtMotorSin.Visibility = 'Visible'
-        $ui.txtMotorSin.Text = if ($cil -gt 0) { 'El auto todavía no contó las fallas de encendido: pasa cuando borraron los errores hace poco.' } else { 'Este auto no informa las fallas de encendido por cilindro. Es normal en autos viejos y en algunos modelos.' }
-    }
-    $ui.cdMotor.Visibility = if ($cil -gt 0 -or $fallas.Count -gt 0) { 'Visible' } else { 'Collapsed' }
+    Show-Piezas $rv
     $ui.ccMapa.Content = [McKayCarScan.Dibujos]::Mapa($rv.Protocolo, [McKayCarScan.Resumen]::Mapa($rv))
 }
 
@@ -688,15 +723,30 @@ function Get-ImagenInforme($rv) {
     $v.Measure((New-Object System.Windows.Size(800, 450))); $v.Arrange((New-Object System.Windows.Rect(0, 0, 800, 450)))
     ConvertTo-Png64 $v
 }
+# Las piezas que avisó, para el informe: hasta tres, las más graves primero. Todas del mismo tamaño
+function Get-PiezasInforme($rv) {
+    $l = @([McKayCarScan.Piezas]::Ver($rv) | Where-Object { $_.Nivel -ne 'ok' -and $_.HayImagen })
+    $png = @(); $nombre = @()
+    foreach ($p in $l) {
+        if ($png.Count -ge 3) { break }
+        $d = [McKayCarScan.Dibujos]::Pieza($p, 1.6)
+        if (-not $d) { continue }
+        $b = New-Object System.Windows.Controls.Border; $b.Background = New-Pincel '#15191D'; $b.Padding = 6; $b.Width = 420; $b.Height = 320; $b.Child = $d
+        $b.Measure((New-Object System.Windows.Size(420, 320))); $b.Arrange((New-Object System.Windows.Rect(0, 0, 420, 320)))
+        $x = ConvertTo-Png64 $b
+        if ($x) { $png += $x; $nombre += $(if ($p.Donde -and $p.Donde -notlike '*, *') { $p.Donde } else { $p.Titulo }) }
+    }
+    [pscustomobject]@{ Png = [string[]]$png; Nombres = [string[]]$nombre; Faltan = [Math]::Max(0, $l.Count - $png.Count) }
+}
 # Muestra una revisión en todas las pantallas y le pone la imagen al informe
 function Show-Revision($rv) {
     $script:Revision = $rv
     if (-not $script:Tarea) { Set-Orden 'resultado' }
     Show-Resultado $rv
     Show-Visual $rv
-    # En el informe va solo el auto con sus puntos: lo demás ya está escrito
+    # En el informe van el auto con sus puntos y, chicas, las piezas que avisó
     $png = Get-ImagenInforme $rv
-    if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
+    if ($png) { $pz = Get-PiezasInforme $rv; [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png, $pz.Png, $pz.Nombres, $pz.Faltan) }
     Set-Codigos $rv.Codigos
     if ($ui.navKm.IsChecked) { Show-Km $rv }
     if ($ui.navCompu.IsChecked) { Show-Compu $rv }
@@ -747,7 +797,7 @@ function Clear-Auto {
     $ui.spResultado.Visibility = 'Collapsed'; $ui.bxElegir.Visibility = 'Collapsed'; $ui.bxManejo.Visibility = 'Collapsed'
     Set-Codigos @()
     $ui.txtSinCodigos.Text = 'Todavía no se leyeron los errores de este auto.'
-    foreach ($l in 'icFicha', 'icContadores', 'icTecnico', 'icSensores', 'icModo06', 'icMonitores') { $ui[$l].ItemsSource = $null }
+    foreach ($l in 'icPiezas', 'icPiezasBien', 'icFicha', 'icContadores', 'icTecnico', 'icSensores', 'icModo06', 'icMonitores') { $ui[$l].ItemsSource = $null }
     $ui.txtModo06.Text = 'Se completa al revisar el auto.'; $ui.txtFichaAuto.Text = ''; $ui.imgFicha.Source = $null; $ui.btnTecnico.Visibility = 'Collapsed'
     $script:AirbagMal = $false; $ui.txtAirbag.Visibility = 'Collapsed'
     if (-not $script:Tarea) { Set-Orden 'vacio' }
@@ -819,6 +869,13 @@ function Save-Pdf([string]$Html, [string]$Pdf) {
 }
 
 # --- Códigos de falla ---------------------------------------------------------------------------------------
+# De la pieza al código: abre «Códigos de falla» parado en ese
+function Show-CodigoDeLaRevision([string]$Codigo) {
+    if (-not $script:Revision) { return }
+    Show-Pagina 'navErrores'
+    Set-Codigos $script:Revision.Codigos
+    foreach ($x in $ui.lstCodigos.Items) { if ($x.Codigo -eq $Codigo) { $ui.lstCodigos.SelectedItem = $x; $ui.lstCodigos.ScrollIntoView($x) } }
+}
 function ConvertTo-FilaCodigo($info, [string]$sub) {
     $n = Get-Nivel $info.Gravedad
     [pscustomobject]@{ Codigo = $info.Codigo; Titulo = $info.Titulo; Sub = $sub; Fondo = $n.Fondo; Tinta = $n.Tinta; Info = $info }
@@ -1336,6 +1393,38 @@ function Save-Captura([string]$Nombre) {
     $fs = [IO.File]::Create((Join-Path $Capturas "$Nombre.png")); $enc.Save($fs); $fs.Close()
     Write-Host "  (captura $Nombre)"
 }
+# Cuántas imágenes hay de verdad adentro de una parte de la ventana
+function Measure-Imagenes($El) {
+    $n = 0; if ($El -is [System.Windows.Controls.Image]) { $n++ }
+    for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($El); $i++) { $n += Measure-Imagenes ([System.Windows.Media.VisualTreeHelper]::GetChild($El, $i)) }
+    $n
+}
+# Cada imagen, parte por parte y color por color: se tiene que prender esa y ninguna otra
+function Test-Capas {
+    $dir = Join-Path $AppDir 'datos\piezas'; $malas = @(); $veces = 0; $hoja = $null; $enHoja = 0; $numHoja = 0
+    foreach ($f in (Get-ChildItem $dir -Filter '*.txt' | Sort-Object Name)) {
+        $id = $f.BaseName; $partes = @([IO.File]::ReadAllLines($f.FullName) | Where-Object { $_ -match '^\S+ [var] ' } | ForEach-Object { $_.Split(' ')[0] } | Select-Object -Unique)
+        foreach ($p in $partes) { foreach ($n in @('problema', 'r'), @('atencion', 'a'), @('ok', 'v')) {
+            $v = New-Object McKayCarScan.PiezaVista; $v.Id = $id; $v.Titulo = $id; $v.Imagen = $id; $v.Nivel = $n[0]
+            foreach ($q in $partes) { $x = New-Object McKayCarScan.ParteVista; $x.Id = $q; $x.Nombre = $q; if ($q -eq $p) { $x.Nivel = $n[0] }; $v.Partes.Add($x) }
+            $d = [McKayCarScan.Dibujos]::Pieza($v); $veces++
+            if ($null -eq $d -or ([McKayCarScan.Dibujos]::Prendidas -join ' ') -ne "$($p):$($n[1])") { $malas += "$id/$p/$($n[1])" }
+        } }
+        # Hojas para mirar: cada pieza con su primera parte fallando y el resto bien
+        $v = New-Object McKayCarScan.PiezaVista; $v.Id = $id; $v.Titulo = $id; $v.Imagen = $id; $v.Nivel = 'problema'; $k = 0
+        foreach ($q in $partes) { $x = New-Object McKayCarScan.ParteVista; $x.Id = $q; $x.Nombre = $q; $x.Nivel = $(if ($k -eq 0) { 'problema' } elseif ($k -eq 1) { 'atencion' } else { 'ok' }); $v.Partes.Add($x); $k++ }
+        if (-not $hoja) { $hoja = New-Object System.Windows.Controls.WrapPanel; $hoja.Width = 1500; $enHoja = 0 }
+        $b = New-Object System.Windows.Controls.StackPanel; $b.Width = 375; $t = New-Object System.Windows.Controls.TextBlock; $t.Text = $id; $t.Foreground = New-Pincel '#FFFFFF'; $t.FontSize = 18; $t.Margin = 6; [void]$b.Children.Add($t)
+        $cc = New-Object System.Windows.Controls.ContentControl; $cc.Content = [McKayCarScan.Dibujos]::Pieza($v); $cc.Margin = 6; [void]$b.Children.Add($cc); [void]$hoja.Children.Add($b); $enHoja++
+        if ($enHoja -eq 12) { $numHoja++; Save-Hoja $hoja "21-todas-las-piezas-$numHoja"; $hoja = $null }
+    }
+    if ($hoja) { $numHoja++; Save-Hoja $hoja "21-todas-las-piezas-$numHoja" }
+    Test-Que ($veces -gt 250 -and $malas.Count -eq 0) "Cada parte de cada imagen se prende sola ($veces pruebas) $($malas -join ', ')"
+}
+function Save-Hoja($Hoja, [string]$Nombre) {
+    $Hoja.Measure((New-Object System.Windows.Size(1500, 6000))); $Hoja.Arrange((New-Object System.Windows.Rect(0, 0, 1500, $Hoja.DesiredSize.Height)))
+    $x = ConvertTo-Png64 $Hoja; if ($x) { [IO.File]::WriteAllBytes((Join-Path $Capturas "$Nombre.png"), [Convert]::FromBase64String($x)); Write-Host "  (captura $Nombre)" }
+}
 function Connect-Virtual([string]$Id) {
     Show-Pagina 'navInicio'
     $ui.rbVirtual.IsChecked = $true
@@ -1476,15 +1565,26 @@ try {
     $luces = [McKayCarScan.Resumen]::Luces($rv)
     Test-Que ((@($luces | Where-Object { $_.Id -eq 'motor' })[0].Estado -eq 'encendida') -and (@($luces | Where-Object { $_.Id -ne 'motor' -and $_.Valor }).Count -eq 2)) "La luz del motor y los valores leídos ($(@($luces | ForEach-Object Valor) -join ' '))"
     Test-Que (@($ui.icZonas.ItemsSource | Where-Object { $_.Nombre -eq 'Comunicación entre módulos: sin chequear' }).Count -eq 1) 'La comunicación entre módulos no sale en verde si no se les preguntó a todos'
-    Test-Que ($ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor por cilindro'
+    $pz = @($ui.icPiezas.ItemsSource)
+    Test-Que ($pz.Count -eq 2 -and (@($pz | ForEach-Object Titulo | Sort-Object) -join ', ') -eq 'Escape, Motor de 4 cilindros' -and @($pz | Where-Object { $_.VerDibujo -ne 'Visible' }).Count -eq 0) "Piezas del Corolla: $(@($pz | ForEach-Object { "$($_.Titulo) ($($_.Donde))" }) -join ', ')"
+    $m1 = @($pz | Where-Object { $_.Titulo -like 'Motor*' })[0]; $e1 = @($pz | Where-Object { $_.Titulo -eq 'Escape' })[0]
+    Test-Que ($m1.Donde -eq 'Cilindro 2' -and $m1.VerBarras -eq 'Visible' -and $m1.Dice -like '*P0300*' -and $e1.Donde -eq 'Catalizador' -and $e1.Codigo -eq 'codigo|P0420') "Marca solo el cilindro 2 y el catalizador: $($m1.Dice -replace "`n", ' / ')"
+    Test-Que ($ui.bxPiezasSueltos.Visibility -eq 'Visible' -and $ui.txtPiezasSueltos.Text -like '*P0171*') 'El P0171 no señala una pieza: lo dice aparte y no pone un dibujo'
+    Test-Que ((Measure-Imagenes $ui.icPiezas) -ge 4) "Las imágenes están en la pantalla ($(Measure-Imagenes $ui.icPiezas) capas)"
+    Invoke-Clic $ui.btnPiezasBien; Wait-Ui 300
+    Test-Que ($ui.icPiezasBien.Visibility -eq 'Visible' -and @($ui.icPiezasBien.ItemsSource).Count -eq $script:PiezasBuenas.Count -and $script:PiezasBuenas.Count -ge 2) "Las que dieron bien se abren aparte: $(@($script:PiezasBuenas | ForEach-Object Titulo) -join ', ')"
+    $ui.icPiezasBien.BringIntoView(); Save-Captura '2e-piezas-bien'
+    Invoke-Clic $ui.btnPiezasBien
+    Show-CodigoDeLaRevision 'P0300'; Wait-Ui 200
+    Test-Que ($ui.lstCodigos.SelectedItem.Codigo -eq 'P0300' -and $ui.pgErrores.Visibility -eq 'Visible') 'Desde la pieza se llega al código'
+    Show-Pagina 'navRevisar'; Wait-Ui 200
     Test-Que ($ui.ccMapa.Content -ne $null) 'Dibuja el mapa de computadoras'
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'data:image/png;base64') 'El informe lleva la imagen del resumen'
     $ui.pgRevisar.ScrollToVerticalOffset(300)
     Save-Captura '2b-resumen-visual'
-    $ui.pgRevisar.ScrollToVerticalOffset(700)
-    Save-Captura '2c-motor-mapa'
-    $ui.pgRevisar.ScrollToVerticalOffset(1150)
-    Save-Captura '2d-mezcla-computadoras'
+    $ui.cdPiezas.BringIntoView(); Save-Captura '2c-piezas'
+    $ui.bxPiezasSueltos.BringIntoView(); Save-Captura '2c2-piezas-abajo'
+    $ui.ccMapa.BringIntoView(); Save-Captura '2d-mezcla-computadoras'
     Invoke-Clic $ui.btnBien; Test-Que ($ui.icBien.Visibility -eq 'Visible') "Lo que está bien se abre aparte: $($ui.btnBien.Content)"; Invoke-Clic $ui.btnBien
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Show-Pagina 'navInfo'
@@ -1518,7 +1618,7 @@ try {
     $pdf = Join-Path $Capturas 'informe-de-prueba.pdf'
     Test-Que (Save-Pdf $Ses.UltimoInforme $pdf) 'Arma el PDF del informe con Edge'
     $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
-    Test-Que ($hojas -eq 1) "El informe entra en una hoja ($hojas)"
+    Test-Que ($hojas -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'class="pz"') "El informe lleva las piezas que avisó y entra en una hoja ($hojas)"
 
     Write-Host '--- Errores recién borrados y km que no coinciden (Hilux)'
     Connect-Virtual 'borrado'
@@ -1540,7 +1640,8 @@ try {
     Wait-Ui 400
     $rv = $script:Revision
     Test-Que ($rv.Auto.Modelo -eq 'Hilux' -and $rv.Auto.Como -eq 'elegido por vos') "Queda elegido: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
-    Test-Que ($rv.Auto.Cilindros -eq 4 -and $ui.ccMotor.Visibility -eq 'Visible') 'Dibuja el motor de 4 cilindros según el modelo'
+    Test-Que ($rv.Auto.Cilindros -eq 4 -and @($ui.icPiezas.ItemsSource).Count -eq 0 -and $ui.txtPiezas.Text -eq 'El auto no avisó fallas en ninguna pieza.' -and $ui.wpPiezasRef.Visibility -eq 'Collapsed') "Sin fallas no pone ningún dibujo: $($ui.txtPiezas.Text)"
+    Test-Que (@($script:PiezasBuenas | Where-Object { $_.Id -eq 'motor' -and $_.Imagen -eq 'motor-l4-diesel' }).Count -eq 1 -and @($script:PiezasBuenas | Where-Object { $_.Id -eq 'escape' }).Count -eq 0) "Lo que dio por bueno la Hilux: $(@($script:PiezasBuenas | ForEach-Object { "$($_.Titulo) [$($_.Imagen)]" }) -join ', ')"
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
     Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2018' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2018*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no es una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
@@ -1560,13 +1661,21 @@ try {
     Save-Captura '6i-cabina-simple'
     $rv2 = Invoke-Revision 'AC456EF' '98000'
     Test-Que ($rv2.Auto.Modelo -eq 'Hilux') 'La próxima vez la reconoce sola por el VIN'
-    $f6 = New-Object 'System.Collections.Generic.Dictionary[int,double]'; foreach ($n in 1..6) { $f6[$n] = 0 }; $f6[2] = 14; $f6[5] = 3
-    $n6 = New-Object 'System.Collections.Generic.Dictionary[int,string]'; foreach ($n in 1..6) { $n6[$n] = 'ok' }; $n6[2] = 'problema'; $n6[5] = 'atencion'
-    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(6, $true, $f6, $n6)
-    $ui.pgRevisar.ScrollToVerticalOffset(700)
-    Save-Captura '6c-motor-v6'
-    $ui.ccMotor.Content = [McKayCarScan.Dibujos]::Motor(5, $false, $f6, $n6)
-    Save-Captura '6d-motor-5'
+    # Motores especiales: si está la imagen de ESE motor, se muestra; si no, se dice que falta
+    $casos = @(@('6c-motor-v6', 'P0302 P0305', 'Toyota', 6, 'V', 'Nafta', 'motor-v6', 'a1b1,a2b2'), @('6c2-motor-v6-diesel', 'P0204 P0304', 'Volkswagen', 6, 'V', 'Diésel', 'motor-v6-diesel', ''), @('6d-motor-5', 'P0305', 'Ford', 5, 'linea', 'Diésel', 'motor-l5-diesel', ''),
+        @('6d2-motor-3', 'P0301 P0202', 'Volkswagen', 3, 'linea', 'Nafta', 'motor-l3', ''), @('6d3-motor-de-2', 'P0302 P0201', 'Fiat', 2, 'linea', 'Nafta', '', '*falta la imagen de un motor de 2 cilindros*'), @('', 'P0301', 'Subaru', 4, '', 'Nafta', '', '*falta la imagen de un motor bóxer*'),
+        @('6d4-v6-honda', 'P0304', 'Honda', 6, 'V', 'Nafta', '', '*cada marca numera*'), @('', 'P0305', 'Fiat', 4, 'linea', 'Nafta', '', '*cilindro 5*4 cilindros*'), @('6d5-v8', 'P0301', 'Ford', 8, 'V', 'Nafta', '', '*falta la imagen de un motor de 8 cilindros en V*'))
+    foreach ($c in $casos) {
+        $x = New-Object McKayCarScan.Revision; $x.Marca = $c[2]; $x.Combustible = $c[5]; $x.Auto.Marca = $c[2]; $x.Auto.Modelo = 'x'; $x.Auto.Cilindros = $c[3]; $x.Auto.Disposicion = $c[4]
+        foreach ($k in $c[1].Split(' ')) { $l = New-Object McKayCarScan.CodigoLeido; $l.Codigo = $k; $l.Tipo = 'Guardado'; $l.Ecu = '7E8'; $l.Modulo = 'Motor'; $l.Info = [McKayCarScan.CodigosDb]::Buscar($k); $x.Codigos.Add($l) }
+        Show-Piezas $x
+        $m = @([McKayCarScan.Piezas]::Ver($x) | Where-Object { $_.Id -eq 'motor' })[0]; $t = @($ui.icPiezas.ItemsSource | Where-Object { $_.Titulo -like 'Motor*' })[0]
+        if ($c[6]) { Test-Que ($m.Imagen -eq $c[6] -and $t.VerDibujo -eq 'Visible' -and $t.VerSin -eq 'Collapsed') "$($c[2]) de $($c[3]) $($c[4]) $($c[5]): $($m.Imagen), $($m.Donde)" }
+        else { Test-Que (-not $m.HayImagen -and $t.VerDibujo -eq 'Collapsed' -and $null -eq $t.Dibujo -and $t.Sin -like $c[7]) "$($c[2]) de $($c[3]) $($c[4]): sin dibujo. $($t.Sin)" }
+        if ($c[0]) { $ui.cdPiezas.BringIntoView(); Save-Captura $c[0] }
+    }
+    Test-Capas
+    Show-Piezas $rv2
     $ui.pgRevisar.ScrollToVerticalOffset(330)
     $todas = foreach ($e in @('motor', 'problema'), @('bateria', 'ok'), @('airbag', 'ok'), @('red', 'atencion'), @('caja', 'ok'), @('escape', 'atencion'), @('tanque', 'ok'), @('frenos', 'problema')) { $z = New-Object McKayCarScan.ZonaAuto; $z.Id = $e[0]; $z.Nivel = $e[1]; $z.Nombre = $e[0].Substring(0, 1).ToUpper() + $e[0].Substring(1); $z.Detalle = 'prueba'; $z }
     $zz = New-Object 'System.Collections.Generic.List[McKayCarScan.ZonaAuto]'; foreach ($z in $todas) { $zz.Add($z) }
@@ -1587,7 +1696,11 @@ try {
     Test-Que ($rv.FaltaLeer.Count -eq 0) "Se leyó todo lo importante $($rv.FaltaLeer -join ', ')"
     Test-Que ($rv.Vin -eq '9BD17140T95301234') 'Lee el VIN por K-line'
     Test-Que (-not $rv.Auto.Reconocido -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Palio sin reconocer: pide elegirlo ($($ui.txtModeloComo.Text))"
+    Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.txtImagenDe.Text -like 'Es una silueta*' -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
+    $so = @($ui.icPiezas.ItemsSource)[0]
+    Test-Que ($so.Titulo -like 'Sonda*' -and $so.VerDibujo -eq 'Visible' -and @([McKayCarScan.Piezas]::Ver($rv))[0].Imagen -eq 'sonda') "Si el auto no dice cuántas sondas tiene, la sonda va sola: $($so.Titulo)"
     Save-Captura '6f-sin-reconocer'
+    $ui.cdPiezas.BringIntoView(); Save-Captura '6f2-sonda-sola'
 
     Write-Host '--- Kilómetros y computadoras (Fiesta y Focus de casos reales, y un Gol con frenos de otro auto)'
     Connect-Virtual 'fiesta'
@@ -1635,6 +1748,17 @@ try {
     $ui.pgRevisar.ScrollToVerticalOffset(700)
     Save-Captura '19b-versa-abajo'
     $ui.pgRevisar.ScrollToHome()
+
+    Write-Host '--- Un auto con muchas fallas juntas (Vento)'
+    Connect-Virtual 'piezas'; Show-Pagina 'navRevisar'; $rv = $script:Revision
+    $pz = @($ui.icPiezas.ItemsSource)
+    Test-Que ($pz.Count -eq 10 -and @($pz | Where-Object { $_.VerDibujo -ne 'Visible' }).Count -eq 0) "Vento: $(@($pz | ForEach-Object { "$($_.Titulo): $($_.Donde)" }) -join ' · ')"
+    $n = 0; foreach ($p in $pz) { $c = $ui.icPiezas.ItemContainerGenerator.ContainerFromItem($p); $c.BringIntoView(); $n++; if ($n % 2) { Save-Captura "20-piezas-$('{0:00}' -f $n)" } }
+    Show-Pagina 'navInfo'
+    $pdf = Join-Path $Capturas 'informe-con-piezas.pdf'
+    Test-Que (Save-Pdf $Ses.UltimoInforme $pdf) 'Arma el PDF del informe del Vento'
+    $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
+    Test-Que ($hojas -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -notmatch 'class="pz"') "Con 10 fallas, el informe sigue en una hoja ($hojas)"
 
     Write-Host '--- Contacto apagado'
     Connect-Virtual 'sinrespuesta'

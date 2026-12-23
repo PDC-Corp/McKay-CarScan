@@ -77,7 +77,8 @@ namespace McKayCarScan
             new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
             new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
-            new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" }
+            new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" },
+            new[] { "piezas", "VW Vento 2017 (nafta) · muchas fallas juntas, para ver las piezas" }
         };
         // Los que usan solo las pruebas automáticas: K-line, adaptador trucho y lecturas que salen mal
         public static readonly string[][] SoloPruebas =
@@ -122,7 +123,7 @@ namespace McKayCarScan
                     m.Permanentes.Add("P0420");
                     m.Pids[0x01] = B(0x82, 0x07, 0x65, 0x00);
                     m.Pids[0x21] = W(860); m.Pids[0x31] = W(9120); m.Pids[0x30] = B(210); m.Pids[0x4D] = W(1540); m.Pids[0x4E] = W(16400);
-                    m.Pids[0x07] = B(158); m.Pids[0x06] = B(141);
+                    m.Pids[0x07] = B(158); m.Pids[0x06] = B(141); m.Pids[0x13] = B(3);       // 13: las sondas que tiene (dos)
                     m.CodigoFoto = "P0171";
                     m.Prueba(0x01, 0x01, 0x0A, 3900, 0, 7400);              // sonda B1S1 bien
                     m.Prueba(0x21, 0x91, 0x01, 640, 0, 450);                // catalizador: no pasa
@@ -238,6 +239,25 @@ namespace McKayCarScan
                     a.Modulo("720", "728", m.Vin).Km("22404C", 3, 453770);
                     a.Modulo("737", "73F", m.Vin);
                     break;
+                case "piezas":
+                    // Inventado: un auto con de todo un poco, para ver cómo se muestra cada pieza
+                    a.Nombre = "VW Vento 2017 (nafta)";
+                    m = MotorBase("7E8");
+                    m.Vin = "3VWDT616XHM012345"; m.Calibracion = "04E906027";
+                    foreach (var c in new[] { "P0302", "P0203", "P0299", "P0117", "P0455", "P0335", "P0420" }) m.Guardados.Add(c);
+                    m.Pendientes.Add("P0101");
+                    m.Pids[0x01] = B(0x87, 0x07, 0x65, 0x00); m.Pids[0x13] = B(3); m.Pids[0x21] = W(320); m.Pids[0x31] = W(5400); m.Pids[0x30] = B(120);
+                    m.CodigoFoto = "P0302"; m.Foto[0x05] = B(128); m.Foto[0x0C] = W(6400); m.Foto[0x0D] = B(60);
+                    m.Prueba(0x01, 0x01, 0x0A, 3700, 0, 7400);
+                    m.Prueba(0x21, 0x91, 0x01, 610, 0, 450);
+                    for (int c = 1; c <= 4; c++) { m.Prueba(0xA1 + c, 0x0B, 0x24, c == 2 ? 22 : 0, 0, 65535); m.Prueba(0xA1 + c, 0x0C, 0x24, c == 2 ? 64 : 0, 0, 65535); }
+                    a.Ecus.Add(m);
+                    a.Modulo("7E0", "7E8", m.Vin).Km("22295A", 3, 104300);
+                    a.Modulo("713", "77D", m.Vin).Km("22180E", 3, 104120, 0x10).Error("C0035-31-09").Error("U0126-00-08");
+                    a.Modulo("712", "77C", m.Vin);
+                    a.Modulo("714", "77E", m.Vin).Km("222203", 2, 10430);
+                    a.Modulo("715", "77F", m.Vin);
+                    break;
                 case "focus":
                     a.Nombre = "Ford Focus 2012 (nafta)";
                     m = MotorBase("7E8");
@@ -284,7 +304,7 @@ namespace McKayCarScan
                     m = MotorBase("7E8");
                     m.Vin = "9BWAB45U8FT012345"; m.Calibracion = "032906032BB";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
-                    m.Pids[0x21] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(9000);
+                    m.Pids[0x21] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(9000); m.Pids[0x13] = B(3);
                     m.Prueba(0x01, 0x01, 0x0A, 3700, 0, 7400);
                     m.Prueba(0x21, 0x91, 0x01, 180, 0, 450);
                     for (int c = 1; c <= 4; c++) { m.Prueba(0xA1 + c, 0x0B, 0x24, 0, 0, 65535); m.Prueba(0xA1 + c, 0x0C, 0x24, 0, 0, 65535); }
