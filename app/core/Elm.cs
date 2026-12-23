@@ -250,8 +250,9 @@ namespace McKayCarScan
         {
             byte[] p = Hex(pedido);
             if (p == null || m.Datos.Length < 1 || m.Datos[0] != p[0] + 0x40) return false;
-            bool conPid = p.Length > 1 && (p[0] == 1 || p[0] == 2 || p[0] == 6 || p[0] == 9);
-            return !conPid || (m.Datos.Length > 1 && m.Datos[1] == p[1]);
+            bool conPid = p.Length > 1 && (p[0] == 1 || p[0] == 2 || p[0] == 6 || p[0] == 9 || p[0] == 0x19 || p[0] == 0x21 || p[0] == 0x22);
+            if (conPid && (m.Datos.Length < 2 || m.Datos[1] != p[1])) return false;
+            return p[0] != 0x22 || (p.Length == 3 && m.Datos.Length > 2 && m.Datos[2] == p[2]);   // el dato tiene dos bytes
         }
 
         public List<Mensaje> ArmarMensajes(List<string> lineas, string pedido)

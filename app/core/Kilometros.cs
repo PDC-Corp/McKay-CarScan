@@ -1,0 +1,275 @@
+﻿// MCKAY CARSCAN - Kilómetros: comparar los km que guarda cada computadora y decir si coinciden
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+// Nunca dice "km confirmados": que todo coincida no prueba que nadie los haya tocado (hay equipos que cambian todas las computadoras).
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace McKayCarScan
+{
+    public class KmLeido
+    {
+        public string Lugar = "", Ecu = "", Ficha = "", Certeza = "probable";
+        public string Nombre { get { return ModulosDb.Nombre(Lugar); } }
+        public double Km = double.NaN;
+        public double Dijo = double.NaN;     // el número tal como lo dio, si hubo que descartarlo o convertirlo
+        public bool Millas;                  // vino en millas y se pasó a km
+        public bool Dudoso;                  // cada vez que se le preguntó dijo otra cosa
+        public bool Descartado;
+        public string Nota = "";
+        public string Contra = "";           // cómo quedó: igual / mas / menos / "" (no se comparó)
+    }
+
+    public class JuicioKm
+    {
+        // coincide · nocoincide (sospechoso) · revisar · nosesabe
+        public string Resultado = "nosesabe";
+        public string Nivel = "info";
+        public string Titulo = "", Detalle = "", Certeza = "sindato", Porque = "";
+        public double Referencia = double.NaN;      // contra qué se comparó
+        public string DeDonde = "";                 // "el tablero que anotaste", "el tablero"
+        public List<string> Avisos = new List<string>();     // otras cosas que llaman la atención
+        public string Corto { get { return Resultado == "coincide" ? "Coincide" : Resultado == "nocoincide" ? "Sospechoso" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
+    }
+
+    public static class Kilometros
+    {
+        const double Milla = 1.609344;
+        public static double Margen(double km) { return Math.Max(500, km * 0.03); }
+        static CultureInfo ci = new CultureInfo("es-AR");
+        static string N(double k) { return k.ToString("N0", ci) + " km"; }
+
+        public static double Anotados(string s)
+        {
+            var b = new StringBuilder();
+            foreach (char c in s ?? "") if (c >= '0' && c <= '9') b.Append(c);
+            double n;
+            return b.Length > 0 && b.Length < 9 && double.TryParse(b.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out n) && n > 0 ? n : double.NaN;
+        }
+
+        static bool Igual(double a, double b) { return Math.Abs(a - b) <= Margen(Math.Max(a, b)); }
+        // Un número es el otro pasado de millas a km (con medio por ciento de diferencia)
+        static bool EsMilla(double millas, double km) { return km > 3000 && Math.Abs(millas * Milla / km - 1) < 0.005; }
+
+        public static void Juzgar(Revision rv)
+        {
+            var j = rv.Km = new JuicioKm();
+            double anotado = Anotados(rv.KmTablero);
+            var lecturas = new List<KmLeido>();
+            foreach (var k in rv.Kms) { k.Contra = ""; if (!k.Descartado) lecturas.Add(k); }
+            var tablero = lecturas.Find(delegate(KmLeido k) { return k.Lugar == "tablero" && !k.Dudoso; });
+
+            // 1. Contra qué se compara: lo que se ve en el tablero manda
+            double r = !double.IsNaN(anotado) ? anotado : tablero != null ? tablero.Km : double.NaN;
+            bool anotadoEnMillas = false;
+            if (!double.IsNaN(anotado))
+            {
+                int enMillas = 0, enKm = 0;
+                foreach (var k in lecturas) if (k.Lugar != "ultimouso" && !k.Dudoso) { if (Igual(k.Km, anotado)) enKm++; else if (EsMilla(anotado, k.Km)) enMillas++; }
+                if (enMillas > 0 && enKm == 0) { anotadoEnMillas = true; r = anotado * Milla; }
+            }
+            j.Referencia = r;
+            j.DeDonde = !double.IsNaN(anotado) ? "los km del tablero que anotaste" : tablero != null ? "lo que dice el tablero" : "";
+
+            // 2. Lo que dijo cada lugar (de cada uno vale una sola lectura)
+            var igual = new List<KmLeido>(); var mas = new List<KmLeido>(); var menos = new List<KmLeido>();
+            var vistos = new HashSet<string>();
+            foreach (var k in lecturas)
+            {
+                if (k.Dudoso || double.IsNaN(r)) continue;
+                if (k == tablero && double.IsNaN(anotado)) { k.Contra = "igual"; continue; }      // es la referencia
+                if (k.Lugar == "ultimouso") { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "igual"; continue; }
+                if (!Igual(k.Km, r) && EsMilla(k.Km, r) && !k.Millas) { k.Dijo = k.Km; k.Km *= Milla; k.Millas = true; k.Nota = "Estaba en millas"; }
+                k.Contra = Igual(k.Km, r) ? "igual" : k.Km > r ? "mas" : "menos";
+                if (!vistos.Add(k.Lugar)) continue;
+                (k.Contra == "igual" ? igual : k.Contra == "mas" ? mas : menos).Add(k);
+            }
+
+            // 3. Cuentas que no pueden dar: el motor contó más km desde el último borrado que los que tiene el auto
+            string imposible = "";
+            if (!double.IsNaN(r))
+            {
+                if (rv.KmDesdeBorrado > r + Margen(r) && rv.KmDesdeBorrado < 65535) imposible = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de errores: son más km que los que tiene el auto.";
+                else if (rv.KmConLuz > r + Margen(r) && rv.KmConLuz < 65535) imposible = "El motor dice que anduvo " + N(rv.KmConLuz) + " con la luz de falla prendida: son más km que los que tiene el auto.";
+            }
+
+            if (double.IsNaN(r)) SinTablero(rv, j, lecturas);
+            else if (mas.Count > 0 || imposible.Length > 0)
+            {
+                double max = 0; KmLeido peor = null;
+                mas.RemoveAll(delegate(KmLeido k) { return k.Lugar == "ultimouso" && mas.Exists(delegate(KmLeido o) { return o.Lugar == "frenos"; }); });
+                foreach (var k in mas) if (k.Km > max) { max = k.Km; peor = k; }
+                bool otroAuto = mas.Count == 1 && imposible.Length == 0 && ChasisDeOtro(rv, peor.Lugar);
+                bool mucho = imposible.Length > 0 || mas.Count >= 2 || (max - r) / Math.Max(r, 1) > 0.2 || igual.Count == 0;
+                string quien = peor == null ? "" : mas.Count == 1 ? "La computadora " + Del(peor.Lugar) + " tiene guardados " + N(max) : mas.Count + " computadoras tienen guardados más km (hasta " + N(max) + ")";
+                string dif = peor == null ? imposible : quien + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ": " + N(max - r) + " de diferencia." + (imposible.Length > 0 ? " " + imposible : "");
+                if (otroAuto)
+                {
+                    Poner(j, "revisar", "atencion", "Una computadora es de otro auto y tiene otros km", dif + " Esa computadora tiene el chasis de otro auto: es lógico que marque otra cosa. Preguntá cuándo y por qué la cambiaron.", "probable", "El chasis de esa computadora no es el del auto.");
+                }
+                else if (mucho)
+                    Poner(j, "nocoincide", "problema", "Los km no coinciden", dif + " Puede ser que hayan bajado los km del tablero, o que hayan puesto una computadora o un tablero de otro auto. Pedí que te lo expliquen con papeles antes de comprar.", mas.Count >= 2 || imposible.Length > 0 ? "probable" : Certeza(rv, mas, menos), mas.Count >= 2 ? "Lo dicen " + mas.Count + " computadoras distintas." : imposible.Length > 0 ? "Sale de una cuenta con datos que dio el auto." : "Lo dice una sola computadora, leída dos veces.");
+                else
+                    Poner(j, "revisar", "atencion", "Una computadora tiene más km", dif + " Las otras coinciden con el tablero. Puede ser una pieza cambiada: preguntalo.", "dudoso", "Lo dice una sola computadora y las otras no.");
+            }
+            else if (igual.Exists(delegate(KmLeido k) { return k.Lugar != "tablero"; }))
+            {
+                igual.RemoveAll(delegate(KmLeido k) { return k.Lugar == "tablero"; });      // el tablero no se confirma a sí mismo
+                string donde = Lista(igual);
+                Poner(j, "coincide", "ok", "Los km coinciden", char.ToUpper(donde[0]) + donde.Substring(1) + (igual.Count == 1 ? " dice" : " dicen") + " lo mismo que el tablero (" + N(r) + ")." + (menos.Count > 0 ? " " + Mayus(Lista(menos)) + (menos.Count == 1 ? " marca" : " marcan") + " menos: suele ser una pieza cambiada." : "") + " No prueba que nadie los haya tocado, pero es buena señal.",
+                    igual.Count >= 2 ? "probable" : Certeza(rv, igual, menos), igual.Count >= 2 ? "Lo dicen " + igual.Count + " computadoras, además del tablero." : "Lo dice una sola computadora además del tablero." + (rv.Familia == "ford" && igual[0].Lugar != "motor" ? " En Ford algunas copian los km del tablero." : ""));
+                if (rv.Familia == "ford" && !igual.Exists(delegate(KmLeido k) { return k.Lugar == "motor" || k.Lugar == "caja"; })) j.Certeza = "dudoso";
+            }
+            else if (menos.Count > 0)
+                Poner(j, "revisar", "atencion", "Hay computadoras con menos km que el tablero", Mayus(Lista(menos)) + (menos.Count == 1 ? " tiene guardados " : " tienen guardados hasta ") + N(Max(menos)) + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ". Suele ser una pieza cambiada. No indica que hayan bajado los km, pero tampoco sirve para confirmarlos.", "dudoso", "Ninguna computadora coincide con el tablero.");
+            else SoloTablero(rv, j, tablero, anotado);
+
+            if (anotadoEnMillas) j.Avisos.Add("El tablero parece estar en millas: se pasó a km para comparar.");
+            if (tablero != null && !double.IsNaN(anotado) && !Igual(tablero.Km, anotado) && !anotadoEnMillas)
+                j.Avisos.Add("Anotaste " + N(anotado) + ", pero la computadora del tablero dice " + N(tablero.Km) + ". Fijate si lo escribiste bien.");
+            foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) { j.Avisos.Add("La computadora " + Del(k.Lugar) + " dijo un número distinto cada vez: no se tuvo en cuenta."); break; }
+
+            // 4. Horas de motor contra km
+            double km = !double.IsNaN(r) ? r : Max(lecturas), horas = rv.HorasMotor;
+            if (!double.IsNaN(horas) && horas >= 100 && km > 1000)
+            {
+                double prom = km / horas;
+                if (prom < 8) j.Avisos.Add(string.Format(ci, "El motor tiene {0:N0} horas de marcha: daría un promedio de {1:N0} km/h, muy bajo. Puede ser un auto que estuvo mucho parado en marcha, o que tenga más km que los que muestra.", horas, prom));
+                else if (prom > 110) j.Avisos.Add(string.Format(ci, "El motor cuenta solo {0:N0} horas de marcha, pocas para esos km. Puede que hayan cambiado la computadora del motor.", horas));
+            }
+
+            // 5. La misma patente o el mismo chasis, la vez anterior
+            if (rv.KmAntes > 0 && !double.IsNaN(r) && r < rv.KmAntes - 10)
+            {
+                string t = "El " + rv.KmAntesFecha.ToString("dd/MM/yyyy") + " este auto tenía " + N(rv.KmAntes) + " y ahora tiene " + N(r) + ".";
+                if (rv.KmAntes - r > Math.Max(100, rv.KmAntes * 0.002))
+                    Poner(j, "nocoincide", "problema", "El auto volvió con menos km", t + " Los km no bajan solos. Fijate si anotaste bien; si está bien, los tocaron o cambiaron el tablero.", double.IsNaN(anotado) ? "seguro" : "probable", double.IsNaN(anotado) ? "Las dos veces lo leyó la app." : "Compara lo que se anotó las dos veces.");
+                else j.Avisos.Add(t + " Es una diferencia chica: puede ser un error al anotar.");
+            }
+        }
+
+        static void Poner(JuicioKm j, string res, string nivel, string titulo, string detalle, string certeza, string porque) { j.Resultado = res; j.Nivel = nivel; j.Titulo = titulo; j.Detalle = detalle; j.Certeza = certeza; j.Porque = porque; }
+        static string Mayus(string s) { return s.Length > 0 ? char.ToUpper(s[0]) + s.Substring(1) : s; }
+        static string Del(string lugar) { string a = Articulo(lugar); return a.StartsWith("el ", StringComparison.Ordinal) ? "del " + a.Substring(3) : "de " + a; }
+        public static string Articulo(string lugar)
+        {
+            switch (lugar)
+            {
+                case "motor": return "el motor"; case "tablero": return "el tablero"; case "airbag": return "el airbag"; case "hibrido": return "el sistema híbrido";
+                case "frenos": case "ultimouso": return "los frenos"; case "direccion": return "la dirección"; case "caja": return "la caja"; case "carroceria": return "la carrocería";
+                case "bateriahibrida": return "la batería híbrida"; default: return lugar;
+            }
+        }
+        static string Lista(List<KmLeido> l)
+        {
+            var n = new List<string>();
+            foreach (var k in l) if (!n.Contains(Articulo(k.Lugar))) n.Add(Articulo(k.Lugar));
+            string s = "";
+            for (int i = 0; i < n.Count; i++) s += (i == 0 ? "" : i == n.Count - 1 ? " y " : ", ") + n[i];
+            return s;
+        }
+        static double Max(List<KmLeido> l) { double m = double.NaN; foreach (var k in l) if (!k.Dudoso && !(k.Km <= m)) m = k.Km; return m; }
+        static string Certeza(Revision rv, List<KmLeido> a, List<KmLeido> menos)
+        {
+            string c = "probable";
+            foreach (var k in a) c = Certezas.Menor(c, k.Certeza);
+            return menos.Count > a.Count ? "dudoso" : c;
+        }
+
+        static bool ChasisDeOtro(Revision rv, string lugar)
+        {
+            foreach (var m in rv.Modulos) if (m.Tipo == (lugar == "ultimouso" ? "frenos" : lugar) && OtroChasis(rv, m)) return true;
+            return false;
+        }
+        public static bool OtroChasis(Revision rv, ModuloLeido m) { return m.Vin.Length == 17 && rv.Vin.Length == 17 && !m.VinDudoso && !rv.VinDudoso && m.Vin != rv.Vin; }
+
+        // No se sabe qué marca el tablero: se comparan entre ellas
+        static void SinTablero(Revision rv, JuicioKm j, List<KmLeido> l)
+        {
+            var v = l.FindAll(delegate(KmLeido k) { return !k.Dudoso && k.Lugar != "ultimouso"; });
+            if (v.Count == 0) { Nada(rv, j); return; }
+            double max = Max(v), min = max;
+            var lugares = new HashSet<string>();
+            foreach (var k in v) { if (k.Km < min) min = k.Km; lugares.Add(k.Lugar); }
+            if (!Igual(max, min) && EsMilla(min, max)) { foreach (var k in v) if (EsMilla(k.Km, max)) { k.Dijo = k.Km; k.Km *= Milla; k.Millas = true; k.Nota = "Estaba en millas"; } min = max; }
+            j.Referencia = max;
+            if (!Igual(max, min))
+            {
+                foreach (var k in v) k.Contra = Igual(k.Km, max) ? "igual" : "menos";
+                Poner(j, "revisar", "atencion", "Las computadoras no tienen los mismos km", "La que más tiene dice " + N(max) + " y la que menos, " + N(min) + ". El tablero tendría que marcar cerca de " + N(max) + ": si marca bastante menos, desconfiá.", "probable", "Lo dicen las computadoras del auto; falta compararlo con el tablero.");
+                return;
+            }
+            foreach (var k in v) k.Contra = "igual";
+            Poner(j, "nosesabe", "info", "El auto tiene guardados " + N(max), "Lo " + (lugares.Count == 1 ? "dice " : "dicen ") + Lista(v) + ". Anotá los km del tablero para saber si coinciden.", v.Count > 1 ? "probable" : v[0].Certeza, "Falta anotar los km del tablero para comparar.");
+        }
+
+        static void SoloTablero(Revision rv, JuicioKm j, KmLeido tablero, double anotado)
+        {
+            if (tablero != null)
+                Poner(j, "nosesabe", "info", "Solo se leyeron los km del tablero", "El tablero dice " + N(tablero.Km) + (double.IsNaN(anotado) ? "" : ", como anotaste") + ". Ninguna otra computadora los informó, así que no hay con qué compararlos.", "sindato", "Hacen falta por lo menos dos computadoras.");
+            else Nada(rv, j);
+        }
+
+        static void Nada(Revision rv, JuicioKm j)
+        {
+            string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
+            Poner(j, "nosesabe", "info", "Este auto no informa los km por OBD", por + " Es común. Comparalos con las facturas de service, la VTV y el desgaste del volante y los pedales.", "sindato", por);
+        }
+    }
+
+    // La última vez que se vio cada auto y con cuántos km. Queda solo en esta compu
+    public static class MemoriaKm
+    {
+        public static string Archivo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "km.tsv");
+        static string Clave(string s) { var b = new StringBuilder(); foreach (char c in (s ?? "").ToUpperInvariant()) if (char.IsLetterOrDigit(c)) b.Append(c); return b.ToString(); }
+        static bool Tapado(string v) { return v.EndsWith("0000000", StringComparison.Ordinal); }
+
+        // Busca la vez anterior (la que tenía más km) y la deja en la revisión
+        public static void Buscar(Revision rv)
+        {
+            rv.KmAntes = 0;
+            if (rv.EsVirtual && !Historial.IncluirVirtuales) return;
+            try
+            {
+                string v = Clave(rv.Vin), p = Clave(rv.Patente);
+                if (v.Length != 17 || Tapado(v)) v = "";
+                if ((v.Length == 0 && p.Length < 6) || !File.Exists(Archivo)) return;
+                foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8))
+                {
+                    var c = l.Split('\t');
+                    DateTime f; double km;
+                    if (c.Length < 4 || !DateTime.TryParse(c[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out f) || !double.TryParse(c[3], NumberStyles.Float, CultureInfo.InvariantCulture, out km)) continue;
+                    if (Math.Abs((f - rv.Fecha).TotalSeconds) < 1) continue;                       // es esta misma revisión, guardada recién
+                    // Con los dos chasis a la vista manda el chasis: la patente se puede escribir mal
+                    bool mismo = v.Length > 0 && c[1].Length > 0 ? c[1] == v : p.Length >= 6 && c[2] == p;
+                    if (mismo && f < rv.Fecha && km > rv.KmAntes) { rv.KmAntes = km; rv.KmAntesFecha = f; }
+                }
+            }
+            catch { }
+        }
+
+        public static void Guardar(Revision rv)
+        {
+            if (rv.EsVirtual && !Historial.IncluirVirtuales) return;
+            try
+            {
+                double km = rv.Km.Referencia;
+                string v = Clave(rv.Vin), p = Clave(rv.Patente);
+                if (v.Length != 17 || Tapado(v)) v = "";
+                if (double.IsNaN(km) || (v.Length == 0 && p.Length < 6)) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(Archivo));
+                string f = rv.Fecha.ToString("o");
+                var ls = new List<string>();
+                if (File.Exists(Archivo)) foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8)) if (!l.StartsWith(f + "\t", StringComparison.Ordinal)) ls.Add(l);
+                ls.Add(string.Join("\t", new[] { f, v, p, km.ToString("0", CultureInfo.InvariantCulture) }));
+                string prov = Archivo + ".tmp";
+                File.WriteAllLines(prov, ls.ToArray(), new UTF8Encoding(false));
+                if (File.Exists(Archivo)) File.Replace(prov, Archivo, null); else File.Move(prov, Archivo);
+            }
+            catch { }
+        }
+    }
+}

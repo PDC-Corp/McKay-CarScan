@@ -433,7 +433,9 @@ namespace McKayCarScan
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
                     if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())) + " · lectura: " + rv.Lectura.Titulo);
                     if (!rv.EsRegistro) CopiarRegistro();
+                    if (!rv.EsRegistro) AnotarFichas(rv);
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
+                    MemoriaKm.Guardar(rv);
                     return rv;
                 }
             });
@@ -448,9 +450,42 @@ namespace McKayCarScan
             rv.Patente = patente ?? ""; rv.KmTablero = km ?? ""; rv.Notas = notas ?? "";
             Modelos.PasarAPatente(rv.Vin, rv.Patente);
             McKayCarScan.Obd.Reconocer(rv);
+            MemoriaKm.Buscar(rv);
             Evaluador.Evaluar(rv);
+            MemoriaKm.Guardar(rv);
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); return ""; }
             catch (Exception ex) { return ex.Message; }
+        }
+
+        // Deja anotado en el registro de dónde salió cada cosa: si una fuente resulta falsa, se sabe en qué revisiones se usó
+        void AnotarFichas(Revision rv)
+        {
+            var ids = new List<string>();
+            foreach (var c in rv.Juntos()) { string id = Fichas.DeCodigo(c.Codigo, rv.Familia).Id; if (!ids.Contains(id)) ids.Add(id); }
+            foreach (var k in rv.Kms) if (!ids.Contains(k.Ficha)) ids.Add(k.Ficha);
+            foreach (var m in rv.Modulos) if (m.Contesto && !ids.Contains(m.Ficha)) ids.Add(m.Ficha);
+            if (ids.Count > 0) Registrador.Nota("Fichas usadas: " + string.Join(" | ", ids.ToArray()));
+        }
+
+        // Lee los errores del airbag y los suma a la revisión que ya está hecha. Es un botón aparte y solo lee
+        public Tarea LeerAirbag()
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                var rv = Ultima;
+                if (rv == null) throw new Exception("Primero hacé la revisión.");
+                lock (this)
+                {
+                    var m = Obd.LeerAirbag(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca, delegate(string s, int p) { t.Avisar(s, p); });
+                    rv.Airbag = m;
+                    if (!rv.EsRegistro) Registrador.Nota("Airbag: " + m.Estado + " · " + m.Detalle);
+                    Evaluador.Evaluar(rv);
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
+                    if (!rv.EsRegistro) CopiarRegistro();
+                    return m;
+                }
+            });
         }
 
         // Lo que no se pudo leer la última vez que se pidieron solo los errores
@@ -471,6 +506,7 @@ namespace McKayCarScan
                     l.AddRange(Obd.LeerCodigos("07", "Pendiente"));
                     t.Avisar("Buscando errores permanentes...", 85);
                     l.AddRange(Obd.LeerCodigos("0A", "Permanente"));
+                    if (Ultima != null) foreach (var c in l) if (!c.Info.Conocido) c.Info = CodigosDb.Buscar(c.Codigo, Ultima.Familia);
                     var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);
                     FaltoLeer = string.Join(", ", falta.ToArray());
                     if (l.Count == 0 && falta.Count > 0) throw new Exception("No se pudo leer: " + FaltoLeer + ". Que no aparezcan no quiere decir que el auto no los tenga. Probá de nuevo.");

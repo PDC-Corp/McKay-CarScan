@@ -1,0 +1,133 @@
+﻿// MCKAY CARSCAN - Fuentes: de dónde sale cada código y cada dato, con qué se confirmó y qué tan seguro es
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+// Regla: un código o una dirección entra a la app solo si es de la norma, o si lo dicen dos fuentes que no se copian entre sí.
+// Si alguna fuente resulta falsa, con el número de ficha (queda anotado en cada registro) se sabe todo lo que vino de ahí.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace McKayCarScan
+{
+    public class Fuente { public string Id, Nombre, Enlace, Version, Fecha, Licencia, Que; }
+
+    public class Ficha
+    {
+        public string Id = "";
+        public string Titulo = "";
+        public string Certeza = "";                  // seguro / probable / dudoso / sindato
+        public string Porque = "";
+        public List<Fuente> Fuentes = new List<Fuente>();
+        public string CertezaTexto { get { return Certezas.Texto(Certeza); } }
+    }
+
+    public static class Certezas
+    {
+        public static string Texto(string c) { return c == "seguro" ? "Seguro" : c == "probable" ? "Probable" : c == "dudoso" ? "Dudoso" : "Sin dato"; }
+        static int Peso(string c) { return c == "seguro" ? 3 : c == "probable" ? 2 : c == "dudoso" ? 1 : 0; }
+        public static string Menor(string a, string b) { return Peso(a) <= Peso(b) ? a : b; }
+    }
+
+    public static class Fichas
+    {
+        static readonly Dictionary<string, Fuente> fuentes = new Dictionary<string, Fuente>();
+        static readonly Dictionary<string, int> origen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public static int CantidadFuentes { get { return fuentes.Count; } }
+        public static int CantidadCodigos { get { return origen.Count; } }
+        public static IEnumerable<Fuente> Todas { get { return fuentes.Values; } }
+
+        public static void Cargar(string carpeta)
+        {
+            fuentes.Clear(); origen.Clear();
+            string f = Path.Combine(carpeta, "fuentes.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    var p = l.Split('\t');
+                    if (p.Length < 7 || l.StartsWith("#", StringComparison.Ordinal)) continue;
+                    fuentes[p[0]] = new Fuente { Id = p[0], Nombre = p[1], Enlace = p[2], Version = p[3], Fecha = p[4], Licencia = p[5], Que = p[6] };
+                }
+            f = Path.Combine(carpeta, "codigos-origen.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    var p = l.Split('\t');
+                    int n;
+                    if (p.Length < 2 || l.StartsWith("#", StringComparison.Ordinal) || !int.TryParse(p[0], out n)) continue;
+                    foreach (var c in p[1].Split(' ')) origen[c] = n;
+                }
+        }
+
+        static void Sumar(Ficha f, params string[] ids)
+        {
+            foreach (var id in ids) { Fuente x; if (id.Length > 0 && fuentes.TryGetValue(id, out x) && !f.Fuentes.Contains(x)) f.Fuentes.Add(x); }
+        }
+
+        // La ficha de lo que dice un código. familia: la marca del auto ("vw", "ford"...), para los códigos propios
+        public static Ficha DeCodigo(string codigo, string familia)
+        {
+            var i = CodigosDb.Buscar(codigo, familia);
+            var f = new Ficha { Titulo = codigo + (i.Conocido ? " · " + i.Titulo : "") };
+            if (i.Boletines.Length > 0)
+            {
+                f.Id = "marca:" + i.Familia + ":" + codigo; f.Certeza = "probable";
+                bool gm = i.Boletines.IndexOf("GM-", StringComparison.Ordinal) >= 0, lista = i.Confirmado == "marca+lista";
+                f.Porque = (lista ? "Lo dice un documento de la propia marca y, aparte, otra lista que dice lo mismo" : "Lo dicen dos documentos distintos de la propia marca") + " (" + i.Boletines.Replace(" ", ", ") + "). Son de autos vendidos en Estados Unidos, por eso no llega a «seguro».";
+                Sumar(f, "caruspex", gm ? "gmobd" : "", i.Boletines.Replace("GM-", "").Length == i.Boletines.Length || i.Boletines.IndexOf(' ') > 0 ? "nhtsa" : "", lista ? "dtc-database" : "");
+                return f;
+            }
+            if (!i.Conocido)
+            {
+                f.Id = "desconocido:" + codigo; f.Certeza = "sindato";
+                f.Porque = "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
+                return f;
+            }
+            int n; origen.TryGetValue(codigo, out n);
+            f.Id = "codigo:" + codigo;
+            f.Certeza = n == 3 ? "seguro" : n == 2 ? "probable" : "dudoso";
+            f.Porque = n == 3 ? "Es un código de la norma, igual en todas las marcas, y lo confirmaron otras fuentes." : n == 2 ? "Es un código de la norma, igual en todas las marcas. Otra lista dice lo mismo." : "Lo encontramos en una sola lista. Confirmalo con el manual del auto.";
+            Sumar(f, "obdex", "norma", n >= 2 ? "dtc-database" : "", n == 3 ? "caruspex" : "");
+            return f;
+        }
+
+        // La ficha de una computadora, de un dato de km o de algo de la norma
+        public static Ficha De(string id)
+        {
+            if (id == null) id = "";
+            var p = id.Split(':');
+            var f = new Ficha { Id = id };
+            if (p[0] == "codigo" && p.Length > 1) return DeCodigo(p[1], "");
+            if (p[0] == "marca" && p.Length > 2) return DeCodigo(p[2], p[1]);
+            if (p[0] == "desconocido" && p.Length > 1) return DeCodigo(p[1], "");
+            if (p[0] == "computadora")
+            {
+                var d = ModulosDb.DireccionPorId(id);
+                if (d == null) return f;
+                f.Titulo = ModulosDb.Nombre(d.Tipo) + ": dónde contesta (" + d.Pide + ")"; f.Certeza = d.Certeza;
+                f.Porque = d.Autos >= 3 ? "Contestó ahí en " + d.Autos + " modelos y años de autos reales de la marca." : d.Autos > 0 ? "Contestó ahí en muy pocos autos reales grabados." : "Lo dicen otros programas, pero no encontramos ningún auto real grabado.";
+                Sumar(f, d.Fuentes.Split(' ')); Sumar(f, "uds");
+                return f;
+            }
+            if (p[0] == "km")
+            {
+                var d = ModulosDb.KmPorId(id);
+                if (d == null) return f;
+                f.Titulo = "Km guardados en " + ModulosDb.Nombre(d.Lugar).ToLowerInvariant() + " (" + d.Pedido + ")"; f.Certeza = d.Certeza;
+                f.Porque = "Lo contestaron así " + d.Autos + " modelos y años de autos reales de la marca." + (d.Nota.Length > 0 ? " " + d.Nota + "." : "");
+                Sumar(f, d.Fuentes.Split(' ')); Sumar(f, "uds");
+                return f;
+            }
+            if (p[0] == "norma")
+            {
+                f.Titulo = p.Length > 1 ? p[1] : "Dato de la norma"; f.Certeza = "seguro";
+                f.Porque = "Es un dato de la norma: todos los autos con OBD-II que lo informan lo dan de la misma forma.";
+                Sumar(f, "norma");
+                return f;
+            }
+            f.Titulo = "Regla de la app"; f.Certeza = "probable";
+            f.Porque = "Es una cuenta o una comparación que hace la app con lo que dio el auto, no un dato que haya dado el auto.";
+            return f;
+        }
+    }
+}

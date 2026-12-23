@@ -29,6 +29,10 @@ namespace McKayCarScan
         public string Nivel;      // "ok", "atencion", "problema", "info"
         public string Titulo;
         public string Detalle;
+        public string Certeza = "seguro";   // seguro / probable / dudoso / sindato
+        public string Porque = "";          // por qué se dice eso
+        public string Ficha = "";           // de dónde sale (ver Fuentes.cs)
+        public string CertezaTexto { get { return Certezas.Texto(Certeza); } }
     }
 
     public class Revision
@@ -72,6 +76,51 @@ namespace McKayCarScan
         public bool EsRegistro;   // se leyó de un registro guardado, no del auto enchufado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
+        // Las demás computadoras del auto y los km que guarda cada una
+        public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
+        public bool VinDudoso;
+        public List<ModuloLeido> Modulos = new List<ModuloLeido>();
+        public ModuloLeido Airbag;                                // solo si se tocó el botón
+        public string ModulosPorque = "";                         // por qué no se les preguntó
+        public bool ModulosFallo;                                 // fue por un problema de la lectura, no por el auto
+        public List<KmLeido> Kms = new List<KmLeido>();
+        public JuicioKm Km = new JuicioKm();
+        public double HorasMotor = double.NaN;
+        public double KmAntes;                                    // la vez anterior que se vio este auto
+        public DateTime KmAntesFecha;
+
+        // Cada código una sola vez, con todos los lugares donde apareció
+        public List<CodigoJunto> Juntos()
+        {
+            var l = new List<CodigoJunto>();
+            foreach (var c in Codigos) CodigoJunto.Sumar(l, c.Codigo, c.Info, c.Modulo, c.Tipo, c.Tipo == "Permanente" ? 3 : c.Tipo == "Guardado" ? 2 : 1, "");
+            var todos = new List<ModuloLeido>(Modulos); if (Airbag != null) todos.Add(Airbag);
+            foreach (var m in todos) foreach (var e in m.Errores) CodigoJunto.Sumar(l, e.Codigo, e.Info, m.Nombre, e.Cuando, e.Ahora ? 3 : e.Confirmado ? 2 : 1, TipoDeFalla.Texto(e.TipoFalla));
+            return l;
+        }
+    }
+
+    public class CodigoJunto
+    {
+        public string Codigo = "";
+        public InfoCodigo Info;
+        public List<string> Donde = new List<string>();      // Motor, Frenos (ABS)...
+        public List<string> Como = new List<string>();       // Guardado, Pendiente, Permanente, Está pasando ahora...
+        public List<string> Clases = new List<string>();     // circuito cortado, sin señal...
+        public int Fuerza;                                   // 3: está pasando o es permanente · 2: guardado · 1: pendiente
+        public string Titulo { get { return Info == null ? "" : Info.Titulo + (Clases.Count > 0 ? " (" + string.Join(" / ", Clases.ToArray()) + ")" : ""); } }
+        public string DondeTexto { get { return string.Join(", ", Donde.ToArray()); } }
+        public string ComoTexto { get { return string.Join(", ", Como.ToArray()); } }
+
+        public static void Sumar(List<CodigoJunto> l, string codigo, InfoCodigo info, string donde, string como, int fuerza, string clase)
+        {
+            var j = l.Find(delegate(CodigoJunto x) { return x.Codigo == codigo; });
+            if (j == null) { j = new CodigoJunto { Codigo = codigo, Info = info ?? CodigosDb.Buscar(codigo) }; l.Add(j); }
+            if (!j.Donde.Contains(donde)) j.Donde.Add(donde);
+            if (!j.Como.Contains(como)) j.Como.Add(como);
+            if (clase.Length > 0 && !j.Clases.Contains(clase)) j.Clases.Add(clase);
+            if (fuerza > j.Fuerza) j.Fuerza = fuerza;
+        }
     }
 
     public class Obd : IDisposable
@@ -463,6 +512,8 @@ namespace McKayCarScan
         {
             dudoso = false;
             string a = LeerTextoModo9(0x02);
+            // Si no llegó o llegó cortado se insiste: sin el chasis no se sabe la marca, ni a qué computadoras preguntarles
+            for (int i = 0; i < 2 && a.Length != 17 && elm.EsCan && !elm.UltimaNegada; i++) { string otra = LeerTextoModo9(0x02); if (otra.Length > a.Length || otra.Length == 17) a = otra; }
             if (a.Length != 17 || !elm.EsCan || a == vinConectado) return a;
             var vistos = new List<string> { a };
             for (int i = 0; i < 3; i++)
@@ -563,14 +614,157 @@ namespace McKayCarScan
             catch (Exception ex) { q.Cortar(ex.Message); throw; }
             finally { elm.Pedidos = null; }
 
-            avisar("Reconociendo el modelo...", 95);
             Reconocer(rv);
+            // Va después de lo importante y aparte: si algo de esto falla, la revisión del motor ya está hecha y vale igual
+            q.Poner("computadoras", "encurso", "");
+            try { LeerModulos(rv, avisar); }
+            catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
+            catch (Exception ex) { rv.ModulosFallo = true; rv.ModulosPorque = "Algo falló mientras se les preguntaba (" + ex.Message + ")."; }
+            CerrarModulos(rv, q);
 
-            avisar("Armando el resultado...", 97);
+            avisar("Armando el resultado...", 99);
+            MemoriaKm.Buscar(rv);
             Evaluador.Evaluar(rv);
             q.Terminada = true;
             avisar("Listo", 100);
             return rv;
+        }
+
+        // --- Las demás computadoras del auto --------------------------------------------------
+        static readonly string[] OrdenModulos = { "frenos", "direccion", "caja", "tablero", "carroceria" };
+
+        void LeerModulos(Revision rv, Action<string, int> avisar)
+        {
+            rv.Familia = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);
+            // Lo que da la norma, si el auto lo tiene
+            if (!double.IsNaN(rv.Odometro))
+            {
+                var o = LeerPidMotor(0xA6);
+                rv.Kms.Add(new KmLeido { Lugar = "motor", Ecu = EcuMotor, Km = rv.Odometro, Certeza = "seguro", Ficha = "norma:Kilómetros totales (01A6)", Dudoso = o != null && Math.Abs(o.Valor - rv.Odometro) > 5 });
+            }
+            if (Soporta(0x7F)) rv.HorasMotor = LeerHoras();
+
+            string no = PorQueNoModulos(rv.Familia);
+            if (no.Length > 0)
+            {
+                rv.ModulosPorque = no;
+                var ch = rv.Lectura.Paso("chasis");
+                if (rv.Familia.Length == 0 && elm.EsCan && ch != null && (ch.Estado == "fallo" || ch.Estado == "dudoso")) { rv.ModulosFallo = true; rv.ModulosPorque = "No llegó el número de chasis, y sin eso no se sabe a qué computadoras preguntarles."; }
+                if (no == NoSeSabeSiEstaParado || no == SeMovia) rv.ModulosFallo = true;
+                return;
+            }
+
+            var lector = new LectorModulos(this);
+            var dirs = ModulosDb.De(rv.Familia);
+            var kms = ModulosDb.KmDe(rv.Familia);
+            var leidos = new HashSet<string>();
+            try
+            {
+                int hechos = 0, total = OrdenModulos.Length + 1;
+                foreach (var tipo in OrdenModulos)
+                {
+                    avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant() + "...", 91 + hechos++ * 7 / total);
+                    var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
+                    if (d == null) continue;
+                    var m = lector.Leer(d, true);
+                    if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
+                    foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
+                    rv.Modulos.Add(m);
+                    if (m.Contesto) foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+                }
+                avisar("Buscando los km guardados en cada computadora...", 97);
+                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) LeerKm(rv, lector, k, leidos);
+            }
+            finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+            if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
+                rv.ModulosPorque = "Se les preguntó y ninguna contestó: este auto puede hablar de otra forma.";
+        }
+
+        // De cada lugar alcanza con un dato que haya llegado bien
+        static void LeerKm(Revision rv, LectorModulos lector, DatoKm k, HashSet<string> leidos)
+        {
+            if (leidos.Contains(k.Lugar)) return;
+            if (!lector.Entrar(k.Pide, k.Contesta)) return;
+            bool igual, millas; double dijo;
+            var d = lector.Dato(k.Pedido, k.Contesta, out igual);
+            if (d == null && !lector.DijoQueNo) d = lector.Dato(k.Pedido, k.Contesta, out igual);
+            if (d == null) return;
+            double km = k.Leer(d, out dijo, out millas);
+            if (double.IsNaN(dijo)) return;
+            bool mal = double.IsNaN(km);
+            rv.Kms.Add(new KmLeido { Lugar = k.Lugar, Ecu = k.Contesta, Km = mal ? dijo : km, Dijo = dijo, Millas = millas, Dudoso = !igual, Descartado = mal, Certeza = k.Certeza, Ficha = k.Id, Nota = mal ? "Número que no puede ser: no se tuvo en cuenta" : millas ? "Estaba en millas" : k.Nota });
+            if (!mal && igual) leidos.Add(k.Lugar);
+        }
+
+        double LeerHoras()
+        {
+            double a = Horas(LeerCrudo("017F", 0x41, 0x7F)), b = Horas(LeerCrudo("017F", 0x41, 0x7F));
+            return Math.Abs(a - b) < 1 ? b : double.NaN;      // si falta una de las dos, tampoco
+        }
+        // El primer byte dice qué contadores tiene; los cuatro siguientes, los segundos en marcha de toda la vida
+        public static double Horas(byte[] d)
+        {
+            if (d == null || d.Length < 5 || (d[0] & 1) == 0) return double.NaN;
+            double s = ((double)d[1] * 16777216) + d[2] * 65536 + d[3] * 256 + d[4];
+            return s >= 4294967295.0 || s < 3600 || s > 3600.0 * 60000 ? double.NaN : s / 3600;
+        }
+
+        // "" = se puede. Nunca se le pregunta a los frenos o a la dirección con el auto andando
+        string PorQueNoModulos(string familia)
+        {
+            if (!elm.EsCan) return "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
+            if (familia.Length == 0) return "No sabemos de qué marca es, o todavía no sabemos preguntarles a las computadoras de esta marca.";
+            if (ModulosDb.De(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
+            var c = elm.Canal as CanalRepetido;
+            if (c != null && !c.TieneModulos) return "Este registro no tiene esa parte.";
+            bool seSabe, anda = SeMueve(out seSabe);
+            return anda ? SeMovia : seSabe ? "" : NoSeSabeSiEstaParado;
+        }
+        const string SeMovia = "El auto se estaba moviendo, y se les pregunta solo con el auto parado.";
+        const string NoSeSabeSiEstaParado = "No se pudo saber si el auto estaba parado, y andando no se les pregunta.";
+
+        // Un solo número mal leído no puede decir que anda ni que está parado: tiene que salir dos veces
+        bool SeMueve(out bool seSabe)
+        {
+            seSabe = true;
+            if (!Soporta(0x0D)) return false;
+            int si = 0, no = 0;
+            for (int i = 0; i < 6 && si < 2 && no < 2; i++) { var v = LeerPidMotor(0x0D); if (v == null) continue; if (v.Valor > 0) si++; else no++; }
+            seSabe = si >= 2 || no >= 2;
+            return si >= 2;
+        }
+
+        static void CerrarModulos(Revision rv, CalidadLectura q)
+        {
+            int si = 0, raras = 0;
+            foreach (var m in rv.Modulos) { if (m.Estado == "ok") si++; else if (m.Estado == "nosesabe") raras++; }
+            if (si + raras == 0) q.Poner("computadoras", "noinforma", rv.ModulosPorque);
+            else q.Poner("computadoras", rv.ModulosPorque.Length > 0 ? "dudoso" : "ok", (si == 1 ? "Se leyó una" : "Se leyeron " + si) + (raras > 0 ? " y " + raras + (raras == 1 ? " contestó" : " contestaron") + " algo que no se pudo leer." : ".") + (rv.ModulosPorque.Length > 0 ? " " + rv.ModulosPorque : ""));
+            var n = new List<string>();
+            foreach (var k in rv.Kms) if (!k.Descartado && !k.Dudoso) n.Add(k.Nombre.ToLowerInvariant());
+            if (n.Count > 0 && q.Paso("km").Estado != "ok") q.Poner("km", "ok", "Los guardan: " + string.Join(", ", n.ToArray()) + ".");
+        }
+
+        // El airbag va aparte: solo cuando la persona toca el botón, con el auto parado y el motor apagado. Solo se leen los errores
+        public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
+        {
+            string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia);
+            if (no.Length > 0) throw new Exception(no);
+            var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
+            if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
+            var rpm = LeerPidMotor(0x0C);
+            if (rpm == null) throw new Exception("No se pudo saber si el motor está apagado. Dejá el contacto puesto y el motor apagado, y probá de nuevo.");
+            if (rpm.Valor > 0) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y probá de nuevo.");
+            if (avisar != null) avisar("Leyendo los errores del airbag...", 40);
+            var lector = new LectorModulos(this);
+            try
+            {
+                var m = lector.Leer(d, true);
+                if (lector.AdaptadorNoPuede) throw new Exception("Este adaptador no puede preguntarle al airbag: le faltan comandos (pasa con los clones baratos).");
+                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, familia);
+                return m;
+            }
+            finally { lector.Salir(); }
         }
 
         // Cómo salió la última revisión, paso por paso (se va llenando mientras lee)
@@ -605,6 +799,7 @@ namespace McKayCarScan
                 if (EcuMotor.Length == 0) { Thread.Sleep(300); m0 = elm.Pedir("0100", 5000); if (m0.Count > 0) LeerMapas(m0); }
             }
             if (rv.Vin.Length > 0) vinConectado = rv.Vin;
+            rv.VinDudoso = vinDudoso;
             if (vinDudoso) q.Poner("chasis", "dudoso", "Llegó distinto cada vez que se preguntó. Comparalo con la cédula.");
             if (rv.Vin.Length > 0 && (rv.Vin.Length != 17 || rv.Vin.IndexOfAny(new[] { 'I', 'O', 'Q', ' ' }) >= 0)) q.Poner("chasis", "dudoso", "Llegó, pero no tiene la forma de un número de chasis. Comparalo con la cédula.");
             var cal = LeerTextoModo9(0x04);
@@ -871,6 +1066,13 @@ namespace McKayCarScan
             {"WBA","BMW"},{"WBS","BMW M"},{"WBX","BMW SUV"},{"WMW","MINI"},{"WDB","Mercedes-Benz"},{"WDD","Mercedes-Benz"},{"WDC","Mercedes-Benz SUV"},{"W1K","Mercedes-Benz"},{"W1N","Mercedes-Benz SUV"},{"8AC","Mercedes-Benz (Argentina)"},
             {"WAU","Audi"},{"WUA","Audi"},{"TRU","Audi (Hungría)"},{"KMH","Hyundai"},{"KNA","Kia"},{"KNB","Kia"},{"9BH","Hyundai (Brasil)"},{"JM1","Mazda"},{"JS3","Suzuki"},{"JMB","Mitsubishi"},{"JA3","Mitsubishi"},
             {"LSV","Volkswagen (China)"},{"LVS","Ford (China)"},{"LJ1","JAC"},{"LB3","Geely"},{"LVV","Chery"},{"LGW","Great Wall / Haval"},{"LS5","Changan"},{"LRW","Tesla (China)"},{"5YJ","Tesla"},
+            // Agregados en la 0.9 (lista WMI de Wikibooks, leída el 23/12/2026)
+            {"3FA","Ford (México)"},{"3FE","Ford (México)"},{"2FA","Ford"},{"NM0","Ford (Turquía)"},{"VS6","Ford (España)"},{"MAJ","Ford (India)"},
+            {"3G1","Chevrolet (México)"},{"3GC","Chevrolet (México)"},{"1GC","Chevrolet"},{"8GG","Chevrolet (Chile)"},
+            {"3N8","Nissan (México)"},{"3N6","Nissan (México)"},{"1N4","Nissan"},{"1N6","Nissan"},{"5N1","Nissan"},{"JN8","Nissan"},{"SJN","Nissan (Reino Unido)"},{"MNT","Nissan (Tailandia)"},
+            {"4T1","Toyota"},{"5TD","Toyota"},{"5TF","Toyota"},{"3TM","Toyota (México)"},{"2T1","Toyota"},{"SB1","Toyota (Reino Unido)"},{"NMT","Toyota (Turquía)"},{"VNK","Toyota (Francia)"},
+            {"1HG","Honda"},{"2HG","Honda"},{"19X","Honda"},{"3HG","Honda (México)"},{"WVG","Volkswagen"},{"1VW","Volkswagen"},{"3VV","Volkswagen (México)"},{"93U","Audi (Brasil)"},
+            {"UU1","Dacia"},{"9FB","Renault (Colombia)"},{"8AE","Peugeot (Argentina)"},{"VS7","Citroën (España)"},{"8AK","Suzuki (Argentina)"},{"93X","Mitsubishi (Brasil)"},
             {"YV1","Volvo"},{"SAL","Land Rover"},{"SAJ","Jaguar"},{"ZAR","Alfa Romeo"},{"VSS","SEAT"},{"TMB","Škoda"},{"VR3","Peugeot (nuevo)"},{"VR7","Citroën (nuevo)"},{"9BM","Mercedes-Benz (Brasil)"}
         };
 
