@@ -45,7 +45,7 @@ Import-Motor
 [McKayCarScan.Imagenes]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Fichas]::Cargar((Join-Path $AppDir 'datos'))
-[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $AppDir 'datos'))
 
 # --- Colores: vidriera oscura (fondo casi negro, tarjetas apenas más claras) ---------------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · gris = info; el azul es solo para botones y lo seleccionado.
@@ -129,8 +129,8 @@ $Win.Add_StateChanged({
 })
 
 # --- Menú lateral -------------------------------------------------------------------------------------------
-$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgPiezas', 'pgAjustes'
-$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navAjustes'
+$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgPiezas', 'pgFama', 'pgAjustes'
+$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes'
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
@@ -141,6 +141,7 @@ foreach ($n in $Navs) {
             'pgCompu' { Show-Compu $script:Revision }
             'pgHistorial' { Update-Historial }
             'pgPiezas' { if (-not $ui.icMuestra.ItemsSource) { Update-Muestra } }
+            'pgFama' { if (-not $ui.icFama.ItemsSource) { Update-Fama } }
             'pgAutos' { if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos } }
             'pgVivo' { Update-ListaVivo }
             'pgAjustes' { if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
@@ -154,7 +155,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
     param($s, $e)
     $q = $e.OriginalSource
     if ($q -isnot [System.Windows.Controls.Button] -or $q -is [System.Windows.Controls.Primitives.ToggleButton] -or $q.Tag -isnot [string] -or -not $q.Tag) { return }
-    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
+    if ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('fama|')) { Show-FamaGrande $q.Tag.Substring(5) } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
 })
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = '#8FC1F2'; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
@@ -1351,7 +1352,7 @@ function Update-Muestra {
     $ui.icMuestra.ItemsSource = $grupos
     $total = [McKayCarScan.Muestrario]::Todas.Count
     $ui.txtMuestraSub.Text = if (-not $l.Count) { 'No hay ninguna pieza con ese nombre.' } elseif ($l.Count -lt $total) { "$($l.Count) de $total. Tocá una para verla grande." } else { "Las $total que tiene la app, para mirarlas sin un auto. Tocá una para verla grande y prender sus partes." }
-    $ui.txtMuestraFalta.Text = if ($l.Count -lt $total) { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. Ningún auto de la lista de la app los usa. Si aparece uno, la app lo dice y no muestra otro.' }
+    $ui.txtMuestraFalta.Text = if ($l.Count -lt $total) { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. De los autos que se pueden elegir, solo el BMW X3 3.0 diésel usa uno de esos. Si aparece uno, la app lo dice y no muestra otro.' }
     $ui.txtMuestraPh.Visibility = if ($ui.txtMuestraBuscar.Text) { 'Collapsed' } else { 'Visible' }
 }
 $script:PiezaGrande = ''; $script:PiezaParte = ''; $script:LlenandoPieza = $false
@@ -1395,6 +1396,55 @@ $ui.btnPiezaVolver.Add_Click({ Hide-PiezaGrande }); $ui.btnPiezaAntes.Add_Click(
 foreach ($n in 'tabMuestraG', 'tabMuestraR', 'tabMuestraA', 'tabMuestraV') { $ui[$n].Add_Checked({ Update-Muestra }) }
 foreach ($n in 'tabPiezaR', 'tabPiezaA', 'tabPiezaV', 'tabPiezaG') { $ui[$n].Add_Checked({ Update-PiezaGrande }) }
 $ui.txtMuestraBuscar.Add_TextChanged({ Update-Muestra })
+# --- Pantalla «Mala fama»: fallas que se repiten en un modelo. No usa nada de ningún auto y no cambia el semáforo ---
+$script:LlenandoFama = $false; $script:FamaGrande = ''
+Set-Opciones $ui.cbFamaMarca $TodasMarcas ([McKayCarScan.MalaFama]::Marcas()) ''
+function Get-Fama {
+    $t = @('tabFamaTodas', 'tabFamaCorrea', 'tabFamaCaja', 'tabFamaMotor', 'tabFamaOtros' | Where-Object { $ui[$_].IsChecked })[0]
+    , [McKayCarScan.MalaFama]::Filtrar($ui.txtFamaBuscar.Text.Trim(), (Get-Opcion $ui.cbFamaMarca), [string]$ui[$t].Tag)
+}
+function Update-Fama {
+    if ($script:LlenandoFama) { return }
+    $l = Get-Fama
+    $ui.icFama.ItemsSource = [McKayCarScan.MalaFama]::Grupos($l); $ui.svFamaLista.ScrollToTop()
+    $filtra = $l.Count -lt [McKayCarScan.MalaFama]::Todos.Count
+    $n = [McKayCarScan.MalaFama]::Modelos($l)
+    $ui.txtFamaSub.Text = if (-not $l.Count) { 'No hay ninguno con eso en la lista.' } elseif ($filtra) { "$n. Tocá uno para ver qué mirar antes de comprarlo." } else { "$n con una falla que se repite, según dueños, talleres y prensa. Tocá uno para ver qué mirar antes de comprarlo." }
+    $ui.txtFamaPh.Visibility = if ($ui.txtFamaBuscar.Text) { 'Collapsed' } else { 'Visible' }
+    $ui.btnFamaLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
+}
+function Show-FamaGrande([string]$Id) {
+    $x = [McKayCarScan.MalaFama]::Buscar($Id); if (-not $x) { return }
+    $script:FamaGrande = $Id; $f = $x.Falla
+    $ui.txtFamaTitulo.Text = $x.Titulo; $ui.txtFamaPie.Text = $x.Pie
+    $ui.imgFama.Source = [McKayCarScan.Imagenes]::Foto($x.Imagen)
+    $ui.txtFamaSilueta.Visibility = if ([McKayCarScan.Imagenes]::EsSilueta($x.Imagen)) { 'Visible' } else { 'Collapsed' }
+    $ui.txtFamaCorta.Text = $f.Corta; $ui.txtFamaFalla.Text = $f.Falla; $ui.txtFamaMirar.Text = $f.Mirar
+    $ui.txtFamaSolo.Text = if ($f.SoloSi) { "Vale solo si $($f.SoloSi)" } else { '' }
+    $ui.txtFamaSolo.Visibility = if ($f.SoloSi) { 'Visible' } else { 'Collapsed' }
+    $ui.txtFamaQuien.Text = $f.Quien.TrimEnd('.') + '.'
+    $sitios = @{}
+    $ui.icFamaEnlaces.ItemsSource = @(foreach ($e in $f.Enlaces) { $s = ([Uri]$e).Host -replace '^www\.', ''; $sitios[$s]++; [pscustomobject]@{ Nombre = $(if ($sitios[$s] -gt 1) { "$s ($($sitios[$s]))" } else { $s }); Enlace = $e } })
+    $ui.txtFamaRevisado.Text = "Leído el $(([datetime]$f.Revisado).ToString('dd/MM/yyyy')). Las páginas se abren en el navegador."
+    $otras = @([McKayCarScan.MalaFama]::Otras($x))
+    $ui.icFamaOtras.ItemsSource = @(foreach ($o in $otras) { [pscustomobject]@{ Texto = "$($o.Pie): $($o.Corta.Substring(0, 1).ToLower())$($o.Corta.Substring(1))"; Etiqueta = $o.Etiqueta } })
+    $ui.spFamaOtras.Visibility = if ($otras.Count) { 'Visible' } else { 'Collapsed' }
+    $ui.gdFamaLista.Visibility = 'Collapsed'; $ui.svFama.Visibility = 'Visible'; $ui.svFama.ScrollToTop()
+}
+function Hide-FamaGrande { $script:FamaGrande = ''; $ui.svFama.Visibility = 'Collapsed'; $ui.gdFamaLista.Visibility = 'Visible' }
+function Move-Fama([int]$Paso) {
+    $ids = @((Get-Fama) | ForEach-Object Id); if (-not $ids.Count) { return }
+    $i = [Array]::IndexOf($ids, $script:FamaGrande)      # se puede haber llegado por «también se cuenta» a uno que el filtro no muestra
+    Show-FamaGrande $ids[$(if ($i -lt 0) { 0 } else { ($i + $Paso + $ids.Count) % $ids.Count })]
+}
+$ui.btnFamaVolver.Add_Click({ Hide-FamaGrande }); $ui.btnFamaAntes.Add_Click({ Move-Fama -1 }); $ui.btnFamaSigue.Add_Click({ Move-Fama 1 })
+foreach ($n in 'tabFamaTodas', 'tabFamaCorrea', 'tabFamaCaja', 'tabFamaMotor', 'tabFamaOtros') { $ui[$n].Add_Checked({ Update-Fama }) }
+$ui.txtFamaBuscar.Add_TextChanged({ Update-Fama }); $ui.cbFamaMarca.Add_SelectionChanged({ Update-Fama })
+$ui.btnFamaLimpiar.Add_Click({
+    $script:LlenandoFama = $true
+    try { $ui.txtFamaBuscar.Text = ''; $ui.cbFamaMarca.SelectedIndex = 0; $ui.tabFamaTodas.IsChecked = $true } finally { $script:LlenandoFama = $false }
+    Update-Fama
+})
 $RelojAutos = New-Object System.Windows.Threading.DispatcherTimer; $RelojAutos.Interval = [TimeSpan]::FromMilliseconds(220)
 $RelojAutos.Add_Tick({ $RelojAutos.Stop(); Update-Autos })
 $ui.txtAutosBuscar.Add_TextChanged({ $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }; $RelojAutos.Stop(); $RelojAutos.Start() })
@@ -2109,6 +2159,34 @@ try {
     Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 49 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 49 $($malP -join ', ')"
     Show-PiezaGrande 'escape4'; Save-Captura '26e-pieza-escape4'; Show-PiezaGrande 'motor-v6'; Save-Captura '26f-pieza-v6'
     Invoke-Clic $ui.btnPiezaVolver; Test-Que ($ui.svPieza.Visibility -eq 'Collapsed' -and $ui.gdPiezasLista.Visibility -eq 'Visible') 'Vuelve a la lista'
+    Write-Host '--- Mala fama'
+    $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navFama'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
+    $fa = @([McKayCarScan.MalaFama]::Todos); $en = @($ui.icFama.ItemsSource | ForEach-Object { $_.Autos })
+    Test-Que ($fa.Count -eq 82 -and $en.Count -eq 82 -and (Measure-Imagenes $ui.icFama) -eq 82 -and $ms -lt 1500) "La pantalla Mala fama muestra las $($en.Count) tarjetas ($ms ms): $($ui.txtFamaSub.Text)"
+    $malF = @(foreach ($x in $fa) { $f = $x.Falla; if (-not $f.Corta -or -not $f.Falla -or -not $f.Mirar -or -not $f.Quien -or -not $f.Enlaces.Count -or @($f.Enlaces | Where-Object { $_ -notmatch '^https://' }).Count -or $f.Tipo -notin 'correa', 'caja', 'motor', 'otros' -or $x.Desde -gt $x.Hasta) { $x.Id } })
+    Test-Que ($malF.Count -eq 0) "Todas dicen qué falla, qué mirar, quién lo cuenta y dónde leerlo $($malF -join ', ')"
+    $otroAuto = @(foreach ($x in $fa) { $im = [McKayCarScan.Imagenes]::Buscar($x.Imagen); if (-not [McKayCarScan.Imagenes]::EsSilueta($x.Imagen) -and ($im.EsMarca -ne $x.Marca -or $im.EsModelo -ne $x.Modelo -or $im.EsDesde -gt $x.Hasta -or $im.EsHasta -lt $x.Desde)) { $x.Id } })
+    Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta) $($otroAuto -join ', ')"
+    $sinElegir = @(foreach ($x in $fa) { if (-not @([McKayCarScan.Modelos]::MotoresDe($x.Marca, $x.Modelo)).Count) { $x.Titulo } })
+    Test-Que ($sinElegir.Count -eq 0) "Todos se pueden elegir en la app $($sinElegir -join ', ')"
+    Save-Captura '30-fama'; $ui.svFamaLista.ScrollToVerticalOffset(900); Save-Captura '30b-fama-abajo'; $ui.svFamaLista.ScrollToTop()
+    foreach ($c in @('suran', 2), @('peugeot 2008', 1), @('focus 2015', 1), @('focus 2009', 0), @('correa', 11), @('citroën', 11), @('citroen', 11)) {
+        $ui.txtFamaBuscar.Text = $c[0]; Wait-Ui 100; $n = @($ui.icFama.ItemsSource | ForEach-Object { $_.Autos }).Count
+        Test-Que ($n -eq $c[1]) "Buscar «$($c[0])»: $n · $($ui.txtFamaSub.Text)"
+    }
+    $ui.txtFamaBuscar.Text = ''; $ui.cbFamaMarca.SelectedItem = 'Ford'; $ui.tabFamaCaja.IsChecked = $true; Wait-Ui 150
+    $en = @($ui.icFama.ItemsSource | ForEach-Object { $_.Autos })
+    Test-Que ($en.Count -eq 3 -and -not @($en | Where-Object { $_.Marca -ne 'Ford' -or $_.Falla.Tipo -ne 'caja' }).Count -and $ui.btnFamaLimpiar.Visibility -eq 'Visible') "Ford y caja: $(@($en | ForEach-Object Titulo) -join ', ')"
+    Save-Captura '30c-fama-ford-caja'
+    Invoke-Clic $ui.btnFamaLimpiar; Wait-Ui 200; Test-Que (@($ui.icFama.ItemsSource | ForEach-Object { $_.Autos }).Count -eq 82 -and $ui.btnFamaLimpiar.Visibility -eq 'Collapsed') 'Quitar filtros vuelve a mostrar todas'
+    $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icFama); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'fama|thp|Peugeot|208') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
+    Invoke-Clic $bt; Wait-Ui 200
+    Test-Que ($ui.svFama.Visibility -eq 'Visible' -and $ui.gdFamaLista.Visibility -eq 'Collapsed' -and $ui.txtFamaTitulo.Text -eq 'Peugeot 208' -and $ui.txtFamaSolo.Text -like 'Vale solo si*' -and @($ui.icFamaEnlaces.ItemsSource).Count -eq 2 -and @($ui.icFamaOtras.ItemsSource).Count -eq 1) "Al tocar el 208 se abre: $($ui.txtFamaPie.Text) · $($ui.txtFamaCorta.Text) · también $(@($ui.icFamaOtras.ItemsSource)[0].Texto)"
+    Save-Captura '30d-fama-208'; $ui.svFama.ScrollToEnd(); Save-Captura '30e-fama-208-abajo'
+    $visto = @(); foreach ($i in 1..82) { $visto += $script:FamaGrande; if (-not $ui.imgFama.Source -or -not $ui.txtFamaMirar.Text) { $malF += $script:FamaGrande }; Invoke-Clic $ui.btnFamaSigue }
+    Test-Que ($malF.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 82 -and $script:FamaGrande -eq 'thp|Peugeot|208') "Con «Siguiente» se recorren las 82 $($malF -join ', ')"
+    Show-FamaGrande 'kuga|Ford|Kuga'; Save-Captura '30f-fama-kuga'
+    Invoke-Clic $ui.btnFamaVolver; Test-Que ($ui.svFama.Visibility -eq 'Collapsed' -and $ui.gdFamaLista.Visibility -eq 'Visible') 'Vuelve a la lista'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
     Wait-Ui 3500
@@ -2183,7 +2261,7 @@ try {
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 5000; Save-CapturaAncha '22f-ancha-vivo'; Invoke-Clic $ui.btnVivo
     Show-Pagina 'navRevisar'; Start-Revision; for ($i = 0; $i -lt 60 -and $script:Tarea -and $script:Tarea.T.Porcentaje -lt 85; $i++) { Wait-Ui 60 }; Save-CapturaAncha '22g-ancha-leyendo'; Wait-Tarea 60
     Show-Pagina 'navKm'; Wait-Ui 300; Save-CapturaAncha '22h-ancha-km'; Show-Pagina 'navHistorial'; Wait-Ui 300; Save-CapturaAncha '22i-ancha-historial'
-    Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'; Show-Pagina 'navPiezas'; Wait-Ui 400; Save-CapturaAncha '22j-ancha-piezas'
+    Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'; Show-Pagina 'navPiezas'; Wait-Ui 400; Save-CapturaAncha '22j-ancha-piezas'; Show-Pagina 'navFama'; Wait-Ui 400; Save-CapturaAncha '22k-ancha-fama'; Show-FamaGrande 'correa-208|Peugeot|208'; Wait-Ui 200; Save-CapturaAncha '22l-ancha-fama-208'; Hide-FamaGrande
     Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-CapturaAncha '22d-ancha-inicio'
     $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.UpdateLayout(); Show-Pagina 'navRevisar'; Wait-Ui 500
     Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 0 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 2) 'Si se achica la ventana, pasa arriba del auto'

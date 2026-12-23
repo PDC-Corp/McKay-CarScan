@@ -50,6 +50,13 @@ PARA MIRAR LAS PIEZAS SIN CONECTAR NADA
 En "Piezas" están todas las imágenes. Tocá una para verla grande, prender cada
 parte y ver qué códigos de falla la prenden. Es un muestrario, no es de ningún auto.
 
+PARA SABER SI UN MODELO TIENE MALA FAMA
+En "Mala fama" están los autos con una falla que se repite: qué falla, qué mirar
+antes de comprarlo, quién lo cuenta y la página para leerlo. Se busca por nombre
+("suran", "focus 2015") y se filtra por marca y por tipo de falla.
+Es la fama del modelo: no dice que un auto en particular esté fallado, y no cambia
+el semáforo. Si un auto no figura, no quiere decir que sea bueno.
+
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra

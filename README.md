@@ -20,6 +20,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Informe de una hoja** con código QR.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
 - **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
+- **Mala fama**: 70 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo.
 - **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 

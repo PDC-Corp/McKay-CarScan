@@ -39,6 +39,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
 | `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
 | `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
+| `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
 | `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
@@ -245,4 +246,12 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Ajustes y créditos:** estado, licencia, créditos por tema (`app/datos/creditos.tsv`) y el registro técnico escondido al final.
   - **Si algo falla adentro de la app** ya no se cierra: avisa abajo y lo anota en `%LOCALAPPDATA%\McKayCarScan\errores.txt`.
   - **Prueba de romperla** (`ci/Romper.ps1`): toca al azar unas 800 cosas por corrida, en cualquier orden y con textos raros, sin auto, con tres autos distintos y con un registro. También mira que no haya textos cortados en tres tamaños de ventana.
+- **0.12.0 — Pantalla «Mala fama» (rama `mala-fama`, sale de `mejoras-0.11`):**
+  - 29 fallas y 82 tarjetas (70 autos). Cada una dice qué falla, qué mirar antes de comprar, quién lo cuenta y el enlace. Es fama del modelo, contada por dueños, talleres y prensa: **no usa lo que se leyó de ningún auto y no cambia el semáforo.** Las campañas oficiales van aparte y todavía no están.
+  - Criterio de Juan: entran también fuentes no oficiales, pero cada página se lee antes de cargarla. `aca` dice si hay casos o prensa de Argentina. Si un auto no figura, la app no dice que sea bueno.
+  - Años y versiones: de `arca.tsv`, modelo por modelo. ARCA llega a 2025: esos se muestran «desde».
+  - Imagen: la que la app le pone a ese auto en esos años; si no cubre un tercio, la silueta. Por eso el Onix va con silueta: la imagen que hay es la del anterior, que no lleva la correa en aceite.
+  - **Para sumar un auto:** una fila en `fama.tsv` (o usar una falla que ya está) y una por modelo en `fama-autos.tsv`. El modelo tiene que estar en `motores.tsv`. Después, cambiar la cantidad en las pruebas y en `Autorrevision.cs`.
+  - `motores.tsv`: se corrigieron los años del 208 1.2 (2020-2024) y del C3 1.2 (2022-2024), y se sumaron el 208 GT 1.2 turbo, el C4 Cactus 1.2 y 27 modelos (Kuga, Fluence, Sentra, Linea, Punto, Stilo, Meriva, Captiva, C4 y Xsara Picasso, C5, C5 Aircross, 5008, DS 3 y 4, up!, Tiguan, Passat, Scirocco, X3, Audi y Seat). Versión y años, de ARCA; cilindros y turbo, dato general del motor. No están el V6 del Passat ni el de la Captiva.
+  - El texto de «de qué lado está el cilindro 1» ahora dice «del lado contrario a la caja»: en los BMW 2.0 diésel la cadena está del lado de la caja.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

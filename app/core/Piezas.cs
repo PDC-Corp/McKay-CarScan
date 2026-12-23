@@ -346,7 +346,7 @@ namespace McKayCarScan
         // no está claro: ahí no se marca ninguno. Los 1.4 TDCi de Ford son de Peugeot: tampoco
         public static string DesdeDonde(string marca, string motor, List<string> posibles)
         {
-            bool francesa = false; foreach (var m in new[] { "Peugeot", "Citro", "Renault", "Dacia" }) francesa |= marca.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0;
+            bool francesa = false; foreach (var m in new[] { "Peugeot", "Citro", "Renault", "Dacia" }) francesa |= marca.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0; francesa |= marca == "DS";
             var l = motor.Length > 0 ? new List<string> { motor } : new List<string>(posibles);
             if (!francesa) { foreach (var m in l) if (m.IndexOf("PSA", StringComparison.Ordinal) >= 0) return ""; return "correa"; }
             if (l.Count == 0) return "";
@@ -354,7 +354,7 @@ namespace McKayCarScan
             return "caja";
         }
         static string DesdeDonde(Revision rv) { return DesdeDonde(Marca(rv), rv.Auto.Motor, rv.Auto.MotoresPosibles); }
-        static string NotaCuenta(string cuenta) { return cuenta == "caja" ? "En este motor el cilindro 1 es el del lado de la caja." : "El cilindro 1 es el del lado de la correa (o la cadena)."; }
+        static string NotaCuenta(string cuenta) { return cuenta == "caja" ? "En este motor el cilindro 1 es el del lado de la caja." : "El cilindro 1 es el del lado contrario a la caja (casi siempre, el de la correa o la cadena)."; }
 
         static void Motor(Revision rv, List<Aviso> l, List<PiezaVista> r)
         {

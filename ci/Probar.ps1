@@ -174,7 +174,7 @@ $b = [McKayCarScan.Catalogo]::Buscar('acura mdx 3.5', '', '', 2003, ''); Test-Qu
 $b = [McKayCarScan.Catalogo]::Buscar('acura mdx 3.5', '', '', 0, ''); Test-Que ($b[0].AnioValor -eq 2003) 'Sin elegir el año muestra el valor más nuevo que hay'
 $b = [McKayCarScan.Catalogo]::Buscar('agile', 'Chevrolet', '', 2012, ''); Test-Que ($b.Count -ge 5 -and -not @($b | Where-Object { $_.Desde -gt 2012 -or $_.Hasta -lt 2012 }).Count) "Agile de 2012: $($b.Count) versiones"
 Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 0) 'No mezcla marcas'
-Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos'))
+Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
