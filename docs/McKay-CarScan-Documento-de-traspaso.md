@@ -35,7 +35,9 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Informe.cs` | Informe HTML, historial, tareas en segundo plano (`Tarea`) y la clase `Sesion`, que es la que llama la ventana. |
 | `app/core/Modo06.cs` | Resultados de los autochequeos del modo 06 (solo CAN): nombres de los MID, escalas y si pasa o no. Las fallas de encendido se leen por cilindro (MID A2 a AD, TID 0B y 0C). |
 | `app/core/Resumen.cs` | Decide el color de cada zona del auto, cada luz del tablero y cada computadora, **solo con datos leídos**. Lo que no se lee por OBD estándar queda en «info» (gris, «no se lee»). |
-| `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; motor por cilindro; tablero; mapa de computadoras; mezcla; `Reloj`; `GraficoLineas`. Se compila con las librerías de WPF. |
+| `app/core/Modulos.cs`, `Kilometros.cs` | Frenos, dirección, caja, tablero y airbag; y la comparación de los km (0.9). |
+| `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
+| `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; motor por cilindro; tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
 | `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
@@ -94,12 +96,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 ## Pendientes y próximos pasos
 
 - **Probar con el vLinker FS real.** Puede haber mañas de cada auto que el simulador no reproduce.
-- **Funciones por marca:** leer ABS, airbag y caja, y comparar los km guardados en varios módulos. El orden sugerido es VW (UDS), Renault (bases de DDT4ALL, GPL), Ford y Fiat.
-- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200) y agregar los códigos propios de cada marca (P1xxx).
+- **Otras computadoras:** Chevrolet (hoy solo la caja), los km de Fiat y Chevrolet (hoy solo el de la norma) y los VW, Renault y Nissan que usan direcciones de 29 bits.
+- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200).
 - **Temas:** sumar Oscuro y Claro de McKay System.
 - **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
-- **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces no se dibujan (0.6).
-- **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
 
 ## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
 - **Cómo reconoce el auto:**
@@ -195,4 +195,16 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **«Qué se encontró»** va al lado del auto si la ventana es ancha (`$script:AnchoLado`) y arriba si no.
   - **Lectura doble:** en CAN el adaptador no manda la cuenta de control. Los errores, el chasis, la luz, los autochequeos que dan mal y la temperatura alta se leen dos veces y, si no coinciden, tres (`Obd.Confirmar`, `LeerChasis`, `LeerPruebas`). En la mezcla no cuentan el valor más alto ni el más bajo.
   - **Simulación:** `CanalSucio` (en `ci/Falsos.cs`) daña las respuestas a propósito.
+- **0.9.0 — Kilómetros, frenos, origen de cada dato y pantallas nuevas (rama `diagnostico-0.9`, sale de `visual-0.6.6`):** es la previa a la 1.0, que sale cuando ande con un auto real.
+  - **Otras computadoras** (`Modulos.cs`): frenos, dirección, caja, tablero, carrocería y airbag, según `computadoras.tsv`. `LectorModulos.SoloLee` deja pasar solo tres pedidos de lectura (`22`, `1902` y `21`). No se pregunta si el auto se mueve o si no se sabe. El airbag va aparte (`Obd.LeerAirbag`), con el motor apagado.
+  - **El adaptador siempre vuelve al motor:** `Salir` lo deja como estaba y lo comprueba con un `0100`. Si no se pudo, `Obd.AdaptadorSucio` hace que el próximo pedido lo arregle antes, o avise.
+  - **Kilómetros** (`Kilometros.cs`): compara lo que guarda cada computadora con el tablero (el anotado o el leído). Resultados: `coincide`, `revisar`, `nocoincide`, `nosesabe`. Nunca dice «km reales». `MemoriaKm` (`km.tsv`) guarda solo los del tablero, para avisar si el auto vuelve con menos.
+  - **Certeza y origen** (`Fuentes.cs`): cada resultado es seguro (la norma), probable (autos reales o boletín de la marca), dudoso (una sola fuente) o sin dato. «¿De dónde sale?» abre la ficha, y el registro anota qué fichas se usaron.
+  - **Códigos de marca:** `codigos-marca.tsv` (849) y `codigos-origen.tsv`. Cómo se arman y qué se exige: `herramientas/modulos/LEEME.md`.
+  - **Datos en vivo** (`Vivo.cs`): grupos, franja normal y motivo. `Dibujos.GraficoBanda` reemplaza a los relojes.
+  - **Informe:** una hoja, con QR propio (`Qr.cs`, sin el número de chasis).
+  - **Autorrevisión** (`Autorrevision.cs`): 7 controles al abrir. No mira los modelos que eligió la persona.
+  - **Autos virtuales con casos reales:** `fiesta` (los km no coinciden), y para las pruebas `focus`, `galaxy` (millas) y `usada`.
+  - **Pruebas nuevas** (`ci/Modulos.cs`, secciones 2d y 2e): 3.755 respuestas de km de autos reales, solo pedidos de lectura, y el QR.
+  - **Falta comprobar con un auto real:** todo lo de otras computadoras. Peugeot/Citroën, y el airbag de Ford, Nissan y Renault, no tienen autos reales grabados que lo confirmen.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

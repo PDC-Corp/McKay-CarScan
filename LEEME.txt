@@ -17,6 +17,14 @@ PARA USARLA CON UN AUTO
 4. La app conecta y revisa el auto sola. La patente, los km y las notas los
    podés escribir antes o después, y se agregan al informe.
 
+PARA SABER MÁS DEL AUTO
+- "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
+  te dice si coinciden. Que coincidan es buena señal, no una garantía.
+- "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
+  el auto parado.
+- El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
+- "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
+
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
@@ -25,7 +33,8 @@ Debajo de cada auto dice si la foto es de ese modelo o de uno parecido.
 
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
-uno con fallas, uno con los errores recién borrados y un Nissan Versa con los datos
+uno con fallas, uno con los errores recién borrados, uno con los km tocados y
+un Nissan Versa con los datos
 que se leyeron de un auto real. No se guardan en el historial.
 
 SI ALGO NO ANDA
