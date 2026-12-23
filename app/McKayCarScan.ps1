@@ -365,7 +365,7 @@ function Get-Forma($rv) { [McKayCarScan.Imagenes]::De($rv.Auto, (Get-Carroceria 
 function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [string]$Carr) {
     $im = [McKayCarScan.Imagenes]::Buscar($Id)
     if (-not $im) { return $null }
-    $nota = if ($im.EsNota) { " ($($im.EsNota))" } else { '' }
+    $nota = if ($im.EsNota -and $im.Modelo -notlike "*$($im.EsNota)*") { " ($($im.EsNota))" } else { '' }
     $es = if ($im.EsMarca) { "$($im.EsMarca) $($im.EsModelo)" } else { $im.Modelo }
     switch ([McKayCarScan.Imagenes]::Parecido($Id, $Marca, $Modelo, $Anio, $Carr)) {
         'exacto' { [pscustomobject]@{ Nivel = 'ok'; Icono = [string][char]0xE73E; Texto = "Es este modelo: $($im.Modelo)$nota" } }
@@ -1605,22 +1605,22 @@ try {
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'
     Write-Host '--- Ventana ancha: lo que se encontró va al lado del auto'
-    # La pantalla de las pruebas es angosta: se acomoda el contenido como si la ventana midiera 1500 x 950
-    function Save-CapturaAncha([string]$Nombre, [int]$W = 1500, [int]$H = 950) {
-        $el = $Win.Content
-        foreach ($k in 1..3) { $el.Measure((New-Object System.Windows.Size $W, $H)); $el.Arrange((New-Object System.Windows.Rect 0, 0, $W, $H)); $el.UpdateLayout() }
-        $script:DiseAncho = @([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos), [System.Windows.Controls.Grid]::GetRow($ui.cdAuto), $ui.cdHallazgos.ActualWidth, $ui.gdAuto.ActualWidth)
-        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap($W, $H, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($el)
+    # La pantalla de las pruebas es angosta: se achica todo a 2/3 y así el contenido se acomoda como en una pantalla de 1.560
+    function Save-CapturaAncha([string]$Nombre) {
+        $el = $Win.Content; $e = 1 / $esc; $W = [int]($el.ActualWidth); $H = [int]($el.ActualHeight)
+        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap($W, $H, (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($Win)
         $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
         $fs = [IO.File]::Create((Join-Path $Capturas "$Nombre.png")); $enc.Save($fs); $fs.Close(); Write-Host "  (captura $Nombre)"
     }
+    $esc = 0.667; $Win.Content.LayoutTransform = New-Object System.Windows.Media.ScaleTransform $esc, $esc; $Win.UpdateLayout()
     Connect-Virtual 'fallas'; Show-Pagina 'navRevisar'; Wait-Ui 500
-    $ui.pgRevisar.ScrollToVerticalOffset(0); Save-CapturaAncha '22-ancha-arriba'; $d = $script:DiseAncho
+    $ui.pgRevisar.ScrollToVerticalOffset(0); $Win.UpdateLayout(); Save-CapturaAncha '22-ancha-arriba'
+    $d = @([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos), [System.Windows.Controls.Grid]::GetRow($ui.cdAuto), $ui.cdHallazgos.ActualWidth, $ui.gdAuto.ActualWidth)
     Test-Que ($d[0] -eq 2 -and $d[1] -eq 0 -and $d[2] -gt 350) "Con lugar, va a la derecha ($([int]$d[2]) de $([int]$d[3]))"
-    $ui.pgRevisar.ScrollToVerticalOffset(330); Save-CapturaAncha '22b-ancha-auto'
+    $ui.pgRevisar.ScrollToVerticalOffset(330); Wait-Ui 200; Save-CapturaAncha '22b-ancha-auto'
     Show-Pagina 'navAutos'; Wait-Ui 400; Save-CapturaAncha '22c-ancha-autos'
     Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.txtInicioTitulo.Text -eq 'Toyota Corolla 2012') "En Inicio se ve el auto conectado: $($ui.txtInicioTitulo.Text)"; Save-CapturaAncha '22d-ancha-inicio'
-    $Win.Content.InvalidateMeasure(); $Win.UpdateLayout(); Show-Pagina 'navRevisar'; Wait-Ui 500
+    $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.UpdateLayout(); Show-Pagina 'navRevisar'; Wait-Ui 500
     Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.cdHallazgos) -eq 0 -and [System.Windows.Controls.Grid]::GetRow($ui.cdAuto) -eq 2) 'Si se achica la ventana, pasa arriba del auto'
     $ui.pgRevisar.ScrollToVerticalOffset(150); Save-Captura '22e-angosta'
 } catch {

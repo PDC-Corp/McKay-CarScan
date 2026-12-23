@@ -12,7 +12,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **Resumen visual**: imagen de referencia del auto (cada auto usa la suya o la más parecida, y la app avisa cuál de las dos es) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
 - **Relojes y gráficos**: RPM, velocidad, temperatura y batería con aguja; gráfico en vivo; gráficos del recorrido en la prueba de manejo.
-- **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de modelos y valores de ARCA 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
+- **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
 - **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
@@ -42,7 +42,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
 - Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.
 - Parte de las imágenes de la app armada: [Car Imagery API](https://carimageryapi.com). No están en este repositorio.
-- Modelos y valores: tabla de valuación de automotores 2025 de ARCA (Argentina).
+- Modelos y valor fiscal: lista de automotores de ARCA (Argentina) para Bienes Personales, período 2025.
 - Diseño: PDC.
 
 Copyright (c) 2026 PDC. Licencia GPL-3.0.

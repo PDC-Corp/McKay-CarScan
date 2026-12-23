@@ -19,7 +19,7 @@ PARA USARLA CON UN AUTO
 
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
-los modelos, los años y los valores de 2025. Se busca escribiendo, se filtra
+los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
 arriba y se ordena tocando el título de cada columna.
 Debajo de cada auto dice si la foto es de ese modelo o de uno parecido.
 
