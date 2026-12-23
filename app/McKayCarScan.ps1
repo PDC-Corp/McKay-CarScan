@@ -16,7 +16,7 @@ $AppDir = $PSScriptRoot
 $Version = (Get-Content (Join-Path $AppDir 'version.txt') -Raw -Encoding UTF8).Trim()
 $Datos = Join-Path $env:LOCALAPPDATA 'McKayCarScan'
 New-Item -ItemType Directory -Path $Datos -Force | Out-Null
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms, System.IO.Compression
 
 # --- Motor en C#: se compila una sola vez por versión y queda en %LOCALAPPDATA%\McKayCarScan\cache --------
 function Import-Motor {
@@ -32,7 +32,7 @@ function Import-Motor {
     if (-not (Test-Path $dll)) {
         Get-ChildItem $cache -Filter 'motor-*.dll' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
         # Los dibujos usan WPF: se le pasan al compilador las librerías de WPF que ya cargó la app
-        $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+        $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
         Add-Type -Path $fuentes.FullName -OutputAssembly $dll -OutputType Library -ReferencedAssemblies $refs -IgnoreWarnings -ErrorAction Stop
     }
     Add-Type -Path $dll
@@ -1548,6 +1548,85 @@ $Win.Add_Closing({ param($s, $e)
     }
 })
 $Win.Add_Closing({ param($s, $e) if ($e.Cancel) { return }; [void][McKayCarScan.BarraDeTareas]::Sacar((New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle); if ($script:Tarea) { $script:Tarea.T.Cancelada = $true }; if ($script:TareaManejo) { $script:TareaManejo.Cancelada = $true }; Stop-Vivo; $Reloj.Stop(); try { $Ses.Desconectar() } catch {} })
+# --- Actualizar la app: solo cuando tocan el botón -----------------------------------------------------------------
+$CarpetaActualizar = Join-Path $Datos 'actualizacion'; $AvisoActualizar = Join-Path $Datos 'actualizacion.txt'
+# Las pruebas nunca salen a internet
+if ($Prueba) { [McKayCarScan.Actualizador]::Base = if ($env:CARSCAN_ACTUALIZAR) { $env:CARSCAN_ACTUALIZAR } else { 'http://127.0.0.1:9/' } }
+$script:Nueva = $null; $script:TareaActualizar = $null; $script:InstalarPedido = $null
+function Show-Actualizar([string]$Texto, [string]$Nivel = 'nada') {
+    $ui.txtActualizar.Text = $Texto
+    $ui.txtActualizar.Foreground = New-Pincel $(switch ($Nivel) { 'ok' { $Pal.OK } 'problema' { $Pal.BAD } 'atencion' { $Pal.WARN } default { $Pal.INK2 } })
+}
+function Start-Actualizar($Tarea, [scriptblock]$AlTerminar) {
+    $script:TareaActualizar = @{ T = $Tarea; Fin = $AlTerminar }
+    $ui.btnActualizar.IsEnabled = $false; $ui.btnActualizarYa.IsEnabled = $false
+    $ui.pbActualizar.Value = 0; $ui.pbActualizar.Visibility = 'Visible'
+}
+$RelojActualizar = New-Object System.Windows.Threading.DispatcherTimer; $RelojActualizar.Interval = [TimeSpan]::FromMilliseconds(120)
+$RelojActualizar.Add_Tick({
+    $x = $script:TareaActualizar; if (-not $x) { return }
+    if (-not $x.T.Terminada) { if ($x.T.Paso) { Show-Actualizar $x.T.Paso }; $ui.pbActualizar.Value = $x.T.Porcentaje; return }
+    $script:TareaActualizar = $null
+    $ui.btnActualizar.IsEnabled = $true; $ui.btnActualizarYa.IsEnabled = $true; $ui.pbActualizar.Visibility = 'Collapsed'
+    try { & $x.Fin $x.T } catch { Show-Actualizar "Algo falló: $($_.Exception.Message)" 'problema' }
+})
+$RelojActualizar.Start(); $Win.Add_Closed({ $RelojActualizar.Stop(); if ($script:TareaActualizar) { $script:TareaActualizar.T.Cancelada = $true } })
+function Hide-Nueva { $script:Nueva = $null; $ui.btnActualizarYa.Visibility = 'Collapsed'; $ui.spNovedades.Visibility = 'Collapsed' }
+$ui.btnActualizar.Add_Click({
+    if ($script:TareaActualizar) { return }
+    Hide-Nueva
+    Start-Actualizar ([McKayCarScan.Actualizador]::Buscar($Version)) {
+        param($t)
+        if ($t.Error) { Show-Actualizar $t.Error 'atencion'; return }
+        $v = $t.Resultado
+        if (-not $v) { Show-Actualizar "Todavía no hay ninguna versión publicada para bajar. Tenés la $Version." }
+        elseif (-not $v.EsNueva) { Show-Actualizar "Tenés la última versión ($Version)." 'ok' }
+        else {
+            $script:Nueva = $v
+            $no = [McKayCarScan.Actualizador]::PorQueNo($AppDir)
+            Show-Actualizar "Hay una versión nueva: la $($v.Numero) (pesa $($v.Pesa)). Tenés la $Version. $(if ($no) { $no } else { 'La app se cierra y se vuelve a abrir sola. Tus revisiones, autos y fotos quedan como están.' })" $(if ($no) { 'atencion' } else { 'nada' })
+            $ui.txtNovedades.Text = (@($v.Novedades) | ForEach-Object { "• $_" }) -join "`n"
+            $ui.spNovedades.Visibility = if ($v.Novedades.Count) { 'Visible' } else { 'Collapsed' }
+            $ui.btnActualizarYa.Visibility = if ($no) { 'Collapsed' } else { 'Visible' }
+        }
+    }
+})
+# Mientras lee un auto o graba no se cierra la app
+function Test-Libre { -not $script:Tarea -and -not $script:TareaManejo }
+$ui.btnActualizarYa.Add_Click({
+    if ($script:TareaActualizar -or -not $script:Nueva) { return }
+    if (-not (Test-Libre)) { Show-Actualizar 'La app está leyendo el auto. Esperá a que termine y tocá de nuevo «Actualizar ahora».' 'atencion'; return }
+    Start-Actualizar ([McKayCarScan.Actualizador]::Bajar($script:Nueva, $CarpetaActualizar)) {
+        param($t)
+        if ($t.Error) { Show-Actualizar $t.Error 'problema'; return }
+        if (-not (Test-Libre)) { Show-Actualizar 'Ya se bajó, pero la app está leyendo el auto. Cuando termine, tocá de nuevo «Actualizar ahora».' 'atencion'; return }
+        Start-Instalar ([string]$t.Resultado)
+    }
+})
+# El cambio lo hace el instalador de la versión nueva, aparte, cuando esta ya se cerró. El .exe que abrió la app también tiene que haberse cerrado
+function Start-Instalar([string]$Nueva) {
+    $esperar = @($PID)
+    try { $padre = (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId; if ((Get-Process -Id $padre -ErrorAction Stop).ProcessName -eq 'McKay CarScan') { $esperar += $padre } } catch { }
+    $guion = Join-Path $CarpetaActualizar 'Instalar.ps1'; Copy-Item -LiteralPath (Join-Path $Nueva 'Instalar.ps1') -Destination $guion -Force
+    $a = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$guion`" -Destino `"$($AppDir.TrimEnd('\'))`" -Nueva `"$Nueva`" -Respaldo `"$(Join-Path $CarpetaActualizar 'anterior')`" -Aviso `"$AvisoActualizar`" -Esperar `"$($esperar -join ',')`" -Abrir"
+    $script:InstalarPedido = $a
+    Show-Actualizar "Instalando la $($script:Nueva.Numero). La app se cierra y se vuelve a abrir sola..."
+    if ($Prueba) { return }
+    Remove-Item -LiteralPath $AvisoActualizar -Force -ErrorAction SilentlyContinue
+    Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $a -WindowStyle Hidden
+    $Win.Close()
+}
+# Al volver a abrirse después de actualizar: cómo salió
+function Show-ResultadoActualizar {
+    if (-not (Test-Path -LiteralPath $AvisoActualizar)) { return }
+    try {
+        $p = (Get-Content -LiteralPath $AvisoActualizar -Raw -Encoding UTF8).Trim("`r", "`n").Split("`t"); Remove-Item -LiteralPath $AvisoActualizar -Force -ErrorAction SilentlyContinue
+        if ($p[0] -eq 'bien') { Show-Actualizar "Listo: se actualizó de la $($p[1]) a la $Version." 'ok' }
+        else { Show-Actualizar "No se pudo actualizar: $($p[3]). Seguís con la $Version, que quedó como estaba." 'problema' }
+        Show-Pagina 'navAjustes'
+    } catch { }
+}
+if (-not $Prueba) { Show-ResultadoActualizar }
 # --- La app se revisa sola -------------------------------------------------------------------------------------
 $script:TareaAuto = [McKayCarScan.Tarea]::Iniciar([McKayCarScan.Autorrevision]::Trabajo)
 $RelojAuto = New-Object System.Windows.Threading.DispatcherTimer; $RelojAuto.Interval = [TimeSpan]::FromMilliseconds(300)
@@ -2267,6 +2346,28 @@ try {
     Test-Que ($ui.spRegTexto.Visibility -eq 'Collapsed') 'Lo técnico está escondido'
     Invoke-Clic $ui.btnRegistroVer; Wait-Ui 200; Test-Que ($ui.spRegTexto.Visibility -eq 'Visible' -and $ui.txtRegistro.Text.Length -gt 200) 'Y se abre con un botón'
     $ui.pgAjustes.ScrollToEnd(); Save-Captura '11c-ajustes-registro'; Invoke-Clic $ui.btnRegistroVer; $ui.pgAjustes.ScrollToHome()
+    Write-Host '--- Actualizar la app'
+    function Wait-Actualizar { for ($i = 0; $i -lt 1200 -and $script:TareaActualizar; $i++) { Wait-Ui 100 } }
+    if ($env:CARSCAN_ACTUALIZAR) {
+        Invoke-Clic $ui.btnActualizar; Wait-Actualizar
+        Test-Que ($ui.txtActualizar.Text -like 'Hay una versión nueva: la 99.0.0*' -and $ui.btnActualizarYa.Visibility -eq 'Visible' -and $ui.txtNovedades.Text -like '• Una novedad*') "Encuentra la versión nueva: $($ui.txtActualizar.Text)"
+        Save-Captura '32-actualizar-hay'
+        $script:Tarea = @{ T = [pscustomobject]@{ Paso = ''; Porcentaje = 0; Terminada = $false }; Paso = $ui.txtRevPaso; Barra = $ui.pbRev; Fin = { } }
+        Invoke-Clic $ui.btnActualizarYa; Test-Que (-not $script:TareaActualizar -and $ui.txtActualizar.Text -like '*está leyendo el auto*') 'Mientras lee un auto no actualiza'
+        $script:Tarea = $null
+        Invoke-Clic $ui.btnActualizarYa; Wait-Ui 150; Save-Captura '32b-actualizar-bajando'; Wait-Actualizar
+        Test-Que ($script:InstalarPedido -like '*Instalar.ps1*-Destino*-Abrir' -and (Test-Path (Join-Path $CarpetaActualizar 'nueva\version.txt')) -and $ui.txtActualizar.Text -like 'Instalando la 99.0.0*') "La baja y queda lista: $($ui.txtActualizar.Text)"
+        Remove-Item $CarpetaActualizar -Recurse -Force
+        $b0 = [McKayCarScan.Actualizador]::Base
+        [McKayCarScan.Actualizador]::Base = $b0 + 'nada/'; Invoke-Clic $ui.btnActualizar; Wait-Actualizar
+        Test-Que ($ui.txtActualizar.Text -like 'Todavía no hay ninguna versión publicada*' -and $ui.btnActualizarYa.Visibility -eq 'Collapsed') $ui.txtActualizar.Text
+        [McKayCarScan.Actualizador]::Base = 'http://127.0.0.1:9/'; Invoke-Clic $ui.btnActualizar; Wait-Actualizar
+        Test-Que ($ui.txtActualizar.Text -like '*Fijate si hay internet*') "Sin internet: $($ui.txtActualizar.Text)"; Save-Captura '32c-actualizar-sin-internet'
+        [McKayCarScan.Actualizador]::Base = $b0
+    } else { Write-Host '  (sin servidor de prueba)' }
+    [IO.File]::WriteAllText($AvisoActualizar, "mal`t$Version`t99.0.0`tel acceso a un archivo está negado"); Show-ResultadoActualizar
+    Test-Que ($ui.txtActualizar.Text -like 'No se pudo actualizar: el acceso*quedó como estaba.' -and -not (Test-Path $AvisoActualizar)) $ui.txtActualizar.Text
+    [IO.File]::WriteAllText($AvisoActualizar, "bien`t0.1.0`t$Version`t"); Show-ResultadoActualizar; Test-Que ($ui.txtActualizar.Text -eq "Listo: se actualizó de la 0.1.0 a la $Version.") $ui.txtActualizar.Text
     Write-Host '--- La barra de tareas y los avisos de error'
     $hw = (New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle
     Test-Que ([McKayCarScan.BarraDeTareas]::QuienSoy() -eq 'PDC.McKayCarScan' -and $null -ne $Win.Icon) "Windows la conoce como $([McKayCarScan.BarraDeTareas]::QuienSoy())"

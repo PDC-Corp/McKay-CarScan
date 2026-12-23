@@ -1,0 +1,6 @@
+0.14.0
+- Botón para actualizar la app, en Ajustes y créditos.
+- Al revisar un auto avisa si puede estar en una campaña de revisión de la marca.
+- Avisa si el modelo tiene mala fama, y hay una pantalla con toda la lista.
+- Cuenta los arranques del motor y prueba la batería al arrancar.
+- Muestra qué pieza falla, con su imagen.

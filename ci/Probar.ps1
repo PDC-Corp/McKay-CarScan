@@ -33,8 +33,8 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 
 Write-Host '== 2. Motor en C# 5'
 $fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs')
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
-$refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
+$refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
 catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
@@ -691,6 +691,14 @@ Copy-Item (Join-Path $raiz 'ATRIBUCIONES.txt') $paquete
 $salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
 Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
 
+Write-Host '== 4b. Actualizar la app'
+. (Join-Path $PSScriptRoot 'Version.ps1')
+Write-Lista $paquete
+$version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
+Test-Que ([McKayCarScan.Actualizador]::Controlar($paquete, $version) -eq '') "El paquete lleva la lista de sus archivos ($(@(Get-Content (Join-Path $paquete 'archivos.txt')).Count))"
+$novedades = @(Get-Novedades (Join-Path $raiz 'NOVEDADES.txt') $version); Test-Que ($novedades.Count -gt 0) "Las novedades son de la $version ($($novedades.Count))"
+. (Join-Path $PSScriptRoot 'ProbarActualizar.ps1')
+
 Write-Host '== 2n. Falsas alarmas'
 # Un auto real sano, grabado entero: informa 5, 1, 1, 1, 2 y 3 fallas de encendido sueltas
 $honda = Join-Path $PSScriptRoot 'datos\honda-odyssey-2023.tsv'
@@ -743,6 +751,8 @@ $version = (Get-Content (Join-Path $app 'version.txt') -Raw).Trim()
 $zip = Join-Path $dist "McKay-CarScan-$version.zip"
 Compress-Archive -Path $paquete -DestinationPath $zip -Force
 Test-Que (-not (Get-ChildItem $paquete -Recurse -Include 'obdb*', 'honda*')) 'Las lecturas de autos reales no van dentro de la app'
+Write-AvisoDeVersion $zip $version $novedades (Join-Path $dist 'actualizacion.txt')
+Test-Que ([McKayCarScan.Actualizador]::Controlar($paquete, $version) -eq '') 'Las pruebas no cambiaron nada adentro del paquete'
 Test-Que (Test-Path $zip) "Arma $([IO.Path]::GetFileName($zip)) ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
 Write-Host '== 7. Como lo abre una persona: .zip recién bajado, doble clic en el .exe y recorrer el menú'
@@ -780,6 +790,23 @@ if ($v) {
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'
 }
 if (-not $exe.HasExited) { Save-Pantalla '23-no-cerro'; & taskkill.exe /PID $exe.Id /T /F | Out-Null }
+
+Write-Host '== 8. Después de actualizar, la app se abre sola y dice cómo salió'
+$AC::Base = $env:CARSCAN_ACTUALIZAR; New-Instalada $inst
+if (-not (Test-Path -LiteralPath (Join-Path $cAct 'nueva'))) { [void](Invoke-Bajar) }
+$ds = Join-Path $env:LOCALAPPDATA 'McKayCarScan'; New-Item -ItemType Directory $ds -Force | Out-Null
+$p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$cAct\Instalar.ps1`" -Destino `"$inst`" -Nueva `"$cAct\nueva`" -Respaldo `"$cAct\anterior`" -Aviso `"$ds\actualizacion.txt`" -Abrir" -WindowStyle Hidden -PassThru
+$reloj = [Diagnostics.Stopwatch]::StartNew(); $v2 = $null
+while (-not $v2 -and $reloj.Elapsed.TotalSeconds -lt 150) { Start-Sleep -Milliseconds 500; $v2 = $UA::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition $UA::NameProperty, 'McKay CarScan')) }
+Test-Que ($null -ne $v2) "La versión nueva se abre sola ($([math]::Round($reloj.Elapsed.TotalSeconds)) segundos)"
+if ($v2) {
+    Start-Sleep -Seconds 4; $e = $v2.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, 'txtActualizar')); Save-Pantalla '33-recien-actualizada'
+    Test-Que ($e -and $e.Current.Name -eq "Listo: se actualizó de la $version a la 99.0.0.") "Y lo cuenta: $(if ($e) { $e.Current.Name })"
+    try { $v2.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
+    Start-Sleep -Seconds 4
+}
+Get-Process -Name 'McKay CarScan' -ErrorAction SilentlyContinue | ForEach-Object { & taskkill.exe /PID $_.Id /T /F | Out-Null }
+if ($script:Servidor -and -not $script:Servidor.HasExited) { Stop-Process -Id $script:Servidor.Id -Force }
 
 if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }
 Write-Host 'Todas las pruebas pasaron.'

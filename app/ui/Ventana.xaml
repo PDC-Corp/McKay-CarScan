@@ -1312,6 +1312,21 @@
             <StackPanel Margin="28,22,28,20">
               <TextBlock Text="Ajustes y créditos" Style="{StaticResource H1}"/>
               <TextBlock x:Name="txtVersion" Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0"/>
+              <ContentControl x:Name="cdActualizar" Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                  <TextBlock Text="Actualizar la app" Style="{StaticResource H2}"/>
+                  <TextBlock x:Name="txtActualizar" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{{INK2}}" Text="Busca en internet si hay una versión nueva. Tus revisiones, autos y fotos quedan como están."/>
+                  <StackPanel x:Name="spNovedades" Visibility="Collapsed" Margin="0,8,0,0">
+                    <TextBlock Text="Qué trae" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="txtNovedades" TextWrapping="Wrap" Foreground="{{INK2}}" FontSize="13.5" Margin="0,3,0,0"/>
+                  </StackPanel>
+                  <ProgressBar x:Name="pbActualizar" Height="4" Margin="0,12,0,0" Maximum="100" Visibility="Collapsed"/>
+                  <WrapPanel Margin="0,12,0,0">
+                    <Button x:Name="btnActualizarYa" Style="{StaticResource BtnAcc}" Content="Actualizar ahora" Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <Button x:Name="btnActualizar" Style="{StaticResource BtnSm}" Content="Buscar actualización" VerticalAlignment="Center"/>
+                  </WrapPanel>
+                </StackPanel>
+              </ContentControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
                   <TextBlock Text="Cómo está la app" Style="{StaticResource H2}"/>
@@ -1366,7 +1381,7 @@
                   </DockPanel>
                   <StackPanel x:Name="spRegTexto" Visibility="Collapsed" Margin="0,12,0,0">
                     <WrapPanel>
-                      <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar" Margin="0,0,8,0"/>
+                      <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Traer lo último" Margin="0,0,8,0"/>
                       <Button x:Name="btnRegistroCopiar" Style="{StaticResource BtnSm}" Content="Copiar" Margin="0,0,8,0"/>
                       <Button x:Name="btnRegistroCopias" Style="{StaticResource BtnSm}" Content="Copias automáticas" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
                     </WrapPanel>

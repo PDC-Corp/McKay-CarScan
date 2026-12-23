@@ -66,6 +66,12 @@ confirmalo con la marca y preguntá si ya se lo hicieron. Dice si el aviso es of
 o copiado por la prensa, y tiene el botón para leerlo. No están todas las campañas:
 si no avisa, no quiere decir que no tenga ninguna. No cambia el semáforo.
 
+PARA ACTUALIZAR LA APP
+En "Ajustes y créditos" tocá "Buscar actualización". Si hay una versión nueva, te
+dice qué trae. Al tocar "Actualizar ahora" la baja, controla que haya llegado entera,
+se cierra y se vuelve a abrir sola. Si algo falla, queda la que tenías. Tus revisiones,
+autos y fotos quedan como están. Solo se conecta a internet cuando tocás el botón.
+
 PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra

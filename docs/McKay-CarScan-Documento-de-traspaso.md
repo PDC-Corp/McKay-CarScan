@@ -40,6 +40,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
 | `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
 | `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
+| `app/core/Actualizador.cs`, `app/Instalar.ps1` | Buscar, bajar, comprobar e instalar la versión nueva. |
 | `app/core/Avisos.cs` | Avisos del auto revisado: campañas de la marca por el chasis (`app/datos/campanas.tsv`) y mala fama del modelo. |
 | `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
@@ -262,4 +263,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Mala fama:** cruza marca, modelo y año, y el motor con la columna `motor` de `fama-autos.tsv`. Si el motor es otro, no avisa. Si no se sabe el motor, o depende de la caja, dice «Solo si…» (`alcanza` = no).
   - **Para sumar una campaña:** una fila en `campanas.tsv`, con la página leída. Cambiar la cantidad en `ci/Probar.ps1` y en `Autorrevision.cs`. Los límites de cada rango se prueban solos (`ci/PruebaAvisos.cs`).
   - Faltan: Ford Mustang, F-150, Transit, S-Max y otras, donde falta releer qué falla o la página trae números raros; los avisos viejos de Volkswagen (Gol, Fox, Suran, Tiguan), el Chevrolet Sonic y Renault.
+- **0.14.0 — Botón para actualizar (rama `actualizar`, sale de `avisos`):**
+  - `app/core/Actualizador.cs` busca `actualizacion.txt` en la última versión publicada (`releases/latest/download/`), baja el .zip y comprueba tamaño, huella SHA-256 y archivo por archivo. Solo acepta direcciones de GitHub, por https. Sale a internet solo cuando se toca el botón.
+  - `app/Instalar.ps1` corre aparte con la app cerrada: copia de respaldo en `%LOCALAPPDATA%\McKayCarScan\actualizacion\anterior`, cambia los archivos y los comprueba. Si algo falla, vuelve atrás. Al abrir, la app dice cómo salió.
+  - `archivos.txt` (lo arma `ci/Version.ps1`) dice qué archivos son de la app. **Lo que no está ahí no se toca**: así quedan las fotos de Carimagery (`datos/autos-ci`), que no están en GitHub. Una copia sin `archivos.txt` no se actualiza sola.
+  - La huella viaja al lado del .zip: sirve para ver que llegó bien, no reemplaza una firma. Quien pueda publicar en el repositorio puede cambiar las dos cosas.
+  - **Para publicar (solo con el «publicalo» de Juan):** `NOVEDADES.txt` y `app/version.txt` con el número nuevo, todo en `main`, y subir la etiqueta `vX.Y.Z`. El flujo `publicar.yml` repite todas las pruebas y publica el .zip y `actualizacion.txt`. **Todavía no se usó nunca.**
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
