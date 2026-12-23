@@ -364,7 +364,7 @@ $rv = Test-Lento 'sano' $true $null @{ '03' = 'CAN ERROR' } ''
 Test-Que ($rv.Resultado -eq 'atencion' -and $rv.ResultadoTexto -like 'No se pudo saber*') "Si no pudo leer los errores no da verde: $($rv.ResultadoTexto)"
 $rv = Test-Lento 'sano' $true $null @{ '03' = 'NO DATA'; '07' = 'NO DATA'; '0A' = 'NO DATA'; '0101' = '7E8 06 41 01 02 07 65 00' } ''
 Test-Que ($rv.Resultado -eq 'atencion' -and $rv.FaltaLeer -contains 'los errores guardados') "Si el auto avisa que tiene 2 errores y no dice cuáles, no da verde: $($rv.Hallazgos[0].Detalle)"
-Test-Que (@([McKayCarScan.Resumen]::Zonas($rv) | Where-Object { $_.Nivel -eq 'ok' -and $_.Id -ne 'bateria' }).Count -eq 0) 'Tampoco pinta de verde las zonas del auto'
+Test-Que (@([McKayCarScan.Resumen]::Zonas($rv) | Where-Object { $_.Nivel -eq 'ok' -and $_.Id -notin 'bateria', 'frenos' }).Count -eq 0) 'Tampoco pinta de verde las zonas del motor (los frenos sí: los leyó aparte)'
 $rv = Test-Lento 'viejo' $true $null @{ '03' = 'NO DATA'; '07' = 'NO DATA'; '0A' = 'NO DATA'; '0101' = '48 6B 10 41 01 00 07 25 00 31' } ''
 Test-Que ($rv.Resultado -eq 'ok' -and $rv.FaltaLeer.Count -eq 0) 'Un auto viejo sin errores, que no contesta porque no tiene, sigue dando verde'
 $e = Test-Lento 'fallas' $true $null $null '03'
