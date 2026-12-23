@@ -639,6 +639,40 @@ Compress-Archive -Path $paquete -DestinationPath $zip -Force
 Test-Que (-not (Get-ChildItem $paquete -Recurse -Include 'obdb*', 'honda*')) 'Las lecturas de autos reales no van dentro de la app'
 Test-Que (Test-Path $zip) "Arma $([IO.Path]::GetFileName($zip)) ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
+Write-Host '== 7. Como lo abre una persona: .zip recién bajado, doble clic en el .exe y recorrer el menú'
+Remove-Item (Join-Path $env:LOCALAPPDATA 'McKayCarScan') -Recurse -Force -ErrorAction SilentlyContinue    # como si nunca se hubiera usado
+$casa = Join-Path $env:TEMP 'Mis descargas (ñ)'; Remove-Item -LiteralPath $casa -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive -LiteralPath $zip -DestinationPath $casa
+$suya = Join-Path $casa (Split-Path $paquete -Leaf); New-Relleno (Join-Path $suya 'datos')
+Get-ChildItem -LiteralPath $suya -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3" }    # la marca de «bajado de internet»
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
+$UA = [System.Windows.Automation.AutomationElement]
+$exe = Start-Process -FilePath (Join-Path $suya 'McKay CarScan.exe') -PassThru
+$reloj = [Diagnostics.Stopwatch]::StartNew(); $v = $null
+while (-not $v -and $reloj.Elapsed.TotalSeconds -lt 120) {
+    Start-Sleep -Milliseconds 500
+    $v = $UA::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition $UA::NameProperty, 'McKay CarScan'))
+}
+Test-Que ($null -ne $v) "Se abre con doble clic ($([math]::Round($reloj.Elapsed.TotalSeconds)) segundos la primera vez)"
+if ($v) {
+    function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
+    function Save-Pantalla([string]$Nombre) {
+        $z = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object System.Drawing.Bitmap $z.Width, $z.Height
+        $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $b.Save((Join-Path $dist "capturas\$Nombre.png")); $b.Dispose()
+    }
+    Start-Sleep -Seconds 3; $visto = @()
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes') {
+        $e = Get-Pieza $n
+        if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 1500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos') { Save-Pantalla "23-abierta-$n" } }
+        else { Write-Host "      no está $n" }
+    }
+    Test-Que ($visto.Count -eq 8 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 8)"
+    try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
+    [void]$exe.WaitForExit(15000)
+    Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'
+}
+if (-not $exe.HasExited) { $exe.Kill() }
+
 if ($fallas.Count) { Write-Host "FALLARON $($fallas.Count) pruebas"; exit 1 }
 Write-Host 'Todas las pruebas pasaron.'
 exit 0
