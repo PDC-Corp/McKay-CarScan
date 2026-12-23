@@ -120,11 +120,12 @@ namespace McKayCarScan
             return p.Length == 2 && int.TryParse(p[0], out a) && int.TryParse(p[1], out b) && anio >= a && anio <= b;
         }
 
-        // Imagen para un modelo de la lista; si el modelo no está, "". Si lo único que hay es otro modelo parecido, va la silueta de esa forma
+        // Imagen para un modelo de la lista; si el modelo no está, "". Si no hay ninguna o lo único que hay es otro modelo parecido, va la silueta de esa forma
         public static string DelModelo(string marca, string modelo, int anio, string carroceria)
         {
             string id = DeLasReglas(marca, modelo, anio, carroceria);
-            if (id.Length == 0 || Parecido(id, marca, modelo, anio, carroceria) != "parecido") return id;
+            if (id.Length == 0) { var m = Modelos.MotoresDe(marca, modelo); return m.Count == 0 ? "" : Silueta(string.IsNullOrEmpty(carroceria) ? m[0].Carroceria : carroceria); }
+            if (Parecido(id, marca, modelo, anio, carroceria) != "parecido") return id;
             // Sin el año, sirve cualquier imagen de ese mismo modelo: la más nueva
             AutoImagen propia = null;
             if (anio <= 0) foreach (var a in lista) if (a.EsMarca == marca && a.EsModelo == modelo && a.EsCarroceria == carroceria && a.EsDesde >= 1900 && (propia == null || a.EsDesde > propia.EsDesde)) propia = a;

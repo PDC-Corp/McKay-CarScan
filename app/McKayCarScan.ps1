@@ -1352,7 +1352,7 @@ function Update-Muestra {
     $ui.icMuestra.ItemsSource = $grupos
     $total = [McKayCarScan.Muestrario]::Todas.Count
     $ui.txtMuestraSub.Text = if (-not $l.Count) { 'No hay ninguna pieza con ese nombre.' } elseif ($l.Count -lt $total) { "$($l.Count) de $total. Tocá una para verla grande." } else { "Las $total que tiene la app, para mirarlas sin un auto. Tocá una para verla grande y prender sus partes." }
-    $ui.txtMuestraFalta.Text = if ($l.Count -lt $total) { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. De los autos que se pueden elegir, solo el BMW X3 3.0 diésel usa uno de esos. Si aparece uno, la app lo dice y no muestra otro.' }
+    $ui.txtMuestraFalta.Text = if ($l.Count -lt $total) { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. Ningún auto de la lista de la app los usa. Si aparece uno, la app lo dice y no muestra otro.' }
     $ui.txtMuestraPh.Visibility = if ($ui.txtMuestraBuscar.Text) { 'Collapsed' } else { 'Visible' }
 }
 $script:PiezaGrande = ''; $script:PiezaParte = ''; $script:LlenandoPieza = $false
@@ -2169,6 +2169,7 @@ try {
     Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta) $($otroAuto -join ', ')"
     $sinElegir = @(foreach ($x in $fa) { if (-not @([McKayCarScan.Modelos]::MotoresDe($x.Marca, $x.Modelo)).Count) { $x.Titulo } })
     Test-Que ($sinElegir.Count -eq 0) "Todos se pueden elegir en la app $($sinElegir -join ', ')"
+    Test-Que ($en[0].Falla.DeAca -and -not $en[81].Falla.DeAca -and @($en | Where-Object { -not $_.Falla.DeAca }).Count -eq 17) "Primero las marcas con casos de acá; las otras lo dicen ($($en[0].Titulo) … $($en[81].Titulo))"
     Save-Captura '30-fama'; $ui.svFamaLista.ScrollToVerticalOffset(900); Save-Captura '30b-fama-abajo'; $ui.svFamaLista.ScrollToTop()
     foreach ($c in @('suran', 2), @('peugeot 2008', 1), @('focus 2015', 1), @('focus 2009', 0), @('correa', 11), @('citroën', 11), @('citroen', 11)) {
         $ui.txtFamaBuscar.Text = $c[0]; Wait-Ui 100; $n = @($ui.icFama.ItemsSource | ForEach-Object { $_.Autos }).Count

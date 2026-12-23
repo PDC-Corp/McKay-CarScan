@@ -29,6 +29,7 @@ namespace McKayCarScan
         public string Corta { get { return Falla.Corta; } }
         // El listado de ARCA llega a 2025: de esos no se sabe si terminaron
         public string Anios { get { return Hasta >= Catalogo.UltimoAnio ? "desde " + Desde : Desde + " a " + Hasta; } }
+        public string VerAfuera { get { return Falla.DeAca ? "Collapsed" : "Visible"; } }
         public string Pie { get { return Version + " · " + Anios; } }
         public string Imagen = "";
         public ImageSource Foto { get { return Imagenes.Miniatura(Imagen); } }
@@ -60,9 +61,13 @@ namespace McKayCarScan
                 var a = new AutoFama { Falla = f, Marca = p[1], Modelo = p[2], Version = p[3], Desde = d, Hasta = h, Carroceria = p[6] };
                 a.Imagen = ImagenDe(a); lista.Add(a);
             }
+            // Al final, las marcas de las que solo hay casos de afuera; y dentro de cada marca, lo mismo
+            var deAca = new HashSet<string>(); foreach (var x in lista) if (x.Falla.DeAca) deAca.Add(x.Marca);
             lista.Sort(delegate(AutoFama a, AutoFama b)
             {
-                int c = string.Compare(a.Marca, b.Marca, StringComparison.CurrentCultureIgnoreCase);
+                int c = deAca.Contains(b.Marca).CompareTo(deAca.Contains(a.Marca));
+                if (c == 0) c = string.Compare(a.Marca, b.Marca, StringComparison.CurrentCultureIgnoreCase);
+                if (c == 0) c = b.Falla.DeAca.CompareTo(a.Falla.DeAca);
                 if (c == 0) c = string.Compare(a.Modelo, b.Modelo, StringComparison.CurrentCultureIgnoreCase);
                 if (c == 0) c = a.Desde.CompareTo(b.Desde);
                 return c != 0 ? c : string.CompareOrdinal(a.Falla.Id, b.Falla.Id);
@@ -101,6 +106,7 @@ namespace McKayCarScan
         {
             var r = new List<string>();
             foreach (var x in lista) if (!r.Contains(x.Marca)) r.Add(x.Marca);
+            r.Sort(StringComparer.CurrentCultureIgnoreCase);
             return r;
         }
 
