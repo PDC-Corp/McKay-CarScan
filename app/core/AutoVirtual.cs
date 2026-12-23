@@ -19,6 +19,7 @@ namespace McKayCarScan
         public List<string> Permanentes = new List<string>();
         public string Vin = "";
         public string Calibracion = "";
+        public int Arranques;                               // 0: no informa cuántas veces arrancó
         public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
         public string CodigoFoto;
         public Dictionary<int, List<byte[]>> Modo06 = new Dictionary<int, List<byte[]>>();
@@ -53,6 +54,10 @@ namespace McKayCarScan
         public string Nombre;
         public int Protocolo = 6;
         public string Voltaje = "14.1V";
+        public double VoltReposo = 12.5, VoltArranque = 10.7;      // para la prueba de la batería: antes de arrancar y mientras arranca
+        public bool SeApagaAlArrancar;       // la tensión cae tanto que el adaptador se reinicia
+        double arranque = double.NaN;         // en qué segundo le van a dar arranque
+        bool seApago;
         public int DemoraMs = 8;
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
@@ -117,7 +122,7 @@ namespace McKayCarScan
                 case "fallas":
                     a.Nombre = "Toyota Corolla 2012 (nafta)";
                     m = MotorBase("7E8");
-                    m.Vin = "9BRBD48E2C2512345"; m.Calibracion = "34F1E100";
+                    m.Vin = "9BRBD48E2C2512345"; m.Calibracion = "34F1E100"; m.Arranques = 21480; a.VoltReposo = 12.3; a.VoltArranque = 8.9;
                     m.Guardados.Add("P0420"); m.Guardados.Add("P0171");
                     m.Pendientes.Add("P0300");
                     m.Permanentes.Add("P0420");
@@ -135,7 +140,7 @@ namespace McKayCarScan
                 case "borrado":
                     a.Nombre = "Toyota Hilux 2019 (diésel)";
                     m = MotorBase("7E8");
-                    m.Vin = "8AJHA8CD8K2600123"; m.Calibracion = "89663-0K690";
+                    m.Vin = "8AJHA8CD8K2600123"; m.Calibracion = "89663-0K690"; m.Arranques = 9240;
                     m.Pids[0x01] = B(0x00, 0x0F, 0x6B, 0x6A);   // diésel, 5 autochequeos sin terminar
                     m.Pids[0x51] = B(4); m.Pids[0x23] = W(3500);
                     m.Pids[0x21] = W(0); m.Pids[0x31] = W(14); m.Pids[0x30] = B(3); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(38);
@@ -152,7 +157,7 @@ namespace McKayCarScan
                     a.Nombre = "Fiat Palio 2009 (nafta)";
                     a.Protocolo = 5; a.Voltaje = "12.4V";
                     m = new EcuVirtual { Id = "10" };
-                    m.Vin = "9BD17140T95301234";
+                    m.Vin = "9BD17140T95301234"; m.Arranques = 17020; a.SeApagaAlArrancar = true;
                     m.Pids[0x01] = B(0x81, 0x07, 0x25, 0x01);
                     m.Pids[0x04] = B(0); m.Pids[0x05] = B(60); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(32); m.Pids[0x1C] = B(6);
                     m.Guardados.Add("P0130");
@@ -243,7 +248,7 @@ namespace McKayCarScan
                     // Inventado: un auto con de todo un poco, para ver cómo se muestra cada pieza
                     a.Nombre = "VW Vento 2017 (nafta)";
                     m = MotorBase("7E8");
-                    m.Vin = "3VWDT616XHM012345"; m.Calibracion = "04E906027";
+                    m.Vin = "3VWDT616XHM012345"; m.Calibracion = "04E906027"; m.Arranques = 14100; a.VoltArranque = 9.8;
                     foreach (var c in new[] { "P0302", "P0203", "P0299", "P0117", "P0455", "P0335", "P0420" }) m.Guardados.Add(c);
                     m.Pendientes.Add("P0101");
                     m.Pids[0x01] = B(0x87, 0x07, 0x65, 0x00); m.Pids[0x13] = B(3); m.Pids[0x21] = W(320); m.Pids[0x31] = W(5400); m.Pids[0x30] = B(120);
@@ -261,7 +266,7 @@ namespace McKayCarScan
                 case "focus":
                     a.Nombre = "Ford Focus 2012 (nafta)";
                     m = MotorBase("7E8");
-                    m.Vin = "8AFUZZFHCCJ500123"; m.Calibracion = "FOCUS12";
+                    m.Vin = "8AFUZZFHCCJ500123"; m.Calibracion = "FOCUS12"; m.Arranques = 65535;
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x31] = W(30100); m.Pids[0x30] = B(255);
                     m.Pids[0x7F] = Unir(Unir(B(0x01), L(235804L * 3600 / 38)), new byte[8]);
                     a.Ecus.Add(m);
@@ -274,7 +279,7 @@ namespace McKayCarScan
                     // 22.767,7 millas en motor, caja y tablero, y 36.640 rotulado como millas en la dirección: son km
                     a.Nombre = "Ford Galaxy 2016 (diésel)";
                     m = MotorBase("7E8");
-                    m.Vin = "WF0JXXWPCJGL50123"; m.Calibracion = "GALAXY16";
+                    m.Vin = "WF0JXXWPCJGL50123"; m.Calibracion = "GALAXY16"; m.Arranques = 120;
                     m.Pids[0x01] = B(0x00, 0x0F, 0x6B, 0x00); m.Pids[0x51] = B(4); m.Pids[0x31] = W(9000); m.Pids[0x30] = B(200);
                     a.Ecus.Add(m);
                     a.Modulo("7E0", "7E8", m.Vin).Km("22DD01", 3, 36641);
@@ -302,7 +307,7 @@ namespace McKayCarScan
                     a.Id = "sano";
                     a.Nombre = "VW Gol Trend 2015 (nafta)";
                     m = MotorBase("7E8");
-                    m.Vin = "9BWAB45U8FT012345"; m.Calibracion = "032906032BB";
+                    m.Vin = "9BWAB45U8FT012345"; m.Calibracion = "032906032BB"; m.Arranques = 11930;
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00);
                     m.Pids[0x21] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255); m.Pids[0x4D] = W(0); m.Pids[0x4E] = W(9000); m.Pids[0x13] = B(3);
                     m.Prueba(0x01, 0x01, 0x0A, 3700, 0, 7400);
@@ -335,7 +340,7 @@ namespace McKayCarScan
                 if (c == "ATPPS") return (Clon ? "?" : "00:FF F  01:FF F  02:FF F  03:32 F") + "\r\r>";
                 if (Clon && (c == "ATR1" || c == "ATST32")) return "?\r\r>";
                 if (c.StartsWith("ATSP") && c.Length == 5) { protocoloElegido = Convert.ToInt32(c.Substring(4), 16); return "OK\r\r>"; }
-                if (c == "ATRV") return Voltaje + "\r\r>";
+                if (c == "ATRV") return Tension() + "\r\r>";
                 if (c == "ATDPN") return (Ecus.Count == 0 ? "0" : protocoloElegido > 0 ? protocoloElegido.ToString("X") : "A" + Protocolo.ToString("X")) + "\r\r>";
                 if (c == "ATDP") return Elm.NombreProtocolo(Protocolo) + "\r\r>";
                 if (c == "ATD") { cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; }
@@ -446,7 +451,15 @@ namespace McKayCarScan
             if (modo == 0x09 && p.Length >= 2)
             {
                 int pid = p[1];
-                if (pid == 0x00) return B(0x49, 0x00, 0x55, 0x40, 0x00, 0x00);
+                bool diesel = e.Pids.ContainsKey(0x51) && e.Pids[0x51][0] == 4;
+                if (pid == 0x00) { byte[] mapa = B(0x49, 0x00, 0x54 | (e.Arranques > 0 && !diesel ? 1 : 0), 0x40 | (e.Arranques > 0 && diesel ? 0x20 : 0), 0x00, 0x00); return EsCan ? mapa : Unir(B(0x49, 0x00, 0x01), Elm.Sub(mapa, 2, 4)); }
+                if (e.Arranques > 0 && pid == (diesel ? 0x0B : 0x08))
+                {
+                    // Dieciséis datos de dos bytes: las veces que pudo chequear, los arranques y, de cada chequeo, las veces que se hizo y las que se podía
+                    var l = new List<byte>(B(0x49, pid, 0x10)); l.AddRange(W(e.Arranques / 3)); l.AddRange(W(e.Arranques));
+                    for (int i = 0; i < 14; i++) l.AddRange(W(e.Arranques / (i % 2 == 0 ? 6 : 3)));
+                    return l.ToArray();
+                }
                 if (pid == 0x02 && e.Vin.Length > 0) return Unir(B(0x49, 0x02, 0x01), Encoding.ASCII.GetBytes(e.Vin));
                 if (pid == 0x04 && e.Calibracion.Length > 0) { var cal = (e.Calibracion + new string('\0', 16)).Substring(0, 16); return Unir(B(0x49, 0x04, 0x01), Encoding.ASCII.GetBytes(cal)); }
                 return null;
@@ -469,15 +482,28 @@ namespace McKayCarScan
             return B(0x41, basePid, (int)(bits >> 24 & 255), (int)(bits >> 16 & 255), (int)(bits >> 8 & 255), (int)(bits & 255));
         }
 
+        // Hace de cuenta que el motor está apagado y que en un ratito le dan arranque
+        public void EmpezarArranque() { arranque = (DateTime.UtcNow - inicio).TotalSeconds + 2.4; seApago = false; }
+        string Tension()
+        {
+            double s = (DateTime.UtcNow - inicio).TotalSeconds - arranque;
+            if (double.IsNaN(s) || s > 25) { arranque = double.NaN; return Voltaje; }
+            double carga; double.TryParse(Voltaje.TrimEnd('V'), NumberStyles.Float, CultureInfo.InvariantCulture, out carga); if (carga < 13) carga = 14.1;
+            if (s > 0.3 && SeApagaAlArrancar && !seApago) { seApago = true; return "LV RESET\r\rELM327 v1.5"; }
+            double v = s < 0 ? VoltReposo : s < 0.08 ? VoltArranque - 1.1 : s < 1.1 ? VoltArranque + 0.25 * Math.Sin(s * 38) : Math.Min(carga, VoltReposo + (s - 1.1) * 1.6);
+            return v.ToString("0.0", CultureInfo.InvariantCulture) + "V";
+        }
+
         byte[] Variar(int pid, byte[] d)
         {
-            if (Quieto) return d;
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
+            if (Quieto && (pid != 0x0C || double.IsNaN(arranque))) return d;
             if (pid == 0x0D) vecesVelocidad++;
             double vel = vecesVelocidad < 40 ? 0 : Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);
             if (pid == 0x0D) { if (d[0] == 0 && Id == "viejo") return d; return B((int)vel); }
             if (pid == 0x0C)
             {
+                if (!double.IsNaN(arranque) && s < arranque + 12) return W(s < arranque + 1.1 ? 0 : 3400);
                 int rpm = d[0] * 256 + d[1];
                 if (rpm == 0) return d;
                 double base4 = rpm + vel * 28 * 4;

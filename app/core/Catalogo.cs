@@ -91,7 +91,7 @@ namespace McKayCarScan
             return r;
         }
 
-        // Modelos de la lista de la app que todavía no tienen ninguna imagen propia: muestran uno parecido
+        // Modelos de la lista de la app que todavía no tienen ninguna imagen propia: muestran una silueta
         public static List<string> SinImagenPropia()
         {
             var r = new List<string>();

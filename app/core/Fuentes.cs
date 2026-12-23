@@ -125,6 +125,15 @@ namespace McKayCarScan
                 Sumar(f, "norma");
                 return f;
             }
+            if (p[0] == "arranque")
+            {
+                bool bat = p.Length > 1 && p[1] == "bateria";
+                f.Titulo = bat ? "Batería al arrancar" : "Arranques del motor (09 08)"; f.Certeza = "probable";
+                f.Porque = bat ? "La tensión la mide el adaptador, que puede errar unas décimas. El límite de 9,6 V es el que usan los talleres en la prueba de carga; acá se compara con lo que aguanta mientras gira el burro, que no es exactamente la misma prueba."
+                    : "El dato es de la norma y lo da la computadora del motor. La ley de California obliga a no borrarlo al borrar los errores; vuelve a cero si reprograman la computadora y, en autos de antes de 2019, puede perderse al desconectar la batería. Acá nadie lo exige: muchos autos no lo informan. Cuántos km por arranque es «poco» o «mucho» es un criterio de la app.";
+                Sumar(f, bat ? "taller" : "norma", bat ? "" : "carb");
+                return f;
+            }
             f.Titulo = "Regla de la app"; f.Certeza = "probable";
             f.Porque = "Es una cuenta o una comparación que hace la app con lo que dio el auto, no un dato que haya dado el auto.";
             return f;

@@ -730,6 +730,14 @@
                   </ItemsControl>
                 </StackPanel>
               </ContentControl>
+              <ContentControl x:Name="cdArranques" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock x:Name="txtArrTitulo" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="txtArrDetalle" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,5,0,0"/>
+                  <ContentControl x:Name="ccArranques" Focusable="False" Margin="0,14,0,0"/>
+                  <Button x:Name="btnArrFicha" Style="{StaticResource LinkFicha}" Content="Arranques: ¿de dónde sale?" Tag="arranque:contador" HorizontalAlignment="Left" Margin="-6,6,0,0"/>
+                </StackPanel>
+              </ContentControl>
               <ContentControl x:Name="cdKmAvisos" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
                 <StackPanel>
                   <TextBlock Text="Además" Style="{StaticResource H2}"/>
@@ -804,14 +812,40 @@
                 </Button>
               </StackPanel>
             </Grid>
-            <WrapPanel Grid.Row="1" Margin="0,14,0,0">
-              <RadioButton x:Name="tabVivoImportante" Style="{StaticResource Tab}" GroupName="vivo" IsChecked="True" Content="Lo importante" Tag="importante" Margin="0,0,8,6"/>
-              <RadioButton x:Name="tabVivoMezcla" Style="{StaticResource Tab}" GroupName="vivo" Content="Mezcla" Tag="mezcla" Margin="0,0,8,6"/>
-              <RadioButton x:Name="tabVivoAire" Style="{StaticResource Tab}" GroupName="vivo" Content="Aire" Tag="aire" Margin="0,0,8,6"/>
-              <RadioButton x:Name="tabVivoTodo" Style="{StaticResource Tab}" GroupName="vivo" Content="Todo" Tag="todo" Margin="0,0,8,6"/>
-            </WrapPanel>
+            <DockPanel Grid.Row="1" Margin="0,14,0,0">
+              <Button x:Name="btnBateria" DockPanel.Dock="Right" VerticalAlignment="Top" Style="{StaticResource Btn}" Margin="8,0,0,0" ToolTip="Mide cuánto cae la tensión cuando le das arranque">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE945;" FontSize="14" Margin="0,0,8,0"/><TextBlock Text="Probar la batería"/></StackPanel>
+              </Button>
+              <WrapPanel>
+                <RadioButton x:Name="tabVivoImportante" Style="{StaticResource Tab}" GroupName="vivo" IsChecked="True" Content="Lo importante" Tag="importante" Margin="0,0,8,6"/>
+                <RadioButton x:Name="tabVivoMezcla" Style="{StaticResource Tab}" GroupName="vivo" Content="Mezcla" Tag="mezcla" Margin="0,0,8,6"/>
+                <RadioButton x:Name="tabVivoAire" Style="{StaticResource Tab}" GroupName="vivo" Content="Aire" Tag="aire" Margin="0,0,8,6"/>
+                <RadioButton x:Name="tabVivoTodo" Style="{StaticResource Tab}" GroupName="vivo" Content="Todo" Tag="todo" Margin="0,0,8,6"/>
+              </WrapPanel>
+            </DockPanel>
             <ScrollViewer x:Name="svVivo" Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
               <StackPanel>
+              <ContentControl x:Name="bxBateria" Style="{StaticResource Card}" Margin="0,0,12,14" Visibility="Collapsed">
+                <StackPanel>
+                  <DockPanel>
+                    <Button x:Name="btnBatCerrar" DockPanel.Dock="Right" VerticalAlignment="Top" Style="{StaticResource BtnSm}" Content="Cerrar"/>
+                    <TextBlock x:Name="txtBatTitulo" Text="Batería al arrancar" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                  </DockPanel>
+                  <TextBlock x:Name="txtBatTexto" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,5,0,0"/>
+                  <TextBlock x:Name="txtBatPaso" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+                  <ProgressBar x:Name="pbBateria" Height="4" Margin="0,10,0,0" Maximum="100" Visibility="Collapsed"/>
+                  <ContentControl x:Name="ccBateria" Focusable="False" Margin="0,14,0,0" Visibility="Collapsed"/>
+                  <UniformGrid x:Name="ugBateria" Rows="1" Margin="0,12,0,0" Visibility="Collapsed">
+                    <StackPanel><TextBlock Text="Antes de arrancar" Style="{StaticResource Mute}"/><TextBlock x:Name="txtBatAntes" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+                    <StackPanel><TextBlock Text="Mientras arrancaba" Style="{StaticResource Mute}"/><TextBlock x:Name="txtBatAbajo" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+                    <StackPanel><TextBlock Text="Ya en marcha" Style="{StaticResource Mute}"/><TextBlock x:Name="txtBatDespues" FontSize="22" FontWeight="SemiBold"/></StackPanel>
+                  </UniformGrid>
+                  <WrapPanel Margin="0,12,0,0">
+                    <Button x:Name="btnBatEmpezar" Style="{StaticResource BtnAcc}" Content="Empezar"/>
+                    <Button x:Name="btnBatFicha" Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" Tag="arranque:bateria" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  </WrapPanel>
+                </StackPanel>
+              </ContentControl>
               <ContentControl x:Name="bxManejo" Style="{StaticResource Card}" Margin="0,0,12,14" Padding="0,8" Visibility="Collapsed">
                 <StackPanel>
                   <Grid Margin="18,6,18,6">
@@ -1118,31 +1152,64 @@
               <TextBlock x:Name="txtVersion" Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0"/>
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                  <TextBlock Text="Estado de la app" Style="{StaticResource H2}"/>
+                  <TextBlock Text="Cómo está la app" Style="{StaticResource H2}"/>
                   <TextBlock x:Name="txtAutorrevision" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{{MUTE}}" Text="Revisándose..."/>
                   <TextBlock x:Name="txtAdaptador" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{{MUTE}}" Text="Adaptador: no hay ninguno conectado."/>
                 </StackPanel>
               </ContentControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                  <Grid>
-                    <StackPanel>
-                      <TextBlock Text="Registro del adaptador" Style="{StaticResource H2}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                      <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar"/>
-                      <Button x:Name="btnRegistroCopias" Style="{StaticResource BtnSm}" Content="Copias automáticas" Margin="8,0,0,0" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
-                      <Button x:Name="btnRegistroCopiar" Style="{StaticResource BtnSm}" Content="Copiar" Margin="8,0,0,0"/>
-                    </StackPanel>
-                  </Grid>
-                  <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Lo último que la app le pidió al auto y lo que contestó. Para guardar todo, usá «Guardar registro para revisar» en Inicio."/>
-                  <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,12,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13"/>
+                  <TextBlock Text="Licencia" Style="{StaticResource H2}"/>
+                  <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{{INK2}}" Text="McKay CarScan es software libre, con licencia GPL-3.0. Copyright (c) 2026 PDC. Muestra lo que informan las computadoras del auto y no reemplaza la revisión de un mecánico. No está afiliada a Microsoft ni a ninguna marca de autos."/>
+                  <WrapPanel Margin="0,12,0,0">
+                    <Button x:Name="btnLicencia" Style="{StaticResource BtnSm}" Content="Leer la licencia" Margin="0,0,8,0"/>
+                    <Button x:Name="btnAtribuciones" Style="{StaticResource BtnSm}" Content="Créditos completos, uno por uno"/>
+                  </WrapPanel>
                 </StackPanel>
               </ContentControl>
+              <ItemsControl x:Name="icCreditos" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource H2}"/>
+                        <ItemsControl ItemsSource="{Binding Filas}" Focusable="False" Margin="0,4,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,16,0">
+                                  <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                  <TextBlock Text="{Binding Que}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{{CHIP}}" CornerRadius="7" Padding="9,2" VerticalAlignment="Top" Visibility="{Binding VerLicencia}"><TextBlock Text="{Binding Licencia}" FontSize="12.5" Foreground="{{INK2}}"/></Border>
+                                <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,0,0"/>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </ContentControl>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                  <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
-                  <TextBlock x:Name="txtCreditos" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{{INK2}}" FontSize="14"/>
+                  <DockPanel>
+                    <Button x:Name="btnRegistroVer" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Mostrar" VerticalAlignment="Top"/>
+                    <StackPanel Margin="0,0,14,0">
+                      <TextBlock Text="Si algo falla: registro del adaptador" Style="{StaticResource H2}"/>
+                      <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Lo que la app le pidió al auto y lo que contestó. Sirve para encontrar una falla. Para guardarlo entero, usá «Guardar registro para revisar» en Inicio."/>
+                    </StackPanel>
+                  </DockPanel>
+                  <StackPanel x:Name="spRegTexto" Visibility="Collapsed" Margin="0,12,0,0">
+                    <WrapPanel>
+                      <Button x:Name="btnRegistro" Style="{StaticResource BtnSm}" Content="Actualizar" Margin="0,0,8,0"/>
+                      <Button x:Name="btnRegistroCopiar" Style="{StaticResource BtnSm}" Content="Copiar" Margin="0,0,8,0"/>
+                      <Button x:Name="btnRegistroCopias" Style="{StaticResource BtnSm}" Content="Copias automáticas" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
+                    </WrapPanel>
+                    <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,12,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13"/>
+                  </StackPanel>
                 </StackPanel>
               </ContentControl>
             </StackPanel>
@@ -1151,6 +1218,15 @@
         </Grid>
       </Border>
     </Grid>
+
+    <!-- ============ ALGO FALLÓ EN LA APP ============ -->
+    <Border x:Name="bxErrorApp" Grid.Row="1" Background="{{BADT}}" BorderBrush="{{BAD}}" BorderThickness="1" CornerRadius="12" Padding="16,11" MaxWidth="680" Margin="24" VerticalAlignment="Bottom" Visibility="Collapsed" Panel.ZIndex="8">
+      <DockPanel>
+        <Button x:Name="btnErrorCerrar" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Cerrar" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        <Button x:Name="btnErrorVer" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver el detalle" VerticalAlignment="Center" Margin="14,0,0,0"/>
+        <TextBlock x:Name="txtErrorApp" TextWrapping="Wrap" VerticalAlignment="Center" Text="Algo falló recién, pero la app sigue andando. Si se repite, cerrala y abrila de nuevo."/>
+      </DockPanel>
+    </Border>
 
     <!-- ============ ¿DE DÓNDE SALE? ============ -->
     <Grid x:Name="bxFicha" Grid.RowSpan="2" Background="#B3000000" Visibility="Collapsed" Panel.ZIndex="9">

@@ -32,6 +32,7 @@ namespace McKayCarScan
             Probar(r, "De dónde sale cada código", delegate { return Fichas.CantidadFuentes >= 10 && Fichas.CantidadCodigos >= CodigosDb.Cantidad && Fichas.DeCodigo("P0420", "").Fuentes.Count >= 2 ? "" : "falta una parte"; });
             Probar(r, "Computadoras de cada marca", delegate { return ModulosDb.Direcciones >= 40 && ModulosDb.DatosKm >= 25 ? "" : "falta una parte"; });
             Probar(r, "Modelos de autos", delegate { return Modelos.CantidadModelos > 40 ? "" : "falta una parte"; });
+            Probar(r, "Imágenes de los autos", delegate { return Imagenes.Todas.Count >= 37 && Imagenes.Siluetas.Count == 6 ? "" : "falta una parte (" + Imagenes.Todas.Count + ", " + Imagenes.Siluetas.Count + ")"; });
             Probar(r, "Imágenes de las piezas", delegate
             {
                 if (Piezas.Cantidad < 4000 || Piezas.Imagenes < 49 || Muestrario.Todas.Count != Piezas.Imagenes) return "falta una parte (" + Piezas.Cantidad + ", " + Piezas.Imagenes + ")";

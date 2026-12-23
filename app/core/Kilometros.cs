@@ -167,6 +167,14 @@ namespace McKayCarScan
                 else if (prom > 110) j.Avisos.Add(string.Format(ci, "El motor cuenta solo {0:N0} horas de marcha, pocas para esos km. Puede que hayan cambiado la computadora del motor.", horas));
             }
 
+            // 4b. Arranques del motor contra km
+            var arr = rv.JuicioArranques = Arranques.Juzgar(rv);
+            if (arr.Zona == "pocos")
+            {
+                if (Peso(j) < 2) Poner(j, "revisar", "atencion", "Muchos arranques para esos km", arr.Titulo + ". " + arr.Detalle, "dudoso", "Sale de una cuenta: km dividido por los arranques del motor.");
+                else j.Avisos.Add(arr.Titulo + ": son muchos para esos km.");
+            }
+
             // 5. La misma patente o el mismo chasis, la vez anterior
             if (rv.KmAntes > 0 && !double.IsNaN(r) && r < rv.KmAntes - 10)
             {

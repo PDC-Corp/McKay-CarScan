@@ -602,6 +602,108 @@ namespace McKayCarScan
         }
     }
 
+    // ---------------------------------------------------------------- Batería al arrancar ----
+    // La tensión segundo a segundo, con el límite de 9,6 V marcado. Solo dibuja lo que se midió
+    public class GraficoArranque : FrameworkElement
+    {
+        static readonly CultureInfo ci = CultureInfo.GetCultureInfo("es-AR");
+        List<double[]> p = new List<double[]>();
+        double desde = double.NaN, hasta = double.NaN;
+        string color = Paleta.Azul;
+        public GraficoArranque() { Height = 210; SnapsToDevicePixels = true; }
+        public int Puntos { get { return p.Count; } }
+
+        public void Poner(PruebaBateria b)
+        {
+            p = new List<double[]>();
+            if (b != null) lock (b.Puntos) p.AddRange(b.Puntos);
+            desde = b == null ? double.NaN : b.Desde; hasta = b == null ? double.NaN : b.Hasta;
+            color = b == null || b.Nivel == "info" ? Paleta.Azul : Paleta.Nivel(b.Nivel);
+            // Lo que importa es el momento del arranque: se muestra desde un ratito antes
+            if (!double.IsNaN(desde)) { double d = desde - 1.5; p.RemoveAll(delegate(double[] x) { return x[0] < d; }); }
+            else if (p.Count > 0) { double u = p[p.Count - 1][0] - 12; p.RemoveAll(delegate(double[] x) { return x[0] < u; }); }
+            InvalidateVisual();
+        }
+
+        static FormattedText F(string s, double tam, string col)
+        {
+#pragma warning disable 618
+            return new FormattedText(s, ci, FlowDirection.LeftToRight, new Typeface("Segoe UI"), tam, Paleta.P(col));
+#pragma warning restore 618
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            double izq = 40, w = ActualWidth - izq, h = ActualHeight - 22;
+            if (w < 60 || h < 40) return;
+            double min = 8, max = 15;
+            foreach (var x in p) { if (x[1] < min) min = Math.Floor(x[1]); if (x[1] > max) max = Math.Ceiling(x[1]); }
+            double t0 = p.Count > 0 ? p[0][0] : 0, t1 = p.Count > 1 ? Math.Max(p[p.Count - 1][0], t0 + 3) : t0 + 3;
+            Func<double, double> Y = delegate(double v) { return h - 4 - (h - 8) * (v - min) / (max - min); };
+            Func<double, double> X = delegate(double t) { return izq + 6 + (w - 16) * (t - t0) / (t1 - t0); };
+            dc.DrawRoundedRectangle(Paleta.P(Paleta.Fondo, 0.75), null, new Rect(izq, 0, w, h), 8, 8);
+            for (double v = Math.Ceiling(min); v <= max; v += 2)
+            {
+                dc.DrawLine(new Pen(Paleta.P(Paleta.Pista), 1), new Point(izq, Y(v)), new Point(izq + w, Y(v)));
+                var n = F(v.ToString("0", ci) + " V", 12, Paleta.Mudo); dc.DrawText(n, new Point(izq - 8 - n.Width, Math.Max(0, Math.Min(h - 14, Y(v) - 8))));
+            }
+            if (!double.IsNaN(desde) && !double.IsNaN(hasta))
+            {
+                double a = X(Math.Max(t0, desde)), b = Math.Max(a + 3, X(hasta));
+                dc.DrawRectangle(Paleta.P(color, 0.14), null, new Rect(a, 0, b - a, h));
+                var q = F("Arrancando", 12, Paleta.Texto2); dc.DrawText(q, new Point(Math.Min(a + 4, izq + w - q.Width - 4), 4));
+            }
+            double l = Y(McKayCarScan.Bateria.Baja);
+            dc.DrawLine(new Pen(Paleta.P("#F2756A"), 1.4) { DashStyle = new DashStyle(new double[] { 5, 4 }, 0) }, new Point(izq, l), new Point(izq + w, l));
+            var lim = F("Límite 9,6 V", 12, "#F2756A"); dc.DrawText(lim, new Point(izq + w - lim.Width - 6, l + 2));
+            if (p.Count >= 2)
+            {
+                var g = new StreamGeometry();
+                using (var c = g.Open()) for (int i = 0; i < p.Count; i++) { var q = new Point(X(p[i][0]), Y(p[i][1])); if (i == 0) c.BeginFigure(q, false, false); else c.LineTo(q, true, true); }
+                g.Freeze();
+                dc.DrawGeometry(null, new Pen(Paleta.P(color), 2.4) { LineJoin = PenLineJoin.Round }, g);
+            }
+            for (double s = 1; s <= t1 - t0; s += t1 - t0 > 8 ? 2 : 1) { var q = F(s.ToString("0", ci) + " s", 12, Paleta.Mudo); dc.DrawText(q, new Point(X(t0 + s) - q.Width / 2, h + 5)); }
+        }
+    }
+
+    // Cuántos km hizo por cada arranque, en una regla: poco, lo común o mucho
+    public class ReglaArranques : FrameworkElement
+    {
+        static readonly CultureInfo ci = CultureInfo.GetCultureInfo("es-AR");
+        double km = double.NaN;
+        public ReglaArranques() { Height = 74; SnapsToDevicePixels = true; }
+        public void Poner(double kmPor) { km = kmPor; InvalidateVisual(); }
+
+        static FormattedText F(string s, double tam, string col, bool fuerte)
+        {
+#pragma warning disable 618
+            return new FormattedText(s, ci, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, fuerte ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal), tam, Paleta.P(col));
+#pragma warning restore 618
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            double w = ActualWidth, y = 30, alto = 14;
+            if (w < 120) return;
+            // De 0,5 a 200 km por arranque, en escala de a pasos parejos (cada paso multiplica)
+            Func<double, double> X = delegate(double v) { return w * (Math.Log(Math.Max(0.5, Math.Min(200, v))) - Math.Log(0.5)) / (Math.Log(200) - Math.Log(0.5)); };
+            double a = X(Arranques.Pocos), b = X(Arranques.Muchos);
+            dc.PushClip(new RectangleGeometry(new Rect(0, y, w, alto), alto / 2, alto / 2));
+            dc.DrawRectangle(Paleta.P("#E5A84A"), null, new Rect(0, y, a, alto));
+            dc.DrawRectangle(Paleta.P(Paleta.Azul), null, new Rect(a, y, b - a, alto));
+            dc.DrawRectangle(Paleta.P("#5C6873"), null, new Rect(b, y, w - b, alto));
+            dc.Pop();
+            var t = new[] { F("Muy poco", 12.5, "#E5A84A", false), F("Lo común", 12.5, Paleta.Texto2, false), F("Mucho", 12.5, Paleta.Mudo, false) };
+            dc.DrawText(t[0], new Point(0, y + alto + 6)); dc.DrawText(t[1], new Point((a + b - t[1].Width) / 2, y + alto + 6)); dc.DrawText(t[2], new Point(w - t[2].Width, y + alto + 6));
+            if (double.IsNaN(km)) return;
+            double x = Math.Max(5, Math.Min(w - 5, X(km)));
+            dc.DrawRoundedRectangle(Paleta.P(Paleta.Texto), new Pen(Paleta.P(Paleta.Fondo), 2), new Rect(x - 4, y - 5, 8, alto + 10), 4, 4);
+            var n = F(km.ToString(km < 10 ? "N1" : "N0", ci) + " km por arranque", 13.5, Paleta.Texto, true);
+            dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 0));
+        }
+    }
+
     // ---------------------------------------------------------------- Gráfico de líneas ----
     public class Serie
     {

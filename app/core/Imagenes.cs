@@ -33,9 +33,17 @@ namespace McKayCarScan
         static readonly Dictionary<string, ImageSource> fotos = new Dictionary<string, ImageSource>();
         public static IList<AutoImagen> Todas { get { return lista; } }
 
-        // Cuando no se sabe qué auto es: una silueta sin marca (dibujo propio), nunca la imagen de un auto de verdad. No sale en la galería
+        // Cuando no se sabe qué auto es, o todavía no está la imagen de ese modelo: una silueta de la misma forma, sin marca (dibujo propio).
+        // Nunca la imagen de otro auto. No salen en la galería. Se hacen con herramientas\siluetas\siluetas.py
         public const string SinModelo = "sin-modelo";
-        static AutoImagen silueta;
+        static readonly List<AutoImagen> siluetas = new List<AutoImagen>();
+        public static IList<AutoImagen> Siluetas { get { return siluetas; } }
+        public static bool EsSilueta(string id) { return id != null && id.StartsWith(SinModelo, StringComparison.Ordinal); }
+        public static string Silueta(string carroceria)
+        {
+            string id = string.IsNullOrEmpty(carroceria) || carroceria == "sedan" || carroceria == "auto" ? SinModelo : SinModelo + "-" + carroceria;
+            return Buscar(id) != null ? id : Buscar(SinModelo) != null ? SinModelo : "";
+        }
 
         public static void Cargar(string carpeta)
         {
@@ -45,8 +53,13 @@ namespace McKayCarScan
             LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);
             foreach (var x in lista) if (x.Aparte) { LeerReglas(Path.Combine(carpeta, "disenos-ci.tsv")); break; }
             LeerReglas(Path.Combine(carpeta, "disenos.tsv"));
-            string si = Path.Combine(carpeta, "autos", SinModelo + ".jpg"); var igual = Buscar("sedan-mediano");
-            silueta = igual == null || !File.Exists(si) ? null : new AutoImagen { Id = SinModelo, Etiqueta = "Sin reconocer", Modelo = "Silueta", Autor = "PDC", Licencia = "GPL-3.0", Archivo = si, Puntos = igual.Puntos };
+            siluetas.Clear();
+            // Cada silueta está dibujada en la misma posición que una de las imágenes propias: usa los puntos de esa
+            foreach (var q in new[] { "|sedan-mediano|de un auto", "-hatchback|auto5-chico|de un cinco puertas", "-suv|suv-mediana|de una SUV", "-pickup|pickup-mediana-doble|de una pickup", "-pickupchica|pickup-compacta|de una pickup chica", "-utilitario|utilitario-chico|de un utilitario" })
+            {
+                var p = q.Split('|'); string si = Path.Combine(carpeta, "autos", SinModelo + p[0] + ".jpg"); var igual = Buscar(p[1]);
+                if (igual != null && File.Exists(si)) siluetas.Add(new AutoImagen { Id = SinModelo + p[0], Etiqueta = p[2], Modelo = "Silueta", Autor = "PDC", Licencia = "GPL-3.0", Archivo = si, Puntos = igual.Puntos });
+            }
             string f = Path.Combine(carpeta, "cual-es.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -93,7 +106,8 @@ namespace McKayCarScan
         public static AutoImagen Buscar(string id)
         {
             foreach (var a in lista) if (a.Id == id) return a;
-            return id == SinModelo && silueta != null ? silueta : null;
+            foreach (var a in siluetas) if (a.Id == id) return a;
+            return null;
         }
 
         static bool AnioJusto(string anios, int anio)
@@ -106,8 +120,20 @@ namespace McKayCarScan
             return p.Length == 2 && int.TryParse(p[0], out a) && int.TryParse(p[1], out b) && anio >= a && anio <= b;
         }
 
-        // Imagen para un modelo de la lista; si el modelo no está, "" 
+        // Imagen para un modelo de la lista; si el modelo no está, "". Si lo único que hay es otro modelo parecido, va la silueta de esa forma
         public static string DelModelo(string marca, string modelo, int anio, string carroceria)
+        {
+            string id = DeLasReglas(marca, modelo, anio, carroceria);
+            if (id.Length == 0 || Parecido(id, marca, modelo, anio, carroceria) != "parecido") return id;
+            // Sin el año, sirve cualquier imagen de ese mismo modelo: la más nueva
+            AutoImagen propia = null;
+            if (anio <= 0) foreach (var a in lista) if (a.EsMarca == marca && a.EsModelo == modelo && a.EsCarroceria == carroceria && a.EsDesde >= 1900 && (propia == null || a.EsDesde > propia.EsDesde)) propia = a;
+            if (propia != null) return propia.Id;
+            string s = Silueta(string.IsNullOrEmpty(carroceria) ? Buscar(id).EsCarroceria : carroceria);
+            return s.Length > 0 ? s : id;
+        }
+
+        static string DeLasReglas(string marca, string modelo, int anio, string carroceria)
         {
             foreach (var r in reglas)
                 if (string.Equals(r[0], marca, StringComparison.OrdinalIgnoreCase) && string.Equals(r[1], modelo, StringComparison.OrdinalIgnoreCase)
@@ -138,20 +164,33 @@ namespace McKayCarScan
                 int anio; int.TryParse(a.Anio, out anio);
                 string id = DelModelo(a.Marca, a.Modelo, anio, a.Carroceria);
                 if (id.Length > 0) return id;
-                return DeLaForma(carroceria);
+                id = Silueta(carroceria);
+                return id.Length > 0 ? id : DeLaForma(carroceria);
             }
-            return silueta != null ? SinModelo : DeLaForma(carroceria);
+            return Buscar(SinModelo) != null ? SinModelo : DeLaForma(carroceria);
         }
 
-        // Qué tanto se parece la imagen al auto: "exacto", "version" (mismo modelo, otra forma), "parecido" (otro modelo) o "" (no se sabe qué auto es)
+        // Qué tanto se parece la imagen al auto: "exacto", "version" (mismo modelo, otra forma), "parecido" (otro modelo: solo si se eligió a mano),
+        // "silueta" (no hay imagen de ese modelo) o "" (no se sabe qué auto es)
         public static string Parecido(string id, string marca, string modelo, int anio, string carroceria)
         {
             var a = Buscar(id);
             if (a == null || string.IsNullOrEmpty(modelo)) return "";
+            if (EsSilueta(id)) return "silueta";
             if (!string.Equals(a.EsMarca, marca, StringComparison.OrdinalIgnoreCase) || !string.Equals(a.EsModelo, modelo, StringComparison.OrdinalIgnoreCase)) return "parecido";
             bool baul = (a.EsCarroceria == "sedan" && carroceria == "hatchback") || (a.EsCarroceria == "hatchback" && carroceria == "sedan");
             if (baul || a.EsDesde < 1900 || (anio > 0 && (anio < a.EsDesde || anio > a.EsHasta))) return "version";
             return "exacto";
+        }
+
+        // Una revisión vieja puede tener guardada la imagen de un auto parecido: en ese caso va la silueta. titulo: "Volkswagen Nivus 2022"
+        public static string DelHistorial(string id, string titulo)
+        {
+            var a = Buscar(id);
+            if (a == null) return SinModelo;
+            if (EsSilueta(id) || string.IsNullOrEmpty(titulo) || a.EsMarca.Length == 0) return id;
+            string s = Silueta(a.EsCarroceria);
+            return titulo.StartsWith(a.EsMarca + " " + a.EsModelo, StringComparison.OrdinalIgnoreCase) || s.Length == 0 ? id : s;
         }
 
         static readonly Dictionary<string, ImageSource> chicas = new Dictionary<string, ImageSource>();

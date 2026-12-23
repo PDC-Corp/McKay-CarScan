@@ -12,3 +12,5 @@ opendbc	opendbc (comma.ai)	https://github.com/commaai/opendbc	ce427b0	2026-12-21
 iso15765	Norma ISO 15765-4	https://en.wikipedia.org/wiki/OBD-II_PIDs		2026-12-23		La norma fija en qué dirección contestan el motor y la caja.
 psa-diag	arduino-psa-diag	https://github.com/ludwig-v/arduino-psa-diag	c1409e6	2025-06-07	GPL-3.0	Lista de computadoras de Peugeot y Citroën sacada del programa de la marca. No hay autos reales grabados.
 obd2-reader	obd2-reader	https://github.com/CalmAussie/obd2-reader	cd2284a	2026-12-23	MIT	Otro programa abierto. Se usa solo para comparar direcciones.
+carb	Norma de California sobre OBD-II (13 CCR 1968.2)	https://www.law.cornell.edu/regulations/california/13-CCR-1968.2		2026-12-23	Texto legal público	Dice qué tiene que contar la computadora del motor y cuándo puede volver a cero.
+taller	Brake & Front End (revista de talleres)	https://www.brakeandfrontend.com/?p=40466		2026-12-23		Nota sobre cómo se prueba una batería: cargada, no tiene que bajar de 9,6 V.

@@ -63,6 +63,10 @@ namespace McKayCarScan
         public double MinutosDesdeBorrado = double.NaN;
         public double MinutosConLuz = double.NaN;
         public double Odometro = double.NaN;
+        public double Arranques = double.NaN;                    // cuántas veces arrancó el motor en su vida
+        public string ArranquesComo = "";                        // leido / noinforma / cero / dudoso / fallo / nosegrabo
+        public JuicioArranques JuicioArranques = new JuicioArranques();
+        public PruebaBateria Bateria;                            // solo si se hizo la prueba al arrancar
         public List<ValorPid> Instantaneos = new List<ValorPid>();
         public List<Hallazgo> Hallazgos = new List<Hallazgo>();
         public string Resultado = "ok";   // ok / atencion / problema
@@ -126,7 +130,7 @@ namespace McKayCarScan
         }
     }
 
-    public class Obd : IDisposable
+    public partial class Obd : IDisposable
     {
         readonly Elm elm;
         readonly HashSet<int> soportados = new HashSet<int>();
@@ -973,6 +977,9 @@ namespace McKayCarScan
             rv.MinutosConLuz = Leer(0x4D);
             Cerrar(q, "contadores", i0);
             if (mapasIncompletos) q.Poner("contadores", "fallo", "El auto no terminó de decir qué datos ofrece: no se sabe si los tiene.");
+
+            avisar("Preguntando cuántas veces arrancó el motor...", 69);
+            LeerArranques(rv);
 
             avisar("Buscando el odómetro (no todos los autos lo informan)...", 72);
             q.Poner("km", "encurso", "");

@@ -221,6 +221,7 @@ namespace McKayCarScan
                 else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "info", Titulo = string.Format(ci, "Batería algo baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el contacto puesto un rato es común y no alcanza para decir que esté mal. Arrancá el motor y revisá de nuevo: ahí se ve si carga." });
                 else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado." });
             }
+            if (rv.Bateria != null) h.Add(new Hallazgo { Nivel = rv.Bateria.Nivel, Titulo = rv.Bateria.Titulo, Detalle = rv.Bateria.Detalle, Certeza = rv.Bateria.Certeza, Porque = rv.Bateria.Porque, Ficha = "arranque:bateria" });
             double temp = Valor(rv, 0x05);
             if (temp >= Limites.TempMala)
                 h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Motor recalentado ({0:N0} °C)", temp), Detalle = "En caliente, lo común es entre 80 y 105 °C, y algunos motores llegan a 110. Revisar refrigerante, electroventilador y termostato antes de seguir." });

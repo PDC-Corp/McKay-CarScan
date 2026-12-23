@@ -128,6 +128,7 @@ namespace McKayCarScan
                 else if (t.StartsWith("Batería bien", StringComparison.Ordinal)) r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = "ok", Texto = "Medido: " + Minuscula(t) });
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) r.Sueltos.Add(t);
             }
+            if (rv.Bateria != null && rv.Bateria.Nivel != "info") r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = rv.Bateria.Nivel, Texto = "Medido: " + Minuscula(rv.Bateria.Titulo) });
             // Si el sensor de temperatura tiene una falla, lo que mide no sirve para decir que el agua está bien
             bool sensorMal = r.Avisos.Exists(delegate(Aviso a) { return a.Pieza == "refrigeracion" && a.Parte == "sensor" && a.Nivel != "ok"; });
             foreach (var v in rv.Instantaneos)

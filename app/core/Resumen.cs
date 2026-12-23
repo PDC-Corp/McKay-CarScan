@@ -156,6 +156,7 @@ namespace McKayCarScan
                 if (h.Titulo.StartsWith("Batería algo baja")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
                 if (h.Titulo.StartsWith("Batería bien")) Subir(z, "bateria", "ok", h.Titulo);
             }
+            if (rv.Bateria != null && rv.Bateria.Nivel != "info") Subir(z, "bateria", rv.Bateria.Nivel, rv.Bateria.Titulo);
             var r = new List<ZonaAuto>(z.Values);
             return r;
         }
