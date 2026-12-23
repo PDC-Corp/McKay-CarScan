@@ -208,17 +208,20 @@ namespace McKayCarScan
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
                 bool noSeSabe = double.IsNaN(rpm);
                 double v = rv.TensionBateria;
-                if (enMarcha && v >= 12.4 && v < 13.0) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: tendría que subir." });
-                else if (enMarcha && v < 12.4) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
-                else if (enMarcha && v > 15.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
+                if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: tendría que subir." });
+                else if (enMarcha && v < Limites.CargaMala) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
+                else if (enMarcha && v > Limites.CargaAlta && v <= Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Tensión alta ({0:N1} V)", v), Detalle = "Algunos autos nuevos llegan a esto un rato para recargar la batería. Medí de nuevo en unos minutos: si queda fija, puede ser el regulador del alternador." });
+                else if (enMarcha && v > Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
                 // Para leer el auto hay que poner el contacto, y eso ya le baja la tensión: hay registros reales con 11,7 y 12,1 V que no son una falla
                 else if (!enMarcha && v < 11.5) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Es poco, aun con el contacto puesto. Puede estar gastada o descargada: fijate si arranca con fuerza." });
                 else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "info", Titulo = string.Format(ci, "Batería algo baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el contacto puesto un rato es común y no alcanza para decir que esté mal. Arrancá el motor y revisá de nuevo: ahí se ve si carga." });
                 else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado." });
             }
             double temp = Valor(rv, 0x05);
-            if (!double.IsNaN(temp) && temp >= 110)
-                h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Lo normal es entre 85 y 105 °C. Revisar refrigerante, electroventilador y termostato antes de seguir." });
+            if (temp >= Limites.TempMala)
+                h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Motor recalentado ({0:N0} °C)", temp), Detalle = "En caliente, lo común es entre 80 y 105 °C, y algunos motores llegan a 110. Revisar refrigerante, electroventilador y termostato antes de seguir." });
+            else if (temp >= Limites.TempAlta)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Es más que lo común, aunque algunos motores llegan cerca. Dejalo regulando y mirá la temperatura en vivo: tiene que bajar cuando prende el electroventilador." });
 
             // 6. Autochequeos detallados (modo 06): fallas que todavía no son un código
             AgregarModo06(rv.Modo06, h, ci);

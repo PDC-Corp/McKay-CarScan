@@ -172,11 +172,11 @@ namespace McKayCarScan
                 l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = "desconocida", Fuente = "No contestó", Nivel = "info", Detalle = "El auto no informó el estado" });
 
             double temp = Valor(rv, 0x05);
-            if (!double.IsNaN(temp)) l.Add(new Luz { Id = "temperatura", Nombre = "Temperatura", Estado = temp >= 110 ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N0} °C", temp), Fuente = "Leída del auto", Nivel = "problema", Detalle = "Con el motor caliente, lo normal es entre 85 y 105 °C" });
+            if (!double.IsNaN(temp)) l.Add(new Luz { Id = "temperatura", Nombre = "Temperatura", Estado = temp >= Limites.TempMala ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N0} °C", temp), Fuente = "Leída del auto", Nivel = "problema", Detalle = "Con el motor caliente, lo común es entre 80 y 105 °C" });
 
             double rpm = Valor(rv, 0x0C), v = rv.TensionBateria;
             bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
-            if (!double.IsNaN(v)) l.Add(new Luz { Id = "bateria", Nombre = "Batería", Estado = (enMarcha ? v < 12.4 || v > 15.0 : v < 11.5) ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N1} V", v), Fuente = enMarcha ? "Con el motor en marcha" : "Con el motor apagado", Nivel = "problema", Detalle = enMarcha ? "En marcha, lo común es entre 13,5 y 14,8 V" : "Con el contacto puesto, menos de 11,5 V es poco" });
+            if (!double.IsNaN(v)) l.Add(new Luz { Id = "bateria", Nombre = "Batería", Estado = (enMarcha ? v < Limites.CargaMala || v > Limites.CargaMuyAlta : v < 11.5) ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N1} V", v), Fuente = enMarcha ? "Con el motor en marcha" : "Con el motor apagado", Nivel = "problema", Detalle = enMarcha ? "En marcha, lo común es entre 13,5 y 14,8 V" : "Con el contacto puesto, menos de 11,5 V es poco" });
             return l;
         }
 

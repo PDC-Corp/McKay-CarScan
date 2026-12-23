@@ -62,8 +62,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | Luz de falla prendida | Rojo. |
 | Borrado reciente | Se fija en los km desde el borrado (menos de 200), los arranques (menos de 20), los minutos (menos de 300) y cuántos autochequeos están sin terminar (2 o más). Con 2 pistas da ámbar. Si además hay permanentes, rojo. |
 | Odómetro (PID A6) contra los km del tablero | Si la diferencia pasa de 1 % o de 500 km, rojo. |
-| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el contacto puesto y el motor apagado, por debajo de 11,5 V da ámbar; entre 11,5 y 12,2 V lo dice sin alarma. |
-| Temperatura del motor | 110 °C o más da rojo. |
+| Batería | En marcha: menos de 12 V o más de 15,5 V da rojo; de 12 a 13 V o de 15 a 15,5 V, ámbar (los alternadores nuevos suben y bajan a propósito). Con el motor apagado, por debajo de 11,5 V da ámbar; entre 11,5 y 12,2 V lo dice sin alarma. Los límites están en `Limites` (`Vivo.cs`). |
+| Temperatura del motor | 118 °C o más da rojo; de 112 a 118, ámbar (Peugeot y Citroën regulan en 105). |
 
 ### Compatibilidad
 - **Conexión:** si `ATSP0` no detecta el auto, se prueban los protocolos 6, 8, 7, 9, 5, 4, 3, 2 y 1 con `ATSTFF`. Cuando conecta queda `ATST96`.

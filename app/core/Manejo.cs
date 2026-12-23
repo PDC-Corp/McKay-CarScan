@@ -92,8 +92,10 @@ if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
             if (mezN > 0) r.MezclaProm = mezSum / mezN;
 
             // Temperatura
-            if (!double.IsNaN(r.TempMax) && r.TempMax >= 108)
-                h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El motor se calentó ({0:N0} °C)", r.TempMax), Detalle = "Lo normal es entre 85 y 105 °C. Revisar refrigerante, electroventilador, bomba de agua y termostato. Un motor que recalienta puede tener la junta de tapa dañada." });
+            if (r.TempMax >= Limites.TempMala)
+                h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El motor se recalentó ({0:N0} °C)", r.TempMax), Detalle = "En caliente, lo común es entre 80 y 105 °C, y algunos motores llegan a 110. Revisar refrigerante, electroventilador, bomba de agua y termostato. Un motor que recalienta puede tener la junta de tapa dañada." });
+            else if (r.TempMax >= Limites.TempAlta)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "El motor llegó a {0:N0} °C", r.TempMax), Detalle = "Es más que lo común, aunque algunos motores llegan cerca. Fijate que el electroventilador prenda y que no le falte refrigerante." });
             else if (!double.IsNaN(r.TempFinal) && r.Minutos >= 10 && r.TempFinal < 70)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "El motor no llegó a temperatura ({0:N0} °C)", r.TempFinal), Detalle = string.Format(ci, "Después de {0:N0} minutos de manejo sigue frío. Suele ser el termostato trabado abierto.", r.Minutos) });
             else if (!double.IsNaN(r.TempMax) && r.Minutos >= 5)
@@ -102,9 +104,10 @@ if (enMarcha && !double.IsNaN(volt)) volts.Add(volt);
             // Carga
             if (!double.IsNaN(r.VoltMin))
             {
-                if (r.VoltMin >= 12.4 && r.VoltMin < 12.8) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa ({0:N1} V)", r.VoltMin), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Conviene medirla con las luces y el aire prendidos." });
-                else if (r.VoltMin < 12.4) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El alternador cargó poco (bajó a {0:N1} V)", r.VoltMin), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Revisar alternador, correa y batería." });
-                else if (r.VoltMax > 15.0) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión de carga muy alta ({0:N1} V)", r.VoltMax), Detalle = "Puede ser el regulador del alternador; daña la batería." });
+                if (r.VoltMin >= Limites.CargaMala && r.VoltMin < Limites.CargaJusta && r.VoltMax >= 13.8 && r.VoltMax <= Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga bien ({0:N1} a {1:N1} V)", r.VoltMin, r.VoltMax), Detalle = "El alternador carga y afloja según lo que hace falta: es lo normal en autos nuevos." });
+                else if (r.VoltMin >= Limites.CargaMala && r.VoltMin < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa ({0:N1} V)", r.VoltMin), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Conviene medirla con las luces y el aire prendidos." });
+                else if (r.VoltMin < Limites.CargaMala) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "El alternador cargó poco (bajó a {0:N1} V)", r.VoltMin), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Revisar alternador, correa y batería." });
+                else if (r.VoltMax > Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión de carga muy alta ({0:N1} V)", r.VoltMax), Detalle = "Puede ser el regulador del alternador; daña la batería." });
                 else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga bien ({0:N1} a {1:N1} V)", r.VoltMin, r.VoltMax), Detalle = "El alternador cargó normal durante la prueba." });
             }
 

@@ -399,7 +399,7 @@ $c.Tension = '14.1V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.TensionBateria -eq 14.1 -and $rv.Resultado -eq 'ok') "Mide la batería de nuevo al revisar ($($rv.TensionBateria) V, $($rv.ResultadoTexto))"
 $c.Tension = '12.7V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Resultado -eq 'atencion' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga justa*' }).Count -eq 1) 'Con 12,7 V en marcha avisa, pero no lo da por roto (hay autos nuevos que cargan así)'
-$c.Tension = '12.1V'; $rv = $o.Revisar($null, '', '')
+$c.Tension = '11.8V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Resultado -eq 'problema' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga baja*' }).Count -eq 1) 'Si de verdad no carga con el motor en marcha, lo sigue avisando'
 foreach ($auto in 'fallas', 'viejo', 'sano') { foreach ($aviso in $true, $false) { foreach ($en in '0902', '0101', '03', '010C') {
     $c = New-Object McKayCarScan.CanalArranque($auto); $c.ConAviso = $aviso; $c.Tension = '14.1V'

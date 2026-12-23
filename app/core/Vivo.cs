@@ -26,6 +26,15 @@ namespace McKayCarScan
         public double Desde = double.NaN, Hasta = double.NaN;      // la franja normal
     }
 
+    // Desde dónde algo es raro o está mal. Los usan la revisión, los datos en vivo y la prueba de manejo: un solo lugar para cambiarlos
+    public static class Limites
+    {
+        // Peugeot y Citroën regulan el agua en 105 °C, y algunos Chevrolet y VW con turbo llegan a 110 antes de prender el electro
+        public const double TempAlta = 112, TempMala = 118;
+        // Los alternadores que maneja la computadora bajan a propósito hasta 12,3 V, y para recargar llegan a 15,2
+        public const double CargaMala = 12.0, CargaJusta = 13.0, CargaAlta = 15.0, CargaMuyAlta = 15.5;
+    }
+
     public static class Vivo
     {
         public const int Ralenti = 0x0C, Temp = 0x05, Bateria = 0x42;
@@ -79,16 +88,17 @@ namespace McKayCarScan
             switch (pid)
             {
                 case 0x05:
-                    if (v >= 110) return E("problema", "Mal", "Está recalentado. Pará el motor y dejalo enfriar: puede ser falta de agua, el electroventilador o el termostato.", 80, 105);
-                    if (v > 105) return E("atencion", "Raro", "Está un poco alta. Si sigue subiendo, pará el motor.", 80, 105);
-                    if (v < 70) return E("info", c.EnMarcha ? "Calentando" : "Frío", c.EnMarcha ? "Todavía está frío. En unos 10 minutos tendría que llegar a la franja verde." : "El motor está frío.", 80, 105);
-                    return E("ok", "Normal", "Con el motor caliente, lo normal es entre 80 y 105 °C.", 80, 105);
+                    if (v >= Limites.TempMala) return E("problema", "Mal", "Está recalentado. Pará el motor y dejalo enfriar: puede ser falta de agua, el electroventilador o el termostato.", 80, 110);
+                    if (v >= Limites.TempAlta) return E("atencion", "Raro", "Está alta. Si no baja cuando prende el electroventilador, pará el motor.", 80, 110);
+                    if (v < 70) return E("info", c.EnMarcha ? "Calentando" : "Frío", c.EnMarcha ? "Todavía está frío. En unos 10 minutos tendría que llegar a la franja verde." : "El motor está frío.", 80, 110);
+                    return E("ok", "Normal", "En caliente, lo común es entre 80 y 105 °C. Algunos motores llegan a 110.", 80, 110);
                 case 0x42:
                     if (double.IsNaN(c.Rpm)) return E("info", "", "No se sabe si el motor está en marcha: no se puede opinar.", no, no);
                     if (!c.EnMarcha) return v < 11.5 ? E("atencion", "Raro", "Es poco, aun con el contacto puesto: la batería puede estar gastada o descargada.", 12.2, 13) : v < 12.2 ? E("info", "Algo baja", "Con el contacto puesto un rato es común. Arrancá el motor para ver si carga.", 12.2, 13) : E("ok", "Normal", "Con el motor apagado, lo normal es más de 12,2 V.", 12.2, 13);
-                    if (v < 12.4) return E("problema", "Mal", "No está cargando: puede ser el alternador o la correa.", 13, 15);
-                    if (v < 13) return E("atencion", "Raro", "Carga justa. Prendé las luces y el aire: tendría que subir. Algunos autos nuevos la bajan a propósito.", 13, 15);
-                    if (v > 15) return E("problema", "Mal", "Carga de más: puede ser el regulador del alternador.", 13, 15);
+                    if (v < Limites.CargaMala) return E("problema", "Mal", "No está cargando: puede ser el alternador o la correa.", 13, 15);
+                    if (v < Limites.CargaJusta) return E("atencion", "Raro", "Carga poco. Prendé las luces y el aire: tendría que subir. Algunos autos nuevos la bajan a propósito.", 13, 15);
+                    if (v > Limites.CargaMuyAlta) return E("problema", "Mal", "Carga de más: puede ser el regulador del alternador.", 13, 15);
+                    if (v > Limites.CargaAlta) return E("atencion", "Raro", "Es alta. Algunos autos nuevos llegan a esto un rato para recargar; si queda fija, puede ser el regulador.", 13, 15);
                     return E("ok", "Normal", "En marcha, lo normal es entre 13 y 15 V.", 13, 15);
                 case 0x0C:
                     if (!c.EnMarcha) return E("info", "Apagado", "El motor está apagado.", no, no);
@@ -109,7 +119,7 @@ namespace McKayCarScan
                     return E("ok", "Normal", "Lo normal es que quede entre -10 y +10 %.", -10, 10);
                 case 0x0B:
                     if (c.Diesel || !c.Ralenti || !c.Caliente) return E("info", "", c.Diesel ? "En los diésel no se usa para juzgar." : "Se juzga con el motor caliente, parado y regulando.", no, no);
-                    return v <= 50 ? E("ok", "Normal", "Regulando, lo común es entre 20 y 50.", 20, 50) : E("atencion", "Raro", "Poco vacío para estar regulando: puede entrar aire de más o faltar compresión. En la altura es normal que cambie.", 20, 50);
+                    return v <= 50 ? E("ok", "Normal", "Regulando, lo común es entre 20 y 50.", 20, 50) : E("info", "Alto", "Poco vacío para estar regulando. En motores que manejan el aire con las válvulas (Peugeot y Citroën VTi, Fiat MultiAir) es normal; en los demás puede entrar aire de más o faltar compresión.", 20, 50);
                 case 0x5C:
                     return v > 135 ? E("atencion", "Raro", "Muy caliente para el aceite.", 80, 125) : v < 70 ? E("info", "Calentando", "El aceite tarda más que el agua en calentarse.", 80, 125) : E("ok", "Normal", "Lo común en caliente es entre 80 y 125 °C.", 80, 125);
                 case 0x2F: return v < 10 ? E("info", "Bajo", "Queda poco combustible.", no, no) : new EstadoVivo();
