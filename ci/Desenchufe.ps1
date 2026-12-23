@@ -20,8 +20,11 @@ if ($Rol -in 'app', 'viejo') {
     if ($Rol -eq 'viejo') { [GC]::ReRegisterForFinalize($campoSp.GetValue($c).BaseStream) }
     Write-Host 'ABIERTO'
     $n = 0; $err = ''
-    $fin = (Get-Date).AddSeconds(25)
-    while ((Get-Date) -lt $fin) { try { $c.Escribir("ATI`r"); $r = $c.LeerHastaPrompt(300); if ($r -like 'ELM327*') { $n++ } } catch { $err = $_.Exception.GetBaseException().GetType().Name + ': ' + $_.Exception.GetBaseException().Message; break } }
+    # Windows no deja sacar el puerto virtual mientras se usa: se le corta el puerto por debajo, como si ya no estuviera
+    Add-Type -Name K -Namespace P -MemberDefinition '[DllImport("kernel32.dll", SetLastError = true)] public static extern bool CloseHandle(IntPtr h);'
+    $fl = $campoSp.GetValue($c).BaseStream; $mango = $fl.GetType().GetField('_handle', 'Instance,NonPublic').GetValue($fl).DangerousGetHandle(); $fl = $null
+    $fin = (Get-Date).AddSeconds(10); $corte = (Get-Date).AddSeconds(3); $cortado = $false
+    while ((Get-Date) -lt $fin) { if (-not $cortado -and (Get-Date) -gt $corte) { $cortado = $true; Write-Host "CORTADO $([P.K]::CloseHandle($mango))" }; try { $c.Escribir("ATI`r"); $r = $c.LeerHastaPrompt(300); if ($r -like 'ELM327*') { $n++ } } catch { $err = $_.Exception.GetBaseException().GetType().Name + ': ' + $_.Exception.GetBaseException().Message; break } }
     Write-Host "CONTESTADOS $n ERROR $err"
     if ($Rol -eq 'viejo') { $campo.SetValue($c, $false) } else { Write-Host "ROTO $($campo.GetValue($c))" }
     $sw = [Diagnostics.Stopwatch]::StartNew(); $c.Dispose(); $c = $null
@@ -36,19 +39,13 @@ if ($Rol -in 'app', 'viejo') {
 $ErrorActionPreference = 'Continue'
 & (Join-Path $PSScriptRoot 'CableVirtual.ps1') | Out-Host
 $elm = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Rol elm" -PassThru
-foreach ($que in 'viejo', 'app') { foreach ($modo in 'apagar', 'sacar') {
+foreach ($que in 'viejo', 'app') { foreach ($modo in 1, 2, 3) {
     Write-Host "===== $que $modo"
     $sal = Join-Path $env:TEMP "d-$que-$modo.txt"
     $desde = Get-Date
     $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PSCommandPath`" -Rol $que" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
     $h = $p.Handle
     $fin = (Get-Date).AddSeconds(90); while ((Get-Date) -lt $fin -and -not ((Get-Content $sal -ErrorAction SilentlyContinue) -match 'ABIERTO')) { Start-Sleep -Milliseconds 300 }
-    Start-Sleep 3
-    $dev = (Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*CNCA0*' } | Select-Object -First 1).InstanceId
-    if ($modo -eq 'apagar') { & pnputil.exe /disable-device "$dev" /force | Out-Null } else { & pnputil.exe /remove-device "$dev" /force | Out-Null }
-    Write-Host "Puertos sin el cable: $([IO.Ports.SerialPort]::GetPortNames() -join ' ')"
-    Start-Sleep 8
-    if ($modo -eq 'apagar') { & pnputil.exe /enable-device "$dev" | Out-Null } else { & pnputil.exe /scan-devices | Out-Null }
     if (-not $p.WaitForExit(90000)) { Write-Host 'COLGADA'; $p.Kill() }
     Write-Host "Código de salida: $($p.ExitCode)"
     Get-Content $sal, "$sal.err" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "   | $_" }
