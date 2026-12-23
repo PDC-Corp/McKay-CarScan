@@ -664,7 +664,7 @@ if ($v) {
     Start-Sleep -Seconds 3; $visto = @()
     foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navAjustes') {
         $e = Get-Pieza $n
-        if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 1500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos') { Save-Pantalla "23-abierta-$n" } }
+        if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
     Test-Que ($visto.Count -eq 8 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 8)"

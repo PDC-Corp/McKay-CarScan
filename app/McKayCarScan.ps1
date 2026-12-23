@@ -1050,7 +1050,11 @@ function Update-Autos {
     } else {
         $g = @([McKayCarScan.Catalogo]::Grupos($texto, $marca))
         $n = 0; foreach ($x in $g) { $n += $x.Autos.Count }
-        $ui.icAutos.ItemsSource = $g
+        # Las primeras se ven enseguida y las demás se van sumando: todas juntas dejaban la ventana dura un par de segundos
+        $RelojCartas.Stop(); $script:Cartas = New-Object 'System.Collections.ObjectModel.ObservableCollection[object]'; $script:CartasFaltan = New-Object 'System.Collections.Generic.Queue[object]'
+        foreach ($x in $g) { if ($script:Cartas.Count -lt 12) { $script:Cartas.Add($x) } else { $script:CartasFaltan.Enqueue($x) } }
+        $ui.icAutos.ItemsSource = $script:Cartas; $ui.svFotos.ScrollToTop()
+        if ($script:CartasFaltan.Count) { $RelojCartas.Start() }
         $nTxt = if ($n -eq 1) { '1 imagen' } else { "$n imágenes" }; $mTxt = if ($g.Count -eq 1) { '1 modelo' } else { "$($g.Count) modelos" }
         $ui.txtAutosSub.Text = if (-not $n) { 'No hay ninguna imagen con ese nombre.' } else { "$nTxt de $mTxt. Son ilustraciones, no fotos." }
         $falta = @([McKayCarScan.Catalogo]::SinImagenPropia())
@@ -1059,6 +1063,11 @@ function Update-Autos {
     $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }
     $ui.btnAutosLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
 }
+$RelojCartas = New-Object System.Windows.Threading.DispatcherTimer; $RelojCartas.Interval = [TimeSpan]::FromMilliseconds(40)
+$RelojCartas.Add_Tick({
+    foreach ($k in 1..4) { if ($script:CartasFaltan.Count) { $script:Cartas.Add($script:CartasFaltan.Dequeue()) } }
+    if (-not $script:CartasFaltan.Count) { $RelojCartas.Stop() }
+})
 # Mientras se escribe se espera un momento, para no buscar en cada letra
 $RelojAutos = New-Object System.Windows.Threading.DispatcherTimer; $RelojAutos.Interval = [TimeSpan]::FromMilliseconds(220)
 $RelojAutos.Add_Tick({ $RelojAutos.Stop(); Update-Autos })
@@ -1564,7 +1573,9 @@ try {
     Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2) 'El historial guarda las revisiones'
     Save-Captura '10-historial'
     Write-Host '--- Autos: imágenes y listado de ARCA'
-    Show-Pagina 'navAutos'; Wait-Ui 2500
+    $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
+    Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
+    Wait-Ui 3500
     $sinFoto = @(foreach ($g in $ui.icAutos.ItemsSource) { foreach ($x in $g.Autos) { if (-not $x.Foto) { $x.Id } } })
     Test-Que ($sinFoto.Count -eq 0) "En la galería están todas las imágenes $($sinFoto -join ', ')"
     # Además de estar, se tienen que dibujar: se miran los píxeles de las primeras tarjetas
@@ -1601,7 +1612,7 @@ try {
     $ui.txtAutosBuscar.Text = 'zzz'; Wait-Ui 700
     Test-Que ($ui.txtArcaVacio.Visibility -eq 'Visible') 'Si no hay nada, lo dice'
     $ui.tabFotos.IsChecked = $true; Wait-Ui 300; Invoke-Clic $ui.btnAutosLimpiar; Wait-Ui 300
-    Test-Que (@($ui.icAutos.ItemsSource).Count -gt 20) 'Vuelve a la galería completa'
+    Wait-Ui 2500; Test-Que (@($ui.icAutos.ItemsSource).Count -gt 20) 'Vuelve a la galería completa'
     Show-Pagina 'navAjustes'
     Save-Captura '11-ajustes'
     Write-Host '--- Ventana ancha: lo que se encontró va al lado del auto'
