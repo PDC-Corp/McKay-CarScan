@@ -316,6 +316,7 @@ namespace McKayCarScan
                 if (j.Count > tope) sb.Append("<tr><td></td><td colspan=\"3\">Y ").Append(j.Count - tope).Append(" más: están en la app.</td></tr>");
                 sb.Append("</table>");
             }
+            if (rv.Bateria != null) sb.Append("<div style=\"margin-top:6px\"><b>Batería al arrancar:</b> ").Append(E(rv.Bateria.Titulo)).Append(".</div>");
             sb.Append("<h2>Qué revisar o preguntar</h2><ul>");
             foreach (var x in QueRevisar(rv)) sb.Append("<li>").Append(E(x)).Append("</li>");
             sb.Append("</ul>");

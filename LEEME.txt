@@ -9,6 +9,10 @@ CÓMO ABRIRLA
    después "Ejecutar de todas formas" (pasa porque el programa no está firmado).
 3. La primera vez tarda unos segundos más: prepara la parte que habla con el auto.
 
+PARA TENERLA EN LA BARRA DE TAREAS
+Abrila, tocá su ícono en la barra con el botón derecho y elegí "Anclar a la barra
+de tareas". Si antes habías anclado la que mostraba el ícono de PowerShell, sacala.
+
 PARA USARLA CON UN AUTO
 1. Enchufá el adaptador (recomendado: vLinker FS USB) en la ficha OBD del auto,
    que suele estar abajo del volante.
@@ -20,10 +24,19 @@ PARA USARLA CON UN AUTO
 PARA SABER MÁS DEL AUTO
 - "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
   te dice si coinciden. Que coincidan es buena señal, no una garantía.
+- En "Kilómetros" también está cuántas veces arrancó el motor, si el auto lo informa.
+  Muchos arranques para pocos km es para preguntar.
 - "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
   el auto parado.
 - El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
+
+PARA PROBAR LA BATERÍA
+1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
+   el contacto puesto.
+2. Tocá "Empezar la prueba" y, cuando la app te avise, dale arranque.
+Dice cuánto cayó la tensión. Si el motor está frío, la prueba sirve más.
+No reemplaza al probador de un taller.
 
 QUÉ FALLA, PIEZA POR PIEZA
 - Al terminar la revisión se ve la imagen de cada pieza que el auto nombró, con la
@@ -41,7 +54,7 @@ PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
 arriba y se ordena tocando el título de cada columna.
-Debajo de cada auto dice si la foto es de ese modelo o de uno parecido.
+Si todavía no está la imagen de un modelo, se ve una silueta: nunca otro auto.
 
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
@@ -53,7 +66,8 @@ SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
 texto en el Escritorio con todo lo que se habló con el adaptador, aunque no haya
 conectado. No lleva la patente, y el final del número de chasis va tapado.
-Si te olvidaste de guardarlo, buscalo en Ajustes, botón "Copias automáticas".
+Si te olvidaste de guardarlo, buscalo en "Ajustes y créditos", abajo de todo:
+"Mostrar" y después "Copias automáticas".
 Para volver a verlo, elegí "Abrir un registro guardado".
 
 La app solo lee: no borra errores ni cambia nada en el auto.

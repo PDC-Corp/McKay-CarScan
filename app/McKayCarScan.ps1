@@ -96,6 +96,7 @@ function Set-FotoInicio([string]$Id) {
 $InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
 Set-FotoInicio 'pickup-mediana-doble'
 function Update-Portada {
+    if ($ui.pgInicio.ActualWidth -le 0) { return }      # la pantalla está escondida: no se sabe cuánto lugar hay
     $con = $ui.pgInicio.ActualWidth -ge 660
     $ui.imgInicio.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
     # Con poco lugar el texto se angosta, para no quedar arriba del auto (que empieza un poco después del borde de la imagen)
@@ -1247,7 +1248,7 @@ function ConvertTo-FilaHistorial($e) {
     $n = Get-Nivel $e.Resultado
     # Las revisiones de versiones anteriores no guardaban la imagen: se busca por la marca
     $img = [McKayCarScan.Imagenes]::DelHistorial($e.Imagen, $e.Modelo)
-    $nombre = if ($e.Modelo) { $e.Modelo } else { (@($e.Marca, $e.Anio) | Where-Object { $_ }) -join ' ' }
+    $nombre = if ($e.Modelo) { $e.Modelo } elseif ($e.Marca) { "$($e.Marca) $($e.Anio)".Trim() } else { "Auto sin identificar $(if ($e.Anio) { "($($e.Anio))" })".Trim() }
     $tit = (@($(if ($e.Tipo -eq 'manejo') { 'Prueba de manejo' }), $nombre, $e.Patente) | Where-Object { $_ }) -join ' · '
     $km = if ($e.Km) { "$(([double]$e.Km).ToString('N0', $es)) km$(switch ($e.KmResultado) { 'nocoincide' { ' (no coinciden)' } 'coincide' { ' (coinciden)' } 'revisar' { ' (para revisar)' } })" }
     $fallas = if ($e.Tipo -eq 'manejo') { $null } elseif ($e.Codigos -eq 0) { 'Sin fallas' } elseif ($e.Codigos -eq 1) { '1 falla' } else { "$($e.Codigos) fallas" }
@@ -1651,6 +1652,7 @@ try {
     Test-Que ($script:Revision.Vin -eq '9BRBD48E2C2512345' -and $script:Revision.Patente -eq '' -and $script:Revision.KmTablero -eq '' -and $ui.txtPatente.Text -eq '') 'Si el chasis es otro, no usa la patente ni los km del auto anterior aunque no se haya vuelto a conectar'
     Show-Pagina 'navInicio'
     Test-Que ($ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Desde Inicio se puede volver al resultado'
+    Test-Que ($ui.imgInicio.Visibility -eq 'Visible' -and $ui.imgInicio.ActualWidth -gt 300) 'En Inicio se ve el auto conectado'
     Save-Captura '1-conectado'
     $rv = Invoke-Revision 'AB123CD' ''
     Test-Que ($rv -and $rv.Resultado -eq 'problema') "Resultado rojo ($($rv.Resultado))"
@@ -1767,7 +1769,7 @@ try {
     $b = $Ses.Bateria
     Test-Que ($b -and $b.Nivel -eq 'atencion' -and $b.Sostenida -lt 9.6 -and $b.LecturasAbajo -ge 5 -and $b.EnMarcha -and $ui.txtBatTitulo.Text -like '*cae mucho*' -and $GraficoBateria.Puntos -gt 20) "$($ui.txtBatTitulo.Text). $($ui.txtBatTexto.Text -replace "`n", ' / ')"
     Test-Que ($ui.ugBateria.Visibility -eq 'Visible' -and $ui.txtBatAntes.Text -eq '12,3 V' -and $ui.btnBatEmpezar.Content -eq 'Repetir la prueba') "Antes $($ui.txtBatAntes.Text), arrancando $($ui.txtBatAbajo.Text), después $($ui.txtBatDespues.Text)"
-    Test-Que (@($script:Revision.Hallazgos | Where-Object { $_.Titulo -eq $b.Titulo }).Count -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Que prueben la batería y los cables') 'Queda en el resultado y en el informe'
+    Test-Que (@($script:Revision.Hallazgos | Where-Object { $_.Titulo -eq $b.Titulo }).Count -eq 1 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Batería al arrancar:</b> La batería cae mucho') 'Queda en el resultado y en el informe'
     Save-Captura '28c-bateria-resultado'
     Invoke-Clic $ui.btnBatEmpezar; Wait-Ui 700; Invoke-Clic $ui.btnBatEmpezar; Wait-Tarea 20
     Test-Que ($ui.txtBatTexto.Text -like 'Prueba cancelada*' -and $ui.btnBatEmpezar.IsEnabled -and $ui.btnVivo.IsEnabled) 'Se puede cancelar'
@@ -2059,6 +2061,8 @@ try {
     Test-Que ($Win.ActualWidth -le 1093 -and $Win.ActualHeight -le 574 -and $Win.Top -ge 0 -and $Win.Left -ge 0) "En una notebook de 1366x768 al 125 % entra entera ($($Win.ActualWidth) x $($Win.ActualHeight))"
     Save-Captura '19-pantalla-chica'
     Show-Pagina 'navInicio'; Save-Captura '19b-pantalla-chica-inicio'
+    foreach ($an in 1000, 930, 860) { $Win.Width = $an; Wait-Ui 300; $der = $ui.spInicioTexto.TranslatePoint((New-Object System.Windows.Point $ui.spInicioTexto.ActualWidth, 0), $ui.pgInicio).X; $izq = $ui.imgInicio.TranslatePoint((New-Object System.Windows.Point 0, 0), $ui.pgInicio).X; Test-Que ($ui.imgInicio.Visibility -ne 'Visible' -or $der -le $izq + 40) "Con la ventana de $an, el texto de Inicio no queda arriba del auto ($([int]$der) y $([int]$izq))" }
+    $Win.Width = 1093; Wait-Ui 200
     Show-Pagina 'navVivo'; Save-Captura '19c-pantalla-chica-vivo'
     $areas[0] = New-Object System.Windows.Rect(0, 0, 911, 480)
     Set-Ubicacion $null $areas

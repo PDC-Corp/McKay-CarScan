@@ -4,6 +4,8 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 
 - **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
+- **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
+- **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
 - **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda y Fiat, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
@@ -13,7 +15,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Resumen visual**: imagen de referencia del auto (cada auto usa la suya o la más parecida, y la app avisa cuál de las dos es) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
+- **Resumen visual**: imagen de referencia del auto (la de ese modelo; si no está, una silueta de su forma, nunca otro auto) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
 - **Informe de una hoja** con código QR.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
