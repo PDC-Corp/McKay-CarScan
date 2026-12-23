@@ -219,4 +219,8 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Tableros que contestan siempre cero** (Renault y Dacia nuevos): se toma como que no lo informan. Antes decía que podía ser un tablero cambiado.
   - **65.535 km desde el borrado:** muchos Renault, Dacia, Jeep y Honda lo ponen siempre (21 de 25 lecturas del Clio 2022). Ya no da aviso, ni se usa para decir que no borraron errores.
   - **GNC:** consejo en P0171, P0172, P0174, P0175, P0300 a P0306, P0420 y P0430.
+- **0.9.2 — Desenchufes (misma rama `diagnostico-0.9`):**
+  - **La app se cerraba de golpe si se desenchufaba el USB mientras leía.** Falla conocida de `SerialPort` en .NET Framework. Ahora `CanalSerie` frena el hilo que vigila el puerto antes de cerrarlo (`FrenarVigilante`). En Windows, cortando el puerto por debajo: antes se cerraba 3 de 3 veces; ahora, ninguna, y se puede volver a conectar (`ci/Desenchufe.ps1`). Falta verlo con un adaptador de verdad.
+  - **Si no se supo cómo habla el auto**, ya no dice que «usa una conexión vieja»: pide volver a conectar.
+  - **Internet:** la app no lo necesita para nada. Solo lo usan los enlaces de créditos y fichas, si se los toca.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

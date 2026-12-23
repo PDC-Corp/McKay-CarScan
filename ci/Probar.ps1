@@ -329,6 +329,15 @@ if (@($pc | Where-Object { $_.Nombre -in 'COM21', 'COM22' }).Count -eq 2) {
     Test-Que ((Get-Content ([McKayCarScan.AdaptadorRecordado]::Archivo)) -eq 'COM21@115200') 'Recuerda el puerto y la velocidad'
     $t = $ses.Conectar('serie', 'COM21@38400'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto y la velocidad a mano $($t.Error)"; $ses.Desconectar()
     $t = $ses.Conectar('serie', 'COM21@'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto con velocidad automática $($t.Error)"; $ses.Desconectar()
+    # Tres veces, porque antes de la 0.9.2 se cerraba la app de golpe
+    foreach ($vez in 1..3) {
+        $sal = Join-Path $env:TEMP "carscan-desenchufe-$vez.txt"
+        $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$(Join-Path $PSScriptRoot 'Desenchufe.ps1')`"" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
+        $mango = $p.Handle
+        if (-not $p.WaitForExit(120000)) { $p.Kill() }
+        $dijo = (Get-Content $sal, "$sal.err" -ErrorAction SilentlyContinue) -join ' '
+        Test-Que ($p.ExitCode -eq 0 -and $dijo -match 'CONTESTADOS [1-9]\d* CORTADO True ERROR \S' -and $dijo -match 'SIGUE VIVA.*VUELVE A CONECTAR') "Si se desenchufa mientras lee, avisa, no se cierra y se puede volver a conectar, vez $vez (salida $($p.ExitCode): $dijo)"
+    }
     $otro = New-Object System.IO.Ports.SerialPort 'COM21'; $otro.Open()
     $t = $ses.Conectar('serie', ''); $t.Esperar(120000)
     Test-Que ($t.Error -like 'Otro programa está usando*COM21*') "Avisa si otro programa usa el puerto: $($t.Error)"
