@@ -6,6 +6,7 @@ if (-not $env:GITHUB_ACTIONS) { Write-Host 'Solo para GitHub Actions'; return }
 $app = Join-Path (Split-Path $PSScriptRoot -Parent) 'app'
 if ($Rol -eq 'app') {
     # Otro proceso, como el de la app: si algo lo cierra de golpe, se ve en el código de salida
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
     $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
     Add-Type -Path @(Get-ChildItem (Join-Path $app 'core\*.cs') | ForEach-Object FullName) -ReferencedAssemblies $refs -IgnoreWarnings
     $c = New-Object McKayCarScan.CanalSerie('COM21', 115200)
@@ -33,7 +34,7 @@ foreach ($modo in 'apagar', 'sacar') {
     $h = $p.Handle
     $fin = (Get-Date).AddSeconds(90); while ((Get-Date) -lt $fin -and -not ((Get-Content $sal -ErrorAction SilentlyContinue) -match 'ABIERTO')) { Start-Sleep -Milliseconds 300 }
     Start-Sleep 3
-    $dev = Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -like '*COM21*' } | Select-Object -First 1
+    $dev = Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like '*CNCA0*' } | Select-Object -First 1
     Write-Host "Dispositivo: $($dev.InstanceId)"
     if ($modo -eq 'apagar') { & pnputil.exe /disable-device "$($dev.InstanceId)" /force | Out-Host } else { & pnputil.exe /remove-device "$($dev.InstanceId)" /force | Out-Host }
     Start-Sleep 8
