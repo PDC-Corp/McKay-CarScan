@@ -43,11 +43,66 @@ namespace McKayCarScan
         }
 
         // Anota todo lo que se le manda al auto: sirve para comprobar que la app solo lee
+        // Un Ford con los km que se le pongan a cada computadora (-1: no los da)
+        static AutoVirtual Ford(long motor, long frenos, long tablero)
+        {
+            var a = AutoVirtual.Crear("focus"); a.Ecus[0].Pids.Remove(0x7F); a.Modulos.Clear();
+            string v = a.Ecus[0].Vin; ModuloVirtual m;
+            m = a.Modulo("7E0", "7E8", v); if (motor >= 0) m.Km("22DD01", 3, motor);
+            m = a.Modulo("760", "768", v); if (frenos >= 0) m.Km("22DD01", 3, frenos);
+            m = a.Modulo("720", "728", v); if (tablero >= 0) m.Km("22404C", 3, tablero * 10);
+            return a;
+        }
+        static Revision Leer(AutoVirtual a, string km, Func<string, string, string> cambia)
+        {
+            a.DemoraMs = 0;
+            var o = new Obd(new CanalEspia(a) { Cambia = cambia }); o.Conectar(null);
+            return o.Revisar(null, "", km);
+        }
+        static void Ver(List<string> mal, string que, Revision rv, string resultado, string km)
+        {
+            if (rv.Resultado != resultado || (km.Length > 0 && rv.Km.Resultado != km)) mal.Add(que + " (dio " + rv.Resultado + ", " + rv.Km.Resultado + ")");
+        }
+
+        // Casos que alguna vez dieron mal: cosas que no llegan, números que no pueden ser y km que no cuadran. Vacío = todo bien
+        public static string Casos()
+        {
+            var mal = new List<string>(); int n = 0;
+            Ver(mal, "auto sin nada raro", Leer(Ford(87420, 87420, 87420), "", null), "ok", "coincide");
+            Ver(mal, "no llegan los km del motor", Leer(Ford(150000, -1, 60000), "", delegate(string p, string r) { return p == "22DD01" ? "CAN ERROR\r\r>" : r; }), "atencion", "nosesabe");
+            Ver(mal, "un comando del adaptador se pierde dos veces", Leer(Ford(150000, 150000, 60000), "", delegate(string p, string r) { return p == "ATCRA728" && n++ < 2 ? "\r\r>" : r; }), "problema", "nocoincide");
+            bool ya = false; int k = 0; var a = AutoVirtual.Crear("sano"); a.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "712"; }).Error("C0051-31-09");
+            Ver(mal, "el motor deja de contestar en el medio", Leer(a, "", delegate(string p, string r) { if (p == "ATCRA77D") ya = true; return ya && p == "0100" && k++ < 3 ? "NO DATA\r\r>" : r; }), "atencion", "");
+            Ver(mal, "anotar los km no baja la alarma", Leer(Ford(100000, -1, 85000), "85000", null), "problema", "nocoincide");
+            Ver(mal, "tablero en cero", Leer(Ford(92186, 92186, 0), "0", null), "problema", "nocoincide");
+            Ver(mal, "un 38 % menos no se toma como millas sin avisar", Leer(Ford(148000, 148000, -1), "92000", null), "atencion", "revisar");
+            a = Ford(40000, -1, -1); a.Ecus[0].Pids[0x31] = new byte[] { 0xEA, 0x60 };
+            Ver(mal, "más km desde el borrado que los que tiene", Leer(a, "", null), "atencion", "revisar");
+            a = Ford(87420, -1, 87420); a.Ecus[0].Pids[0xA6] = new byte[] { 255, 255, 255, 255 };
+            Ver(mal, "km de la norma sin cargar", Leer(a, "", null), "ok", "coincide");
+            a = AutoVirtual.Crear("sano"); a.Voltaje = "141V";
+            Ver(mal, "batería de 141 V", Leer(a, "", null), "ok", "coincide");
+            foreach (var m in new[] { "?\r\r>", "A\r\r>", "" })
+            {
+                string d = m; var rv = Leer(AutoVirtual.Crear("fallas"), "", delegate(string p, string r) { return p == "ATDPN" ? d : r; });
+                var cods = new List<string>(); foreach (var c in rv.Codigos) if (!cods.Contains(c.Codigo)) cods.Add(c.Codigo); cods.Sort(StringComparer.Ordinal);
+                if (string.Join(" ", cods.ToArray()) != "P0171 P0300 P0420") mal.Add("sin saber el protocolo inventa códigos: " + string.Join(" ", cods.ToArray()));
+            }
+            foreach (var x in new[] { "87420|87420", "87.420 km|87420", "87 mil|87000", "87,4 mil|87400", "0|0", "87k|", "87.420,5|", "ochenta mil|", "1e5|", "|" })
+            {
+                var p = x.Split('|'); double v = Kilometros.Anotados(p[0]);
+                if ((double.IsNaN(v) ? "" : v.ToString("0", CultureInfo.InvariantCulture)) != p[1]) mal.Add("km anotados «" + p[0] + "» -> " + v);
+            }
+            return string.Join("; ", mal.ToArray());
+        }
+
         public class CanalEspia : ICanal
         {
             readonly AutoVirtual a; string cola = "";
             public readonly List<string> Mandado = new List<string>();
             public CanalEspia(string id) { a = AutoVirtual.Crear(id); }
+            public CanalEspia(AutoVirtual auto) { a = auto; }
+            public Func<string, string, string> Cambia;      // (pedido, lo que iba a contestar) -> lo que contesta
             public AutoVirtual Auto { get { return a; } }
             public string Descripcion { get { return "espía"; } }
             public bool Termino { get { return true; } }
@@ -57,7 +112,7 @@ namespace McKayCarScan
             public void Abrir() { }
             public void Dispose() { }
             public string Vaciar() { cola = ""; return ""; }
-            public void Escribir(string t) { Mandado.Add(t.Trim()); cola = a.Responder(t.Trim()); }
+            public void Escribir(string t) { Mandado.Add(t.Trim()); cola = a.Responder(t.Trim()); if (Cambia != null) cola = Cambia(t.Trim(), cola); }
             public string LeerHastaPrompt(int ms) { var s = cola; cola = ""; return s.TrimEnd('>'); }
         }
 

@@ -256,8 +256,9 @@ namespace McKayCarScan
             var fallaron = new List<string>();
             foreach (var m in todos) if (m.Fallo) fallaron.Add("los errores de " + m.EnTexto);
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) fallaron.Add("los km de " + Kilometros.Articulo(k.Lugar));
+            foreach (var k in rv.KmSinLeer) if (!fallaron.Contains("los km de " + Kilometros.Articulo(k))) fallaron.Add("los km de " + Kilometros.Articulo(k));
             if (rv.ModulosFallo || fallaron.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.ModulosFallo ? "No se pudo leer el resto de las computadoras" : "Quedó algo sin leer", Detalle = (rv.ModulosFallo ? rv.ModulosPorque : "No llegaron bien: " + string.Join(", ", fallaron.ToArray()) + ".") + " Que no aparezca nada raro ahí no quiere decir que esté bien. Hacé la revisión de nuevo.", Certeza = "sindato", Porque = "Ese dato no llegó." });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.ModulosFallo ? "No se pudo leer el resto de las computadoras" : "Quedó algo sin leer", Detalle = (rv.ModulosFallo ? rv.ModulosPorque : "No llegaron bien: " + string.Join(", ", fallaron.ToArray()).Replace("de el ", "del ") + ".") + " Que no aparezca nada raro ahí no quiere decir que esté bien. Hacé la revisión de nuevo.", Certeza = "sindato", Porque = "Ese dato no llegó." });
             foreach (var m in todos)
             {
                 if (m.Estado == "ok" && m.Errores.Count == 0) { bien++; nombres.Add(m.EnTexto); }

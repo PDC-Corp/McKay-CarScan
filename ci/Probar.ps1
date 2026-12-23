@@ -242,6 +242,7 @@ foreach ($c in @('fiesta', '', 'nocoincide', 'problema'), @('fiesta', '45.377', 
     $rv = (Read-Auto $c[0] $c[1]).R
     Test-Que ($rv.Km.Resultado -eq $c[2] -and $rv.Resultado -eq $c[3]) "Km de «$($c[0])» con $(if ($c[1]) { $c[1] } else { 'nada' }) anotado: $($rv.Km.Corto) · $($rv.Km.Titulo)"
 }
+$casos = [McKayCarScan.PruebaModulos]::Casos(); Test-Que ($casos -eq '') "Lo que no llega, lo que no puede ser y lo que no cuadra nunca da verde ni alarma falsa $casos"
 $rv = (Read-Auto 'galaxy' '22768').R; Test-Que (@($rv.Km.Avisos | Where-Object { $_ -like '*millas*' }).Count -eq 1) 'Se da cuenta de que el tablero está en millas'
 $rv = (Read-Auto 'usada').R
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like '*chasis de otro auto*' }).Count -eq 1 -and @($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Frenos (ABS): 2 errores' -and $_.Nivel -eq 'problema' }).Count -eq 1) 'Ve los errores de los frenos y que son de otro auto'

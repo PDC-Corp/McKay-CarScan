@@ -33,8 +33,9 @@ namespace McKayCarScan
         public double Leer(byte[] d, out double crudo, out bool millas)
         {
             crudo = double.NaN; millas = false;
-            int largo = Math.Min(LargoMax, d.Length - Desde);
-            if (largo < Largo) return double.NaN;
+            // Algunos autos dan el mismo número con un lugar más adelante (VW desde 2020: 00 02 0B 2B). Si sobra más que eso, no es el dato que conocemos
+            int largo = Desde == 0 && d.Length == LargoMax + 1 ? d.Length : Math.Min(LargoMax, d.Length - Desde);
+            if (largo < Largo || (Desde == 0 && d.Length > LargoMax + 1)) return double.NaN;
             bool todoFF = true;
             double n = 0;
             for (int i = 0; i < largo; i++)
@@ -43,7 +44,7 @@ namespace McKayCarScan
                 if (b != 0xFF) todoFF = false;
                 n = n * 256 + b;
             }
-            if (todoFF) return double.NaN;                       // "no lo sé"
+            if (todoFF || n == 0xFFFE || (n == 0xFFFF && largo > 2) || n == 0xFFFFFE || (n == 0xFFFFFF && largo > 3)) return double.NaN;      // "no lo sé"
             if (LargoMax > Largo && largo == Largo) n *= 10;     // el mismo dato, en la forma corta, viene de a 10 km
             crudo = n * Multiplica / Divide;
             if (Unidad == "byte") { if (d[0] == 2) millas = true; else if (d[0] != 1) return double.NaN; }
@@ -182,6 +183,7 @@ namespace McKayCarScan
         List<string> antes;
         bool adentro;
         public bool DijoQueNo { get { return elm.UltimaNegada; } }      // contestó que no tiene ese dato
+        public bool NoLlego { get { return !elm.UltimaNegada && (elm.UltimaDanada || elm.HuboDano || elm.UltimaLectura == Lectura.Fallo || elm.EcusPendientes.Count > 0); } }
         public bool AdaptadorNoPuede;       // le faltan los comandos para esto (clones)
         public bool AntesDeSalirFallo;      // no se pudo dejar el adaptador como estaba
 
@@ -196,10 +198,12 @@ namespace McKayCarScan
             return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && pedido.StartsWith("21", StringComparison.Ordinal));
         }
 
-        bool Ok(string cmd)
+        bool entroUnaVez;
+        bool Ok(string cmd, ref int noLoConoce)
         {
             var l = elm.Comando(cmd, 1000);
             foreach (var x in l) if (x.IndexOf("OK", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            foreach (var x in l) if (x.IndexOf('?') >= 0) { noLoConoce++; break; }
             return false;
         }
 
@@ -216,8 +220,14 @@ namespace McKayCarScan
             var todo = new List<string>(antes); todo.AddRange(cab);
             elm.Configuracion = null;
             foreach (var c in cab)
-                if (!Ok(c) && !Ok(c)) { AdaptadorNoPuede = true; return false; }
-            elm.Configuracion = todo;
+            {
+                // Un comando que se pierde no quiere decir que el adaptador sea trucho: tiene que decir tres veces que no lo conoce
+                int noLoConoce = 0;
+                if (Ok(c, ref noLoConoce) || Ok(c, ref noLoConoce) || Ok(c, ref noLoConoce)) continue;
+                AdaptadorNoPuede = noLoConoce == 3 && !entroUnaVez;
+                return false;
+            }
+            elm.Configuracion = todo; entroUnaVez = true;
             return true;
         }
 
@@ -289,7 +299,7 @@ namespace McKayCarScan
         public ModuloLeido Leer(DireccionModulo d, bool errores)
         {
             var r = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id };
-            if (!Entrar(d.Pide, d.Contesta)) { r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se pudo preguntar."; return r; }
+            if (!Entrar(d.Pide, d.Contesta)) { r.Fallo = !AdaptadorNoPuede; r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se le pudo preguntar: el adaptador no contestó bien."; return r; }
             bool hablo = false, mal = false, igual;
             byte[] v = null;
             // Dos vueltas antes de decir que no está: un solo «no contesta» puede ser un corte
@@ -320,7 +330,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             foreach (byte b in d) if (b > 32 && b < 127) sb.Append((char)b);
             string s = sb.ToString().ToUpperInvariant();
-            if (s.Length != 17) return "";
+            if (s.Length != 17 || s.Trim(s[0]).Length == 0) return "";      // todo ceros o todo X: no lo tiene cargado
             foreach (char c in s) if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) || c == 'I' || c == 'O' || c == 'Q') return "";
             return s;
         }

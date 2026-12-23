@@ -489,6 +489,8 @@ namespace McKayCarScan
 
         // ¿Se le preguntó esto al auto cuando se grabó? Si no, que no conteste no quiere decir que esté bien
         public bool SeGrabo(string pedido) { return porPedido.ContainsKey(pedido); }
+        public bool Completo { get; private set; }         // llega hasta el final de la revisión
+        public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
 
         // El mismo pedido vale distinto según a qué computadora se le esté hablando
@@ -575,6 +577,7 @@ namespace McKayCarScan
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
+                Completo |= l.Contains("# Revisión terminada");
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {
@@ -606,7 +609,7 @@ namespace McKayCarScan
             if (c.StartsWith("ATSP", StringComparison.Ordinal)) protocolo = c;
             string k = protocolo + "|" + c;
             List<Respuesta> l;
-            if (!porEstado.TryGetValue(k, out l) && !porPedido.TryGetValue(c, out l)) { pendiente = SinGrabar(c); return; }
+            if (!porEstado.TryGetValue(k, out l) && !porPedido.TryGetValue(c, out l)) { FaltoDeModulo |= c.IndexOf('>') > 0; pendiente = SinGrabar(c); return; }
             int n;
             van.TryGetValue(k, out n);
             van[k] = n + 1;

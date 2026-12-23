@@ -83,6 +83,7 @@ namespace McKayCarScan
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido Airbag;                                // solo si se tocó el botón
         public string ModulosPorque = "";                         // por qué no se les preguntó
+        public readonly List<string> KmSinLeer = new List<string>();      // computadoras que tienen los km pero no llegaron bien
         public bool ModulosFallo;                                 // fue por un problema de la lectura, no por el auto
         public List<KmLeido> Kms = new List<KmLeido>();
         public JuicioKm Km = new JuicioKm();
@@ -146,6 +147,32 @@ namespace McKayCarScan
         public IEnumerable<int> Soportados { get { return soportados; } }
 
         // --- Conexión ---------------------------------------------------------------------
+        // Si esto sale mal, la app entendería todo mal (inventaría errores): solo vale un número que exista
+        int QueProtocolo(ref List<string> r)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (i > 0)
+                {
+                    // Por si el adaptador se reinició justo acá
+                    foreach (var c in new[] { "ATE0", "ATL0", "ATS1", "ATH1", "ATAT1" }) elm.Comando(c, 800);
+                    var otra = elm.Comando("0100", 9000);
+                    if (Contesto(otra)) r = otra;
+                }
+                string d = elm.ComandoTexto("ATDPN", 800).Trim().ToUpperInvariant();
+                if (d.Length == 2 && d[0] == 'A') d = d.Substring(1);
+                if (d.Length == 1 && "123456789".IndexOf(d[0]) >= 0) return int.Parse(d, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            }
+            // No lo dijo: por la forma de la respuesta se sabe si es CAN, y de cuál
+            foreach (var l in r)
+            {
+                string s = l.Trim().ToUpperInvariant();
+                if (System.Text.RegularExpressions.Regex.IsMatch(s, "^7E[89A-F] ?0?[0-9A-F] ?41 ?00")) return 6;
+                if (System.Text.RegularExpressions.Regex.IsMatch(s, "^18 ?DA ?F1 ?[0-9A-F]{2} ?0[0-9A-F] ?41 ?00")) return 7;
+            }
+            return 0;
+        }
+
         public void Conectar(Action<string, int> avisar)
         {
             if (avisar == null) avisar = delegate { };
@@ -189,9 +216,7 @@ namespace McKayCarScan
                     throw new Exception("El adaptador está conectado pero el auto no contesta. Revisá que el contacto esté puesto (o el motor en marcha) y que la ficha esté bien enchufada.");
                 throw new Exception("El auto no contestó como se esperaba (" + detalle + ").");
             }
-            string dpn = elm.ComandoTexto("ATDPN", 800).Trim().TrimStart('A', 'a');
-            int p;
-            if (int.TryParse(dpn, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out p)) elm.Protocolo = p;
+            elm.Protocolo = QueProtocolo(ref r);
             elm.ProtocoloTexto = Elm.NombreProtocolo(elm.Protocolo);
             avisar("Viendo qué datos ofrece el auto...", 45);
             LeerMapas(elm.ArmarMensajes(r, "0100"));
@@ -599,6 +624,7 @@ namespace McKayCarScan
                 }
                 string s = sb.ToString().Trim();
                 if (pid == 0x02 && s.Length > 17) s = s.Substring(s.Length - 17);
+                if (pid == 0x02) { s = s.ToUpperInvariant(); if (s.Length > 0 && s.Trim(s[0]).Length == 0) s = ""; }      // todo ceros: no lo tiene cargado
                 if (s.Length > 0) return s;
             }
             return "";
@@ -665,6 +691,8 @@ namespace McKayCarScan
             }
             if (Soporta(0x7F)) rv.HorasMotor = LeerHoras();
 
+            var reg = elm.Canal as CanalRepetido;
+            if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Este registro está cortado: le falta el final de la revisión."; return; }
             string no = PorQueNoModulos(rv.Familia);
             if (no.Length > 0)
             {
@@ -688,7 +716,7 @@ namespace McKayCarScan
                     var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
                     if (d == null) continue;
                     // Entre una y otra se vuelve a mirar que siga parado
-                    if (probadas++ > 0) { if (!lector.Salir()) break; bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
+                    if (probadas++ > 0) { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "El motor dejó de contestar en el medio. Desconectá y volvé a conectar."; return; } bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
                     var m = lector.Leer(d, true);
                     if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
@@ -697,6 +725,9 @@ namespace McKayCarScan
                 }
                 avisar("Buscando los km guardados en cada computadora...", 97);
                 foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) { probadas++; LeerKm(rv, lector, k, leidos); }
+                rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
+                var rep = elm.Canal as CanalRepetido;
+                if (rep != null && rep.FaltoDeModulo) { rv.ModulosFallo = true; rv.ModulosPorque = "Este registro no tiene todo lo que hay que preguntarles."; }
                 if (probadas == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
@@ -708,11 +739,11 @@ namespace McKayCarScan
         static void LeerKm(Revision rv, LectorModulos lector, DatoKm k, HashSet<string> leidos)
         {
             if (leidos.Contains(k.Lugar)) return;
-            if (!lector.Entrar(k.Pide, k.Contesta)) return;
+            if (!lector.Entrar(k.Pide, k.Contesta)) { if (!lector.AdaptadorNoPuede && !rv.KmSinLeer.Contains(k.Lugar)) rv.KmSinLeer.Add(k.Lugar); return; }
             bool igual, millas; double dijo;
             var d = lector.Dato(k.Pedido, k.Contesta, out igual);
             if (d == null && !lector.DijoQueNo) d = lector.Dato(k.Pedido, k.Contesta, out igual);
-            if (d == null) return;
+            if (d == null) { if (lector.NoLlego && !rv.KmSinLeer.Contains(k.Lugar)) rv.KmSinLeer.Add(k.Lugar); return; }
             double km = k.Leer(d, out dijo, out millas);
             if (double.IsNaN(dijo)) return;
             bool mal = double.IsNaN(km);
@@ -768,8 +799,8 @@ namespace McKayCarScan
         {
             int si = 0, raras = 0;
             foreach (var m in rv.Modulos) { if (m.Estado == "ok") si++; else if (m.Estado == "nosesabe") raras++; }
-            if (si + raras == 0) q.Poner("computadoras", "noinforma", rv.ModulosPorque);
-            else q.Poner("computadoras", rv.ModulosPorque.Length > 0 ? "dudoso" : "ok", (si == 1 ? "Se leyó una" : "Se leyeron " + si) + (raras > 0 ? " y " + raras + (raras == 1 ? " contestó" : " contestaron") + " algo que no se pudo leer." : ".") + (rv.ModulosPorque.Length > 0 ? " " + rv.ModulosPorque : ""));
+            if (si + raras == 0) q.Poner("computadoras", rv.ModulosFallo || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Fallo; }) ? "dudoso" : "noinforma", rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "No se pudo hablar con ninguna.");
+            else q.Poner("computadoras", rv.ModulosPorque.Length > 0 || rv.KmSinLeer.Count > 0 || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Fallo; }) ? "dudoso" : "ok", (si == 1 ? "Se leyó una" : "Se leyeron " + si) + (raras > 0 ? " y " + raras + (raras == 1 ? " contestó" : " contestaron") + " algo que no se pudo leer." : ".") + (rv.ModulosPorque.Length > 0 ? " " + rv.ModulosPorque : ""));
             var n = new List<string>();
             foreach (var k in rv.Kms) if (!k.Descartado && !k.Dudoso) n.Add(k.Nombre.ToLowerInvariant());
             if (n.Count > 0 && q.Paso("km").Estado != "ok") q.Poner("km", "ok", "Los guardan: " + string.Join(", ", n.ToArray()) + ".");
@@ -783,6 +814,7 @@ namespace McKayCarScan
             var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
             if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
             var rpm = LeerPidMotor(0x0C);
+            if (rpm != null && !(rpm.Valor > 0)) rpm = LeerPidMotor(0x0C);      // dos veces: un solo cero mal leído no alcanza
             if (rpm == null) throw new Exception("No se pudo saber si el motor está apagado. Dejá el contacto puesto y el motor apagado, y probá de nuevo.");
             if (rpm.Valor > 0) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y probá de nuevo.");
             if (avisar != null) avisar("Leyendo los errores del airbag...", 40);
@@ -815,11 +847,16 @@ namespace McKayCarScan
         // Se mide en el momento: entre que se conecta y se revisa pueden haber arrancado el motor
         double MedirBateria()
         {
-            string t = elm.ComandoTexto("ATRV", 800);
-            double v;
-            if (!double.TryParse(t.Replace("V", "").Replace("v", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return double.NaN;
-            Voltaje = t;
-            return v;
+            // Un punto que se pierde convierte 14.1 en 141: lo que no puede ser se mide de nuevo y, si sigue igual, no se usa
+            for (int i = 0; i < 3; i++)
+            {
+                string t = elm.ComandoTexto("ATRV", 800);
+                double v;
+                if (!double.TryParse(t.Replace("V", "").Replace("v", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v) || Pids.Imposible(0x42, v)) continue;
+                Voltaje = t;
+                return v;
+            }
+            return double.NaN;
         }
 
         void LeerTodo(Revision rv, CalidadLectura q, Action<string, int> avisar)
@@ -852,7 +889,7 @@ namespace McKayCarScan
             q.Poner("bateria", "encurso", "");
             i0 = elm.Pedidos.Count;
             rv.TensionBateria = MedirBateria();
-            if (double.IsNaN(rv.TensionBateria)) { var v42 = Soporta(0x42) ? LeerPidMotor(0x42) : null; if (v42 != null) rv.TensionBateria = v42.Valor; }
+            if (double.IsNaN(rv.TensionBateria)) { var v42 = Soporta(0x42) ? LeerPidMotor(0x42) : null; if (v42 != null && !Pids.Imposible(0x42, v42.Valor)) rv.TensionBateria = v42.Valor; }
             if (double.IsNaN(rv.TensionBateria)) q.Poner("bateria", "fallo", "Ni el adaptador ni el auto dieron la tensión.");
             else if (Pids.Imposible(0x42, rv.TensionBateria)) q.Poner("bateria", "dudoso", "La tensión que llegó no puede ser: tomala como mal leída.");
             else Cerrar(q, "bateria", i0);
@@ -930,6 +967,7 @@ namespace McKayCarScan
                 var o = LeerPidMotor(0xA6);
                 if (o != null) rv.Odometro = o.Valor;
             }
+            if (rv.Odometro < 1 || rv.Odometro > 1500000) rv.Odometro = double.NaN;      // cero o todo lleno: no lo tiene cargado
             Cerrar(q, "km", i0);
 
             avisar("Mirando la foto del momento de la falla...", 80);

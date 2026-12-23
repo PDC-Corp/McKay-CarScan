@@ -114,7 +114,10 @@ def calc(k,resp):
     if ':' in largo and len(d)==2: n=2; m=10
     x=d[desde:desde+n]
     if len(x)<n: return None
-    return int.from_bytes(x,'little' if orden=='reves' else 'big')*m/div,d
+    # Con un lugar de más (VW y Renault desde 2020), OBDb toma solo los primeros: un A4 2022 daba 523 km. La app usa el número entero
+    entero=d if desde==0 and len(d)==n+1 else x
+    N=lambda b:int.from_bytes(b,'little' if orden=='reves' else 'big')*m/div
+    return N(x),d,N(entero)
 filas=[]; pruebas=[]
 for k in K:
     fam,lugar,pide,cont,ped=k[:5]; ok=mal=0; autos=collections.defaultdict(set); malos=[]
@@ -122,7 +125,7 @@ for k in K:
         if f!=fam or p!=pide and not (p==pide.replace('18','',1).replace('F1','')) or cmd!=ped or not resp: continue
         r=calc(k,resp)
         if r is None: continue
-        if abs(r[0]-v)<=max(1,.0001*v) or (ped=='221160' and abs(r[0]*1000-v)<2): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.strip()),round(v)))
+        if abs(r[0]-v)<=max(1,.0001*v) or (ped=='221160' and abs(r[0]*1000-v)<2): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.strip()),round(v) if r[2]==r[0] else round(r[2])))
         else: mal+=1; malos.append((m,a,resp[:40],v,r[0]))
     n=sum(len(x) for x in autos.values()); print(fam,lugar,ped,'bien',ok,'distinto',mal,'modelos-año',n,malos[:2])
     assert n>=3,k
