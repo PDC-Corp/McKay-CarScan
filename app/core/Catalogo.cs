@@ -16,7 +16,10 @@ namespace McKayCarScan
         public string Id { get; set; }
         public string Titulo { get; set; }
         public string Pie { get; set; }
+        public string Nota { get; set; }
+        public string Etiqueta { get { return "auto|" + Id; } }
         public ImageSource Foto { get { return Imagenes.Miniatura(Id); } }
+        public ImageSource Dentro { get { return AutoPorDentro.Chica(Id, "", "g"); } }      // al pasar el mouse
     }
 
     public class GrupoAutos
@@ -88,6 +91,14 @@ namespace McKayCarScan
                 g.Autos.Add(new CartaAuto { Id = a.Id, Titulo = a.EsDesde < 1900 ? a.EsNota : a.AniosTexto + (a.EsNota.Length > 0 ? " · " + a.EsNota : ""), Pie = a.Aparte ? "Carimagery" : "Propia (modelo 3D)" });
             }
             foreach (var x in r) x.Cuenta = x.Autos.Count == 1 ? "1 imagen" : x.Autos.Count + " imágenes";
+            return r;
+        }
+
+        // Todas seguidas, para la grilla: el nombre del auto y sus años
+        public static List<CartaAuto> Cartas(string texto, string marca)
+        {
+            var r = new List<CartaAuto>();
+            foreach (var g in Grupos(texto, marca)) foreach (var x in g.Autos) { var a = Imagenes.Buscar(x.Id); r.Add(new CartaAuto { Id = x.Id, Titulo = g.Titulo, Pie = a.EsDesde < 1900 ? "" : a.AniosTexto, Nota = a.EsNota }); }
             return r;
         }
 

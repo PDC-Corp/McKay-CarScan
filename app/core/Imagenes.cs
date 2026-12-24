@@ -1,6 +1,7 @@
 ﻿// MCKAY CARSCAN - Imágenes de los autos: qué imagen le toca a cada modelo y dónde van los puntos de cada zona.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE). Las imágenes tienen su propia licencia (ver ATRIBUCIONES.txt).
 // Las imágenes están en app\datos\autos\*.jpg; las tablas, en app\datos\autos.tsv y app\datos\disenos.tsv.
+// Cada una tiene además su recorte (-m.png) y el auto por dentro (-d.jpg): ver Estudio.cs. Dónde va cada pieza por dentro: autos-dentro.tsv y autos-ci-dentro.tsv.
 // Las de carimageryapi.com (autos-ci\*.jpg, autos-ci.tsv y disenos-ci.tsv) van primero, pero solo si la imagen está: no se reparten con el código.
 
 using System;
@@ -23,6 +24,7 @@ namespace McKayCarScan
         public int EsDesde, EsHasta;
         public string AniosTexto { get { return EsHasta >= 2100 ? "Desde " + EsDesde : EsDesde == EsHasta ? EsDesde.ToString() : EsDesde + " a " + EsHasta; } }
         public Dictionary<string, Point> Puntos = new Dictionary<string, Point>();
+        public Dictionary<string, double[]> Lugares = new Dictionary<string, double[]>();      // por dentro: pieza -> x, y, ancho (fracción de la imagen)
         public override string ToString() { return Etiqueta; }
     }
 
@@ -48,7 +50,7 @@ namespace McKayCarScan
         public static void Cargar(string carpeta)
         {
             Historial.ImagenDe = delegate(Revision r) { return De(r.Auto, Resumen.Carroceria(r, r.Adaptador)); };
-            lista.Clear(); reglas.Clear(); fotos.Clear(); chicas.Clear();
+            lista.Clear(); reglas.Clear(); fotos.Clear(); chicas.Clear(); dentro.Clear(); dentroChicas.Clear(); contornos.Clear();
             // primero todas las imágenes: una regla de las aparte puede apuntar a una propia
             LeerImagenes(carpeta, "autos-ci", true); LeerImagenes(carpeta, "autos", false);
             foreach (var x in lista) if (x.Aparte) { LeerReglas(Path.Combine(carpeta, "disenos-ci.tsv")); break; }
@@ -60,6 +62,7 @@ namespace McKayCarScan
                 var p = q.Split('|'); string si = Path.Combine(carpeta, "autos", SinModelo + p[0] + ".jpg"); var igual = Buscar(p[1]);
                 if (igual != null && File.Exists(si)) siluetas.Add(new AutoImagen { Id = SinModelo + p[0], Etiqueta = p[2], Modelo = "Silueta", Autor = "PDC", Licencia = "GPL-3.0", Archivo = si, Puntos = igual.Puntos });
             }
+            LeerLugares(Path.Combine(carpeta, "autos-ci-dentro.tsv")); LeerLugares(Path.Combine(carpeta, "autos-dentro.tsv"));
             string f = Path.Combine(carpeta, "cual-es.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -91,6 +94,20 @@ namespace McKayCarScan
                     }
                     lista.Add(a);
                 }
+        }
+
+        static void LeerLugares(string f)
+        {
+            if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            {
+                var p = l.Split('\t'); var a = p.Length == 2 && !l.StartsWith("#") ? Buscar(p[0]) : null; if (a == null) continue;
+                foreach (var z in p[1].Split(' '))
+                {
+                    var q = z.Split(':', ','); if (q.Length != 4) continue;
+                    a.Lugares[q[0]] = new[] { double.Parse(q[1], CultureInfo.InvariantCulture), double.Parse(q[2], CultureInfo.InvariantCulture), double.Parse(q[3], CultureInfo.InvariantCulture) };
+                }
+            }
         }
 
         static void LeerReglas(string f)
@@ -203,9 +220,33 @@ namespace McKayCarScan
             var a = Buscar(id);
             if (a == null) return null;
             string f = Path.Combine(Path.GetDirectoryName(a.Archivo), "mini", a.Id + ".jpg");
-            s = Abrir(File.Exists(f) ? f : a.Archivo);
+            s = Estudio.Foto(File.Exists(f) ? f : a.Archivo);
             if (s != null) chicas[id] = s;
             return s;
+        }
+
+        // El auto por dentro (solo las líneas), grande y chico. null si no está
+        static readonly Dictionary<string, BitmapSource> dentro = new Dictionary<string, BitmapSource>(), dentroChicas = new Dictionary<string, BitmapSource>();
+        public static BitmapSource Dentro(string id)
+        {
+            BitmapSource s; if (dentro.TryGetValue(id, out s)) return s;
+            var a = Buscar(id); s = a == null ? null : Estudio.Dentro(a.Archivo);
+            if (dentro.Count > 12) dentro.Clear();      // cada una ocupa casi 4 MB
+            dentro[id] = s; return s;
+        }
+        public static BitmapSource DentroChica(string id)
+        {
+            BitmapSource s; if (dentroChicas.TryGetValue(id, out s)) return s;
+            var a = Buscar(id); s = a == null ? null : Estudio.Dentro(Path.Combine(Path.GetDirectoryName(a.Archivo), "mini", a.Id + ".jpg"));
+            dentroChicas[id] = s; return s;
+        }
+        // Qué lugar ocupa el auto adentro de su imagen
+        static readonly Dictionary<string, Contorno> contornos = new Dictionary<string, Contorno>();
+        public static Contorno Contorno(string id)
+        {
+            Contorno c; if (contornos.TryGetValue(id, out c)) return c;
+            var m = Miniatura(id) as BitmapSource; c = m == null || m.Format != PixelFormats.Pbgra32 ? new Contorno() : Estudio.Medir(m, 90);
+            contornos[id] = c; return c;
         }
 
         internal static ImageSource Abrir(string archivo)
@@ -226,7 +267,7 @@ namespace McKayCarScan
             if (fotos.TryGetValue(id, out s)) return s;
             var a = Buscar(id);
             if (a == null) return null;
-            s = Abrir(a.Archivo);
+            s = Estudio.Foto(a.Archivo);
             if (s == null) return null;
             fotos[id] = s;
             return s;

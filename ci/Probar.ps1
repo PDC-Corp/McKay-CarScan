@@ -688,7 +688,7 @@ Copy-Item $app $paquete -Recurse
 Copy-Item (Join-Path $raiz 'LICENSE') $paquete
 Copy-Item (Join-Path $raiz 'LEEME.txt') $paquete
 Copy-Item (Join-Path $raiz 'ATRIBUCIONES.txt') $paquete
-$salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
+$salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
 Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
 
 Write-Host '== 4b. Actualizar la app'
@@ -770,6 +770,7 @@ function Save-Pantalla([string]$Nombre) {
 $UA = [System.Windows.Automation.AutomationElement]
 $exe = Start-Process -FilePath (Join-Path $suya 'McKay CarScan.exe') -PassThru
 $reloj = [Diagnostics.Stopwatch]::StartNew(); $v = $null
+Start-Sleep -Milliseconds 1800; Save-Pantalla '23-0-cargando'
 while (-not $v -and $reloj.Elapsed.TotalSeconds -lt 120) {
     Start-Sleep -Milliseconds 500
     $v = $UA::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition $UA::NameProperty, 'McKay CarScan'))
@@ -779,12 +780,12 @@ if ($v) {
     $quien = [McKayCarScan.BarraDeTareas]::Leer([IntPtr]$v.Current.NativeWindowHandle, 5); Write-Host "      La ventana dice que es: $quien"; Test-Que ($quien -eq 'PDC.McKayCarScan') 'La barra de tareas la ve como McKay CarScan y no como PowerShell'
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
     Start-Sleep -Seconds 3; $visto = @()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navAjustes') {
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
         $e = Get-Pieza $n
         if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos', 'navPiezas') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
-    Test-Que ($visto.Count -eq 11 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 11)"
+    Test-Que ($visto.Count -eq 12 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 12)"
     try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'

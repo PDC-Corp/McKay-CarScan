@@ -15,7 +15,9 @@ jobs:
           python-version: '3.12'
       - name: Probar McKay CarScan
         shell: powershell
-        run: .\ci\Probar.ps1
+        run: if ($env:QUE -match '\[vistazo\]') { .\ci\Vistazo.ps1 } else { .\ci\Probar.ps1 }
+        env:
+          QUE: ${{ github.event.head_commit.message }}
       - name: Guardar las capturas
         if: always()
         uses: actions/upload-artifact@v4

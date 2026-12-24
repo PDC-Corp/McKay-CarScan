@@ -14,6 +14,7 @@ namespace McKayCarScan
     public class FallaFama
     {
         public string Id = "", Tipo = "", Corta = "", Falla = "", Mirar = "", SoloSi = "", Quien = "", Revisado = "";
+        public string Pieza = "", Imagen = "", Parte = "";      // qué se prende en el dibujo (fama-piezas.tsv)
         public bool DeAca;      // hay casos o prensa de Argentina; si no, se cuenta casi todo afuera
         public string[] Enlaces = new string[0];
     }
@@ -34,7 +35,7 @@ namespace McKayCarScan
         public string VerAfuera { get { return Falla.DeAca ? "Collapsed" : "Visible"; } }
         public string Pie { get { return Version + " · " + Anios; } }
         public string Imagen = "";
-        public ImageSource Foto { get { return Imagenes.Miniatura(Imagen); } }
+        public ImageSource Foto { get { return AutoPorDentro.Chica(Imagen, Falla.Imagen.Length > 0 ? Falla.Imagen : Falla.Pieza, "a"); } }
     }
 
     public class GrupoFama
@@ -56,6 +57,7 @@ namespace McKayCarScan
             var fallas = new Dictionary<string, FallaFama>();
             foreach (var p in Filas(Path.Combine(carpeta, "fama.tsv"), 10))
                 fallas[p[0]] = new FallaFama { Id = p[0], Tipo = p[1], DeAca = p[2] == "si", Corta = p[3], Falla = p[4], Mirar = p[5], SoloSi = p[6], Quien = p[7], Enlaces = p[8].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Revisado = p[9] };
+            foreach (var p in Filas(Path.Combine(carpeta, "fama-piezas.tsv"), 4)) { FallaFama f; if (fallas.TryGetValue(p[0], out f)) { f.Pieza = p[1]; f.Imagen = p[2]; f.Parte = p[3]; } }
             foreach (var p in Filas(Path.Combine(carpeta, "fama-autos.tsv"), 7))
             {
                 FallaFama f; int d, h;

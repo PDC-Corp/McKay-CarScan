@@ -356,6 +356,10 @@ namespace McKayCarScan
         static string DesdeDonde(Revision rv) { return DesdeDonde(Marca(rv), rv.Auto.Motor, rv.Auto.MotoresPosibles); }
         static string NotaCuenta(string cuenta) { return cuenta == "caja" ? "En este motor el cilindro 1 es el del lado de la caja." : "El cilindro 1 es el del lado contrario a la caja (casi siempre, el de la correa o la cadena)."; }
 
+        // El dibujo del motor y del escape de este auto, aunque no haya nada que avisar; "" si no se sabe cuál es
+        public static string MotorDe(Revision rv) { string f; return rv.Combustible.Length == 0 ? "" : ImagenDeMotor(Cilindros(rv), rv.Auto.Disposicion, Diesel(rv), Marca(rv), out f); }
+        public static string EscapeDe(Revision rv) { string[] p; string e = Escape(rv, out p); return e.Length > 0 && Hay(e) ? e : "catalizador"; }
+
         static void Motor(Revision rv, List<Aviso> l, List<PiezaVista> r)
         {
             int n = Cilindros(rv); string falta;

@@ -1,0 +1,50 @@
+﻿# MCKAY CARSCAN - Las pantallas que saca ci\Vistazo.ps1. La llama la app con -Prueba (variable CARSCAN_VISTAZO); no va en el .zip
+# Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+$Error.Clear()
+function Save-Grande([string]$Nombre, [double]$Esc = 0.667) {
+    $el = $Win.Content; $e = 1 / $Esc; Wait-Ui 350
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]$el.ActualWidth, [int]$el.ActualHeight, (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32)
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]($Win.ActualWidth / $Esc), [int]($Win.ActualHeight / $Esc), (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($Win)
+    $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+    $fs = [IO.File]::Create((Join-Path $Capturas "$Nombre.png")); $enc.Save($fs); $fs.Close(); Write-Host "  (captura $Nombre)"
+}
+function Step([string]$Que, [scriptblock]$Hacer) { try { & $Hacer } catch { Write-Host "  MAL $Que`: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" } }
+$cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @('todo') }
+function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
+Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome() }
+Step 'corolla' {
+    Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
+    for ($i = 0; $i -lt 300 -and $ui.spLeyendo.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 900; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
+    Save-Captura 'b1-resultado'
+    foreach ($n in 1..5) { $ui.pgRevisar.ScrollToVerticalOffset(620 * $n); Save-Captura "b2-resultado-$n" }
+    $ui.pgRevisar.ScrollToHome(); $ui.tabVerFoto.IsChecked = $true; Save-Captura 'b3-foto'; $ui.tabVerDentro.IsChecked = $true
+    Show-Pagina 'navErrores'; Save-Captura 'c1-errores'; $ui.lstCodigos.SelectedIndex = 2; Save-Captura 'c2-errores-otro'
+    Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 4500; Save-Captura 'd1-vivo'; $ui.tabVivoMezcla.IsChecked = $true; Wait-Ui 3000; Save-Captura 'd2-vivo-mezcla'; $ui.tabVivoTodo.IsChecked = $true; Wait-Ui 3500; Save-Captura 'd3-vivo-todo'; $ui.tabVivoImportante.IsChecked = $true; Invoke-Clic $ui.btnVivo
+    Invoke-Clic $ui.btnBateria; Save-Captura 'd4-bateria-antes'; Invoke-Clic $ui.btnBatEmpezar; Wait-Tarea 60; Save-Captura 'd5-bateria'; Invoke-Clic $ui.btnBatCerrar
+    Invoke-Clic $ui.btnGrabar; Wait-Ui 8000; Save-Captura 'd6-grabando'; Invoke-Clic $ui.btnGrabar; Wait-Tarea 60; $ui.svVivo.ScrollToTop(); Save-Captura 'd7-manejo'; $ui.svVivo.ScrollToEnd(); Save-Captura 'd8-manejo-abajo'; Invoke-Clic $ui.btnManejoCerrar
+    Show-Pagina 'navInfo'; Save-Captura 'e1-ficha'; Invoke-Clic $ui.btnTecnico; $ui.pgInfo.ScrollToVerticalOffset(520); Save-Captura 'e2-ficha-tecnico'
+    Show-Pagina 'navInicio'; Save-Captura 'a3-inicio-conectado'; Show-Pagina 'navKm'; Save-Captura 'f0-km-corolla'
+    Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html')
+}
+Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
+Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
+Step 'consultar' {
+    [McKayCarScan.Historial]::IncluirVirtuales = $true; foreach ($x in 'borrado', 'fallas', 'sano') { Connect-Virtual $x }; Show-Pagina 'navHistorial'; Save-Captura 'h1-historial'
+    Show-Pagina 'navAutos'; Wait-Ui 2500; Save-Captura 'i1-autos'; Show-AutoGrande 'pickup-mediana-doble'; Save-Captura 'i2-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Save-Captura 'i3-auto-dentro'; Hide-AutoGrande; $ui.tabArca.IsChecked = $true; Wait-Ui 600; Save-Captura 'i4-arca'; $ui.tabFotos.IsChecked = $true
+    Show-Pagina 'navPiezas'; Save-Captura 'j1-piezas'; Show-PiezaGrande 'turbo'; Save-Captura 'j2-turbo'; Show-PiezaGrande 'escape2'; $ui.tabPiezaV.IsChecked = $true; Save-Captura 'j3-escape-bien'; Show-PiezaGrande 'motor-l4'; $ui.tabPiezaA.IsChecked = $true; Save-Captura 'j4-motor'
+    Show-Pagina 'navFama'; Wait-Ui 1500; Save-Captura 'k1-fama'; Show-FamaGrande 'correa-208|Peugeot|208'; Save-Captura 'k2-fama-208'; Hide-FamaGrande
+    Show-Pagina 'navAjustes'; Save-Captura 'l1-ajustes'; $ui.pgAjustes.ScrollToVerticalOffset(560); Save-Captura 'l2-ajustes-abajo'
+    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Save-Captura 'a4-ultimos'
+}
+Step 'chica' {
+    Connect-Virtual 'fallas'; $Win.MinWidth = 600; $Win.MinHeight = 400
+    foreach ($t in @(1000, 620), @(860, 480)) { $Win.Width = $t[0]; $Win.Height = $t[1]; Wait-Ui 400; foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navPiezas', 'navFama') { Show-Pagina $n; Save-Captura "m$($t[0])-$n" } }
+    $Win.Width = 1240; $Win.Height = 760; Wait-Ui 300
+}
+Step 'grande' {
+    $Win.Content.LayoutTransform = New-Object System.Windows.Media.ScaleTransform 0.667, 0.667; $Win.UpdateLayout()
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navCompu', 'navKm', 'navAutos', 'navPiezas', 'navFama') { Show-Pagina $n; Wait-Ui 700; Save-Grande "n-$n" }
+    Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 3000; Save-Grande 'n-navVivo'; Invoke-Clic $ui.btnVivo
+    $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity
+}
+Write-Host "Errores en segundo plano: $($Error.Count)"; $Error | Select-Object -First 25 | ForEach-Object { Write-Host "  ERR $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
