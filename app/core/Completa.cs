@@ -185,9 +185,10 @@ namespace McKayCarScan
         {
             var p = Parte("Foto del momento de la falla");
             avisar("Buscando la foto del momento de la falla...", 26);
-            var tiene = new List<int>();
-            foreach (var m in Preguntar(p, "020200", "el código que la provocó", false, null, "")) if (m.Datos.Length >= 5 && (m.Datos[3] != 0 || m.Datos[4] != 0)) tiene.Add(0x02);
-            for (int b = 0; b <= 0xC0; b += 0x20)
+            var tiene = new List<int>(); bool vacia = false;
+            foreach (var m in Preguntar(p, "020200", "el código que la provocó", false, null, "")) if (m.Datos.Length >= 5) { if (m.Datos[3] != 0 || m.Datos[4] != 0) tiene.Add(0x02); else vacia = true; }
+            // Sin código que la provoque no hay foto, aunque el auto diga qué datos guardaría
+            for (int b = 0; b <= 0xC0 && (!vacia || tiene.Contains(0x02)); b += 0x20)
             {
                 int antes = tiene.Count;
                 foreach (var m in Preguntar(p, "02" + b.ToString("X2") + "00", "la lista", false, null, "")) if (m.Datos.Length >= 7) DelMapa(m.Datos, 3, b, tiene);
@@ -322,7 +323,7 @@ namespace McKayCarScan
             {
                 bool roto = p.Falto.Count > 0;      // llegó algo que no se entendió, o la conexión dio error: no es lo mismo que el silencio
                 p.Estado = roto ? "fallo" : a.DeLaMarca ? "nocontesta" : "notiene";
-                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? "Puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
+                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? familia == "psa" ? ModulosDb.OtrosContactos : "Puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
                 return;
             }
             Cerrar(p, "Contestó." + (errores < 0 ? " Los errores no sabe darlos de esta forma." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));

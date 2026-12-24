@@ -152,7 +152,7 @@ namespace McKayCarScan
             }
             foreach (var h in rv.Hallazgos)
             {
-                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
+                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("Con el motor frío") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
                     Subir(z, "motor", h.Nivel, h.Titulo);
                 if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);

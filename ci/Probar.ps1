@@ -719,6 +719,14 @@ $rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*frío*') "A 40 °C no: $($rv.MezclaPorque)"
 $rv = Test-Lento 'fallas' $true $null @{ '010C' = '7E8 04 41 0C 00 00' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*en marcha*') "Con el motor apagado tampoco: $($rv.MezclaPorque)"
+# El primer auto real leído con el adaptador de Juan: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
+$o = New-Object McKayCarScan.Obd(New-Object McKayCarScan.CanalRepetido((Join-Path $PSScriptRoot 'datos\peugeot-208-2016.txt'))); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Auto.Modelo -eq '208' -and $rv.Auto.Como -like '*probable*' -and $rv.AnioModelo -eq '2016') "Peugeot real: reconoce $($rv.Auto.Marca) $($rv.Auto.Modelo) $($rv.AnioModelo) ($($rv.Auto.Como))"
+Test-Que ($rv.MezclaFria -gt 19 -and $rv.MezclaFria -lt 23 -and (& $mezcla $rv) -eq 0 -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Con el motor frío, la computadora agrega*%*' -and $_.Certeza -eq 'dudoso' }).Count -eq 1) 'Peugeot real: en frío avisa la mezcla y pide repetirla caliente'
+Test-Que ($rv.ModulosPorque -like '*otros contactos del enchufe*' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Este auto no informa los km*' -and $_.Detalle -like '*otros contactos*' }).Count -eq 1) 'Peugeot real: explica por qué no salen los km'
+$lc = $o.LeerCompleta('Peugeot', 0, $null, $null, $null); $pf = @($lc.Partes | Where-Object { $_.Nombre -like 'Foto*' })[0]
+Test-Que ($pf.Estado -eq 'notiene' -and $pf.Detalle -like 'No tiene ninguna guardada*') "Peugeot real: sin fallas no hay foto ($($pf.Detalle))"
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Un autochequeo a repetir: el calentador de las sondas*' -and $_.Detalle -like '*motor estaba frío*' -and $_.Certeza -eq 'dudoso' }).Count -eq 1 -and @($rv.Hallazgos | Where-Object { $_.Titulo -like '*no pasa*' }).Count -eq 0) 'Peugeot real: del calentador de la sonda pide repetir, no dice que falla'
 # Batería con el contacto puesto y el motor apagado
 foreach ($x in @('12.4V', 'ok'), @('12.1V', 'info'), @('11.7V', 'info'), @('11.3V', 'atencion')) {
     $rv = Test-Lento 'sano' $true $null @{ 'ATRV' = $x[0]; '0142' = 'NO DATA'; '010C' = '7E8 04 41 0C 00 00' } ''

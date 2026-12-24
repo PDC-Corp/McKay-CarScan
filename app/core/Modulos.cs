@@ -97,6 +97,9 @@ namespace McKayCarScan
         public static DatoKm KmPorId(string id) { return kms.Find(delegate(DatoKm d) { return d.Id == id; }); }
         public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }); }
 
+        // Peugeot y Citroën de los últimos años: el resto de las computadoras va por los contactos 3 y 8 del enchufe, y los adaptadores comunes usan el 6 y el 14
+        public const string OtrosContactos = "En muchos Peugeot y Citroën van por otros contactos del enchufe, y los adaptadores comunes no llegan ahí. No es una falla del auto.";
+
         // Marcas que usan las mismas computadoras. "" = no sabemos cómo preguntarle
         public static string Familia(string marca)
         {

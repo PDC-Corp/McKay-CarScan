@@ -117,7 +117,7 @@ namespace McKayCarScan
                 if (p.SinHacer || p.EsConteoFallas) continue;
                 var q = DeAutochequeo(p.Mid);
                 if (q == null) { if (!p.Pasa) Suelto(r, "Autochequeo que no pasa: " + p.Nombre); continue; }
-                r.Avisos.Add(new Aviso { Pieza = q[0], Parte = q[1], Nivel = p.Pasa ? "ok" : "atencion", Texto = p.Pasa ? "Autochequeo bien: " + p.Nombre : "Autochequeo que no pasa: " + p.Nombre });
+                r.Avisos.Add(new Aviso { Pieza = q[0], Parte = q[1], Nivel = p.Pasa ? "ok" : "atencion", Texto = p.Pasa ? "Autochequeo bien: " + p.Nombre : (p.Mid >= 0x41 && p.Mid <= 0x50 ? "A repetir: " : "Autochequeo que no pasa: ") + p.Nombre + (p.Mid >= 0x41 && p.Mid <= 0x50 ? ". No quiere decir que la sonda mida mal" : "") });
             }
             // 3. Fallas de encendido contadas en cada cilindro
             int cil; var cuenta = Resumen.FallasPorCilindro(rv.Modo06, out cil);

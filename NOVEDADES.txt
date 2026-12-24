@@ -1,4 +1,5 @@
-0.15.3
+0.15.4
+- Corregido con el primer auto real, un Peugeot: con el motor frío también avisa si la mezcla está muy corregida, explica mejor la sonda lambda y dice por qué no salen los km.
 - Suma 52 avisos de campañas de las marcas, comprobados en sus páginas o en la del Estado, y corrige seis que ya estaban.
 - Suma el Ford Mondeo. Mala fama suma dos: Mondeo 2.0 turbo y Voyage I-Motion.
 - Guarda la lectura completa del auto en un archivo, para abrirla después sin el auto. Al terminar dice qué falló y qué no contestó.

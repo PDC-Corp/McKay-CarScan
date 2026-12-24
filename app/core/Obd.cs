@@ -53,6 +53,7 @@ namespace McKayCarScan
         public List<string> Computadoras = new List<string>();   // "7E8 Motor", "7E9 Caja"
         public double TensionBateria = double.NaN;
         public double MezclaB1 = double.NaN, MezclaB2 = double.NaN;   // corrección promedio. NaN: no se podía juzgar
+        public double MezclaFria = double.NaN;                         // la corrección aprendida, si el motor estaba frío: orienta, no alcanza para juzgar
         public string MezclaPorque = "";                                // por qué no se pudo
         public EstadoMonitores Monitores;
         public List<CodigoLeido> Codigos = new List<CodigoLeido>();
@@ -751,7 +752,7 @@ namespace McKayCarScan
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
-                rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó: este auto puede hablar de otra forma.";
+                rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó" + (rv.Familia == "psa" ? ". " + ModulosDb.OtrosContactos : ": este auto puede hablar de otra forma.");
         }
 
         // De cada lugar alcanza con un dato que haya llegado bien
@@ -1053,12 +1054,15 @@ namespace McKayCarScan
             if (rv.Combustible == "Diésel") { rv.MezclaPorque = "En los diésel no se aplica"; return; }
             if (!Soporta(0x06) && !Soporta(0x07)) { rv.MezclaPorque = "El auto no informa la corrección de mezcla"; return; }
             if (double.IsNaN(rpm) || rpm < 300) { rv.MezclaPorque = "Se mide con el motor en marcha"; return; }
-            if (double.IsNaN(temp) ? !(seg > 300) : temp < 70) { rv.MezclaPorque = "El motor todavía está frío: revisá de nuevo cuando caliente"; return; }
+            bool frio = double.IsNaN(temp) ? !(seg > 300) : temp < 70;
+            if (frio) rv.MezclaPorque = "El motor todavía está frío: revisá de nuevo cuando caliente";
             if (Soporta(0x03))
             {
                 var d = LeerCrudo("0103", 0x41, 0x03);      // 2: regulando con la sonda; 16: igual, con una falla
-                if (d != null && d.Length > 0 && d[0] != 2 && d[0] != 16) { rv.MezclaPorque = "El motor no estaba regulando la mezcla en ese momento"; return; }
+                if (d != null && d.Length > 0 && d[0] != 2 && d[0] != 16) { if (!frio) rv.MezclaPorque = "El motor no estaba regulando la mezcla en ese momento"; return; }
+                if (frio && d != null && d.Length > 0) rv.MezclaFria = Promedio(0x07, 3);
             }
+            if (frio) return;
             rv.MezclaB1 = PromedioMezcla(0x06, 0x07);
             rv.MezclaB2 = PromedioMezcla(0x08, 0x09);
             if (double.IsNaN(rv.MezclaB1)) rv.MezclaPorque = "No llegó la corrección de mezcla";
