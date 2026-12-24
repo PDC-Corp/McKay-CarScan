@@ -500,6 +500,24 @@
       </Setter>
     </Style>
 
+    <!-- Pantalla sin nada para mostrar: el auto, qué pasa (Tag) y qué se puede hacer (lo de adentro) -->
+    <Style x:Key="Vacio" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="MaxWidth" Value="470"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel>
+              <Image Source="{DynamicResource LogoVacio}" Width="210" Stretch="Uniform" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
+              <ContentPresenter Margin="0,6,0,0"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Lista" TargetType="ListBox">
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="Background" Value="Transparent"/>

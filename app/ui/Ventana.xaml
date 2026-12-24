@@ -24,7 +24,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
             <Border x:Name="t_bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{BORD}}"/></Trigger>
@@ -711,10 +711,15 @@
           <Grid.ColumnDefinitions><ColumnDefinition x:Name="colErrLista" Width="300"/><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Grid>
             <ListBox x:Name="lstCodigos" Style="{StaticResource Lista}" ItemTemplate="{StaticResource TplCodigo}"/>
-            <TextBlock x:Name="txtSinCodigos" Style="{StaticResource Mute}" FontSize="14.5" Margin="4,2,0,0" Text="Todavía no se leyeron errores. Conectá el adaptador y hacé una revisión, o buscá un código arriba (Ctrl K)."/>
           </Grid>
+          <ContentControl x:Name="ccErrVacio" Style="{StaticResource Vacio}" Grid.ColumnSpan="3" Tag="Todavía no se leyó ningún auto" Margin="0,0,0,40">
+            <StackPanel>
+              <TextBlock x:Name="txtSinCodigos" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Conectá el adaptador y hacé una revisión, o buscá un código arriba (Ctrl K)."/>
+              <Button x:Name="btnErrConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+            </StackPanel>
+          </ContentControl>
           <!-- La pieza de la que habla el código y su explicación: una abajo de la otra o, si hay lugar, al costado (ver Set-DisenoErrores) -->
-          <ScrollViewer x:Name="svDetalle" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+          <ScrollViewer x:Name="svDetalle" Grid.Column="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
             <Grid x:Name="gdDetalle" Margin="0,0,18,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -920,7 +925,12 @@
             <ContentControl x:Name="ccVivoPieza" Height="360" VerticalAlignment="Top" Focusable="False" Margin="0,0,30,0"/>
             <StackPanel Grid.Column="1">
               <c:Rejilla x:Name="ugVivo" Minimo="330" Aire="30"/>
-              <TextBlock x:Name="txtVivoVacio" Style="{StaticResource Mute}" FontSize="14.5" Margin="0,6,0,0" Text="Conectá el adaptador para ver los datos en vivo."/>
+              <ContentControl x:Name="ccVivoVacio" Style="{StaticResource Vacio}" Tag="Sin conexión con el auto" Margin="0,70,0,0" Visibility="{Binding Visibility, ElementName=txtVivoVacio}">
+                <StackPanel>
+                  <TextBlock x:Name="txtVivoVacio" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Conectá el adaptador para ver los datos en vivo."/>
+                  <Button x:Name="btnVivoConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                </StackPanel>
+              </ContentControl>
             </StackPanel>
           </Grid>
         </StackPanel>
@@ -931,6 +941,12 @@
         <StackPanel Margin="34,26,34,26">
           <TextBlock x:Name="txtFichaSub" FontSize="14.5" Foreground="{{MUTE}}" Text="Se completa al hacer una revisión."/>
           <TextBlock x:Name="txtFichaAuto" Style="{StaticResource H1}" Margin="0,4,0,0" Text="Ficha del auto"/>
+          <ContentControl x:Name="ccFichaVacio" Style="{StaticResource Vacio}" Tag="Todavía no hay ningún auto leído" Margin="0,70,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Al terminar la revisión, acá quedan el motor, el año, el número de chasis y lo que el auto guarda desde la última vez que borraron los errores."/>
+              <Button x:Name="btnFichaConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+            </StackPanel>
+          </ContentControl>
           <c:Rejilla x:Name="gdFicha" Minimo="360" Aire="40" Maximo="2" Margin="0,8,0,0">
             <Border Background="{StaticResource Halo}" VerticalAlignment="Center"><Image x:Name="imgFicha" Stretch="Uniform" MaxHeight="330" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
             <ItemsControl x:Name="icFicha" Focusable="False" VerticalAlignment="Center">
@@ -1024,12 +1040,12 @@
         <ScrollViewer x:Name="cdHist" Grid.Row="1" Margin="0,18,0,0" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False" Margin="0,0,18,0"/>
         </ScrollViewer>
-        <StackPanel x:Name="spHistVacio" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="0,0,0,40">
-          <Image x:Name="imgHistVacio" Width="210" Stretch="Uniform" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock x:Name="txtHistVacio" Text="Todavía no revisaste ningún auto" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
-          <TextBlock Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Margin="0,6,0,0" Text="Cuando conectes el adaptador a un auto, la revisión queda guardada acá sola, con su foto, el resultado y los km. Los autos virtuales no se guardan."/>
-          <Button x:Name="btnHistConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" HorizontalAlignment="Center" Margin="0,18,0,0"/>
-        </StackPanel>
+        <ContentControl x:Name="spHistVacio" Grid.Row="1" Style="{StaticResource Vacio}" Tag="Todavía no revisaste ningún auto" Margin="0,0,0,40">
+          <StackPanel>
+            <TextBlock x:Name="txtHistVacio" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Cuando conectes el adaptador a un auto, la revisión queda guardada acá sola, con su foto, el resultado y los km. Los autos virtuales no se guardan."/>
+            <Button x:Name="btnHistConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+          </StackPanel>
+        </ContentControl>
       </Grid>
 
       <!-- ============ AUTOS: IMÁGENES, FICHA DE CADA UNO Y LISTADO DE ARCA ============ -->

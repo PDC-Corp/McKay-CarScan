@@ -18,7 +18,7 @@ function Step([string]$Que, [scriptblock]$Hacer) { try { & $Hacer } catch { Writ
 $cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @('todo') }
 function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
 Set-Tam 1240 760
-Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome() }
+Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome(); foreach ($n in 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Save-Captura "a5-nada-$n" } }
 Step 'corolla' {
     Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
     for ($i = 0; $i -lt 300 -and $ui.spLeyendo.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
@@ -48,7 +48,8 @@ Step 'otras' {
     Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToVerticalOffset(250); foreach ($x in 'rbPuerto', 'rbWifi', 'rbVirtual', 'rbRegistro') { $ui[$x].IsChecked = $true; Save-Captura "o1-$x" }
     $ui.rbRegistro.IsChecked = $true; Invoke-Clic $ui.btnConectar; Wait-Ui 800; $ui.pgInicio.ScrollToHome(); Save-Captura 'o2-conectar-error'; $ui.rbAuto.IsChecked = $true
     [McKayCarScan.Historial]::IncluirVirtuales = $false; Show-Pagina 'navHistorial'; Save-Captura 'o3-historial-vacio'
-    foreach ($n in 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Save-Captura "o4-sinauto-$n" }
+    foreach ($n in 'navRevisar', 'navErrores', 'navVivo') { Show-Pagina $n; Save-Captura "o4-sinauto-$n" }
+    Show-Pagina 'navAutos'; $ui.txtAutosBuscar.Text = 'toyota'; Wait-Ui 900; Save-Captura 'o5-buscar-autos'; $ui.txtAutosBuscar.Text = ''
     $ui.txtBuscar.Text = 'P0420'; Find-Codigo 'P0420'; Save-Captura 'o5-buscar'; Find-Codigo 'turbo'; Save-Captura 'o6-buscar-palabra'; Find-Codigo 'xyzxyz'; Save-Captura 'o7-buscar-nada'; $ui.txtBuscar.Text = ''
     Connect-Virtual 'fallas'; Show-Ficha ([McKayCarScan.Fichas]::DeCodigo('P0171', '').Id); Save-Captura 'o8-de-donde-sale'; $ui.bxFicha.Visibility = 'Collapsed'
     try { throw 'Error de prueba' } catch { Show-ErrorApp $_ }; Save-Captura 'o9-error-app'; Invoke-Clic $ui.btnErrorCerrar

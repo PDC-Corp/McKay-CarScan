@@ -34,7 +34,7 @@ namespace McKayCarScan
                 foreach (var r in File.ReadAllLines(Path.Combine(Piezas.Carpeta, p[1] + ".txt")))
                 {
                     var q = r.Split(' ');
-                    if (q.Length == 8 && !x.Partes.Exists(delegate(ParteVista v) { return v.Id == q[0]; })) x.Partes.Add(new ParteVista { Id = q[0], Nombre = Nombre(x, q[0]) });
+                    if (q.Length >= 8 && !x.Partes.Exists(delegate(ParteVista v) { return v.Id == q[0]; })) x.Partes.Add(new ParteVista { Id = q[0], Nombre = Nombre(x, q[0]) });
                 }
                 lista.Add(x);
             }
