@@ -269,4 +269,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - `archivos.txt` (lo arma `ci/Version.ps1`) dice qué archivos son de la app. **Lo que no está ahí no se toca**: así quedan las fotos de Carimagery (`datos/autos-ci`), que no están en GitHub. Una copia sin `archivos.txt` no se actualiza sola.
   - La huella viaja al lado del .zip: sirve para ver que llegó bien, no reemplaza una firma. Quien pueda publicar en el repositorio puede cambiar las dos cosas.
   - **Para publicar (solo con el «publicalo» de Juan):** `NOVEDADES.txt` y `app/version.txt` con el número nuevo, todo en `main`, y subir la etiqueta `vX.Y.Z`. El flujo `publicar.yml` repite todas las pruebas y publica el .zip y `actualizacion.txt`. **Todavía no se usó nunca.**
+- **0.14.1 — Cuatro más en «Mala fama» (rama `mala-fama-4`, sale de `main` con la 0.14.0 ya unida):**
+  - Peugeot 307 y Citroën C4, dirección que se pone dura (`direccion`, con casos de acá); DS 3 1.2, correa bañada en aceite (`correa-ds`, contado afuera); Mini Cooper S de 2007 a 2010, cadena y bomba de nafta (`mini`, contado afuera). Son 32 fallas y 86 tarjetas (71 autos).
+  - Se sumó el Mini Cooper S a `motores.tsv`, con sus cuatro motores. Al C4 Lounge, Cactus y Picasso no les toca el aviso de la dirección.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

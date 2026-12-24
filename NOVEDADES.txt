@@ -1,4 +1,5 @@
-0.14.0
+0.14.1
+- Mala fama suma cuatro: Peugeot 307 y Citroën C4 por la dirección, DS 3 1.2 por la correa y Mini Cooper S por la cadena.
 - Botón para actualizar la app, en Ajustes y créditos.
 - Al revisar un auto avisa si puede estar en una campaña de revisión de la marca.
 - Avisa si el modelo tiene mala fama, y hay una pantalla con toda la lista.

@@ -63,8 +63,16 @@ namespace McKayCarScan
             Ver("Hilux 2016 sensores",R("8AJBA3CD5G1560100","","","","Diésel",""),"toyota-sensores");
             Ver("Hilux 2.5",R("8AJFZ29G506012345","Toyota","Hilux","2010","Diésel","2.5 D-4D (2KD-FTV)"),"takata-modelo-hilux?2");
             Ver("Focus nafta 2015",R("","Ford","Focus","2015","Nafta",""),"powershift?");
-            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"");
-            Ver("307 nafta",R("","Peugeot","307","2008","Nafta",""),"caja-4?");
+            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"direccion");
+            Ver("307 nafta",R("","Peugeot","307","2008","Nafta",""),"direccion caja-4?");
+            Ver("C4 1.6",R("","Citroën","C4","2010","Nafta","1.6 16v (TU5)"),"direccion");
+            Ver("C4 Lounge",R("","Citroën","C4 Lounge","2015","Nafta","1.6 VTi (EC5)"),"takata-modelo-citroenc4lounge?2");
+            Ver("DS 3 1.2",R("","DS","3","2018","Nafta","1.2 PureTech turbo (EB2DT)"),"takata-modelo-ds3?2 correa-ds");
+            Ver("DS 3 1.6",R("","DS","3","2018","Nafta","1.6 VTi (Prince)"),"takata-modelo-ds3?2");
+            Ver("DS 3 no sabe",R("","DS","3","2018","Nafta",""),"takata-modelo-ds3?2 correa-ds? thp?");
+            Ver("Mini 2008",R("","Mini","Cooper S","2008","Nafta",""),"mini");
+            Ver("Mini 2010 no sabe",R("","Mini","Cooper S","2010","Nafta",""),"mini?");
+            Ver("Mini 2012",R("","Mini","Cooper S","2012","Nafta",""),"");
             Ver("206",R("","Peugeot","206","2008","Nafta","1.4 8v (TU3)"),"eje-206");
             Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"caja-4? eje-206?");
             Ver("Berlingo diesel",R("","Citroën","Berlingo","2015","Diésel",""),"hdi");
@@ -98,7 +106,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 35;
+            cuantos = 43;
             return mal;
         }
     }

@@ -63,6 +63,8 @@ ranger-22	Ford	Ranger	2.2 y 3.2 diésel	2012	2023	pickup	^(2\.2|3\.2)	si
 hdi	Citroën	Berlingo	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 hdi	Peugeot	Partner	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 stilo	Fiat	Stilo	Todos	2002	2012	hatchback	.	si
+direccion	Peugeot	307	Todos	2001	2012	hatchback	.	si
+direccion	Citroën	C4	Todos (Lounge, Cactus y Picasso no)	2004	2015	hatchback	.	si
 eje-206	Peugeot	206	Todos	2001	2013	hatchback	.	si
 eje-206	Peugeot	207	Compact, todos	2006	2017	hatchback	.	no
 bmw	BMW	Serie 1	116d, 118d y 120d	2007	2014	hatchback	118d	si
@@ -82,3 +84,5 @@ tsi	Volkswagen	Scirocco	2.0 turbo (TSI)	2012	2013	hatchback	^2\.0 TSI	si
 tsi	Seat	León	1.8 y 2.0 turbo	2008	2011	hatchback	TSI	si
 tsi	Seat	Altea	2.0 turbo	2008	2011	hatchback	^2\.0 TFSI	si
 captiva	Chevrolet	Captiva	2.4 nafta	2011	2018	suv	^2\.4	si
+correa-ds	DS	3	1.2 turbo (PureTech 110)	2017	2020	hatchback	1\.2	si
+mini	Mini	Cooper S	1.6 turbo	2007	2010	hatchback	N14	si
