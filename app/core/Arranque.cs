@@ -56,7 +56,7 @@ namespace McKayCarScan
             string por = "Con " + km.ToString("N0", ci) + " km, da " + (j.KmPor < 10 ? j.KmPor.ToString("N1", ci) : j.KmPor.ToString("N0", ci)) + " km por cada arranque. ";
             if (rv.Arranques < Minimo) { j.Zona = j.KmPor > Muchos ? "muchos" : "comun"; j.Detalle = por + (km > 20000 ? "Son muy pocos arranques para esos km: ese contador volvió a empezar, o le cambiaron la computadora." : "Todavía son pocos arranques para sacar una conclusión.") + nota; return j; }
             j.Zona = j.KmPor < Pocos ? "pocos" : j.KmPor < Justo ? "justo" : j.KmPor > Muchos ? "muchos" : "comun";
-            if (j.Zona == "pocos") { j.Nivel = "atencion"; j.Detalle = por + "Es muy poco. Puede ser un auto que hizo solo viajes muy cortos, o que tenga más km que los que muestra: preguntalo y pedí las facturas de service."; }
+            if (j.Zona == "pocos") { j.Nivel = "atencion"; j.Detalle = por + "Es muy poco. Puede ser un auto que hizo solo viajes muy cortos, o que tenga más km que los que muestra: preguntalo."; }
             else if (j.Zona == "justo") j.Detalle = por + "Es poco, pero pasa en autos que hacen solo viajes cortos en la ciudad.";
             else if (j.Zona == "muchos") j.Detalle = por + "Es mucho. Puede ser un auto de ruta, o que ese contador haya vuelto a empezar." + nota;
             else j.Detalle = por + "Es un número común: no llama la atención. No prueba que los km sean ciertos.";
@@ -274,9 +274,9 @@ namespace McKayCarScan
                         Registrador.Nota("Batería al arrancar: " + p.Titulo + " · " + p.Detalle);
                         if (Ultima != null)
                         {
-                            Ultima.Bateria = p;
+                            Ultima.Bateria = p; if (!Ultima.Pruebas.Contains("batería al arrancar")) Ultima.Pruebas.Add("batería al arrancar");
                             Evaluador.Evaluar(Ultima);
-                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); } catch { }
+                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); GuardarLectura(Ultima); } catch { }
                         }
                         CopiarRegistro();
                         return p;

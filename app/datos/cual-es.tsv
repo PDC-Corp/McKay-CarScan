@@ -55,6 +55,63 @@ ci-volkswagen-polo-2005	Volkswagen	Polo	hatchback	2005-2009
 ci-volkswagen-voyage-2015	Volkswagen	Voyage	sedan	2013-2016	
 ci-volkswagen-taos-2022	Volkswagen	Taos	suv	2021-2024	
 ci-volkswagen-bora-2004	Volkswagen	Bora	sedan	2000-2007	
+ci-citroen-berlingo-2022	Citroën	Berlingo	utilitario	2026-hoy	
+ci-peugeot-partner-2022	Peugeot	Partner	utilitario	2026-hoy	
+ci-ford-ranger-argentina-2010	Ford	Ranger	pickup	1-1	
+ci-toyota-corolla-brasil-2024	Toyota	Corolla	sedan	2020-2023	
+ci-toyota-corolla-cross-2026	Toyota	Corolla Cross	suv	2025-hoy	
+ci-toyota-hilux-2019	Toyota	Hilux	pickup	2019-2020	
+ci-toyota-yaris-sedan-2018	Toyota	Yaris	sedan	2018-2021	
+ci-volkswagen-golf-2002	Volkswagen	Golf	hatchback	1999-2007	
+ci-volkswagen-golf-2014	Volkswagen	Golf	hatchback	2014-2017	
+ci-volkswagen-passat-sedan-2005	Volkswagen	Passat	sedan	2005-2010	
+ci-volkswagen-passat-sedan-2012	Volkswagen	Passat	sedan	2011-2014	
+ci-volkswagen-saveiro-2024	Volkswagen	Saveiro	pickupchica	2024-hoy	cabina simple
+ci-volkswagen-scirocco-2012	Volkswagen	Scirocco	hatchback	2009-2013	
+ci-volkswagen-voyage-2009	Volkswagen	Voyage	sedan	2009-2012	
+ci-volkswagen-up-2014	Volkswagen	up!	hatchback	2014-2017	
+ci-volkswagen-up-2015	Volkswagen	up!	hatchback	2014-2017	3 puertas
+ci-chevrolet-agile-2014	Chevrolet	Agile	hatchback	2014-2017	
+ci-citroen-c4-2007	Citroën	C4	hatchback	2007-2013	
+ci-citroen-c4-cactus-2016	Citroën	C4 Cactus	suv	2014-2017	
+ci-citroen-c4-picasso-2014	Citroën	C4 Picasso	hatchback	2014-2016	
+ci-citroen-c5-aircross-2019	Citroën	C5 Aircross	suv	2019-2021	
+ci-fiat-argo-2024	Fiat	Argo	hatchback	2023-hoy	
+ci-fiat-cronos-2018	Fiat	Cronos	sedan	2018-2020	
+ci-fiat-cronos-2025	Fiat	Cronos	sedan	2025-hoy	
+ci-fiat-mobi-2017	Fiat	Mobi	hatchback	2016-2020	
+ci-fiat-strada-2009	Fiat	Strada	pickupchica	2009-2012	
+ci-fiat-uno-2015	Fiat	Uno	hatchback	2015-2016	
+ci-ford-fiesta-2011	Ford	Fiesta	hatchback	2011-2013	
+ci-ford-fiesta-sedan-2011	Ford	Fiesta	sedan	2011-2013	
+ci-ford-focus-sedan-2014	Ford	Focus	sedan	2014-2014	
+ci-ford-ka-hatch-2017	Ford	Ka	hatchback	2015-2018	
+ci-ford-ka-hatch-2020	Ford	Ka	hatchback	2019-2021	
+ci-ford-territory-2020	Ford	Territory	suv	2020-2022	
+ci-honda-hr-v-2015	Honda	HR-V	suv	2015-2018	
+ci-honda-hr-v-2026	Honda	HR-V	suv	2026-hoy	
+ci-jeep-renegade-2015	Jeep	Renegade	suv	2015-2018	
+ci-jeep-renegade-2023	Jeep	Renegade	suv	2022-hoy	
+ci-mini-cooper-2003	Mini	Cooper S	hatchback	2002-2006	3 puertas
+ci-nissan-march-2011	Nissan	March	hatchback	2011-2013	
+ci-nissan-sentra-2017	Nissan	Sentra	sedan	2017-2019	
+ci-peugeot-2008-2015	Peugeot	2008	suv	2015-2019	
+ci-peugeot-207-passion-2012	Peugeot	207	sedan	2008-2015	con baúl
+ci-peugeot-408-2025	Peugeot	408	hatchback	1-1	otra generación
+ci-peugeot-5008-2017	Peugeot	5008	suv	2017-2020	
+ci-renault-duster-2021	Renault	Duster	suv	2021-2023	
+ci-renault-duster-2024	Renault	Duster	suv	2024-hoy	
+ci-renault-megane-2010	Renault	Mégane	hatchback	2010-2013	
+ci-renault-sandero-2015	Renault	Sandero	hatchback	2015-2019	
+ci-renault-stepway-2015	Renault	Stepway	hatchback	2015-2019	
+ci-audi-a3-2013	Audi	A3	hatchback	2013-2016	
+ci-audi-a3-2025	Audi	A3	hatchback	2025-hoy	
+ci-audi-a4-2008	Audi	A4	sedan	2008-2011	
+ci-audi-a5-2008	Audi	A5		2008-2011	coupé
+ci-audi-a5-2017	Audi	A5		2017-2019	Sportback
+ci-bmw-serie-3-2012	BMW	Serie 3	sedan	2012-2015	
+ci-bmw-serie-3-2023	BMW	Serie 3	sedan	2023-2025	
+ci-bmw-x1-2020	BMW	X1	suv	2020-2022	
 ci-volkswagen-golf-2017	Volkswagen	Golf	hatchback	2018-2021	
 ci-chevrolet-classic-2013	Chevrolet	Classic	sedan	2010-2016	
 ci-chevrolet-corsa-2008	Chevrolet	Corsa	hatchback	2002-2012	
@@ -113,17 +170,15 @@ ci-peugeot-partner-2005	Peugeot	Partner	utilitario	2010-2025
 ci-peugeot-307-2006	Peugeot	307	hatchback	2006-2012	
 ci-peugeot-408-2012	Peugeot	408	sedan	2010-2015	
 ci-renault-clio-2004	Renault	Clio	hatchback	2001-2012	
-ci-renault-duster-2020	Renault	Duster	suv	2021-2023	con logo de Dacia
 ci-renault-kangoo-2006	Renault	Kangoo	utilitario	2003-2017	
 ci-renault-kwid-2018	Renault	Kwid	hatchback	2017-2022	
-ci-renault-logan-2015	Renault	Logan	sedan	2014-2019	con logo de Dacia
-ci-renault-sandero-2010	Renault	Sandero	hatchback	2008-2014	con logo de Dacia
+ci-renault-logan-2015	Renault	Logan	sedan	2014-2019	
+ci-renault-sandero-2010	Renault	Sandero	hatchback	2008-2014	
 ci-renault-sandero-2018	Renault	Sandero	hatchback	2020-hoy	
 ci-renault-megane-2006	Renault	Mégane	hatchback	2005-2011	
 ci-toyota-corolla-2006	Toyota	Corolla	sedan	2003-2007	
 ci-toyota-corolla-2010	Toyota	Corolla	sedan	2008-2013	
 ci-toyota-corolla-2016	Toyota	Corolla	sedan	2017-2019	
-ci-toyota-corolla-2021	Toyota	Corolla	sedan	2020-2023	
 ci-toyota-corolla-cross-2022	Toyota	Corolla Cross	suv	2021-2024	
 ci-toyota-corolla-cross-2025	Toyota	Corolla Cross	suv	2021-2024	híbrida
 ci-toyota-etios-2015	Toyota	Etios	sedan	2013-2023	
@@ -474,3 +529,98 @@ ci-volkswagen-crossfox-2012	Volkswagen	CrossFox	hatchback	~2012
 ci-volkswagen-new-beetle-2006	Volkswagen	New Beetle	hatchback	~2006	
 ci-volkswagen-tera-2025	Volkswagen	Tera	suv	~2025	
 ci-volkswagen-the-beetle-2014	Volkswagen	The Beetle	hatchback	~2014	
+ci-audi-a6-2012	Audi	A6	sedan	~2016	
+ci-audi-q2-2018	Audi	Q2	suv	~2018	
+ci-audi-q7-2010	Audi	Q7	suv	~2010	
+ci-bmw-serie-2-2016	BMW	Serie 2	coupe	~2016	
+ci-bmw-serie-5-2012	BMW	Serie 5	sedan	~2013	
+ci-bmw-x5-2016	BMW	X5	suv	~2016	
+ci-bmw-x6-2012	BMW	X6	suv	~2012	
+ci-byd-dolphin-mini-2025	BYD	Dolphin Mini	hatchback	~2025	
+ci-byd-yuan-pro-2025	BYD	Yuan Pro	suv	~2025	
+ci-chery-fulwin-2013	Chery	Fulwin	hatchback	~2013	
+ci-chery-tiggo-2-2019	Chery	Tiggo 2	suv	~2019	
+ci-chery-tiggo-7-2022	Chery	Tiggo 7	suv	~2022	
+ci-chery-tiggo-8-2023	Chery	Tiggo 8	suv	~2023	
+ci-chevrolet-equinox-2024	Chevrolet	Equinox	suv	~2024	
+ci-chevrolet-trailblazer-2019	Chevrolet	Trailblazer	suv	~2019	
+ci-chevrolet-zafira-2005	Chevrolet	Zafira	hatchback	~2005	
+ci-citroen-c4-aircross-2014	Citroën	C4 Aircross	suv	~2014	
+ci-citroen-jumper-2019	Citroën	Jumper	utilitario	~2019	
+ci-citroen-jumpy-2019	Citroën	Jumpy	utilitario	~2019	
+ci-fiat-500x-2017	Fiat	500X	suv	~2017	
+ci-fiat-600-2025	Fiat	600	suv	~2025	
+ci-fiat-bravo-2012	Fiat	Bravo	hatchback	~2012	
+ci-fiat-ducato-2005	Fiat	Ducato	utilitario	~2005	
+ci-fiat-fiorino-2023	Fiat	Fiorino	utilitario	~2023	
+ci-fiat-titano-2025	Fiat	Titano	pickup	~2025	
+ci-ford-f-150-raptor-2018	Ford	F-150 Raptor	pickup	~2018	
+ci-ford-mustang-2018	Ford	Mustang	coupe	~2018	
+ci-ford-s-max-2010	Ford	S-Max	hatchback	~2010	
+ci-ford-transit-2010	Ford	Transit	utilitario	~2010	
+ci-haval-h6-2022	Haval	H6	suv	~2022	
+ci-haval-jolion-2023	Haval	Jolion	suv	~2023	
+ci-honda-cr-v-2004	Honda	CR-V	suv	~2004	
+ci-honda-cr-v-2016	Honda	CR-V	suv	~2016	
+ci-honda-zr-v-2024	Honda	ZR-V	suv	~2024	
+ci-hyundai-accent-2010	Hyundai	Accent	sedan	~2010	
+ci-hyundai-elantra-2013	Hyundai	Elantra	sedan	~2013	
+ci-hyundai-santa-fe-2007	Hyundai	Santa Fe	suv	~2007	
+ci-hyundai-tucson-2020	Hyundai	Tucson	suv	~2020	
+ci-hyundai-veloster-2013	Hyundai	Veloster	hatchback	~2013	
+ci-jac-s2-2019	JAC	S2	suv	~2019	
+ci-jeep-gladiator-2022	Jeep	Gladiator	pickup	~2022	
+ci-jeep-grand-cherokee-2020	Jeep	Grand Cherokee	suv	~2020	
+ci-jeep-patriot-2010	Jeep	Patriot	suv	~2010	
+ci-jeep-wrangler-2020	Jeep	Wrangler	suv	~2020	
+ci-kia-carnival-2010	Kia	Carnival	utilitario	~2010	
+ci-kia-picanto-2008	Kia	Picanto	hatchback	~2008	
+ci-kia-picanto-2018	Kia	Picanto	hatchback	~2018	
+ci-kia-rio-2019	Kia	Rio	sedan	~2019	
+ci-kia-seltos-2022	Kia	Seltos	suv	~2022	
+ci-kia-sorento-2008	Kia	Sorento	suv	~2008	
+ci-kia-sorento-2022	Kia	Sorento	suv	~2022	
+ci-mercedes-benz-clase-b-2010	Mercedes-Benz	Clase B	hatchback	~2010	
+ci-mercedes-benz-clase-b-2015	Mercedes-Benz	Clase B	hatchback	~2015	
+ci-mercedes-benz-clase-c-2003	Mercedes-Benz	Clase C	sedan	~2003	
+ci-mercedes-benz-clase-c-2023	Mercedes-Benz	Clase C	sedan	~2023	
+ci-mercedes-benz-clase-e-2012	Mercedes-Benz	Clase E	sedan	~2012	
+ci-mercedes-benz-glc-2023	Mercedes-Benz	GLC	suv	~2023	
+ci-mercedes-benz-glk-2012	Mercedes-Benz	GLK	suv	~2012	
+ci-mercedes-benz-sprinter-2005	Mercedes-Benz	Sprinter	utilitario	~2005	
+ci-mercedes-benz-sprinter-2016	Mercedes-Benz	Sprinter	utilitario	~2016	
+ci-mini-countryman-2014	Mini	Countryman	suv	~2014	
+ci-mitsubishi-l200-2016	Mitsubishi	L200	pickup	~2016	
+ci-mitsubishi-outlander-2010	Mitsubishi	Outlander	suv	~2010	
+ci-nissan-murano-2010	Nissan	Murano	suv	~2010	
+ci-nissan-pathfinder-2008	Nissan	Pathfinder	suv	~2008	
+ci-nissan-tiida-sedan-2010	Nissan	Tiida	sedan	~2010	con baúl
+ci-nissan-x-trail-2006	Nissan	X-Trail	suv	~2006	
+ci-peugeot-boxer-2005	Peugeot	Boxer	utilitario	~2005	
+ci-peugeot-boxer-2023	Peugeot	Boxer	utilitario	~2023	
+ci-ram-2500-2014	Ram	2500	pickup	~2014	
+ci-ram-2500-2020	Ram	2500	pickup	~2020	
+ci-renault-arkana-2025	Renault	Arkana	suv	~2025	
+ci-renault-boreal-2026	Renault	Boreal	suv	~2026	
+ci-renault-latitude-2012	Renault	Latitude	sedan	~2012	
+ci-renault-master-2005	Renault	Master	utilitario	~2005	
+ci-renault-master-2023	Renault	Master	utilitario	~2023	
+ci-renault-trafic-2020	Renault	Trafic	utilitario	~2020	
+ci-subaru-forester-2012	Subaru	Forester	suv	~2014	
+ci-subaru-impreza-2010	Subaru	Impreza	hatchback	~2010	
+ci-subaru-xv-2014	Subaru	XV	suv	~2014	
+ci-suzuki-fun-2006	Suzuki	Fun	hatchback	~2006	
+ci-suzuki-jimny-2010	Suzuki	Jimny	suv	~2013	
+ci-suzuki-jimny-2020	Suzuki	Jimny	suv	~2020	
+ci-suzuki-swift-2019	Suzuki	Swift	hatchback	~2019	
+ci-suzuki-vitara-2018	Suzuki	Vitara	suv	~2019	
+ci-toyota-c-hr-2020	Toyota	C-HR	suv	~2020	
+ci-toyota-innova-2018	Toyota	Innova	utilitario	~2018	
+ci-toyota-land-cruiser-prado-2020	Toyota	Land Cruiser Prado	suv	~2020	
+ci-toyota-prius-2018	Toyota	Prius	hatchback	~2018	
+ci-toyota-rav4-2005	Toyota	RAV4	suv	~2005	
+ci-toyota-rav4-2014	Toyota	RAV4	suv	~2014	
+ci-volkswagen-passat-cc-2010	Volkswagen	Passat CC	sedan	~2010	
+ci-volkswagen-sharan-2008	Volkswagen	Sharan	utilitario	~2008	
+ci-volkswagen-touareg-2012	Volkswagen	Touareg	suv	~2012	
+ci-volvo-xc60-2012	Volvo	XC60	suv	~2012	

@@ -37,13 +37,14 @@ namespace McKayCarScan
         public Carga(Process p, string carpeta)
         {
             app = p; string ui = Path.Combine(carpeta, "ui");
-            using (var g = CreateGraphics()) e = Math.Max(1f, g.DpiX / 96f);
+            using (var g = Graphics.FromHwnd(IntPtr.Zero)) e = Math.Max(1f, g.DpiX / 96f);
             fondo = Abrir(Path.Combine(ui, @"logo\fondo-faro.jpg")); apagado = Abrir(Path.Combine(ui, @"logo\apagado.png")); prendido = Abrir(Path.Combine(ui, @"logo\blanco.png"));
             FontFamily ft = null, fc = null;
             try { letras.AddFontFile(Path.Combine(ui, @"letra\Saira-Regular.ttf")); letras.AddFontFile(Path.Combine(ui, @"letra\Saira-Titulo.ttf")); foreach (var f in letras.Families) if (f.Name.IndexOf("Titulo") >= 0) ft = f; else fc = f; } catch (Exception) { }
             titulo = Letra(ft ?? fc, 30 * e, ft == null); chica = Letra(fc, 15.5f * e, false);
-            Text = "Preparando McKay CarScan"; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = false; BackColor = Color.FromArgb(5, 8, 11);
+            Text = "Preparando McKay CarScan"; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; ShowInTaskbar = false; BackColor = Color.FromArgb(5, 8, 11);
             AutoScaleMode = AutoScaleMode.None; ClientSize = new Size((int)(800 * e), (int)(450 * e)); DoubleBuffered = true;
+            var z = Screen.PrimaryScreen.WorkingArea; Location = new Point(z.X + (z.Width - Width) / 2, z.Y + (z.Height - Height) / 2);      // en el medio, sin contar la barra de tareas
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
             tic.Tick += Tic; tic.Start();
         }

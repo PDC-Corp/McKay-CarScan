@@ -24,12 +24,12 @@
     </Style>
     <Style x:Key="Mute" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Etq" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
@@ -372,10 +372,10 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="t_bg" Background="Transparent" CornerRadius="4" Height="28" Padding="13,0"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="4" Height="28" Padding="12,0"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{{INK}}"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{BTNI}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/><Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{INK}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -391,10 +391,10 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="t_bg" Background="Transparent" CornerRadius="6" MinHeight="34" Padding="12,5" Margin="0,0,0,2"><ContentPresenter VerticalAlignment="Center"/></Border>
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" MinHeight="34" Padding="11,4" Margin="0,0,0,2"><ContentPresenter VerticalAlignment="Center"/></Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{HOV}}"/></Trigger>
-              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{BTNI}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/><Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{INK}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -415,9 +415,9 @@
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{BTNH}}"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_bg" Property="Background" Value="{{BTN}}"/>
+                <Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/>
                 <Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/>
-                <Setter Property="Foreground" Value="{{BTNI}}"/>
+                <Setter Property="Foreground" Value="{{INK}}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>

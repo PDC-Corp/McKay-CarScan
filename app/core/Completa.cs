@@ -43,7 +43,7 @@ namespace McKayCarScan
                 var no = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo"; }); var medio = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "parcial"; });
                 if (no.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No se pudo leer: " + Nombres(no) + ".");
                 if (medio.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Faltó algo en: " + Nombres(medio) + ".");
-                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ".");
+                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ". No es una falla: puede que este auto no las tenga.");
                 if (Reinicios > 0) s.Append(s.Length > 0 ? " " : "").Append("El adaptador se reinició " + (Reinicios == 1 ? "una vez" : Reinicios + " veces") + ": fijate que esté bien enchufado.");
                 return s.Length > 0 ? s.ToString() : "El auto contestó todo lo que se le preguntó.";
             }
@@ -372,7 +372,7 @@ namespace McKayCarScan
                     CopiarRegistro();      // primero la copia de respaldo: si el Escritorio falla, igual queda
                     try { c.Archivo = GuardarRegistro(carpeta); }
                     catch (Exception ex) { c.Partes.Add(new ParteLeida { Nombre = "El archivo", Estado = "fallo", Detalle = "Se leyó, pero no se pudo guardar en el Escritorio: " + ex.Message + (Registrador.HayReal ? " Igual quedó una copia: está en Ajustes, «Copias automáticas»." : "") }); return c; }
-                    ComprobarArchivo(c);
+                    ComprobarArchivo(c); GuardarLectura(rv);
                     return c;
                 }
             });
@@ -393,6 +393,14 @@ namespace McKayCarScan
             c.Partes.Add(p);
         }
 
+        // Si en la nota escribió la patente, en el archivo no va
+        static string SinPatente(string s, string patente)
+        {
+            string p = System.Text.RegularExpressions.Regex.Replace(patente ?? "", "[^A-Za-z0-9]", ""); if (p.Length < 5) return s;
+            var b = new StringBuilder(); foreach (char x in p) b.Append(b.Length > 0 ? "[\\s.-]*" : "").Append(x);
+            return System.Text.RegularExpressions.Regex.Replace(s, b.ToString(), "(patente)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
         // Lo que la app entendió, para poder compararlo con lo que contestó el auto. Sin la patente ni el final del chasis
         public static string ResumenDe(Revision rv, LecturaCompleta c)
         {
@@ -402,14 +410,19 @@ namespace McKayCarScan
             if (rv == null) r("No se llegó a hacer la revisión.");
             else
             {
-                r("Fecha: " + rv.Fecha.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + (rv.EsVirtual ? " · AUTO VIRTUAL, datos simulados" : ""));
+                r("Fecha: " + rv.Fecha.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + (rv.EsSimulado ? " · AUTO VIRTUAL, datos simulados" : ""));
                 r("Auto: " + (rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim() + " (modelo sin reconocer)"));
                 r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinDudoso ? " (dudoso)" : ""));
+                r("Modelo y motor: " + (rv.Auto.Reconocido ? rv.Auto.Marca + " " + rv.Auto.Modelo + " (" + (rv.Auto.Como == "elegido por vos" ? "lo confirmó la persona" : rv.Auto.Como == "por el VIN" ? "por el chasis" : "por el chasis, sin confirmar") + ")" : "sin confirmar") + " · motor: " + (rv.Auto.Motor.Length > 0 ? rv.Auto.Motor : rv.Auto.MotoresPosibles.Count > 0 ? "sin confirmar, puede ser " + string.Join(" / ", rv.Auto.MotoresPosibles.ToArray()) : "sin confirmar"));
+                r("Usa (lo dice la persona): " + (rv.Usa.Length > 0 ? rv.Usa : "no lo dijo"));
+                r("Km del tablero (los anota la persona): " + (rv.KmTablero.Length > 0 ? rv.KmTablero : "no los anotó"));
+                r("Motor al leer: " + rv.MotorAlLeer);
+                r("Qué se probó: revisión" + (c != null ? ", lectura completa" : "") + (rv.Airbag != null ? ", airbag" : "") + (rv.Pruebas.Count > 0 ? ", " + string.Join(", ", rv.Pruebas.ToArray()) : ""));
+                r("Nota de la persona: " + (rv.Notas.Length > 0 ? SinPatente(rv.Notas, rv.Patente) : "ninguna"));
                 r("Combustible: " + rv.Combustible + " · Protocolo: " + rv.Protocolo + " · Adaptador: " + rv.Adaptador);
                 r("Resultado: " + rv.ResultadoTexto + " · Lectura: " + rv.Lectura.Titulo);
                 foreach (var x in rv.Lectura.Ordenados) r("  " + x.Nombre + ": " + x.Estado + (x.Detalle.Length > 0 ? " · " + x.Detalle : ""));
                 if (!double.IsNaN(rv.TensionBateria)) r("Batería: " + rv.TensionBateria.ToString("0.0", ci) + " V");
-                if (rv.KmTablero.Length > 0) r("Km anotados del tablero: " + rv.KmTablero);
                 foreach (var k in rv.Kms) r("Km en " + k.Nombre + ": " + k.Km.ToString("N0", ci) + (k.Dudoso ? " (dudoso)" : "") + (k.Descartado ? " (descartado)" : "") + " · " + k.Ficha);
                 if (rv.KmSinLeer.Count > 0) r("Km que no llegaron: " + string.Join(", ", rv.KmSinLeer.ToArray()));
                 foreach (var x in rv.Juntos()) r("Error " + x.Codigo + " · " + x.DondeTexto + " · " + x.ComoTexto + " · " + x.Titulo);

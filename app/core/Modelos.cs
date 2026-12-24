@@ -30,6 +30,8 @@ namespace McKayCarScan
         public string Como = "";             // "por el VIN", "elegido por vos", ...
         public string ComoCilindros = "";    // "informados por el motor", "según el modelo"
         public bool Reconocido { get { return Modelo.Length > 0; } }
+        // «Ford (Brasil)» -> «Ford»
+        public string MarcaCorta { get { int i = Marca.IndexOf(" (", StringComparison.Ordinal); return i > 0 ? Marca.Substring(0, i) : Marca; } }
         public string Titulo { get { return Reconocido ? (Marca + " " + Modelo + (Anio.Length > 0 ? " " + Anio : "")).Trim() : (Marca.Length > 0 ? Marca + (Anio.Length > 0 ? " " + Anio : "") + " (modelo sin reconocer)" : "Auto sin reconocer"); } }
     }
 

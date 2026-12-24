@@ -1,0 +1,202 @@
+# McKay CarScan - la falla en una frase sencilla. Va abajo del nombre técnico. Dice lo mismo que el código, sin agregar causas.
+# codigo	frase
+P0010	Falla eléctrica en la válvula que ajusta el árbol de levas.
+P0011	El árbol de levas queda más adelantado de lo que pide el motor.
+P0012	El árbol de levas queda más atrasado de lo que pide el motor.
+P0016	El cigüeñal y el árbol de levas no están sincronizados.
+P0087	El combustible llega a los inyectores con poca presión.
+P0088	El combustible llega a los inyectores con demasiada presión.
+P0093	Parece que se pierde combustible en la parte de alta presión.
+P0100	Falla en el sensor que mide el aire que entra al motor.
+P0101	El sensor que mide el aire que entra da un valor que no cierra.
+P0102	El sensor que mide el aire que entra da una señal muy baja.
+P0103	El sensor que mide el aire que entra da una señal muy alta.
+P0106	El sensor de presión de la admisión da un valor que no cierra.
+P0107	El sensor de presión de la admisión da una señal muy baja.
+P0108	El sensor de presión de la admisión da una señal muy alta.
+P0110	Falla en el sensor que mide la temperatura del aire que entra.
+P0112	El sensor de temperatura del aire da una señal muy baja.
+P0113	El sensor de temperatura del aire da una señal muy alta.
+P0115	Falla en el sensor de temperatura del agua del motor.
+P0116	La temperatura del agua que marca el sensor no es creíble.
+P0117	El sensor de temperatura del agua da una señal muy baja.
+P0118	El sensor de temperatura del agua da una señal muy alta.
+P0120	Falla en el sensor de posición del acelerador.
+P0121	La posición del acelerador que marca el sensor no cierra.
+P0122	El sensor de posición del acelerador da una señal muy baja.
+P0123	El sensor de posición del acelerador da una señal muy alta.
+P0125	El motor tarda demasiado en llegar a la temperatura que necesita.
+P0128	El motor no calienta como debería: el agua queda fría.
+P0130	Falla en la sonda que mide los gases antes del catalizador.
+P0131	La sonda de antes del catalizador da una señal muy baja.
+P0132	La sonda de antes del catalizador da una señal muy alta.
+P0133	La sonda de antes del catalizador responde lento.
+P0134	La sonda de antes del catalizador no da señal.
+P0135	Falla en el calentador de la sonda de antes del catalizador.
+P0136	Falla en la sonda que está después del catalizador.
+P0137	La sonda de después del catalizador da una señal muy baja.
+P0138	La sonda de después del catalizador da una señal muy alta.
+P0140	La sonda de después del catalizador no da señal.
+P0141	Falla en el calentador de la sonda de después del catalizador.
+P0171	Entra demasiado aire o poca nafta al motor.
+P0172	Entra demasiada nafta o poco aire al motor.
+P0174	Entra demasiado aire o poca nafta, en el segundo lado del motor.
+P0175	Entra demasiada nafta o poco aire, en el segundo lado del motor.
+P0190	Falla en el sensor de presión del combustible.
+P0191	La presión de combustible que marca el sensor no es creíble.
+P0193	El sensor de presión del combustible da una señal muy alta.
+P0200	Falla eléctrica en los inyectores, sin decir en cuál.
+P0201	Falla eléctrica en el inyector del cilindro 1.
+P0202	Falla eléctrica en el inyector del cilindro 2.
+P0203	Falla eléctrica en el inyector del cilindro 3.
+P0204	Falla eléctrica en el inyector del cilindro 4.
+P0217	El motor se recalentó.
+P0219	El motor se pasó de vueltas.
+P0230	Falla eléctrica en el mando de la bomba de combustible.
+P0234	El turbo sopla más de lo que debería.
+P0235	Falla en el sensor de presión del turbo.
+P0237	El sensor de presión del turbo da una señal muy baja.
+P0238	El sensor de presión del turbo da una señal muy alta.
+P0261	El cable del inyector del cilindro 1 está en corto.
+P0299	El turbo sopla menos de lo que debería.
+P0300	El motor falla en varios cilindros.
+P0301	El cilindro 1 falla: no explota bien.
+P0302	El cilindro 2 falla: no explota bien.
+P0303	El cilindro 3 falla: no explota bien.
+P0304	El cilindro 4 falla: no explota bien.
+P0305	El cilindro 5 falla: no explota bien.
+P0306	El cilindro 6 falla: no explota bien.
+P0320	Llega mal la señal de vueltas del motor.
+P0325	Falla en el sensor que escucha si el motor cascabelea.
+P0327	El sensor que escucha si el motor cascabelea da una señal muy baja.
+P0335	Falla en el sensor que mide las vueltas del motor.
+P0336	El sensor que mide las vueltas del motor da una señal que no cierra.
+P0340	Falla en el sensor del árbol de levas.
+P0341	El sensor del árbol de levas da una señal que no cierra.
+P0351	Falla eléctrica en la primera bobina de encendido.
+P0352	Falla eléctrica en la segunda bobina de encendido.
+P0353	Falla eléctrica en la tercera bobina de encendido.
+P0354	Falla eléctrica en la cuarta bobina de encendido.
+P0380	Falla en las bujías que calientan el motor diésel para arrancar.
+P0381	Falla en el testigo de precalentamiento del tablero.
+P0400	Anda mal la válvula que devuelve gases del escape al motor (EGR).
+P0401	Vuelven pocos gases del escape al motor (EGR).
+P0402	Vuelven demasiados gases del escape al motor (EGR).
+P0403	Falla eléctrica en la válvula EGR, la que devuelve gases del escape.
+P0404	La válvula EGR no se mueve a donde le piden.
+P0405	El sensor de la válvula EGR da una señal muy baja.
+P0420	El catalizador no limpia bien los gases.
+P0421	El catalizador que está pegado al motor no limpia bien los gases.
+P0430	El catalizador del segundo lado del motor no limpia bien los gases.
+P0440	Falla en el sistema que guarda los vapores de nafta del tanque.
+P0441	Los vapores de nafta del tanque no pasan al motor como deberían.
+P0442	Hay una pérdida chica de vapores de nafta.
+P0443	Falla eléctrica en la válvula de los vapores de nafta.
+P0446	Falla en la ventilación de los vapores de nafta del tanque.
+P0449	Está cortado el cable de la ventilación de los vapores de nafta.
+P0455	Hay una pérdida grande de vapores de nafta.
+P0456	Hay una pérdida muy chica de vapores de nafta.
+P0480	Falla eléctrica en el mando del electroventilador.
+P0500	No llega bien la velocidad del auto.
+P0501	La velocidad que marca el sensor no es creíble.
+P0505	El motor no regula bien cuando está parado.
+P0506	Regula muy bajo: el motor queda con pocas vueltas.
+P0507	Regula muy alto: el motor queda acelerado.
+P0520	Falla en el sensor de presión de aceite.
+P0530	Falla en el sensor de presión del gas del aire acondicionado.
+P0532	El sensor de presión del aire acondicionado da una señal muy baja.
+P0560	La tensión eléctrica del auto no es normal.
+P0562	Hay poca tensión eléctrica en el auto.
+P0563	Hay demasiada tensión eléctrica.
+P0571	Falla en el interruptor del pedal de freno.
+P0600	Dos computadoras no se hablan bien.
+P0601	La computadora encontró un error en su propio programa.
+P0603	La computadora perdió lo que tenía aprendido.
+P0605	Falla en la memoria de la computadora del motor.
+P0606	Puede estar fallando la computadora del motor.
+P0607	La computadora del motor no anda bien.
+P0627	Está cortado el mando de la bomba de combustible.
+P0630	El número de chasis de la computadora falta o no es el de este auto.
+P0638	La mariposa del acelerador no se mueve a donde le piden.
+P0641	Falla en la corriente que alimenta a varios sensores.
+P0650	Falla en la luz de falla del motor del tablero.
+P0670	Falla en el módulo que calienta el motor diésel para arrancar.
+P0671	Falla en la bujía de precalentamiento del cilindro 1.
+P0700	La caja tiene una falla guardada: hay que leer su computadora.
+P0705	La caja no sabe bien en qué posición está la palanca.
+P0710	Falla en el sensor de temperatura del aceite de la caja.
+P0715	Falla en el sensor de vueltas a la entrada de la caja.
+P0720	Falla en el sensor de vueltas a la salida de la caja.
+P0730	La caja no está dando la marcha que debería.
+P0740	Falla en la traba del convertidor de la caja automática.
+P0741	El convertidor de la caja automática patina.
+P0750	Falla en una válvula que hace los cambios (la A).
+P0755	Falla en una válvula que hace los cambios (la B).
+P0760	Falla en una válvula que hace los cambios (la C).
+P0765	Falla en una válvula que hace los cambios (la D).
+P0780	La caja hace mal los cambios.
+P0841	La presión de aceite de la caja que marca el sensor no cierra.
+P0868	Hay poca presión de aceite en la caja.
+P2002	El filtro de partículas del diésel no filtra bien.
+P2003	El segundo filtro de partículas del diésel no filtra bien.
+P2004	Las aletas de la admisión quedaron trabadas abiertas.
+P2006	Las aletas de la admisión quedaron trabadas cerradas.
+P2008	Falla eléctrica en lo que mueve las aletas de la admisión.
+P2015	La posición de las aletas de la admisión no cierra.
+P2031	Falla en el sensor de temperatura del escape antes del filtro.
+P2032	El sensor de temperatura del escape antes del filtro da una señal muy baja.
+P2033	El sensor de temperatura del escape antes del filtro da una señal muy alta.
+P2080	La temperatura del escape que marca el sensor no es creíble.
+P2096	Después del catalizador se ve demasiado aire o poca nafta.
+P2097	Después del catalizador se ve demasiada nafta o poco aire.
+P2100	Falla eléctrica en el motorcito de la mariposa del acelerador.
+P2101	La mariposa del acelerador no queda donde le piden.
+P2135	Los dos sensores de la mariposa no marcan lo mismo.
+P2138	Los dos sensores del pedal del acelerador no marcan lo mismo.
+P2146	Falla en la corriente que alimenta a un grupo de inyectores.
+P2187	Regulando, entra demasiado aire o poca nafta.
+P2188	Regulando, entra demasiada nafta o poco aire.
+P2195	La sonda de antes del catalizador quedó marcando poca nafta.
+P2196	La sonda de antes del catalizador quedó marcando mucha nafta.
+P2226	Falla en el sensor que mide la presión del aire de afuera.
+P2263	El turbo no da la presión que le piden.
+P2264	Falla en el sensor que avisa si hay agua en el gasoil.
+P2279	Entra aire al motor por donde no debería.
+P242F	El filtro de partículas está tapado con ceniza.
+P2452	Falla en el sensor de presión del filtro de partículas.
+P2453	El sensor de presión del filtro de partículas da un valor que no cierra.
+P2454	El sensor de presión del filtro de partículas da una señal muy baja.
+P2458	El filtro de partículas no terminó de limpiarse solo.
+P2463	El filtro de partículas está tapado con hollín.
+P20EE	No se limpian bien los gases del diésel con el AdBlue.
+P20E8	El AdBlue llega con poca presión.
+P2BAD	Salen demasiados gases contaminantes y no se sabe por qué.
+P0471	La presión de escape que marca el sensor no es creíble.
+P0472	El sensor de presión de escape da una señal muy baja.
+P0473	El sensor de presión de escape da una señal muy alta.
+P0544	Falla en el sensor de temperatura del escape.
+P0545	El sensor de temperatura del escape da una señal muy baja.
+P0546	El sensor de temperatura del escape da una señal muy alta.
+U0001	Falla en la red por la que se hablan las computadoras.
+U0073	Una computadora se desconectó de la red del auto.
+U0100	Las otras computadoras no escuchan a la del motor.
+U0101	Las otras computadoras no escuchan a la de la caja.
+U0121	Las otras computadoras no escuchan a la de los frenos (ABS).
+U0140	Las otras computadoras no escuchan a la de la carrocería.
+U0151	Las otras computadoras no escuchan a la del airbag.
+U0155	Las otras computadoras no escuchan a la del tablero.
+U0401	La computadora del motor manda datos que no sirven.
+U0415	La computadora de los frenos (ABS) manda datos que no sirven.
+B0001	Falla en el circuito del airbag del volante.
+B0010	Falla en el circuito del airbag del acompañante.
+B0020	Falla en el circuito del airbag lateral izquierdo.
+B0028	Falla en el circuito del airbag lateral derecho.
+B0050	Falla en el sensor de la hebilla del cinturón del conductor.
+B0081	Falla en un dispositivo del cinturón de adelante.
+C0035	Falla en el sensor de la rueda delantera derecha.
+C0040	Falla en el interruptor del pedal de freno.
+C0045	Falla en un sensor de presión de los frenos.
+C0050	Falla en el sensor de la rueda trasera derecha.
+C0110	Falla en el motor de la bomba del ABS.
+C0265	Falla en el relé que alimenta el ABS.
+C0561	Dos sensores del servofreno no marcan lo mismo.

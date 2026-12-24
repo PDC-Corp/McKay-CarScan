@@ -276,7 +276,7 @@ namespace McKayCarScan
             var uso = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "ultimouso" && !k.Dudoso && !k.Descartado; });
             if (uso != null) { Poner(j, "nosesabe", "info", "El auto tiene más de " + N(uso.Km), "Los frenos anotaron " + N(uso.Km) + " la última vez que se limpiaron solos. El tablero tiene que marcar eso o más: anotalo para comparar.", "probable", "Falta anotar los km del tablero para comparar."); return; }
             string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
-            Poner(j, "nosesabe", "info", "Este auto no informa los km por OBD", por + " Es común. Comparalos con las facturas de service, la VTV y el desgaste del volante y los pedales.", "sindato", por);
+            Poner(j, "nosesabe", "info", "Este auto no informa los km", por + " Es común. Preguntalos y mirá el tablero.", "sindato", por);
         }
     }
 
@@ -293,7 +293,7 @@ namespace McKayCarScan
         public static void Buscar(Revision rv)
         {
             rv.KmAntes = 0;
-            if (rv.EsVirtual && !Historial.IncluirVirtuales) return;
+            if (rv.DeBiblioteca || (rv.EsVirtual && !Historial.IncluirVirtuales)) return;
             try
             {
                 string v = Clave(rv.Vin), p = Clave(rv.Patente);
@@ -315,7 +315,7 @@ namespace McKayCarScan
 
         public static void Guardar(Revision rv)
         {
-            if (rv.EsVirtual && !Historial.IncluirVirtuales) return;
+            if (rv.DeBiblioteca || (rv.EsVirtual && !Historial.IncluirVirtuales)) return;
             try
             {
                 // Solo lo que marcaba el tablero: lo que guarda otra computadora no sirve para decir después que el auto volvió con menos

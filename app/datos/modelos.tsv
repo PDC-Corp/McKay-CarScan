@@ -1,4 +1,5 @@
 # McKay CarScan - cómo leer el modelo en el VIN. Se evalúa en orden: las filas más específicas van primero.
+# Las de «recall» y las de las marcas salen de avisos oficiales: el principio del chasis alcanza para saber el modelo, y los años confirmados son los del aviso.
 # Fuentes: VINs reales de catálogos (partsouq), recalls (argentina.gob.ar, autoo.com.br), clubvw.org.au. "probable" = a confirmar.
 # wmi	posiciones	valor	marca	modelo	carroceria	anios	confianza	fuente_url
 8AJ	6-8	59G	Toyota	SW4	suv	2005-2015	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJYZ59G803067934
@@ -18,12 +19,50 @@ AHT	7-8	CC	Toyota	Hilux	pickup	2016-2026	probable	https://partsouq.com/catalog/t
 9BR	4,5-8	K,B3F3	Toyota	Yaris	hatchback	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRKB3F32N8158617
 9BR	4,5-8	B,B3F3	Toyota	Yaris	sedan	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRBB3F34S8310719
 8AF	4-5	BR	Ford	Ranger	pickup	2024-2027	confirmado	https://www.autoo.com.br/ford-faz-recall-da-ranger-2027-por-possivel-falha-nos-freios-veja-unidades-envolvidas/
+9BW	4-8	DB45U	Volkswagen	Voyage	sedan	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	LB45U	Volkswagen	Saveiro	pickupchica	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	AB45U	Volkswagen	Gol Trend	hatchback	2012-2016	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,7-8	D,5U	Volkswagen	Voyage	sedan	2009-2023	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,7-8	L,5U	Volkswagen	Saveiro	pickupchica	2010-2026	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	AB45Z	Volkswagen	Fox	hatchback	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4-8	PB45Z	Volkswagen	Suran		2012-2015	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4,7-8	P,5Z	Volkswagen	Suran		2006-2019	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,6-8	A,5BZ	Volkswagen	Polo	hatchback	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
+9BW	4-8	CH6CH	Volkswagen	Nivus	suv	2026-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,7-8	C,CH	Volkswagen	Nivus	suv	2020-2026	probable	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4-8	BH6BF	Volkswagen	T-Cross	suv	2026-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,7-8	B,BF	Volkswagen	T-Cross	suv	2019-2026	probable	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,6-8	D,6BZ	Volkswagen	Virtus	sedan	2023-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+8AW	4,7-8	D,2H	Volkswagen	Amarok	pickup	2016-2024	confirmado	https://www.argentina.gob.ar/noticias/alerta-propietarios-de-autos-volkswagen-amarok-y-mercedes-benz-clase
+3VW	6-8	6AU	Volkswagen	Golf	hatchback	2015-2019	confirmado	https://www.argentina.gob.ar/node/161621
+3VV	6-8	65N	Volkswagen	Tiguan	suv	2018-2019	confirmado	https://www.argentina.gob.ar/node/161621
+3VW	6-8	6BU	Volkswagen	Vento	sedan	2018-2019	confirmado	https://www.argentina.gob.ar/node/161621
+8AW	4-8	BJ6B2	Volkswagen	Taos	suv	2024-2024	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4,7-8	B,B2	Volkswagen	Taos	suv	2021-2026	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+93Y	4-6	HSR	Renault	Duster	suv	2017-2020	confirmado	https://www.renault.com.ar/recall.html
+9FB	4-6	HSR	Renault	Duster	suv	2017-2020	confirmado	https://www.renault.com.ar/recall.html
+9FB	4-6	HJD	Renault	Duster	suv	2024-2024	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	9SR	Renault	Oroch	pickupchica	2017-2023	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	RBB	Renault	Kwid	hatchback	2021-2022	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	4SR	Renault	Logan	sedan	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	4SR	Renault	Logan	sedan	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	4SR	Renault	Logan	sedan	2014-2026	probable	https://www.renault.com.ar/recall.html
+93Y	4-6	4SR	Renault	Logan	sedan	2014-2026	probable	https://www.renault.com.ar/recall.html
+8A1	4-9	5SRYE5	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRXDY	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRYE5	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRHA7	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-9	5SRYEG	Renault	Stepway	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRXDX	Renault	Stepway	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	8SR	Renault	Kangoo	utilitario	2020-2020	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	0SR	Renault	Kangoo	utilitario	2020-2020	confirmado	https://www.renault.com.ar/recall.html
+936	4-8	CLYFZ	Peugeot	208	hatchback	2014-2018	confirmado	auto real leído con la app el 24/12/2026: 208 de 2016, 1.5 nafta
 9BW	4-8	AL5BZ	Volkswagen	Polo	hatchback	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
 9BW	4-8	DL5BZ	Volkswagen	Virtus	sedan	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
 WV1	7-8	2H	Volkswagen	Amarok	pickup	2010-2022	confirmado	https://carsbat.com/en/detail/wv1zzz2hzkh008000-5cl7iu/
 8AW	7-8	2H	Volkswagen	Amarok	pickup	2010-2026	probable	https://clubvw.org.au/vwvin
 9BW	7-8	5Z	Volkswagen	Fox	hatchback	2004-2021	probable	https://clubvw.org.au/vwvin
-9BW	7-8	5U	Volkswagen	Gol Trend	hatchback	2008-2023	probable	sin fuente verificada (conocimiento previo)
+9BW	4,7-8	A,5U	Volkswagen	Gol Trend	hatchback	2008-2023	probable	sin fuente verificada (conocimiento previo)
 8AW	7-8	6K	Volkswagen	Polo Classic	sedan	1996-2009	probable	https://clubvw.org.au/vwvin
 3VW	7-8	1K	Volkswagen	Vento	sedan	2006-2010	probable	https://clubvw.org.au/vwvin
 3VW	7-8	16	Volkswagen	Vento	sedan	2011-2018	probable	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/Volkswagen/VIN_Codes

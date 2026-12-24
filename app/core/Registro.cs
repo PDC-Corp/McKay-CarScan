@@ -90,6 +90,9 @@ namespace McKayCarScan
             }
         }
 
+        // El auto de antes ya quedó guardado con su informe: se empieza de cero
+        public void Limpiar() { lock (traba) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; hayNuevo = false; guardado = false; Resumen = ""; } }
+
         public void Conectado(string detalle) { Agregar("#", MarcaConectado + UnaLinea(detalle)); }
         public void Nota(string texto) { Agregar("#", "# " + UnaLinea(texto)); }
         public void Enviado(string texto)

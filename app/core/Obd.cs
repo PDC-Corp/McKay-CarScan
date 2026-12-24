@@ -41,6 +41,20 @@ namespace McKayCarScan
         public string Patente = "";
         public string KmTablero = "";
         public string Notas = "";
+        public string Usa = "";          // lo dice la persona: Nafta, Nafta y GNC o Diésel
+        public bool DeBiblioteca;        // se volvió a abrir desde el Historial: no se guarda de nuevo
+        public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar, prueba de manejo
+        public string MotorAlLeer
+        {
+            get
+            {
+                double rpm = double.NaN, t = double.NaN; foreach (var v in Instantaneos) { if (v.Pid == 0x0C) rpm = v.Valor; else if (v.Pid == 0x05) t = v.Valor; }
+                string a = double.IsNaN(rpm) ? "no se sabe si estaba en marcha" : rpm > 300 ? "en marcha" : "apagado";
+                return a + (double.IsNaN(t) ? "" : ", " + (t < 70 ? "frío" : "caliente") + " (" + t.ToString("0", CultureInfo.InvariantCulture) + " °C)");
+            }
+        }
+        // Con el motor en marcha y caliente es cuando se puede medir todo
+        public bool EnMarcha { get { foreach (var v in Instantaneos) if (v.Pid == 0x0C) return v.Valor > 300; return false; } }
         public string Adaptador = "";
         public string Protocolo = "";
         public string Vin = "";
@@ -53,6 +67,27 @@ namespace McKayCarScan
         public List<string> Computadoras = new List<string>();   // "7E8 Motor", "7E9 Caja"
         public double TensionBateria = double.NaN;
         public double MezclaB1 = double.NaN, MezclaB2 = double.NaN;   // corrección promedio. NaN: no se podía juzgar
+        // Lo que este auto no dio y hay que mirar de otra forma. El airbag se lee aparte: si todavía no se leyó, se dice eso
+        public List<string> SinRevisar
+        {
+            get
+            {
+                var l = new List<string>();
+                if (!Kms.Exists(delegate(KmLeido k) { return !k.Descartado && !k.Dudoso; })) l.Add("km");
+                if (!Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == "frenos" && m.Estado == "ok"; })) l.Add("frenos");
+                if (Airbag != null && Airbag.Estado != "ok") l.Add("airbag");
+                return l;
+            }
+        }
+        public string SinRevisarTexto
+        {
+            get
+            {
+                var l = SinRevisar; int n = l.Count;
+                string t = n == 0 ? "" : "No se pudo revisar: " + (n == 1 ? l[0] : string.Join(", ", l.GetRange(0, n - 1).ToArray()) + " y " + l[n - 1]) + ".";
+                return Airbag != null ? t : (t.Length > 0 ? t + " " : "") + "Falta el airbag: se lee aparte, en «Computadoras».";
+            }
+        }
         public double MezclaFria = double.NaN;                         // la corrección aprendida, si el motor estaba frío: orienta, no alcanza para juzgar
         public string MezclaPorque = "";                                // por qué no se pudo
         public EstadoMonitores Monitores;

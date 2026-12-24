@@ -66,7 +66,7 @@ namespace McKayCarScan
 
         static bool Mal(PasoLectura p) { return p.Estado == "fallo" || p.Estado == "dudoso"; }
 
-        // ok = perfecta · atencion = con fallas · problema = no confiable · info = todavía leyendo
+        // ok = completa · atencion = incompleta · problema = no confiable · info = todavía leyendo
         public string Nivel
         {
             get
@@ -88,7 +88,7 @@ namespace McKayCarScan
             get
             {
                 string n = Nivel;
-                return n == "info" ? "Leyendo el auto..." : n == "ok" ? "Lectura perfecta" : n == "atencion" ? "Lectura con fallas" : Corte.Length > 0 ? "La lectura se cortó" : "Lectura no confiable";
+                return n == "info" ? "Leyendo el auto..." : n == "ok" ? "Se leyó todo lo que este auto da" : n == "atencion" ? "Lectura incompleta" : Corte.Length > 0 ? "La lectura se cortó" : "Lectura no confiable";
             }
         }
 
@@ -98,7 +98,7 @@ namespace McKayCarScan
             {
                 string n = Nivel;
                 if (n == "info") return "Se va marcando lo que se lee bien y lo que falla.";
-                if (n == "ok") return "Conectó bien y se leyó todo lo que este auto informa.";
+                if (n == "ok") return "Conectó bien y no falló nada.";
                 if (n == "problema") return Corte.Length > 0 ? "El resultado está incompleto. No decidas la compra con esta lectura." : "No se pudo leer lo más importante. No decidas la compra con esta lectura.";
                 int mal = 0, imp = 0;
                 foreach (var p in Pasos) if (Mal(p)) { mal++; if (p.Importante) imp++; }
@@ -112,8 +112,8 @@ namespace McKayCarScan
             {
                 string n = Nivel;
                 if (n == "ok" || n == "info") return "";
-                if (n == "problema") return "Fijate que la ficha esté bien enchufada y el contacto puesto, volvé a conectar y repetí la revisión. Si pasa de nuevo, guardá el registro desde Inicio.";
-                return "Repetí la revisión para ver si esta vez sale completa. Si vuelve a fallar lo mismo, guardá el registro desde Inicio.";
+                if (n == "problema") return "Fijate que la ficha esté bien enchufada y el contacto puesto, volvé a conectar y repetí la revisión. Si pasa de nuevo, guardá el archivo desde Inicio y mandalo: ahí se ve qué falló.";
+                return "Repetí la revisión para ver si esta vez sale completa. Si vuelve a fallar lo mismo, tocá «Leer todo y guardar» en Inicio.";
             }
         }
 

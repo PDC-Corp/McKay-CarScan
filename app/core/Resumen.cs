@@ -146,13 +146,13 @@ namespace McKayCarScan
             {
                 if (p.SinHacer) continue;
                 if (p.EsConteoFallas) { if (p.Cilindro > 0 && !p.Pasa) Subir(z, "motor", Modo06.NivelFallas(p.Tid == 0x0B ? p.Valor : 0, p.Tid == 0x0C ? p.Valor : 0), "Fallas de encendido en el cilindro " + p.Cilindro); continue; }
-                if (p.Pasa) continue;
+                if (p.Pasa || Evaluador.SoloFicha(p, rv.Codigos)) continue;
                 string zona = (p.Mid >= 0x01 && p.Mid <= 0x10) || (p.Mid >= 0x21 && p.Mid <= 0x24) || (p.Mid >= 0x41 && p.Mid <= 0x50) || p.Mid == 0xB0 || p.Mid == 0xB1 || (p.Mid >= 0x90 && p.Mid <= 0x99) ? "escape" : (p.Mid >= 0x39 && p.Mid <= 0x3D) ? "tanque" : "motor";
                 Subir(z, zona, "atencion", p.Nombre + " no pasa su autochequeo");
             }
             foreach (var h in rv.Hallazgos)
             {
-                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("Con el motor frío") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
+                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
                     Subir(z, "motor", h.Nivel, h.Titulo);
                 if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);

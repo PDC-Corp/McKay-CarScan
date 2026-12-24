@@ -223,6 +223,7 @@ namespace McKayCarScan
                     var r = AnalizadorManejo.Analizar(g, cods, m06, leidos);
                     UltimoManejo = r;
                     try { UltimoInformeManejo = Historial.GuardarManejo(r); } catch { UltimoInformeManejo = ""; }
+                    if (Ultima != null) { Ultima.Pruebas.RemoveAll(delegate(string x) { return x.StartsWith("prueba de manejo", StringComparison.Ordinal); }); Ultima.Pruebas.Add("prueba de manejo de " + Math.Round(r.Minutos).ToString("0") + " minutos"); GuardarLectura(Ultima); }
                     if (!Obd.EsVirtual) CopiarRegistro();
                     return r;
                 }

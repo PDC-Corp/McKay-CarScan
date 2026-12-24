@@ -115,9 +115,9 @@
       <StackPanel Margin="0,0,0,8">
         <Border Width="42" Height="3" CornerRadius="1.5" Background="{Binding Tinta}" HorizontalAlignment="Left" Margin="0,0,0,11"/>
         <TextBlock Text="{Binding Titulo}" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding Detalle}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <TextBlock Text="{Binding Detalle}" Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Margin="0,4,0,0"/>
         <WrapPanel Margin="0,5,0,0" Visibility="{Binding VerCerteza}">
-          <TextBlock Text="{Binding Certeza}" ToolTip="{Binding Porque}" FontSize="13" Foreground="{Binding TintaCerteza}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <TextBlock Text="{Binding Certeza}" ToolTip="{Binding Porque}" FontSize="13.5" Foreground="{Binding TintaCerteza}" VerticalAlignment="Center" Margin="0,0,6,0"/>
           <Button Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" Tag="{Binding Ficha}" Visibility="{Binding VerFicha}"/>
         </WrapPanel>
       </StackPanel>
@@ -127,10 +127,10 @@
       <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,12,0,10">
         <StackPanel>
           <TextBlock Text="{Binding Titulo}" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding Condicion}" FontSize="13.5" FontWeight="SemiBold" Foreground="{{ACC}}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerCondicion}"/>
-          <TextBlock Text="{Binding Texto}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
-          <TextBlock Text="{Binding Porque}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerPorque}"/>
-          <TextBlock Text="{Binding Quien}" Foreground="{{MUTE}}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding VerPorque}"/>
+          <TextBlock Text="{Binding Condicion}" FontSize="14" FontWeight="SemiBold" Foreground="{{ACC}}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerCondicion}"/>
+          <TextBlock Text="{Binding Texto}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
+          <TextBlock Text="{Binding Porque}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding VerPorque}"/>
+          <TextBlock Text="{Binding Quien}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding VerPorque}"/>
           <WrapPanel Margin="-6,5,0,0">
             <Button Style="{StaticResource BtnLink}" Margin="0,0,14,0" Content="{Binding Boton}" Tag="{Binding Ir}"/>
             <Button Style="{StaticResource BtnLink}" Content="{Binding Boton2}" Tag="{Binding Ir2}" Visibility="{Binding VerBoton2}"/>
@@ -142,9 +142,9 @@
     <DataTemplate x:Key="TplCuadro">
       <Button Style="{StaticResource Plano}" Tag="{Binding Ir}" HorizontalContentAlignment="Stretch">
         <StackPanel>
-          <TextBlock Text="{Binding Titulo}" FontSize="13.5" Foreground="{{MUTE}}"/>
+          <TextBlock Text="{Binding Titulo}" FontSize="14" Foreground="{{MUTE}}"/>
           <TextBlock Text="{Binding Valor}" Style="{StaticResource Num}" FontSize="21" Foreground="{Binding Tinta}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-          <TextBlock Text="{Binding Detalle}" FontSize="13" Foreground="{{SOFT}}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+          <TextBlock Text="{Binding Detalle}" FontSize="13.5" Foreground="{{SOFT}}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
         </StackPanel>
       </Button>
     </DataTemplate>
@@ -152,21 +152,32 @@
     <DataTemplate x:Key="TplHistorial">
       <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,8,0,8">
         <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <Border Width="124" Height="70" HorizontalAlignment="Left" Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Border Grid.RowSpan="2" Width="124" Height="70" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
             <TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding FechaTexto}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
+            <TextBlock Text="{Binding FechaTexto}" Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
           </StackPanel>
           <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
             <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Top" Margin="0,6,9,0"/>
             <TextBlock Text="{Binding Corto}" ToolTip="{Binding Resultado}" Foreground="{Binding Tinta}" FontWeight="Medium" TextWrapping="Wrap"/>
           </DockPanel>
           <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,14,0">
-            <TextBlock Text="{Binding Fallas}" FontSize="13.5" TextWrapping="Wrap" Foreground="{{INK2}}"/>
-            <TextBlock Text="{Binding Km}" FontSize="13.5" TextWrapping="Wrap" Foreground="{{MUTE}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+            <TextBlock Text="{Binding Fallas}" FontSize="14" TextWrapping="Wrap" Foreground="{{INK2}}"/>
+            <TextBlock Text="{Binding Km}" FontSize="14" TextWrapping="Wrap" Foreground="{{MUTE}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
           </StackPanel>
-          <Button Grid.Column="4" Style="{StaticResource BtnSm}" Content="Ver informe" Tag="{Binding Abrir}" VerticalAlignment="Center"/>
+          <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8,0,2" Visibility="{Binding VerBotones}">
+            <Button Style="{StaticResource BtnSm}" Content="Ver de nuevo" Tag="{Binding Ver}" IsEnabled="{Binding HayLectura}" ToolTip="{Binding AyudaVer}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,6" Visibility="{Binding VerLectura}"/>
+            <Button Style="{StaticResource BtnSm}" Content="Informe" Tag="{Binding Abrir}" Margin="0,0,8,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="Archivo para mandar" Tag="{Binding Mandar}" IsEnabled="{Binding HayLectura}" ToolTip="{Binding AyudaMandar}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,6" Visibility="{Binding VerLectura}"/>
+            <Button Style="{StaticResource BtnLink}" Content="Borrar" Foreground="{{MUTE}}" Tag="{Binding Borrar}" Margin="0,0,0,6"/>
+          </WrapPanel>
+          <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8,0,2" Visibility="{Binding VerBorrar}">
+            <TextBlock Text="¿Borrar este auto? No se puede deshacer." FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="Sí, borrar" Foreground="{{BAD}}" Tag="{Binding BorrarSi}" Margin="0,0,8,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="No" Tag="bib|no|" Margin="0,0,0,6"/>
+          </WrapPanel>
         </Grid>
       </Border>
     </DataTemplate>
@@ -178,8 +189,8 @@
           <Border Width="102" Height="58" HorizontalAlignment="Left" Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-            <StackPanel Orientation="Horizontal" Margin="0,1,0,0"><Ellipse Width="7" Height="7" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,7,0"/><TextBlock Text="{Binding Corto}" FontSize="13.5" Foreground="{{INK2}}"/></StackPanel>
-            <TextBlock Text="{Binding FechaTexto}" FontSize="13" Foreground="{{SOFT}}" Margin="0,1,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,1,0,0"><Ellipse Width="7" Height="7" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,7,0"/><TextBlock Text="{Binding Corto}" FontSize="14" Foreground="{{INK2}}"/></StackPanel>
+            <TextBlock Text="{Binding FechaTexto}" FontSize="13.5" Foreground="{{SOFT}}" Margin="0,1,0,0"/>
           </StackPanel>
         </Grid>
       </Button>
@@ -192,7 +203,8 @@
         <TextBlock Grid.Column="1" Text="{Binding Codigo}" Foreground="{Binding Tinta}" FontWeight="SemiBold"/>
         <StackPanel Grid.Column="2">
           <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding Sub}" Foreground="{{MUTE}}" FontSize="13" TextWrapping="Wrap" Margin="0,1,0,0"/>
+          <TextBlock Text="{Binding Frase}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0" Visibility="{Binding VerFrase}"/>
+          <TextBlock Text="{Binding Sub}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -219,12 +231,12 @@
             <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="15" Foreground="{{SOFT}}"/>
             <TextBlock x:Name="txtBuscarPh" Grid.Column="1" Text="Buscar un código (ej. P0420)" TextTrimming="CharacterEllipsis" Foreground="{{SOFT}}" FontSize="14" VerticalAlignment="Center" IsHitTestVisible="False"/>
             <TextBox x:Name="txtBuscar" Grid.Column="1" Background="Transparent" BorderThickness="0" FontSize="14" VerticalAlignment="Center" Padding="0" Foreground="{{INK}}" CaretBrush="{{INK}}"/>
-            <TextBlock Grid.Column="2" Text="Ctrl K" FontSize="13" Foreground="{{SOFT}}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock Grid.Column="2" Text="Ctrl K" FontSize="13.5" Foreground="{{SOFT}}" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
         </Border>
         <StackPanel x:Name="bxModoPrueba" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed" Background="Transparent" ToolTip="No hay un auto enchufado: es un auto virtual o una lectura guardada" WindowChrome.IsHitTestVisibleInChrome="True">
           <TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" FontSize="15" Foreground="{{WARN}}" Margin="0,0,7,0"/>
-          <TextBlock x:Name="txtModoPrueba" Text="AUTO VIRTUAL (prueba)" FontSize="13" FontWeight="SemiBold" Foreground="{{WARN}}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="txtModoPrueba" Text="AUTO VIRTUAL (prueba)" FontSize="13.5" FontWeight="SemiBold" Foreground="{{WARN}}" VerticalAlignment="Center"/>
         </StackPanel>
         </c:AlMedio>
         <StackPanel Grid.Column="1" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -247,8 +259,8 @@
                 <Border x:Name="bdAutoIco" Width="34" Height="34" CornerRadius="6" Background="{{TRACK}}" Margin="0,0,10,0"><TextBlock x:Name="txtAutoIco" Style="{StaticResource Ico}" Text="&#xE7EC;" FontSize="19" Foreground="{{MUTE}}" HorizontalAlignment="Center"/></Border>
                 <Image x:Name="imgAutoIco" Width="62" Height="36" Stretch="Uniform" Margin="-3,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" Visibility="Collapsed"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <TextBlock x:Name="txtAutoNombre" Text="Sin conectar" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="17" LineStackingStrategy="BlockLineHeight" MaxHeight="34" TextTrimming="CharacterEllipsis"/>
-                  <DockPanel><Ellipse x:Name="elAutoPunto" Width="7" Height="7" Fill="{{SOFT}}" Margin="0,1,7,0" VerticalAlignment="Center"/><TextBlock x:Name="txtAutoSub" Text="Enchufá el adaptador" FontSize="13" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/></DockPanel>
+                  <TextBlock x:Name="txtAutoNombre" Text="Sin conectar" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="17" LineStackingStrategy="BlockLineHeight" MaxHeight="34" TextTrimming="CharacterEllipsis"/>
+                  <DockPanel><Ellipse x:Name="elAutoPunto" Width="7" Height="7" Fill="{{SOFT}}" Margin="0,1,7,0" VerticalAlignment="Center"/><TextBlock x:Name="txtAutoSub" Text="Enchufá el adaptador" FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/></DockPanel>
                 </StackPanel>
               </Grid>
             </Border>
@@ -259,7 +271,7 @@
           <RadioButton x:Name="navRevisar" Style="{StaticResource Nav}" GroupName="nav" Tag="pgRevisar">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D5;" Margin="0,0,12,0"/><TextBlock Text="Revisar auto usado" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
-          <TextBlock Text="Herramientas" FontSize="13" Foreground="{{SOFT}}" Margin="12,13,0,5"/>
+          <TextBlock Text="Herramientas" FontSize="13.5" Foreground="{{SOFT}}" Margin="12,13,0,5"/>
           <RadioButton x:Name="navErrores" Style="{StaticResource Nav}" GroupName="nav" Tag="pgErrores">
             <DockPanel><TextBlock x:Name="txtNavFallas" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{{BAD}}" VerticalAlignment="Center"/><TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" Margin="0,0,12,0"/><TextBlock Text="Códigos de falla" VerticalAlignment="Center"/></DockPanel>
           </RadioButton>
@@ -275,7 +287,7 @@
           <RadioButton x:Name="navInfo" Style="{StaticResource Nav}" GroupName="nav" Tag="pgInfo">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" Margin="0,0,12,0"/><TextBlock Text="Ficha del auto" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
-          <TextBlock Text="Para consultar" FontSize="13" Foreground="{{SOFT}}" Margin="12,13,0,5"/>
+          <TextBlock Text="Para consultar" FontSize="13.5" Foreground="{{SOFT}}" Margin="12,13,0,5"/>
           <RadioButton x:Name="navHistorial" Style="{StaticResource Nav}" GroupName="nav" Tag="pgHistorial">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE81C;" Margin="0,0,12,0"/><TextBlock Text="Historial" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
@@ -298,7 +310,27 @@
     </Grid>
 
     <!-- Contenido -->
-    <Grid Grid.Row="1" Grid.Column="1">
+    <DockPanel Grid.Row="1" Grid.Column="1">
+    <!-- Los tres pasos para revisar un auto: en cuál está y qué falta (ver Update-Tira) -->
+    <Border x:Name="bxTira" DockPanel.Dock="Top" Background="{{BG}}" BorderBrush="{{LINE2}}" BorderThickness="0,0,0,1" Padding="34,9,34,9">
+      <c:Cabecera Minimo="430">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border x:Name="bdPaso1" Width="24" Height="24" CornerRadius="12" BorderThickness="1.5"><TextBlock x:Name="icPaso1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold"/></Border>
+          <TextBlock x:Name="txtPaso1" Text="Contacto" FontSize="14.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+          <Rectangle Width="26" Height="1.5" Fill="{{BORD}}" Margin="12,1,12,0"/>
+          <Border x:Name="bdPaso2" Width="24" Height="24" CornerRadius="12" BorderThickness="1.5"><TextBlock x:Name="icPaso2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold"/></Border>
+          <TextBlock x:Name="txtPaso2" Text="Motor prendido" FontSize="14.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+          <Rectangle Width="26" Height="1.5" Fill="{{BORD}}" Margin="12,1,12,0"/>
+          <Border x:Name="bdPaso3" Width="24" Height="24" CornerRadius="12" BorderThickness="1.5"><TextBlock x:Name="icPaso3" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold"/></Border>
+          <TextBlock x:Name="txtPaso3" Text="Una vuelta" FontSize="14.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock x:Name="txtTira" Foreground="{{INK2}}" FontSize="14.5" VerticalAlignment="Center"/>
+          <Button x:Name="btnTira" Style="{StaticResource BtnSm}" Height="30" Margin="14,0,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+      </c:Cabecera>
+    </Border>
+    <Grid>
 
       <!-- ============ INICIO Y CONEXIÓN ============ -->
       <ScrollViewer x:Name="pgInicio" VerticalScrollBarVisibility="Auto">
@@ -313,10 +345,9 @@
                 <TextBlock x:Name="txtInicioResIco" Style="{StaticResource Ico}" VerticalAlignment="Top" Margin="0,1,9,0"/><TextBlock x:Name="txtInicioRes" FontWeight="SemiBold" FontSize="15.5" TextWrapping="Wrap"/>
               </DockPanel>
               <WrapPanel Margin="0,18,0,0">
-                <Button x:Name="btnConectar" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
+                <Button x:Name="btnConectar" Style="{StaticResource BtnAcc}" Height="44" Padding="26,0" FontSize="16" Margin="0,0,8,8">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE703;" Margin="0,0,9,0"/><TextBlock Text="Conectar" VerticalAlignment="Center"/></StackPanel>
                 </Button>
-                <Button x:Name="btnProbarVirtual" Style="{StaticResource Btn}" Content="Probar con un auto virtual" Margin="0,0,8,8" ToolTip="Para ver cómo anda la app sin tener un auto enchufado"/>
               </WrapPanel>
               <WrapPanel x:Name="wpInicioBotones" Visibility="Collapsed">
                 <Button x:Name="btnIrRevisar" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
@@ -329,7 +360,8 @@
                 <Button x:Name="btnDesconectar" Style="{StaticResource BtnLink}" Content="Desconectar" Visibility="Collapsed"/>
               </WrapPanel>
               <ProgressBar x:Name="pbCon" Margin="0,7,0,0" Maximum="100" Visibility="Collapsed"/>
-              <TextBlock x:Name="txtInicioLee" Foreground="{{MUTE}}" FontSize="13.5" Margin="0,4,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
+              <Button x:Name="btnOtras" Style="{StaticResource BtnLink}" Content="Otras formas de conectar" HorizontalAlignment="Left" Margin="-6,0,0,0"/>
+              <TextBlock x:Name="txtInicioLee" Foreground="{{MUTE}}" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
               <DockPanel x:Name="bxConError" Margin="0,12,0,0" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Ico}" Text="&#xEA39;" Foreground="{{BAD}}" VerticalAlignment="Top" Margin="0,1,9,0"/>
                 <TextBlock x:Name="txtConError" Foreground="{{BAD}}" TextWrapping="Wrap"/>
@@ -349,7 +381,7 @@
 
           <ContentControl x:Name="cdConexion" Style="{StaticResource Card}" Margin="0,16,0,0">
             <StackPanel>
-              <TextBlock Text="¿Cómo está conectado el adaptador?" Style="{StaticResource H2}"/>
+              <TextBlock Text="Otras formas de conectar" Style="{StaticResource H2}"/>
               <WrapPanel Margin="0,12,0,0">
                 <RadioButton x:Name="rbAuto" Style="{StaticResource Tab}" GroupName="modo" IsChecked="True" Content="USB o Bluetooth" ToolTip="La app lo busca sola" Margin="0,0,8,8"/>
                 <RadioButton x:Name="rbPuerto" Style="{StaticResource Tab}" GroupName="modo" Content="Elegir el puerto" Margin="0,0,8,8"/>
@@ -373,6 +405,7 @@
                 <Button x:Name="btnElegirRegistro" Style="{StaticResource Btn}" Content="Elegir el archivo"/>
                 <TextBlock x:Name="txtRegistroElegido" Style="{StaticResource Mute}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Todavía no elegiste ninguno."/>
               </DockPanel>
+              <Button x:Name="btnConectarAsi" Style="{StaticResource Btn}" Content="Conectar así" HorizontalAlignment="Left" Margin="0,6,0,0"/>
             </StackPanel>
           </ContentControl>
 
@@ -382,7 +415,7 @@
                 <StackPanel Orientation="Horizontal"><Ellipse Width="9" Height="9" Fill="{{OK}}" VerticalAlignment="Center" Margin="0,1,10,0"/><TextBlock x:Name="txtConTitulo" Text="Conectado con el auto" Style="{StaticResource H2}" VerticalAlignment="Center"/></StackPanel>
                 <Button x:Name="btnConTecnico" Style="{StaticResource BtnLink}" Content="Ver lo técnico" HorizontalAlignment="Right" Margin="0,0,-6,0"/>
               </Grid>
-              <TextBlock x:Name="txtConVirtual" Foreground="{{WARN}}" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" Text="Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi."/>
+              <TextBlock x:Name="txtConVirtual" Foreground="{{WARN}}" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" Text="Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad, tocá «Conectar otro auto»."/>
               <TextBlock x:Name="txtConAviso" Foreground="{{WARN}}" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
               <TextBlock x:Name="txtConDetalle" Style="{StaticResource Mute}" FontSize="14" Margin="0,8,0,0" Visibility="Collapsed"/>
             </StackPanel>
@@ -404,8 +437,23 @@
                 <TextBlock x:Name="txtCompletoPaso" Style="{StaticResource Mute}" FontSize="14"/>
                 <ProgressBar x:Name="pbCompleto" Margin="0,8,0,8" Maximum="100"/>
               </StackPanel>
+              <Border x:Name="bxOtraVez" Background="{{HOV}}" CornerRadius="8" Padding="16,12" Margin="0,4,0,4" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock x:Name="txtOtraVez" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <WrapPanel Margin="0,10,0,0"><Button x:Name="btnOtraVezSi" Style="{StaticResource Btn}" Content="Sí, guardar otra vez" Margin="0,0,8,0"/><Button x:Name="btnOtraVezNo" Style="{StaticResource Btn}" Content="No"/></WrapPanel>
+                </StackPanel>
+              </Border>
+              <Border x:Name="bxGuardado" Background="{{OKT}}" BorderBrush="{{OK}}" BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,4,0,0" Visibility="Collapsed">
+                <DockPanel>
+                  <Button x:Name="btnRegistroMostrar" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar el archivo" VerticalAlignment="Center" Margin="16,0,0,0" Visibility="Collapsed"/>
+                  <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="26" Foreground="{{OK}}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Ya está guardado" FontSize="20" FontWeight="SemiBold" Foreground="{{OK}}"/>
+                    <TextBlock x:Name="txtGuardado" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
               <TextBlock x:Name="txtRegistroEstado" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="Collapsed"/>
-              <Button x:Name="btnRegistroMostrar" Style="{StaticResource BtnLink}" Content="Mostrar el archivo" HorizontalAlignment="Left" Margin="-6,2,0,0" Visibility="Collapsed"/>
               <StackPanel x:Name="bxCompleto" Visibility="Collapsed" Margin="0,14,0,0">
                 <DockPanel>
                   <TextBlock x:Name="txtCompletoIco" Style="{StaticResource Ico}" FontSize="20" Margin="0,2,12,0" VerticalAlignment="Top"/>
@@ -435,7 +483,7 @@
                 <StackPanel><TextBlock Text="Qué adaptador" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,2,0,0" Text="Recomendado: vLinker FS USB (o OBDLink EX). Los ELM327 baratos tipo «v2.1» suelen fallar."/></StackPanel>
                 <StackPanel><TextBlock Text="Si es USB y Windows no lo ve" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,2,0,0" Text="Instalá el driver del fabricante (FTDI) y volvé a probar. Si se corta seguido, probá con un hub USB en el medio: con algunas notebooks lo arregla."/></StackPanel>
                 <StackPanel><TextBlock Text="Para medir la carga de la batería" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,2,0,0" Text="Hacé la revisión con el motor en marcha. Para el resto alcanza con el contacto puesto."/></StackPanel>
-                <StackPanel><TextBlock Text="¿Todavía no tenés el adaptador?" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,2,0,0" Text="Tocá «Probar con un auto virtual» y mirá la app con autos de mentira."/></StackPanel>
+                <StackPanel><TextBlock Text="¿Todavía no tenés el adaptador?" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,2,0,0" Text="Tocá «Otras formas de conectar» y elegí «Auto virtual»: es un auto de mentira, para ver cómo anda la app."/></StackPanel>
               </c:Rejilla>
             </StackPanel>
           </ContentControl>
@@ -460,6 +508,7 @@
                   <TextBlock x:Name="txtResTitulo" Style="{StaticResource H1}" FontSize="36" LineHeight="41"/>
                 </DockPanel>
                 <TextBlock x:Name="txtResQue" Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                <DockPanel x:Name="bxResSin" Margin="0,7,0,0" HorizontalAlignment="Left"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" FontSize="15" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,8,0"/><TextBlock x:Name="txtResSin" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap"/></DockPanel>
               </StackPanel>
               <WrapPanel x:Name="wpResBotones" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
                 <Border Background="{{SRF}}" CornerRadius="6" Padding="4" Height="36" Margin="0,0,10,8">
@@ -486,7 +535,7 @@
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal" Margin="0,0,18,6" Background="Transparent" ToolTip="{Binding Detalle}">
                     <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" Margin="0,1,7,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Nombre}" FontSize="13.5" Foreground="{{INK2}}"/>
+                    <TextBlock Text="{Binding Nombre}" FontSize="14" Foreground="{{INK2}}"/>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -498,29 +547,35 @@
                 <TextBlock x:Name="txtModeloMotor" Style="{StaticResource Mute}" Margin="0,1,0,0"/>
                 <DockPanel x:Name="bxCualEs" Margin="0,3,0,0">
                   <TextBlock x:Name="txtCualEsIco" Style="{StaticResource Ico}" FontSize="14" Margin="0,2,7,0" VerticalAlignment="Top"/>
-                  <TextBlock x:Name="txtCualEs" FontSize="13.5" TextWrapping="Wrap" Foreground="{{MUTE}}"/>
+                  <TextBlock x:Name="txtCualEs" FontSize="14" TextWrapping="Wrap" Foreground="{{MUTE}}"/>
                 </DockPanel>
-                <TextBlock x:Name="txtImagenDe" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                <TextBlock x:Name="txtImagenDe" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
               </StackPanel>
               <Button x:Name="btnElegirModelo" Style="{StaticResource Btn}" Content="Cambiar el modelo" VerticalAlignment="Top"/>
             </c:Cabecera>
+            <Border x:Name="bxParece" Background="{{SRF}}" BorderBrush="{{ACC}}" BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,14,0,0" Visibility="Collapsed">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0"><Button x:Name="btnPareceSi" Style="{StaticResource BtnAcc}" Content="Sí" MinWidth="76" Margin="0,0,8,0"/><Button x:Name="btnPareceNo" Style="{StaticResource Btn}" Content="Elegir otro"/></StackPanel>
+                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="txtParece" Style="{StaticResource H2}"/><TextBlock Style="{StaticResource Mute}" Margin="0,2,0,0" Text="Lo dice el número de chasis, pero no es seguro. Si me lo confirmás, queda guardado para este auto."/></StackPanel>
+              </DockPanel>
+            </Border>
             <Border x:Name="bxElegir" Background="{{SRF}}" CornerRadius="8" Padding="18,16" Margin="0,14,0,0" Visibility="Collapsed">
               <StackPanel>
                 <TextBlock x:Name="txtElegirAyuda" TextWrapping="Wrap" Foreground="{{INK2}}" Text="Elegí el modelo y el motor. Lo guardo para este auto y la próxima vez lo reconozco solo."/>
                 <Grid Margin="0,12,0,0">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center"><WrapPanel>
-                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Marca" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMarca" Width="185"/></StackPanel>
-                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Modelo" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbModelo" Width="225" Tag="Elegí el modelo"/></StackPanel>
-                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Motor" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMotorModelo" Width="420" Tag="Primero elegí el modelo"/></StackPanel>
-                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Imagen del auto" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbForma" Width="420" ToolTip="Forma del auto en la imagen. Cambiala si, por ejemplo, es de cabina simple."/></StackPanel>
+                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Marca" FontSize="13.5" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMarca" Width="185"/></StackPanel>
+                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Modelo" FontSize="13.5" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbModelo" Width="225" Tag="Elegí el modelo"/></StackPanel>
+                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Motor" FontSize="13.5" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMotorModelo" Width="420" Tag="Primero elegí el modelo"/></StackPanel>
+                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Imagen del auto" FontSize="13.5" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbForma" Width="420" ToolTip="Forma del auto en la imagen. Cambiala si, por ejemplo, es de cabina simple."/></StackPanel>
                     </WrapPanel><StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                     <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" MinWidth="100" Margin="0,0,8,0"/>
                     <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" MinWidth="100"/>
                   </StackPanel></StackPanel>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
                     <Border Background="{StaticResource Halo}"><Image x:Name="imgElegir" Width="256" Height="144" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
-                    <TextBlock x:Name="txtElegirEs" Width="256" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="txtElegirEs" Width="256" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
                   </StackPanel>
                 </Grid>
               </StackPanel>
@@ -549,18 +604,23 @@
             <StackPanel>
               <TextBlock Text="Para el informe" Style="{StaticResource H2}"/>
               <Grid Margin="0,11,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="14"/><ColumnDefinition Width="190"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="14"/><ColumnDefinition Width="180"/><ColumnDefinition Width="14"/><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <StackPanel>
-                  <TextBlock Text="Patente (opcional)" FontSize="13.5" Foreground="{{MUTE}}"/>
+                  <TextBlock Text="Patente (opcional)" FontSize="14" Foreground="{{MUTE}}"/>
                   <TextBox x:Name="txtPatente" Style="{StaticResource Campo}" Margin="0,5,0,0" CharacterCasing="Upper" MaxLength="10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                  <TextBlock Text="Km del tablero (opcional)" FontSize="13.5" Foreground="{{MUTE}}"/>
+                  <TextBlock Text="Km del tablero (opcional)" FontSize="14" Foreground="{{MUTE}}"/>
                   <TextBox x:Name="txtKm" Style="{StaticResource Campo}" Margin="0,5,0,0" MaxLength="9"/>
                 </StackPanel>
                 <StackPanel Grid.Column="4">
-                  <TextBlock Text="Notas (opcional)" FontSize="13.5" Foreground="{{MUTE}}"/>
-                  <TextBox x:Name="txtNotas" Style="{StaticResource Campo}" Margin="0,5,0,0"/>
+                  <TextBlock Text="Qué usa" FontSize="14" Foreground="{{MUTE}}"/>
+                  <ComboBox x:Name="cbUsa" Margin="0,5,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="6" Margin="0,12,0,0">
+                  <TextBlock Text="Notas (opcional): lo que quieras recordar o avisar de este auto" FontSize="14" Foreground="{{MUTE}}"/>
+                  <TextBox x:Name="txtNotas" Style="{StaticResource Campo}" Margin="0,5,0,0" MaxLength="600"/>
                 </StackPanel>
               </Grid>
               <WrapPanel Margin="0,14,0,0">
@@ -650,9 +710,9 @@
                 <TextBlock Text="Qué falla, pieza por pieza" Style="{StaticResource H2}"/>
                 <TextBlock x:Name="txtPiezas" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
                 <WrapPanel x:Name="wpPiezasRef" Margin="0,10,0,0">
-                  <StackPanel Orientation="Horizontal" Margin="0,0,20,4"><Ellipse Width="8" Height="8" Fill="{{BAD}}" Margin="0,1,4,0" VerticalAlignment="Center"/><Ellipse Width="8" Height="8" Fill="{{WARN}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="El auto avisó una falla ahí" FontSize="13" Foreground="{{INK2}}"/></StackPanel>
-                  <StackPanel Orientation="Horizontal" Margin="0,0,20,4"><Ellipse Width="8" Height="8" Fill="{{OK}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="La controló y dio bien" FontSize="13" Foreground="{{INK2}}"/></StackPanel>
-                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Ellipse Width="8" Height="8" Fill="{{SOFT}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="No dijo nada de esa parte" FontSize="13" Foreground="{{INK2}}"/></StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,20,4"><Ellipse Width="8" Height="8" Fill="{{BAD}}" Margin="0,1,4,0" VerticalAlignment="Center"/><Ellipse Width="8" Height="8" Fill="{{WARN}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="El auto avisó una falla ahí" FontSize="13.5" Foreground="{{INK2}}"/></StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,20,4"><Ellipse Width="8" Height="8" Fill="{{OK}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="La controló y dio bien" FontSize="13.5" Foreground="{{INK2}}"/></StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Ellipse Width="8" Height="8" Fill="{{SOFT}}" Margin="0,1,8,0" VerticalAlignment="Center"/><TextBlock Text="No dijo nada de esa parte" FontSize="13.5" Foreground="{{INK2}}"/></StackPanel>
                 </WrapPanel>
                 <ItemsControl x:Name="icPiezas" Focusable="False">
                   <ItemsControl.ItemTemplate>
@@ -663,16 +723,16 @@
                           <ContentControl Visibility="{Binding VerDibujo}" Content="{Binding Dibujo}" Height="290" Focusable="False" Margin="0,0,24,0" VerticalAlignment="Top"/>
                           <StackPanel Visibility="{Binding VerSin}" Margin="0,2,24,0" VerticalAlignment="Top">
                             <TextBlock Text="Sin dibujo" FontWeight="SemiBold" Foreground="{{INK2}}"/>
-                            <TextBlock Text="{Binding Sin}" FontSize="13.5" TextWrapping="Wrap" Foreground="{{MUTE}}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Sin}" FontSize="14" TextWrapping="Wrap" Foreground="{{MUTE}}" Margin="0,3,0,0"/>
                           </StackPanel>
                           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,8,0"/><TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="13.5" FontWeight="SemiBold"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,8,0"/><TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="14" FontWeight="SemiBold"/></StackPanel>
                             <TextBlock Text="{Binding Titulo}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             <TextBlock Text="{Binding Donde}" Visibility="{Binding VerDonde}" Foreground="{Binding Tinta}" FontWeight="Medium" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                            <TextBlock Text="Lo que dijo el auto" FontSize="13.5" Foreground="{{SOFT}}" Margin="0,11,0,2"/>
+                            <TextBlock Text="Lo que dijo el auto" FontSize="14" Foreground="{{SOFT}}" Margin="0,11,0,2"/>
                             <TextBlock Text="{Binding Dice}" FontSize="14" TextWrapping="Wrap" Foreground="{{INK2}}" LineHeight="20"/>
                             <ContentControl Content="{Binding Barras}" Visibility="{Binding VerBarras}" HorizontalAlignment="Left" Margin="0,12,0,0" Focusable="False"/>
-                            <TextBlock Text="{Binding Nota}" Visibility="{Binding VerNota}" Style="{StaticResource Mute}" FontSize="13" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding Nota}" Visibility="{Binding VerNota}" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,10,0,0"/>
                             <Button Content="{Binding Boton}" Tag="{Binding Codigo}" Visibility="{Binding VerBoton}" Style="{StaticResource BtnLink}" HorizontalAlignment="Left" Margin="-6,8,0,0"/>
                           </StackPanel>
                         </Grid>
@@ -694,13 +754,13 @@
                       <StackPanel>
                         <ContentControl Content="{Binding Dibujo}" Height="160" Focusable="False"/>
                         <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,7,0"/><TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="13.5" FontWeight="Medium"/></StackPanel>
-                        <TextBlock Text="{Binding Dice}" Style="{StaticResource Mute}" FontSize="13" Margin="0,2,0,6"/>
+                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,7,0"/><TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="14" FontWeight="Medium"/></StackPanel>
+                        <TextBlock Text="{Binding Dice}" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,6"/>
                       </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="txtPiezasPie" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock x:Name="txtPiezasPie" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
               </StackPanel>
             </ContentControl>
             <ContentControl Style="{StaticResource Card}" Margin="0,20,0,0">
@@ -761,6 +821,7 @@
               <StackPanel x:Name="spDetalle" Grid.Row="1">
                 <TextBlock x:Name="txtDetCodigo" FontWeight="SemiBold" Foreground="{{ACC}}"/>
                 <TextBlock x:Name="txtDetTitulo" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,1,0,0" Text="Elegí un código para ver qué es"/>
+                <TextBlock x:Name="txtDetFrase" FontSize="15.5" Foreground="{{ACC}}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
                 <WrapPanel x:Name="wpDetChips" Margin="0,6,0,0"/>
                 <Button x:Name="btnDetFicha" Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" HorizontalAlignment="Left" Margin="-6,0,0,0" Visibility="Collapsed"/>
                 <TextBlock x:Name="txtDetQueEs" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,10,0,0" FontSize="15" LineHeight="22"/>
@@ -791,7 +852,7 @@
                 <TextBlock x:Name="txtKmTitulo" Style="{StaticResource H1}"/>
               </DockPanel>
               <TextBlock x:Name="txtKmDetalle" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" Margin="0,6,0,0"/>
-              <TextBlock x:Name="bxKmCerteza" TextWrapping="Wrap" FontSize="13.5" Foreground="{{MUTE}}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,5,0,0"><Run x:Name="txtKmCerteza"/></TextBlock>
+              <TextBlock x:Name="bxKmCerteza" TextWrapping="Wrap" FontSize="14" Foreground="{{MUTE}}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,5,0,0"><Run x:Name="txtKmCerteza"/></TextBlock>
             </StackPanel>
             <Button x:Name="btnKmAnotar" Style="{StaticResource Btn}" Content="Anotar los km del tablero" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="Collapsed"/>
           </c:Cabecera>
@@ -821,7 +882,7 @@
               <TextBlock x:Name="txtKmAvisos" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,5,0,0"/>
             </StackPanel>
           </ContentControl>
-          <TextBlock Style="{StaticResource Mute}" Margin="0,16,0,0" Text="Cada computadora del auto puede guardar los km por su cuenta. Si alguien baja los del tablero, las otras suelen quedar con los de verdad. Que todo coincida es buena señal, pero no lo prueba: hay equipos que los cambian en todas. Mirá también las facturas de service y la VTV."/>
+          <TextBlock Style="{StaticResource Mute}" Margin="0,16,0,0" Text="Cada computadora del auto puede guardar los km por su cuenta. Si alguien baja los del tablero, las otras suelen quedar con los de verdad. Que todo coincida es buena señal, pero no lo prueba: hay equipos que los cambian en todas."/>
         </StackPanel>
       </ScrollViewer>
 
@@ -844,8 +905,8 @@
                         <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Top" Margin="0,7,13,0"/>
                         <StackPanel>
                           <TextBlock Text="{Binding Nombre}" FontSize="15" FontWeight="SemiBold"/>
-                          <TextBlock Text="{Binding Estado}" FontSize="13.5" Foreground="{{MUTE}}"/>
-                          <TextBlock Text="{Binding Detalle}" FontSize="13.5" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding VerDetalle}"/>
+                          <TextBlock Text="{Binding Estado}" FontSize="14" Foreground="{{MUTE}}"/>
+                          <TextBlock Text="{Binding Detalle}" FontSize="14" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding VerDetalle}"/>
                           <Button Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" Tag="{Binding Ficha}" HorizontalAlignment="Left" Margin="-6,0,0,0" Visibility="{Binding VerFicha}"/>
                         </StackPanel>
                       </DockPanel>
@@ -1040,7 +1101,7 @@
                             <TextBlock Text="{Binding Icono}" Foreground="{Binding Tinta}" Style="{StaticResource Ico}" FontSize="15" Width="26" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             <StackPanel>
                               <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/>
-                              <TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="13.5" TextWrapping="Wrap"/>
+                              <TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontSize="14" TextWrapping="Wrap"/>
                             </StackPanel>
                           </DockPanel>
                         </Border>
@@ -1067,7 +1128,8 @@
         <c:Cabecera Minimo="200">
           <StackPanel>
             <TextBlock Text="Historial" Style="{StaticResource H1}"/>
-            <TextBlock x:Name="txtHistSub" Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap" Text="Los autos que revisaste. Quedan solo en esta compu."/>
+            <TextBlock x:Name="txtHistSub" Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap" Text="Los autos que revisaste. Quedan solo en esta compu, hasta que los borres."/>
+            <TextBlock x:Name="txtHistAviso" Foreground="{{OK}}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
           </StackPanel>
           <StackPanel x:Name="spHistBotones" VerticalAlignment="Top" Margin="0,2,0,0">
             <Button x:Name="btnHistCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta"/>
@@ -1133,7 +1195,7 @@
                           </Image>
                         </Border>
                         <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
-                        <TextBlock FontSize="13" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Pie, Mode=OneWay}"/><Run Text="{Binding Nota, Mode=OneWay}" Foreground="{{SOFT}}"/></TextBlock>
+                        <TextBlock FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Pie, Mode=OneWay}"/><Run Text="{Binding Nota, Mode=OneWay}" Foreground="{{SOFT}}"/></TextBlock>
                       </StackPanel>
                     </Button>
                   </DataTemplate>
@@ -1160,7 +1222,7 @@
               </DataGrid.Columns>
             </DataGrid>
             <TextBlock x:Name="txtArcaVacio" Style="{StaticResource Mute}" FontSize="14" Margin="10,56,10,0" Visibility="Collapsed" Text="No hay ninguna versión con esos filtros."/>
-            <TextBlock Grid.Row="1" Style="{StaticResource Mute}" FontSize="13" Margin="0,10,10,18" Text="Lista oficial de ARCA para Bienes Personales, período 2025. El valor es el fiscal, en pesos, y «Año» dice de cuándo es: no es el precio de mercado. Tocá el título de una columna para ordenar."/>
+            <TextBlock Grid.Row="1" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,10,10,18" Text="Lista oficial de ARCA para Bienes Personales, período 2025. El valor es el fiscal, en pesos, y «Año» dice de cuándo es: no es el precio de mercado. Tocá el título de una columna para ordenar."/>
           </Grid>
         </Grid>
         <!-- Un auto en grande: por dentro o la foto, sus motores y de qué tiene mala fama -->
@@ -1213,7 +1275,7 @@
                 </StackPanel>
               </ContentControl>
             </c:Rejilla>
-            <TextBlock x:Name="txtAutoDe" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,18,0,26"/>
+            <TextBlock x:Name="txtAutoDe" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,18,0,26"/>
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -1247,7 +1309,7 @@
                 <RadioButton x:Name="tabPiezaV" Tag="ok" Style="{StaticResource Tab}" GroupName="pieza" Content="Bien" Margin="0,0,8,8"/>
               </WrapPanel>
               <StackPanel x:Name="spPiezaPartes" Margin="0,6,0,0">
-                <TextBlock Text="Qué parte prender" FontSize="13.5" Foreground="{{MUTE}}" Margin="0,0,0,7"/>
+                <TextBlock Text="Qué parte prender" FontSize="14" Foreground="{{MUTE}}" Margin="0,0,0,7"/>
                 <WrapPanel x:Name="wpPiezaPartes"/>
               </StackPanel>
               <TextBlock x:Name="txtPiezaCodTit" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0"/>
@@ -1256,7 +1318,7 @@
                 <Button x:Name="btnPiezaAntes" Style="{StaticResource Btn}" Content="Anterior" Margin="0,0,8,0" MinWidth="100"/>
                 <Button x:Name="btnPiezaSigue" Style="{StaticResource Btn}" Content="Siguiente" MinWidth="100" HorizontalAlignment="Left"/>
               </DockPanel>
-              <TextBlock Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,14,0,26" Text="Es un muestrario: el color lo elegís vos, no es de ningún auto. Los dibujos son de ejemplo."/>
+              <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,14,0,26" Text="Es un muestrario: el color lo elegís vos, no es de ningún auto. Los dibujos son de ejemplo."/>
             </StackPanel>
           </ScrollViewer>
           <ScrollViewer x:Name="svMuestra" Grid.Column="2" Margin="10,0,-22,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1279,14 +1341,14 @@
                         <Image Source="{Binding Foto}" Width="{Binding Tag, ElementName=icMuestra}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <StackPanel VerticalAlignment="Center" Margin="10,0,0,0">
                           <TextBlock Text="{Binding Titulo}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                          <TextBlock Text="{Binding Pie}" FontSize="13" Foreground="{{MUTE}}"/>
+                          <TextBlock Text="{Binding Pie}" FontSize="13.5" Foreground="{{MUTE}}"/>
                         </StackPanel>
                       </DockPanel>
                     </Button>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock x:Name="txtMuestraFalta" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="2,6,6,18"/>
+              <TextBlock x:Name="txtMuestraFalta" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="2,6,6,18"/>
             </StackPanel>
           </ScrollViewer>
         </Grid>
@@ -1324,9 +1386,9 @@
                     <StackPanel>
                       <Border Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
                       <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                      <TextBlock Text="{Binding Pie}" FontSize="13" Foreground="{{MUTE}}" TextWrapping="Wrap"/>
-                      <TextBlock Text="{Binding Corta}" FontSize="13.5" FontWeight="Medium" Foreground="{{WARN}}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                      <TextBlock Text="Casi todos los casos son de otros países" FontSize="13" Foreground="{{SOFT}}" Margin="0,1,0,0" Visibility="{Binding VerAfuera}"/>
+                      <TextBlock Text="{Binding Pie}" FontSize="13.5" Foreground="{{MUTE}}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Corta}" FontSize="14" FontWeight="Medium" Foreground="{{WARN}}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                      <TextBlock Text="Casi todos los casos son de otros países" FontSize="13.5" Foreground="{{SOFT}}" Margin="0,1,0,0" Visibility="{Binding VerAfuera}"/>
                     </StackPanel>
                   </Button>
                 </DataTemplate>
@@ -1352,7 +1414,7 @@
             <c:Rejilla Minimo="380" Aire="40" Maximo="2" Margin="0,10,0,0">
               <StackPanel VerticalAlignment="Center">
                 <ContentControl x:Name="imgFama" Height="300" Focusable="False"/>
-                <TextBlock x:Name="txtFamaSilueta" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" Text="Todavía no tengo la imagen de este modelo: es una silueta."/>
+                <TextBlock x:Name="txtFamaSilueta" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,4,0,0" Text="Todavía no tengo la imagen de este modelo: es una silueta."/>
               </StackPanel>
               <StackPanel VerticalAlignment="Center">
                 <Border Width="42" Height="3" CornerRadius="1.5" Background="{{WARN}}" HorizontalAlignment="Left" Margin="0,0,0,11"/>
@@ -1376,7 +1438,7 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource BtnSm}" Content="{Binding Nombre}" Tag="{Binding Enlace}" ToolTip="{Binding Enlace}" Margin="0,0,8,8"/></DataTemplate></ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock x:Name="txtFamaRevisado" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  <TextBlock x:Name="txtFamaRevisado" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
               </ContentControl>
             </c:Rejilla>
@@ -1389,7 +1451,7 @@
                 </ItemsControl>
               </StackPanel>
             </ContentControl>
-            <TextBlock Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. La parte prendida es solo para ubicarse. No cambia lo que dice «Revisar auto usado» y no reemplaza a un mecánico."/>
+            <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. La parte prendida es solo para ubicarse. No cambia lo que dice «Revisar auto usado» y no reemplaza a un mecánico."/>
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -1432,42 +1494,6 @@
           </ContentControl>
           <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
             <StackPanel>
-              <TextBlock Text="Licencia" Style="{StaticResource H2}"/>
-              <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="McKay CarScan es software libre, con licencia GPL-3.0. Copyright (c) 2026 PDC. Muestra lo que informan las computadoras del auto y no reemplaza la revisión de un mecánico. No está afiliada a Microsoft ni a ninguna marca de autos."/>
-              <WrapPanel Margin="0,13,0,0">
-                <Button x:Name="btnLicencia" Style="{StaticResource Btn}" Content="Leer la licencia" Margin="0,0,8,8"/>
-                <Button x:Name="btnAtribuciones" Style="{StaticResource Btn}" Content="Créditos completos, uno por uno" Margin="0,0,0,8"/>
-              </WrapPanel>
-            </StackPanel>
-          </ContentControl>
-          <ItemsControl x:Name="icCreditos" Focusable="False">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource H2}"/>
-                    <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <Grid Margin="0,11,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,20,0">
-                              <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                              <TextBlock Text="{Binding Que}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding Licencia}" FontSize="13" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="{Binding VerLicencia}"/>
-                            <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"/>
-                          </Grid>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </ContentControl>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
-            <StackPanel>
               <DockPanel>
                 <Button x:Name="btnRegistroVer" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar" VerticalAlignment="Top" MinWidth="96"/>
                 <StackPanel Margin="0,0,24,0">
@@ -1481,13 +1507,59 @@
                   <Button x:Name="btnRegistroCopiar" Style="{StaticResource Btn}" Content="Copiar" Margin="0,0,8,8"/>
                   <Button x:Name="btnRegistroCopias" Style="{StaticResource Btn}" Content="Copias automáticas" Margin="0,0,0,8" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
                 </WrapPanel>
-                <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,4,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13"/>
+                <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,4,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13.5"/>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+          <!-- Créditos: todo en una caja, y lo de terceros atrás de «Ver licencias» -->
+          <ContentControl x:Name="cdCreditos" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+              <TextBlock Text="Créditos" Style="{StaticResource H2}"/>
+              <TextBlock x:Name="txtCreditos" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{{INK2}}" FontSize="15" LineHeight="23" Text="McKay CarScan · © 2026 PDC. Gratuito y hecho para ayudar: para que cualquiera pueda revisar un auto usado sin saber de mecánica. No reemplaza la revisión de un mecánico."/>
+              <WrapPanel Margin="0,14,0,0">
+                <Button x:Name="btnPagina" Style="{StaticResource Btn}" Content="Página" IsEnabled="False" Margin="0,0,8,8" ToolTip="Todavía no está" ToolTipService.ShowOnDisabled="True"/>
+                <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" IsEnabled="False" Margin="0,0,8,8" ToolTip="Todavía no está" ToolTipService.ShowOnDisabled="True"/>
+                <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias" Margin="0,0,0,8"/>
+              </WrapPanel>
+              <StackPanel x:Name="spLicencias" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" Text="McKay CarScan es software libre, con licencia GPL-3.0. No está afiliada a Microsoft ni a ninguna marca de autos. Abajo están los datos, las imágenes y los programas de otros que usa, cada uno con su licencia."/>
+                <WrapPanel Margin="0,13,0,0">
+                  <Button x:Name="btnLicencia" Style="{StaticResource Btn}" Content="Leer la licencia" Margin="0,0,8,8"/>
+                  <Button x:Name="btnAtribuciones" Style="{StaticResource Btn}" Content="Créditos completos, uno por uno" Margin="0,0,0,8"/>
+                </WrapPanel>
+          <ItemsControl x:Name="icCreditos" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,16,0,0">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource H2}"/>
+                    <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid Margin="0,11,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,20,0">
+                              <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                              <TextBlock Text="{Binding Que}" Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Licencia}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="{Binding VerLicencia}"/>
+                            <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"/>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
               </StackPanel>
             </StackPanel>
           </ContentControl>
         </StackPanel>
       </ScrollViewer>
     </Grid>
+    </DockPanel>
 
     <!-- ============ ALGO FALLÓ EN LA APP ============ -->
     <Border x:Name="bxErrorApp" Grid.Row="1" Grid.Column="1" Background="{{SRF}}" BorderBrush="{{BAD}}" BorderThickness="1" CornerRadius="8" Padding="16,12" MaxWidth="700" Margin="24" VerticalAlignment="Bottom" Visibility="Collapsed" Panel.ZIndex="8">
@@ -1522,8 +1594,8 @@
                   <DataTemplate>
                     <StackPanel Margin="0,10,0,0">
                       <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                      <TextBlock Text="{Binding Que}" Foreground="{{INK2}}" FontSize="13.5" TextWrapping="Wrap"/>
-                      <WrapPanel><TextBlock Text="{Binding Cuando}" Foreground="{{MUTE}}" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/><Button Style="{StaticResource LinkFicha}" Content="Abrir la página" Tag="{Binding Enlace}"/></WrapPanel>
+                      <TextBlock Text="{Binding Que}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap"/>
+                      <WrapPanel><TextBlock Text="{Binding Cuando}" Foreground="{{MUTE}}" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,10,0"/><Button Style="{StaticResource LinkFicha}" Content="Abrir la página" Tag="{Binding Enlace}"/></WrapPanel>
                     </StackPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
