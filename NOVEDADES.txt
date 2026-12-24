@@ -1,5 +1,6 @@
-0.15.0
+0.15.1
 - Diseño nuevo: el auto se ve por dentro, con cada pieza en su lugar. Lo que el auto controló y dio bien va en verde; lo que falla, en ámbar o en rojo.
+- Terminaciones: las ruedas y el borde de abajo de los autos quedan limpios, y mejores tamaños, márgenes y textos en todas las pantallas.
 - Logo nuevo, con los faros que dicen qué está pasando, y una pantalla mientras abre.
 - Informe nuevo, en una sola hoja.
 - Mala fama suma cuatro: Peugeot 307 y Citroën C4 por la dirección, DS 3 1.2 por la correa y Mini Cooper S por la cadena.

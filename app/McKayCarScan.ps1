@@ -638,10 +638,10 @@ function Show-Modelo($rv) {
     $ui.txtModeloMotor.Visibility = if ($ui.txtModeloMotor.Text) { 'Visible' } else { 'Collapsed' }
 }
 # «1.8 (2ZR-FE) o 2.0 (3ZR-FE), nafta · 4 cilindros en línea»: lo que tienen en común se dice una sola vez
-function Join-Motores([string[]]$Lista) {
+function Join-Motores([string[]]$Lista, [string]$O = ' o ', [string]$Antes = ', ') {
     $l = @($Lista | ForEach-Object { if ($_ -match '^(.+?) ((?:nafta|diésel) · .+)$') { , @($Matches[1], $Matches[2]) } })
-    if ($l.Count -ne $Lista.Count -or @($l | ForEach-Object { $_[1] } | Select-Object -Unique).Count -ne 1) { return $Lista -join ' o ' }
-    "$(@($l | ForEach-Object { $_[0] } | Select-Object -Unique) -join ' o '), $($l[0][1])"
+    if ($l.Count -ne $Lista.Count -or @($l | ForEach-Object { $_[1] } | Select-Object -Unique).Count -ne 1) { return $Lista -join $O }
+    "$(@($l | ForEach-Object { $_[0] } | Select-Object -Unique) -join $O)$Antes$($l[0][1])"
 }
 function Update-ListaModelos {
     $ui.cbModelo.Items.Clear(); $ui.cbMotorModelo.Items.Clear()
@@ -1150,7 +1150,7 @@ function New-Tiles($Ver) {
     $ui.ugVivo.Children.Clear()
     $script:Tiles = @{}
     foreach ($idPid in $Ver) {
-        $marco = New-Object System.Windows.Controls.Border; $marco.BorderBrush = New-Pincel $Pal.LINE; $marco.BorderThickness = '0,1,0,0'; $marco.Padding = '0,12,0,10'
+        $marco = New-Object System.Windows.Controls.Border; $marco.BorderBrush = New-Pincel $Pal.LINE; $marco.BorderThickness = '0,1,0,0'; $marco.Padding = '0,12,0,12'
         $sp = New-Object System.Windows.Controls.StackPanel
         $dk = New-Object System.Windows.Controls.DockPanel
         $chipT = New-Object System.Windows.Controls.TextBlock; $chipT.FontSize = 14; $chipT.FontWeight = 'SemiBold'; $chipT.Visibility = 'Collapsed'; $chipT.Margin = '10,0,0,0'
@@ -1256,13 +1256,17 @@ function Set-Marca([string]$Donde, [string]$Texto) { $ui[$Donde].Text = $Texto; 
 function Show-PiezaBateria([string]$N) { if ($script:BatPiezaDe -ne $N) { $script:BatPiezaDe = $N; $ui.ccBatPieza.Content = [McKayCarScan.AutoPorDentro]::PiezaSuelta('bateria', 'todo', $N, 1) } }
 $script:BatPiezaDe = '-'
 $ui.ccBateria.Content = $GraficoBateria
+function Set-LugarBateria {
+    $hay = $ui.ccBateria.Visibility -eq 'Visible' -or $ui.ugBateria.Visibility -eq 'Visible'
+    $ui.spBatDatos.Visibility = if ($hay) { 'Visible' } else { 'Collapsed' }; $ui.rjBateria.Maximo = if ($hay) { 2 } else { 1 }; $ui.ccBatPieza.Height = if ($hay) { 300 } else { 380 }
+}
 function Reset-Bateria {
     $ui.bxBateria.Visibility = 'Collapsed'
     $ui.txtBatTitulo.Text = 'Batería al arrancar'; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK; Set-Marca 'txtBatMarca' ''
     $ui.txtBatTexto.Text = $InstruccionesBateria; $ui.txtBatCerteza.Visibility = 'Collapsed'
     foreach ($x in 'txtBatPaso', 'pbBateria', 'ccBateria', 'ugBateria', 'btnBatFicha') { $ui[$x].Visibility = 'Collapsed' }
     $ui.btnBatEmpezar.Content = 'Empezar la prueba'
-    Show-PiezaBateria 'info'; Set-VistaVivo
+    Show-PiezaBateria 'info'; Set-LugarBateria; Set-VistaVivo
 }
 Reset-Bateria
 $ui.btnBateria.Add_Click({ if ($script:TareaManejo) { return }; $ui.bxBateria.Visibility = 'Visible'; Set-VistaVivo; $ui.svVivo.ScrollToTop() })
@@ -1271,7 +1275,7 @@ function Show-BateriaMidiendo($T) {
     $ya = $T.Paso -like '¡Ahora!*'
     $ui.txtBatPaso.Foreground = New-Pincel $(if ($ya) { $Pal.WARN } else { $Pal.INK })
     $p = $Ses.BateriaMidiendo
-    if ($p) { $GraficoBateria.Poner($p); $ui.ccBateria.Visibility = 'Visible' }
+    if ($p) { $GraficoBateria.Poner($p); $ui.ccBateria.Visibility = 'Visible'; Set-LugarBateria }
 }
 function Show-Bateria($p) {
     $n = Get-Nivel $p.Nivel
@@ -1283,7 +1287,7 @@ function Show-Bateria($p) {
     $v = { param($x) if ([double]::IsNaN($x)) { '—' } else { "$($x.ToString('N1', $es)) V" } }
     $ui.txtBatAntes.Text = & $v $p.Reposo; $ui.txtBatAbajo.Text = & $v $p.Sostenida; $ui.txtBatDespues.Text = & $v $p.Despues
     $ui.txtBatAbajo.Foreground = New-Pincel $(if ($p.Nivel -eq 'info') { $Pal.INK } else { $n.Tinta })
-    $ui.ugBateria.Visibility = 'Visible'; $ui.btnBatFicha.Visibility = 'Visible'; $ui.btnBatEmpezar.Content = 'Repetir la prueba'
+    $ui.ugBateria.Visibility = 'Visible'; $ui.btnBatFicha.Visibility = 'Visible'; $ui.btnBatEmpezar.Content = 'Repetir la prueba'; Set-LugarBateria
 }
 $ui.btnBatEmpezar.Add_Click({
     if ($script:Tarea -and $script:Tarea.Bateria) { $script:Tarea.T.Cancelada = $true; $ui.btnBatEmpezar.IsEnabled = $false; return }
@@ -1294,8 +1298,8 @@ $ui.btnBatEmpezar.Add_Click({
     Start-Tarea ($Ses.ProbarBateria()) $ui.txtBatPaso $ui.pbBateria {
         param($t)
         $ui.txtBatPaso.Visibility = 'Collapsed'; $ui.btnBatEmpezar.Content = 'Empezar la prueba'
-        if ($t.Error) { $ui.txtBatTexto.Text = $t.Error; $ui.ccBateria.Visibility = 'Collapsed'; return }
-        if (-not $t.Resultado) { $ui.txtBatTexto.Text = "Prueba cancelada. $InstruccionesBateria"; $ui.ccBateria.Visibility = 'Collapsed'; return }
+        if ($t.Error) { $ui.txtBatTexto.Text = $t.Error; $ui.ccBateria.Visibility = 'Collapsed'; Set-LugarBateria; return }
+        if (-not $t.Resultado) { $ui.txtBatTexto.Text = "Prueba cancelada. $InstruccionesBateria"; $ui.ccBateria.Visibility = 'Collapsed'; Set-LugarBateria; return }
         Show-Bateria $t.Resultado
         if ($Ses.Ultima) { Show-Revision $Ses.Ultima }
     }
@@ -1307,7 +1311,7 @@ $ui.btnBatEmpezar.Add_Click({
 function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
     Set-Marca 'txtManejoMarca' $(if ($r.EsRegistro) { if ($r.EsSimulado) { 'Registro de auto virtual' } else { 'Registro guardado' } } elseif ($r.EsVirtual) { 'Prueba con auto virtual' } else { '' })
-    $ui.txtManejoTitulo.Text = $r.ResultadoTexto
+    $ui.bxManejo.Margin = '0,0,0,16'; $ui.txtManejoTitulo.Text = $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtManejoEstado.Text = [string]::Format($es, '{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}', [object[]]@($r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' })))
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = Join-Unidad $h.Titulo; Detalle = $h.Detalle; Tinta = $n.Tinta; VerCerteza = 'Collapsed' } })
@@ -1375,7 +1379,7 @@ $ui.btnGrabar.Add_Click({
     $script:TareaManejo = $Ses.ManejoIniciar($(if ($script:Revision) { $script:Revision.Patente } else { (Get-DatosNuevos).Patente }))
     $RelojVivo.Start()
     $ui.bxBateria.Visibility = 'Collapsed'; $ui.bxManejo.Visibility = 'Visible'; foreach ($x in 'btnManejoCerrar', 'btnManejoOtra') { $ui[$x].Visibility = 'Collapsed' }; $ui.ugManejo.Children.Clear(); Set-VistaVivo; $ui.svVivo.ScrollToTop()
-    $ui.txtManejoTitulo.Text = 'Prueba de manejo'; Set-Marca 'txtManejoMarca' ''; $ui.btnVivo.Visibility = 'Collapsed'
+    $ui.bxManejo.Margin = '0,12,0,16'; $ui.txtManejoTitulo.Text = 'Prueba de manejo'; Set-Marca 'txtManejoMarca' ''; $ui.btnVivo.Visibility = 'Collapsed'
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar». No cierres la tapa de la notebook: se suspende y se corta.'
     $ui.icManejo.ItemsSource = $null
@@ -1401,7 +1405,7 @@ function Update-Ficha($rv) {
     $ui.icFicha.ItemsSource = @(
         if ($rv.Patente) { Dato 'Patente' $rv.Patente }
         Dato 'Año' $(if ($rv.AnioModelo) { $rv.AnioModelo } else { $na })
-        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles))" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
+        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles) "`no " "`n")" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
         Dato 'Combustible' $(if ($rv.Combustible) { $rv.Combustible } else { $na })
         Dato 'Número de chasis' $(if ($rv.Vin) { $rv.Vin } else { $na })
         Dato 'Kilómetros' $(if ([double]::IsNaN($rv.Km.Referencia)) { 'El auto no los informa' } else { "$($rv.Km.Referencia.ToString('N0', $es)) km" })
@@ -1535,7 +1539,7 @@ function Show-AutoGrande([string]$Id) {
     $ui.txtAutoTitulo.Text = "$($a.EsMarca) $($a.EsModelo)"; $ui.txtAutoPie.Text = (@($(if ($a.EsDesde -ge 1900) { $a.AniosTexto }), $a.EsNota) | Where-Object { $_ }) -join ' · '
     # Los motores de la lista de la app que se vendieron en esos años
     $m = @([McKayCarScan.Modelos]::MotoresDe($a.EsMarca, $a.EsModelo) | Where-Object { $q = $_.Anios.Replace('hoy', '2100').Split('-'); $d = 0; $h = 0; [void][int]::TryParse($q[0], [ref]$d); [void][int]::TryParse($q[-1], [ref]$h); $a.EsDesde -lt 1900 -or ($d -le $a.EsHasta -and $h -ge $a.EsDesde) })
-    $ui.txtAutoMotores.Text = if ($m.Count) { (@($m | ForEach-Object { "$($_.Texto) ($($_.Anios.Replace('-', ' a ')))" } | Select-Object -Unique) -join "`n") } else { 'No los tengo cargados todavía.' }
+    $ui.txtAutoMotores.Text = if ($m.Count) { (@($m | ForEach-Object { "$($_.Texto -replace ' en línea' -replace '(nafta|diésel)( · .+?) · turbo$', '$1 turbo$2') · $($_.Anios.Replace('-', ' a '))" } | Select-Object -Unique) -join "`n") } else { 'No los tengo cargados todavía.' }
     $f = @([McKayCarScan.MalaFama]::Todos | Where-Object { $_.Marca -eq $a.EsMarca -and $_.Modelo -eq $a.EsModelo -and ($a.EsDesde -lt 1900 -or ($_.Desde -le $a.EsHasta -and $_.Hasta -ge $a.EsDesde)) })
     $ui.icAutoFama.ItemsSource = $f
     $ui.txtAutoFama.Text = if ($f.Count) { 'Lo cuentan dueños, talleres y prensa. No quiere decir que el que vas a ver lo tenga.' } else { 'No está en la lista. No quiere decir que sea bueno: puede ser que no haya encontrado nada.' }

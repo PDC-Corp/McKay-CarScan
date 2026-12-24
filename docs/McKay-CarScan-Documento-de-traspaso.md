@@ -4,7 +4,7 @@ Este documento es para quien siga trabajando en la app, sea una persona o Claude
 
 ## Qué es
 
-McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, tiene diseño propio desde la 0.15.0 y **solo lee**: no borra errores ni modifica nada del auto.
+McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, tiene diseño propio desde la 0.15.1 y **solo lee**: no borra errores ni modifica nada del auto.
 
 - Repositorio: `PDC-Corp/McKay-CarScan`, público, licencia GPL-3.0.
 - Por ahora es solo un `.exe` para la PC de Juan. No va a la Store ni tiene página.
@@ -277,6 +277,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - Peugeot 307 y Citroën C4, dirección que se pone dura (`direccion`, con casos de acá); DS 3 1.2, correa bañada en aceite (`correa-ds`, contado afuera); Mini Cooper S de 2007 a 2010, cadena y bomba de nafta (`mini`, contado afuera). Son 32 fallas y 86 tarjetas (71 autos).
   - Se sumó el Mini Cooper S a `motores.tsv`, con sus cuatro motores. Al C4 Lounge, Cactus y Picasso no les toca el aviso de la dirección.
 - **0.15.0 — Diseño nuevo, «Por dentro» (rama `diseno-2`, sale de `mala-fama-4`):** elegido por Juan entre cuatro modelos. Menú a la izquierda, sin relojes.
+- **0.15.1 — Terminaciones (misma rama `diseno-2`):** revisión visual pantalla por pantalla. El recorte de los autos de Carimagery sale por lo opaco (`recorte` en `herramientas/autos/por_dentro.py`): antes la sombra del piso dejaba el borde de abajo y las ruedas dentados. Buscador fijo en el medio (`AlMedio` en Vista.cs). Las páginas con lista llegan hasta el borde de la ventana. «Datos en vivo» entra entero en una pantalla. Los motores posibles se dicen una sola vez (`Join-Motores`).
   - **El auto por dentro** (`Vista.cs`): contorno transparente con las piezas en su lugar. Cada auto tiene cuatro archivos: la foto, el recorte (`-m.png`), el contorno (`-d.jpg`) y los chicos de `mini/`. Los hace `herramientas/autos/por_dentro.py`; dónde va cada pieza, `lugares.py` (`autos-dentro.tsv` y `autos-ci-dentro.tsv`).
   - **Colores:** verde solo si el auto lo controló y dio bien, en partes chicas; ámbar o rojo si avisó algo; apagado si no se pudo leer. **Un código tiene un solo color en toda la app:** sale de `Piezas.Niveles` (dibujo, lista, detalle e informe).
   - **Carteles:** lo más grave siempre tiene el suyo. `Vista` busca el tamaño y el orden para que no se pisen, las líneas no se crucen ni pasen por arriba de otro punto. Si no entran, primero se callan los que están bien y, si tampoco, van abajo en una fila.

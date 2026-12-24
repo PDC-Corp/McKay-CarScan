@@ -894,9 +894,10 @@
             </c:Cabecera>
             <TextBlock x:Name="txtBatPaso" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,16,0,0" Visibility="Collapsed"/>
             <ProgressBar x:Name="pbBateria" Margin="0,12,0,0" Maximum="100" Visibility="Collapsed"/>
-            <c:Rejilla Minimo="330" Aire="30" Maximo="2" Margin="0,16,0,0">
-              <ContentControl x:Name="ccBatPieza" Height="300" Focusable="False"/>
-              <StackPanel VerticalAlignment="Center">
+            <!-- Hasta que haya algo medido, la batería va sola en el medio -->
+            <c:Rejilla x:Name="rjBateria" Minimo="330" Aire="30" Maximo="1" Margin="0,16,0,0">
+              <ContentControl x:Name="ccBatPieza" Height="380" Focusable="False"/>
+              <StackPanel x:Name="spBatDatos" VerticalAlignment="Center" Visibility="Collapsed">
                 <ContentControl x:Name="ccBateria" Focusable="False" Visibility="Collapsed"/>
                 <Border x:Name="ugBateria" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,16,0,0" Visibility="Collapsed">
                   <UniformGrid Rows="1">
