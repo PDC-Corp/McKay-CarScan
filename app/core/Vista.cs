@@ -645,6 +645,16 @@ namespace McKayCarScan
             foreach (var x in Siempre) { var l = Lugar(im, x); var s = l == null || l.Length < 3 || im.Lugares.Count == 0 ? null : Dibujos.PiezaEntera(x == "motor" ? "motor-l4" : x == "escape" ? "escape2" : x); if (s != null) v.Pieza(s, l, 1, ""); }
             v.Suavizar(0.7); Carroceria(v, im, false); return v;
         }
+        // Revisar, antes de leer un auto: qué mira la app, cada cosa en su lugar
+        static readonly string[][] Mira = { new[] { "c-frenos", "Frenos", "Fallas guardadas" }, new[] { "motor", "Motor", "Fallas, temperatura y mezcla" }, new[] { "c-tablero", "Kilómetros", "Si todos coinciden" }, new[] { "bateria", "Batería", "Si carga bien" }, new[] { "escape", "Escape", "Sondas y catalizador" }, new[] { "caja", "Caja", "Fallas guardadas" } };
+        public static Vista Revisa(string id)
+        {
+            var im = Imagenes.Buscar(id); var v = Nueva(im, false); if (v == null) return null;
+            foreach (var x in Siempre) { var l = Lugar(im, x); var s = l == null || l.Length < 3 ? null : Dibujos.PiezaEntera(x == "motor" ? "motor-l4" : x == "escape" ? "escape2" : x); if (s != null) v.Pieza(s, l, 1, ""); }
+            v.Suavizar(0.85); Carroceria(v, im, false); v.AnchoCartel = 170;
+            foreach (var x in Mira) { var l = Lugar(im, x[0]); if (l != null) v.Rotular(new Point(l[0], l[1]), x[1], x[2], "#FFFFFF", false, "", false); }
+            return v;
+        }
         // Inicio: dónde se enchufa el adaptador
         public static Vista Adaptador(string id)
         {

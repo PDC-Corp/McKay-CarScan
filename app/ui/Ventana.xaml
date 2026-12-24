@@ -691,6 +691,8 @@
               </c:Rejilla>
             </ContentControl>
           </StackPanel>
+          <!-- Antes de leer un auto: qué va a mirar -->
+          <ContentControl x:Name="ccRevisa" Height="330" Focusable="False" Margin="0,24,0,0"/>
         </StackPanel>
       </ScrollViewer>
 
@@ -714,13 +716,13 @@
           </Grid>
           <ContentControl x:Name="ccErrVacio" Style="{StaticResource Vacio}" Grid.ColumnSpan="3" Tag="Todavía no se leyó ningún auto" Margin="0,0,0,40">
             <StackPanel>
-              <TextBlock x:Name="txtSinCodigos" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Conectá el adaptador y hacé una revisión, o buscá un código arriba (Ctrl K)."/>
+              <TextBlock x:Name="txtSinCodigos" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Conectá el adaptador y hacé una revisión, o buscá un código arriba (Ctrl&#160;K)."/>
               <Button x:Name="btnErrConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" HorizontalAlignment="Center" Margin="0,18,0,0"/>
             </StackPanel>
           </ContentControl>
           <!-- La pieza de la que habla el código y su explicación: una abajo de la otra o, si hay lugar, al costado (ver Set-DisenoErrores) -->
-          <ScrollViewer x:Name="svDetalle" Grid.Column="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-            <Grid x:Name="gdDetalle" Margin="0,0,18,0">
+          <ScrollViewer x:Name="svDetalle" Grid.Column="2" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" Margin="0,0,-32,0">
+            <Grid x:Name="gdDetalle" Margin="0,0,32,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <ContentControl x:Name="ccDetPieza" Height="270" Focusable="False" VerticalAlignment="Top" Margin="0,0,0,8"/>
@@ -1037,8 +1039,8 @@
             <Button x:Name="btnHistCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta"/>
           </StackPanel>
         </c:Cabecera>
-        <ScrollViewer x:Name="cdHist" Grid.Row="1" Margin="0,18,0,0" VerticalScrollBarVisibility="Auto">
-          <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False" Margin="0,0,18,0"/>
+        <ScrollViewer x:Name="cdHist" Grid.Row="1" Margin="0,18,-32,0" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False" Margin="0,0,32,0"/>
         </ScrollViewer>
         <ContentControl x:Name="spHistVacio" Grid.Row="1" Style="{StaticResource Vacio}" Tag="Todavía no revisaste ningún auto" Margin="0,0,0,40">
           <StackPanel>
@@ -1077,8 +1079,8 @@
               <Button x:Name="btnAutosLimpiar" Style="{StaticResource BtnLink}" Content="Quitar filtros" VerticalAlignment="Center" Margin="2,0,0,8" Visibility="Collapsed"/>
             </WrapPanel>
           </DockPanel>
-          <ScrollViewer x:Name="svFotos" Grid.Row="2" Margin="-9,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="0,0,8,0">
+          <ScrollViewer x:Name="svFotos" Grid.Row="2" Margin="-9,0,-22,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,23,0">
               <ItemsControl x:Name="icAutos" Focusable="False">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="206" Aire="8" Maximo="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -1128,8 +1130,8 @@
           </Grid>
         </Grid>
         <!-- Un auto en grande: por dentro o la foto, sus motores y de qué tiene mala fama -->
-        <ScrollViewer x:Name="svAuto" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="0,0,18,0">
+        <ScrollViewer x:Name="svAuto" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,0,-22,0">
+          <StackPanel Margin="0,0,32,0">
             <DockPanel>
               <Button x:Name="btnAutoVolver" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" HorizontalAlignment="Left" Margin="-6,-6,0,2">
                 <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE76B;" FontSize="15" Margin="0,0,5,0"/><TextBlock Text="Todos los autos" VerticalAlignment="Center"/></StackPanel>
@@ -1223,8 +1225,8 @@
               <TextBlock Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,14,0,10" Text="Es un muestrario: el color lo elegís vos, no es de ningún auto. Los dibujos son de ejemplo."/>
             </StackPanel>
           </ScrollViewer>
-          <ScrollViewer x:Name="svMuestra" Grid.Column="2" Margin="10,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="0,0,14,0">
+          <ScrollViewer x:Name="svMuestra" Grid.Column="2" Margin="10,0,-22,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,28,0">
               <ItemsControl x:Name="icMuestra" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
@@ -1279,8 +1281,8 @@
             <ComboBox x:Name="cbFamaMarca" Width="180" Margin="0,0,8,8"/>
             <Button x:Name="btnFamaLimpiar" Style="{StaticResource BtnLink}" Content="Quitar filtros" VerticalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed"/>
           </WrapPanel>
-          <ScrollViewer x:Name="svFamaLista" Grid.Row="2" Margin="-9,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="icFama" Focusable="False" Margin="0,0,8,0">
+          <ScrollViewer x:Name="svFamaLista" Grid.Row="2" Margin="-9,0,-22,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="icFama" Focusable="False" Margin="0,0,23,0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="256" Aire="8" Maximo="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -1298,8 +1300,8 @@
             </ItemsControl>
           </ScrollViewer>
         </Grid>
-        <ScrollViewer x:Name="svFama" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="0,0,18,0">
+        <ScrollViewer x:Name="svFama" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,0,-22,0">
+          <StackPanel Margin="0,0,32,0">
             <Button x:Name="btnFamaVolver" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" HorizontalAlignment="Left" Margin="-6,-6,0,2">
               <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE76B;" FontSize="15" Margin="0,0,5,0"/><TextBlock x:Name="txtFamaVolver" Text="Volver a todos" VerticalAlignment="Center"/></StackPanel>
             </Button>

@@ -9,7 +9,7 @@ def nominales(q):
     m,b,a,f,t,c,e,r=[np.array(q[k]) for k in('motor','bateria','airbag','frenos','tanque','caja','escape','red')]; s=t[0]-m[0]; P=lambda p,dx,dy,w:(p[0]+dx*s,p[1]+dy*s,w*s)
     return [('motor','motor',P(m,.0,.16,.54)),('refrigeracion','refrigeracion',P(m,-.27,.20,.34)),('tanque','tanque',P(t,-.09,.20,.38)),('escape','escape',P(e,-.03,-.10,.50)),('bateria','bateria',P(b,.03,.03,.21)),
      ('caja','caja',P(b,.04,.36,.27)),('airbag','airbag',P(a,.02,.05,.17)),('red','ecu',P(r,.0,.0,.15)),('frenos','frenos',P(f,0,0,.20)),
-     ('c-motor','ecu',P(m,.17,.0,.15)),('c-frenos','ecu',P(m,-.20,.12,.15)),('c-tablero','ecu',P(a,.03,.12,.15)),('c-direccion','ecu',P(b,.03,.24,.15)),('c-caja','ecu',P(b,.20,.34,.15)),('c-airbag','ecu',P(a,.28,.18,.15)),('c-carroceria','ecu',P(r,.12,.10,.15))]
+     ('c-motor','ecu',P(m,.17,.0,.15)),('c-frenos','ecu',P(m,-.20,.12,.15)),('c-tablero','ecu',P(a,.12,.11,.15)),('c-direccion','ecu',P(b,.03,.24,.15)),('c-caja','ecu',P(b,.20,.34,.15)),('c-airbag','ecu',P(a,.28,.18,.15)),('c-carroceria','ecu',P(r,.12,.10,.15))]
 def cabe(M,sh,x,y,w):
     pw=max(6,int(round(w*W))); ph=max(5,int(round(pw*624/800))); k=cv2.resize(sh,(pw,ph),interpolation=cv2.INTER_AREA); x0,y0=int(round(x*W-pw/2)),int(round(y*H-ph/2)); tot=int(k.sum())
     X0,Y0,X1,Y1=max(0,x0),max(0,y0),min(W,x0+pw),min(H,y0+ph)
