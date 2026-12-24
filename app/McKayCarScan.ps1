@@ -2484,7 +2484,7 @@ try {
     # Se abre sin el auto y da lo mismo
     $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $regC; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $rvV = Invoke-Revision '' '98150'
     Test-Que ($rvV.EsRegistro -and $rvV.Resultado -eq $rvU.Resultado -and $rvV.Kms.Count -eq $rvU.Kms.Count -and $rvV.Modulos.Count -eq $rvU.Modulos.Count -and $ui.btnIrCompleto.Visibility -eq 'Collapsed') 'La lectura completa se abre sin el auto y da el mismo resultado'
-    Show-Pagina 'navInicio'
+    Set-RegistroElegido ''; Show-Pagina 'navInicio'
     $ui.pgInicio.ScrollToHome()
     $ui.rbRegistro.IsChecked = $true
     Invoke-Clic $ui.btnConectar
