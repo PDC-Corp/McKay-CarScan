@@ -12,7 +12,7 @@ _R='''Volkswagen|Gol|2005-2007:2003;2008-2016:2007;0:2007;2017-hoy:Gol Trend 202
 Volkswagen|Gol Trend|2008-2012:2010;2013-2016:2015;2017-hoy:2020;0:2015
 Volkswagen|Amarok|2010-2016:2014;2017-2023:2019;0:2014;2024-hoy:2019
 Chevrolet|Corsa/hatchback|*:2008
-Chevrolet|Onix Plus|2019-2022:Onix 2021;2023-hoy:2025;0:Onix 2021
+Chevrolet|Onix Plus|2023-hoy:2025;*:Onix 2021
 Citroën|Berlingo|*:2006
 Fiat|Palio|2005-2007:2003;2008-2011:2008;2012-hoy:2014;0:2008
 Fiat|Siena|2005-2007:2003;2008-2012:2008;2013-hoy:Grand Siena 2014;0:2008
@@ -66,8 +66,8 @@ DS|3|*:2014
 DS|4|*:2013
 Fiat|Argo|2017-2020:2019;2021-hoy:2023;0:2019
 Fiat|Cronos|2018-2022:2021;2023-hoy:2024;0:2021
-Fiat|Fastback|2022-2023:2023;2024-hoy:2025;0:2023
-Fiat|Pulse|2021-2023:2022;2024-hoy:2025;0:2022
+Fiat|Fastback|2024-hoy:2025;*:2023
+Fiat|Pulse|2024-hoy:2025;*:2022
 Fiat|Linea|*:2012
 Fiat|Mobi|*:2018
 Fiat|Punto|2005-2012:2010;2013-hoy:2015;0:2010

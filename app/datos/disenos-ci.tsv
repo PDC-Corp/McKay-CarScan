@@ -13,9 +13,8 @@ Volkswagen	Amarok	2017-2023	*	ci-volkswagen-amarok-2019
 Volkswagen	Amarok	0	*	ci-volkswagen-amarok-2014
 Volkswagen	Amarok	2024-hoy	*	ci-volkswagen-amarok-2019
 Chevrolet	Corsa	*	hatchback	ci-chevrolet-corsa-2008
-Chevrolet	Onix Plus	2019-2022	*	ci-chevrolet-onix-2021
 Chevrolet	Onix Plus	2023-hoy	*	ci-chevrolet-onix-plus-2025
-Chevrolet	Onix Plus	0	*	ci-chevrolet-onix-2021
+Chevrolet	Onix Plus	*	*	ci-chevrolet-onix-2021
 Citroën	Berlingo	*	*	ci-citroen-berlingo-2006
 Fiat	Palio	2005-2007	*	ci-fiat-palio-2003
 Fiat	Palio	2008-2011	*	ci-fiat-palio-2008
@@ -168,12 +167,10 @@ Fiat	Argo	0	*	ci-fiat-argo-2019
 Fiat	Cronos	2018-2022	*	ci-fiat-cronos-2021
 Fiat	Cronos	2023-hoy	*	ci-fiat-cronos-2024
 Fiat	Cronos	0	*	ci-fiat-cronos-2021
-Fiat	Fastback	2022-2023	*	ci-fiat-fastback-2023
 Fiat	Fastback	2024-hoy	*	ci-fiat-fastback-2025
-Fiat	Fastback	0	*	ci-fiat-fastback-2023
-Fiat	Pulse	2021-2023	*	ci-fiat-pulse-2022
+Fiat	Fastback	*	*	ci-fiat-fastback-2023
 Fiat	Pulse	2024-hoy	*	ci-fiat-pulse-2025
-Fiat	Pulse	0	*	ci-fiat-pulse-2022
+Fiat	Pulse	*	*	ci-fiat-pulse-2022
 Fiat	Linea	*	*	ci-fiat-linea-2012
 Fiat	Mobi	*	*	ci-fiat-mobi-2018
 Fiat	Punto	2005-2012	*	ci-fiat-punto-2010
