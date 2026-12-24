@@ -1,0 +1,118 @@
+# McKay CarScan - qué imagen le toca a cada modelo. Se usa la primera fila que coincide; * = cualquiera.
+# marca	modelo	anios	carroceria	imagen
+Chevrolet	Classic	*	sedan	sedan-chico-clasico
+Chevrolet	Corsa	*	hatchback	auto5-palio
+Chevrolet	Cruze	*	hatchback	auto5-mediano
+Chevrolet	Cruze	*	sedan	sedan-cruze
+Chevrolet	Montana	2023-hoy	*	pickup-compacta
+Chevrolet	Montana	*	*	pickup-chica-simple
+Chevrolet	Onix Plus	*	*	sedan-chico
+Chevrolet	Onix	*	*	auto5-chico
+Chevrolet	Prisma	*	*	sedan-chico
+Chevrolet	S10	*	*	pickup-mediana-doble
+Chevrolet	Spin	*	*	monovolumen
+Chevrolet	Tracker	2020-hoy	*	suv-tracker
+Chevrolet	Tracker	*	*	suv-chica
+Citroën	Berlingo	*	*	utilitario-chico
+Citroën	C3 Aircross	*	*	suv-chica
+Citroën	C3	2005-2021	*	auto5-c3
+Citroën	C3	*	*	auto5-chico
+Citroën	C4 Cactus	*	*	suv-chica
+Citroën	C4 Lounge	*	*	sedan-c4-lounge
+Citroën	C4	*	*	auto5-mediano
+Fiat	Argo	*	*	auto5-argo
+Fiat	Cronos	*	*	sedan-chico
+Fiat	Fastback	*	*	suv-chica
+Fiat	Mobi	*	*	auto5-mini
+Fiat	Palio	*	*	auto5-palio
+Fiat	Pulse	*	*	suv-chica
+Fiat	Siena	*	*	sedan-chico-clasico
+Fiat	Strada	2005-2019	*	pickup-chica-simple
+Fiat	Strada	*	*	pickup-chica-doble
+Fiat	Toro	*	*	pickup-compacta
+Fiat	Uno	2005-2010	*	auto5-palio
+Fiat	Uno	*	*	auto5-mini
+Ford	Bronco Sport	*	*	suv-cuadrada
+Ford	EcoSport	*	*	suv-chica
+Ford	Fiesta	*	sedan	sedan-chico
+Ford	Fiesta	2005-2010	*	auto5-palio
+Ford	Fiesta	*	*	auto5-chico
+Ford	Focus	*	hatchback	auto5-mediano
+Ford	Focus	2005-2012	*	sedan-corolla
+Ford	Focus	*	*	sedan-mediano
+Ford	Ka sedán	*	*	sedan-chico
+Ford	Ka	2005-2014	*	auto3-chico
+Ford	Ka	*	*	auto5-ka
+Ford	Maverick	*	*	pickup-compacta
+Ford	Ranger	2023-hoy	*	pickup-ranger
+Ford	Ranger	*	*	pickup-mediana-doble
+Ford	Territory	*	*	suv-mediana
+Honda	Civic	*	*	sedan-mediano
+Honda	Fit	*	*	auto5-chico
+Honda	HR-V	*	*	suv-chica
+Jeep	Commander	*	*	suv-mediana
+Jeep	Compass	*	*	suv-mediana
+Jeep	Renegade	*	*	suv-cuadrada
+Nissan	Frontier	*	*	pickup-mediana-doble
+Nissan	Kicks	*	*	suv-chica
+Nissan	March	*	*	auto5-mini
+Nissan	Versa	*	*	sedan-chico
+Peugeot	2008	*	*	suv-chica
+Peugeot	206	*	*	auto3-chico
+Peugeot	207	*	sedan	sedan-chico-clasico
+Peugeot	207	*	*	auto5-chico
+Peugeot	208	*	*	auto5-chico
+Peugeot	3008	*	*	suv-mediana
+Peugeot	308	*	*	auto5-mediano
+Peugeot	Partner	*	*	utilitario-chico
+Renault	Alaskan	*	*	pickup-mediana-doble
+Renault	Clio	*	*	auto5-palio
+Renault	Duster	*	*	suv-mediana
+Renault	Kangoo	*	*	utilitario-chico
+Renault	Kwid	*	*	auto5-mini
+Renault	Logan	*	*	sedan-chico
+Renault	Oroch	*	*	pickup-compacta
+Renault	Sandero	2005-2014	*	auto5-chico
+Renault	Sandero	*	*	auto5-chico
+Renault	Stepway	2005-2014	*	auto5-chico
+Renault	Stepway	*	*	auto5-chico
+Toyota	Corolla Cross	*	*	suv-mediana
+Toyota	Corolla	2005-2007	*	sedan-corolla
+Toyota	Corolla	2008-2013	*	sedan-corolla
+Toyota	Corolla	*	*	sedan-mediano
+Toyota	Etios	*	sedan	sedan-etios
+Toyota	Etios	*	*	auto5-etios
+Toyota	Hilux	*	*	pickup-mediana-doble
+Toyota	SW4	*	*	suv-grande
+Toyota	Yaris Cross	*	*	suv-chica
+Toyota	Yaris	*	sedan	sedan-chico
+Toyota	Yaris	*	*	auto5-chico
+Volkswagen	Amarok	*	*	pickup-mediana-doble
+Volkswagen	Fox	*	*	auto3-fox
+Volkswagen	Gol Trend	*	*	auto5-chico
+Volkswagen	Gol	*	*	auto5-palio
+Volkswagen	Nivus	*	*	suv-chica
+Volkswagen	Polo Classic	*	*	sedan-chico-clasico
+Volkswagen	Polo	*	sedan	sedan-chico
+Volkswagen	Polo	*	*	auto5-chico
+Volkswagen	Saveiro	2005-2013	*	pickup-chica-simple
+Volkswagen	Saveiro	*	*	pickup-chica-doble
+Volkswagen	Suran	*	*	monovolumen
+Volkswagen	T-Cross	*	*	suv-chica
+Volkswagen	Taos	*	*	suv-mediana
+Volkswagen	Vento	2019-hoy	*	sedan-vento
+Volkswagen	Vento	*	*	sedan-mediano
+Volkswagen	Virtus	*	*	sedan-mediano
+Volkswagen	Voyage	*	*	sedan-chico
+BMW	Serie 1	*	*	auto5-mediano
+BMW	Serie 3	*	*	sedan-grande
+BMW	X1	*	*	suv-mediana
+Chevrolet	Agile	*	*	auto5-palio
+Peugeot	307	*	sedan	sedan-mediano
+Peugeot	307	*	*	auto5-mediano
+Peugeot	408	*	*	sedan-mediano
+Renault	Mégane	*	sedan	sedan-mediano
+Renault	Mégane	*	*	auto5-mediano
+Volkswagen	Bora	*	*	sedan-corolla
+Volkswagen	Golf	*	*	auto5-mediano
+Volkswagen	up!	*	*	auto5-mini

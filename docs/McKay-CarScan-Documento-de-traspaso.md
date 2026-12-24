@@ -35,7 +35,13 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Informe.cs` | Informe HTML, historial, tareas en segundo plano (`Tarea`) y la clase `Sesion`, que es la que llama la ventana. |
 | `app/core/Modo06.cs` | Resultados de los autochequeos del modo 06 (solo CAN): nombres de los MID, escalas y si pasa o no. Las fallas de encendido se leen por cilindro (MID A2 a AD, TID 0B y 0C). |
 | `app/core/Resumen.cs` | Decide el color de cada zona del auto, cada luz del tablero y cada computadora, **solo con datos leídos**. Lo que no se lee por OBD estándar queda en «info» (gris, «no se lee»). |
-| `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; motor por cilindro; tablero; mapa de computadoras; mezcla; `Reloj`; `GraficoLineas`. Se compila con las librerías de WPF. |
+| `app/core/Modulos.cs`, `Kilometros.cs` | Frenos, dirección, caja, tablero y airbag; y la comparación de los km (0.9). |
+| `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
+| `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
+| `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
+| `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
+| `app/core/Actualizador.cs`, `app/Instalar.ps1` | Buscar, bajar, comprobar e instalar la versión nueva. |
+| `app/core/Avisos.cs` | Avisos del auto revisado: campañas de la marca por el chasis (`app/datos/campanas.tsv`) y mala fama del modelo. |
 | `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
@@ -60,8 +66,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | Luz de falla prendida | Rojo. |
 | Borrado reciente | Se fija en los km desde el borrado (menos de 200), los arranques (menos de 20), los minutos (menos de 300) y cuántos autochequeos están sin terminar (2 o más). Con 2 pistas da ámbar. Si además hay permanentes, rojo. |
 | Odómetro (PID A6) contra los km del tablero | Si la diferencia pasa de 1 % o de 500 km, rojo. |
-| Batería | Con el motor en marcha tiene que estar entre 13 y 15 V. Con el motor apagado, por debajo de 12,2 V da ámbar. |
-| Temperatura del motor | 110 °C o más da rojo. |
+| Batería | En marcha: menos de 12 V o más de 15,5 V da rojo; de 12 a 13 V o de 15 a 15,5 V, ámbar (los alternadores nuevos suben y bajan a propósito). Con el motor apagado, por debajo de 11,5 V da ámbar; entre 11,5 y 12,2 V lo dice sin alarma. Los límites están en `Limites` (`Vivo.cs`). |
+| Temperatura del motor | 118 °C o más da rojo; de 112 a 118, ámbar (Peugeot y Citroën regulan en 105). |
 
 ### Compatibilidad
 - **Conexión:** si `ATSP0` no detecta el auto, se prueban los protocolos 6, 8, 7, 9, 5, 4, 3, 2 y 1 con `ATSTFF`. Cuando conecta queda `ATST96`.
@@ -94,12 +100,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 ## Pendientes y próximos pasos
 
 - **Probar con el vLinker FS real.** Puede haber mañas de cada auto que el simulador no reproduce.
-- **Funciones por marca:** leer ABS, airbag y caja, y comparar los km guardados en varios módulos. El orden sugerido es VW (UDS), Renault (bases de DDT4ALL, GPL), Ford y Fiat.
-- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200) y agregar los códigos propios de cada marca (P1xxx).
+- **Otras computadoras:** Chevrolet (hoy solo la caja), los km de Fiat y Chevrolet (hoy solo el de la norma) y los VW, Renault y Nissan que usan direcciones de 29 bits.
+- **Explicaciones:** sumar más códigos con explicación completa (hoy son 200).
 - **Temas:** sumar Oscuro y Claro de McKay System.
 - **Instalador y actualizaciones:** traer el lanzador-instalador de McKay System.
-- **Tablero:** las luces de ABS, airbag, aceite y freno se podrán leer recién con las funciones por marca; hasta entonces van en gris.
-- **Pantalla:** dar estilo oscuro a los ComboBox, que hoy se ven con el estilo de Windows.
 
 ## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
 - **Cómo reconoce el auto:**
@@ -168,4 +172,101 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
   - **Si no aparece la computadora del motor** (`EcuMotor` vacío), se busca de nuevo al revisar. Si sigue sin aparecer, falta leer y nunca da verde. Antes pasaba otra, como la caja, por la del motor.
   - **Autos viejos con caja automática (K-line):** si contesta la caja y el motor no, se insiste. Si hubo algo dañado y el motor nunca contestó bien, falta leer.
   - **Chasis reales en `modelos.tsv`:** Juan decidió dejarlos por ahora y verlo después.
-- **No hay grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
+- **0.6.0 — Falsas alarmas y adorno (rama `correcciones-0.6`):**
+  - **Fallas de encendido** (`Modo06.NivelFallas`): rojo si el promedio de los últimos 10 recorridos llega a 10 o el último recorrido a 50; ámbar si el último llega a 10. Menos que eso se cuenta en «Autochequeos detallados bien», sin alarma. Son límites de criterio, no de la norma (otros dos proyectos usan 10 de promedio y 20 en el último recorrido).
+  - **Mezcla** (`Obd.LeerMezcla`): solo con el motor en marcha, a 70 °C o más y regulando (`0103`). Promedia 6 lecturas de la corrección corta. Si no se puede juzgar, `Revision.MezclaPorque` dice por qué. La prueba de manejo tampoco la cuenta en frío.
+  - **Unidades del modo 06:** tabla completa de la norma, con signo y corrimiento. No cambia si la prueba pasa o no.
+  - **Se sacó lo que no informaba nada:** las luces en gris del tablero, los módulos que no se consultan del mapa, el verde de «Comunicación entre módulos» y el dibujo del motor cuando el auto no cuenta las fallas por cilindro.
+  - **Honda Odyssey 2023 real** (`ci/datos/honda-odyssey-2023.tsv`, `CanalGrabado`): grabación pública de wtfault-scanner. Le falta el `0101`. Es un auto sano que informa 5, 1, 1, 1, 2 y 3 fallas sueltas.
+- **0.6.1 — Autos con imagen y estilo «vidriera» (rama `autos-reales-0.6.1`, sale de `correcciones-0.6`):**
+  - **29 imágenes** en `app/datos/autos/*.jpg` (1280×720, con el fondo del color de las tarjetas). `app/datos/autos.tsv` tiene los puntos de cada zona y los créditos; `app/datos/disenos.tsv` dice qué imagen le toca a cada modelo y año.
+  - **`Imagenes.cs`** elige la imagen: la que marcó la persona (`AutoReconocido.Forma`, sexta columna de `autos.tsv` del usuario), la del modelo o la de la forma. Si falta el archivo, `Dibujos.Auto` usa el plano de antes.
+  - **«Cambiar el modelo»** muestra cómo queda y deja elegir la forma (por ejemplo, cabina simple).
+  - **Colores nuevos** (fondo casi negro) y listas desplegables oscuras.
+  - **Cómo se hicieron:** `herramientas/autos/` (Blender como paquete de Python). Los modelos 3D no están en el repo.
+  - **Licencias:** en `ATRIBUCIONES.txt`. Clio sedán, Golf Variant, las dos Saveiro y el Vento son «no comercial»: si la app se vende, hay que cambiarlas. EcoSport y Kangoo las consiguió Juan.
+- **0.6.2 — 16 autos más (rama `mas-autos-0.6.2`, sale de `autos-reales-0.6.1`):**
+  - **45 imágenes.** Se suman Amarok, Ranger 2023, Onix Plus, Tracker nueva, Cruze sedán, Etios (los dos), Ka 2015, Argo, Sandero y Stepway viejos, C4 Lounge, Fox, Corsa, Palio, Duster y C3. Antes mostraban uno parecido.
+  - Se usan por año cuando el auto cambió: Ranger desde 2023, Tracker desde 2020, Ka desde 2015, Sandero hasta 2014, C3 hasta 2021.
+  - `estudio3.py` ahora puede borrar o pintar piezas sueltas (`islas`, `islamat`, `cortar`, `quedar`, `suave`): el Corsa y el Palio venían con el capot abierto y la Duster, con dos camionetas.
+  - **Licencia:** la Amarok es «no comercial», igual que las otras cinco.
+- **0.6.3 — Corolla 2008 a 2013 (rama `corolla-0.6.3`, sale de `mas-autos-0.6.2`):** imagen número 46, de 3DExport. Su licencia deja usar imágenes en una app, pero no repartir el modelo 3D.
+- **0.6.4 a 0.6.6 — Imágenes por modelo, pantalla «Autos» y lectura doble (ramas `carimagery-0.6.4`, `autos-0.6.5` y `visual-0.6.6`, cada una sale de la anterior):**
+  - **129 imágenes:** 37 propias y 92 de Carimagery. Las de Carimagery van en `app/datos/autos-ci/`, que git ignora, y se agregan solo al `.zip` de Juan: sus términos no dejan repartirlas. Si faltan, la app usa las propias.
+  - Se sacaron 9 propias con rastros de venir de videojuegos. Las 37 que quedan se dibujaron de nuevo mirando a la izquierda.
+  - **Exacto o parecido:** `cual-es.tsv` dice qué auto es cada imagen. `Imagenes.Parecido` lo compara con el modelo y el año, y la app lo escribe debajo del auto.
+  - **Pantalla «Autos»** (`Catalogo.cs`): fotos por marca con buscador y contador, y la planilla de ARCA (`arca.tsv`, 11.936 versiones) con filtros. Las fotos de la grilla son las chicas de `mini/`.
+  - **«Qué se encontró»** va al lado del auto si la ventana es ancha (`$script:AnchoLado`) y arriba si no.
+  - **Lectura doble:** en CAN el adaptador no manda la cuenta de control. Los errores, el chasis, la luz, los autochequeos que dan mal y la temperatura alta se leen dos veces y, si no coinciden, tres (`Obd.Confirmar`, `LeerChasis`, `LeerPruebas`). En la mezcla no cuentan el valor más alto ni el más bajo.
+  - **Simulación:** `CanalSucio` (en `ci/Falsos.cs`) daña las respuestas a propósito.
+- **0.9.0 — Kilómetros, frenos, origen de cada dato y pantallas nuevas (rama `diagnostico-0.9`, sale de `visual-0.6.6`):** es la previa a la 1.0, que sale cuando ande con un auto real.
+  - **Otras computadoras** (`Modulos.cs`): frenos, dirección, caja, tablero, carrocería y airbag, según `computadoras.tsv`. `LectorModulos.SoloLee` deja pasar solo tres pedidos de lectura (`22`, `1902` y `21`). No se pregunta si el auto se mueve o si no se sabe. El airbag va aparte (`Obd.LeerAirbag`), con el motor apagado.
+  - **El adaptador siempre vuelve al motor:** `Salir` lo deja como estaba y lo comprueba con un `0100`. Si no se pudo, `Obd.AdaptadorSucio` hace que el próximo pedido lo arregle antes, o avise.
+  - **Kilómetros** (`Kilometros.cs`): compara lo que guarda cada computadora con el tablero (el anotado o el leído). Resultados: `coincide`, `revisar`, `nocoincide`, `nosesabe`. Nunca dice «km reales». `MemoriaKm` (`km.tsv`) guarda solo los del tablero, para avisar si el auto vuelve con menos.
+  - **Certeza y origen** (`Fuentes.cs`): cada resultado es seguro (la norma), probable (autos reales o boletín de la marca), dudoso (una sola fuente) o sin dato. «¿De dónde sale?» abre la ficha, y el registro anota qué fichas se usaron.
+  - **Códigos de marca:** `codigos-marca.tsv` (849) y `codigos-origen.tsv`. Cómo se arman y qué se exige: `herramientas/modulos/LEEME.md`.
+  - **Datos en vivo** (`Vivo.cs`): grupos, franja normal y motivo. `Dibujos.GraficoBanda` reemplaza a los relojes.
+  - **Informe:** una hoja, con QR propio (`Qr.cs`, sin el número de chasis).
+  - **Autorrevisión** (`Autorrevision.cs`): 7 controles al abrir. No mira los modelos que eligió la persona.
+  - **Autos virtuales con casos reales:** `fiesta` (los km no coinciden), y para las pruebas `focus`, `galaxy` (millas) y `usada`.
+  - **Pruebas nuevas** (`ci/Modulos.cs`, secciones 2d y 2e): 3.755 respuestas de km de autos reales, solo pedidos de lectura, y el QR.
+  - **Revisión de tres agentes** (mecánico, programador y uno que intentó romperla). Lo que cambió:
+    - Lo que no llega nunca da verde: comandos perdidos, km que no llegan, registros cortados (`CanalRepetido.Completo`).
+    - Límites de temperatura, carga y mezcla en un solo lugar (`Limites`, en `Vivo.cs`).
+    - Los km anotados que no se entienden no se adivinan, y lo de las millas se pregunta.
+    - Títulos de los códigos en castellano de acá (`herramientas/castellano.py`).
+    - En los VW y Renault desde 2020 el dato de km puede venir con un lugar de más: OBDb lo lee mal y la app no.
+  - **Falta comprobar con un auto real:** todo lo de otras computadoras. Peugeot/Citroën, y el airbag de Ford, Nissan y Renault, no tienen autos reales grabados que lo confirmen.
+- **0.9.1 — Comprobación de km y GNC (misma rama `diagnostico-0.9`):**
+  - **VW con un lugar de más (22295A): confirmado.** En 9 lecturas del mismo auto, otra fuente da el mismo número: A4 2022 (km de la norma), Arteon 2020 y Tiguan 2023 (tablero), Passat 2022 (caja).
+  - **Renault con un lugar de más (220207): sin confirmar.** Se usa, pero marcado «dudoso» (`DatoKm.SinConfirmar`), y solo no alcanza para dar rojo.
+  - **Tableros que contestan siempre cero** (Renault y Dacia nuevos): se toma como que no lo informan. Antes decía que podía ser un tablero cambiado.
+  - **65.535 km desde el borrado:** muchos Renault, Dacia, Jeep y Honda lo ponen siempre (21 de 25 lecturas del Clio 2022). Ya no da aviso, ni se usa para decir que no borraron errores.
+  - **GNC:** consejo en P0171, P0172, P0174, P0175, P0300 a P0306, P0420 y P0430.
+- **0.9.2 — Desenchufes (misma rama `diagnostico-0.9`):**
+  - **La app se cerraba de golpe si se desenchufaba el USB mientras leía.** Falla conocida de `SerialPort` en .NET Framework. Ahora `CanalSerie` frena el hilo que vigila el puerto antes de cerrarlo (`FrenarVigilante`). En Windows, cortando el puerto por debajo: antes se cerraba 3 de 3 veces; ahora, ninguna, y se puede volver a conectar (`ci/Desenchufe.ps1`). Falta verlo con un adaptador de verdad.
+  - **Si no se supo cómo habla el auto**, ya no dice que «usa una conexión vieja»: pide volver a conectar.
+  - **Internet:** la app no lo necesita para nada. Solo lo usan los enlaces de créditos y fichas, si se los toca.
+- **0.10.0 — Qué falla, pieza por pieza (rama `piezas-1.0`):**
+  - **Regla:** solo se prende la parte que el auto nombró. Rojo o ámbar, avisó una falla; verde, la controló y dio bien; gris, no dijo nada. Si no nombró ninguna, no hay dibujo. Si falta la imagen de ese motor (2 cilindros, bóxer, V8, diésel de 3...), lo dice: **nunca se muestra otro parecido**.
+  - **De dónde sale cada cosa** (`Piezas.Ver`): los códigos con `piezas.tsv` (4.399 códigos, armada con `herramientas/piezas/armar_piezas.py` y revisada a mano), los autochequeos del modo 06 por su MID, las fallas contadas por cilindro, y lo medido (agua, batería, km). Los códigos que no señalan una pieza (mezcla, ralentí...) van escritos aparte, sin dibujo.
+  - **Escape:** la imagen depende de las sondas que el auto dice tener (PID 13 o 1D, `Obd.LeerSondas`): 1, 2, 3, 4 o en Y. Si no lo dice, la sonda o el catalizador van solos.
+  - **De qué lado está el cilindro 1** (`Piezas.DesdeDonde`): casi todas las marcas cuentan desde la correa. En los Peugeot, Citroën y Renault comprobados (TU, EC5, DV6, DW, K4M, K7M, K9K, F4R, F8Q, D4F) se cuenta desde la caja. En los demás de esas marcas (PureTech, THP, H4M, motores de Fiat o Nissan) y en los 1.4 TDCi de Ford no está claro: se da el número y no se marca ninguno. En V, solo se marcan en Toyota, Ford y Volkswagen.
+  - **Imágenes** (`app/datos/piezas`): modelos 3D propios. Cada pieza es una base gris más un recorte por parte y color. `herramientas/piezas/capas.py` las dibuja (necesita `bpy`) y `vistas.py` les pone el recorte que se muestra.
+  - **Auto sin reconocer:** una silueta sin marca (`sin-modelo.jpg`), no un auto de otra marca. **Mezcla sin dato:** se dice por qué, sin la barra.
+  - **Lo medido no tapa una falla:** si el sensor de temperatura tiene un código, el agua no sale en verde aunque el número parezca normal.
+  - **Informe:** hasta tres piezas chicas al lado del auto, si entran en la hoja.
+  - **Pruebas:** `ci/PruebaPiezas.cs` pasa todos los códigos, uno por uno, por cinco autos distintos; la ventana prende cada parte de cada imagen y controla que se prenda solo esa. Auto virtual nuevo: `piezas` (Vento con muchas fallas).
+- **0.10.1 — Pantalla «Piezas» (misma rama `piezas-1.0`):**
+  - Muestrario con las 49 imágenes, por grupo, con buscador y cuatro colores. Al tocar una se ve grande, se elige la parte y el color, y dice qué códigos la prenden. No usa datos de ningún auto (`Muestrario.cs`, `app/datos/muestrario.tsv`).
+  - Miniaturas en `app/datos/piezas/mini`: se rehacen con `herramientas/piezas/minis.py` cada vez que cambia una imagen.
+- **0.11.0 — Arranques, batería, siluetas y repaso general (rama `mejoras-0.11`, sale de `piezas-1.0`):**
+  - **Arranques del motor** (`Arranque.cs`, `Obd.LeerArranques`): modo 09, dato 08 (chispa) o 0B (diésel), según lo que el auto anuncie en 0900. Se lee dos veces. Cero o 65.535: «no lleva bien la cuenta». Si es menor que los arranques desde el último borrado, el contador volvió a empezar y no se compara. Km por arranque: menos de 2, avisa; 2 a 3, poco; más de 60, mucho. **Son criterio nuestro, no de una norma.** Que no se borre junto con los errores lo pide la ley de California; en autos de antes de 2019 puede perderse al desconectar la batería. No se sabe cuántos autos de acá lo informan.
+  - **Batería al arrancar** (`Obd.ProbarBateria`, `Bateria.Juzgar`): lee ATRV sin parar mientras la persona da arranque. Se juzga con lo que mantuvo mientras giraba el burro (la mediana), no con el golpe del primer instante. Debajo de 9,6 V avisa; hasta 10 V, justo. Con menos de tres lecturas no dice nada. Si estaba debajo de 12 V antes de empezar, dice que puede estar descargada y no gastada. Si el adaptador se reinicia o se corta justo ahí, lo dice y no da un número. El 9,6 es el de la prueba de carga de los talleres, que no es exactamente la misma.
+  - **Siluetas** (`Imagenes.Silueta`, `herramientas/siluetas`): si no está la imagen de ese modelo se ve una silueta de su forma, nunca otro auto. `DelModelo` ya no devuelve «parecido»; eso queda solo para lo que se elige a mano. En el historial también.
+  - **Barra de tareas** (`Barra.cs`): la app corre dentro de powershell.exe; ahora le dice a Windows su identidad (`PDC.McKayCarScan`) y qué abrir si se la ancla. Hay que anclarla con la app abierta.
+  - **Ajustes y créditos:** estado, licencia, créditos por tema (`app/datos/creditos.tsv`) y el registro técnico escondido al final.
+  - **Si algo falla adentro de la app** ya no se cierra: avisa abajo y lo anota en `%LOCALAPPDATA%\McKayCarScan\errores.txt`.
+  - **Prueba de romperla** (`ci/Romper.ps1`): toca al azar unas 800 cosas por corrida, en cualquier orden y con textos raros, sin auto, con tres autos distintos y con un registro. También mira que no haya textos cortados en tres tamaños de ventana.
+- **0.12.0 — Pantalla «Mala fama» (rama `mala-fama`, sale de `mejoras-0.11`):**
+  - 29 fallas y 82 tarjetas (70 autos). Cada una dice qué falla, qué mirar antes de comprar, quién lo cuenta y el enlace. Es fama del modelo, contada por dueños, talleres y prensa: **no usa lo que se leyó de ningún auto y no cambia el semáforo.** Las campañas oficiales van aparte y todavía no están.
+  - Criterio de Juan: entran también fuentes no oficiales, pero cada página se lee antes de cargarla. `aca` dice si hay casos o prensa de Argentina. Si un auto no figura, la app no dice que sea bueno.
+  - Años y versiones: de `arca.tsv`, modelo por modelo. ARCA llega a 2025: esos se muestran «desde».
+  - Imagen: la que la app le pone a ese auto en esos años; si no cubre un tercio, la silueta. Por eso el Onix va con silueta: la imagen que hay es la del anterior, que no lleva la correa en aceite.
+  - **Para sumar un auto:** una fila en `fama.tsv` (o usar una falla que ya está) y una por modelo en `fama-autos.tsv`. El modelo tiene que estar en `motores.tsv`. Después, cambiar la cantidad en las pruebas y en `Autorrevision.cs`.
+  - `motores.tsv`: se corrigieron los años del 208 1.2 (2020-2024) y del C3 1.2 (2022-2024), y se sumaron el 208 GT 1.2 turbo, el C4 Cactus 1.2 y 27 modelos (Kuga, Fluence, Sentra, Linea, Punto, Stilo, Meriva, Captiva, C4 y Xsara Picasso, C5, C5 Aircross, 5008, DS 3 y 4, up!, Tiguan, Passat, Scirocco, X3, Audi y Seat). Versión y años, de ARCA; cilindros y turbo, dato general del motor. No están el V6 del Passat, el de la Captiva ni el X3 3.0 diésel (seis en línea, sin imagen): ahí se elige «No sé cuál motor tiene».
+  - El texto de «de qué lado está el cilindro 1» ahora dice «del lado contrario a la caja»: en los BMW 2.0 diésel la cadena está del lado de la caja.
+- **0.13.0 — Avisos del auto revisado (rama `avisos`, sale de `mala-fama`):**
+  - Cartel «Ojo con el modelo» en «Revisar auto usado», aparte de lo leído. **No entra en los hallazgos ni cambia el semáforo.** Dos partes que no se mezclan: revisión de la marca y mala fama. También va en el informe, en pocas líneas.
+  - **Campañas** (`campanas.tsv`): 69, de las que 46 tienen números de chasis. Se comparan los últimos 8 (letra del año, planta y número); el número vuelve a empezar cada año, por eso no se comparan de corrido. Estar en un rango no quiere decir afectado: la app dice «puede estar, confirmalo». `origen`: oficial (página de la marca o del Estado) o prensa.
+  - Si el aviso no publica los números, o el auto no dijo su chasis, avisa por modelo y años y lo dice. Con el chasis tapado o leído con dudas no compara números.
+  - **Mala fama:** cruza marca, modelo y año, y el motor con la columna `motor` de `fama-autos.tsv`. Si el motor es otro, no avisa. Si no se sabe el motor, o depende de la caja, dice «Solo si…» (`alcanza` = no).
+  - **Para sumar una campaña:** una fila en `campanas.tsv`, con la página leída. Cambiar la cantidad en `ci/Probar.ps1` y en `Autorrevision.cs`. Los límites de cada rango se prueban solos (`ci/PruebaAvisos.cs`).
+  - Faltan: Ford Mustang, F-150, Transit, S-Max y otras, donde falta releer qué falla o la página trae números raros; los avisos viejos de Volkswagen (Gol, Fox, Suran, Tiguan), el Chevrolet Sonic y Renault.
+- **0.14.0 — Botón para actualizar (rama `actualizar`, sale de `avisos`):**
+  - `app/core/Actualizador.cs` busca `actualizacion.txt` en la última versión publicada (`releases/latest/download/`), baja el .zip y comprueba tamaño, huella SHA-256 y archivo por archivo. Solo acepta direcciones de GitHub, por https. Sale a internet solo cuando se toca el botón.
+  - `app/Instalar.ps1` corre aparte con la app cerrada: copia de respaldo en `%LOCALAPPDATA%\McKayCarScan\actualizacion\anterior`, cambia los archivos y los comprueba. Si algo falla, vuelve atrás. Al abrir, la app dice cómo salió.
+  - `archivos.txt` (lo arma `ci/Version.ps1`) dice qué archivos son de la app. **Lo que no está ahí no se toca**: así quedan las fotos de Carimagery (`datos/autos-ci`), que no están en GitHub. Una copia sin `archivos.txt` no se actualiza sola.
+  - La huella viaja al lado del .zip: sirve para ver que llegó bien, no reemplaza una firma. Quien pueda publicar en el repositorio puede cambiar las dos cosas.
+  - **Para publicar (solo con el «publicalo» de Juan):** `NOVEDADES.txt` y `app/version.txt` con el número nuevo, todo en `main`, y subir la etiqueta `vX.Y.Z`. El flujo `publicar.yml` repite todas las pruebas y publica el .zip y `actualizacion.txt`. **Todavía no se usó nunca.**
+- **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

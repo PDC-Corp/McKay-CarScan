@@ -1,0 +1,391 @@
+﻿// MCKAY CARSCAN - Módulos: hablar con cada computadora del auto (frenos, airbag, dirección, tablero...). SOLO LEE.
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+// Se hizo con las normas públicas (ISO 14229 "UDS", ISO 15765-2) y la hoja de datos del ELM327. Las direcciones de cada marca
+// están en app\datos\computadoras.tsv, con cuántos autos reales contestaron ahí. Ver herramientas\modulos\LEEME.md.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace McKayCarScan
+{
+    // Dónde contesta una computadora, según la marca
+    public class DireccionModulo
+    {
+        public string Familia, Tipo, Pide, Contesta, Certeza, Fuentes;
+        public int Autos;            // modelos y años de autos reales que contestaron ahí
+        public string Id { get { return "computadora:" + Familia + ":" + Tipo; } }
+    }
+
+    // Dónde guarda los km
+    public class DatoKm
+    {
+        public string Familia, Lugar, Pide, Contesta, Pedido, Orden, Unidad, Nota, Certeza, Confirmados, Fuentes;
+        public int Desde, Largo, LargoMax;
+        public double Multiplica, Divide;
+        public int Autos;
+        public readonly HashSet<double> Falsos = new HashSet<double>();
+        public string Id { get { return "km:" + Familia + ":" + Lugar + ":" + Pedido + ":" + Pide; } }
+
+        // En VW está confirmado: en el mismo auto, el tablero, la caja o la norma dan el mismo número. En las demás marcas, todavía no
+        public bool SinConfirmar(byte[] d) { return Desde == 0 && d.Length == LargoMax + 1 && Familia != "vw"; }
+
+        // NaN: no es un número de km que se pueda creer. crudo: lo que dijo, para contarlo
+        public double Leer(byte[] d, out double crudo, out bool millas)
+        {
+            crudo = double.NaN; millas = false;
+            // Algunos autos dan el mismo número con un lugar más adelante (VW desde 2020: 00 02 0B 2B). Si sobra más que eso, no es el dato que conocemos
+            int largo = Desde == 0 && d.Length == LargoMax + 1 ? d.Length : Math.Min(LargoMax, d.Length - Desde);
+            if (largo < Largo || (Desde == 0 && d.Length > LargoMax + 1)) return double.NaN;
+            bool todoFF = true;
+            double n = 0;
+            for (int i = 0; i < largo; i++)
+            {
+                byte b = d[Desde + (Orden == "reves" ? largo - 1 - i : i)];
+                if (b != 0xFF) todoFF = false;
+                n = n * 256 + b;
+            }
+            if (todoFF || n == 0xFFFE || (n == 0xFFFF && largo > 2) || n == 0xFFFFFE || (n == 0xFFFFFF && largo > 3)) return double.NaN;      // "no lo sé"
+            if (LargoMax > Largo && largo == Largo) n *= 10;     // el mismo dato, en la forma corta, viene de a 10 km
+            crudo = n * Multiplica / Divide;
+            if (Unidad == "byte") { if (d[0] == 2) millas = true; else if (d[0] != 1) return double.NaN; }
+            if (millas) crudo *= 1.609344;
+            if (Falsos.Contains(crudo) || crudo > 1500000 || crudo < 1) return double.NaN;
+            return crudo;
+        }
+    }
+
+    public static class ModulosDb
+    {
+        static readonly List<DireccionModulo> direcciones = new List<DireccionModulo>();
+        static readonly List<DatoKm> kms = new List<DatoKm>();
+        public static int Direcciones { get { return direcciones.Count; } }
+        public static int DatosKm { get { return kms.Count; } }
+
+        public static void Cargar(string carpeta)
+        {
+            direcciones.Clear(); kms.Clear();
+            string f = Path.Combine(carpeta, "computadoras.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    var p = l.Split('\t');
+                    if (p.Length < 8 || l.StartsWith("#", StringComparison.Ordinal)) continue;
+                    direcciones.Add(new DireccionModulo { Familia = p[0], Tipo = p[1], Pide = p[2], Contesta = p[3], Certeza = p[4], Autos = Entero(p[5]) + Entero(p[6]), Fuentes = p[7] });
+                }
+            f = Path.Combine(carpeta, "kilometros.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+                {
+                    var p = l.Split('\t');
+                    if (p.Length < 17 || l.StartsWith("#", StringComparison.Ordinal)) continue;
+                    var k = new DatoKm { Familia = p[0], Lugar = p[1], Pide = p[2], Contesta = p[3], Pedido = p[4], Desde = Entero(p[5]), Orden = p[7], Multiplica = Numero(p[8]), Divide = Numero(p[9]), Unidad = p[10], Nota = p[12], Certeza = p[13], Autos = Entero(p[14]), Confirmados = p[15], Fuentes = p[16] };
+                    var g = p[6].Split(':');
+                    k.Largo = Entero(g[0]); k.LargoMax = g.Length > 1 ? Entero(g[1]) : k.Largo;
+                    foreach (var x in p[11].Split(',')) if (x.Trim().Length > 0) k.Falsos.Add(Numero(x));
+                    kms.Add(k);
+                }
+        }
+
+        static int Entero(string s) { int n; int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out n); return n; }
+        static double Numero(string s) { double n; double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out n); return n; }
+
+        public static List<DireccionModulo> De(string familia) { return direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia; }); }
+        public static List<DatoKm> KmDe(string familia) { return kms.FindAll(delegate(DatoKm d) { return d.Familia == familia; }); }
+        public static DatoKm KmPorId(string id) { return kms.Find(delegate(DatoKm d) { return d.Id == id; }); }
+        public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }); }
+
+        // Marcas que usan las mismas computadoras. "" = no sabemos cómo preguntarle
+        public static string Familia(string marca)
+        {
+            string m = " " + (marca ?? "").ToLowerInvariant() + " ";
+            string[][] t = {
+                new[] { "vw", "volkswagen", "audi", "seat", "škoda", "skoda" }, new[] { "ford", "ford" }, new[] { "toyota", "toyota", "lexus" },
+                new[] { "nissan", "nissan" }, new[] { "renault", "renault", "dacia" }, new[] { "psa", "peugeot", "citroën", "citroen", " ds " },
+                new[] { "honda", "honda" }, new[] { "fiat", "fiat", "jeep", "alfa romeo", "chrysler", "dodge", " ram " }, new[] { "gm", "chevrolet" },
+                new[] { "hyundai", "hyundai", " kia " }, new[] { "mitsubishi", "mitsubishi" }, new[] { "mercedes", "mercedes" } };
+            foreach (var f in t) for (int i = 1; i < f.Length; i++) if (m.Contains(f[i])) return f[0];
+            return "";
+        }
+
+        public static string Nombre(string tipo)
+        {
+            switch (tipo)
+            {
+                case "motor": return "Motor";
+                case "caja": return "Caja";
+                case "frenos": return "Frenos (ABS)";
+                case "direccion": return "Dirección";
+                case "tablero": return "Tablero";
+                case "carroceria": return "Carrocería";
+                case "airbag": return "Airbag";
+                case "hibrido": return "Sistema híbrido";
+                case "bateriahibrida": return "Batería híbrida";
+                case "ultimouso": return "Frenos (última limpieza)";
+                default: return tipo;
+            }
+        }
+    }
+
+    public class ErrorModulo
+    {
+        public string Codigo;        // "C0035"
+        public int TipoFalla;        // el tercer número: qué clase de falla es
+        public int Estado;
+        public bool Ahora { get { return (Estado & 0x01) != 0; } }
+        public bool Confirmado { get { return (Estado & 0x08) != 0; } }
+        public string Cuando { get { return Ahora ? "Está pasando ahora" : Confirmado ? "Quedó guardado" : "Pendiente"; } }
+        public InfoCodigo Info;
+        public string Clave { get { return Codigo + "-" + TipoFalla.ToString("X2"); } }
+        public string Texto { get { string t = TipoDeFalla.Texto(TipoFalla); return Codigo + (t.Length > 0 ? " (" + t + ")" : ""); } }
+    }
+
+    // Lo que se supo de una computadora
+    public class ModuloLeido
+    {
+        public string Tipo = "", Ecu = "", Vin = "";
+        public string Nombre { get { return ModulosDb.Nombre(Tipo); } }
+        public string EnTexto { get { return Kilometros.Articulo(Tipo); } }      // "los frenos"
+        // ok (contestó y se leyeron los errores) · nosesabe (contestó, pero no los errores) · nocontesta · noleido
+        public string Estado = "noleido";
+        public string Detalle = "";
+        public string Certeza = "", Ficha = "";
+        public bool VinDudoso;
+        public bool Fallo;           // no se pudo leer por un problema de la conexión (no porque el auto no la tenga)
+        public bool Contesto { get { return Estado == "ok" || Estado == "nosesabe"; } }
+        public List<ErrorModulo> Errores = new List<ErrorModulo>();
+    }
+
+    // El tercer número de un error moderno: la clase de falla (norma SAE J2012-DA / ISO 15031-6)
+    public static class TipoDeFalla
+    {
+        static readonly Dictionary<int, string> tabla = new Dictionary<int, string>
+        {
+            {0x01,"falla eléctrica"},{0x02,"falla de la señal"},{0x03,"falla de la señal de pulsos"},{0x04,"falla interna"},{0x05,"falla de programación"},{0x06,"falla de cálculo"},{0x07,"falla mecánica"},{0x08,"falla de comunicación"},{0x09,"falla del componente"},
+            {0x11,"cortocircuito a masa"},{0x12,"cortocircuito a positivo"},{0x13,"circuito cortado"},{0x14,"a masa o cortado"},{0x15,"a positivo o cortado"},{0x16,"tensión baja"},{0x17,"tensión alta"},{0x18,"corriente baja"},{0x19,"corriente alta"},{0x1A,"resistencia baja"},{0x1B,"resistencia alta"},{0x1C,"tensión fuera de rango"},{0x1D,"corriente fuera de rango"},{0x1E,"resistencia fuera de rango"},{0x1F,"falso contacto"},
+            {0x21,"señal muy chica"},{0x22,"señal muy grande"},{0x23,"señal trabada en baja"},{0x24,"señal trabada en alta"},{0x25,"forma de la señal mala"},{0x26,"señal que cambia muy lento"},{0x27,"señal que cambia muy rápido"},{0x28,"señal corrida de su cero"},{0x29,"señal no válida"},{0x2F,"señal errática"},
+            {0x31,"sin señal"},{0x38,"frecuencia incorrecta"},
+            {0x41,"falla de memoria"},{0x42,"falla de memoria"},{0x43,"falla de memoria"},{0x44,"falla de memoria"},{0x45,"falla de memoria"},{0x46,"falla de memoria de ajustes"},{0x47,"falla del control de seguridad interno"},{0x48,"falla del programa"},{0x49,"falla electrónica interna"},{0x4A,"pieza que no corresponde"},{0x4B,"recalentada"},
+            {0x51,"sin programar"},{0x52,"sin activar"},{0x53,"desactivada"},{0x54,"falta calibrar"},{0x55,"sin configurar"},
+            {0x61,"falla de cálculo de la señal"},{0x62,"las señales no coinciden"},{0x63,"tardó demasiado"},{0x64,"dato que no es creíble"},{0x67,"señal incorrecta después de un hecho"},{0x68,"información de un hecho"},
+            {0x71,"trabado"},{0x72,"trabado abierto"},{0x73,"trabado cerrado"},{0x74,"patina"},{0x75,"no llega a la posición de emergencia"},{0x76,"mal montado"},{0x77,"no llega a la posición pedida"},{0x78,"mal alineado o ajustado"},{0x79,"falla de la unión mecánica"},{0x7A,"pérdida o mal sello"},{0x7B,"nivel bajo"},
+            {0x81,"dato no válido"},{0x82,"dato repetido o salteado"},{0x83,"dato mal protegido"},{0x84,"por debajo de lo permitido"},{0x85,"por encima de lo permitido"},{0x86,"dato no válido"},{0x87,"falta un mensaje"},{0x88,"red de datos caída"},
+            {0x91,"fuera de medida"},{0x92,"funciona mal"},{0x93,"no funciona"},{0x94,"funcionó cuando no debía"},{0x95,"mal armado"},{0x96,"falla interna de la pieza"},{0x97,"tapado o bloqueado"},{0x98,"temperatura muy alta"}
+        };
+        public static int Cantidad { get { return tabla.Count; } }
+        public static string Texto(int n) { string t; return tabla.TryGetValue(n, out t) ? t : ""; }
+    }
+
+    // Entra a hablar con una computadora puntual y después deja el adaptador como estaba
+    public class LectorModulos
+    {
+        readonly Obd obd;
+        readonly Elm elm;
+        List<string> antes;
+        bool adentro;
+        public bool DijoQueNo { get { return elm.UltimaNegada; } }      // contestó que no tiene ese dato
+        public bool NoLlego { get { return !elm.UltimaNegada && (elm.UltimaDanada || elm.HuboDano || elm.UltimaLectura == Lectura.Fallo || elm.EcusPendientes.Count > 0); } }
+        public bool AdaptadorNoPuede;       // le faltan los comandos para esto (clones)
+        public bool AntesDeSalirFallo;      // no se pudo dejar el adaptador como estaba
+
+        public LectorModulos(Obd obd) { this.obd = obd; elm = obd.Elm; }
+
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21) o leer los errores (19 02).
+        // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
+        public static bool SoloLee(string pedido)
+        {
+            if (pedido == null) return false;
+            foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
+            return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && pedido.StartsWith("21", StringComparison.Ordinal));
+        }
+
+        bool entroUnaVez;
+        bool Ok(string cmd, ref int noLoConoce)
+        {
+            var l = elm.Comando(cmd, 1000);
+            foreach (var x in l) if (x.IndexOf("OK", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            foreach (var x in l) if (x.IndexOf('?') >= 0) { noLoConoce++; break; }
+            return false;
+        }
+
+        public bool Entrar(string pide, string contesta)
+        {
+            if (!elm.EsCan || AdaptadorNoPuede || elm.Es29Bits != (pide.Length == 8)) return false;
+            obd.AdaptadorSucio = true;
+            if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
+            var cab = new List<string>();
+            if (pide.Length == 8) { cab.Add("ATCP" + pide.Substring(0, 2)); cab.Add("ATSH" + pide.Substring(2)); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
+            else { cab.Add("ATSH" + pide); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
+            cab.Add("ATFCSD300000"); cab.Add("ATFCSM1");
+            // Si el adaptador se reinicia en el medio, se le vuelve a mandar todo, también a quién se le está hablando
+            var todo = new List<string>(antes); todo.AddRange(cab);
+            elm.Configuracion = null;
+            foreach (var c in cab)
+            {
+                // Un comando que se pierde no quiere decir que el adaptador sea trucho: tiene que decir tres veces que no lo conoce
+                int noLoConoce = 0;
+                if (Ok(c, ref noLoConoce) || Ok(c, ref noLoConoce) || Ok(c, ref noLoConoce)) continue;
+                AdaptadorNoPuede = noLoConoce == 3 && !entroUnaVez;
+                return false;
+            }
+            elm.Configuracion = todo; entroUnaVez = true;
+            return true;
+        }
+
+        public List<Mensaje> Pedir(string pedido, string contesta)
+        {
+            if (!SoloLee(pedido)) throw new InvalidOperationException("La app solo lee: no manda " + pedido);
+            var r = elm.Pedir(pedido, 2500);
+            if (r.Count == 0 && elm.EcusPendientes.Count > 0)
+            {
+                // Pidió que la esperen: se le da el tiempo más largo que permite el adaptador
+                elm.Comando("ATSTFF", 800);
+                r = elm.Pedir(pedido, 6000);
+                elm.Comando(obd.Espera, 800);
+            }
+            r.RemoveAll(delegate(Mensaje m) { return m.Ecu != contesta; });
+            return r;
+        }
+
+        // Deja todo como estaba y comprueba que el motor siga contestando
+        public bool Salir()
+        {
+            if (!adentro) return true;
+            adentro = false;
+            elm.Configuracion = antes;
+            for (int i = 0; i < 3; i++)
+            {
+                if (i > 0) { elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); }
+                else
+                {
+                    elm.Comando("ATFCSM0", 1000);
+                    elm.Comando("ATCRA", 1000); elm.Comando("ATAR", 1000);
+                    if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000);
+                }
+                var r = elm.Pedir("0100", 3000);
+                if (r.Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
+            }
+            AntesDeSalirFallo = true;
+            return false;
+        }
+
+        // Un dato, leído dos veces. null: no lo dio. igual: las dos veces dijo lo mismo
+        public byte[] Dato(string pedido, string contesta, out bool igual)
+        {
+            igual = false;
+            byte[] a = Uno(pedido, contesta);
+            if (a == null) return null;
+            byte[] b = Uno(pedido, contesta) ?? Uno(pedido, contesta);
+            if (Iguales(a, b)) { igual = true; return a; }
+            byte[] c = Uno(pedido, contesta);
+            if (Iguales(c, b) || Iguales(c, a)) { igual = true; return c; }
+            return a;
+        }
+
+        byte[] Uno(string pedido, string contesta)
+        {
+            int salta = pedido.Length / 2;
+            foreach (var m in Pedir(pedido, contesta)) if (!m.Danado && m.Datos.Length > salta) return Elm.Sub(m.Datos, salta, m.Datos.Length - salta);
+            return null;
+        }
+
+        public static bool Iguales(byte[] a, byte[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
+        }
+
+        // Lee una computadora: si está, su número de chasis y sus errores
+        public ModuloLeido Leer(DireccionModulo d, bool errores)
+        {
+            var r = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id };
+            if (!Entrar(d.Pide, d.Contesta)) { r.Fallo = !AdaptadorNoPuede; r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se le pudo preguntar: el adaptador no contestó bien."; return r; }
+            bool hablo = false, mal = false, igual;
+            byte[] v = null;
+            // Dos vueltas antes de decir que no está: un solo «no contesta» puede ser un corte
+            for (int vuelta = 0; vuelta < 2; vuelta++)
+            {
+                if (v == null)
+                {
+                    v = Dato("22F190", d.Contesta, out igual);
+                    hablo |= v != null || elm.UltimaNegada || elm.EcusPendientes.Count > 0;
+                    mal |= v == null && (elm.UltimaDanada || elm.HuboDano || elm.UltimaLectura == Lectura.Fallo);
+                    if (v != null) { r.Vin = TextoVin(v); r.VinDudoso = !igual; }
+                }
+                if (!errores) { if (hablo) break; continue; }
+                bool negada, m2;
+                var l = LeerErrores(d.Contesta, out negada, out m2);
+                mal |= m2;
+                if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; return r; }
+                if (negada) { r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle los errores."; return r; }
+            }
+            if (!errores) r.Estado = hablo ? "nosesabe" : "nocontesta";
+            else if (hablo || mal) { r.Estado = "nosesabe"; r.Fallo = true; r.Detalle = hablo ? "Contesta, pero los errores no llegaron bien." : "No se entendió lo que contestó."; }
+            else { r.Estado = "nocontesta"; r.Detalle = "No contesta: puede que este auto no la tenga o que hable de otra forma."; }
+            return r;
+        }
+
+        static string TextoVin(byte[] d)
+        {
+            var sb = new StringBuilder();
+            foreach (byte b in d) if (b > 32 && b < 127) sb.Append((char)b);
+            string s = sb.ToString().ToUpperInvariant();
+            if (s.Length != 17 || s.Trim(s[0]).Length == 0) return "";      // todo ceros o todo X: no lo tiene cargado
+            foreach (char c in s) if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) || c == 'I' || c == 'O' || c == 'Q') return "";
+            return s;
+        }
+
+        // null: no se pudieron leer. Se leen dos veces y quedan los que salieron iguales
+        List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal)
+        {
+            negada = false; mal = false;
+            List<ErrorModulo> a = null;
+            for (int i = 0; i < 4; i++)
+            {
+                bool n, m;
+                var b = Lista(contesta, out n, out m);
+                negada |= n; mal |= m;
+                if (b == null) { if (n) return null; if (!m && a == null && i >= 1) return null; continue; }
+                if (a != null && Mismos(a, b)) return b;
+                a = b;
+            }
+            mal = true;
+            return null;
+        }
+
+        static bool Mismos(List<ErrorModulo> a, List<ErrorModulo> b)
+        {
+            if (a.Count != b.Count) return false;
+            foreach (var x in a) if (!b.Exists(delegate(ErrorModulo y) { return y.Clave == x.Clave; })) return false;
+            return true;
+        }
+
+        List<ErrorModulo> Lista(string contesta, out bool negada, out bool mal)
+        {
+            var ms = Pedir("19020D", contesta);
+            negada = ms.Count == 0 && elm.UltimaNegada;
+            mal = elm.UltimaDanada || (ms.Count == 0 && elm.UltimaLectura == Lectura.Fallo);
+            foreach (var m in ms)
+            {
+                // 59 02 <qué estados maneja> y de a cuatro: código (2), clase de falla, estado
+                if (m.Danado || m.Datos.Length < 3 || (m.Datos.Length - 3) % 4 != 0) { mal = true; continue; }
+                var l = new List<ErrorModulo>();
+                for (int i = 3; i + 3 < m.Datos.Length; i += 4)
+                {
+                    int estado = m.Datos[i + 3];
+                    if ((estado & 0x0D) == 0) continue;       // solo dice que todavía no lo probó
+                    string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]);
+                    if (c == null) continue;
+                    var e = new ErrorModulo { Codigo = c, TipoFalla = m.Datos[i + 2], Estado = estado };
+                    if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
+                }
+                if (elm.UltimaDanada) { mal = true; return null; }
+                return l;
+            }
+            return null;
+        }
+    }
+}

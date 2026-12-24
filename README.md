@@ -2,16 +2,28 @@
 
 Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
 
-- **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden (cuando el auto los informa).
-- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
-- **Datos en vivo** con gráficos, **ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
+- **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
+- **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
+- **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
+- **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda y Fiat, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
+- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
 - **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Resumen visual**: dibujo del auto (sedán, hatchback o pickup) con las zonas coloreadas según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
-- **Relojes y gráficos**: RPM, velocidad, temperatura y batería con aguja; gráfico en vivo; gráficos del recorrido en la prueba de manejo.
+- **Resumen visual**: imagen de referencia del auto (la de ese modelo; si no está, una silueta de su forma, nunca otro auto) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
+- **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
+- **Informe de una hoja** con código QR.
+- **Se revisa sola** al abrir y avisa si algo no está bien.
+- **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
+- **Mala fama**: 70 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
+- **Campañas de la marca**: compara el chasis con 69 llamados a revisión de Argentina (46 con números de chasis) y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Tampoco cambia el semáforo.
+- **Se actualiza con un botón** (en Ajustes): busca la versión nueva en las publicadas de este repositorio, comprueba que llegó entera y la instala. Si algo falla, vuelve a la anterior. Solo entra a internet cuando se toca el botón.
+- **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
 La app solo lee. No borra errores ni modifica el auto.
@@ -20,9 +32,12 @@ La app solo lee. No borra errores ni modifica el auto.
 
 | Parte | Dónde |
 |---|---|
-| Ventana (WPF, tema Daedalus de McKay System) | `app/McKayCarScan.ps1`, `app/ui/` |
+| Ventana (WPF) | `app/McKayCarScan.ps1`, `app/ui/` |
 | Comunicación con el auto (C# 5, se compila en la PC la primera vez) | `app/core/` |
 | Base de códigos en español | `app/datos/`, armada con `herramientas/armar_codigos.py` |
+| Computadoras, km y códigos de marca | `app/datos/`, armados con `herramientas/modulos/` |
+| Imágenes de los autos | `app/datos/autos/`, armadas con `herramientas/autos/`. Las de Carimagery no están en el repositorio: sus términos no dejan repartirlas |
+| Planilla de ARCA | `app/datos/arca.tsv`, armada con `herramientas/arca/` |
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
 | Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
 
@@ -34,7 +49,13 @@ En la carpeta `docs/` está el documento de traspaso.
 - Ideas para leer las respuestas del ELM327: [python-OBD](https://github.com/brendan-w/python-OBD) y [pyobd](https://github.com/barracuda-fsh/pyobd). El código de esta app es propio y está escrito a partir de las normas SAE J1979 e ISO 15765-4.
 - Pruebas con un simulador: [ELM327-emulator](https://github.com/Ircama/ELM327-emulator) (CC BY-NC-SA 4.0). Se usa solo en las pruebas, no va dentro de la app.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
-- Pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). La tabla `ci/datos/obdb-lecturas.tsv` conserva esa licencia. Se usa solo en las pruebas, no va dentro de la app.
-- Diseño: McKay System (PDC).
+- Km de cada computadora y pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). Conservan esa licencia `app/datos/kilometros.tsv`, `ci/datos/obdb-km.tsv` y `ci/datos/obdb-lecturas.tsv`.
+- Direcciones de las computadoras: OBDb y [opendbc](https://github.com/commaai/opendbc) (MIT).
+- Códigos de marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) (MIT), comparados con [dtc-database](https://github.com/Wal33D/dtc-database) (MIT). Ver `ATRIBUCIONES.txt`.
+- Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
+- Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.
+- Parte de las imágenes de la app armada: [Car Imagery API](https://carimageryapi.com). No están en este repositorio.
+- Modelos y valor fiscal: lista de automotores de ARCA (Argentina) para Bienes Personales, período 2025.
+- Diseño: PDC.
 
 Copyright (c) 2026 PDC. Licencia GPL-3.0.

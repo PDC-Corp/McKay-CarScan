@@ -1,12 +1,13 @@
 name: Pruebas
 on:
   push:
+    branches: ['**']
   workflow_dispatch:
 jobs:
   windows:
     name: Windows (PowerShell 5.1)
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

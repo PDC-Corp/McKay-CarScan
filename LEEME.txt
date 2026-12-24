@@ -9,6 +9,10 @@ CÓMO ABRIRLA
    después "Ejecutar de todas formas" (pasa porque el programa no está firmado).
 3. La primera vez tarda unos segundos más: prepara la parte que habla con el auto.
 
+PARA TENERLA EN LA BARRA DE TAREAS
+Abrila, tocá su ícono en la barra con el botón derecho y elegí "Anclar a la barra
+de tareas". Si antes habías anclado la que mostraba el ícono de PowerShell, sacala.
+
 PARA USARLA CON UN AUTO
 1. Enchufá el adaptador (recomendado: vLinker FS USB) en la ficha OBD del auto,
    que suele estar abajo del volante.
@@ -17,16 +21,75 @@ PARA USARLA CON UN AUTO
 4. La app conecta y revisa el auto sola. La patente, los km y las notas los
    podés escribir antes o después, y se agregan al informe.
 
+PARA SABER MÁS DEL AUTO
+- "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
+  te dice si coinciden. Que coincidan es buena señal, no una garantía.
+- En "Kilómetros" también está cuántas veces arrancó el motor, si el auto lo informa.
+  Muchos arranques para pocos km es para preguntar.
+- "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
+  el auto parado.
+- El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
+- "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
+
+PARA PROBAR LA BATERÍA
+1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
+   el contacto puesto.
+2. Tocá "Empezar la prueba" y, cuando la app te avise, dale arranque.
+Dice cuánto cayó la tensión. Si el motor está frío, la prueba sirve más.
+No reemplaza al probador de un taller.
+
+QUÉ FALLA, PIEZA POR PIEZA
+- Al terminar la revisión se ve la imagen de cada pieza que el auto nombró, con la
+  parte que avisó en rojo o ámbar. En verde, la que controló y dio bien. En gris,
+  la que no dijo nada.
+- Si el auto no nombró ninguna, no hay imagen. Si falta la imagen de ese motor, lo
+  dice: nunca muestra una de otro.
+- Para verlas sin un auto: conectá el auto virtual "VW Vento 2017".
+
+PARA MIRAR LAS PIEZAS SIN CONECTAR NADA
+En "Piezas" están todas las imágenes. Tocá una para verla grande, prender cada
+parte y ver qué códigos de falla la prenden. Es un muestrario, no es de ningún auto.
+
+PARA SABER SI UN MODELO TIENE MALA FAMA
+En "Mala fama" están los autos con una falla que se repite: qué falla, qué mirar
+antes de comprarlo, quién lo cuenta y la página para leerlo. Se busca por nombre
+("suran", "focus 2015") y se filtra por marca y por tipo de falla.
+Es la fama del modelo: no dice que un auto en particular esté fallado, y no cambia
+el semáforo. Si un auto no figura, no quiere decir que sea bueno.
+Al revisar un auto, la app avisa sola si el modelo está en la lista. Si depende de
+la caja o del motor y no lo sabe, lo dice: "solo si es automático".
+
+SI LA MARCA LLAMÓ A REVISAR ESE AUTO
+La app compara el chasis con las campañas de revisión que tiene cargadas (Takata,
+frenos, cables y otras). Si está entre los números, dice que PUEDE estar incluido:
+confirmalo con la marca y preguntá si ya se lo hicieron. Dice si el aviso es oficial
+o copiado por la prensa, y tiene el botón para leerlo. No están todas las campañas:
+si no avisa, no quiere decir que no tenga ninguna. No cambia el semáforo.
+
+PARA ACTUALIZAR LA APP
+En "Ajustes y créditos" tocá "Buscar actualización". Si hay una versión nueva, te
+dice qué trae. Al tocar "Actualizar ahora" la baja, controla que haya llegado entera,
+se cierra y se vuelve a abrir sola. Si algo falla, queda la que tenías. Tus revisiones,
+autos y fotos quedan como están. Solo se conecta a internet cuando tocás el botón.
+
+PARA MIRAR AUTOS SIN CONECTAR NADA
+En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
+los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
+arriba y se ordena tocando el título de cada columna.
+Si todavía no está la imagen de un modelo, se ve una silueta: nunca otro auto.
+
 SIN AUTO
 En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
-uno con fallas, uno con los errores recién borrados y un Nissan Versa con los datos
-que se leyeron de un auto real. No se guardan en el historial.
+uno con fallas, uno con los errores recién borrados, uno con los km tocados y
+un Nissan Versa con los datos
+que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas. No se guardan en el historial.
 
 SI ALGO NO ANDA
 En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
 texto en el Escritorio con todo lo que se habló con el adaptador, aunque no haya
 conectado. No lleva la patente, y el final del número de chasis va tapado.
-Si te olvidaste de guardarlo, buscalo en Ajustes, botón "Copias automáticas".
+Si te olvidaste de guardarlo, buscalo en "Ajustes y créditos", abajo de todo:
+"Mostrar" y después "Copias automáticas".
 Para volver a verlo, elegí "Abrir un registro guardado".
 
 La app solo lee: no borra errores ni cambia nada en el auto.

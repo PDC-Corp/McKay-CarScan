@@ -21,11 +21,12 @@ namespace McKayCarScan
 
     public class AutoReconocido
     {
-        public string Marca = "", Modelo = "", Carroceria = "", Anio = "";
+        public string Marca = "", Modelo = "", Carroceria = "", Anio = "", Forma = "";   // Forma: imagen elegida a mano
         public string Motor = "";            // texto del motor si se pudo saber cuál es
         public List<string> MotoresPosibles = new List<string>();
         public int Cilindros;                // 0 = no se sabe
-        public bool EnV;
+        public bool EnV { get { return Disposicion == "V"; } }
+        public string Disposicion = "";      // "linea", "V", "boxer" o "" (no se sabe)
         public string Como = "";             // "por el VIN", "elegido por vos", ...
         public string ComoCilindros = "";    // "informados por el motor", "según el modelo"
         public bool Reconocido { get { return Modelo.Length > 0; } }
@@ -114,7 +115,7 @@ namespace McKayCarScan
             var elegido = BuscarElegido(vin, patente);
             if (elegido != null)
             {
-                a.Marca = elegido[0]; a.Modelo = elegido[1]; a.Motor = elegido[2]; a.Carroceria = elegido[3]; a.Como = "elegido por vos";
+                a.Marca = elegido[0]; a.Modelo = elegido[1]; a.Motor = elegido[2]; a.Carroceria = elegido[3]; a.Forma = elegido[4]; a.Como = "elegido por vos";
             }
             // 2. Por el VIN
             else if (!string.IsNullOrEmpty(vin) && vin.Length == 17)
@@ -152,9 +153,9 @@ namespace McKayCarScan
                     if (a.Carroceria.Length == 0) a.Carroceria = cand[0].Carroceria;
                     if (a.MotoresPosibles.Count == 1) a.Motor = cand[0].Texto;
                     // si todos los posibles tienen la misma cantidad de cilindros, se sabe aunque no se sepa el motor exacto
-                    bool igual = true, todosV = true;
-                    foreach (var m in cand) { if (m.Cilindros != cand[0].Cilindros) igual = false; if (m.Disposicion != "V") todosV = false; }
-                    if (igual && cand[0].Cilindros > 0) { a.Cilindros = cand[0].Cilindros; a.EnV = todosV; a.ComoCilindros = "según el modelo"; }
+                    bool igual = true, misma = true;
+                    foreach (var m in cand) { if (m.Cilindros != cand[0].Cilindros) igual = false; if (m.Disposicion != cand[0].Disposicion) misma = false; }
+                    if (igual && cand[0].Cilindros > 0) { a.Cilindros = cand[0].Cilindros; if (misma) a.Disposicion = cand[0].Disposicion; a.ComoCilindros = "según el modelo"; }
                 }
             }
             if (cilindrosLeidos > 0) { a.Cilindros = cilindrosLeidos; a.ComoCilindros = "informados por el motor"; }
@@ -175,12 +176,14 @@ namespace McKayCarScan
             var e = elegidoSinClave;
             if (e == null || Clave(vin).Length > 0 || Clave(patente).Length == 0) return;
             elegidoSinClave = null;
-            Elegir(vin, patente, e[0], e[1], e[2], e[3]);
+            Elegir(vin, patente, e[0], e[1], e[2], e[3], e[4]);
         }
         static bool ChasisTapado(string vin) { return Clave(vin).Length == 17 && Clave(vin).EndsWith("0000000", StringComparison.Ordinal); }
 
+        [ThreadStatic] public static bool SinElegidos;      // la autorrevisión no mira lo que eligió la persona
         static string[] BuscarElegido(string vin, string patente)
         {
+            if (SinElegidos) return null;
             if (ChasisTapado(vin)) return elegidoDeRegistro;
             if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return elegidoSinClave;
             if (!File.Exists(ArchivoElegidos)) return null;
@@ -190,19 +193,20 @@ namespace McKayCarScan
             {
                 var p = l.Split('\t');
                 if (p.Length < 5) continue;
-                if ((kv.Length > 0 && p[0] == kv) || (kv.Length == 0 && kp.Length > 0 && p[0] == "P:" + kp)) hallado = new[] { p[1], p[2], p[3], p[4] };
+                if ((kv.Length > 0 && p[0] == kv) || (kv.Length == 0 && kp.Length > 0 && p[0] == "P:" + kp)) hallado = new[] { p[1], p[2], p[3], p[4], p.Length > 5 ? p[5] : "" };
             }
             return hallado;
         }
 
         // La persona eligió el modelo a mano: se guarda para este VIN (o patente si el auto no informa VIN)
-        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria)
+        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria) { Elegir(vin, patente, marca, modelo, motor, carroceria, ""); }
+        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria, string forma)
         {
             string k = Clave(vin).Length > 0 ? Clave(vin) : (Clave(patente).Length > 0 ? "P:" + Clave(patente) : "");
-            if (k.Length == 0) { elegidoSinClave = new[] { marca, modelo, motor ?? "", carroceria ?? "" }; return; }
-            if (ChasisTapado(vin)) { elegidoDeRegistro = new[] { marca, modelo, motor ?? "", carroceria ?? "" }; return; }
+            if (k.Length == 0) { elegidoSinClave = new[] { marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }; return; }
+            if (ChasisTapado(vin)) { elegidoDeRegistro = new[] { marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }; return; }
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoElegidos));
-            File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "" }) + Environment.NewLine, new UTF8Encoding(false));
+            File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }) + Environment.NewLine, new UTF8Encoding(false));
         }
     }
 }

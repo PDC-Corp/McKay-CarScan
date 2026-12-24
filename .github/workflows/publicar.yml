@@ -1,0 +1,42 @@
+# Publica una versión para que la app se actualice sola. Corre solo al subir una etiqueta como v0.14.0
+name: Publicar
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    name: Probar y publicar
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: La etiqueta es la versión de la app y está en main
+        shell: powershell
+        run: |
+          $v = (Get-Content app\version.txt -Raw).Trim()
+          if ($env:GITHUB_REF_NAME -ne "v$v") { throw "La etiqueta $env:GITHUB_REF_NAME no es la version v$v" }
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'Esta version no esta en main' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probar McKay CarScan
+        shell: powershell
+        run: .\ci\Probar.ps1
+      - name: Publicar
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content app\version.txt -Raw).Trim()
+          $zip = "dist\McKay-CarScan-$v.zip"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip)); $fotos = @($z.Entries | Where-Object { $_.FullName -match 'autos-ci[\\/]' }).Count; $z.Dispose()
+          if ($fotos) { throw 'El zip lleva fotos que no se pueden publicar' }
+          Get-Content NOVEDADES.txt -Encoding UTF8 | Select-Object -Skip 1 | Out-File dist\notas.md -Encoding utf8
+          gh release create "v$v" $zip dist\actualizacion.txt --title "McKay CarScan $v" --notes-file dist\notas.md --verify-tag
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo publicar' }

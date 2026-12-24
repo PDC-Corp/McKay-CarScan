@@ -27,3 +27,194 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv) Y EN QUÉ DIRECCIÓN CONTESTAN
+(app\datos\computadoras.tsv)
+OBDb: https://github.com/OBDb   (colaboradores de OBDb)
+Licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/deed.es
+Se juntaron los datos de 160 modelos, se eligieron los que contestó un auto real y se
+pasaron a una tabla propia. Esas dos tablas llevan esta licencia, no la de la app.
+Las direcciones se compararon además con opendbc: https://github.com/commaai/opendbc
+(MIT, Copyright (c) 2020, Comma.ai, Inc.)
+
+CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)
+Caruspex: https://github.com/SenseiIssei/Caruspex
+Los significados salen de los boletines que las marcas presentan en EE.UU. (NHTSA).
+Se eligieron los que confirma otra fuente. Los textos en español son de ese proyecto.
+Para comparar se usó dtc-database: https://github.com/Wal33D/dtc-database
+(MIT, Copyright (c) 2024 Wal33D (Waleed Judah))
+
+MIT License
+
+Copyright (c) 2026 SenseiIssei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+CÓDIGOS DE LA NORMA (app\datos\codigos.tsv)
+OBDex: https://github.com/foerbsnavi/OBDex   (CC0 1.0, dominio público)
+Traducidos al español para esta app.
+
+MARCA Y PAÍS SEGÚN EL NÚMERO DE CHASIS
+Parte de la lista sale de Wikibooks, "Vehicle Identification Numbers (VIN codes)".
+https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)  (CC BY-SA 4.0)
+
+IMÁGENES DE LOS AUTOS (app\datos\autos)
+Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab
+y uno en 3DExport.
+Se cambió la pintura, los vidrios, la luz y el fondo, y se taparon las patentes.
+A algunos se les agregaron ruedas (al Gol, las del up!; al Bora, las suyas propias).
+Al Corsa, al Palio y a la Duster se les sacaron piezas repetidas o abiertas.
+Son de referencia: ninguna marca participó ni apoya esta app. Los nombres y logos
+son de sus dueños.
+
+Las imágenes NO llevan la licencia GPL de la app: cada una sigue la licencia de su
+modelo 3D.
+
+  CC BY 4.0        Se puede usar nombrando al autor.
+                   https://creativecommons.org/licenses/by/4.0/
+  CC BY-NC-SA 4.0  Igual, pero NO se puede usar para vender, y lo que se haga con
+                   ellas lleva la misma licencia.
+                   https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Standard         Licencia estándar de Sketchfab.
+                   https://sketchfab.com/licenses
+
+Renault Clio sedán 2006  (sedan-chico-clasico.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-019225ce59964771902ada64fdf0d89b
+Renault Logan 2009  (sedan-chico.jpg)
+  Autor: Dave Love SketchFab (Tyler_Dave). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-bd250be9928342a9b6f632d80da1fdc3
+Toyota Corolla 2014  (sedan-mediano.jpg)
+  Autor: Armored Wave (armoredwave). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-36f95efb0585464cae43a25a3b3392e8
+Mercedes-Benz Clase S  (sedan-grande.jpg)
+  Autor: Black Snow (BlackSnow02). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-297e1da45b874276aae24c4a8ec10982
+Volkswagen up!  (auto5-mini.jpg)
+  Autor: esprit3d.website (Shogos_esprit). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-65d0be2f60fe49e6bb7a016efc8e5cb3
+Peugeot 208 2021  (auto5-chico.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c3a458884cf7434fa99b2172c96061a4
+Peugeot 308 2022  (auto5-mediano.jpg)
+  Autor: kevin (sohyalebret). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-0d9c9c265bec42678bfc269c1a8cebc3
+Peugeot 206 2000  (auto3-chico.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-513b76a9909049f49327c0b83bc5b56b
+Fiat 500 Abarth  (auto3-mini.jpg)
+  Autor: attix84work. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c14dac5368f94dc886dbdd78e0cd9644
+Ford Mustang GT 2017  (coupe.jpg)
+  Autor: IsaacOldton. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7dfe5e8c4198432385f596a780c043a3
+Volkswagen Golf Variant 2025  (rural.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-78b7644c27784232b23a81a3e0c1fd51
+Renault Grand Scenic 2018  (monovolumen.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-d33b4426c088419aabbc7a25f3bca8e3
+Ford EcoSport 2020  (suv-chica.jpg)
+  Autor: Gov3dstudio. Licencia: Standard de Sketchfab.
+  https://sketchfab.com/3d-models/none-3c1800331b5743578e4ae8b61b86b876
+Jeep Compass 2021  (suv-mediana.jpg)
+  Autor: fazt.3ds. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7181289a07794a6ead28ffd56bfbbc1d
+Toyota SW4 2021  (suv-grande.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-a70b997f11b7482e9affbf318a508f85
+Jeep Wrangler 2021  (todoterreno.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-49a2914dff81428998a76a3043487404
+Volkswagen Saveiro 2022 cabina simple  (pickup-chica-simple.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-bd312f832dd64eb8acb01923b85283de
+Volkswagen Saveiro 2025 cabina doble  (pickup-chica-doble.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-694b2c9563af4aa68c27e9025c0c87ac
+Chevrolet Montana 2023  (pickup-compacta.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-00a552a0fd534ea1b0d28cff3f84845d
+Toyota Hilux 2009 cabina simple  (pickup-mediana-simple.jpg)
+  Autor: Shawn 684 M (adim09). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-6affe0a25d104920ba33fe4f0d8157be
+Toyota Hilux 2021 cabina doble  (pickup-mediana-doble.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-04ae6d8e07e84f55a9e1d7e3261be171
+Renault Kangoo 2010  (utilitario-chico.jpg)
+  Autor: Nieve5677 (niev). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-d96aa1b41936459a83bb2d023bf90d84
+Ford Transit 2021  (furgon.jpg)
+  Autor: gnmsapr. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-7f8522ec814443108f02b1ea87e6524d
+Jeep Renegade 2021  (suv-cuadrada.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-9cc773cb7f6e4f10893ea460aa11654b
+Volkswagen Vento 2019  (sedan-vento.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY-NC-SA 4.0.
+  https://sketchfab.com/3d-models/none-c9031d4501f74639a2552539fd2dba36
+Ford Ranger 2023  (pickup-ranger.jpg)
+  Autor: Asadawut.Kaewma. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-e93ac097ee9a46a4a9decca9aceed03c
+Chevrolet Tracker 2026  (suv-tracker.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-fde63e1467a64c688f7072230dfa22c3
+Chevrolet Cruze 2017  (sedan-cruze.jpg)
+  Autor: Ddiaz Design. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-235872def34f43198c9c2e98ca439109
+Toyota Etios  (auto5-etios.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-b1ccdcad8db44a578bf44f7c5b2f9a1b
+Toyota Etios sedán 2020  (sedan-etios.jpg)
+  Autor: GARAGISTA (-garagista1753d1). Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-c83906e5609b4475bd37b178a9a269b6
+Ford Ka 2016  (auto5-ka.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-5880bbbd6a9b4038b8043b8684dacbb8
+Fiat Argo  (auto5-argo.jpg)
+  Autor: wjmatos. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-5fd176af97884d1eabdce909f9a854ed
+Citroën C4 Lounge 2018  (sedan-c4-lounge.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-e330880f272449709c36050a393e1574
+Volkswagen Fox 2004  (auto3-fox.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-2673fe0f4af14326abbdb5b8d704b4e7
+Fiat Palio ELX 2006  (auto5-palio.jpg)
+  Autor: zapkolenko07. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-8cade8d6612149afb5231594b45985d9
+Citroën C3 2015  (auto5-c3.jpg)
+  Autor: tonielpro520. Licencia: CC BY 4.0.
+  https://sketchfab.com/3d-models/none-0761dead5baf4775ac929ec0bf4c8708
+Toyota Corolla 2012  (sedan-corolla.jpg)
+  Autor: AlexsLaizberg. Licencia: Royalty Free básica de 3DExport (se usa la imagen;
+  el modelo 3D no se reparte).
+  https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909
+
+IMÁGENES DE LAS PIEZAS (motor, escape, inyección, frenos...) Y SILUETA «SIN RECONOCER»
+Son propias: los modelos 3D están hechos para esta app con los programas de
+herramientas/piezas y se dibujaron con Blender. Llevan la misma licencia GPL-3.0.
+Son de ejemplo: no copian la pieza de ninguna marca.
+
+IMÁGENES DE CARIMAGERY (solo en la copia de Juan; no están en el repositorio)
+Imágenes por modelo y año de https://carimageryapi.com (MULTIFACTUUM S.R.L.).
+Son ilustraciones hechas por computadora, no fotos. Sus términos dejan mostrarlas
+en apps y guardar copias, pero no repartirlas ni ofrecerlas como colección:
+no se publican con el código. Si no están, la app usa las propias.

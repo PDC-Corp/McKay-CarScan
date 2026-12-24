@@ -9,6 +9,71 @@ using System.Threading;
 
 namespace McKayCarScan
 {
+    // Un auto virtual al que le llegan mal algunas respuestas: una letra cambiada, cortadas, repetidas, vacías o con error
+    public class CanalSucio : ICanal
+    {
+        readonly AutoVirtual a; readonly Random r; readonly double p; string cola = "", antes = "";
+        public int Danos;
+        public CanalSucio(string auto, int semilla, double cuanto) { a = AutoVirtual.Crear(auto); a.DemoraMs = 0; r = new Random(semilla); p = cuanto; }
+        public string Descripcion { get { return "sucio"; } }
+        public bool Termino { get; private set; }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        public string Vaciar() { cola = ""; return ""; }
+        public string LeerHastaPrompt(int ms) { string s = cola; cola = ""; int i = s.IndexOf('>'); Termino = i >= 0; return i >= 0 ? s.Substring(0, i) : s; }
+        public void Escribir(string t)
+        {
+            string c = t.Trim(), x = a.Responder(c);
+            if (!c.StartsWith("AT") && !c.StartsWith("ST") && r.NextDouble() < p) { string y = Ensuciar(x); if (y != x) Danos++; x = y; }
+            antes = x; cola = x;
+        }
+        string Ensuciar(string x)
+        {
+            const string H = "0123456789ABCDEF"; var b = new StringBuilder(x); int i = r.Next(x.Length);
+            switch (r.Next(9))
+            {
+                case 0: if (Uri.IsHexDigit(x[i])) b[i] = H[r.Next(16)]; return b.ToString();
+                case 1: b.Remove(i, 1); return b.ToString().TrimEnd('>') + ">";
+                case 2: b.Insert(i, H[r.Next(16)]); return b.ToString();
+                case 3: return x.Substring(0, i) + "\r\r>";
+                case 4: return "NO DATA\r\r>";
+                case 5: return "CAN ERROR\r\r>";
+                case 6: return "";
+                case 7: return antes.Length > 0 ? antes : x;
+                default: { var l = new List<string>(x.Split('\r')); if (l.Count > 1) l.RemoveAt(r.Next(l.Count - 1)); return string.Join("\r", l.ToArray()); }
+            }
+        }
+        // Revisa muchas veces y dice qué salió mal: verde en un auto con fallas, errores que el auto no tiene u otro chasis
+        public static List<string> Simular(int veces, double cuanto, out int leidas)
+        {
+            var mal = new List<string>(); leidas = 0;
+            foreach (string auto in new[] { "sano", "fallas", "borrado", "viejo" })
+            {
+                var o0 = new Obd(new CanalSucio(auto, 1, 0)); o0.Conectar(null); var w = o0.Revisar(null, "", "");
+                var son = new HashSet<string>(); foreach (var c in w.Codigos) son.Add(c.Codigo);
+                for (int i = 0; i < veces; i++)
+                {
+                    Revision v;
+                    try { var o = new Obd(new CanalSucio(auto, i + 7, cuanto)); o.Conectar(null); v = o.Revisar(null, "", ""); }
+                    catch (NullReferenceException e) { mal.Add(auto + " " + i + ": " + e.StackTrace); continue; }
+                    catch (ArgumentException e) { mal.Add(auto + " " + i + ": " + e.StackTrace); continue; }
+                    catch (FormatException e) { mal.Add(auto + " " + i + ": " + e.StackTrace); continue; }
+                    catch (IndexOutOfRangeException e) { mal.Add(auto + " " + i + ": " + e.StackTrace); continue; }
+                    catch (Exception) { continue; }     // avisó que no pudo leer: está bien
+                    leidas++;
+                    if (v.Resultado == "ok" && w.Resultado != "ok") mal.Add(auto + " " + i + ": dio verde");
+                    if (w.Resultado == "ok" && v.Resultado == "problema") mal.Add(auto + " " + i + ": dio rojo");
+                    foreach (var c in v.Codigos) if (!son.Contains(c.Codigo)) mal.Add(auto + " " + i + ": inventó " + c.Codigo);
+                    if (v.Vin.Length == 17 && v.Vin != w.Vin) mal.Add(auto + " " + i + ": otro chasis");
+                }
+            }
+            return mal;
+        }
+    }
+
     // Una compu de mentira con varios puertos: dice qué se probó y cuánto se esperó, sin esperar de verdad
     public class CompuFalsa
     {
@@ -204,6 +269,39 @@ namespace McKayCarScan
             cola = (eco ? c + "\r" : "") + r;
         }
         public bool ConCabeceras { get { return cab; } }
+    }
+
+    // Repite un auto real grabado entero (ci/datos/honda-odyssey-2023.tsv). Lo que no está grabado contesta NO DATA.
+    public class CanalGrabado : ICanal
+    {
+        readonly Dictionary<string, string> d = new Dictionary<string, string>();
+        string cola = "";
+        public readonly Dictionary<string, string> Fijas = new Dictionary<string, string>();   // para completar o cambiar algo a mano
+        public CanalGrabado(string archivo)
+        {
+            foreach (var l in System.IO.File.ReadAllLines(archivo))
+            {
+                if (l.Length == 0 || l[0] == '#') continue;
+                int i = l.IndexOf('\t');
+                d[l.Substring(0, i)] = l.Substring(i + 1).Replace("|", "\r");
+            }
+        }
+        public string Descripcion { get { return "Auto real grabado"; } }
+        public bool Termino { get { return true; } }
+        public bool EsVirtual { get { return false; } }
+        public bool EsRegistro { get { return false; } }
+        public bool EsSimulado { get { return true; } }
+        public void Abrir() { }
+        public void Dispose() { }
+        public string Vaciar() { cola = ""; return ""; }
+        public string LeerHastaPrompt(int ms) { string r = cola; cola = ""; return r.Replace(">", ""); }
+        public void Escribir(string t)
+        {
+            string c = t.Trim(), v;
+            if (c.StartsWith("AT", StringComparison.Ordinal) && !Fijas.ContainsKey(c) && !d.ContainsKey(c)) v = "OK";
+            else if (!Fijas.TryGetValue(c, out v) && !d.TryGetValue(c, out v)) v = "NO DATA";
+            cola = v + "\r\r>";
+        }
     }
 
     // Contesta a cada pedido con una respuesta leída de un auto real (ci/datos/obdb-lecturas.tsv)

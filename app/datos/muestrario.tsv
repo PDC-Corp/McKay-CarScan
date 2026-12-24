@@ -1,0 +1,50 @@
+# McKay CarScan - Pantalla «Piezas»: grupo, imagen, título y para qué sirve, en el orden en que se muestran.
+Motores	motor-l3	3 cilindros, nafta	Donde se quema el combustible. Cada cilindro se controla por separado.
+Motores	motor-l4	4 cilindros, nafta	El más común. Cada cilindro se controla por separado.
+Motores	motor-l4-diesel	4 cilindros, diésel	No tiene bujías de encendido: el combustible se prende por la presión.
+Motores	motor-l5	5 cilindros, nafta	Como el 2.5 de algunos Volkswagen.
+Motores	motor-l5-diesel	5 cilindros, diésel	Como el 3.2 de la Ranger.
+Motores	motor-l6	6 cilindros en línea, nafta	Como los de algunos BMW.
+Motores	motor-v6	6 cilindros en V, nafta	Dos filas de tres cilindros. El número de cada uno cambia según la marca.
+Motores	motor-v6-diesel	6 cilindros en V, diésel	Como el de la Amarok V6. El número de cada cilindro cambia según la marca.
+Adentro del motor	distribucion	Distribución	Coordina las válvulas con los pistones, con una correa o una cadena.
+Adentro del motor	aceite	Aceite del motor	Lubrica las partes que se mueven. Sin presión de aceite, el motor se arruina.
+Adentro del motor	refrigeracion	Refrigeración	Mantiene el motor a la temperatura justa.
+Adentro del motor	detonacion	Sensor de detonación	Escucha si el motor pistonea, para corregirlo.
+Encendido y combustible	encendido	Bobina y bujía	Hacen la chispa que prende la mezcla en los motores a nafta.
+Encendido y combustible	precalentador	Bujía de precalentamiento	Calienta el cilindro de un diésel para que arranque en frío.
+Encendido y combustible	inyector	Inyector	Mete el combustible en el cilindro, en gotas muy finas.
+Encendido y combustible	inyeccion3	Inyección de 3 cilindros	El riel reparte el combustible a presión entre los inyectores.
+Encendido y combustible	inyeccion4	Inyección de 4 cilindros	El riel reparte el combustible a presión entre los inyectores.
+Encendido y combustible	inyeccion5	Inyección de 5 cilindros	El riel reparte el combustible a presión entre los inyectores.
+Encendido y combustible	inyeccion6	Inyección de 6 cilindros	El riel reparte el combustible a presión entre los inyectores.
+Encendido y combustible	bombaalta	Bomba de alta presión	Sube y regula la presión del combustible antes de los inyectores.
+Encendido y combustible	tanque	Tanque de combustible	Con la bomba, el medidor de nivel y el sistema que guarda los vapores (EVAP).
+Entrada de aire	admision	Entrada de aire	El camino del aire hasta el motor, con los sensores que lo miden.
+Entrada de aire	turbo	Turbo	Mete más aire en el motor usando la fuerza de los gases del escape.
+Entrada de aire	pedal	Pedal del acelerador	Le avisa a la computadora cuánto estás acelerando.
+Escape	escape1	Escape con 1 sonda	Con una sola sonda, el auto no controla el catalizador.
+Escape	escape2	Escape con 2 sondas	El más común: una sonda antes del catalizador y otra después.
+Escape	escape3	Escape con 3 sondas	Dos catalizadores en fila, con una sonda en cada tramo.
+Escape	escape4	Escape con 4 sondas	Motores en V: cada fila tiene su catalizador y sus dos sondas.
+Escape	escapey	Escape en Y	Motores en V con un solo catalizador para las dos filas.
+Escape	sonda	Sonda lambda	Mide el oxígeno de los gases. Va sola cuando el auto no dice cuántas tiene.
+Escape	catalizador	Catalizador	Limpia los gases del escape. Va solo cuando el auto no dice cuántas sondas tiene.
+Escape	egr	Válvula EGR	Devuelve una parte de los gases al motor para contaminar menos.
+Escape	airesec	Aire secundario	Sopla aire en el escape al arrancar en frío, para limpiar los gases.
+Escape	dpf	Filtro de partículas	Junta el hollín de los diésel.
+Escape	scr	Escape con urea	En algunos diésel: usa urea para limpiar los gases.
+Electricidad y computadoras	bateria	Batería	Da la corriente para arrancar.
+Electricidad y computadoras	alternador	Alternador	Carga la batería con el motor en marcha.
+Electricidad y computadoras	arranque	Arranque	El motor eléctrico que hace girar al otro.
+Electricidad y computadoras	hibrido	Parte eléctrica del híbrido	La batería grande y el motor eléctrico.
+Electricidad y computadoras	ecu	Computadora	La que maneja el motor o la caja.
+Electricidad y computadoras	red	Comunicación entre computadoras	El cableado por donde se hablan las computadoras del auto.
+Caja, frenos y dirección	caja	Caja	Imagen genérica: sirve para manual y automática.
+Caja, frenos y dirección	abs	Módulo del ABS	Evita que las ruedas se traben al frenar.
+Caja, frenos y dirección	freno	Sensor de rueda	Mide a qué velocidad gira cada rueda, para el ABS.
+Caja, frenos y dirección	direccion	Dirección asistida	La ayuda eléctrica para mover el volante.
+Interior y puertas	tablero	Km del tablero	En rojo, si los km no coinciden con los que guardan las otras computadoras.
+Interior y puertas	airbag	Airbag del conductor	La bolsa de aire del volante. La app solo lee sus errores.
+Interior y puertas	aire	Aire acondicionado	El compresor y el sensor que mide la presión del gas.
+Interior y puertas	puerta	Puerta	La cerradura y el levantavidrios.

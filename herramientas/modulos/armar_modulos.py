@@ -1,0 +1,141 @@
+# Arma app/datos/computadoras.tsv, app/datos/kilometros.tsv, app/datos/fuentes.tsv y ci/datos/obdb-km.tsv
+# Uso: python3 armar_modulos.py <carpeta con los repositorios bajados>   (ver LEEME.md)
+# Regla: entra lo que contestó algún auto real grabado (OBDb u opendbc) o lo que está en la norma.
+# Lo que solo aparece en otros programas entra como "dudoso", y nunca en los kilómetros.
+import sys,os,re,glob,json,collections,subprocess,yaml
+B=sys.argv[1]; R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
+FAM={'Volkswagen':'vw','Audi':'vw','SEAT':'vw','Skoda':'vw','Ford':'ford','Toyota':'toyota','Peugeot':'psa','Citroen':'psa','Renault':'renault','Dacia':'renault','Nissan':'nissan','Honda':'honda','Fiat':'fiat','Jeep':'fiat','Chevrolet':'gm'}
+def git(d,f): 
+    try: return subprocess.check_output(['git','-C',os.path.join(B,d),'log','-1','--format='+f],text=True).strip()
+    except Exception: return ''
+Y=lambda f:yaml.load(open(f,encoding='utf-8'),Loader=yaml.CSafeLoader)
+
+# ---- 1. Quién contestó en autos reales ------------------------------------------------------------------
+obdb=collections.defaultdict(set)       # (familia,pide,contesta) -> {modelo año}
+casos=[]                                # respuestas de km
+MAL=('UNIT','ADAPT','WARN','SCR','LAST','OIL','RESET','DPF','TRIP','CHAIN','CLUTCH','REGEN','FAULT','OXYD','CATALY','INSTALL','SINCE','AVG','REMAIN','DISCONNECT')
+def dirs(a,b):
+    if len(a)==4 and a.startswith('DA'): return '18'+a+'F1','18DAF1'+a[2:]
+    return a,b
+for f in sorted(glob.glob(B+'/g_*/tests/test_cases/*/commands/*.yaml')):
+    p=f.split('/'); m=p[-6][2:]; mk=m.split('-')[0]; anio=p[-3]
+    if mk not in FAM: continue
+    n=os.path.basename(f).split('|')[0].replace('.yaml','').split('.')
+    if len(n)<2: continue
+    t=Y(f) or {}
+    if len(n)==3 and re.fullmatch('[0-9A-F]{3,4}',n[0]) and any(tc.get('expected_values') for tc in t.get('test_cases') or []): obdb[(FAM[mk],)+dirs(n[0],n[1])].add(m+' '+anio)
+    pide,contesta=dirs(n[0],n[1]) if len(n)==3 else (n[0],'')
+    cmd=n[-1]
+    for tc in t.get('test_cases') or []:
+        for k,v in (tc.get('expected_values') or {}).items():
+            K=k.upper()
+            if ('ODO' in K or 'MILEAGE' in K) and not any(x in K for x in MAL) and isinstance(v,(int,float)): casos.append((FAM[mk],m,anio,pide,contesta,cmd,k,v,tc.get('response') or ''))
+odbc=collections.defaultdict(set)
+for f in glob.glob(B+'/opendbc/opendbc/car/*/fingerprints.py'):
+    b=f.split('/')[-2]; fam={'volkswagen':'vw','chrysler':'fiat'}.get(b,b); auto=''
+    for l in open(f):
+        x=re.match(r'\s+CAR\.(\w+): \{',l); auto=x[1] if x else auto
+        x=re.search(r'\(Ecu\.(\w+), 0x([0-9a-f]+), ',l)
+        if x: odbc[(fam,x[2].upper())].add(auto)
+
+# ---- 2. Computadoras que la app sabe buscar ---------------------------------------------------------------
+# familia, tipo, pide, contesta, fuentes que la nombran además de las contadas
+C=[
+ ('ford','frenos','760','768',''),('ford','direccion','730','738',''),('ford','tablero','720','728',''),('ford','carroceria','726','72E',''),('ford','caja','7E1','7E9','iso15765'),('ford','airbag','737','73F','obd2-reader caruspex'),
+ ('toyota','frenos','7B0','7B8',''),('toyota','direccion','7A1','7A9',''),('toyota','tablero','7C0','7C8',''),('toyota','caja','701','709',''),('toyota','airbag','780','788',''),
+ ('vw','frenos','713','77D',''),('vw','direccion','712','77C',''),('vw','tablero','714','77E',''),('vw','caja','7E1','7E9','iso15765'),('vw','carroceria','70E','778',''),('vw','airbag','715','77F',''),
+ ('nissan','frenos','740','760',''),('nissan','direccion','742','762',''),('nissan','tablero','743','763',''),('nissan','caja','7E1','7E9','iso15765'),('nissan','airbag','752','772','obd2-reader caruspex'),
+ ('renault','frenos','740','760',''),('renault','direccion','742','762',''),('renault','tablero','743','763',''),('renault','carroceria','745','765',''),('renault','airbag','752','772','caruspex'),
+ ('psa','frenos','6AD','68D','psa-diag'),('psa','direccion','6B5','695','psa-diag'),('psa','caja','6A9','689','psa-diag'),('psa','carroceria','752','652','psa-diag'),('psa','airbag','744','644','psa-diag'),
+ ('honda','frenos','18DA28F1','18DAF128',''),('honda','direccion','18DA30F1','18DAF130',''),('honda','tablero','18DA60F1','18DAF160',''),('honda','caja','18DA1EF1','18DAF11E',''),('honda','airbag','18DA53F1','18DAF153',''),
+ ('fiat','direccion','18DA30F1','18DAF130',''),('fiat','carroceria','18DA40F1','18DAF140',''),('fiat','caja','18DA18F1','18DAF118','iso15765'),('fiat','frenos','18DA28F1','18DAF128',''),
+ ('gm','caja','7E2','7EA',''),
+]
+filas=[]
+for fam,tipo,p,c,otras in C:
+    a=len(obdb.get((fam,p,c),())); o=len(odbc.get((fam,p),()))
+    cert='probable' if a+o>=3 else 'dudoso'
+    fu=[x for x,n in (('obdb',a),('opendbc',o)) if n]+otras.split()
+    assert fu,(fam,tipo)
+    filas.append('\t'.join([fam,tipo,p,c,cert,str(a),str(o),' '.join(fu)]))
+cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# familia\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\n'
+def esc(n,t): open(os.path.join(R,n),'wb').write(t.replace('\n','\r\n').encode('utf-8-sig'))
+esc('app/datos/computadoras.tsv',cab+'\n'.join(filas)+'\n')
+
+# ---- 3. Kilómetros ----------------------------------------------------------------------------------------
+# familia, lugar, pide, contesta, pedido, desde (byte), largo (bytes), orden, multiplica, divide, unidad, falsos, nota
+#   unidad: km = siempre km · tablero = la que use el tablero (millas en autos de Estados Unidos) · byte = lo dice el primer byte (1 km, 2 millas)
+#   largo "2:3" = según cuántos bytes lleguen (con 2 bytes viene en decenas de km)
+K=[
+ ('ford','motor','7E0','7E8','22DD01',0,'3','normal',1,1,'km','',''),
+ ('ford','motor','7E0','7E8','22F4A6',0,'4','normal',1,10,'km','',''),
+ ('ford','caja','7E1','7E9','22DD01',0,'3','normal',1,1,'km','',''),
+ ('ford','frenos','760','768','22DD01',0,'3','normal',1,1,'km','',''),
+ ('ford','direccion','730','738','22DD01',0,'3','normal',1,1,'km','',''),
+ ('ford','carroceria','726','72E','22DD01',0,'3','normal',1,1,'km','',''),
+ ('ford','tablero','720','728','22404C',0,'3','normal',1,10,'km','',''),
+ ('toyota','motor','700','708','220103',1,'3','normal',1,1,'byte','',''),
+ ('toyota','motor','7E0','7E8','2128',0,'3','normal',1,1,'km','',''),
+ ('toyota','caja','701','709','220103',1,'3','normal',1,1,'byte','',''),
+ ('toyota','hibrido','7D2','7DA','220103',1,'3','normal',1,1,'byte','','Solo híbridos'),
+ ('toyota','bateriahibrida','747','74F','220103',1,'3','normal',1,1,'byte','','Solo híbridos'),
+ ('vw','motor','7E0','7E8','2210E0',0,'4','normal',1,1,'km','',''),
+ ('vw','motor','7E0','7E8','22295A',0,'3','normal',1,1,'km','',''),
+ ('vw','motor','7E0','7E8','2216A9',0,'4','normal',1,1,'km','',''),
+ ('vw','caja','7E1','7E9','22101A',0,'3','reves',1,1,'km','',''),
+ ('vw','tablero','714','77E','2222B8',0,'4','normal',1,1000,'km','',''),
+ ('vw','tablero','714','77E','222203',0,'2:3','normal',1,1,'km','',''),
+ ('vw','ultimouso','713','77D','22180E',1,'3','normal',1,1,'km','200000','Km que tenía el auto la última vez que los frenos se secaron solos: no puede ser más que lo que marca el tablero'),
+ ('honda','motor','18DA10F1','18DAF110','222660',43,'3','normal',1,1,'km','',''),
+ ('honda','motor','18DA0EF1','18DAF10E','222660',43,'3','normal',1,1,'km','',''),
+ ('honda','tablero','18DA60F1','18DAF160','227022',6,'3','normal',1,1,'tablero','',''),
+ ('nissan','tablero','743','763','220E01',0,'3','normal',1,1,'tablero','',''),
+ ('renault','tablero','743','763','220207',0,'3','normal',1,1,'km','',''),
+ ('renault','frenos','740','760','224B06',0,'4','normal',1,100,'km','',''),
+ ('psa','motor','6A8','688','22D49C',0,'4','normal',1,1,'km','',''),
+ ('psa','caja','6A9','689','22D802',0,'3','normal',1,1,'km','',''),
+]
+def calc(k,resp):
+    _,_,pide,cont,ped,desde,largo,orden,mul,div,uni,_,_=k
+    b=bytearray(); tot=None
+    for i,l in enumerate(resp.split('\n')):
+        l=re.sub(r'\s','',l)
+        if not l: continue
+        cb=cont if cont and l.startswith(cont) else (l[:8] if l.startswith('18DA') else l[:3])
+        h=l[len(cb):]
+        if len(h)%2 or not re.fullmatch('[0-9A-Fa-f]+',h) or not h: return None
+        d=bytes.fromhex(h); t=d[0]>>4
+        if t==0: b+=d[1:1+(d[0]&15)]; tot=len(b)
+        elif t==1: tot=(d[0]&15)<<8|d[1]; b+=d[2:]
+        elif t==2: b+=d[1:]
+    b=bytes(b[:tot]) if tot else bytes(b); cab=bytes.fromhex(ped); cab=bytes([cab[0]+0x40])+cab[1:]
+    if not b.startswith(cab): return None
+    d=b[len(cab):]; n=int(largo.split(':')[-1]); m=mul
+    if ':' in largo and len(d)==2: n=2; m=10
+    x=d[desde:desde+n]
+    if len(x)<n: return None
+    # Con un lugar de más (VW y Renault desde 2020), OBDb toma solo los primeros: un A4 2022 daba 523 km. La app usa el número entero
+    entero=d if desde==0 and len(d)==n+1 else x
+    N=lambda b:int.from_bytes(b,'little' if orden=='reves' else 'big')*m/div
+    return N(x),d,N(entero)
+filas=[]; pruebas=[]
+for k in K:
+    fam,lugar,pide,cont,ped=k[:5]; ok=mal=0; autos=collections.defaultdict(set); malos=[]
+    for f,m,a,p,c,cmd,sid,v,resp in casos:
+        if f!=fam or p!=pide and not (p==pide.replace('18','',1).replace('F1','')) or cmd!=ped or not resp: continue
+        r=calc(k,resp)
+        if r is None: continue
+        if abs(r[0]-v)<=max(1,.0001*v) or (ped=='221160' and abs(r[0]*1000-v)<2): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.strip()),round(v) if r[2]==r[0] else round(r[2])))
+        else: mal+=1; malos.append((m,a,resp[:40],v,r[0]))
+    n=sum(len(x) for x in autos.values()); print(fam,lugar,ped,'bien',ok,'distinto',mal,'modelos-año',n,malos[:2])
+    assert n>=3,k
+    conf=';'.join(m.split('-',1)[1].replace('-',' ')+':'+','.join(sorted(x)) if '-' in m else m+':'+','.join(sorted(x)) for m,x in sorted(autos.items()))
+    filas.append('\t'.join(map(str,list(k)+['probable',n,conf,'obdb'])))
+cab='# McKay CarScan - dónde guarda los km cada computadora. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Origen: OBDb (https://github.com/OBDb). Licencia de ESTE archivo: CC BY-SA 4.0. Cambios: se eligieron los que contestó algún auto real y se unificó el formato.\n# confirmados: modelos y años de autos reales que contestaron así. Fuera de esos, la app lo prueba igual pero lo dice.\n# familia\tlugar\tpide\tcontesta\tpedido\tdesde\tlargo\torden\tmultiplica\tdivide\tunidad\tfalsos\tnota\tcerteza\tautos\tconfirmados\tfuentes\n'
+esc('app/datos/kilometros.tsv',cab+'\n'.join(filas)+'\n')
+vistos=set(); P=[]
+for x in pruebas:
+    if x[:6] in vistos: continue
+    vistos.add(x[:6]); P.append('\t'.join(map(str,x)))
+esc('ci/datos/obdb-km.tsv','# Km que contestaron autos reales, para controlar que la app los calcule bien. Origen: OBDb (https://github.com/OBDb), tests/test_cases de cada modelo.\n# Licencia de ESTE archivo: CC BY-SA 4.0. No va dentro de la app.\n# familia\tlugar\tpedido\tmodelo\taño\trespuesta\tkm\n'+'\n'.join(P)+'\n'); print(len(P),'respuestas de prueba')
+json.dump({d:[git(d,'%h'),git(d,'%cs')] for d in sorted(os.listdir(B)) if os.path.isdir(os.path.join(B,d,'.git'))},open(os.path.join(B,'versiones.json'),'w'),indent=0)

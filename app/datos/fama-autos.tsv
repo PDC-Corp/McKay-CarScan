@@ -1,0 +1,84 @@
+# McKay CarScan - a qué autos les toca cada falla de fama.tsv. 2025 es el último año del listado de ARCA: se muestra «desde». motor: qué motores de motores.tsv pueden tenerla; alcanza: si con el motor ya se sabe (la caja no la dice el auto).
+# falla	marca	modelo	version	desde	hasta	carroceria	motor	alcanza
+correa-208	Peugeot	208	1.2 y GT 1.2 turbo	2020	2024	hatchback	1\.2	si
+correa-citroen	Citroën	C3	1.2	2022	2024	hatchback	1\.2	si
+correa-citroen	Citroën	C4 Cactus	1.2 turbo	2017	2019	suv	1\.2	si
+correa-chevrolet	Chevrolet	Onix	1.0 turbo y 1.2	2019	2025	hatchback	1\.0 Turbo|1\.2	si
+correa-chevrolet	Chevrolet	Onix Plus	1.0 turbo y 1.2	2019	2025	sedan	1\.0 Turbo|1\.2	si
+correa-chevrolet	Chevrolet	Tracker	1.2 turbo	2020	2025	suv	1\.2	si
+correa-chevrolet	Chevrolet	Montana	1.2 turbo	2023	2025	pickupchica	1\.2	si
+correa-ka	Ford	Ka	1.5 de 3 cilindros	2018	2021	hatchback	Dragon	si
+correa-ecosport	Ford	EcoSport	1.5 nafta	2017	2023	suv	1\.5 Dragon	si
+correa-ranger	Ford	Ranger	2.0 diésel	2023	2025	pickup	^2\.0 (SiT|BiT)	si
+correa-raptor	Ford	Ranger	Raptor 2.0 diésel	2019	2023	pickup	^2\.0 .*Raptor	si
+powershift	Ford	Focus	2.0 automático	2013	2020	hatchback	^2\.0	no
+powershift	Ford	Fiesta	1.6 automático	2013	2020	hatchback	Sigma	no
+powershift	Ford	EcoSport	2.0 automática	2013	2017	suv	^2\.0	no
+caja-4	Peugeot	206	1.6 automático	2001	2009	hatchback	^1\.6	no
+caja-4	Peugeot	207	1.6 automático	2008	2013	hatchback	1\.6	no
+caja-4	Peugeot	307	2.0 automático	2001	2010	hatchback	^2\.0$	no
+caja-4	Peugeot	408	2.0 automático	2010	2015	sedan	^2\.0$	no
+caja-4	Citroën	C4	2.0 automático	2007	2014	hatchback	^2\.0 16v	no
+caja-4	Citroën	C4 Picasso	2.0 automática	2008	2014	hatchback	^2\.0 16v	no
+caja-4	Citroën	Xsara Picasso	2.0 automática	2007	2010	hatchback	^2\.0 16v	no
+caja-4	Renault	Mégane	2.0 automático	2003	2011	sedan	^2\.0 16v	no
+cvt-fluence	Renault	Fluence	2.0 automático (CVT)	2010	2019	sedan	^2\.0 16v$	no
+cvt-sentra	Nissan	Sentra	automático (CVT)	2010	2020	sedan	.	no
+imotion	Volkswagen	Suran	1.6 I-Motion	2010	2019	hatchback	1\.6	no
+imotion	Volkswagen	Fox	1.6 I-Motion	2015	2018	hatchback	1\.6	no
+imotion	Volkswagen	Gol Trend	1.6 I-Motion	2016	2018	hatchback	1\.6	no
+imotion	Volkswagen	up!	1.0 I-Motion	2014	2019	hatchback	MPI	no
+dualogic	Fiat	Linea	1.8 y 1.9 Dualogic	2009	2018	sedan	.	no
+dualogic	Fiat	Punto	1.6 Dualogic	2011	2017	hatchback	1\.6	no
+dualogic	Fiat	Palio	1.6 Dualogic	2010	2017	hatchback	1\.6	no
+dualogic	Fiat	Siena	1.6 Dualogic, también Grand Siena	2010	2018	sedan	1\.6	no
+easytronic	Chevrolet	Corsa	1.8 Easytronic	2006	2012	hatchback	^1\.8	no
+easytronic	Chevrolet	Meriva	1.8 Easytronic	2007	2011	hatchback	^1\.8	no
+kuga	Ford	Kuga	2.0 turbo	2015	2020	suv	^2\.0 EcoBoost	si
+thp	Peugeot	208	GT 1.6 turbo (THP)	2016	2020	hatchback	1\.6 THP	si
+thp	Peugeot	308	1.6 turbo (THP)	2009	2022	hatchback	1\.6 THP	si
+thp	Peugeot	408	1.6 turbo (THP)	2011	2021	sedan	1\.6 THP	si
+thp	Peugeot	2008	1.6 turbo (THP)	2015	2023	suv	1\.6 THP	si
+thp	Peugeot	3008	1.6 turbo (THP)	2010	2025	suv	1\.6 THP	si
+thp	Peugeot	5008	1.6 turbo (THP)	2017	2020	suv	1\.6 THP	si
+thp	Citroën	C4 Lounge	1.6 turbo (THP)	2013	2022	sedan	1\.6 THP	si
+thp	Citroën	C4 Cactus	1.6 turbo (THP)	2018	2025	suv	1\.6 THP	si
+thp	Citroën	C4 Picasso	1.6 turbo (THP), también C4 SpaceTourer	2016	2020	hatchback	1\.6 THP	si
+thp	Citroën	C5	1.6 turbo	2011	2013	sedan	1\.6 THP	si
+thp	Citroën	C5 Aircross	1.6 turbo (THP)	2020	2025	suv	1\.6 THP	si
+thp	DS	3	1.6 turbo (THP)	2010	2019	hatchback	1\.6 THP	si
+thp	DS	4	1.6 turbo (THP)	2012	2019	hatchback	1\.6 THP	si
+amarok	Volkswagen	Amarok	2.0 diésel	2009	2024	pickup	^2\.0	si
+cruze	Chevrolet	Cruze	1.4 turbo	2016	2024	sedan	^1\.4	si
+hilux	Toyota	Hilux	3.0 diésel	2005	2015	pickup	^3\.0	si
+hilux	Toyota	SW4	3.0 diésel	2005	2015	suv	^3\.0	si
+jeep	Jeep	Compass	2.4	2017	2021	suv	^2\.4	si
+jeep	Jeep	Renegade	2.4	2016	2018	suv	^2\.4	si
+toro	Fiat	Toro	2.0 diésel, caja manual	2016	2019	pickup	^2\.0	no
+vw-16v	Volkswagen	Suran	1.6 de 16 válvulas	2014	2019	hatchback	1\.6	no
+vw-16v	Volkswagen	Fox	1.6 de 16 válvulas, también CrossFox	2014	2018	hatchback	1\.6	no
+vw-16v	Volkswagen	Golf	1.6 de 16 válvulas	2014	2019	hatchback	^1\.6$	si
+vw-16v	Volkswagen	Saveiro	Cross 1.6 de 16 válvulas	2015	2019	pickupchica	1\.6	no
+ranger-22	Ford	Ranger	2.2 y 3.2 diésel	2012	2023	pickup	^(2\.2|3\.2)	si
+hdi	Citroën	Berlingo	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
+hdi	Peugeot	Partner	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
+stilo	Fiat	Stilo	Todos	2002	2012	hatchback	.	si
+eje-206	Peugeot	206	Todos	2001	2013	hatchback	.	si
+eje-206	Peugeot	207	Compact, todos	2006	2017	hatchback	.	no
+bmw	BMW	Serie 1	116d, 118d y 120d	2007	2014	hatchback	118d	si
+bmw	BMW	Serie 3	320d	2007	2014	sedan	320d	si
+bmw	BMW	X1	20d	2010	2014	suv	^20d	si
+bmw	BMW	X3	20d	2007	2014	suv	^20d	si
+tsi	Audi	A3	1.8 y 2.0 turbo	2008	2012	hatchback	^(1\.8|2\.0) TFSI	si
+tsi	Audi	A4	1.8 y 2.0 turbo	2008	2012	sedan	TFSI$	si
+tsi	Audi	A5	1.8 y 2.0 turbo	2009	2012	sedan	^(1\.8|2\.0) TFSI	si
+tsi	Audi	Q5	2.0 turbo	2009	2012	suv	^2\.0 TFSI	si
+tsi	Audi	TT	1.8 y 2.0 turbo	2008	2012	hatchback	^(1\.8|2\.0) TFSI	si
+tsi	Volkswagen	Tiguan	2.0 turbo (TSI)	2008	2013	suv	^2\.0 TSI	si
+tsi	Volkswagen	Passat	1.8 y 2.0 turbo, también CC	2008	2013	sedan	TSI	si
+tsi	Volkswagen	Vento	2.0 turbo (TSI)	2008	2013	sedan	^2\.0 TSI	si
+tsi	Volkswagen	Golf	GTI 2.0 turbo	2011	2013	hatchback	GTI	si
+tsi	Volkswagen	Scirocco	2.0 turbo (TSI)	2012	2013	hatchback	^2\.0 TSI	si
+tsi	Seat	León	1.8 y 2.0 turbo	2008	2011	hatchback	TSI	si
+tsi	Seat	Altea	2.0 turbo	2008	2011	hatchback	^2\.0 TFSI	si
+captiva	Chevrolet	Captiva	2.4 nafta	2011	2018	suv	^2\.4	si

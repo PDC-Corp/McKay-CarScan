@@ -720,7 +720,7 @@
    "Tironeos o falta de fuerza al acelerar",
    "Silbido en el motor (entrada de aire, PCV)"
   ],
-  "decile_al_mecanico": "Que busque entradas de aire (con prueba de humo), revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores."
+  "decile_al_mecanico": "Que busque entradas de aire (con prueba de humo), revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores. Si tiene GNC, probalo primero en nafta: borrar, andar y ver si vuelve. Si solo aparece a gas, es la regulación del equipo."
  },
  {
   "code": "P0172",
@@ -739,7 +739,7 @@
    "Humo negro, bujías con hollín",
    "Ralentí irregular o problemas para arrancar tras cargar combustible; con el tiempo puede dañarse el catalizador"
   ],
-  "decile_al_mecanico": "Que revise la válvula de purga del canister, los inyectores, la presión de combustible, el filtro de aire y el caudalímetro."
+  "decile_al_mecanico": "Que revise la válvula de purga del canister, los inyectores, la presión de combustible, el filtro de aire y el caudalímetro. Si tiene GNC, probalo primero en nafta: borrar, andar y ver si vuelve. Si solo aparece a gas, es la regulación del equipo."
  },
  {
   "code": "P0174",
@@ -758,7 +758,7 @@
    "Tironeos o falta de fuerza al acelerar",
    "Silbido en el motor (entrada de aire, PCV)"
   ],
-  "decile_al_mecanico": "Que busque entradas de aire en el banco 2 y revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores."
+  "decile_al_mecanico": "Que busque entradas de aire en el banco 2 y revise la ventilación del cárter, el caudalímetro, la presión de combustible y los inyectores. Si tiene GNC, probalo primero en nafta: borrar, andar y ver si vuelve. Si solo aparece a gas, es la regulación del equipo."
  },
  {
   "code": "P0175",
@@ -776,7 +776,7 @@
    "Humo negro, bujías con hollín",
    "Ralentí irregular o problemas para arrancar tras cargar combustible; con el tiempo puede dañarse el catalizador"
   ],
-  "decile_al_mecanico": "Que revise los inyectores del banco 2, la válvula de purga del canister y la presión de combustible."
+  "decile_al_mecanico": "Que revise los inyectores del banco 2, la válvula de purga del canister y la presión de combustible. Si tiene GNC, probalo primero en nafta: borrar, andar y ver si vuelve. Si solo aparece a gas, es la regulación del equipo."
  },
  {
   "code": "P0190",
@@ -1110,7 +1110,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise bujías y bobinas, busque entradas de aire, controle presión de combustible y compresión, y la distribución."
+  "decile_al_mecanico": "Que revise bujías y bobinas, busque entradas de aire, controle presión de combustible y compresión, y la distribución. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0301",
@@ -1129,7 +1129,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 1, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 1, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0302",
@@ -1148,7 +1148,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 2, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 2, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0303",
@@ -1167,7 +1167,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 3, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 3, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0304",
@@ -1186,7 +1186,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 4, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 4, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0305",
@@ -1205,7 +1205,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 5, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 5, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0306",
@@ -1224,7 +1224,7 @@
    "Pérdida de potencia, tironeos al acelerar",
    "Olor a nafta sin quemar, mayor consumo"
   ],
-  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 6, su inyector y la compresión de ese cilindro."
+  "decile_al_mecanico": "Que revise la bobina y la bujía del cilindro 6, su inyector y la compresión de ese cilindro. Si tiene GNC, que lo pruebe en nafta y a gas: a gas se notan antes las bujías, los cables y las bobinas gastadas."
  },
  {
   "code": "P0320",
@@ -1588,7 +1588,7 @@
    "No pasa la verificación de gases",
    "Ruido de sonajero o pérdida de potencia si el catalizador se desarmó"
   ],
-  "decile_al_mecanico": "Que revise el catalizador, la sonda lambda trasera, pérdidas de escape y si el motor consume aceite o tiene fallas de encendido."
+  "decile_al_mecanico": "Que revise el catalizador, la sonda lambda trasera, pérdidas de escape y si el motor consume aceite o tiene fallas de encendido. Si tiene GNC, que controle primero la mezcla a gas y en nafta: si está mal regulada, puede dar este código."
  },
  {
   "code": "P0421",
@@ -1622,7 +1622,7 @@
    "No pasa la verificación de gases",
    "Ruido de sonajero o pérdida de potencia si el catalizador se desarmó"
   ],
-  "decile_al_mecanico": "Que revise el catalizador del banco 2, su sonda lambda trasera y pérdidas de escape."
+  "decile_al_mecanico": "Que revise el catalizador del banco 2, su sonda lambda trasera y pérdidas de escape. Si tiene GNC, que controle primero la mezcla a gas y en nafta: si está mal regulada, puede dar este código."
  },
  {
   "code": "P0440",

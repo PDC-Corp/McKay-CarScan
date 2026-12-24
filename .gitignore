@@ -1,2 +1,4 @@
 dist/
 elm.log
+app/datos/autos-ci/
+__pycache__/

@@ -1,0 +1,16 @@
+﻿# McKay CarScan - de dónde salió cada cosa. Lo usa el botón "¿De dónde sale?".
+# id	nombre	enlace	version	fecha	licencia	que
+norma	Normas públicas OBD-II (SAE J1979, SAE J2012, ISO 15031)	https://github.com/OBDb/SAEJ1979	8d89d2f	2026-12-14	CC BY-SA 4.0	Los datos que todo auto con OBD-II da de la misma forma. El enlace es una copia abierta de la lista de datos.
+uds	Norma ISO 14229 (UDS) e ISO 15765	https://es.wikipedia.org/wiki/Unified_Diagnostic_Services		2026-12-23		Cómo se le pide un dato o los errores a una computadora puntual, sin cambiarle nada.
+obdex	OBDex	https://github.com/foerbsnavi/OBDex	9ba1ffa	2026-11-07	CC0 1.0	Lista de códigos de la norma. De acá salen los textos, traducidos al español.
+caruspex	Caruspex	https://github.com/SenseiIssei/Caruspex	03113e0	2026-12-22	MIT	Programa abierto. Tomó los códigos de cada marca de los boletines que las marcas presentan en EE.UU.
+nhtsa	Boletines de las marcas en la NHTSA (EE.UU.)	https://www.nhtsa.gov/recalls		2026-12-10	Datos públicos de EE.UU.	Documentos de las propias marcas. Son de autos vendidos en EE.UU.: acá puede cambiar algo.
+gmobd	Documentos OBD de General Motors	https://gsi.ext.gm.com/gmspo/mode6/		2026-12-10	Públicos	Documentos de la propia GM.
+dtc-database	dtc-database	https://github.com/Wal33D/dtc-database	04c43d7	2026-02-16	MIT	Otra lista de códigos, hecha aparte. Se usa solo para comparar.
+obdb	OBDb	https://github.com/OBDb	160 modelos	2026-12-22	CC BY-SA 4.0	Datos que mandó gente que leyó su propio auto, con la respuesta que dio cada computadora.
+opendbc	opendbc (comma.ai)	https://github.com/commaai/opendbc	ce427b0	2026-12-21	MIT	Qué computadoras contestaron en miles de autos reales.
+iso15765	Norma ISO 15765-4	https://en.wikipedia.org/wiki/OBD-II_PIDs		2026-12-23		La norma fija en qué dirección contestan el motor y la caja.
+psa-diag	arduino-psa-diag	https://github.com/ludwig-v/arduino-psa-diag	c1409e6	2025-06-07	GPL-3.0	Lista de computadoras de Peugeot y Citroën sacada del programa de la marca. No hay autos reales grabados.
+obd2-reader	obd2-reader	https://github.com/CalmAussie/obd2-reader	cd2284a	2026-12-23	MIT	Otro programa abierto. Se usa solo para comparar direcciones.
+carb	Norma de California sobre OBD-II (13 CCR 1968.2)	https://www.law.cornell.edu/regulations/california/13-CCR-1968.2		2026-12-23	Texto legal público	Dice qué tiene que contar la computadora del motor y cuándo puede volver a cero.
+taller	Brake & Front End (revista de talleres)	https://www.brakeandfrontend.com/?p=40466		2026-12-23		Nota sobre cómo se prueba una batería: cargada, no tiene que bajar de 9,6 V.

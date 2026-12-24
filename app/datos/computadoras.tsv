@@ -1,0 +1,45 @@
+﻿# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).
+# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.
+# familia	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes
+ford	frenos	760	768	probable	66	11	obdb opendbc
+ford	direccion	730	738	probable	13	11	obdb opendbc
+ford	tablero	720	728	probable	47	0	obdb
+ford	carroceria	726	72E	probable	144	0	obdb
+ford	caja	7E1	7E9	probable	5	0	obdb iso15765
+ford	airbag	737	73F	dudoso	0	0	obd2-reader caruspex
+toyota	frenos	7B0	7B8	probable	105	39	obdb opendbc
+toyota	direccion	7A1	7A9	probable	0	37	opendbc
+toyota	tablero	7C0	7C8	probable	117	0	obdb
+toyota	caja	701	709	probable	32	0	obdb
+toyota	airbag	780	788	probable	24	0	obdb
+vw	frenos	713	77D	probable	99	0	obdb
+vw	direccion	712	77C	probable	73	26	obdb opendbc
+vw	tablero	714	77E	probable	136	0	obdb
+vw	caja	7E1	7E9	probable	101	25	obdb opendbc iso15765
+vw	carroceria	70E	778	probable	64	0	obdb
+vw	airbag	715	77F	probable	28	31	obdb opendbc
+nissan	frenos	740	760	probable	13	3	obdb opendbc
+nissan	direccion	742	762	probable	0	4	opendbc
+nissan	tablero	743	763	probable	46	1	obdb opendbc
+nissan	caja	7E1	7E9	probable	5	0	obdb iso15765
+nissan	airbag	752	772	dudoso	0	0	obd2-reader caruspex
+renault	frenos	740	760	probable	5	0	obdb
+renault	direccion	742	762	dudoso	1	0	obdb
+renault	tablero	743	763	probable	10	0	obdb
+renault	carroceria	745	765	probable	6	0	obdb
+renault	airbag	752	772	dudoso	1	0	obdb caruspex
+psa	frenos	6AD	68D	dudoso	0	0	psa-diag
+psa	direccion	6B5	695	dudoso	2	0	obdb psa-diag
+psa	caja	6A9	689	probable	7	0	obdb psa-diag
+psa	carroceria	752	652	dudoso	2	0	obdb psa-diag
+psa	airbag	744	644	dudoso	0	0	psa-diag
+honda	frenos	18DA28F1	18DAF128	probable	35	25	obdb opendbc
+honda	direccion	18DA30F1	18DAF130	probable	0	24	opendbc
+honda	tablero	18DA60F1	18DAF160	probable	52	0	obdb
+honda	caja	18DA1EF1	18DAF11E	probable	13	16	obdb opendbc
+honda	airbag	18DA53F1	18DAF153	probable	22	27	obdb opendbc
+fiat	direccion	18DA30F1	18DAF130	probable	18	1	obdb opendbc
+fiat	carroceria	18DA40F1	18DAF140	probable	28	0	obdb
+fiat	caja	18DA18F1	18DAF118	probable	28	1	obdb opendbc iso15765
+fiat	frenos	18DA28F1	18DAF128	dudoso	0	1	opendbc
+gm	caja	7E2	7EA	probable	21	0	obdb

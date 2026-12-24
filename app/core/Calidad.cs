@@ -35,6 +35,7 @@ namespace McKayCarScan
             Agregar("km", "Km de la computadora", false);
             Agregar("autochequeos", "Autochequeos del motor", false);
             Agregar("motor", "Temperatura, vueltas y otros datos", false);
+            Agregar("computadoras", "Frenos, dirección, caja y tablero", false);
         }
 
         void Agregar(string id, string nombre, bool importante) { pasos.Add(new PasoLectura { Id = id, Nombre = nombre, Importante = importante }); }
