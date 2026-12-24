@@ -46,6 +46,7 @@ Import-Motor
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Fichas]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Piezas]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $AppDir 'datos')); [McKayCarScan.Avisos]::Cargar((Join-Path $AppDir 'datos'))
+[McKayCarScan.Informe]::Carpeta = Join-Path $AppDir 'ui'
 
 # --- Colores: negro de estudio, letras claras y el color guardado para avisar -------------------------------------
 # Verde = bien · ámbar = revisar · rojo = problema · celeste = leyendo. Lo elegido y el botón principal van en blanco.
@@ -121,7 +122,7 @@ function Update-Portada {
     $w = $ui.gdPortada.ActualWidth; $con = $w -ge 640
     $ui.imgInicio.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
     $ui.gdPortada.MinHeight = if ($con) { 350 } else { 0 }
-    $texto = if ($w -ge 1150) { 440 } elseif ($w -ge 700) { 340 } else { 300 }
+    $texto = if ($w -ge 1150) { 440 } elseif ($w -ge 860) { 372 } elseif ($w -ge 700) { 340 } else { 300 }
     $ui.spInicioTexto.MaxWidth = if ($con) { $texto } else { 560 }
     if ($con) { $ui.imgInicio.Width = [Math]::Min(1000, $w - $texto - 6); $ui.imgInicio.Height = [Math]::Max(300, [Math]::Min(470, $ui.imgInicio.Width * 0.56)) }
 }
@@ -457,9 +458,11 @@ function Get-Cuadros($rv) {
     $ir = @{ errores = 'ir|navErrores'; km = 'ir|navKm'; computadoras = 'ir|navCompu'; luz = 'ir|navVivo' }
     , @(foreach ($c in [McKayCarScan.Informe]::Cuadros($rv)) { $n = Get-Nivel $c[3]; [pscustomobject]@{ Titulo = $c[1]; Valor = $c[2]; Detalle = $c[4]; Tinta = $(if ($c[3] -eq 'info') { $Pal.INK2 } else { $n.Tinta }); Ir = $ir[$c[0]] } })
 }
+# El número y su unidad no se separan al pasar de renglón («8,9 V», «+33 %»)
+function Join-Unidad([string]$t) { [regex]::Replace($t, '(\d) (V|%|km|°C|rpm)(?![\w/])', ('$1' + [char]160 + '$2')) }
 function ConvertTo-Fila($h) {
     $n = Get-Nivel $h.Nivel
-    [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono; Certeza = $h.CertezaTexto; TintaCerteza = $TintaCerteza[$h.Certeza]; Porque = $h.Porque
+    [pscustomobject]@{ Titulo = Join-Unidad $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono; Certeza = $h.CertezaTexto; TintaCerteza = $TintaCerteza[$h.Certeza]; Porque = $h.Porque
         Ficha = $h.Ficha; VerCerteza = $(if ($h.Porque) { 'Visible' } else { 'Collapsed' }); VerFicha = $(if ($h.Ficha) { 'Visible' } else { 'Collapsed' }) }
 }
 $script:BienAbierto = $false
@@ -695,7 +698,7 @@ $ui.btnGuardarModelo.Add_Click({
     if (-not $ui.cbMarca.SelectedItem -or -not $ui.cbModelo.SelectedItem) { return }
     Save-Modelo ([string]$ui.cbMarca.SelectedItem) ([string]$ui.cbModelo.SelectedItem) $ui.cbMotorModelo.SelectedItem.Tag ([string]$ui.cbForma.SelectedItem.Tag)
 })
-function ConvertTo-Png64($Elemento) {
+function ConvertTo-Png64($Elemento, [double]$Escala = 1) {
     try {
         $Elemento.UpdateLayout()
         $w = [int][Math]::Ceiling($Elemento.ActualWidth); $h = [int][Math]::Ceiling($Elemento.ActualHeight)
@@ -706,7 +709,7 @@ function ConvertTo-Png64($Elemento) {
         $dc.DrawRectangle((New-Pincel $Pal.SUR), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
         $dc.DrawRectangle((New-Object System.Windows.Media.VisualBrush($Elemento)), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
         $dc.Close()
-        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap($w, $h, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+        $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]($w * $Escala), [int]($h * $Escala), (96 * $Escala), (96 * $Escala), [System.Windows.Media.PixelFormats]::Pbgra32)
         $rtb.Render($dv)
         $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
         $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
@@ -804,18 +807,20 @@ function Show-Visual($rv) {
 
 # La imagen del informe se arma aparte, siempre del mismo tamaño, sin depender de la ventana
 function Get-ImagenInforme($rv) {
-    $v = [McKayCarScan.AutoPorDentro]::Resultado((Get-Forma $rv), $rv, $false, 1.5)
+    $v = [McKayCarScan.AutoPorDentro]::Resultado((Get-Forma $rv), $rv, $false, 1.4)
     if (-not $v) { $v = [McKayCarScan.Dibujos]::Auto((Get-Forma $rv), [McKayCarScan.Resumen]::Zonas($rv), 1.35) }
-    $v.Width = 1000; $v.Height = 520
-    $v.Measure((New-Object System.Windows.Size(1000, 520))); $v.Arrange((New-Object System.Windows.Rect(0, 0, 1000, 520)))
-    ConvertTo-Png64 $v
+    # El auto se queda con el lugar que sobra en la hoja. Se dibuja más grande para que la letra salga nítida al imprimir
+    $alto = [McKayCarScan.Informe]::AltoAuto($rv); if ($v -is [McKayCarScan.Vista] -and $alto -lt 400) { $v.Abreviar($(if ($alto -lt 280) { 1 } else { 2 }), $alto -lt 330) }
+    $v.Width = 1000; $v.Height = $alto
+    $v.Measure((New-Object System.Windows.Size(1000, $alto))); $v.Arrange((New-Object System.Windows.Rect(0, 0, 1000, $alto)))
+    ConvertTo-Png64 $v 1.7
 }
-# Las piezas que avisó, para el informe: hasta tres, las más graves primero. Todas del mismo tamaño
+# Las piezas que avisó, para el informe: hasta dos, las más graves primero. Todas del mismo tamaño
 function Get-PiezasInforme($rv) {
     $l = @([McKayCarScan.Piezas]::Ver($rv) | Where-Object { $_.Nivel -ne 'ok' -and $_.HayImagen })
     $png = @(); $nombre = @()
     foreach ($p in $l) {
-        if ($png.Count -ge 3) { break }
+        if ($png.Count -ge 2) { break }
         $d = [McKayCarScan.Dibujos]::Pieza($p, 1.3)
         if (-not $d) { continue }
         $b = New-Object System.Windows.Controls.Border; $b.Background = New-Pincel $Pal.SUR; $b.Padding = 6; $b.Width = 420; $b.Height = 320; $b.Child = $d
@@ -1223,7 +1228,7 @@ function Show-BateriaMidiendo($T) {
 }
 function Show-Bateria($p) {
     $n = Get-Nivel $p.Nivel
-    Set-Marca 'txtBatMarca' $(if ($p.EsVirtual) { 'Prueba con auto virtual' } else { '' }); $ui.txtBatTitulo.Text = $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
+    Set-Marca 'txtBatMarca' $(if ($p.EsVirtual) { 'Prueba con auto virtual' } else { '' }); $ui.txtBatTitulo.Text = Join-Unidad $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
     Show-PiezaBateria $p.Nivel
     $ui.txtBatTexto.Text = "$($p.Detalle)`n$([McKayCarScan.Certezas]::Texto($p.Certeza)): $($p.Porque)"
     $GraficoBateria.Poner($p)
@@ -1258,7 +1263,7 @@ function Show-Manejo($r) {
     $ui.txtManejoTitulo.Text = $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtManejoEstado.Text = [string]::Format($es, '{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}', [object[]]@($r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' })))
-    $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Tinta = $n.Tinta; VerCerteza = 'Collapsed' } })
+    $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = Join-Unidad $h.Titulo; Detalle = $h.Detalle; Tinta = $n.Tinta; VerCerteza = 'Collapsed' } })
     foreach ($x in 'btnManejoCerrar', 'btnManejoOtra') { $ui[$x].Visibility = 'Visible' }; Set-VistaVivo
     $ui.btnManejoInforme.Visibility = if ($Ses.UltimoInformeManejo) { 'Visible' } else { 'Collapsed' }
     # Una tira por medida, todas con el mismo eje de minutos. El número es el mayor del recorrido; en la batería, el menor en marcha

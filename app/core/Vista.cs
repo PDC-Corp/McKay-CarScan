@@ -86,6 +86,17 @@ namespace McKayCarScan
             carteles.Add(new Cartel { A = a, Caja = s, Nombre = n, Detalle = d, Color = color, Falla = falla });
         }
 
+        // Para cuando hay poco alto (el informe con muchas fallas): menos renglones por cartel y, si hace falta, solo los de lo que falla
+        public void Abreviar(int renglones, bool soloFallas)
+        {
+            foreach (var c in new List<Cartel>(carteles))
+            {
+                c.Detalle.MaxHeight = 17 * Letra * renglones; if (!soloFallas || c.Falla) continue;
+                Children.Remove(c.Caja); carteles.Remove(c); puntos.Add(new Punto { A = c.A, Color = c.Color });
+            }
+            InvalidateMeasure();
+        }
+
         // ---- Dónde va cada cosa -------------------------------------------------------------------------------
         // Se busca el dibujo más grande con el que todos los carteles entran a los costados, cada uno a la altura que le conviene
         void Acomodar(Size s)
@@ -96,7 +107,7 @@ namespace McKayCarScan
         {
             var k = contorno.Cuerpo; double forma = k.Width / (k.Height * prop);       // ancho / alto del dibujo
             conCarteles = carteles.Count > 0 && s.Width >= Angosto;
-            double borde = Math.Max(s.Height * Aire, puntos.Exists(delegate(Punto p) { return !string.IsNullOrEmpty(p.Numero); }) ? 15 : 3), alto = Math.Max(20, s.Height - 2 * borde), tope = Math.Min(s.Width, alto * forma);
+            double borde = Math.Max(s.Height * Aire, puntos.Exists(delegate(Punto p) { return !string.IsNullOrEmpty(p.Numero); }) ? 15 : puntos.Count + carteles.Count > 0 ? 10 : 3), alto = Math.Max(20, s.Height - 2 * borde), tope = Math.Min(s.Width, alto * forma);
             if (!conCarteles) { Marco(s, tope, 0); foreach (var c in carteles) c.Caja.Measure(new Size(AnchoCartel * Letra, 400)); return; }
             double cw = AnchoCartel * Letra;
             foreach (var c in carteles) { c.Caja.Measure(new Size(cw, 400)); c.Tam = c.Caja.DesiredSize; c.Medio = c.Nombre.FontSize * 0.66; }
@@ -115,6 +126,7 @@ namespace McKayCarScan
                     Marco(s, w, corre);
                     if (Entran(izq, s, true) && Entran(der, s, false)) return;
                 }
+            conCarteles = false; Marco(s, tope, 0);      // no hay forma de que entren: queda el dibujo con los puntos
         }
 
         // Con el tamaño ya elegido, se prueba en qué orden van los carteles de cada lado para que las guías no se crucen

@@ -717,7 +717,7 @@
             <Grid x:Name="gdDetalle" Margin="0,0,10,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-              <ContentControl x:Name="ccDetPieza" Height="270" Focusable="False" VerticalAlignment="Top" Margin="0,-6,0,8"/>
+              <ContentControl x:Name="ccDetPieza" Height="270" Focusable="False" VerticalAlignment="Top" Margin="0,0,0,8"/>
               <StackPanel x:Name="spDetalle" Grid.Row="1">
                 <TextBlock x:Name="txtDetCodigo" FontWeight="SemiBold" Foreground="{{ACC}}"/>
                 <TextBlock x:Name="txtDetTitulo" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,1,0,0" Text="Elegí un código para ver qué es"/>
@@ -1184,7 +1184,7 @@
           <ScrollViewer x:Name="svGrupos" VerticalScrollBarVisibility="Hidden" Focusable="False" Margin="-12,0,10,0"><StackPanel x:Name="spGrupos"/></ScrollViewer>
           <ScrollViewer x:Name="svPieza" Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="8,0,20,0">
-              <ContentControl x:Name="ccPieza" Height="330" Focusable="False" Margin="0,-8,0,0"/>
+              <ContentControl x:Name="ccPieza" Height="330" Focusable="False"/>
               <TextBlock x:Name="txtPiezaTitulo" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/>
               <TextBlock x:Name="txtPiezaQue" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,2,0,0"/>
               <WrapPanel Margin="0,14,0,0">

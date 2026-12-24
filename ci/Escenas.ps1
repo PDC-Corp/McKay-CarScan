@@ -4,7 +4,7 @@ $Error.Clear()
 # La pantalla del runner es chica (1024 de ancho): se achica el contenido para que la ventana mida, por dentro, lo mismo que en una compu de verdad
 $script:Esc = 1.0
 function Set-Tam([double]$Ancho, [double]$Alto) {
-    $script:Esc = [Math]::Min(1, [Math]::Min(1036 / $Ancho, 730 / $Alto)); $Win.MinWidth = 400; $Win.MinHeight = 300
+    $script:Esc = [Math]::Min(1.0, [Math]::Min(1036.0 / $Ancho, 730.0 / $Alto)); $Win.MinWidth = 400; $Win.MinHeight = 300
     $Win.Content.LayoutTransform = if ($script:Esc -lt 1) { New-Object System.Windows.Media.ScaleTransform $script:Esc, $script:Esc } else { [System.Windows.Media.Transform]::Identity }
     $Win.Width = $Ancho * $script:Esc; $Win.Height = $Alto * $script:Esc; $Win.UpdateLayout(); Wait-Ui 400
 }
@@ -34,7 +34,7 @@ Step 'corolla' {
     Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html'); Copy-Item $Ses.UltimoInformeManejo (Join-Path $Capturas 'informe-manejo.html')
 }
 Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
-Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
+Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); [void]$Ses.Completar('AB123CD', '104000', 'Lo vi en la agencia, piden 9 palos. El vendedor dice que cambió la bomba de agua.'); Show-Revision $script:Revision; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento-largo.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
 Step 'consultar' {
     [McKayCarScan.Historial]::IncluirVirtuales = $true; foreach ($x in 'borrado', 'fallas', 'sano') { Connect-Virtual $x }; Show-Pagina 'navHistorial'; Save-Captura 'h1-historial'
     Show-Pagina 'navAutos'; Wait-Ui 2500; Save-Captura 'i1-autos'; Show-AutoGrande 'pickup-mediana-doble'; Save-Captura 'i2-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Save-Captura 'i3-auto-dentro'; Hide-AutoGrande; $ui.tabArca.IsChecked = $true; Wait-Ui 600; Save-Captura 'i4-arca'; $ui.tabFotos.IsChecked = $true

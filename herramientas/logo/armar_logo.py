@@ -22,4 +22,5 @@ for s in(16,20,24,32,40,48,64,128,256):
 o=struct.pack('<HHH',0,1,len(T)); p=6+16*len(T)
 for s,d in T: o+=struct.pack('<BBBBHHII',s%256,s%256,0,0,1,32,len(d),p); p+=len(d)
 open(A+'McKayCarScan.ico','wb').write(o+b''.join(d for _,d in T)); cuadro(gr,512).save(A+'logo.png')
+guardar(gr,'informe',260)      # sobre papel blanco va con el relleno oscuro
 Image.open(D+'fondo-faro.jpg').convert('RGB').resize((1280,720),Image.LANCZOS).save(A+'ui/logo/fondo-faro.jpg',quality=88)
