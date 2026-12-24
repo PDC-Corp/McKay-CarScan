@@ -130,7 +130,8 @@ $ui.gdPortada.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Update-Port
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
 $ui.txtFechaHoy.Text = (Get-Date).ToString("dddd d 'de' MMMM", $es)
-$ui.txtVersion.Text = "Versión $Version · Base de códigos: $([McKayCarScan.CodigosDb]::Cantidad.ToString('N0', $es)) códigos en español ($([McKayCarScan.CodigosDb]::ConDetalle) con explicación completa) y $([McKayCarScan.CodigosDb]::CantidadDeMarca) propios de marcas · Datos en $Datos"
+$ui.txtVersion.Text = "Versión $Version · Base de códigos: $([McKayCarScan.CodigosDb]::Cantidad.ToString('N0', $es)) códigos en español ($([McKayCarScan.CodigosDb]::ConDetalle) con explicación completa) y $([McKayCarScan.CodigosDb]::CantidadDeMarca) propios de marcas."
+$ui.txtVersion.ToolTip = "Los datos quedan en $Datos"
 
 [McKayCarScan.Registrador]::Version = $Version
 $Ses = New-Object McKayCarScan.Sesion
@@ -193,7 +194,7 @@ function Show-Ficha([string]$Id) {
         $c = @($(if ($x.Fecha) { "Leído el $(([datetime]$x.Fecha).ToString('dd/MM/yyyy'))" }), $(if ($x.Version) { "versión $($x.Version)" }), $x.Licencia) | Where-Object { $_ }
         [pscustomobject]@{ Nombre = $x.Nombre; Que = $x.Que; Cuando = $c -join ' · '; Enlace = $x.Enlace }
     })
-    $ui.txtFichaId.Text = "Ficha $($f.Id)"
+    $script:FichaDe = $f.Id
     $ui.bxFicha.Visibility = 'Visible'
 }
 $ui.btnFichaCerrar.Add_Click({ $ui.bxFicha.Visibility = 'Collapsed' })
@@ -613,7 +614,8 @@ function Show-Forma($rv) {
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q -and $q.Nivel -ne 'ok') { 'Visible' } else { 'Collapsed' }      # si es ese modelo, no hace falta decirlo otra vez
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.txtCualEsIco.Foreground = New-Pincel $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
-    $ui.txtImagenDe.Text = $(if ([McKayCarScan.Imagenes]::EsSilueta($id)) { 'Es una silueta. ' } elseif ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer queda apagado.'
+    # Si arriba ya dice que es una silueta, no se repite
+    $ui.txtImagenDe.Text = $(if ($q -and $q.Texto -like '*es una silueta*') { '' } elseif ([McKayCarScan.Imagenes]::EsSilueta($id)) { 'Es una silueta. ' } elseif ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer queda apagado.'
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {
@@ -622,8 +624,6 @@ function Show-Modelo($rv) {
     $partes = @()
     if ($a.Reconocido) {
         $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el número de chasis' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el número de chasis, pero no es seguro: si no es este, cambialo' } else { 'Modelo elegido por vos' })
-        if ($a.Motor) { $partes += "Motor $($a.Motor)" }
-        elseif ($a.MotoresPosibles.Count -gt 1) { $partes += "Motor: puede ser $(@($a.MotoresPosibles) -join ' o ')" }
         if ($a.Cilindros -gt 0 -and -not $a.Motor -and $a.MotoresPosibles.Count -le 1) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
         $ui.btnElegirModelo.Content = 'Cambiar el modelo'
         $ui.btnElegirModelo.Style = $Win.FindResource('Btn')
@@ -634,6 +634,14 @@ function Show-Modelo($rv) {
         $ui.btnElegirModelo.Style = $Win.FindResource('BtnAcc')
     }
     $ui.txtModeloComo.Text = $partes -join ' · '
+    $ui.txtModeloMotor.Text = if (-not $a.Reconocido) { '' } elseif ($a.Motor) { "Motor $($a.Motor)" } elseif ($a.MotoresPosibles.Count -gt 1) { "Motor: puede ser $(Join-Motores @($a.MotoresPosibles))" } else { '' }
+    $ui.txtModeloMotor.Visibility = if ($ui.txtModeloMotor.Text) { 'Visible' } else { 'Collapsed' }
+}
+# «1.8 (2ZR-FE) o 2.0 (3ZR-FE), nafta · 4 cilindros en línea»: lo que tienen en común se dice una sola vez
+function Join-Motores([string[]]$Lista) {
+    $l = @($Lista | ForEach-Object { if ($_ -match '^(.+?) ((?:nafta|diésel) · .+)$') { , @($Matches[1], $Matches[2]) } })
+    if ($l.Count -ne $Lista.Count -or @($l | ForEach-Object { $_[1] } | Select-Object -Unique).Count -ne 1) { return $Lista -join ' o ' }
+    "$(@($l | ForEach-Object { $_[0] } | Select-Object -Unique) -join ' o '), $($l[0][1])"
 }
 function Update-ListaModelos {
     $ui.cbModelo.Items.Clear(); $ui.cbMotorModelo.Items.Clear()
@@ -735,7 +743,7 @@ function ConvertTo-Pieza($p, $rv, [double]$Letra) {
         if ($f.Count) { $barras = [McKayCarScan.Dibujos]::BarrasCilindros([Math]::Max($cil, $rv.Auto.Cilindros), $f, [McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06)) }
     }
     $donde = if ($p.Nivel -ne 'ok') { $p.Donde } else { '' }
-    [pscustomobject]@{ Titulo = $p.Titulo; Estado = $(switch ($p.Nivel) { 'problema' { if ($p.Id -eq 'tablero') { 'No coinciden' } else { 'Falla' } } 'atencion' { 'Revisar' } default { 'Bien' } }); Fondo = $n.Fondo; Tinta = $n.Tinta
+    [pscustomobject]@{ Titulo = $p.Titulo; Estado = $(switch ($p.Nivel) { 'problema' { if ($p.Id -eq 'tablero') { 'No coinciden' } else { 'Con falla' } } 'atencion' { 'Para revisar' } default { 'Bien' } }); Fondo = $n.Fondo; Tinta = $n.Tinta
         Dibujo = $dib; VerDibujo = $(if ($dib) { 'Visible' } else { 'Collapsed' }); Sin = $p.SinImagen; VerSin = $(if ($dib) { 'Collapsed' } else { 'Visible' }); Ancho = $(if ($dib) { '1.15*' } else { '0.7*' })
         Donde = $donde; VerDonde = $(if ($donde) { 'Visible' } else { 'Collapsed' }); Dice = (@($p.Dice) -join "`n"); Nota = $p.Nota; VerNota = $(if ($p.Nota) { 'Visible' } else { 'Collapsed' })
         Barras = $barras; VerBarras = $(if ($barras) { 'Visible' } else { 'Collapsed' }); Codigo = $(if ($p.Codigos.Count) { 'codigo|' + $p.Codigos[0] } else { '' }); Boton = $(if ($p.Codigos.Count) { "Qué es $($p.Codigos[0]) y qué decirle al mecánico" } else { '' }); VerBoton = $(if ($p.Codigos.Count) { 'Visible' } else { 'Collapsed' }) }
@@ -1251,7 +1259,7 @@ $ui.ccBateria.Content = $GraficoBateria
 function Reset-Bateria {
     $ui.bxBateria.Visibility = 'Collapsed'
     $ui.txtBatTitulo.Text = 'Batería al arrancar'; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK; Set-Marca 'txtBatMarca' ''
-    $ui.txtBatTexto.Text = $InstruccionesBateria
+    $ui.txtBatTexto.Text = $InstruccionesBateria; $ui.txtBatCerteza.Visibility = 'Collapsed'
     foreach ($x in 'txtBatPaso', 'pbBateria', 'ccBateria', 'ugBateria', 'btnBatFicha') { $ui[$x].Visibility = 'Collapsed' }
     $ui.btnBatEmpezar.Content = 'Empezar la prueba'
     Show-PiezaBateria 'info'; Set-VistaVivo
@@ -1269,7 +1277,7 @@ function Show-Bateria($p) {
     $n = Get-Nivel $p.Nivel
     Set-Marca 'txtBatMarca' $(if ($p.EsVirtual) { 'Prueba con auto virtual' } else { '' }); $ui.txtBatTitulo.Text = Join-Unidad $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
     Show-PiezaBateria $p.Nivel
-    $ui.txtBatTexto.Text = "$($p.Detalle)`n$([McKayCarScan.Certezas]::Texto($p.Certeza)): $($p.Porque)"
+    $ui.txtBatTexto.Text = $p.Detalle; $ui.txtBatCerteza.Text = "$([McKayCarScan.Certezas]::Texto($p.Certeza)): $($p.Porque)"; $ui.txtBatCerteza.Visibility = 'Visible'
     $GraficoBateria.Poner($p)
     $ui.ccBateria.Visibility = if ($p.Puntos.Count -ge 2) { 'Visible' } else { 'Collapsed' }
     $v = { param($x) if ([double]::IsNaN($x)) { '—' } else { "$($x.ToString('N1', $es)) V" } }
@@ -1367,7 +1375,7 @@ $ui.btnGrabar.Add_Click({
     $script:TareaManejo = $Ses.ManejoIniciar($(if ($script:Revision) { $script:Revision.Patente } else { (Get-DatosNuevos).Patente }))
     $RelojVivo.Start()
     $ui.bxBateria.Visibility = 'Collapsed'; $ui.bxManejo.Visibility = 'Visible'; foreach ($x in 'btnManejoCerrar', 'btnManejoOtra') { $ui[$x].Visibility = 'Collapsed' }; $ui.ugManejo.Children.Clear(); Set-VistaVivo; $ui.svVivo.ScrollToTop()
-    $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'; Set-Marca 'txtManejoMarca' ''; $ui.btnVivo.Visibility = 'Collapsed'
+    $ui.txtManejoTitulo.Text = 'Prueba de manejo'; Set-Marca 'txtManejoMarca' ''; $ui.btnVivo.Visibility = 'Collapsed'
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar». No cierres la tapa de la notebook: se suspende y se corta.'
     $ui.icManejo.ItemsSource = $null
@@ -1393,7 +1401,7 @@ function Update-Ficha($rv) {
     $ui.icFicha.ItemsSource = @(
         if ($rv.Patente) { Dato 'Patente' $rv.Patente }
         Dato 'Año' $(if ($rv.AnioModelo) { $rv.AnioModelo } else { $na })
-        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { (@($a.MotoresPosibles) -join ' o ') } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
+        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles))" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
         Dato 'Combustible' $(if ($rv.Combustible) { $rv.Combustible } else { $na })
         Dato 'Número de chasis' $(if ($rv.Vin) { $rv.Vin } else { $na })
         Dato 'Kilómetros' $(if ([double]::IsNaN($rv.Km.Referencia)) { 'El auto no los informa' } else { "$($rv.Km.Referencia.ToString('N0', $es)) km" })
@@ -1406,7 +1414,7 @@ function Update-Ficha($rv) {
         Dato 'Km con la luz de falla prendida' (Num $rv.KmConLuz ' km')
     )
     $ui.icTecnico.ItemsSource = @(
-        Dato 'Modelo' $(if ($a.Reconocido) { "$($a.Marca) $($a.Modelo) ($($a.Como))" } else { 'Sin reconocer' })
+        Dato 'Modelo' $(if ($a.Reconocido) { "$($a.Marca) $($a.Modelo) ($($a.Como.Replace('por el VIN (probable)', 'por el número de chasis, sin seguridad').Replace('por el VIN', 'por el número de chasis')))" } else { 'Sin reconocer' })
         Dato 'Cilindros' $(if ($a.Cilindros) { "$($a.Cilindros) ($($a.ComoCilindros))" } else { 'No se sabe' })
         Dato 'Norma OBD' $(if ($rv.Norma) { $rv.Norma } else { '—' })
         Dato 'Protocolo' $rv.Protocolo
@@ -2045,7 +2053,7 @@ try {
     Test-Que ($ui.bxDetMecanico.Visibility -eq 'Visible') 'Dice qué decirle al mecánico'
     Save-Captura '3-errores'
     Invoke-Clic $ui.btnDetFicha; Wait-Ui 200
-    Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and $ui.txtFichaTitulo.Text -like 'P0420*' -and @($ui.icFichaFuentes.ItemsSource).Count -ge 2 -and $ui.txtFichaId.Text -eq 'Ficha codigo:P0420') "La ficha dice de dónde sale: $($ui.txtFichaCerteza.Text). $($ui.txtFichaPorque.Text)"
+    Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and $ui.txtFichaTitulo.Text -like 'P0420*' -and @($ui.icFichaFuentes.ItemsSource).Count -ge 2 -and $script:FichaDe -eq 'codigo:P0420') "La ficha dice de dónde sale: $($ui.txtFichaCerteza.Text). $($ui.txtFichaPorque.Text)"
     Save-Captura '3b-de-donde-sale'
     Invoke-Clic $ui.btnFichaCerrar
     Test-Que ($ui.bxFicha.Visibility -eq 'Collapsed') 'La ficha se cierra'
@@ -2263,7 +2271,7 @@ try {
     foreach ($c in @('Fiat', 'Pulse', 'suv'), @('Fiat', 'Mobi', 'hatchback'), @('Ford', 'Maverick', 'pickup'), @('Renault', 'Oroch', 'pickupchica'), @('Volkswagen', 'Virtus', '')) {
         $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Ui 200
         $esp = 'sin-modelo' + $(if ($c[2]) { "-$($c[2])" }); $f = Get-Forma $script:Revision
-        Test-Que ($f -eq $esp -and $ui.txtCualEs.Text -like 'Todavía no tengo la imagen de este modelo*' -and $ui.txtImagenDe.Text -like 'Es una silueta*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
+        Test-Que ($f -eq $esp -and $ui.txtCualEs.Text -like 'Todavía no tengo la imagen de este modelo: es una silueta*' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
         if ($c[1] -in 'Pulse', 'Maverick') { $ui.ccAuto.BringIntoView(); Save-Captura "6f3-silueta-$($c[1])" }
     }
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Ford'; Wait-Ui 200; Test-Que ($null -eq $ui.cbModelo.SelectedItem -and -not $ui.btnGuardarModelo.IsEnabled) 'No propone un modelo: hasta que no se elige uno, no se puede guardar'

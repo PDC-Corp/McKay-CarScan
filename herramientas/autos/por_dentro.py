@@ -25,6 +25,10 @@ def sin_sombra(rgb,a,umbral):
     for i in range(1,n):
         if i!=k and s[i,1]>H_*.45: a[l==i]=0
     return a
+def recorte(a):
+    """Imágenes de Carimagery: el auto es opaco del todo y la sombra del piso no, así que el corte sale justo por el borde de la goma. a: lo opaco, ya agrandado."""
+    b=(a>.945).astype(np.uint8); n,l,s,_=cv2.connectedComponentsWithStats(b); b=(l==1+np.argmax(s[1:,4])).astype(np.uint8); cs,_=cv2.findContours(b,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); m=np.zeros_like(b); cv2.drawContours(m,cs,-1,1,-1)
+    m=np.clip((cv2.GaussianBlur(m.astype(np.float32),(0,0),2.4)-.5)*1.9+.5,0,1); t=np.clip((np.arange(a.shape[0])/a.shape[0]-.45)/.06,0,1)[:,None].astype(np.float32); return a*(1-t)+m*t  # arriba (vidrios, antena) queda como vino
 def encuadrar(rgb,al,escala,u):
     """Mismo lugar y tamaño que herramientas/autos/comun.py, al doble. rgb/al: la imagen agrandada «escala» veces; las medidas se sacan de la original."""
     a0=cv2.resize(al,None,fx=1/escala,fy=1/escala,interpolation=cv2.INTER_AREA)*255 if escala>1 else al*255
@@ -89,8 +93,8 @@ def ci(solo):
     for f in sorted(glob.glob('/mnt/user-data/uploads/Downloads/Autos Carimagery/*/*.png')):
         n=unicodedata.normalize('NFC',os.path.basename(f)[:-4]); i=_id(n)
         if i not in usadas or (solo and i not in solo): continue
-        im=cv2.imread(f,-1); a=im[...,3].astype(np.float32)/255; rgb=im[...,:3].astype(np.float32); a=sin_sombra(rgb/255,a,9/255)
-        v=relleno(rgb/255,a); b=(cuerpo(np.where(a>.5,1,0).astype(np.float32))>.5)[...,None]; v=np.where(b&(a[...,None]<.97),rgb/255,v); r=up(v*255); al=np.clip(cv2.resize(a,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC),0,1); c,al=encuadrar(r,al,4,235); guardar('autos-ci',i,c,al)
+        im=cv2.imread(f,-1); rgb=im[...,:3].astype(np.float32); al=recorte(np.clip(cv2.resize(im[...,3].astype(np.float32)/255,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC),0,1)); a=cv2.resize(al,(im.shape[1],im.shape[0]),interpolation=cv2.INTER_AREA)
+        v=relleno(rgb/255,a); b=(cuerpo(np.where(a>.5,1,0).astype(np.float32))>.5)[...,None]; v=np.where(b&(a[...,None]<.97),rgb/255,v); r=up(v*255); c,al=encuadrar(r,al,4,235); guardar('autos-ci',i,c,al)
 def siluetas(solo):
     sys.path.insert(0,H4+'herramientas/siluetas'); import siluetas as S
     g=lambda z: np.clip(cv2.resize(z,(W*K,H*K),interpolation=cv2.INTER_CUBIC),0,1)

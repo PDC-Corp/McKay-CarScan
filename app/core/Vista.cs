@@ -396,6 +396,28 @@ namespace McKayCarScan
         }
     }
 
+    // Arriba de todo: el buscador siempre en el mismo lugar, al medio, y al costado el aviso de que no es un auto enchufado
+    public class AlMedio : Panel
+    {
+        const double Ancho = 400, Izq = 34, Aire = 14;
+        double Caja(double w, double aviso, out double x)
+        {
+            double libre = w - Aire - aviso, a = Math.Max(60, Math.Min(Ancho, libre - Izq));
+            x = Math.Max(Izq, Math.Min((w - a) / 2, libre - a)); return a;
+        }
+        protected override Size MeasureOverride(Size a)
+        {
+            double w = double.IsInfinity(a.Width) ? 900 : a.Width, h = 0, x; if (InternalChildren.Count < 2) return new Size();
+            InternalChildren[1].Measure(new Size(double.PositiveInfinity, a.Height)); InternalChildren[0].Measure(new Size(Caja(w, InternalChildren[1].DesiredSize.Width, out x), a.Height));
+            foreach (UIElement q in InternalChildren) h = Math.Max(h, q.DesiredSize.Height); return new Size(w, h);
+        }
+        protected override Size ArrangeOverride(Size f)
+        {
+            if (InternalChildren.Count < 2) return f; double x, av = InternalChildren[1].DesiredSize.Width, a = Caja(f.Width, av, out x);
+            InternalChildren[0].Arrange(new Rect(x, 0, a, f.Height)); InternalChildren[1].Arrange(new Rect(Math.Max(0, f.Width - av), 0, av, f.Height)); return f;
+        }
+    }
+
     // El encabezado de una pantalla: el título a la izquierda y los botones a la derecha. Si no entran, los botones pasan abajo, en una fila
     public class Cabecera : Panel
     {

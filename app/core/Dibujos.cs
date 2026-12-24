@@ -360,13 +360,13 @@ namespace McKayCarScan
         public static FrameworkElement BarrasCilindros(int cilindros, IDictionary<int, double> fallas, IDictionary<int, string> niveles)
         {
             const double alto = 46, paso = 52;
-            var c = new Canvas { Width = paso * cilindros, Height = alto + 44 };
+            var c = new Canvas { Width = paso * cilindros - 24, Height = alto + 44 };
             for (int cil = 1; cil <= cilindros; cil++)
             {
                 double v; bool hay = fallas.TryGetValue(cil, out v);
                 string nivel; if (!niveles.TryGetValue(cil, out nivel)) nivel = "info";      // el auto no lo informa: no se pinta de verde
                 string hex = Paleta.Nivel(nivel);
-                double x = paso * (cil - 0.5), lleno = Math.Min(alto, Math.Max(3, v * 1.5));
+                double x = paso * (cil - 1) + 14, lleno = Math.Min(alto, Math.Max(3, v * 1.5));
                 En(c, new Rectangle { Width = 24, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = hay ? string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) : "Cilindro " + cil + ": sin dato" }, x - 12, 20);
                 if (hay) En(c, new Rectangle { Width = 24, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - 12, 20 + alto - lleno);
                 var tv = T(hay ? v.ToString("N0") : "–", 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, 0);
@@ -574,7 +574,7 @@ namespace McKayCarScan
             {
                 double a = X(Math.Max(t0, desde)), b = Math.Max(a + 3, X(hasta));
                 dc.DrawRectangle(Paleta.P(color, 0.14), null, new Rect(a, 0, b - a, h));
-                var q = F("Arrancando", 12, Paleta.Texto2); dc.DrawText(q, new Point(Math.Min(a + 4, izq + w - q.Width - 4), 4));
+                var q = F("Arrancando", 12, Paleta.Texto2); dc.DrawText(q, new Point(q.Width + 8 <= b - a ? a + 4 : Math.Min(b + 6, izq + w - q.Width - 4), 4));      // si no entra en la franja, va al costado
             }
             double l = Y(McKayCarScan.Bateria.Baja);
             dc.DrawLine(new Pen(Paleta.P(Paleta.Rojo), 1.4) { DashStyle = new DashStyle(new double[] { 5, 4 }, 0) }, new Point(izq, l), new Point(izq + w, l));
@@ -582,7 +582,7 @@ namespace McKayCarScan
             if (p.Count >= 2)
             {
                 var g = new StreamGeometry();
-                using (var c = g.Open()) for (int i = 0; i < p.Count; i++) { var q = new Point(X(p[i][0]), Y(p[i][1])); if (i == 0) { c.BeginFigure(new Point(0, q.Y), false, false); if (q.X > 0) c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
+                using (var c = g.Open()) for (int i = 0; i < p.Count; i++) { var q = new Point(X(p[i][0]), Y(p[i][1])); if (i == 0) { c.BeginFigure(new Point(izq, q.Y), false, false); c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
                 g.Freeze();
                 dc.DrawGeometry(null, new Pen(Paleta.P(color), 2.4) { LineJoin = PenLineJoin.Round }, g);
             }
