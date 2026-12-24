@@ -826,9 +826,10 @@ function Get-ImagenInforme($rv) {
     if (-not $v) { $v = [McKayCarScan.Dibujos]::Auto((Get-Forma $rv), [McKayCarScan.Resumen]::Zonas($rv), 1.35) }
     # El auto se queda con el lugar que sobra en la hoja. Se dibuja más grande para que la letra salga nítida al imprimir
     $alto = [McKayCarScan.Informe]::AltoAuto($rv); if ($v -is [McKayCarScan.Vista] -and $alto -lt 400) { $v.Abreviar($(if ($alto -lt 280) { 1 } else { 2 }), $alto -lt 330) }
-    $v.Width = 964; $v.Height = $alto - 36      # más 18 de borde de cada lado
+    $borde = if ($alto -lt 280) { 9 } else { 18 }      # con poco alto, menos borde: así el auto no queda chico
+    $v.Width = 1000 - 2 * $borde; $v.Height = $alto - 2 * $borde
     $v.Measure((New-Object System.Windows.Size($v.Width, $v.Height))); $v.Arrange((New-Object System.Windows.Rect(0, 0, $v.Width, $v.Height)))
-    ConvertTo-Png64 $v 1.7 18
+    ConvertTo-Png64 $v 1.7 $borde
 }
 # Las piezas que avisó, para el informe: hasta dos, las más graves primero. Todas del mismo tamaño
 function Get-PiezasInforme($rv) {
@@ -1329,6 +1330,8 @@ function Show-Manejo($r) {
     # Se juzga como estaba el auto andando, no como está ahora: capaz ya lo apagaron
     $ctx = New-Object McKayCarScan.ContextoVivo; $ctx.Rpm = 1500; $ctx.Vel = 0; $ctx.Diesel = $Ses.Contexto().Diesel; if (-not [double]::IsNaN($r.TempMax)) { $ctx.Temp = $r.TempMax }
     $n = 0
+    # Para el informe, las mismas tiras más bajas y a lo ancho de la hoja: la letra sale de un tamaño que se lee
+    $hoja = New-Object System.Windows.Controls.StackPanel; $hoja.Width = 760; $hoja.Background = New-Pincel $Pal.SUR; [System.Windows.Documents.TextElement]::SetFontFamily($hoja, [McKayCarScan.Paleta]::Letra); [System.Windows.Documents.TextElement]::SetForeground($hoja, (New-Pincel $Pal.INK))
     foreach ($q in $filas) {
         $d = $q[0]; $y = $q[2]; $n++
         $valor = if ($d[0] -eq 0x42) { if ($q[3].Count) { ($q[3] | Measure-Object -Minimum).Minimum } else { ($y | Measure-Object -Minimum).Minimum } } elseif ($d[0] -eq 0x07) { ($y | Sort-Object { [Math]::Abs($_) } | Select-Object -Last 1) } else { ($y | Measure-Object -Maximum).Maximum }
@@ -1349,8 +1352,17 @@ function Show-Manejo($r) {
         for ($i = 0; $i -lt $y.Count; $i++) { $gr.Sumar($q[1][$i], $y[$i]) }
         [System.Windows.Controls.Grid]::SetColumn($gr, 1); [void]$g.Children.Add($sp); [void]$g.Children.Add($gr); $b.Child = $g
         [void]$ui.ugManejo.Children.Add($b)
+        $b2 = New-Object System.Windows.Controls.Border; $b2.BorderBrush = New-Pincel $Pal.LINE; $b2.BorderThickness = if ($n -eq 1) { '0' } else { '0,1,0,0' }; $b2.Padding = '0,5'
+        $g2 = New-Object System.Windows.Controls.Grid; foreach ($a in '206', '98', '*') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $a; $g2.ColumnDefinitions.Add($cd) }
+        $x1 = New-Object System.Windows.Controls.TextBlock; $x1.Text = $d[1]; $x1.FontSize = 14; $x1.Foreground = New-Pincel $Pal.INK2; $x1.Margin = '0,7,0,0'
+        $x2 = New-Object System.Windows.Controls.TextBlock; $x2.FontSize = 20; $x2.FontWeight = 'SemiBold'; $x2.Margin = '0,1,0,0'; $x2.Foreground = $v1.Foreground; if (-not ($nv1 -in 'problema', 'atencion')) { $x2.Foreground = New-Pincel $Pal.INK }
+        $r2 = New-Object System.Windows.Documents.Run(" $($d[2])"); $r2.FontSize = 13; $r2.FontWeight = 'Normal'; $r2.Foreground = New-Pincel $Pal.MUTE; $x2.Inlines.Add($v1.Text); $x2.Inlines.Add($r2)
+        $gr2 = New-Object McKayCarScan.GraficoTira; $gr2.Min = $gr.Min; $gr2.Max = $gr.Max; $gr2.Fin = $fin; $gr2.Color = $col; $gr2.Minutos = $gr.Minutos; $gr2.Desde = $gr.Desde; $gr2.Hasta = $gr.Hasta; $gr2.Height = if ($gr.Minutos) { 54 } else { 32 }
+        for ($i = 0; $i -lt $y.Count; $i++) { $gr2.Sumar($q[1][$i], $y[$i]) }
+        [System.Windows.Controls.Grid]::SetColumn($x2, 1); [System.Windows.Controls.Grid]::SetColumn($gr2, 2); foreach ($c in $x1, $x2, $gr2) { [void]$g2.Children.Add($c) }; $b2.Child = $g2; [void]$hoja.Children.Add($b2)
     }
-    $png = ConvertTo-Png64 $ui.ugManejo 1.5 22
+    $hoja.Measure((New-Object System.Windows.Size(760, 2000))); $hoja.Arrange((New-Object System.Windows.Rect(0, 0, 760, $hoja.DesiredSize.Height)))
+    $png = if ($n) { ConvertTo-Png64 $hoja 2 16 } else { $null }
     if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInformeManejo, $png) }
 }
 function Stop-Manejo {
@@ -1405,7 +1417,7 @@ function Update-Ficha($rv) {
     $ui.icFicha.ItemsSource = @(
         if ($rv.Patente) { Dato 'Patente' $rv.Patente }
         Dato 'Año' $(if ($rv.AnioModelo) { $rv.AnioModelo } else { $na })
-        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles) "`no " "`n")" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
+        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles) "`no " "`n")" -replace "`n(nafta|diésel) · ", "`n" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
         Dato 'Combustible' $(if ($rv.Combustible) { $rv.Combustible } else { $na })
         Dato 'Número de chasis' $(if ($rv.Vin) { $rv.Vin } else { $na })
         Dato 'Kilómetros' $(if ([double]::IsNaN($rv.Km.Referencia)) { 'El auto no los informa' } else { "$($rv.Km.Referencia.ToString('N0', $es)) km" })

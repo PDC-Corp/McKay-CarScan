@@ -4,7 +4,7 @@ Este documento es para quien siga trabajando en la app, sea una persona o Claude
 
 ## Qué es
 
-McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, tiene diseño propio desde la 0.15.1 y **solo lee**: no borra errores ni modifica nada del auto.
+McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, tiene diseño propio desde la 0.15.0 y **solo lee**: no borra errores ni modifica nada del auto.
 
 - Repositorio: `PDC-Corp/McKay-CarScan`, público, licencia GPL-3.0.
 - Por ahora es solo un `.exe` para la PC de Juan. No va a la Store ni tiene página.
