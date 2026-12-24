@@ -1354,15 +1354,15 @@ function Show-Manejo($r) {
         [void]$ui.ugManejo.Children.Add($b)
         $b2 = New-Object System.Windows.Controls.Border; $b2.BorderBrush = New-Pincel $Pal.LINE; $b2.BorderThickness = if ($n -eq 1) { '0' } else { '0,1,0,0' }; $b2.Padding = '0,5'
         $g2 = New-Object System.Windows.Controls.Grid; foreach ($a in '206', '98', '*') { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $a; $g2.ColumnDefinitions.Add($cd) }
-        $x1 = New-Object System.Windows.Controls.TextBlock; $x1.Text = $d[1]; $x1.FontSize = 14; $x1.Foreground = New-Pincel $Pal.INK2; $x1.Margin = '0,7,0,0'
-        $x2 = New-Object System.Windows.Controls.TextBlock; $x2.FontSize = 20; $x2.FontWeight = 'SemiBold'; $x2.Margin = '0,1,0,0'; $x2.Foreground = $v1.Foreground; if (-not ($nv1 -in 'problema', 'atencion')) { $x2.Foreground = New-Pincel $Pal.INK }
+        $x1 = New-Object System.Windows.Controls.TextBlock; $x1.Text = $d[1]; $x1.FontSize = 14; $x1.Foreground = New-Pincel $Pal.INK2; $x1.Margin = '0,5,0,0'
+        $x2 = New-Object System.Windows.Controls.TextBlock; $x2.FontSize = 20; $x2.FontWeight = 'SemiBold'; $x2.Margin = '0,-1,0,0'; $x2.Foreground = $v1.Foreground; if (-not ($nv1 -in 'problema', 'atencion')) { $x2.Foreground = New-Pincel $Pal.INK }
         $r2 = New-Object System.Windows.Documents.Run(" $($d[2])"); $r2.FontSize = 13; $r2.FontWeight = 'Normal'; $r2.Foreground = New-Pincel $Pal.MUTE; $x2.Inlines.Add($v1.Text); $x2.Inlines.Add($r2)
-        $gr2 = New-Object McKayCarScan.GraficoTira; $gr2.Min = $gr.Min; $gr2.Max = $gr.Max; $gr2.Fin = $fin; $gr2.Color = $col; $gr2.Minutos = $gr.Minutos; $gr2.Desde = $gr.Desde; $gr2.Hasta = $gr.Hasta; $gr2.Height = if ($gr.Minutos) { 54 } else { 32 }
+        $gr2 = New-Object McKayCarScan.GraficoTira; $gr2.Min = $gr.Min; $gr2.Max = $gr.Max; $gr2.Fin = $fin; $gr2.Color = $col; $gr2.Minutos = $gr.Minutos; $gr2.Desde = $gr.Desde; $gr2.Hasta = $gr.Hasta; $gr2.Height = if ($gr.Minutos) { 50 } else { 28 }
         for ($i = 0; $i -lt $y.Count; $i++) { $gr2.Sumar($q[1][$i], $y[$i]) }
         [System.Windows.Controls.Grid]::SetColumn($x2, 1); [System.Windows.Controls.Grid]::SetColumn($gr2, 2); foreach ($c in $x1, $x2, $gr2) { [void]$g2.Children.Add($c) }; $b2.Child = $g2; [void]$hoja.Children.Add($b2)
     }
     $hoja.Measure((New-Object System.Windows.Size(760, 2000))); $hoja.Arrange((New-Object System.Windows.Rect(0, 0, 760, $hoja.DesiredSize.Height)))
-    $png = if ($n) { ConvertTo-Png64 $hoja 2 16 } else { $null }
+    $png = if ($n) { ConvertTo-Png64 $hoja 2 13 } else { $null }
     if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInformeManejo, $png) }
 }
 function Stop-Manejo {
