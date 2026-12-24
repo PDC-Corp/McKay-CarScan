@@ -170,7 +170,7 @@ public static class Bajador
         int hechos = 0, sinRed = 0; string corte = "";
         foreach (var a in autos)
             if (File.Exists(Path.Combine(carpeta, a.Rel))) { a.Listo = a.Bien = true; a.Res = "OK"; hechos++; }
-        if (hechos > 0) decir("Ya tenías " + hechos + ". Sigo con los que faltan.");
+        if (hechos > 0) decir(hechos >= Tope ? "Ya tenías los 100: no queda nada por bajar." : "Ya tenías " + hechos + ". Sigo con los que faltan.");
 
         // Las 100 de febrero son para la lista anterior: antes de marzo este no pide nada. El mes lo dice la página; si no lo dice, la hora mundial.
         var u = Pedir(sitio + "/v1/usage", clave); string mes = u.Codigo == 200 ? Campo(u.Texto, "month") : "";
