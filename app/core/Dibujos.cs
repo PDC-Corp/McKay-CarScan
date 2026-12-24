@@ -304,6 +304,9 @@ namespace McKayCarScan
             return r;
         }
 
+        // Una pieza sin nada prendido, con todo su brillo
+        public static BitmapSource PiezaEntera(string imagen) { return LeerLamina(imagen) == null ? null : Estudio.Pieza(System.IO.Path.Combine(Piezas.Carpeta, imagen + ".jpg"), null, false); }
+
         // La pieza lista para apoyar sobre el negro. parte: dónde está lo que se prendió (en fracción de la imagen); sin nada prendido, la pieza va apagada
         public static BitmapSource PiezaConLuz(string imagen, List<ParteVista> partes, out Point? parte)
         {

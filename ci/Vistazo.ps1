@@ -11,6 +11,13 @@ if ($LASTEXITCODE) { exit 1 }
 $env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_VISTAZO = Join-Path $PSScriptRoot 'Escenas.ps1'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Write-Host "La ventana salió con $($p.ExitCode)"
+# Los informes, como salen al imprimirlos: el PDF lo hace el mismo Edge que usa la app
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+foreach ($f in Get-ChildItem (Join-Path $dist 'capturas\*.html')) {
+    if (-not $edge) { break }
+    $perfil = Join-Path $env:TEMP ('edge-' + $f.BaseName); $pdf = [IO.Path]::ChangeExtension($f.FullName, '.pdf')
+    $q = Start-Process $edge -ArgumentList "--headless=new --disable-gpu --no-first-run --user-data-dir=`"$perfil`" --no-pdf-header-footer --print-to-pdf=`"$pdf`" `"$(([Uri]$f.FullName).AbsoluteUri)`"" -PassThru -NoNewWindow; [void]$q.WaitForExit(40000)
+}
 # La pantalla de carga, como se ve al abrir la app
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 $exe = Start-Process -FilePath (Join-Path $paquete 'McKay CarScan.exe') -PassThru

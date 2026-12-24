@@ -121,7 +121,7 @@ function Update-Portada {
     $w = $ui.gdPortada.ActualWidth; $con = $w -ge 640
     $ui.imgInicio.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
     $ui.gdPortada.MinHeight = if ($con) { 350 } else { 0 }
-    $texto = if ($w -ge 1200) { 430 } elseif ($w -ge 800) { 345 } else { 280 }
+    $texto = if ($w -ge 1150) { 440 } elseif ($w -ge 700) { 340 } else { 300 }
     $ui.spInicioTexto.MaxWidth = if ($con) { $texto } else { 560 }
     if ($con) { $ui.imgInicio.Width = [Math]::Min(1000, $w - $texto - 6); $ui.imgInicio.Height = [Math]::Max(300, [Math]::Min(470, $ui.imgInicio.Width * 0.56)) }
 }
@@ -222,6 +222,7 @@ $Reloj.Add_Tick({
         if ($t.Lectura) { Hide-Leyendo }
         Set-Ocupado $false
         try { & $t.Fin $t.T } catch { $t.Paso.Text = "Algo falló al mostrar el resultado: $($_.Exception.Message)" }
+        Update-Logo
     }
 })
 $Reloj.Start()
@@ -260,7 +261,7 @@ function Update-EstadoAuto {
         $ui.txtAutoNombre.Text = $nombre
         if ($o.EsVirtual) {
             if ($o.EsRegistro -and $nombre -eq 'Auto conectado') { $ui.txtAutoNombre.Text = 'Registro guardado' }
-            $ui.txtAutoSub.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es de un auto virtual' } elseif ($o.EsRegistro) { 'No es en vivo' } else { 'Auto virtual (no es real)' }
+            $ui.txtAutoSub.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es de un auto virtual' } elseif ($o.EsRegistro) { 'No es en vivo' } else { 'Auto virtual' }
             $ui.txtModoPrueba.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } elseif ($o.EsRegistro) { 'REGISTRO GUARDADO' } else { 'AUTO VIRTUAL (prueba)' }
             $ui.txtConVirtual.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es el registro guardado de un auto virtual: los datos son simulados.' } elseif ($o.EsRegistro) { 'Es la repetición de un registro guardado: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
             $ui.elAutoPunto.Fill = New-Pincel $Pal.WARN
@@ -499,7 +500,7 @@ function Show-Km($rv) {
     if ($v) { $v.Angosto = 470 }; $ui.ccKmAuto.Content = $v
     $ui.txtKmTitulo.Text = if ($k) { $k.Titulo } else { 'Todavía no hay ningún auto leído' }
     $ui.txtKmDetalle.Text = if ($k) { $k.Detalle } else { 'Conectá el adaptador: al terminar la revisión, acá se ven los km que guarda cada computadora.' }
-    $ui.bxKmCerteza.Visibility = if ($k -and $k.Porque) { 'Visible' } else { 'Collapsed' }
+    $ui.bxKmCerteza.Visibility = if ($k -and $k.Porque -and -not $k.Detalle.StartsWith($k.Porque.TrimEnd('.'))) { 'Visible' } else { 'Collapsed' }
     if ($k) { $ui.txtKmCerteza.Text = "$([McKayCarScan.Certezas]::Texto($k.Certeza)): $($k.Porque)"; $ui.txtKmCerteza.Foreground = New-Pincel $(if ($k.Certeza -eq 'dudoso') { $Pal.WARN } else { $Pal.MUTE }) }
     $ui.btnKmAnotar.Visibility = if ($rv -and -not $rv.KmTablero) { 'Visible' } else { 'Collapsed' }
     $hay = $rv -and @($rv.Kms | Where-Object { -not $_.Descartado }).Count
@@ -562,7 +563,6 @@ function Set-Diseno {
     if ($w -lt 50) { return }
     $ui.ccAuto.Height = [Math]::Max(230, [Math]::Min(640, $w * $(if ($w -lt 620) { 0.5 } else { 0.42 })))
     $ui.icZonas.Visibility = if ($w -lt 620) { 'Visible' } else { 'Collapsed' }
-    $ui.wpResBotones.MaxWidth = if ($w -lt 760) { 210 } elseif ($w -lt 860) { 330 } else { 520 }
 }
 $ui.gdAuto.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-Diseno } })
 # Computadoras: con lugar, la lista va a la derecha del auto
@@ -1130,7 +1130,6 @@ function Set-ColumnasVivo {
     $ui.colVivoPieza.Width = if ($con) { "$([Math]::Floor($w * 0.46))" } else { '0' }
     $ui.ccVivoPieza.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
     $ui.ccVivoPieza.Height = [Math]::Max(260, [Math]::Min(560, $w * 0.46 * 0.72))
-    $ui.wpVivoBotones.MaxWidth = if ($w -lt 760) { 240 } else { 620 }
 }
 function Show-PiezaVivo {
     if ($ui.ccVivoPieza.Visibility -ne 'Visible') { return }
@@ -1138,7 +1137,7 @@ function Show-PiezaVivo {
     foreach ($k in $script:VivoOrden) {
         $q = [McKayCarScan.AutoPorDentro]::DeDato($k, $script:Revision); if (-not $q) { continue }
         $n = [string]$script:Tiles[$k].Nivel; if (-not $peso.ContainsKey($n)) { $n = 'info' }
-        if (-not $elegido -or $peso[$n] -gt $peso[$elegido[2]]) { $elegido = @($q[0], $q[1], $n) }
+        if (-not $elegido -or $peso[$n] -gt $peso[$elegido[2]] -or ($peso[$n] -eq $peso[$elegido[2]] -and $q[1] -and -not $elegido[1])) { $elegido = @($q[0], $q[1], $n) }
     }
     $firma = if ($elegido) { $elegido -join '|' } else { '' }
     if ($firma -eq $script:VivoPiezaDe) { return }
@@ -1200,12 +1199,14 @@ function Set-VistaVivo {
     foreach ($x in 'spVivoCab', 'gdVivo') { $ui[$x].Visibility = if ($bat -or $man) { 'Collapsed' } else { 'Visible' } }
     if ($bat) { $ui.bxManejo.Visibility = 'Collapsed' }
 }
+# Arriba del título, en ámbar: que se vea que no es un auto enchufado
+function Set-Marca([string]$Donde, [string]$Texto) { $ui[$Donde].Text = $Texto; $ui[$Donde].Visibility = if ($Texto) { 'Visible' } else { 'Collapsed' } }
 function Show-PiezaBateria([string]$N) { if ($script:BatPiezaDe -ne $N) { $script:BatPiezaDe = $N; $ui.ccBatPieza.Content = [McKayCarScan.AutoPorDentro]::PiezaSuelta('bateria', 'todo', $N, 1) } }
 $script:BatPiezaDe = '-'
 $ui.ccBateria.Content = $GraficoBateria
 function Reset-Bateria {
     $ui.bxBateria.Visibility = 'Collapsed'
-    $ui.txtBatTitulo.Text = 'Batería al arrancar'; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
+    $ui.txtBatTitulo.Text = 'Batería al arrancar'; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK; Set-Marca 'txtBatMarca' ''
     $ui.txtBatTexto.Text = $InstruccionesBateria
     foreach ($x in 'txtBatPaso', 'pbBateria', 'ccBateria', 'ugBateria', 'btnBatFicha') { $ui[$x].Visibility = 'Collapsed' }
     $ui.btnBatEmpezar.Content = 'Empezar la prueba'
@@ -1222,7 +1223,7 @@ function Show-BateriaMidiendo($T) {
 }
 function Show-Bateria($p) {
     $n = Get-Nivel $p.Nivel
-    $ui.txtBatTitulo.Text = $(if ($p.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
+    Set-Marca 'txtBatMarca' $(if ($p.EsVirtual) { 'Prueba con auto virtual' } else { '' }); $ui.txtBatTitulo.Text = $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
     Show-PiezaBateria $p.Nivel
     $ui.txtBatTexto.Text = "$($p.Detalle)`n$([McKayCarScan.Certezas]::Texto($p.Certeza)): $($p.Porque)"
     $GraficoBateria.Poner($p)
@@ -1253,9 +1254,10 @@ $ui.btnBatEmpezar.Add_Click({
 # Prueba de manejo: graba mientras se maneja y después analiza el recorrido
 function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
-    $ui.txtManejoTitulo.Text = $(if ($r.EsRegistro) { if ($r.EsSimulado) { '[Registro de auto virtual] ' } else { '[Registro guardado] ' } } elseif ($r.EsVirtual) { '[Prueba con auto virtual] ' } else { '' }) + $r.ResultadoTexto
+    Set-Marca 'txtManejoMarca' $(if ($r.EsRegistro) { if ($r.EsSimulado) { 'Registro de auto virtual' } else { 'Registro guardado' } } elseif ($r.EsVirtual) { 'Prueba con auto virtual' } else { '' })
+    $ui.txtManejoTitulo.Text = $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
-    $ui.txtManejoEstado.Text = ('{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}' -f $r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' }))
+    $ui.txtManejoEstado.Text = [string]::Format($es, '{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}', [object[]]@($r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' })))
     $ui.icManejo.ItemsSource = @(foreach ($h in $r.Hallazgos) { $n = Get-Nivel $h.Nivel; [pscustomobject]@{ Titulo = $h.Titulo; Detalle = $h.Detalle; Tinta = $n.Tinta; VerCerteza = 'Collapsed' } })
     foreach ($x in 'btnManejoCerrar', 'btnManejoOtra') { $ui[$x].Visibility = 'Visible' }; Set-VistaVivo
     $ui.btnManejoInforme.Visibility = if ($Ses.UltimoInformeManejo) { 'Visible' } else { 'Collapsed' }
@@ -1317,7 +1319,7 @@ $ui.btnGrabar.Add_Click({
     $script:TareaManejo = $Ses.ManejoIniciar($(if ($script:Revision) { $script:Revision.Patente } else { (Get-DatosNuevos).Patente }))
     $RelojVivo.Start()
     $ui.bxBateria.Visibility = 'Collapsed'; $ui.bxManejo.Visibility = 'Visible'; foreach ($x in 'btnManejoCerrar', 'btnManejoOtra') { $ui[$x].Visibility = 'Collapsed' }; $ui.ugManejo.Children.Clear(); Set-VistaVivo; $ui.svVivo.ScrollToTop()
-    $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'
+    $ui.txtManejoTitulo.Text = 'Grabando la prueba de manejo'; Set-Marca 'txtManejoMarca' ''
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.BAD
     $ui.txtManejoEstado.Text = 'Manejá normal unos 10 minutos: en ciudad, alguna acelerada y un rato parado en ralentí. Cuando termines, tocá «Terminar y analizar». No cierres la tapa de la notebook: se suspende y se corta.'
     $ui.icManejo.ItemsSource = $null
@@ -1531,7 +1533,8 @@ function Update-Muestra {
 function Set-PiezaElegida { foreach ($k in @($ui.icMuestra.ItemsSource)) { if ($k) { $k.Elegida = $k.Id -eq $script:PiezaGrande } } }
 function Set-DisenoPiezas {
     $w = $ui.pgPiezas.ActualWidth; if ($w -lt 50) { return }
-    $ui.colMuestraGrupos.Width = if ($w -lt 700) { '150' } else { '196' }; $ui.colMuestraLista.Width = if ($w -lt 700) { '190' } elseif ($w -lt 1200) { '240' } else { '300' }
+    $ui.colMuestraGrupos.Width = if ($w -lt 700) { '150' } else { '196' }; $ui.colMuestraLista.Width = if ($w -lt 700) { '196' } elseif ($w -lt 1200) { '256' } else { '310' }
+    $ui.icMuestra.Tag = if ($w -lt 700) { 54.0 } else { 104.0 }      # el ancho de las miniaturas
 }
 $ui.pgPiezas.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-DisenoPiezas } })
 $ui.ccPieza.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { $ui.ccPieza.Height = [Math]::Max(210, [Math]::Min(560, $e.NewSize.Width * 0.66)) } })

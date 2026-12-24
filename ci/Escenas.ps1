@@ -1,16 +1,23 @@
 ﻿# MCKAY CARSCAN - Las pantallas que saca ci\Vistazo.ps1. La llama la app con -Prueba (variable CARSCAN_VISTAZO); no va en el .zip
 # Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
 $Error.Clear()
-function Save-Grande([string]$Nombre, [double]$Esc = 0.667) {
-    $el = $Win.Content; $e = 1 / $Esc; Wait-Ui 350
-    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]$el.ActualWidth, [int]$el.ActualHeight, (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32)
-    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]($Win.ActualWidth / $Esc), [int]($Win.ActualHeight / $Esc), (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($Win)
+# La pantalla del runner es chica (1024 de ancho): se achica el contenido para que la ventana mida, por dentro, lo mismo que en una compu de verdad
+$script:Esc = 1.0
+function Set-Tam([double]$Ancho, [double]$Alto) {
+    $script:Esc = [Math]::Min(1, [Math]::Min(1036 / $Ancho, 730 / $Alto)); $Win.MinWidth = 400; $Win.MinHeight = 300
+    $Win.Content.LayoutTransform = if ($script:Esc -lt 1) { New-Object System.Windows.Media.ScaleTransform $script:Esc, $script:Esc } else { [System.Windows.Media.Transform]::Identity }
+    $Win.Width = $Ancho * $script:Esc; $Win.Height = $Alto * $script:Esc; $Win.UpdateLayout(); Wait-Ui 400
+}
+function Save-Captura([string]$Nombre) {
+    Wait-Ui 350; $e = 1 / $script:Esc
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]($Win.ActualWidth * $e), [int]($Win.ActualHeight * $e), (96 * $e), (96 * $e), [System.Windows.Media.PixelFormats]::Pbgra32); $rtb.Render($Win)
     $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
     $fs = [IO.File]::Create((Join-Path $Capturas "$Nombre.png")); $enc.Save($fs); $fs.Close(); Write-Host "  (captura $Nombre)"
 }
 function Step([string]$Que, [scriptblock]$Hacer) { try { & $Hacer } catch { Write-Host "  MAL $Que`: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" } }
 $cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @('todo') }
 function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
+Set-Tam 1240 760
 Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome() }
 Step 'corolla' {
     Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
@@ -24,10 +31,10 @@ Step 'corolla' {
     Invoke-Clic $ui.btnGrabar; Wait-Ui 8000; Save-Captura 'd6-grabando'; Invoke-Clic $ui.btnGrabar; Wait-Tarea 60; $ui.svVivo.ScrollToTop(); Save-Captura 'd7-manejo'; $ui.svVivo.ScrollToEnd(); Save-Captura 'd8-manejo-abajo'; Invoke-Clic $ui.btnManejoCerrar
     Show-Pagina 'navInfo'; Save-Captura 'e1-ficha'; Invoke-Clic $ui.btnTecnico; $ui.pgInfo.ScrollToVerticalOffset(520); Save-Captura 'e2-ficha-tecnico'
     Show-Pagina 'navInicio'; Save-Captura 'a3-inicio-conectado'; Show-Pagina 'navKm'; Save-Captura 'f0-km-corolla'
-    Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html')
+    Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html'); Copy-Item $Ses.UltimoInformeManejo (Join-Path $Capturas 'informe-manejo.html')
 }
 Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
-Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
+Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
 Step 'consultar' {
     [McKayCarScan.Historial]::IncluirVirtuales = $true; foreach ($x in 'borrado', 'fallas', 'sano') { Connect-Virtual $x }; Show-Pagina 'navHistorial'; Save-Captura 'h1-historial'
     Show-Pagina 'navAutos'; Wait-Ui 2500; Save-Captura 'i1-autos'; Show-AutoGrande 'pickup-mediana-doble'; Save-Captura 'i2-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Save-Captura 'i3-auto-dentro'; Hide-AutoGrande; $ui.tabArca.IsChecked = $true; Wait-Ui 600; Save-Captura 'i4-arca'; $ui.tabFotos.IsChecked = $true
@@ -37,14 +44,13 @@ Step 'consultar' {
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Save-Captura 'a4-ultimos'
 }
 Step 'chica' {
-    Connect-Virtual 'fallas'; $Win.MinWidth = 600; $Win.MinHeight = 400
-    foreach ($t in @(1000, 620), @(860, 480)) { $Win.Width = $t[0]; $Win.Height = $t[1]; Wait-Ui 400; foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navPiezas', 'navFama') { Show-Pagina $n; Save-Captura "m$($t[0])-$n" } }
-    $Win.Width = 1240; $Win.Height = 760; Wait-Ui 300
+    Connect-Virtual 'fallas'
+    foreach ($t in @(1000, 620), @(860, 480)) { Set-Tam $t[0] $t[1]; foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Save-Captura "m$($t[0])-$n" } }
 }
 Step 'grande' {
-    $Win.Content.LayoutTransform = New-Object System.Windows.Media.ScaleTransform 0.667, 0.667; $Win.UpdateLayout()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navCompu', 'navKm', 'navAutos', 'navPiezas', 'navFama') { Show-Pagina $n; Wait-Ui 700; Save-Grande "n-$n" }
-    Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 3000; Save-Grande 'n-navVivo'; Invoke-Clic $ui.btnVivo
-    $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity
+    Set-Tam 1920 1040
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 700; Save-Captura "n-$n" }
+    Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 3000; Save-Captura 'n-navVivo'; Invoke-Clic $ui.btnVivo
+    Set-Tam 1240 760
 }
 Write-Host "Errores en segundo plano: $($Error.Count)"; $Error | Select-Object -First 25 | ForEach-Object { Write-Host "  ERR $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
