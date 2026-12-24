@@ -34,6 +34,12 @@ Step 'corolla' {
     Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html'); Copy-Item $Ses.UltimoInformeManejo (Join-Path $Capturas 'informe-manejo.html')
 }
 Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
+Step 'completa' {
+    $Ses.SegundosEnVivo = 4; Connect-Virtual 'usada'; Save-Captura 'q0-resultado'; $ui.cdDatos.BringIntoView(); Save-Captura 'q1-boton-en-resultado'; Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToHome(); Save-Captura 'q2-inicio'
+    Invoke-Clic $ui.btnLeerCompleto; Wait-Ui 700; $script:SinEspera = $true; $ui.bxRegistro.BringIntoView(); Save-Captura 'q3-leyendo'; $script:SinEspera = $false; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q4-lista'
+    Connect-Virtual 'parcial'; Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q5-con-fallas'
+    Connect-Virtual 'sinrespuesta'; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q6-no-conecto'
+}
 Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); [void]$Ses.Completar('AB123CD', '104000', 'Lo vi en la agencia, piden 9 palos. El vendedor dice que cambió la bomba de agua.'); Show-Revision $script:Revision; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento-largo.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
 Step 'consultar' {
     [McKayCarScan.Historial]::IncluirVirtuales = $true; foreach ($x in 'borrado', 'fallas', 'sano') { Connect-Virtual $x }; Show-Pagina 'navHistorial'; Save-Captura 'h1-historial'

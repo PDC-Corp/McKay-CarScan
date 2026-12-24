@@ -78,7 +78,7 @@ namespace McKayCarScan
         public bool RegistroIncompleto;
         public CalidadLectura Lectura = new CalidadLectura();   // qué tan confiable fue la lectura
         public bool EsSimulado;
-        public bool EsRegistro;   // se leyó de un registro guardado, no del auto enchufado
+        public bool EsRegistro;   // se leyó de una lectura guardada, no del auto enchufado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
         // Las demás computadoras del auto y los km que guarda cada una
@@ -145,7 +145,7 @@ namespace McKayCarScan
         public bool EsVirtual { get { return elm.Canal.EsVirtual; } }
         public bool EsRegistro { get { return elm.Canal.EsRegistro; } }
         public bool EsSimulado { get { return elm.Canal.EsSimulado; } }
-        // Un registro guardado que no tiene ese pedido: no se sabe qué hubiera contestado el auto
+        // Una lectura guardada que no tiene ese pedido: no se sabe qué hubiera contestado el auto
         public bool NoSeGrabo(string pedido) { var c = elm.Canal as CanalRepetido; return c != null && !c.SeGrabo(pedido); }
 
         public Obd(ICanal canal) { elm = new Elm(canal); }
@@ -711,7 +711,7 @@ namespace McKayCarScan
             if (Soporta(0x7F)) rv.HorasMotor = LeerHoras();
 
             var reg = elm.Canal as CanalRepetido;
-            if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Este registro está cortado: le falta el final de la revisión."; return; }
+            if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura está cortada: le falta el final de la revisión."; return; }
             string no = PorQueNoModulos(rv.Familia);
             if (no.Length > 0)
             {
@@ -746,7 +746,7 @@ namespace McKayCarScan
                 foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) { probadas++; LeerKm(rv, lector, k, leidos); }
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
                 var rep = elm.Canal as CanalRepetido;
-                if (rep != null && rep.FaltoDeModulo) { rv.ModulosFallo = true; rv.ModulosPorque = "Este registro no tiene todo lo que hay que preguntarles."; }
+                if (rep != null && rep.FaltoDeModulo) { rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura no tiene todo lo que hay que preguntarles."; }
                 if (probadas == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
@@ -792,7 +792,7 @@ namespace McKayCarScan
             if (familia.Length == 0) return "No sabemos de qué marca es, o todavía no sabemos preguntarles a las computadoras de esta marca.";
             if (ModulosDb.De(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
             var c = elm.Canal as CanalRepetido;
-            if (c != null && !c.TieneModulos) return "Este registro no tiene esa parte.";
+            if (c != null && !c.TieneModulos) return "Esta lectura no tiene esa parte.";
             bool seSabe, anda = SeMueve(out seSabe);
             return anda ? SeMovia : seSabe ? "" : NoSeSabeSiEstaParado;
         }
@@ -956,13 +956,13 @@ namespace McKayCarScan
             if (rv.FaltaLeer.Contains("los errores guardados"))
             {
                 bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Guardado"; });
-                q.Poner("guardados", hay ? "dudoso" : "fallo", NoSeGrabo("03") ? "Este registro no los tiene." : hay ? parte : cant > 0 ? "El auto avisa que tiene " + cant + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
+                q.Poner("guardados", hay ? "dudoso" : "fallo", NoSeGrabo("03") ? "Esta lectura no los tiene." : hay ? parte : cant > 0 ? "El auto avisa que tiene " + cant + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
             }
             else if (q.Paso("guardados").Estado != "ok") q.Poner("guardados", "ok", ComoSalio("03") == Lectura.Nada ? "El auto no tiene ninguno." : "Costó, pero llegó bien.");
             if (rv.FaltaLeer.Contains("los errores pendientes"))
             {
                 bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Pendiente"; });
-                q.Poner("pendientes", hay ? "dudoso" : "fallo", NoSeGrabo("07") ? "Este registro no los tiene." : hay ? parte : "No llegaron. Puede haber una falla nueva que no estás viendo.");
+                q.Poner("pendientes", hay ? "dudoso" : "fallo", NoSeGrabo("07") ? "Esta lectura no los tiene." : hay ? parte : "No llegaron. Puede haber una falla nueva que no estás viendo.");
             }
             if (rv.FaltaLeer.Contains("los errores permanentes")) q.Poner("permanentes", "fallo", "No llegaron. Sirven para saber si borraron los errores.");
             rv.RegistroIncompleto = NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101");

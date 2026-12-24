@@ -203,7 +203,7 @@ namespace McKayCarScan
             return Tarea.Iniciar(delegate(Tarea t)
             {
                 if (g == null || Obd == null) throw new Exception("No hay ninguna grabación.");
-                if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Este registro no tiene la lectura de errores: no se puede analizar el recorrido.");
+                if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene los errores: no se puede analizar el recorrido.");
                 lock (this)
                 {
                     t.Avisar("Buscando errores que hayan aparecido al manejar...", 30);

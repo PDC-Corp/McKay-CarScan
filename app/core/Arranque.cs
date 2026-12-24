@@ -42,7 +42,7 @@ namespace McKayCarScan
             var j = new JuicioArranques { Estado = rv.ArranquesComo, Veces = rv.Arranques };
             if (j.Estado != "leido")
             {
-                j.Titulo = j.Estado == "noinforma" ? "Este auto no informa cuántas veces arrancó" : j.Estado == "cero" ? "Este auto no lleva bien la cuenta" : j.Estado == "nosegrabo" ? "Este registro no tiene ese dato" : j.Estado == "" ? "Todavía no se leyó" : "No llegó bien";
+                j.Titulo = j.Estado == "noinforma" ? "Este auto no informa cuántas veces arrancó" : j.Estado == "cero" ? "Este auto no lleva bien la cuenta" : j.Estado == "nosegrabo" ? "Esta lectura no tiene ese dato" : j.Estado == "" ? "Todavía no se leyó" : "No llegó bien";
                 j.Detalle = j.Estado == "noinforma" ? "Es común, sobre todo en autos de más de 10 años. No quiere decir nada malo." : j.Estado == "cero" ? "Tiene el contador, pero está en cero o lleno: no sirve para comparar." : j.Estado == "nosegrabo" ? "Cuando se grabó, la app todavía no lo preguntaba." : j.Estado == "" ? "" : "Cada vez que se preguntó contestó distinto, o la respuesta llegó cortada. Repetí la revisión.";
                 return j;
             }
@@ -208,7 +208,7 @@ namespace McKayCarScan
         // Mide la tensión seguido mientras la persona le da arranque. No le pide nada al auto: la mide el adaptador
         public PruebaBateria ProbarBateria(Action<string, int> avisar, Func<bool> cancelada, Action<PruebaBateria> alMedir)
         {
-            if (EsRegistro) throw new Exception("Esta prueba se hace con el auto enchufado: un registro guardado no la tiene.");
+            if (EsRegistro) throw new Exception("Esta prueba se hace con el auto enchufado: una lectura guardada no la tiene.");
             AsegurarAdaptador();
             var p = new PruebaBateria { EsVirtual = EsVirtual };
             if (Virtual != null) Virtual.EmpezarArranque();

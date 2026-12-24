@@ -95,7 +95,7 @@ Write-Host '--- Tocar cualquier cosa en cualquier orden'
 $Error.Clear(); $total = 0
 Invoke-Clic $ui.btnDesconectar; Wait-Ui 200; $total += Invoke-Azar 170 $Largo; Stop-Todo
 foreach ($id in 'fallas', 'usada', 'viejo') { Connect-Virtual $id; $total += Invoke-Azar 170 $Largo; Stop-Todo }
-# Un registro guardado, que contesta distinto que un auto
+# Un lectura guardada, que contesta distinto que un auto
 Show-Pagina 'navInicio'; $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $reg; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $total += Invoke-Azar 120 $Largo; Stop-Todo
 foreach ($r in $script:Rotas.Values) { Write-Host "  ROTA $r" }
 Test-Que ($script:Rotas.Count -eq 0) "Con $total toques al azar no se rompe nada ($($script:Tocados.Count) botones y casillas distintos)"

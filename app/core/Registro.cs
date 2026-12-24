@@ -29,6 +29,7 @@ namespace McKayCarScan
         int limite = Maximo;
 
         public static string Version = "";
+        public string Resumen = "";      // lo que la app entendió, para el principio del archivo. Cada renglón empieza con «# |»
         readonly object traba = new object();
         readonly List<Linea> lineas = new List<Linea>();
         readonly Stopwatch reloj = new Stopwatch();
@@ -83,6 +84,7 @@ namespace McKayCarScan
                 if (conexiones == 0) inicio = DateTime.Now;
                 if (!simulada) hayReal = true;
                 conexiones++;
+                Resumen = "";      // era del auto de antes
                 hayNuevo = true;
                 Agregar("#", MarcaConexion + conexiones + " === " + (simulada ? "SIMULADA" : "REAL") + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " · " + UnaLinea(como));
             }
@@ -156,6 +158,7 @@ namespace McKayCarScan
             sb.Append("# Versión de la app: ").Append(Version).Append(" · ").Append(Environment.OSVersion.VersionString).Append("\r\n");
             sb.Append("# Guardado: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append("\r\n");
             sb.Append("# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.\r\n");
+            sb.Append(Resumen);
             sb.Append(Texto(0));
             File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(true));
         }
@@ -470,7 +473,7 @@ namespace McKayCarScan
         public void Dispose() { canal.Dispose(); }
     }
 
-    // Un registro guardado, listo para repetirse como si el auto estuviera enchufado
+    // Una lectura guardada, lista para repetirse como si el auto estuviera enchufado
     public class CanalRepetido : ICanal
     {
         class Respuesta { public string Texto = ""; public bool Termino; }
@@ -482,7 +485,7 @@ namespace McKayCarScan
         string protocolo = "";
         Respuesta pendiente;
 
-        public string Descripcion { get { return "Registro guardado: " + nombre; } }
+        public string Descripcion { get { return "Lectura guardada: " + nombre; } }
         public bool EsVirtual { get { return true; } }
         public bool EsRegistro { get { return true; } }
         public bool Termino { get; private set; }
@@ -510,10 +513,10 @@ namespace McKayCarScan
             nombre = Path.GetFileNameWithoutExtension(ruta);
             string[] ls = File.ReadAllLines(ruta, Encoding.UTF8);
             if (ls.Length == 0 || !ls[0].StartsWith("# McKay CarScan - registro del adaptador", StringComparison.Ordinal))
-                throw new Exception("Ese archivo no es un registro de McKay CarScan.");
-            if (!ls[0].Contains("(formato 1)")) throw new Exception("Ese registro es de una versión más nueva de la app. Actualizala para poder abrirlo.");
+                throw new Exception("Ese archivo no es una lectura de McKay CarScan.");
+            if (!ls[0].Contains("(formato 1)")) throw new Exception("Esa lectura es de una versión más nueva de la app. Actualizala para poder abrirla.");
             Cargar(ElegirConexion(ls));
-            if (porPedido.Count == 0) throw new Exception("Ese registro no tiene ninguna conversación con el adaptador para repetir.");
+            if (porPedido.Count == 0) throw new Exception("Esa lectura no tiene ninguna conversación con el adaptador para repetir.");
         }
 
         // Un archivo puede tener varios intentos. Primero van los de adaptadores reales (aunque el auto no haya contestado);

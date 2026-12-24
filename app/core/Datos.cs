@@ -143,7 +143,7 @@ namespace McKayCarScan
                 if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente") graves++;
             }
             if (rv.FaltaLeer.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Este registro no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Esta lectura no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
             if (rv.Codigos.Count == 0)
             {
                 if (rv.FaltaLeer.Count == 0)
@@ -249,7 +249,7 @@ namespace McKayCarScan
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
             rv.Resultado = peor;
-            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: el registro está incompleto" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
+            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: la lectura está incompleta" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
             // A igual gravedad queda el orden en que se miraron: List.Sort no lo respeta
             var orden = new List<Hallazgo>();
             for (int p = 3; p >= 0; p--) foreach (var x in h) if (Peso(x.Nivel) == p) orden.Add(x);
@@ -366,7 +366,7 @@ namespace McKayCarScan
                 if (x.Porque.Length > 0) continue;
                 string t = x.Titulo, paso = "", ficha = "norma:Dato de la norma OBD-II";
                 x.Certeza = "seguro"; x.Porque = "Lo dio el auto, con un dato que es igual en todas las marcas.";
-                if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Este registro", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó."; ficha = ""; }
+                if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Esta lectura", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó."; ficha = ""; }
                 else if (t.StartsWith("Sin errores", StringComparison.Ordinal) || t.StartsWith("Tiene ", StringComparison.Ordinal) || t.Contains(" guardado") || t.Contains(" pendiente") || t.StartsWith("Hay errores perm", StringComparison.Ordinal)) { paso = "guardados"; ficha = "norma:Errores del motor (modos 03, 07 y 0A)"; if (rv.Codigos.Count > 0) x.Porque = "Lo dio el motor y se leyó dos veces igual."; }
                 else if (t.StartsWith("La luz", StringComparison.Ordinal)) { paso = "luz"; ficha = "norma:Luz de falla (01 01)"; }
                 else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "Es lo que sugieren varios contadores juntos, no algo que diga el auto."; ficha = "regla:borrado"; }

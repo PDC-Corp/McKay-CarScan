@@ -1,0 +1,427 @@
+﻿// MCKAY CARSCAN - Lectura completa: le pregunta al auto todo lo que se puede LEER, para guardarlo en un archivo y mirarlo después
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+//
+// La revisión pregunta lo que hace falta para decidir. Esto pregunta todo lo demás que el auto dice tener, y anota qué no contestó.
+// SOLO LEE: servicios 01, 02, 03, 06, 07, 09, 0A de la norma y 19 02, 19 04, 19 06 y 22 a cada computadora. El airbag no entra: tiene su botón.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading;
+
+namespace McKayCarScan
+{
+    // Cómo salió cada parte. ok · parcial (faltó algo) · fallo (no se pudo leer) · nocontesta (se le habló y se quedó callada) · notiene (el auto no lo da: es normal)
+    public class ParteLeida
+    {
+        public string Nombre = "", Estado = "ok", Detalle = "";
+        public int Pedidos, Bien;
+        public readonly List<string> Falto = new List<string>();
+    }
+
+    public class LecturaCompleta
+    {
+        public readonly List<ParteLeida> Partes = new List<ParteLeida>();
+        public string Archivo = "";
+        public string Corte = "";            // por qué se cortó. "" = llegó al final
+        public bool LaCortaron;              // la cortó la persona
+        public int Pedidos, Bien, Reinicios, Danadas;
+        public double Segundos;
+
+        public List<ParteLeida> Mal { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo" || p.Estado == "parcial"; }); } }
+        public List<ParteLeida> Calladas { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "nocontesta"; }); } }
+        static string Nombres(List<ParteLeida> l) { var s = new List<string>(); foreach (var p in l) s.Add(p.Nombre); return string.Join(", ", s.ToArray()); }
+        // En una frase, qué falló y con qué no se pudo hablar
+        public string Texto
+        {
+            get
+            {
+                var s = new StringBuilder();
+                if (Corte.Length > 0) s.Append(Corte);
+                if (Mal.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Falló: " + Nombres(Mal) + ".");
+                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ".");
+                if (Reinicios > 0) s.Append(s.Length > 0 ? " " : "").Append("El adaptador se reinició " + (Reinicios == 1 ? "una vez" : Reinicios + " veces") + ": fijate que esté bien enchufado.");
+                return s.Length > 0 ? s.ToString() : "El auto contestó todo lo que se le preguntó.";
+            }
+        }
+        // ok · atencion · problema
+        public string Nivel { get { return Corte.Length > 0 && !LaCortaron ? "problema" : LaCortaron || Mal.Count > 0 ? "atencion" : "ok"; } }
+        public string Titulo
+        {
+            get
+            {
+                if (LaCortaron) return "La cortaste antes de que termine";
+                if (Corte.Length > 0) return "Se cortó la comunicación";
+                int n = Mal.Count;
+                return n == 0 ? (Calladas.Count == 0 ? "Se leyó todo" : "Se leyó todo lo que el auto contestó") : n == 1 ? "Se leyó, pero una parte falló" : "Se leyó, pero fallaron " + n + " partes";
+            }
+        }
+    }
+
+    public partial class Obd
+    {
+        // Lo que se le pregunta a cada computadora sobre ella misma (norma ISO 14229: pieza, programa, proveedor, serie)
+        static readonly string[] Identidad = { "22F190", "22F187", "22F188", "22F189", "22F18A", "22F18B", "22F18C", "22F191", "22F192", "22F193", "22F194", "22F195", "22F197", "22F19E" };
+        // Lo que se graba en marcha, si el auto lo tiene
+        static readonly int[] Movido = { 0x0C, 0x0D, 0x05, 0x04, 0x06, 0x07, 0x08, 0x09, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x14, 0x15, 0x24, 0x34, 0x23, 0x42, 0x44, 0x5C, 0x2F };
+        const int ErroresConDetalle = 12;    // por computadora
+
+        LecturaCompleta lc;
+        Func<bool> cortar;
+        class Cortada : Exception { }
+
+        // Un pedido: cuenta si llegó bien. true = contestó (aunque sea que no lo tiene)
+        List<Mensaje> Preguntar(ParteLeida p, string pedido, string nombre, bool tieneQueEstar, LectorModulos lector, string contesta)
+        {
+            if (cortar != null && cortar()) throw new Cortada();
+            var ms = lector == null ? elm.Pedir(pedido, 2500) : lector.Pedir(pedido, contesta);
+            bool mal = ms.Count == 0 ? elm.UltimaLectura == Lectura.Fallo && !elm.UltimaNegada : elm.UltimaDanada;
+            if (tieneQueEstar && ms.Count == 0 && !elm.UltimaNegada) mal = true;
+            if (mal)
+            {
+                // Una segunda oportunidad, con calma
+                Thread.Sleep(150);
+                var otra = lector == null ? elm.Pedir(pedido, 5000) : lector.Pedir(pedido, contesta);
+                if (otra.Count > 0) ms = otra;
+                mal = otra.Count == 0 ? (tieneQueEstar || elm.UltimaLectura == Lectura.Fallo) && !elm.UltimaNegada : elm.UltimaDanada;
+            }
+            p.Pedidos++; lc.Pedidos++;
+            if (mal) { p.Falto.Add(nombre); if (ms.Count > 0) lc.Danadas++; } else { p.Bien++; lc.Bien++; }
+            return ms;
+        }
+
+        ParteLeida Parte(string nombre) { var p = new ParteLeida { Nombre = nombre }; lc.Partes.Add(p); return p; }
+
+        static string Lista(List<string> l, int max)
+        {
+            var sin = new List<string>(); foreach (var x in l) if (!sin.Contains(x)) sin.Add(x);
+            return sin.Count <= max ? string.Join(", ", sin.ToArray()) : string.Join(", ", sin.GetRange(0, max).ToArray()) + " y " + (sin.Count - max) + " más";
+        }
+
+        // Cierra una parte con lo que faltó. bien: qué decir si salió todo
+        static void Cerrar(ParteLeida p, string bien)
+        {
+            if (p.Falto.Count == 0) { p.Estado = "ok"; p.Detalle = bien; }
+            else { p.Estado = p.Bien == 0 ? "fallo" : "parcial"; p.Detalle = (p.Bien == 0 ? "No contestó: " : "No llegó bien: ") + Lista(p.Falto, 5) + "."; }
+        }
+
+        static string NombrePid(int pid)
+        {
+            DefPid d; return Pids.Tabla.TryGetValue(pid, out d) ? d.Nombre : "dato " + pid.ToString("X2");
+        }
+
+        // De un mapa de 32 lugares, cuáles tiene
+        static void DelMapa(byte[] d, int desde, int baseN, List<int> tiene)
+        {
+            for (int i = 0; i < 32 && desde + i / 8 < d.Length; i++) if ((d[desde + i / 8] & (1 << (7 - i % 8))) != 0 && !tiene.Contains(baseN + i + 1)) tiene.Add(baseN + i + 1);
+        }
+
+        public LecturaCompleta LeerCompleta(string marca, int segundosEnVivo, Func<bool> seCorta, Action<string, int> avisar, Action<string> nota)
+        {
+            if (avisar == null) avisar = delegate { };
+            if (nota == null) nota = delegate { };
+            lc = new LecturaCompleta(); cortar = seCorta;
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            int reinicios = elm.Reinicios;
+            nota("LECTURA COMPLETA: empieza");
+            try
+            {
+                AsegurarAdaptador();
+                CompletaDatos(avisar);
+                CompletaErrores(avisar);
+                CompletaFoto(avisar);
+                CompletaPruebas(avisar);
+                CompletaIdentidad(avisar);
+                CompletaComputadoras(marca, avisar);
+                CompletaEnVivo(segundosEnVivo, avisar);
+            }
+            catch (Cortada) { lc.LaCortaron = true; lc.Corte = "La cortaste vos. Lo que se había leído quedó guardado."; }
+            catch (AdaptadorMudo ex) { lc.Corte = ex.Message; }
+            catch (Exception ex) { lc.Corte = ex.Message; }
+            lc.Reinicios = elm.Reinicios - reinicios;
+            // La parte que se estaba leyendo cuando se cortó
+            if (lc.Corte.Length > 0 && lc.Partes.Count > 0) { var u = lc.Partes[lc.Partes.Count - 1]; if (u.Detalle.Length == 0) { u.Estado = u.Bien == 0 ? "fallo" : "parcial"; u.Detalle = "Se cortó acá. Lo que sigue no se leyó."; } }
+            lc.Segundos = reloj.Elapsed.TotalSeconds;
+            foreach (var p in lc.Partes) nota("Parte: " + p.Nombre + " · " + p.Estado + " · " + p.Bien + " de " + p.Pedidos + " · " + p.Detalle + (p.Falto.Count > 0 ? " · faltó: " + string.Join(", ", p.Falto.ToArray()) : ""));
+            nota((lc.Corte.Length > 0 ? "LECTURA COMPLETA CORTADA: " + lc.Corte : "LECTURA COMPLETA: terminó") + " · " + lc.Bien + " de " + lc.Pedidos + " pedidos · el adaptador se reinició " + lc.Reinicios + " veces · " + lc.Segundos.ToString("0", CultureInfo.InvariantCulture) + " s");
+            var r = lc; lc = null; cortar = null; return r;
+        }
+
+        void CompletaDatos(Action<string, int> avisar)
+        {
+            var p = Parte("Datos del motor");
+            var pids = new List<int>(); foreach (int x in soportados) if (x % 0x20 != 0) pids.Add(x);
+            pids.Sort(); pids.Insert(0, 0);
+            for (int b = 0x20; b <= 0xC0; b += 0x20) if (soportados.Contains(b)) pids.Add(b);
+            for (int i = 0; i < pids.Count; i++)
+            {
+                avisar("Leyendo todos los datos del motor (" + (i + 1) + " de " + pids.Count + ")...", 1 + i * 19 / pids.Count);
+                // El 02 solo contesta si hay una foto de la falla guardada
+                Preguntar(p, "01" + pids[i].ToString("X2"), pids[i] % 0x20 == 0 ? "la lista de datos" : NombrePid(pids[i]), pids[i] != 0x02, null, "");
+            }
+            if (mapasIncompletos) p.Falto.Add("parte de la lista de datos que ofrece el auto");
+            Cerrar(p, "Los " + p.Bien + " que ofrece este auto.");
+        }
+
+        void CompletaErrores(Action<string, int> avisar)
+        {
+            var p = Parte("Errores del motor");
+            string[][] q = { new[] { "0101", "la luz de falla" }, new[] { "03", "los guardados" }, new[] { "07", "los pendientes" }, new[] { "0A", "los permanentes" } };
+            for (int i = 0; i < q.Length; i++)
+            {
+                avisar("Leyendo los errores otra vez, para comparar...", 21 + i);
+                // En los autos viejos el que no tiene errores puede callarse, y los permanentes muchos no los tienen
+                var ms = Preguntar(p, q[i][0], q[i][1], i == 0 || elm.EsCan && i < 3, null, "");
+                if (ms.Count == 0 && i == 3 && !p.Falto.Contains(q[i][1])) p.Detalle = " Los permanentes no los tiene (es común).";
+            }
+            string extra = p.Detalle; Cerrar(p, "La luz de falla y las listas de errores." + extra);
+        }
+
+        void CompletaFoto(Action<string, int> avisar)
+        {
+            var p = Parte("Foto del momento de la falla");
+            avisar("Buscando la foto del momento de la falla...", 26);
+            var tiene = new List<int>();
+            foreach (var m in Preguntar(p, "020200", "el código que la provocó", false, null, "")) if (m.Datos.Length >= 5 && (m.Datos[3] != 0 || m.Datos[4] != 0)) tiene.Add(0x02);
+            for (int b = 0; b <= 0xC0; b += 0x20)
+            {
+                int antes = tiene.Count;
+                foreach (var m in Preguntar(p, "02" + b.ToString("X2") + "00", "la lista", false, null, "")) if (m.Datos.Length >= 7) DelMapa(m.Datos, 3, b, tiene);
+                if (tiene.Count == antes || !tiene.Contains(b + 0x20)) break;
+            }
+            tiene.Remove(0x02); tiene.RemoveAll(delegate(int x) { return x % 0x20 == 0; }); tiene.Sort();
+            for (int i = 0; i < tiene.Count; i++)
+            {
+                avisar("Leyendo la foto del momento de la falla (" + (i + 1) + " de " + tiene.Count + ")...", 26 + i * 6 / tiene.Count);
+                Preguntar(p, "02" + tiene[i].ToString("X2") + "00", NombrePid(tiene[i]), false, null, "");
+            }
+            Cerrar(p, tiene.Count == 0 ? "No tiene ninguna guardada: es lo normal si no hay fallas." : "Con " + tiene.Count + " datos de ese momento.");
+            if (p.Falto.Count == 0 && tiene.Count == 0) p.Estado = "notiene";
+        }
+
+        void CompletaPruebas(Action<string, int> avisar)
+        {
+            var p = Parte("Autochequeos del motor");
+            var tiene = new List<int>(); int leidas = 0;
+            for (int b = 0; b <= 0xE0; b += 0x20)
+            {
+                avisar("Leyendo los autochequeos...", 33);
+                // En CAN: 46 00 y el mapa. En los viejos: 46 00 FF y el mapa
+                foreach (var m in Preguntar(p, "06" + b.ToString("X2"), "la lista", false, null, "")) if (m.Datos.Length >= 6) DelMapa(m.Datos, m.Datos.Length >= 7 && !elm.EsCan ? 3 : 2, b, tiene);
+                if (!tiene.Contains(b + 0x20)) break;
+            }
+            tiene.RemoveAll(delegate(int x) { return x % 0x20 == 0; }); tiene.Sort();
+            for (int i = 0; i < tiene.Count; i++)
+            {
+                avisar("Leyendo los autochequeos (" + (i + 1) + " de " + tiene.Count + ")...", 33 + i * 12 / tiene.Count);
+                if (Preguntar(p, "06" + tiene[i].ToString("X2"), "el " + tiene[i].ToString("X2"), false, null, "").Count > 0) leidas++;
+            }
+            Cerrar(p, tiene.Count == 0 ? "Este auto no los informa." : "Leídos " + leidas + " de " + tiene.Count + ".");
+            if (p.Falto.Count == 0 && tiene.Count == 0) p.Estado = "notiene";
+        }
+
+        void CompletaIdentidad(Action<string, int> avisar)
+        {
+            var p = Parte("Identificación del auto");
+            avisar("Leyendo la identificación del auto...", 46);
+            var tiene = new List<int>();
+            foreach (var m in Preguntar(p, "0900", "la lista", false, null, "")) if (m.Datos.Length >= 6) DelMapa(m.Datos, m.Datos.Length >= 7 && !elm.EsCan ? 3 : 2, 0, tiene);
+            if (!tiene.Contains(0x02)) tiene.Add(0x02);
+            tiene.RemoveAll(delegate(int x) { return x % 0x20 == 0; }); tiene.Sort();
+            bool chasis = false;
+            for (int i = 0; i < tiene.Count; i++)
+            {
+                avisar("Leyendo la identificación del auto (" + (i + 1) + " de " + tiene.Count + ")...", 46 + i * 5 / tiene.Count);
+                string n = tiene[i] == 0x02 ? "el número de chasis" : tiene[i] == 0x04 ? "la versión del programa" : tiene[i] == 0x06 ? "la verificación del programa" : tiene[i] == 0x08 || tiene[i] == 0x0B ? "los contadores de uso" : "el dato " + tiene[i].ToString("X2");
+                bool hubo = Preguntar(p, "09" + tiene[i].ToString("X2"), n, false, null, "").Count > 0;
+                if (tiene[i] == 0x02) chasis = hubo;
+            }
+            Cerrar(p, chasis ? "Número de chasis, programa del motor y contadores." : "El auto no informa el número de chasis por acá: pasa en autos viejos.");
+        }
+
+        class AQuien { public string Nombre, Pide, Contesta; public bool DeLaMarca; }
+
+        // La dirección para hablarle a una que contestó sola: 7E8 -> 7E0 · 18DAF110 -> 18DA10F1
+        static string DireccionDe(string ecu)
+        {
+            if (ecu.Length == 3 && ecu.StartsWith("7E", StringComparison.Ordinal)) { int n = Uri.IsHexDigit(ecu[2]) ? Uri.FromHex(ecu[2]) : 0; return n >= 8 ? "7E" + (n - 8).ToString("X") : ""; }
+            return ecu.Length == 8 && ecu.StartsWith("18DAF1", StringComparison.Ordinal) ? "18DA" + ecu.Substring(6) + "F1" : "";
+        }
+
+        void CompletaComputadoras(string marca, Action<string, int> avisar)
+        {
+            if (elm.Protocolo == 0 || !elm.EsCan)
+            {
+                var v = Parte("Las demás computadoras"); v.Estado = elm.Protocolo == 0 ? "fallo" : "notiene";
+                v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : "Este auto usa una conexión vieja, que solo deja hablar con el motor."; return;
+            }
+            string familia = ModulosDb.Familia(marca);
+            var l = new List<AQuien>();
+            foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
+            foreach (var d in ModulosDb.De(familia))
+                if (d.Tipo != "airbag" && d.Pide.Length == (elm.Es29Bits ? 8 : 3) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
+            if (familia.Length == 0 || ModulosDb.De(familia).Count == 0)
+            {
+                var s = Parte("Frenos, dirección y tablero"); s.Estado = "notiene"; s.Detalle = familia.Length == 0 ? "No se sabe la marca, y sin eso no se sabe dónde preguntarles." : "Todavía no sabemos dónde contestan en esta marca.";
+            }
+            var lector = new LectorModulos(this);
+            ParteLeida p = null;
+            try
+            {
+                for (int i = 0; i < l.Count; i++)
+                {
+                    var a = l[i];
+                    p = Parte(a.Nombre);
+                    avisar("Preguntándole a otra computadora: " + a.Nombre.ToLowerInvariant().Replace("abs", "ABS") + "...", 52 + i * 26 / l.Count);
+                    // Nunca con el auto andando. Se mira antes de cada una
+                    if (i > 0 && !lector.Salir()) throw new Exception("Después de preguntarle a otra computadora, el motor dejó de contestar. Desconectá, volvé a conectar y probá de nuevo.");
+                    bool sabe, anda = SeMueve(out sabe);
+                    if (anda || !sabe) { p.Estado = "fallo"; p.Detalle = anda ? SeMovia : NoSeSabeSiEstaParado; break; }
+                    LeerUna(p, a, lector, familia);
+                    if (lector.AdaptadorNoPuede) { p.Estado = "fallo"; p.Detalle = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos."; break; }
+                }
+            }
+            finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+        }
+
+        void LeerUna(ParteLeida p, AQuien a, LectorModulos lector, string familia)
+        {
+            if (!lector.Entrar(a.Pide, a.Contesta)) { p.Estado = "fallo"; p.Detalle = "No se le pudo preguntar: el adaptador no contestó bien."; return; }
+            bool hablo = false; int datos = 0, errores = -1;
+            for (int i = 0; i < Identidad.Length; i++)
+            {
+                var ms = Preguntar(p, Identidad[i], Identidad[i] == "22F190" ? "su número de chasis" : "su identificación " + Identidad[i].Substring(2), false, lector, a.Contesta);
+                hablo |= ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0; if (ms.Count > 0) datos++;
+                // Tres al hilo sin una palabra: no está, o habla de otra forma
+                if (i == 2 && !hablo) break;
+            }
+            foreach (var pedido in new[] { "1902FF", "19020D" })
+            {
+                foreach (var m in Preguntar(p, pedido, "sus errores", false, lector, a.Contesta))
+                {
+                    hablo = true;
+                    if (m.Danado || m.Datos.Length < 3 || (m.Datos.Length - 3) % 4 != 0) continue;
+                    errores = 0; for (int i = 3; i + 3 < m.Datos.Length; i += 4) if ((m.Datos[i + 3] & 0x0D) != 0) errores++;
+                    if (pedido == "1902FF")
+                    {
+                        // De cada error, en qué momento apareció y cuántas veces. Primero los que están pasando o quedaron guardados
+                        var ids = new List<string>();
+                        foreach (int cuales in new[] { 0x0D, 0xFF }) for (int i = 3; i + 3 < m.Datos.Length; i += 4) { string id = m.Datos[i].ToString("X2") + m.Datos[i + 1].ToString("X2") + m.Datos[i + 2].ToString("X2"); if ((m.Datos[i + 3] & cuales) != 0 && id != "000000" && !ids.Contains(id) && ids.Count < ErroresConDetalle && (cuales == 0x0D || ids.Count < 4)) ids.Add(id); }
+                        foreach (var id in ids) foreach (var sub in new[] { "1906", "1904" }) Preguntar(p, sub + id + "FF", "el detalle de un error", false, lector, a.Contesta);
+                    }
+                }
+                hablo |= elm.UltimaNegada;
+                if (!hablo) break;
+            }
+            foreach (var k in ModulosDb.KmDe(familia)) if (k.Pide == a.Pide && hablo) { if (Preguntar(p, k.Pedido, "los km", false, lector, a.Contesta).Count > 0) datos++; }
+            if (!hablo)
+            {
+                bool roto = p.Falto.Count > 0;      // llegó algo que no se entendió, o la conexión dio error: no es lo mismo que el silencio
+                p.Estado = roto ? "fallo" : a.DeLaMarca ? "nocontesta" : "notiene";
+                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? "No contesta: puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
+                return;
+            }
+            Cerrar(p, "Contestó." + (errores < 0 ? " Los errores no sabe darlos de esta forma." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));
+        }
+
+        void CompletaEnVivo(int segundos, Action<string, int> avisar)
+        {
+            var p = Parte("Un rato de datos en vivo");
+            var l = new List<int>(); foreach (int x in Movido) if (Soporta(x)) l.Add(x);
+            if (l.Count == 0) { p.Estado = "notiene"; p.Detalle = "Este auto no ofrece datos para seguir en vivo."; return; }
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            int vueltas = 0;
+            while (reloj.Elapsed.TotalSeconds < segundos)
+            {
+                foreach (int x in l) Preguntar(p, "01" + x.ToString("X2"), NombrePid(x), true, null, "");
+                vueltas++;
+                int falta = Math.Max(0, segundos - (int)reloj.Elapsed.TotalSeconds);
+                avisar("Grabando un rato de datos en vivo: faltan " + falta + " segundos...", 79 + Math.Min(19, (int)(reloj.Elapsed.TotalSeconds * 19 / segundos)));
+            }
+            elm.ComandoTexto("ATRV", 800);
+            Cerrar(p, l.Count + " datos, " + vueltas + " veces cada uno.");
+        }
+    }
+
+    public partial class Sesion
+    {
+        public LecturaCompleta Completa;
+        public int SegundosEnVivo = 45;
+
+        // Lee todo, lo guarda en la carpeta y comprueba que el archivo se pueda volver a abrir. Si se corta, guarda lo que haya
+        public Tarea LeerCompletaYGuardar(string carpeta)
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para leer todo hace falta el auto enchufado.");
+                Energia.NoSuspender();
+                lock (this)
+                {
+                    var rv = Ultima; Completa = null;
+                    string marca = rv == null ? "" : rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca;
+                    var c = Obd.LeerCompleta(marca, SegundosEnVivo, delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); }, Registrador.Nota);
+                    t.Avisar("Guardando el archivo...", 99);
+                    Completa = c;
+                    Registrador.Resumen = ResumenDe(rv, c);
+                    CopiarRegistro();      // primero la copia de respaldo: si el Escritorio falla, igual queda
+                    try { c.Archivo = GuardarRegistro(carpeta); }
+                    catch (Exception ex) { c.Partes.Add(new ParteLeida { Nombre = "El archivo", Estado = "fallo", Detalle = "Se leyó, pero no se pudo guardar en el Escritorio: " + ex.Message + (Registrador.HayReal ? " Igual quedó una copia: está en Ajustes, «Copias automáticas»." : "") }); return c; }
+                    ComprobarArchivo(c);
+                    return c;
+                }
+            });
+        }
+
+        // Se abre como lo va a abrir la persona. Si algo no quedó, se dice
+        static void ComprobarArchivo(LecturaCompleta c)
+        {
+            var p = new ParteLeida { Nombre = "El archivo", Pedidos = 1 };
+            try
+            {
+                var r = new CanalRepetido(c.Archivo);
+                if (!r.SeGrabo("0100")) throw new Exception("no tiene la conversación con el auto");
+                if (r.Completo) { p.Bien = 1; p.Detalle = "Se guardó y se comprobó que se puede volver a abrir."; }
+                else { p.Estado = "parcial"; p.Detalle = "Se guardó, pero sin la revisión del auto: tocá «Revisar de nuevo» y volvé a guardar."; }
+            }
+            catch (Exception ex) { p.Estado = "fallo"; p.Detalle = "Se guardó, pero no se pudo volver a abrir (" + ex.Message + "). Probá de nuevo."; }
+            c.Partes.Add(p);
+        }
+
+        // Lo que la app entendió, para poder compararlo con lo que contestó el auto. Sin la patente ni el final del chasis
+        public static string ResumenDe(Revision rv, LecturaCompleta c)
+        {
+            var ci = new CultureInfo("es-AR"); var sb = new StringBuilder();
+            Action<string> r = delegate(string s) { sb.Append("# | ").Append((s ?? "").Replace("\r", " ").Replace("\n", " ")).Append("\r\n"); };
+            r("LO QUE LA APP ENTENDIÓ (más abajo, línea por línea, está lo que contestó el auto)");
+            if (rv == null) r("No se llegó a hacer la revisión.");
+            else
+            {
+                r("Fecha: " + rv.Fecha.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + (rv.EsVirtual ? " · AUTO VIRTUAL, datos simulados" : ""));
+                r("Auto: " + (rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim() + " (modelo sin reconocer)"));
+                r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinDudoso ? " (dudoso)" : ""));
+                r("Combustible: " + rv.Combustible + " · Protocolo: " + rv.Protocolo + " · Adaptador: " + rv.Adaptador);
+                r("Resultado: " + rv.ResultadoTexto + " · Lectura: " + rv.Lectura.Titulo);
+                foreach (var x in rv.Lectura.Ordenados) r("  " + x.Nombre + ": " + x.Estado + (x.Detalle.Length > 0 ? " · " + x.Detalle : ""));
+                if (!double.IsNaN(rv.TensionBateria)) r("Batería: " + rv.TensionBateria.ToString("0.0", ci) + " V");
+                if (rv.KmTablero.Length > 0) r("Km anotados del tablero: " + rv.KmTablero);
+                foreach (var k in rv.Kms) r("Km en " + k.Nombre + ": " + k.Km.ToString("N0", ci) + (k.Dudoso ? " (dudoso)" : "") + (k.Descartado ? " (descartado)" : "") + " · " + k.Ficha);
+                if (rv.KmSinLeer.Count > 0) r("Km que no llegaron: " + string.Join(", ", rv.KmSinLeer.ToArray()));
+                foreach (var x in rv.Juntos()) r("Error " + x.Codigo + " · " + x.DondeTexto + " · " + x.ComoTexto + " · " + x.Titulo);
+                foreach (var m in rv.Modulos) r("Computadora " + m.Nombre + ": " + m.Estado + " · " + m.Detalle);
+                if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle);
+                if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
+                foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
+                if (rv.JuicioArranques.Titulo.Length > 0) r("Arranques: " + rv.JuicioArranques.Titulo);
+            }
+            if (c != null)
+            {
+                r("LECTURA COMPLETA: " + c.Titulo + (c.Corte.Length > 0 ? " · " + c.Corte : "") + " · " + c.Bien + " de " + c.Pedidos + " pedidos bien · " + c.Danadas + " respuestas dañadas · el adaptador se reinició " + c.Reinicios + " veces");
+                foreach (var p in c.Partes) r("  " + p.Nombre + ": " + p.Estado + " · " + p.Detalle);
+            }
+            return sb.ToString();
+        }
+    }
+}

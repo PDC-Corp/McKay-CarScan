@@ -222,7 +222,7 @@
             <TextBlock Grid.Column="2" Text="Ctrl K" FontSize="13" Foreground="{{SOFT}}" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
         </Border>
-        <StackPanel x:Name="bxModoPrueba" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed" Background="Transparent" ToolTip="No hay un auto enchufado: es un auto virtual o un registro guardado" WindowChrome.IsHitTestVisibleInChrome="True">
+        <StackPanel x:Name="bxModoPrueba" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed" Background="Transparent" ToolTip="No hay un auto enchufado: es un auto virtual o una lectura guardada" WindowChrome.IsHitTestVisibleInChrome="True">
           <TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" FontSize="15" Foreground="{{WARN}}" Margin="0,0,7,0"/>
           <TextBlock x:Name="txtModoPrueba" Text="AUTO VIRTUAL (prueba)" FontSize="13" FontWeight="SemiBold" Foreground="{{WARN}}" VerticalAlignment="Center"/>
         </StackPanel>
@@ -355,7 +355,7 @@
                 <RadioButton x:Name="rbPuerto" Style="{StaticResource Tab}" GroupName="modo" Content="Elegir el puerto" Margin="0,0,8,8"/>
                 <RadioButton x:Name="rbWifi" Style="{StaticResource Tab}" GroupName="modo" Content="WiFi" Margin="0,0,8,8"/>
                 <RadioButton x:Name="rbVirtual" Style="{StaticResource Tab}" GroupName="modo" Content="Auto virtual" ToolTip="Para probar la app sin un auto" Margin="0,0,8,8"/>
-                <RadioButton x:Name="rbRegistro" Style="{StaticResource Tab}" GroupName="modo" Content="Registro guardado" Margin="0,0,8,8"/>
+                <RadioButton x:Name="rbRegistro" Style="{StaticResource Tab}" GroupName="modo" Content="Lectura guardada" Margin="0,0,8,8"/>
               </WrapPanel>
               <WrapPanel x:Name="spPuerto" Margin="0,4,0,0" Visibility="Collapsed">
                 <ComboBox x:Name="cbPuerto" Width="260" Margin="0,0,8,8"/>
@@ -388,6 +388,37 @@
             </StackPanel>
           </ContentControl>
 
+          <!-- Guardar todo lo que dice el auto, y contar qué falló o qué no contestó -->
+          <ContentControl x:Name="bxRegistro" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="txtRegistroTitulo" Text="Guardar la lectura de este auto" Style="{StaticResource H2}"/>
+              <TextBlock x:Name="txtRegistroTexto" Style="{StaticResource Mute}" FontSize="14" Margin="0,5,0,0"/>
+              <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="btnLeerCompleto" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
+                  <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE74E;" Margin="0,0,9,0"/><TextBlock Text="Leer todo y guardar" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="btnCompletoCortar" Style="{StaticResource Btn}" Content="Cortar y guardar lo leído" Margin="0,0,8,8" Visibility="Collapsed"/>
+                <Button x:Name="btnRegistroGuardar" Style="{StaticResource Btn}" Content="Guardar solo lo leído hasta ahora" Margin="0,0,8,8"/>
+              </WrapPanel>
+              <StackPanel x:Name="spCompleto" Visibility="Collapsed">
+                <TextBlock x:Name="txtCompletoPaso" Style="{StaticResource Mute}" FontSize="14"/>
+                <ProgressBar x:Name="pbCompleto" Margin="0,8,0,8" Maximum="100"/>
+              </StackPanel>
+              <TextBlock x:Name="txtRegistroEstado" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="Collapsed"/>
+              <Button x:Name="btnRegistroMostrar" Style="{StaticResource BtnLink}" Content="Mostrar el archivo" HorizontalAlignment="Left" Margin="-6,2,0,0" Visibility="Collapsed"/>
+              <StackPanel x:Name="bxCompleto" Visibility="Collapsed" Margin="0,14,0,0">
+                <DockPanel>
+                  <TextBlock x:Name="txtCompletoIco" Style="{StaticResource Ico}" FontSize="20" Margin="0,2,12,0" VerticalAlignment="Top"/>
+                  <StackPanel>
+                    <TextBlock x:Name="txtCompletoTitulo" Style="{StaticResource H2}"/>
+                    <TextBlock x:Name="txtCompletoTexto" FontSize="14" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+                <ItemsControl x:Name="icCompleto" Margin="0,12,0,0" Focusable="False" ItemTemplate="{Binding ItemTemplate, ElementName=icLectura}"/>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+
           <ContentControl x:Name="spUltimos" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
             <StackPanel>
               <TextBlock Text="Los últimos que revisaste" Style="{StaticResource H2}"/>
@@ -395,18 +426,6 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="250" Aire="10" Maximo="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               </ItemsControl>
             </StackPanel>
-          </ContentControl>
-
-          <ContentControl x:Name="bxRegistro" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <StackPanel>
-                <TextBlock Text="¿Algo no anduvo o querés que lo revisen?" Style="{StaticResource H2}"/>
-                <TextBlock x:Name="txtRegistroEstado" Style="{StaticResource Mute}" FontSize="14" Margin="0,5,24,0" Text="La app viene grabando todo lo que habló con el adaptador. Guardalo en un archivo y pasalo. No lleva la patente, y el final del número de chasis va tapado."/>
-                <Button x:Name="btnRegistroMostrar" Style="{StaticResource BtnLink}" Content="Mostrar el archivo" HorizontalAlignment="Left" Margin="-6,4,0,0" Visibility="Collapsed"/>
-              </StackPanel>
-              <Button x:Name="btnRegistroGuardar" Grid.Column="1" Style="{StaticResource Btn}" VerticalAlignment="Top" Content="Guardar registro para revisar"/>
-            </Grid>
           </ContentControl>
 
           <ContentControl x:Name="cdAntes" Style="{StaticResource Card}" Margin="0,16,0,0">
@@ -548,6 +567,7 @@
                 <Button x:Name="btnRevisar" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D5;" Margin="0,0,9,0"/><TextBlock x:Name="txtRevisarBtn" Text="Empezar la revisión" VerticalAlignment="Center"/></StackPanel>
                 </Button>
+                <Button x:Name="btnIrCompleto" Style="{StaticResource Btn}" Content="Leer todo y guardar en un archivo" Margin="0,0,8,8" Visibility="Collapsed" ToolTip="Le pregunta al auto todo lo que se puede leer y lo guarda, para mirarlo después sin el auto"/>
                 <Button x:Name="btnGuardarDatos" Style="{StaticResource Btn}" Content="Agregar al informe" Margin="0,0,8,8" Visibility="Collapsed" ToolTip="Suma la patente, los km y las notas a esta revisión, sin volver a leer el auto"/>
               </WrapPanel>
               <DockPanel x:Name="bxRevError" Margin="0,4,0,0" Visibility="Collapsed">
@@ -1452,7 +1472,7 @@
                 <Button x:Name="btnRegistroVer" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar" VerticalAlignment="Top" MinWidth="96"/>
                 <StackPanel Margin="0,0,24,0">
                   <TextBlock Text="Si algo falla: registro del adaptador" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Lo que la app le pidió al auto y lo que contestó. Sirve para encontrar una falla. Para guardarlo entero, usá «Guardar registro para revisar» en Inicio."/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Lo que la app le pidió al auto y lo que contestó. Sirve para encontrar una falla. Para guardarlo entero, usá «Leer todo y guardar» en Inicio."/>
                 </StackPanel>
               </DockPanel>
               <StackPanel x:Name="spRegTexto" Visibility="Collapsed" Margin="0,14,0,0">

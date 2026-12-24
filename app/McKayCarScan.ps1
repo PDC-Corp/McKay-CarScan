@@ -207,7 +207,7 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
     Set-Ocupado $true
 }
 function Set-Ocupado([bool]$Si) {
-    foreach ($b in 'btnConectar', 'btnProbarVirtual', 'btnManejoOtra', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnGrabar', 'btnElegirModelo', 'btnAirbag', 'btnOtroAuto', 'btnBatEmpezar') { $ui[$b].IsEnabled = -not $Si -and (-not $script:TareaManejo -or $b -eq 'btnGrabar') }
+    foreach ($b in 'btnConectar', 'btnProbarVirtual', 'btnManejoOtra', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnGrabar', 'btnElegirModelo', 'btnAirbag', 'btnOtroAuto', 'btnBatEmpezar', 'btnLeerCompleto', 'btnIrCompleto', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si -and (-not $script:TareaManejo -or $b -eq 'btnGrabar') }
     Update-Logo
 }
 $Reloj = New-Object System.Windows.Threading.DispatcherTimer
@@ -263,17 +263,17 @@ function Update-EstadoAuto {
         $nombre = if ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision -and $script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'Auto conectado' }
         $ui.txtAutoNombre.Text = $nombre
         if ($o.EsVirtual) {
-            if ($o.EsRegistro -and $nombre -eq 'Auto conectado') { $ui.txtAutoNombre.Text = 'Registro guardado' }
+            if ($o.EsRegistro -and $nombre -eq 'Auto conectado') { $ui.txtAutoNombre.Text = 'Lectura guardada' }
             $ui.txtAutoSub.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es de un auto virtual' } elseif ($o.EsRegistro) { 'No es en vivo' } else { 'Auto virtual' }
-            $ui.txtModoPrueba.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } elseif ($o.EsRegistro) { 'REGISTRO GUARDADO' } else { 'AUTO VIRTUAL (prueba)' }
-            $ui.txtConVirtual.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es el registro guardado de un auto virtual: los datos son simulados.' } elseif ($o.EsRegistro) { 'Es la repetición de un registro guardado: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
+            $ui.txtModoPrueba.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'LECTURA DE AUTO VIRTUAL' } elseif ($o.EsRegistro) { 'LECTURA GUARDADA' } else { 'AUTO VIRTUAL (prueba)' }
+            $ui.txtConVirtual.Text = if ($o.EsRegistro -and $o.EsSimulado) { 'Es la lectura guardada de un auto virtual: los datos son simulados.' } elseif ($o.EsRegistro) { 'Es la repetición de una lectura guardada: los datos son de cuando se grabó, no de ahora.' } else { 'Es un auto virtual: sirve para probar la app, los datos son simulados. Para un auto de verdad elegí USB, el puerto o WiFi.' }
             $ui.elAutoPunto.Fill = New-Pincel $Pal.WARN
         } else {
             $ui.txtAutoSub.Text = 'Conectado'
             $ui.elAutoPunto.Fill = New-Pincel $Pal.OK
         }
         $ui.btnEstadoAuto.ToolTip = if ($o.EsVirtual) { 'No hay un auto enchufado' } else { "Conectado por $($o.Elm.Canal.Descripcion)" }
-        $ui.txtConTitulo.Text = if ($o.EsRegistro) { 'Registro abierto' } else { 'Conectado con el auto' }
+        $ui.txtConTitulo.Text = if ($o.EsRegistro) { 'Lectura abierta' } else { 'Conectado con el auto' }
         $ui.bxModoPrueba.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConVirtual.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConAviso.Text = $o.AvisoAdaptador
@@ -290,8 +290,8 @@ function Update-EstadoAuto {
         $ui.txtAdaptador.Text = "Adaptador: $(if ($o.EsVirtual) { 'ninguno, es una prueba.' } elseif ($o.AvisoAdaptador) { $o.AvisoAdaptador } else { 'contesta bien.' })"
         $mods = @($o.NombreEcu.GetEnumerator() | ForEach-Object { "$($_.Value) ($($_.Key))" }) -join ', '
         $chip = if ($o.Chip) { $o.Chip } else { $o.Elm.Version }
-        $ui.txtInicioTitulo.Text = if ($o.EsRegistro) { 'Registro abierto' } elseif ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } else { 'Auto conectado' }
-        $ui.txtInicioTexto.Text = if ($o.EsRegistro) { 'Es un registro guardado: el auto no está enchufado.' } elseif ($script:Revision) { "Revisado a las $($script:Revision.Fecha.ToString('HH:mm')).$(if ($script:Revision.Patente) { " Patente $($script:Revision.Patente)." })" } else { 'El auto está conectado.' }
+        $ui.txtInicioTitulo.Text = if ($o.EsRegistro) { 'Lectura abierta' } elseif ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } else { 'Auto conectado' }
+        $ui.txtInicioTexto.Text = if ($o.EsRegistro) { 'Es una lectura guardada: el auto no está enchufado.' } elseif ($script:Revision) { "Revisado a las $($script:Revision.Fecha.ToString('HH:mm')).$(if ($script:Revision.Patente) { " Patente $($script:Revision.Patente)." })" } else { 'El auto está conectado.' }
         $ui.txtConDetalle.Text = "Adaptador: $($o.Elm.Canal.Descripcion) · $chip`nProtocolo: $($o.Elm.ProtocoloTexto)`nComputadoras que contestaron: $mods`nBatería: $($o.Voltaje)"
     } else {
         $ui.txtInicioTitulo.Text = $InicioTitulo; $ui.txtInicioTexto.Text = $InicioTexto
@@ -321,7 +321,7 @@ $ui.btnConectar.Add_Click({
     $script:OtroAuto = $false
     $ui.bxConError.Visibility = 'Collapsed'
     if ($ui.rbRegistro.IsChecked) {
-        if (-not $script:RegistroElegido) { $ui.txtConError.Text = 'Primero elegí el archivo del registro.'; $ui.bxConError.Visibility = 'Visible'; return }
+        if (-not $script:RegistroElegido) { $ui.txtConError.Text = 'Primero elegí el archivo de la lectura.'; $ui.bxConError.Visibility = 'Visible'; return }
         $modo = 'registro'; $destino = $script:RegistroElegido
     }
     elseif ($ui.rbVirtual.IsChecked) { $modo = 'virtual'; $destino = [string]$ui.cbVirtual.SelectedItem.Tag }
@@ -358,12 +358,52 @@ $ui.btnIrRevisar.Add_Click({ Show-Pagina 'navRevisar' })
 $script:RegistroElegido = ''
 $script:RegistroGuardado = ''
 $script:CarpetaRegistros = [Environment]::GetFolderPath('Desktop')
-$TextoRegistro = $ui.txtRegistroEstado.Text
 function Reset-TarjetaRegistro {
+    $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado)
     $ui.bxRegistro.Visibility = if ($Ses.Registrador.Vacio -or ($Ses.Obd -and $Ses.Obd.EsRegistro)) { 'Collapsed' } else { 'Visible' }
-    $ui.txtRegistroEstado.Text = $TextoRegistro
-    $ui.btnRegistroMostrar.Visibility = 'Collapsed'
+    $ui.txtRegistroTitulo.Text = if ($con) { 'Guardar la lectura de este auto' } else { '¿Algo no anduvo? Guardá lo que pasó' }
+    $ui.txtRegistroTexto.Text = if ($con) { 'Le pregunta al auto todo lo que se puede leer y lo guarda en un archivo del Escritorio. Después lo abrís sin el auto, o se lo pasás a alguien para que lo revise. Tarda unos 3 minutos, con el auto parado. No lleva la patente, y el final del número de chasis va tapado.' } else { 'La app grabó todo lo que habló con el adaptador. Guardalo en un archivo y pasalo, así se ve qué falló. No lleva la patente, y el final del número de chasis va tapado.' }
+    $ui.btnLeerCompleto.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
+    foreach ($x in 'txtRegistroEstado', 'btnRegistroMostrar', 'bxCompleto', 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Collapsed' }
 }
+function Show-RegistroEstado([string]$Texto, [bool]$Bien) {
+    $ui.txtRegistroEstado.Text = $Texto; $ui.txtRegistroEstado.Foreground = New-Pincel $(if ($Bien) { $Pal.INK2 } else { $Pal.BAD }); $ui.txtRegistroEstado.Visibility = 'Visible'
+    $ui.btnRegistroMostrar.Visibility = if ($Bien) { 'Visible' } else { 'Collapsed' }
+}
+# Cómo salió, parte por parte. No es lo mismo que el auto no lo tenga, que no conteste o que haya fallado
+function Show-Completo($c) {
+    $n = Get-Nivel $c.Nivel
+    $ui.txtCompletoIco.Text = $n.Icono; $ui.txtCompletoIco.Foreground = New-Pincel $n.Tinta
+    $ui.txtCompletoTitulo.Text = $c.Titulo; $ui.txtCompletoTitulo.Foreground = New-Pincel $(if ($c.Nivel -eq 'ok') { $Pal.INK } else { $n.Tinta })
+    $ui.txtCompletoTexto.Text = "$($c.Texto) El airbag no entra acá: se lee aparte, en «Computadoras»."
+    $orden = @{ fallo = 0; parcial = 1; nocontesta = 2; ok = 3; notiene = 4 }
+    $ui.icCompleto.ItemsSource = @(foreach ($p in @($c.Partes | Sort-Object { $orden[$_.Estado] })) {      # lo que salió mal, arriba
+        $e = @{ ok = 'ok'; parcial = 'dudoso'; fallo = 'fallo'; nocontesta = 'dudoso'; notiene = 'noinforma' }[$p.Estado]
+        [pscustomobject]@{ Icono = $IconoPaso[$e]; Tinta = $TintaPaso[$e]; Letra = $(if ($p.Estado -eq 'notiene') { $Pal.MUTE } else { $Pal.INK }); Detalle = ": $($p.Detalle)"
+            Nombre = $(if ($p.Estado -eq 'fallo') { "Falló · $($p.Nombre)" } elseif ($p.Estado -eq 'parcial') { "Incompleto · $($p.Nombre)" } elseif ($p.Estado -eq 'nocontesta') { "No contestó · $($p.Nombre)" } else { $p.Nombre }) }
+    })
+    $ui.bxCompleto.Visibility = 'Visible'
+}
+function Start-Completo {
+    if ($script:Tarea -or $script:TareaManejo -or -not $Ses.Obd -or $Ses.Obd.EsRegistro) { return }
+    Stop-Vivo
+    foreach ($x in 'txtRegistroEstado', 'btnRegistroMostrar', 'bxCompleto', 'btnLeerCompleto', 'btnRegistroGuardar') { $ui[$x].Visibility = 'Collapsed' }
+    foreach ($x in 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Visible' }
+    $ui.btnCompletoCortar.IsEnabled = $true
+    Start-Tarea ($Ses.LeerCompletaYGuardar($script:CarpetaRegistros)) $ui.txtCompletoPaso $ui.pbCompleto {
+        param($t)
+        foreach ($x in 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Collapsed' }
+        foreach ($x in 'btnLeerCompleto', 'btnRegistroGuardar') { $ui[$x].Visibility = 'Visible' }
+        if ($t.Error) { Show-RegistroEstado "No se pudo: $($t.Error)" $false; return }
+        $c = $t.Resultado
+        if ($c.Archivo) { $script:RegistroGuardado = $c.Archivo; Show-RegistroEstado "Quedó en el Escritorio: $([IO.Path]::GetFileName($c.Archivo))" $true }
+        else { Show-RegistroEstado 'No se pudo guardar el archivo en el Escritorio.' $false }
+        Show-Completo $c
+    }
+}
+$ui.btnLeerCompleto.Add_Click({ Start-Completo })
+$ui.btnIrCompleto.Add_Click({ Show-Pagina 'navInicio'; $ui.bxRegistro.BringIntoView(); Start-Completo })
+$ui.btnCompletoCortar.Add_Click({ if ($script:Tarea) { $script:Tarea.T.Cancelada = $true; $ui.btnCompletoCortar.IsEnabled = $false } })
 function Set-RegistroElegido([string]$Ruta) {
     $script:RegistroElegido = $Ruta
     $ui.txtRegistroElegido.Text = [IO.Path]::GetFileName($Ruta)
@@ -371,18 +411,16 @@ function Set-RegistroElegido([string]$Ruta) {
 function Show-Dialogo($Dialogo) { $Dialogo.ShowDialog($Win) }
 $ui.btnElegirRegistro.Add_Click({
     $d = New-Object Microsoft.Win32.OpenFileDialog
-    $d.Title = 'Elegí el registro'; $d.Filter = 'Registros de McKay CarScan (*.txt)|*.txt'; $d.InitialDirectory = $script:CarpetaRegistros
+    $d.Title = 'Elegí la lectura'; $d.Filter = 'Lecturas de McKay CarScan (*.txt)|*.txt'; $d.InitialDirectory = $script:CarpetaRegistros
     if (Show-Dialogo $d) { Set-RegistroElegido $d.FileName }
 })
 $ui.btnRegistroGuardar.Add_Click({
     try {
         $script:RegistroGuardado = $Ses.GuardarRegistro($script:CarpetaRegistros)
-        $ui.txtRegistroEstado.Text = "Listo, quedó en el Escritorio: $([IO.Path]::GetFileName($script:RegistroGuardado))"
-        $ui.btnRegistroMostrar.Visibility = 'Visible'
+        Show-RegistroEstado "Listo, quedó en el Escritorio: $([IO.Path]::GetFileName($script:RegistroGuardado))" $true
     } catch {
         $m = $_.Exception; while ($m.InnerException) { $m = $m.InnerException }
-        $ui.txtRegistroEstado.Text = "No se pudo guardar: $($m.Message)"
-        $ui.btnRegistroMostrar.Visibility = 'Collapsed'
+        Show-RegistroEstado "No se pudo guardar: $($m.Message)" $false
     }
 })
 $ui.btnRegistroMostrar.Add_Click({ if (Test-Path -LiteralPath $script:RegistroGuardado) { Start-Process explorer.exe "/select,`"$($script:RegistroGuardado)`"" } })
@@ -480,7 +518,7 @@ function Show-Resultado($rv) {
     $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 20) { 640 } else { 400 }      # un título largo se queda con todo el renglón
     $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }
     $auto = @($(if ($rv.Auto.Reconocido) { $rv.Auto.Titulo } else { "$($rv.Marca) $($rv.AnioModelo)".Trim() }), $rv.Patente) | Where-Object { $_ }
-    $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } else { 'REGISTRO GUARDADO' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
+    $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'LECTURA DE AUTO VIRTUAL' } else { 'LECTURA GUARDADA' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
     $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm').Replace(' ', [string][char]160)) -join ' · '
     if ($ui.txtResSub.Text.Length -gt 64) { $ui.cbResultado.Minimo = 640 }
     $ui.icCuadros.ItemsSource = Get-Cuadros $rv
@@ -890,6 +928,7 @@ function Update-BotonesRevision {
     $ui.btnGuardarDatos.Visibility = if ((Test-DatosNuevos) -and -not $script:Tarea) { 'Visible' } else { 'Collapsed' }
     # Sin conexión puede que ya estés anotando el próximo auto: el botón dice a cuál se lo agrega
     $ui.btnGuardarDatos.Content = if ($conectado -or -not $script:Revision) { 'Agregar al informe' } else { "Agregar al informe del $(if ($script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } elseif ($script:Revision.Marca) { "$($script:Revision.Marca) $($script:Revision.AnioModelo)".Trim() } else { 'último auto' })" }
+    $ui.btnIrCompleto.Visibility = if ($conectado -and $script:Revision -and -not $Ses.Obd.EsRegistro) { 'Visible' } else { 'Collapsed' }
     $ui.txtRevisarBtn.Text = if ($script:Revision) { 'Revisar de nuevo' } else { 'Empezar la revisión' }
     $ui.txtRevSub.Visibility = if ($script:Revision) { 'Collapsed' } else { 'Visible' }
     $ui.txtIrRevisar.Text = if ($script:Revision) { 'Ver el resultado' } else { 'Revisar este auto' }
@@ -1311,7 +1350,7 @@ $ui.btnBatEmpezar.Add_Click({
 # Prueba de manejo: graba mientras se maneja y después analiza el recorrido
 function Show-Manejo($r) {
     $nv = Get-Nivel $r.Resultado
-    Set-Marca 'txtManejoMarca' $(if ($r.EsRegistro) { if ($r.EsSimulado) { 'Registro de auto virtual' } else { 'Registro guardado' } } elseif ($r.EsVirtual) { 'Prueba con auto virtual' } else { '' })
+    Set-Marca 'txtManejoMarca' $(if ($r.EsRegistro) { if ($r.EsSimulado) { 'Lectura de auto virtual' } else { 'Lectura guardada' } } elseif ($r.EsVirtual) { 'Prueba con auto virtual' } else { '' })
     $ui.bxManejo.Margin = '0,0,0,16'; $ui.txtManejoTitulo.Text = $r.ResultadoTexto
     $ui.txtManejoTitulo.Foreground = New-Pincel $Pal.INK
     $ui.txtManejoEstado.Text = [string]::Format($es, '{0:N1} min · {1:N1} km aprox. · velocidad máxima {2:N0} km/h · {3:N0} lecturas · {4}', [object[]]@($r.Minutos, $r.KmAprox, $r.VelMax, $r.Muestras, $(if ($r.EsSimulado) { 'es una prueba, no va al historial' } else { 'guardada en el historial' })))
@@ -1466,7 +1505,7 @@ function ConvertTo-FilaHistorial($e) {
     $km = if ($e.Km) { "$(([double]$e.Km).ToString('N0', $es)) km$(switch ($e.KmResultado) { 'nocoincide' { ', no coinciden' } 'coincide' { ', coinciden' } 'revisar' { ', para revisar' } })" }
     $fallas = if ($e.Tipo -eq 'manejo') { $null } elseif ($e.Codigos -eq 0) { 'Sin fallas' } elseif ($e.Codigos -eq 1) { '1 falla' } else { "$($e.Codigos) fallas" }
     [pscustomobject]@{ Titulo = $(if ($tit) { $tit } else { 'Auto sin identificar' }); Resultado = $e.ResultadoTexto.Split(':')[0]; Corto = $(switch ($e.Resultado) { 'problema' { 'Tiene problemas' } 'atencion' { 'Para revisar' } 'ok' { 'Sin problemas' } default { 'No se sabe' } })
-        Fallas = (@($fallas, $(if ($e.EsRegistro) { 'registro guardado' })) | Where-Object { $_ }) -join ', '; Km = $km; FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Abrir = "informe|$($e.Archivo)"; Tinta = $n.Tinta; Foto = [McKayCarScan.Imagenes]::Miniatura($img) }
+        Fallas = (@($fallas, $(if ($e.EsRegistro) { 'lectura guardada' })) | Where-Object { $_ }) -join ', '; Km = $km; FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Abrir = "informe|$($e.Archivo)"; Tinta = $n.Tinta; Foto = [McKayCarScan.Imagenes]::Miniatura($img) }
 }
 function Update-Historial {
     $l = @(foreach ($e in [McKayCarScan.Historial]::Leer()) { ConvertTo-FilaHistorial $e })
@@ -2422,8 +2461,30 @@ try {
     Show-Pagina 'navErrores'; Invoke-Clic $ui.btnLeerErrores; Wait-Tarea 30; Show-Pagina 'navInicio'
     Test-Que ($ui.btnRegistroMostrar.Visibility -eq 'Collapsed') 'Si hay algo nuevo sin guardar, no dice que ya está guardado'
     Test-Que ([regex]::Matches($txt, '=== CONEXION').Count -eq 1) 'Después de guardar, la grabación nueva arranca de cero'
-    $ui.pgInicio.ScrollToEnd()
-    Save-Captura '12-registro-guardado'
+    # La lectura completa: pregunta todo, lo guarda, y dice qué falló y qué no contestó
+    $Ses.SegundosEnVivo = 3
+    Connect-Virtual 'usada'; $rvU = Invoke-Revision 'AB123CD' '98150'
+    Test-Que ($ui.btnIrCompleto.Visibility -eq 'Visible') 'Desde el resultado también se puede leer todo y guardar'
+    Invoke-Clic $ui.btnIrCompleto; Wait-Ui 500
+    Test-Que ($ui.navInicio.IsChecked -and $ui.spCompleto.Visibility -eq 'Visible' -and $ui.btnCompletoCortar.Visibility -eq 'Visible' -and -not $ui.btnConectar.IsEnabled) 'Mientras lee muestra cómo va y se puede cortar'
+    Wait-Tarea 120
+    $regC = $script:RegistroGuardado; $txC = Get-Content $regC -Raw -Encoding UTF8; $cc = $Ses.Completa
+    Test-Que ($cc.Corte -eq '' -and $cc.Mal.Count -eq 0 -and $cc.Pedidos -gt 120 -and $ui.bxCompleto.Visibility -eq 'Visible') "Lectura completa: $($cc.Titulo) · $($cc.Texto) ($($cc.Bien) de $($cc.Pedidos))"
+    Test-Que (@($ui.icCompleto.ItemsSource | Where-Object { $_.Nombre -like 'No contestó*' }).Count -eq $cc.Calladas.Count -and $cc.Calladas.Count -gt 0 -and $ui.txtCompletoTexto.Text -like '*No contestaron*') "Dice con qué no se pudo hablar: $($ui.txtCompletoTexto.Text)"
+    Test-Que ($txC -match '# \| Error C0044' -and $txC -match 'LECTURA COMPLETA: terminó' -and $txC -match '>   1906C04409FF|>   1906' -and -not $txC.Contains('AB123CD') -and [IO.Path]::GetFileName($regC) -like '*Gol Trend*') "El archivo lleva el resumen, todo lo que contestó y el nombre del auto: $([IO.Path]::GetFileName($regC))"
+    $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura '12-lectura-completa'
+    $ui.pgInicio.ScrollToEnd(); Save-Captura '12-lectura-completa-abajo'
+    # Si se corta, guarda lo que haya
+    $Ses.SegundosEnVivo = 30; Invoke-Clic $ui.btnLeerCompleto; Wait-Ui 1500; Invoke-Clic $ui.btnCompletoCortar; Wait-Tarea 40
+    Test-Que ($Ses.Completa.LaCortaron -and (Test-Path $script:RegistroGuardado) -and $ui.txtCompletoTitulo.Text -like 'La cortaste*' -and $ui.btnLeerCompleto.IsEnabled) "Si la corto, guarda lo leído: $($ui.txtCompletoTexto.Text)"
+    # Con respuestas que faltan, las nombra
+    $Ses.SegundosEnVivo = 3; Connect-Virtual 'parcial'; [void](Invoke-Revision '' ''); Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Wait-Tarea 90
+    Test-Que ($Ses.Completa.Nivel -eq 'atencion' -and $ui.txtCompletoTexto.Text -like 'Falló: Datos del motor*' -and @($ui.icCompleto.ItemsSource)[0].Nombre -like 'Incompleto*') "Si algo no llega, lo dice primero: $($ui.txtCompletoTexto.Text)"
+    $ui.bxRegistro.BringIntoView(); Save-Captura '12-lectura-con-fallas'
+    # Se abre sin el auto y da lo mismo
+    $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $regC; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $rvV = Invoke-Revision '' '98150'
+    Test-Que ($rvV.EsRegistro -and $rvV.Resultado -eq $rvU.Resultado -and $rvV.Kms.Count -eq $rvU.Kms.Count -and $rvV.Modulos.Count -eq $rvU.Modulos.Count -and $ui.btnIrCompleto.Visibility -eq 'Collapsed') 'La lectura completa se abre sin el auto y da el mismo resultado'
+    Show-Pagina 'navInicio'
     $ui.pgInicio.ScrollToHome()
     $ui.rbRegistro.IsChecked = $true
     Invoke-Clic $ui.btnConectar
@@ -2431,19 +2492,19 @@ try {
     Set-RegistroElegido $reg
     Invoke-Clic $ui.btnConectar
     Wait-Tarea 60
-    Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $Ses.Obd.EsSimulado -and $ui.txtModoPrueba.Text -eq 'REGISTRO DE AUTO VIRTUAL') "Abre el registro guardado $($ui.txtConError.Text)"
+    Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $Ses.Obd.EsSimulado -and $ui.txtModoPrueba.Text -eq 'LECTURA DE AUTO VIRTUAL') "Abre la lectura guardada $($ui.txtConError.Text)"
     Save-Captura '13-registro-abierto'
     $rvB = Invoke-Revision 'AB123CD' ''
     $firma = { param($r) (@($r.Codigos | ForEach-Object { "$($_.Codigo)/$($_.Tipo)" }) + @($r.Hallazgos | ForEach-Object { $_.Titulo }) + $r.Resultado + $r.Protocolo + $r.Modo06.Count) -join '|' }
     Test-Que ((& $firma $rvA) -eq (& $firma $rvB)) 'Al repetirlo da la misma revisión que el original'
     Test-Que ($rvB.Vin -eq '9BRBD48E2C0000000' -and $rvB.Auto.Modelo -eq 'Corolla') "Igual reconoce el modelo con el chasis tapado ($($rvB.Vin))"
-    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'REGISTRO GUARDADO DE UN AUTO VIRTUAL' -and $ui.txtResSub.Text -like 'REGISTRO DE AUTO VIRTUAL*') 'El informe dice que es el registro de un auto virtual'
+    Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'LECTURA GUARDADA DE UN AUTO VIRTUAL' -and $ui.txtResSub.Text -like 'LECTURA DE AUTO VIRTUAL*') 'El informe dice que es el registro de un auto virtual'
     Save-Captura '14-registro-revision'
     Show-Pagina 'navInicio'
     Set-RegistroElegido (Join-Path $AppDir 'version.txt')
     Invoke-Clic $ui.btnConectar
     Wait-Tarea 30
-    Test-Que ($ui.txtConError.Text -like '*no es un registro de McKay CarScan*') 'Avisa si el archivo no es un registro'
+    Test-Que ($ui.txtConError.Text -like '*no es una lectura de McKay CarScan*') 'Avisa si el archivo no es un registro'
 
     Write-Host '--- Rueda del mouse y pantallas chicas'
     function Send-Rueda([int]$Delta, [int]$Veces, $En) {

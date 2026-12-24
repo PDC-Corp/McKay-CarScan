@@ -18,7 +18,7 @@ namespace McKayCarScan
         public string Imagen = "", Km = "", Modelo = "", KmResultado = "";
         public bool EsVirtual, EsRegistro, EsSimulado;
         public string FechaTexto { get { return Fecha.ToString("dd/MM/yyyy HH:mm"); } }
-        public string Titulo { get { return (EsRegistro ? (EsSimulado ? "[Registro de auto virtual] " : "[Registro guardado] ") : EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
+        public string Titulo { get { return (EsRegistro ? (EsSimulado ? "[Lectura de auto virtual] " : "[Lectura guardada] ") : EsVirtual ? "[Prueba con auto virtual] " : "") + (Tipo == "manejo" ? "Prueba de manejo · " : "") + (Patente.Length > 0 ? Patente : (Vin.Length > 0 ? Vin : "Auto sin identificar")) + (Marca.Length > 0 ? " · " + Marca : "") + (Anio.Length > 0 ? " " + Anio : ""); } }
     }
 
     public static class Historial
@@ -308,7 +308,7 @@ namespace McKayCarScan
             var ci = new CultureInfo("es-AR");
             var sb = new StringBuilder();
             sb.Append("McKay CarScan - ").Append(rv.Fecha.ToString("dd/MM/yyyy")).Append('\n');
-            if (rv.EsVirtual) sb.Append(rv.EsRegistro ? "REGISTRO GUARDADO\n" : "PRUEBA: AUTO VIRTUAL\n");
+            if (rv.EsVirtual) sb.Append(rv.EsRegistro ? "LECTURA GUARDADA\n" : "PRUEBA: AUTO VIRTUAL\n");
             sb.Append(Titulo(rv)).Append(rv.Patente.Length > 0 ? " - " + rv.Patente : "").Append('\n');
             sb.Append("Resultado: ").Append(rv.ResultadoTexto).Append('\n');
             sb.Append("Km: ").Append(double.IsNaN(rv.Km.Referencia) ? "no los informa" : rv.Km.Referencia.ToString("N0", ci) + " (" + rv.Km.Corto.ToLowerInvariant() + ")").Append('\n');
@@ -402,8 +402,8 @@ namespace McKayCarScan
         static string Corta(string s, int n) { if (s.Length <= n) return s; int i = s.LastIndexOf(' ', n - 1); return s.Substring(0, i > n / 2 ? i : n - 1).TrimEnd(',', '.', ' ', ':') + "..."; }
 
         public const string BannerVirtual = "<div class=\"pru\">PRUEBA CON UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
-        public const string BannerRegistro = "<div class=\"pru\">REGISTRO GUARDADO: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
-        public const string BannerRegistroVirtual = "<div class=\"pru\">REGISTRO GUARDADO DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
+        public const string BannerRegistro = "<div class=\"pru\">LECTURA GUARDADA: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
+        public const string BannerRegistroVirtual = "<div class=\"pru\">LECTURA GUARDADA DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
 
         public static string HtmlManejo(ResultadoManejo r)
         {
@@ -499,7 +499,10 @@ namespace McKayCarScan
         public string GuardarRegistro(string carpeta)
         {
             if (Registrador.Vacio) throw new Exception("Todavía no hay nada para guardar: primero tocá Conectar.");
-            string ruta = Path.Combine(carpeta, "McKay-CarScan registro " + DateTime.Now.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
+            string auto = Ultima != null && Ultima.Auto.Reconocido ? Ultima.Auto.Titulo : "";
+            foreach (char x in Path.GetInvalidFileNameChars()) auto = auto.Replace(x, ' ');
+            string ruta = Path.Combine(carpeta, "McKay-CarScan lectura " + (auto.Trim().Length > 0 ? auto.Trim() + " " : "") + DateTime.Now.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
+            if (Ultima != null) Registrador.Resumen = ResumenDe(Ultima, Completa);
             Registrador.Guardar(ruta);
             return ruta;
         }
@@ -507,7 +510,7 @@ namespace McKayCarScan
         public Tarea Conectar(string modo, string destino)
         {
             Desconectar();
-            Ultima = null; UltimoInforme = ""; Bateria = null;      // lo que siga es de otro auto hasta que se lo lea
+            Ultima = null; UltimoInforme = ""; Bateria = null; Completa = null;      // lo que siga es de otro auto hasta que se lo lea
             Modelos.OlvidarElegidosDeRegistro();
             if (modo == "registro")
             {
@@ -585,8 +588,8 @@ namespace McKayCarScan
                     var cods = new List<string>();
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
                     if (!rv.EsRegistro) Registrador.Nota("Revisión terminada: " + rv.Resultado + " · códigos: " + (cods.Count == 0 ? "ninguno" : string.Join(" ", cods.ToArray())) + " · lectura: " + rv.Lectura.Titulo);
-                    if (!rv.EsRegistro) CopiarRegistro();
-                    if (!rv.EsRegistro) AnotarFichas(rv);
+                    Completa = null;
+                    if (!rv.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null); CopiarRegistro(); }
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     MemoriaKm.Guardar(rv);
                     return rv;
@@ -651,7 +654,7 @@ namespace McKayCarScan
                 if (Obd == null) throw new Exception("Primero conectá el adaptador.");
                 lock (this)
                 {
-                    if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Este registro no tiene la lectura de errores: cuando se grabó no se le preguntó al auto.");
+                    if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene los errores: cuando se grabó no se le preguntó al auto.");
                     var l = new List<CodigoLeido>();
                     t.Avisar("Buscando errores guardados...", 20);
                     l.AddRange(Obd.LeerCodigos("03", "Guardado"));

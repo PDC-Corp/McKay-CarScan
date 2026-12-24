@@ -23,8 +23,8 @@ namespace McKayCarScan
         bool Termino { get; }
         // Tira lo que haya quedado sin leer y lo devuelve (para anotarlo en el registro)
         string Vaciar();
-        bool EsVirtual { get; }     // no es un auto enchufado ahora: auto virtual o registro guardado
-        bool EsRegistro { get; }    // es la repetición de un registro guardado
+        bool EsVirtual { get; }     // no es un auto enchufado ahora: auto virtual o lectura guardada
+        bool EsRegistro { get; }    // es la repetición de una lectura guardada
         bool EsSimulado { get; }    // los datos son inventados (auto virtual, o el registro de uno)
     }
 

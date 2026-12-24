@@ -192,13 +192,14 @@ namespace McKayCarScan
 
         public LectorModulos(Obd obd) { this.obd = obd; elm = obd.Elm; }
 
-        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21) o leer los errores (19 02).
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), leer los errores (19 02) o el detalle de uno (19 04, 19 06).
         // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
         public static bool SoloLee(string pedido)
         {
             if (pedido == null) return false;
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
-            return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && pedido.StartsWith("21", StringComparison.Ordinal));
+            return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && pedido.StartsWith("21", StringComparison.Ordinal))
+                || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 
         bool entroUnaVez;
