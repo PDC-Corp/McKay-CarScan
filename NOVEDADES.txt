@@ -1,4 +1,7 @@
-0.14.1
+0.15.0
+- Diseño nuevo: el auto se ve por dentro, con cada pieza en su lugar. Lo que el auto controló y dio bien va en verde; lo que falla, en ámbar o en rojo.
+- Logo nuevo, con los faros que dicen qué está pasando, y una pantalla mientras abre.
+- Informe nuevo, en una sola hoja.
 - Mala fama suma cuatro: Peugeot 307 y Citroën C4 por la dirección, DS 3 1.2 por la correa y Mini Cooper S por la cadena.
 - Botón para actualizar la app, en Ajustes y créditos.
 - Al revisar un auto avisa si puede estar en una campaña de revisión de la marca.

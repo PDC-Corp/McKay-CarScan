@@ -131,7 +131,7 @@ namespace McKayCarScan
 
         // Agrega al informe la imagen del resumen visual (la arma la ventana)
         public static void AgregarImagen(string ruta, string pngBase64) { AgregarImagen(ruta, pngBase64, null, null, 0); }
-        // Al lado del auto, debajo de los km, van chicas hasta tres piezas de las que avisó falla: la imagen de cada una y su nombre
+        // Al lado del auto, debajo de los km, van chicas hasta dos piezas de las que avisó falla: la imagen de cada una y su nombre
         public static void AgregarImagen(string ruta, string pngBase64, string[] piezas, string[] nombres, int faltan)
         {
             if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta) || string.IsNullOrEmpty(pngBase64)) return;
@@ -213,7 +213,7 @@ namespace McKayCarScan
             var h = new Hoja { Codigos = rv.Bateria != null ? 8 : 9, Revisar = que.Count }; h.Piezas = Math.Min(j.Count, 9) + lugares.Count <= 7 && Piezas.Ver(rv).Exists(delegate(PiezaVista p) { return p.Nivel != "ok" && p.HayImagen; });
             int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = Math.Min(2, rv.Km.Avisos.Count) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
             string km = rv.Km.Titulo + ". " + Oraciones(rv.Km.Detalle, 430);
-            double fijo = 480 + (rv.EsVirtual ? 22 : 0) + (modelo > 0 ? 50 + modelo * 40 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
+            double fijo = 440 + (rv.EsVirtual ? 22 : 0) + (modelo > 0 ? 50 + modelo * 40 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
             for (; ; )
             {
                 double w = fijo + (h.Piezas ? Math.Max(265, 45 + Renglones(km, 52) * 27 + aviso + filas * 33) : filas > 0 ? 20 + Math.Max(35 + Renglones(km, 52) * 27 + aviso * 2, filas * 33) : 45 + Renglones(km, 104) * 27 + aviso);

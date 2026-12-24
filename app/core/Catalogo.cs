@@ -98,7 +98,7 @@ namespace McKayCarScan
         public static List<CartaAuto> Cartas(string texto, string marca)
         {
             var r = new List<CartaAuto>();
-            foreach (var g in Grupos(texto, marca)) foreach (var x in g.Autos) { var a = Imagenes.Buscar(x.Id); r.Add(new CartaAuto { Id = x.Id, Titulo = g.Titulo, Pie = a.EsDesde < 1900 ? "" : a.AniosTexto, Nota = a.EsNota }); }
+            foreach (var g in Grupos(texto, marca)) foreach (var x in g.Autos) { var a = Imagenes.Buscar(x.Id); r.Add(new CartaAuto { Id = x.Id, Titulo = g.Titulo, Pie = a.EsDesde < 1900 ? "" : a.AniosTexto, Nota = a.EsNota.Length > 0 && a.EsDesde >= 1900 ? " · " + a.EsNota : a.EsNota }); }
             return r;
         }
 

@@ -154,7 +154,7 @@
           <Border Width="124" Height="70" HorizontalAlignment="Left" Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
             <TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding FechaTexto}" Foreground="{{MUTE}}" FontSize="13.5" Margin="0,1,0,0"/>
+            <TextBlock Text="{Binding FechaTexto}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
           </StackPanel>
           <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
             <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Top" Margin="0,6,9,0"/>
@@ -429,7 +429,7 @@
           </StackPanel>
 
           <StackPanel x:Name="spResultado" Visibility="Collapsed">
-            <c:Cabecera Minimo="400">
+            <c:Cabecera x:Name="cbResultado" Minimo="400">
               <StackPanel>
                 <TextBlock x:Name="txtResSub" FontSize="14.5" Foreground="{{MUTE}}" TextWrapping="Wrap"/>
                 <DockPanel Margin="0,4,0,0">
@@ -485,14 +485,15 @@
                 <TextBlock x:Name="txtElegirAyuda" TextWrapping="Wrap" Foreground="{{INK2}}" Text="Elegí el modelo y el motor. Lo guardo para este auto y la próxima vez lo reconozco solo."/>
                 <Grid Margin="0,12,0,0">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                  <WrapPanel VerticalAlignment="Center">
+                  <StackPanel VerticalAlignment="Center"><WrapPanel>
                     <ComboBox x:Name="cbMarca" Width="160" Margin="0,0,8,8"/>
                     <ComboBox x:Name="cbModelo" Width="172" Margin="0,0,8,8"/>
                     <ComboBox x:Name="cbMotorModelo" Width="340" Margin="0,0,8,8"/>
                     <ComboBox x:Name="cbForma" Width="340" Margin="0,0,8,8" ToolTip="Forma del auto en la imagen. Cambiala si, por ejemplo, es de cabina simple."/>
-                    <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" Margin="0,0,8,0"/>
-                    <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar"/>
-                  </WrapPanel>
+                    </WrapPanel><StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="btnGuardarModelo" Style="{StaticResource BtnAcc}" Content="Guardar" MinWidth="100" Margin="0,0,8,0"/>
+                    <Button x:Name="btnCancelarModelo" Style="{StaticResource Btn}" Content="Cancelar" MinWidth="100"/>
+                  </StackPanel></StackPanel>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
                     <Border Background="{StaticResource Halo}"><Image x:Name="imgElegir" Width="256" Height="144" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
                     <TextBlock x:Name="txtElegirEs" Width="256" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>

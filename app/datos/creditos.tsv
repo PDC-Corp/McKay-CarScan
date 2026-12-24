@@ -14,6 +14,8 @@ Los modelos y los valores	ECU_Simulator (firmware-garage)	Los datos reales del N
 Las imágenes	Autos	Ilustraciones hechas a partir de modelos 3D de Ddiaz Design, tonielpro520, Asadawut.Kaewma, GARAGISTA y otros. Cada una tiene su licencia: están una por una en los créditos completos.	Varias	https://sketchfab.com
 Las imágenes	Carimagery	Otras ilustraciones de autos, solo si están instaladas.	De su sitio	https://carimageryapi.com
 Las imágenes	Piezas y siluetas	Hechas para esta app.	GPL-3.0	
+La letra y los íconos	Saira	La letra de la app y del informe.	OFL 1.1	https://github.com/Omnibus-Type/Saira
+La letra y los íconos	Lucide	Los íconos del menú y de los botones.	ISC	https://lucide.dev
 Ideas y pruebas	python-OBD y pyobd	Ideas sobre cómo leer el adaptador. El código de McKay CarScan es propio.	GPL-2.0	https://github.com/brendan-w/python-OBD
 Ideas y pruebas	ELM327-emulator	Un adaptador simulado, solo para las pruebas automáticas. No viene dentro de la app.	CC BY-NC-SA 4.0	https://github.com/Ircama/ELM327-emulator
 Ideas y pruebas	Normas públicas	SAE J1979 y J2012, ISO 15765-4 e ISO 14229, y la hoja de datos del ELM327.		https://github.com/OBDb/SAEJ1979

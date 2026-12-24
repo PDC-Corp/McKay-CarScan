@@ -486,9 +486,11 @@ namespace McKayCarScan
 
         public void Poner(IList<double> valores, double min, double max, EstadoVivo e)
         {
-            y = new List<double>(valores);
+            y = new List<double>(valores); desde = e.Desde; hasta = e.Hasta;
+            // Con una franja normal, el gráfico se acerca a ella: así se ve si la línea está adentro o se sale
+            if (!double.IsNaN(desde) && !double.IsNaN(hasta) && hasta > desde) { double r = (hasta - desde) * 0.75; min = Math.Max(min, desde - r); max = Math.Min(max, hasta + r); }
             foreach (var v in y) { if (v < min) min = v; if (v > max) max = v; }
-            this.min = min; this.max = max <= min ? min + 1 : max; desde = e.Desde; hasta = e.Hasta;
+            this.min = min; this.max = max <= min ? min + 1 : max;
             color = e.Nivel == "problema" || e.Nivel == "atencion" || e.Nivel == "ok" ? Paleta.Nivel(e.Nivel) : Paleta.Texto2;
             InvalidateVisual();
         }
@@ -647,7 +649,8 @@ namespace McKayCarScan
             if (!Minutos) return;
             for (int i = 0; i <= 4; i++)
             {
-                double m = Fin * i / 4; var t = Paleta.T((Fin < 4 ? m.ToString("0.0", ci) : m.ToString("0", ci)) + (i == 0 || i == 4 ? " min" : ""), 12.5, Paleta.Suave, false);
+                // Un recorrido de menos de dos minutos va en segundos
+                bool seg = Fin < 2; double m = Fin * i / 4 * (seg ? 60 : 1); var t = Paleta.T((Fin < 4 && !seg ? m.ToString("0.0", ci) : m.ToString("0", ci)) + (i == 0 || i == 4 ? seg ? " s" : " min" : ""), 12.5, Paleta.Mudo, false);
                 dc.DrawText(t, new Point(i == 0 ? 0 : i == 4 ? w - t.Width : w * i / 4 - t.Width / 2, h + 5));
             }
         }

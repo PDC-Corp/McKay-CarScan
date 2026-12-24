@@ -75,6 +75,15 @@ MARCA Y PAÍS SEGÚN EL NÚMERO DE CHASIS
 Parte de la lista sale de Wikibooks, "Vehicle Identification Numbers (VIN codes)".
 https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)  (CC BY-SA 4.0)
 
+LETRA E ÍCONOS (app\ui\letra)
+Saira: https://github.com/Omnibus-Type/Saira   (SIL Open Font License 1.1)
+Copyright 2020 The Saira Project Authors
+Lucide, los íconos del menú y de los botones: https://lucide.dev   (licencia ISC)
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+Las licencias completas están en app\ui\letra\LICENCIAS.txt
+
+
 IMÁGENES DE LOS AUTOS (app\datos\autos)
 Las imágenes las hizo McKay CarScan a partir de modelos 3D publicados en Sketchfab
 y uno en 3DExport.

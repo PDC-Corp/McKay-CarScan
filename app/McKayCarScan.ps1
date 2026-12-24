@@ -168,6 +168,7 @@ foreach ($n in $Navs) {
             'pgVivo' { Update-ListaVivo; $ui.svVivo.ScrollToTop() }
             'pgAjustes' { if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
         }
+        $s.BringIntoView()      # con la ventana baja, que el elegido no quede escondido
         Update-Logo
     })
 }
@@ -474,7 +475,7 @@ function Show-Resultado($rv) {
     $ui.txtResIco.Text = $nv.Icono; $ui.txtResIco.Foreground = New-Pincel $nv.Tinta
     # «Tiene problemas: revisalo con un mecánico antes de comprar»: lo primero va grande y el consejo, abajo
     $p = $rv.ResultadoTexto.Split([string[]]@(': '), 2, 'None')
-    $ui.txtResTitulo.Text = $p[0]
+    $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 20) { 640 } else { 400 }      # un título largo se queda con todo el renglón
     $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }
     $auto = @($(if ($rv.Auto.Reconocido) { $rv.Auto.Titulo } else { "$($rv.Marca) $($rv.AnioModelo)".Trim() }), $rv.Patente) | Where-Object { $_ }
     $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'REGISTRO DE AUTO VIRTUAL' } else { 'REGISTRO GUARDADO' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
@@ -698,7 +699,7 @@ $ui.btnGuardarModelo.Add_Click({
     if (-not $ui.cbMarca.SelectedItem -or -not $ui.cbModelo.SelectedItem) { return }
     Save-Modelo ([string]$ui.cbMarca.SelectedItem) ([string]$ui.cbModelo.SelectedItem) $ui.cbMotorModelo.SelectedItem.Tag ([string]$ui.cbForma.SelectedItem.Tag)
 })
-function ConvertTo-Png64($Elemento, [double]$Escala = 1) {
+function ConvertTo-Png64($Elemento, [double]$Escala = 1, [int]$Borde = 0) {
     try {
         $Elemento.UpdateLayout()
         $w = [int][Math]::Ceiling($Elemento.ActualWidth); $h = [int][Math]::Ceiling($Elemento.ActualHeight)
@@ -706,9 +707,9 @@ function ConvertTo-Png64($Elemento, [double]$Escala = 1) {
         # Se dibuja a través de un VisualBrush para que no salga corrido (el elemento no está en la esquina de la ventana)
         $dv = New-Object System.Windows.Media.DrawingVisual
         $dc = $dv.RenderOpen()
-        $dc.DrawRectangle((New-Pincel $Pal.SUR), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
-        $dc.DrawRectangle((New-Object System.Windows.Media.VisualBrush($Elemento)), $null, (New-Object System.Windows.Rect(0, 0, $w, $h)))
-        $dc.Close()
+        $dc.DrawRectangle((New-Pincel $Pal.SUR), $null, (New-Object System.Windows.Rect(0, 0, ($w + 2 * $Borde), ($h + 2 * $Borde))))
+        $dc.DrawRectangle((New-Object System.Windows.Media.VisualBrush($Elemento)), $null, (New-Object System.Windows.Rect($Borde, $Borde, $w, $h)))
+        $dc.Close(); $w += 2 * $Borde; $h += 2 * $Borde
         $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]($w * $Escala), [int]($h * $Escala), (96 * $Escala), (96 * $Escala), [System.Windows.Media.PixelFormats]::Pbgra32)
         $rtb.Render($dv)
         $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
@@ -825,7 +826,7 @@ function Get-PiezasInforme($rv) {
         if (-not $d) { continue }
         $b = New-Object System.Windows.Controls.Border; $b.Background = New-Pincel $Pal.SUR; $b.Padding = 6; $b.Width = 420; $b.Height = 320; $b.Child = $d
         $b.Measure((New-Object System.Windows.Size(420, 320))); $b.Arrange((New-Object System.Windows.Rect(0, 0, 420, 320)))
-        $x = ConvertTo-Png64 $b
+        $x = ConvertTo-Png64 $b 1.5
         if ($x) { $png += $x; $nombre += $(if ($p.Donde -and $p.Donde -notlike '*, *') { $p.Donde } else { $p.Titulo }) }
     }
     [pscustomobject]@{ Png = [string[]]$png; Nombres = [string[]]$nombre; Faltan = [Math]::Max(0, $l.Count - $png.Count) }
@@ -1295,7 +1296,7 @@ function Show-Manejo($r) {
         [System.Windows.Controls.Grid]::SetColumn($gr, 1); [void]$g.Children.Add($sp); [void]$g.Children.Add($gr); $b.Child = $g
         [void]$ui.ugManejo.Children.Add($b)
     }
-    $png = ConvertTo-Png64 $ui.ugManejo
+    $png = ConvertTo-Png64 $ui.ugManejo 1.5 22
     if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInformeManejo, $png) }
 }
 function Stop-Manejo {
@@ -1442,6 +1443,7 @@ function Update-PestanaAutos {
     } finally { $script:LlenandoAutos = $false }
     foreach ($n in 'cbArcaModelo', 'cbArcaAnio', 'cbArcaCarr', 'btnArcaExcel', 'ccArca') { $ui[$n].Visibility = if ($arca) { 'Visible' } else { 'Collapsed' } }
     $ui.cbArcaModelo.IsEnabled = [bool](Get-Opcion $ui.cbAutosMarca)
+    if ($arca -and -not $ui.cbArcaModelo.IsEnabled) { $ui.cbArcaModelo.Visibility = 'Collapsed' }      # sin marca no hay modelos para elegir
     $ui.svFotos.Visibility = if ($arca) { 'Collapsed' } else { 'Visible' }
     Update-Autos
 }
@@ -1651,7 +1653,7 @@ $ui.cbAutosMarca.Add_SelectionChanged({
     if ($ui.tabArca.IsChecked) {
         $script:LlenandoAutos = $true
         try { Set-Opciones $ui.cbArcaModelo $TodosModelos $(if (Get-Opcion $ui.cbAutosMarca) { [McKayCarScan.Catalogo]::Distintos('modelo', (Get-Opcion $ui.cbAutosMarca)) }) '' } finally { $script:LlenandoAutos = $false }
-        $ui.cbArcaModelo.IsEnabled = [bool](Get-Opcion $ui.cbAutosMarca)
+        $ui.cbArcaModelo.IsEnabled = [bool](Get-Opcion $ui.cbAutosMarca); $ui.cbArcaModelo.Visibility = if ($ui.cbArcaModelo.IsEnabled) { 'Visible' } else { 'Collapsed' }
     }
     Update-Autos
 })

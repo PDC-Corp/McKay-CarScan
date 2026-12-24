@@ -91,7 +91,10 @@ namespace McKayCarScan
         {
             foreach (var c in new List<Cartel>(carteles))
             {
-                c.Detalle.MaxHeight = 17 * Letra * renglones; if (!soloFallas || c.Falla) continue;
+                c.Detalle.MaxHeight = 17 * Letra * renglones;
+                // En un solo renglón entra el código, no la explicación: a medias no dice nada
+                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "^[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) c.Detalle.Visibility = Visibility.Collapsed; }
+                if (!soloFallas || c.Falla) continue;
                 Children.Remove(c.Caja); carteles.Remove(c); puntos.Add(new Punto { A = c.A, Color = c.Color });
             }
             InvalidateMeasure();
@@ -551,7 +554,7 @@ namespace McKayCarScan
             var l = Lugar(im, "c-direccion") ?? Lugar(im, "bateria");
             if (l != null) v.Resplandor(new Point(l[0], l[1]), 0.10, "#DCEFF7");
             Carroceria(v, im, false); v.AnchoCartel = 210;
-            if (l != null) v.Rotular(new Point(l[0], l[1]), "El adaptador va acá", "Abajo del volante, del lado del que maneja", "#FFFFFF", false, "", false);
+            if (l != null) v.Rotular(new Point(l[0], l[1]), "El adaptador va acá", "Abajo del volante,\ndel lado del que maneja", "#FFFFFF", false, "", false);
             return v;
         }
 
