@@ -205,15 +205,16 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="t_bd" Background="Transparent" CornerRadius="6" Height="32" Padding="12,0,10,0" Margin="0,0,0,1">
+            <Border x:Name="t_bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" Height="32" Padding="10.5,0,8.5,0" Margin="0,0,0,1">
               <ContentPresenter VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{HOV}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_bd" Property="Background" Value="{{BTN}}"/>
+                <Setter TargetName="t_bd" Property="Background" Value="{{NAVP}}"/>
+                <Setter TargetName="t_bd" Property="BorderBrush" Value="{{BTN}}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="{{BTNI}}"/>
+                <Setter Property="Foreground" Value="{{INK}}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>

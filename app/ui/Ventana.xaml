@@ -324,7 +324,7 @@
           <Border x:Name="bdPaso3" Width="24" Height="24" CornerRadius="12" BorderThickness="1.5"><TextBlock x:Name="icPaso3" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold"/></Border>
           <TextBlock x:Name="txtPaso3" Text="Una vuelta" FontSize="14.5" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" MinHeight="30">
           <TextBlock x:Name="txtTira" Foreground="{{INK2}}" FontSize="14.5" VerticalAlignment="Center"/>
           <Button x:Name="btnTira" Style="{StaticResource BtnSm}" Height="30" Margin="14,0,0,0" Visibility="Collapsed"/>
         </StackPanel>
