@@ -77,8 +77,23 @@ namespace McKayCarScan
             Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"caja-4? eje-206?");
             Ver("Berlingo diesel",R("","Citroën","Berlingo","2015","Diésel",""),"hdi");
             Ver("Ranger 2017 sin chasis",R("","Ford","Ranger","2017","Diésel","3.2 TDCi (Duratorq Puma)"),"ford-19s12?3 ranger-22");
-            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 correa-chevrolet?");
+            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-tracker-brazo-1518?2 gm-tracker-brazo-2020?2 gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 correa-chevrolet?");
             Ver("Corolla 2015",R("9BRBD3HE5F0250300","","","","Nafta",""),"takata-modelo-corolla?2");
+            Ver("Spin 2014",R("9BGJC7520EB150000","Chevrolet","Spin","","Nafta",""),"gm-agua-spin gm-bomba-spin");
+            Ver("Onix 2017",R("9BGKS48L0HG200000","Chevrolet","Onix","","Nafta",""),"gm-rele-onix");
+            Ver("Onix 2016 nada",R("9BGKS48L0GG200000","Chevrolet","Onix","","Nafta",""),"");
+            Ver("Stepway 2021 llave",R("8A15SRYEGML430000","Renault","Stepway","","Nafta",""),"renault-arranque-stepway");
+            Ver("Sandero 2021 fuera",R("8A15SRYE5ML470000","Renault","Sandero","","Nafta",""),"");
+            Ver("Duster 2018",R("93YHSR09EJJ200000","Renault","Duster","","Nafta",""),"renault-servofreno-duster");
+            Ver("Oroch 2019",R("93Y9SR5A3KJ700000","Renault","Oroch","","Nafta",""),"renault-airbag-oroch");
+            Ver("Captur 2017",R("93YRHAAA2HJ400000","","","","Nafta",""),"renault-capo-captur");
+            Ver("Kwid 2022",R("93YRBB003NJ500000","Renault","Kwid","","Nafta",""),"renault-kwid");
+            Ver("Golf 2016 resortes",R("3VWCP6AU5GM012345","Volkswagen","Golf","","Nafta",""),"vw-resortes-golf vw-16v?");
+            Ver("Tiida 2009",R("3N1BC1CD59K400000","","","","Nafta",""),"nissan-airbag-tiida");
+            Ver("Mondeo 2017 turbo",R("","Ford","Mondeo","2017","Nafta","2.0 EcoBoost (desde 2015)"),"ford-mondeo-mangueras?2 kuga");
+            Ver("Mondeo 2012 turbo",R("","Ford","Mondeo","2012","Nafta","2.0 EcoBoost"),"");
+            Ver("Voyage 2012",R("","Volkswagen","Voyage","2012","Nafta",""),"vw-takata-voyage?3 imotion?");
+            Ver("Versa 2021",R("","Nissan","Versa","2021","Nafta",""),"nissan-direccion-versa?2");
             Ver("Clio 2010 nada",R("","Renault","Clio","2010","Nafta",""),"");
             Ver("Nada",new Revision(),"");
             // Los dos límites de cada rango entran, y el número de al lado no
@@ -106,7 +121,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 43;
+            cuantos = 58;
             return mal;
         }
     }

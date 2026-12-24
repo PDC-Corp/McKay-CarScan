@@ -25,6 +25,7 @@ caja-4	Renault	Mégane	2.0 automático	2003	2011	sedan	^2\.0 16v	no
 cvt-fluence	Renault	Fluence	2.0 automático (CVT)	2010	2019	sedan	^2\.0 16v$	no
 cvt-sentra	Nissan	Sentra	automático (CVT)	2010	2020	sedan	.	no
 imotion	Volkswagen	Suran	1.6 I-Motion	2010	2019	hatchback	1\.6	no
+imotion	Volkswagen	Voyage	1.6 I-Motion	2010	2014	sedan	1\.6	no
 imotion	Volkswagen	Fox	1.6 I-Motion	2015	2018	hatchback	1\.6	no
 imotion	Volkswagen	Gol Trend	1.6 I-Motion	2016	2018	hatchback	1\.6	no
 imotion	Volkswagen	up!	1.0 I-Motion	2014	2019	hatchback	MPI	no
@@ -35,6 +36,7 @@ dualogic	Fiat	Siena	1.6 Dualogic, también Grand Siena	2010	2018	sedan	1\.6	no
 easytronic	Chevrolet	Corsa	1.8 Easytronic	2006	2012	hatchback	^1\.8	no
 easytronic	Chevrolet	Meriva	1.8 Easytronic	2007	2011	hatchback	^1\.8	no
 kuga	Ford	Kuga	2.0 turbo	2015	2020	suv	^2\.0 EcoBoost	si
+kuga	Ford	Mondeo	2.0 turbo	2015	2021	sedan	^2\.0 EcoBoost \(desde 2015\)	si
 thp	Peugeot	208	GT 1.6 turbo (THP)	2016	2020	hatchback	1\.6 THP	si
 thp	Peugeot	308	1.6 turbo (THP)	2009	2022	hatchback	1\.6 THP	si
 thp	Peugeot	408	1.6 turbo (THP)	2011	2021	sedan	1\.6 THP	si

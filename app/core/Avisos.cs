@@ -127,7 +127,7 @@ namespace McKayCarScan
                 if (NoEsSeguro(rv.Auto)) si.Add("el modelo es " + rv.Auto.Modelo);
                 if (anio == 0) si.Add("es de " + c.Anios);
                 if (c.SoloSi.Length > 0) si.Add(c.SoloSi);
-                r.Add(Nuevo(c, Junta(si), c.Rangos.Count == 0 ? "Es para este modelo y estos años. El aviso no publica los números de chasis: preguntá con el del auto." : rv.Vin.Length == 0 ? "Es para este modelo y estos años. Este auto no dijo su chasis: miralo en la cédula y preguntá." : "Es para este modelo y estos años. No tengo el chasis completo para compararlo: miralo en la cédula y preguntá.", c.Rangos.Count == 0 ? 2 : 3));
+                r.Add(Nuevo(c, Junta(si), c.Rangos.Count == 0 ? "Es para este modelo y estos años. El aviso no da números de chasis que sirvan para comparar: preguntá con el del auto." : rv.Vin.Length == 0 ? "Es para este modelo y estos años. Este auto no dijo su chasis: miralo en la cédula y preguntá." : "Es para este modelo y estos años. No tengo el chasis completo para compararlo: miralo en la cédula y preguntá.", c.Rangos.Count == 0 ? 2 : 3));
             }
             r.Sort(delegate(AvisoModelo a, AvisoModelo b) { return a.Orden != b.Orden ? a.Orden.CompareTo(b.Orden) : string.CompareOrdinal(a.Id, b.Id); });
             return r;
