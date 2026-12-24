@@ -64,7 +64,7 @@ hdi	Citroën	Berlingo	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 hdi	Peugeot	Partner	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 stilo	Fiat	Stilo	Todos	2002	2012	hatchback	.	si
 direccion	Peugeot	307	Todos	2001	2012	hatchback	.	si
-direccion	Citroën	C4	Todos (Lounge, Cactus y Picasso no)	2004	2015	hatchback	.	si
+direccion	Citroën	C4	Todos	2004	2015	hatchback	.	si
 eje-206	Peugeot	206	Todos	2001	2013	hatchback	.	si
 eje-206	Peugeot	207	Compact, todos	2006	2017	hatchback	.	no
 bmw	BMW	Serie 1	116d, 118d y 120d	2007	2014	hatchback	118d	si

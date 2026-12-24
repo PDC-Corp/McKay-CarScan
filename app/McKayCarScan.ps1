@@ -2296,6 +2296,7 @@ try {
     $visto = @(); foreach ($i in 1..86) { $visto += $script:FamaGrande; if (-not $ui.imgFama.Source -or -not $ui.txtFamaMirar.Text) { $malF += $script:FamaGrande }; Invoke-Clic $ui.btnFamaSigue }
     Test-Que ($malF.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 86 -and $script:FamaGrande -eq 'thp|Peugeot|208') "Con «Siguiente» se recorren las 86 $($malF -join ', ')"
     Show-FamaGrande 'kuga|Ford|Kuga'; Save-Captura '30f-fama-kuga'
+    $k = 0; foreach ($x in 'direccion|Peugeot|307', 'direccion|Citroën|C4', 'correa-ds|DS|3', 'mini|Mini|Cooper S') { $k++; Show-FamaGrande $x; Test-Que ($script:FamaGrande -eq $x -and $ui.txtFamaMirar.Text) "$($ui.txtFamaTitulo.Text): $($ui.txtFamaPie.Text) · $($ui.txtFamaCorta.Text)"; Save-Captura "30g$k-fama-nuevo" }
     Invoke-Clic $ui.btnFamaVolver; Test-Que ($ui.svFama.Visibility -eq 'Collapsed' -and $ui.gdFamaLista.Visibility -eq 'Visible') 'Vuelve a la lista'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
