@@ -79,8 +79,8 @@ LETRA E ÍCONOS (app\ui\letra)
 Saira: https://github.com/Omnibus-Type/Saira   (SIL Open Font License 1.1)
 Copyright 2020 The Saira Project Authors
 Lucide, los íconos del menú y de los botones: https://lucide.dev   (licencia ISC)
-Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
-All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+Copyright (c) 2026 Lucide Icons and Contributors
+Una parte sale de Feather: Copyright (c) 2013-present Cole Bemis (licencia MIT)
 Las licencias completas están en app\ui\letra\LICENCIAS.txt
 
 
