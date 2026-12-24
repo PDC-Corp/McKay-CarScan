@@ -163,7 +163,7 @@ namespace McKayCarScan
         public Tarea ManejoIniciar(string patente)
         {
             if (Obd == null) throw new Exception("Primero conectá el adaptador.");
-            var g = new Grabacion { EsVirtual = Obd.EsVirtual, EsRegistro = Obd.EsRegistro, EsSimulado = Obd.EsSimulado, Patente = patente ?? "", Auto = Ultima != null ? (Ultima.Marca + " " + Ultima.AnioModelo).Trim() : "" };
+            var g = new Grabacion { EsVirtual = Obd.EsVirtual, EsRegistro = Obd.EsRegistro, EsSimulado = Obd.EsSimulado, Patente = patente ?? "", Auto = Ultima != null ? Ultima.Auto.Reconocido ? Ultima.Auto.Titulo : (Ultima.Marca + " " + Ultima.AnioModelo).Trim() : "" };
             Manejo = g;
             var pids = new List<int>();
             foreach (int p in AnalizadorManejo.PidsGrabados) if (Obd.Soporta(p)) pids.Add(p);

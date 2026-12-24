@@ -16,7 +16,7 @@ namespace McKayCarScan
     public class Vista : Panel
     {
         class Capa { public Image Img; public Rect R; }
-        class Cartel { public Point A; public StackPanel Caja; public TextBlock Nombre, Detalle; public string Color; public bool Falla, Izq; public double Y, Medio, Borde; public Size Tam; }
+        class Cartel { public Point A; public StackPanel Caja; public TextBlock Nombre, Detalle; public string Color; public bool Falla, Izq, Va = true; public double Y, Medio, Borde; public Size Tam; }
         class Brillo { public Point C; public double R; public string Color; }
         class Punto { public Point A; public string Color, Numero; public bool Lleno; }
 
@@ -75,15 +75,18 @@ namespace McKayCarScan
         public void Cable(Point a, Point b) { cables.Add(new[] { a, b }); }
 
         // Un cartel con su guía hasta el punto. grande: el nombre va en letra grande (los km)
-        public void Rotular(Point a, string nombre, string detalle, string color, bool falla, string cuenta, bool grande)
+        public void Rotular(Point a, string nombre, string detalle, string color, bool falla, string cuenta, bool grande) { Rotular(a, nombre, detalle, color, falla, cuenta, grande, 0); }
+        // mas: cuántas cosas más hay de lo mismo (se leen pasando el mouse y en la lista)
+        public void Rotular(Point a, string nombre, string detalle, string color, bool falla, string cuenta, bool grande, int mas)
         {
             var n = new TextBlock { Text = nombre, FontSize = (grande ? 19 : 14.5) * Letra, FontWeight = FontWeights.SemiBold, FontFamily = Paleta.Letra, Foreground = Paleta.P(falla ? color : Paleta.Texto), TextWrapping = TextWrapping.Wrap };
-            var d = new TextBlock { Text = detalle, FontSize = 13 * Letra, FontFamily = Paleta.Letra, Foreground = Paleta.P(Paleta.Mudo), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, LineHeight = 17 * Letra, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = 51 * Letra };
+            var d = new TextBlock { Text = detalle, FontSize = 13 * Letra, FontFamily = Paleta.Letra, Foreground = Paleta.P(Paleta.Mudo), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, LineHeight = 17 * Letra, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = (falla ? 68 : 51) * Letra };
             if (detalle.Length == 0) d.Visibility = Visibility.Collapsed;
             var s = new StackPanel(); s.Children.Add(n); s.Children.Add(d);
+            if (mas > 0) s.Children.Add(new TextBlock { Text = "y " + mas + " más", FontSize = 13 * Letra, FontFamily = Paleta.Letra, Foreground = Paleta.P(Paleta.Suave) });
             if (!string.IsNullOrEmpty(cuenta)) s.ToolTip = cuenta;
             SetZIndex(s, 6); Children.Add(s);
-            carteles.Add(new Cartel { A = a, Caja = s, Nombre = n, Detalle = d, Color = color, Falla = falla });
+            hecho = Size.Empty; carteles.Add(new Cartel { A = a, Caja = s, Nombre = n, Detalle = d, Color = color, Falla = falla });
         }
 
         // Para cuando hay poco alto (el informe con muchas fallas): menos renglones por cartel y, si hace falta, solo los de lo que falla
@@ -93,11 +96,11 @@ namespace McKayCarScan
             {
                 c.Detalle.MaxHeight = 17 * Letra * renglones;
                 // En un solo renglón entra el código, no la explicación: a medias no dice nada
-                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "^[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) c.Detalle.Visibility = Visibility.Collapsed; }
+                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) c.Detalle.Visibility = Visibility.Collapsed; }
                 if (!soloFallas || c.Falla) continue;
                 Children.Remove(c.Caja); carteles.Remove(c); puntos.Add(new Punto { A = c.A, Color = c.Color });
             }
-            InvalidateMeasure();
+            hecho = Size.Empty; InvalidateMeasure();
         }
 
         // ---- Dónde va cada cosa -------------------------------------------------------------------------------
@@ -109,12 +112,19 @@ namespace McKayCarScan
         void Ubicar(Size s)
         {
             var k = contorno.Cuerpo; double forma = k.Width / (k.Height * prop);       // ancho / alto del dibujo
+            double borde = Math.Max(s.Height * Aire, puntos.Exists(delegate(Punto p) { return !string.IsNullOrEmpty(p.Numero); }) ? 15 : puntos.Count + carteles.Count > 0 ? 10 : 3);
+            double alto = Math.Max(20, s.Height - 2 * borde), tope = Math.Min(s.Width, alto * forma), cw = AnchoCartel * Letra;
+            foreach (var c in carteles) { c.Caja.Measure(new Size(cw, 400)); c.Tam = c.Caja.DesiredSize; c.Medio = c.Nombre.FontSize * 0.66; c.Va = true; }
             conCarteles = carteles.Count > 0 && s.Width >= Angosto;
-            double borde = Math.Max(s.Height * Aire, puntos.Exists(delegate(Punto p) { return !string.IsNullOrEmpty(p.Numero); }) ? 15 : puntos.Count + carteles.Count > 0 ? 10 : 3), alto = Math.Max(20, s.Height - 2 * borde), tope = Math.Min(s.Width, alto * forma);
-            if (!conCarteles) { Marco(s, tope, 0); foreach (var c in carteles) c.Caja.Measure(new Size(AnchoCartel * Letra, 400)); return; }
-            double cw = AnchoCartel * Letra;
-            foreach (var c in carteles) { c.Caja.Measure(new Size(cw, 400)); c.Tam = c.Caja.DesiredSize; c.Medio = c.Nombre.FontSize * 0.66; }
-            var orden = new List<Cartel>(carteles); orden.Sort(delegate(Cartel a, Cartel b) { return a.A.X.CompareTo(b.A.X); });
+            if (conCarteles && Probar(s, carteles, tope, 0.42)) return;
+            // Sin lugar para todos, primero se callan los que están bien: de esos queda el punto
+            var fallan = carteles.FindAll(delegate(Cartel c) { return c.Falla; });
+            if (conCarteles && fallan.Count > 0 && fallan.Count < carteles.Count) { foreach (var c in carteles) c.Va = c.Falla; if (Probar(s, fallan, tope, 0.3)) return; }
+            conCarteles = false; izq = new List<Cartel>(); der = new List<Cartel>(); Marco(s, tope, 0);      // ni así: queda el dibujo con los puntos
+        }
+        bool Probar(Size s, List<Cartel> lista, double tope, double minimo)
+        {
+            var k = contorno.Cuerpo; var orden = new List<Cartel>(lista); orden.Sort(delegate(Cartel a, Cartel b) { return a.A.X.CompareTo(b.A.X); });
             izq = new List<Cartel>(); der = new List<Cartel>(); double medio = k.X + k.Width * 0.5;
             foreach (var c in orden) if (c.A.X < medio) izq.Add(c); else der.Add(c);
             // Repartidos: si de un lado hay muchos más, los del medio cruzan
@@ -122,22 +132,24 @@ namespace McKayCarScan
             while (der.Count > izq.Count + 1 && der.Count > 2) { izq.Add(der[0]); der.RemoveAt(0); }
             foreach (var c in izq) c.Izq = true; foreach (var c in der) c.Izq = false;
             Comparison<Cartel> porAlto = delegate(Cartel a, Cartel b) { return a.A.Y.CompareTo(b.A.Y); }; izq.Sort(porAlto); der.Sort(porAlto);
-            foreach (var c in carteles) { c.Nombre.TextAlignment = c.Detalle.TextAlignment = c.Izq ? TextAlignment.Right : TextAlignment.Left; }
-            for (double w = tope; w > 120; w *= 0.975)
+            foreach (var c in lista) { c.Nombre.TextAlignment = c.Detalle.TextAlignment = c.Izq ? TextAlignment.Right : TextAlignment.Left; if (c.Caja.Children.Count > 2) ((TextBlock)c.Caja.Children[2]).TextAlignment = c.Nombre.TextAlignment; }
+            for (double w = tope; w > Math.Max(120, tope * minimo); w *= 0.975)
                 foreach (double corre in new[] { 0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0 })
                 {
                     Marco(s, w, corre);
-                    if (Entran(izq, s, true) && Entran(der, s, false)) return;
+                    if (Entran(izq, s, true) && Entran(der, s, false)) return true;
                 }
-            conCarteles = false; Marco(s, tope, 0);      // no hay forma de que entren: queda el dibujo con los puntos
+            return false;
         }
+        // ¿Se leen los carteles con este tamaño? Si no, la ventana los pone abajo, en una fila
+        public bool Cabe(double ancho, double alto) { var s = new Size(ancho, alto); Ubicar(s); hecho = Size.Empty; InvalidateMeasure(); return conCarteles && !carteles.Exists(delegate(Cartel c) { return !c.Va; }); }
 
         // Con el tamaño ya elegido, se prueba en qué orden van los carteles de cada lado para que las guías no se crucen
         void SinCruces(Size s, bool izquierda)
         {
-            var l = izquierda ? izq : der; if (l.Count < 2 || l.Count > 6) return;
-            var mejor = new List<Cartel>(l); double menos = Enredo(l); if (menos < 1) return;
-            foreach (var o in Ordenes(l)) { if (!Entran(o, s, izquierda)) continue; double e = Enredo(o); if (e < menos - 0.01) { menos = e; mejor = o; } }
+            var l = izquierda ? izq : der; if (l.Count < 2) return;
+            var mejor = new List<Cartel>(l); double menos = Enredo(l); if (menos < 0.8) return;
+            foreach (var o in l.Count < 6 ? Ordenes(l) : Cambios(l)) { if (!Entran(o, s, izquierda)) continue; double e = Enredo(o); if (e < menos - 0.01) { menos = e; mejor = o; } }
             if (izquierda) izq = mejor; else der = mejor;
             Entran(mejor, s, izquierda);
         }
@@ -146,6 +158,8 @@ namespace McKayCarScan
             if (l.Count < 2) { yield return new List<Cartel>(l); yield break; }
             for (int i = 0; i < l.Count; i++) { var r = new List<Cartel>(l); r.RemoveAt(i); foreach (var o in Ordenes(r)) { o.Insert(0, l[i]); yield return o; } }
         }
+        // Con muchos carteles son demasiados órdenes: solo se prueba cambiar dos de lugar
+        static IEnumerable<List<Cartel>> Cambios(List<Cartel> l) { for (int i = 0; i < l.Count; i++) for (int k = i + 1; k < l.Count; k++) { var r = new List<Cartel>(l); r[i] = l[k]; r[k] = l[i]; yield return r; } }
         // Cada cruce entre dos guías vale 10; una guía que pasa por arriba del punto de otra, 3; y un poco por el largo, para elegir la más corta
         double Enredo(List<Cartel> l)
         {
@@ -157,6 +171,16 @@ namespace McKayCarScan
                 {
                     if (k > i) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) if (Cruza(g[i][a], g[i][a + 1], g[k][b], g[k][b + 1])) e += 10;
                     if (k != i) for (int a = 0; a < 2; a++) if (Lejos(g[k][2], g[i][a], g[i][a + 1]) < 9) e += 3;
+                }
+                foreach (var p in puntos) for (int a = 0; a < 2; a++) if (Lejos(En(p.A), g[i][a], g[i][a + 1]) < 13 && Lejos(En(p.A), g[i][2], g[i][2]) > 13) e += 3;
+                // Por arriba de otra pieza molesta según cuánto la cruza (la carrocería, que ocupa todo, no cuenta)
+                foreach (var p in capas)
+                {
+                    if (p.R.Width > 0.9) continue;
+                    var r = new Rect(marco.X + (p.R.X + p.R.Width * 0.15) * marco.Width, marco.Y + (p.R.Y + p.R.Height * 0.2) * marco.Height, p.R.Width * 0.7 * marco.Width, p.R.Height * 0.6 * marco.Height);
+                    if (r.Contains(g[i][2])) continue;
+                    int dentro = 0; for (int a = 0; a < 2; a++) for (int q = 0; q <= 12; q++) if (r.Contains(new Point(g[i][a].X + (g[i][a + 1].X - g[i][a].X) * q / 12, g[i][a].Y + (g[i][a + 1].Y - g[i][a].Y) * q / 12))) dentro++;
+                    e += dentro * 0.35;
                 }
             }
             return e;
@@ -188,7 +212,8 @@ namespace McKayCarScan
             foreach (double sube in izquierda ? new[] { 0, -0.10, -0.20, -0.30, -0.40, 0.12, 0.25 } : new[] { 0, 0.10, -0.12, 0.20, -0.22, 0.30, -0.32 })
             {
                 Alturas(l, s, sube * s.Height);
-                bool bien = true;
+                bool bien = true; for (int i = 0; i + 1 < l.Count; i++) if (l[i].Y + l[i].Tam.Height > l[i + 1].Y + 1) bien = false;
+                if (!bien) continue;
                 foreach (var c in l)
                 {
                     double b = contorno.Borde((c.Y - 4 - marco.Y) / marco.Height, (c.Y + c.Tam.Height + 4 - marco.Y) / marco.Height, izquierda), aire = 24;
@@ -214,8 +239,8 @@ namespace McKayCarScan
 
         protected override Size MeasureOverride(Size a)
         {
-            double w = double.IsInfinity(a.Width) ? 800 : a.Width, h = double.IsInfinity(a.Height) ? w * prop : a.Height; hecho = new Size(w, h);
-            Acomodar(hecho);
+            double w = double.IsInfinity(a.Width) ? 800 : a.Width, h = double.IsInfinity(a.Height) ? w * prop : a.Height; var pide = new Size(w, h);
+            if (pide != hecho) { hecho = pide; Acomodar(hecho); }
             foreach (var c in capas) c.Img.Measure(new Size(c.R.Width * marco.Width, c.R.Height * marco.Height));
             rayas.Measure(hecho); return hecho;
         }
@@ -224,7 +249,7 @@ namespace McKayCarScan
         {
             if (Math.Abs(f.Width - hecho.Width) > 0.5 || Math.Abs(f.Height - hecho.Height) > 0.5) { hecho = f; Acomodar(f); }
             foreach (var c in capas) c.Img.Arrange(new Rect(marco.X + c.R.X * marco.Width, marco.Y + c.R.Y * marco.Height, c.R.Width * marco.Width, c.R.Height * marco.Height));
-            foreach (var c in carteles) c.Caja.Arrange(conCarteles ? new Rect(c.Izq ? c.Borde - c.Tam.Width : c.Borde, c.Y, c.Tam.Width, c.Tam.Height) : new Rect(-4000, -4000, c.Caja.DesiredSize.Width, c.Caja.DesiredSize.Height));
+            foreach (var c in carteles) c.Caja.Arrange(conCarteles && c.Va ? new Rect(c.Izq ? c.Borde - c.Tam.Width : c.Borde, c.Y, c.Tam.Width, c.Tam.Height) : new Rect(-4000, -4000, c.Caja.DesiredSize.Width, c.Caja.DesiredSize.Height));
             rayas.Arrange(new Rect(f)); rayas.InvalidateVisual(); InvalidateVisual();
             return f;
         }
@@ -247,7 +272,7 @@ namespace McKayCarScan
             foreach (var b in brillos)
             {
                 var g = new RadialGradientBrush { GradientStops = { new GradientStop(Paleta.C(b.Color, 0.36), 0), new GradientStop(Paleta.C(b.Color, 0.13), 0.5), new GradientStop(Paleta.C(b.Color, 0), 1) } }; g.Freeze();
-                double r = b.R * marco.Width; dc.DrawEllipse(g, null, En(b.C), r, r * 0.8);
+                double r = Math.Min(b.R * marco.Width, Math.Max(30, Math.Min(RenderSize.Width * 0.46, RenderSize.Height * 0.56))); dc.DrawEllipse(g, null, En(b.C), r, r * 0.8);
             }
             dc.Pop(); dc.Pop();
         }
@@ -268,6 +293,7 @@ namespace McKayCarScan
             if (conCarteles)
                 foreach (var c in carteles)
                 {
+                    if (!c.Va) continue;
                     var k = Guia(c); var g = new StreamGeometry(); using (var q = g.Open()) { q.BeginFigure(k[0], false, false); q.LineTo(k[1], true, true); q.LineTo(k[2], true, true); } g.Freeze();
                     dc.DrawGeometry(null, new Pen(Paleta.P(c.Falla ? c.Color : "#CFE3EC", c.Falla ? 0.95 : 0.55), 1.2) { LineJoin = PenLineJoin.Round }, g);
                 }
@@ -390,89 +416,161 @@ namespace McKayCarScan
             return null;
         }
 
-        // Todo lo que se sabe de una zona, en dos renglones
-        class Dato { public string Zona, Nivel, Nombre, Detalle, Largo; public Point A; public bool Hay; }
+        // Un cartel: de qué habla, con qué nivel, y dónde apoya la guía
+        class Dato { public string Nivel = "", Nombre = "", Detalle = "", Largo = "", Lugar = ""; public int Mas; public PiezaVista Pieza; }
+        const string LuzFalla = "Luz de falla prendida";
+        static string CodigoEn(string s) { var m = System.Text.RegularExpressions.Regex.Match(s, "[PCBU][0-9A-F]{4}"); return m.Success ? m.Value : ""; }
 
         public static Vista Resultado(string id, Revision rv, bool foto, double letra)
         {
             var im = Imagenes.Buscar(id); var v = Nueva(im, foto); if (v == null) return null;
             v.Letra = letra;
-            var zonas = Resumen.Zonas(rv); var piezas = Piezas.Ver(rv); var datos = new Dictionary<string, Dato>(); var orden = new List<string>();
-            foreach (var z in zonas) { datos[z.Id] = new Dato { Zona = z.Id, Nivel = z.Nivel, Nombre = Cortos[z.Id], Detalle = z.Nivel == "ok" ? "Sin fallas" : Corto(z.Detalle), Largo = z.Detalle }; orden.Add(z.Id); }
-            // Las piezas de cada zona: se dibuja la peor de cada lugar
-            var enLugar = new Dictionary<string, PiezaVista>(); var usadas = new List<string>(); int hueco = 0;
+            var zonas = Resumen.Zonas(rv); var piezas = Piezas.Ver(rv); var orden = new List<string>(); var porZona = new Dictionary<string, ZonaAuto>();
+            foreach (var z in zonas) { porZona[z.Id] = z; orden.Add(z.Id); }
+            // Las piezas de cada zona, y en qué lugar del auto se dibuja cada una: en cada lugar, la peor
+            var enLugar = new Dictionary<string, PiezaVista>(); var dondeQuedo = new Dictionary<PiezaVista, string>(); int hueco = 0;
+            var fallan = new Dictionary<string, List<PiezaVista>>(); var bien = new Dictionary<string, PiezaVista>(); string dicho = ""; var codigos = new List<string>();
             foreach (var p in piezas)       // vienen ordenadas: primero las que fallan
             {
                 string[] q; if (!Donde.TryGetValue(p.Id, out q)) continue;
                 string lugar = q[1];
                 if (lugar == "+") { if (p.Nivel == "ok" || !p.HayImagen) lugar = ""; else if (hueco < Huecos.Length) lugar = Huecos[hueco++]; else lugar = ""; }
-                if (lugar.Length > 0 && !enLugar.ContainsKey(lugar)) enLugar[lugar] = p;
-                Dato d;
-                if (!datos.TryGetValue(q[0], out d)) { d = new Dato { Zona = q[0], Nivel = "", Nombre = Cortos[q[0]], Detalle = "", Largo = "" }; datos[q[0]] = d; orden.Add(q[0]); }
-                // Si el auto nombró una parte («cilindro 2»), el cartel dice esa y no solo «luz de falla prendida», que ya está arriba y en la lista
-                bool precisa = p.Nivel == "atencion" && d.Nivel == "problema" && p.HayImagen && !usadas.Contains(q[0]);
-                if (Peso(p.Nivel) > Peso(d.Nivel) || precisa || (p.Nivel == d.Nivel && !usadas.Contains(q[0]) && p.Nivel != "ok"))
+                if (lugar.Length > 0 && !enLugar.ContainsKey(lugar)) { enLugar[lugar] = p; dondeQuedo[p] = lugar; }
+                if (!porZona.ContainsKey(q[0]) && !orden.Contains(q[0])) orden.Add(q[0]);
+                if (p.Nivel == "ok") { if (!bien.ContainsKey(q[0])) bien[q[0]] = p; continue; }
+                if (!fallan.ContainsKey(q[0])) fallan[q[0]] = new List<PiezaVista>(); fallan[q[0]].Add(p);
+                dicho += "\n" + string.Join("\n", p.Dice.ToArray()).ToLower(Es); codigos.AddRange(p.Codigos);
+            }
+            var datos = new List<Dato>();
+            foreach (var zona in orden)
+            {
+                ZonaAuto z; porZona.TryGetValue(zona, out z); List<PiezaVista> pz; if (!fallan.TryGetValue(zona, out pz)) pz = new List<PiezaVista>();
+                // Lo que el auto dijo de esta zona y no nombra ninguna de las piezas
+                var sueltos = new List<Motivo>(); bool luz = false;
+                if (z != null) foreach (var m in z.Motivos)
                 {
-                    string antes = d.Largo; usadas.Add(q[0]); d.Nivel = p.Nivel;
-                    if (p.Nivel != "ok") { d.Nombre = Titulo(p); d.Detalle = p.Dice.Count > 0 ? Corto(p.Dice[0]) : d.Detalle; d.Largo = string.Join("\n", p.Dice.ToArray()) + (precisa && antes.Length > 0 ? "\n" + antes : ""); }
-                    else { d.Detalle = "Sin fallas"; d.Largo = string.Join("\n", p.Dice.ToArray()); }
+                    if (m.Texto == LuzFalla) { luz = true; continue; }
+                    string c = CodigoEn(m.Texto), t = m.Texto.Replace(" no pasa su autochequeo", "").ToLower(Es);
+                    if (c.Length > 0 ? codigos.Contains(c) : dicho.IndexOf(t, StringComparison.Ordinal) >= 0 || t.StartsWith("fallas de encendido en el cilindro", StringComparison.Ordinal) && dicho.IndexOf("de encendido", StringComparison.Ordinal) >= 0) continue;
+                    sueltos.Add(m);
                 }
+                sueltos.Sort(delegate(Motivo a, Motivo b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
+                int pesoP = pz.Count > 0 ? Peso(pz[0].Nivel) : 0; string todo = "";
+                foreach (var p in pz) foreach (var s in p.Dice) todo += (todo.Length > 0 ? "\n" : "") + s;
+                foreach (var m in sueltos) todo += (todo.Length > 0 ? "\n" : "") + m.Texto;
+                if (luz) todo += (todo.Length > 0 ? "\n" : "") + LuzFalla;
+                // Lo más grave va siempre a la vista: si no es de una pieza dibujada, tiene su propio cartel
+                bool propio = sueltos.Count > 0 && Peso(sueltos[0].Nivel) > pesoP;
+                if (propio) { var d = DeMotivo(z, sueltos[0]); d.Mas = sueltos.Count - 1; d.Largo = todo; datos.Add(d); }
+                if (pz.Count > 0) datos.Add(new Dato { Nivel = pz[0].Nivel, Nombre = Titulo(pz[0]), Detalle = pz[0].Dice.Count > 0 ? Corto(pz[0].Dice[0]) : "", Largo = todo, Mas = pz.Count - 1 + (propio ? 0 : sueltos.Count), Pieza = pz[0], Lugar = zona });
+                else if (!propio && luz) datos.Add(new Dato { Nivel = "problema", Nombre = Cortos[zona], Detalle = LuzFalla, Largo = z.Detalle, Lugar = zona });
+                else if (!propio && sueltos.Count == 0 && z != null && z.Nivel == "ok") datos.Add(DeBien(rv, z, bien.ContainsKey(zona) ? bien[zona] : null));
+                else if (z == null && bien.ContainsKey(zona)) datos.Add(new Dato { Nivel = "ok", Nombre = zona == "tablero" ? "Km del tablero" : Cortos[zona], Detalle = zona == "tablero" ? "Los km coinciden" : "Sin fallas", Largo = string.Join("\n", bien[zona].Dice.ToArray()), Pieza = bien[zona], Lugar = zona });
             }
             // Lo medido, con su número
-            foreach (var x in rv.Instantaneos) if (x.Pid == 0x05 && datos.ContainsKey("refrigeracion") && datos["refrigeracion"].Nivel == "ok") datos["refrigeracion"].Detalle = string.Format(Es, "{0:N0} °C, normal", x.Valor);
-            if (datos["bateria"].Nivel == "ok" && !double.IsNaN(rv.TensionBateria)) datos["bateria"].Detalle = string.Format(Es, "{0:N1} V, bien", rv.TensionBateria);
-            // Si lo que falla en el motor es solo la temperatura, ya lo dice el cartel de la refrigeración
-            if (datos.ContainsKey("refrigeracion") && Peso(datos["refrigeracion"].Nivel) > 1 && !usadas.Contains("motor") && datos["motor"].Largo.IndexOf('·') < 0 && datos["motor"].Largo.StartsWith("Motor", StringComparison.Ordinal)) orden.Remove("motor");
+            foreach (var d in datos)
+            {
+                if (d.Nivel != "ok") continue;
+                if (d.Lugar == "refrigeracion") foreach (var x in rv.Instantaneos) if (x.Pid == 0x05) d.Detalle = string.Format(Es, "{0:N0} °C, normal", x.Valor);
+                if (d.Lugar == "bateria" && !double.IsNaN(rv.TensionBateria)) d.Detalle = string.Format(Es, "{0:N1} V, bien", rv.TensionBateria);
+            }
 
+            var apoyo = new Dictionary<string, Point>();
             if (!foto && im.Lugares.Count > 0)
             {
                 var poner = new List<string>(); foreach (var x in new[] { "c-frenos", "frenos" }) if (enLugar.ContainsKey(x)) poner.Add(x);
                 foreach (var x in Siempre) poner.Add(x);
                 foreach (var x in new[] { "red", "airbag", "c-tablero", "c-direccion", "c-carroceria", "c-motor" }) if (enLugar.ContainsKey(x)) poner.Add(x);
-                foreach (var x in poner) PonerPieza(v, im, rv, x, enLugar.ContainsKey(x) ? enLugar[x] : null, datos);
+                foreach (var x in poner) PonerPieza(v, im, rv, x, enLugar.ContainsKey(x) ? enLugar[x] : null, apoyo);
+                // No se sabe qué motor es: en vez de inventar uno, se muestra su computadora, que es la que habló
+                if (!apoyo.ContainsKey("motor") && !apoyo.ContainsKey("c-motor"))
+                {
+                    var d = datos.Find(delegate(Dato x) { return x.Lugar == "motor"; }); var l = Lugar(im, "c-motor"); Point? parte;
+                    if (d != null && l != null)
+                    {
+                        var s = Dibujos.PiezaConLuz("ecu", new List<ParteVista> { new ParteVista { Id = "todo", Nivel = d.Nivel } }, out parte);
+                        if (Peso(d.Nivel) > 1) v.Resplandor(new Point(l[0], l[1]), Math.Max(0.055, l[2]), Paleta.Nivel(d.Nivel));
+                        if (s != null) { var r = v.Pieza(s, l, 1.4, d.Nombre + ": " + d.Largo); apoyo["motor"] = parte.HasValue ? new Point(r.X + parte.Value.X * r.Width, r.Y + parte.Value.Y * r.Height) : new Point(l[0], l[1]); v.Encendidas++; }
+                    }
+                }
             }
             Carroceria(v, im, foto);
-            foreach (var z in orden)
+            datos.Sort(delegate(Dato a, Dato b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
+            foreach (var d in datos)
             {
-                var d = datos[z]; if (Peso(d.Nivel) == 0) continue;
-                if (!d.Hay) { var l = Lugar(im, z == "tablero" ? "c-tablero" : z == "refrigeracion" ? "refrigeracion" : z); if (l == null) l = Lugar(im, z == "tablero" ? "airbag" : "motor"); if (l == null) continue; d.A = new Point(l[0], l[1]); }
-                v.Rotular(d.A, d.Nombre, d.Detalle, Paleta.Nivel(d.Nivel), Peso(d.Nivel) > 1, d.Largo, false);
+                Point a; string donde = ""; double[] l;
+                if (d.Pieza != null && dondeQuedo.ContainsKey(d.Pieza)) donde = dondeQuedo[d.Pieza];
+                if (donde.Length == 0 || !apoyo.TryGetValue(donde, out a))
+                {
+                    donde = d.Lugar == "tablero" ? "c-tablero" : d.Lugar;
+                    bool hay = apoyo.TryGetValue(donde, out a);
+                    if (!hay || d.Pieza == null && Peso(d.Nivel) > 1)
+                    {
+                        l = Lugar(im, donde) ?? Lugar(im, "motor"); if (l == null) continue;
+                        // Al lado de una pieza que ya tiene su guía, la de la zona apoya un poco más allá
+                        if (!hay) a = new Point(l[0], l[1]); else if (datos.Exists(delegate(Dato x) { return x != d && x.Pieza != null && dondeQuedo.ContainsKey(x.Pieza) && dondeQuedo[x.Pieza] == donde; })) a = new Point(l[0] - l[2] * 0.27, l[1] + l[2] * 0.12);
+                        if (Peso(d.Nivel) > 1 && !foto) v.Resplandor(a, 0.06, Paleta.Nivel(d.Nivel));
+                    }
+                }
+                v.Rotular(a, d.Nombre, d.Detalle, Paleta.Nivel(d.Nivel), Peso(d.Nivel) > 1, d.Largo, false, d.Mas);
             }
             return v;
         }
 
-        static void PonerPieza(Vista v, AutoImagen im, Revision rv, string lugar, PiezaVista p, Dictionary<string, Dato> datos)
+        // «Frenos (ABS): C0044 Título» o «P0171 Título»: el cartel lleva el nombre de la computadora que avisó
+        static Dato DeMotivo(ZonaAuto z, Motivo m)
         {
-            var l = Lugar(im, lugar); if (l == null) return;
-            double mas = 1; string zona = lugar;
-            if (p != null) { var q = Donde[p.Id]; mas = double.Parse(q[2], CultureInfo.InvariantCulture); zona = q[0]; }
-            Dato d; datos.TryGetValue(zona, out d);
-            string nombre = p != null && p.HayImagen ? p.Imagen : lugar == "motor" ? Piezas.MotorDe(rv) : lugar == "escape" ? Piezas.EscapeDe(rv) : lugar == "frenos" || lugar.StartsWith("c-", StringComparison.Ordinal) || lugar == "red" ? "" : lugar;
-            Point? parte = null; BitmapSource s = null;
-            if (nombre.Length > 0)
+            var d = new Dato { Nivel = m.Nivel, Nombre = Cortos[z.Id], Lugar = z.Id, Detalle = m.Texto };
+            var r = System.Text.RegularExpressions.Regex.Match(m.Texto, "^(?:([^:]{3,30}): )?([PCBU][0-9A-F]{4}) ?(.*)$");
+            if (r.Success)
             {
-                bool pinta = p != null && p.HayImagen;
-                s = Dibujos.PiezaConLuz(nombre, pinta ? p.Partes : null, out parte);
+                string quien = r.Groups[1].Value.Replace(" (ABS)", ""); d.Detalle = r.Groups[2].Value + (r.Groups[3].Length > 0 ? " · " + r.Groups[3].Value : "");
+                if (quien.Length > 0) { d.Nombre = quien; string l = LugarDe(quien); if (z.Id == "red" || quien.StartsWith("Direcc", StringComparison.Ordinal)) d.Lugar = l; }
             }
-            bool falla = p != null && Peso(p.Nivel) > 1 || p == null && d != null && Peso(d.Nivel) > 1 && zona == lugar;
-            string nivel = p != null ? p.Nivel : d != null ? d.Nivel : "";
-            double w = l[2] * mas, h = w * 0.78 * 16 / 9; var c = new Point(l[0], l[1]);
-            var a = parte.HasValue ? new Point(c.X - w / 2 + parte.Value.X * w, c.Y - h / 2 + parte.Value.Y * h) : c;
-            if (falla) v.Resplandor(a, Math.Max(0.055, w * 0.55), Paleta.Nivel(nivel));
-            if (s != null) v.Pieza(s, l, mas, d == null || Peso(d.Nivel) == 0 ? "" : d.Nombre + ": " + d.Largo);
-            if (parte.HasValue) v.Encendidas++;
-            // El cartel de la zona señala la parte que falla (o la primera que dio bien)
-            if (d != null && (!d.Hay || falla && Peso(nivel) == Peso(d.Nivel)) && (p == null || Peso(p.Nivel) == Peso(d.Nivel))) { d.A = a; d.Hay = true; }
+            return d;
+        }
+        // Una zona que contestó sin fallas. Los frenos y la dirección van juntos: se nombra solo la que contestó
+        static Dato DeBien(Revision rv, ZonaAuto z, PiezaVista p)
+        {
+            var d = new Dato { Nivel = "ok", Nombre = Cortos[z.Id], Detalle = "Sin fallas", Largo = z.Detalle, Lugar = z.Id, Pieza = p };
+            if (z.Id == "frenos" && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == "frenos" && m.Estado == "ok"; })) { d.Nombre = "Dirección"; if (p == null) d.Lugar = "c-direccion"; }
+            return d;
         }
 
-        static string Titulo(PiezaVista p) { string d = p.Donde; return d.Length > 0 && d.IndexOf(',') < 0 && d.Length <= 26 ? (d.StartsWith("Cilindro", StringComparison.Ordinal) ? "Motor, " + d.ToLowerInvariant() : d) : p.Id == "motor" ? "Motor" : p.Titulo; }
-        // «P0420 · Título del código (guardado)» -> sin lo del paréntesis del final; de una lista, lo primero
+        static void PonerPieza(Vista v, AutoImagen im, Revision rv, string lugar, PiezaVista p, Dictionary<string, Point> apoyo)
+        {
+            var l = Lugar(im, lugar); if (l == null) return;
+            double mas = 1; if (p != null) mas = double.Parse(Donde[p.Id][2], CultureInfo.InvariantCulture);
+            string nombre = p != null && p.HayImagen ? p.Imagen : lugar == "motor" ? Piezas.MotorDe(rv) : lugar == "escape" ? Piezas.EscapeDe(rv) : lugar == "frenos" || lugar.StartsWith("c-", StringComparison.Ordinal) || lugar == "red" ? "" : lugar;
+            Point? parte = null; BitmapSource s = nombre.Length > 0 ? Dibujos.PiezaConLuz(nombre, p != null && p.HayImagen ? p.Partes : null, out parte) : null;
+            bool falla = p != null && Peso(p.Nivel) > 1;
+            if (s == null && !falla) return;
+            double w = l[2] * mas, h = w * 0.78 * 16 / 9; var c = new Point(l[0], l[1]);
+            var a = parte.HasValue ? new Point(c.X - w / 2 + parte.Value.X * w, c.Y - h / 2 + parte.Value.Y * h) : c;
+            if (falla) v.Resplandor(a, Math.Max(0.055, w * 0.55), Paleta.Nivel(p.Nivel));
+            if (s != null) v.Pieza(s, l, mas, p == null ? "" : p.Titulo + ": " + string.Join("\n", p.Dice.ToArray()));
+            if (parte.HasValue) v.Encendidas++;
+            apoyo[lugar] = a;
+        }
+
+        // «Sensor», «Bomba», «Válvula»: solos no dicen de qué
+        static readonly string[] Sueltas = { "Sensor", "Bomba", "Válvula", "Filtro", "Enfriador", "Catalizador", "Múltiple", "Sensor de presión", "Control de presión" };
+        public static string NombreDe(PiezaVista p) { return Titulo(p); }
+        static string Titulo(PiezaVista p)
+        {
+            string d = p.Donde; if (d.Length == 0 || d.IndexOf(',') >= 0) return p.Id == "motor" ? "Motor" : p.Titulo;
+            if (d.StartsWith("Cilindro", StringComparison.Ordinal)) return "Motor, " + d.ToLowerInvariant();
+            if (Array.IndexOf(Sueltas, d) >= 0 && p.Id != "escape") return p.Titulo + ", " + d.ToLowerInvariant();
+            return d.Split(new[] { " (antes", " (despu" }, StringSplitOptions.None)[0];
+        }
+        // «P0420 · Título del código (guardado)» -> sin cómo estaba guardado; de una lista, lo primero
+        static readonly System.Text.RegularExpressions.Regex Como = new System.Text.RegularExpressions.Regex(" \\((guardado|pendiente|permanente|quedó guardado|está pasando ahora)[^()]*\\)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         static string Corto(string s)
         {
             if (s.StartsWith("Medido: ", StringComparison.Ordinal)) s = s.Substring(8, 1).ToUpper(Es) + s.Substring(9);
-            int k = s.LastIndexOf(" (", StringComparison.Ordinal); if (k > 8 && s.EndsWith(")", StringComparison.Ordinal)) s = s.Substring(0, k);
+            s = Como.Replace(s, "");
             var m = System.Text.RegularExpressions.Regex.Match(s, "^([PCBU][0-9A-F]{4}[^·]*?) · (?=[PCBU][0-9A-F]{4})"); if (m.Success) s = m.Groups[1].Value;
-            k = s.IndexOf(". ", StringComparison.Ordinal); return k > 12 ? s.Substring(0, k) : s;
+            int k = s.IndexOf(". ", StringComparison.Ordinal); return k > 12 ? s.Substring(0, k) : s;
         }
 
         // ---- Las computadoras en su lugar -------------------------------------------------------------------------
@@ -522,7 +620,7 @@ namespace McKayCarScan
             if (!double.IsNaN(anotado)) l.Add(new Compu { Lugar = "c-tablero", Nombre = anotado.ToString("N0", Es) + " km", Detalle = "Tablero, lo que anotaste", Largo = "Lo que marca el tablero, anotado por vos", Color = "#CFE3EC", Letra = "", Grande = true });
             foreach (var k in rv.Kms)
             {
-                if (k.Descartado || (k.Lugar == "tablero" && !double.IsNaN(anotado))) continue;
+                if (k.Descartado || (k.Lugar == "tablero" && !double.IsNaN(anotado) && k.Contra != "mas" && k.Contra != "menos")) continue;
                 bool mal = !k.Dudoso && (k.Contra == "mas" || k.Contra == "menos");
                 l.Add(new Compu { Lugar = LugarDe(k.Nombre), Nombre = k.Km.ToString("N0", Es) + " km", Detalle = k.Nombre, Largo = k.Nombre, Grande = true, Falla = mal, Letra = k.Dudoso ? "" : k.Contra == "mas" ? "r" : k.Contra == "menos" ? "a" : k.Contra == "igual" ? "v" : "", Color = k.Dudoso ? Paleta.Nivel("info") : k.Contra == "mas" ? Rojo : k.Contra == "menos" ? Paleta.Nivel("atencion") : k.Contra == "igual" ? Paleta.Nivel("ok") : "#CFE3EC" });
             }
@@ -592,10 +690,12 @@ namespace McKayCarScan
             }
         }
         // Una pieza sola con una parte prendida, sin nada que ver con las fallas de un auto
-        public static FrameworkElement PiezaSuelta(string imagen, string parte, string nivel, double letra)
+        public static FrameworkElement PiezaSuelta(string imagen, string parte, string nivel, double letra) { return PiezaSuelta(imagen, parte, nivel, letra, false); }
+        // ejemplo: se buscó un código a mano; el cartel nombra la parte pero no dice que esté fallada
+        public static FrameworkElement PiezaSuelta(string imagen, string parte, string nivel, double letra, bool ejemplo)
         {
             var x = Muestrario.Buscar(imagen); if (x == null) return null;
-            var v = Muestrario.Armar(imagen, "", ""); foreach (var p in v.Partes) { p.Corto = ""; if (p.Id == parte) p.Nivel = nivel == "info" ? "" : nivel; }
+            var v = Muestrario.Armar(imagen, "", ""); v.Ejemplo = ejemplo; foreach (var p in v.Partes) { p.Corto = ""; if (p.Id == parte) p.Nivel = nivel == "info" ? "" : nivel; }
             return Dibujos.Pieza(v, letra);
         }
 

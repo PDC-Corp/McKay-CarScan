@@ -67,7 +67,7 @@ namespace McKayCarScan
         {
             var g = a.Graphics; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             if (fondo != null) g.DrawImage(fondo, ClientRectangle);
-            float x = 52 * e, w = 196 * e;
+            float x = 52 * e, w = g.MeasureString("McKay CarScan", titulo, 1000, StringFormat.GenericTypographic).Width;      // la barra mide lo mismo que el nombre
             // Los faros: apagados un momento y después se prenden
             double s = reloj.Elapsed.TotalSeconds, luz = Math.Max(0, Math.Min(1, (s - 0.7) / 0.35));
             var marco = new RectangleF(x - 4 * e, 122 * e, 132 * e, apagado == null ? 90 * e : 132 * e * apagado.Height / apagado.Width);

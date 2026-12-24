@@ -749,7 +749,7 @@ namespace McKayCarScan
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
-                rv.ModulosPorque = "Se les preguntó y ninguna contestó: este auto puede hablar de otra forma.";
+                rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó: este auto puede hablar de otra forma.";
         }
 
         // De cada lugar alcanza con un dato que haya llegado bien

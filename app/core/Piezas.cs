@@ -26,6 +26,7 @@ namespace McKayCarScan
         public List<string> Dice = new List<string>();        // lo que dijo el auto, tal cual
         public List<string> Codigos = new List<string>();
         public string EnPantalla = "";                         // solo el tablero: los km
+        public bool Ejemplo;                                    // no salió de un auto
         public bool HayImagen { get { return Imagen.Length > 0; } }
         public string Donde
         {
@@ -86,15 +87,22 @@ namespace McKayCarScan
             return c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
         }
 
-        static Cuenta Juntar(Revision rv)
+        // El color de cada código en toda la app (la lista, las piezas y el informe): el peor de los lugares donde apareció, con el mismo criterio que las zonas del auto
+        public static Dictionary<string, string> Niveles(Revision rv)
         {
-            var r = new Cuenta();
-            // 1. Códigos: cada uno una vez, con el peor nivel de los lugares donde apareció (el mismo criterio que las zonas del auto)
             var nivel = new Dictionary<string, string>();
             foreach (var c in rv.Codigos) Peor(nivel, c.Codigo, NivelDe(c));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
                 Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");
+            return nivel;
+        }
+
+        static Cuenta Juntar(Revision rv)
+        {
+            // 1. Códigos: cada uno una vez
+            var r = new Cuenta(); var nivel = Niveles(rv);
+            var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var j in rv.Juntos())
             {
                 var p = DeCodigo(j.Codigo, rv.Familia);

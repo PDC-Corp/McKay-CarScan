@@ -35,7 +35,7 @@ namespace McKayCarScan
         public bool EnMillas;                       // lo anotado parece estar en millas
         public string DeDonde = "";                 // "el tablero que anotaste", "el tablero"
         public List<string> Avisos = new List<string>();     // otras cosas que llaman la atención
-        public string Corto { get { return Resultado == "coincide" ? "Coincide" : Resultado == "nocoincide" ? "No coinciden" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
+        public string Corto { get { return Resultado == "coincide" ? "Coinciden" : Resultado == "nocoincide" ? "No coinciden" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
     }
 
     public static class Kilometros

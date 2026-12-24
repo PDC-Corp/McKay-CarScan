@@ -180,7 +180,7 @@ namespace McKayCarScan
 
         // El informe: una sola hoja, blanca, para llevar o mandar. Lo técnico queda en la ficha de la app.
         // Al imprimir, lo escrito ocupa lo suyo y el auto se queda con el lugar que sobra: así entra siempre en una hoja
-        const string EstiloHoja = "@page{size:A4;margin:10mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Saira CarScan','Segoe UI',Arial,sans-serif;color:#141B20;background:#fff;margin:26px auto;max-width:800px;font-size:15px;line-height:1.4}b{font-weight:600}h1{font-size:29px;font-weight:600;line-height:1.1;margin:0 0 3px}h2{font-size:16px;font-weight:600;margin:16px 0 5px}.sub{color:#56646E;font-size:14px}.marca{display:flex;align-items:center;gap:11px;border-bottom:1px solid #D9E0E4;padding-bottom:9px;margin-bottom:12px}.marca img{height:36px}.marca b{font-size:16px}.marca span{color:#56646E;font-size:14px;margin-left:auto}.cab{display:flex;justify-content:space-between;gap:20px}.qr{width:96px;text-align:center;font-size:11px;color:#56646E;line-height:1.2;flex:none}.qr svg{width:96px;height:96px;display:block;margin-bottom:2px}.res{border-left:4px solid;padding:0 0 1px 12px;margin:10px 0 0;font-size:22px;font-weight:600;line-height:1.2}.res small{display:block;font-size:14.5px;font-weight:400;color:#2E3A42;margin-top:2px}.pru{color:#8A5200;font-size:13.5px;font-weight:600;margin:4px 0 0}.auto{background:#05080B;border-radius:9px;margin:13px 0 12px;overflow:hidden}.auto:empty{display:none}.auto img{display:block;width:100%}.t4{display:flex;gap:18px}.t4>div{flex:1;font-size:13px;line-height:1.3;color:#56646E;min-width:0}.t4 b{display:block;font-size:18.5px;line-height:1.25}.dos{display:flex;gap:26px;align-items:flex-start;border-top:1px solid #D9E0E4;margin-top:11px}.dos>*{flex:1.15;min-width:0}.dos>*+*{flex:1}.pz{display:flex;gap:9px;margin-top:14px}.pz>div{flex:1;max-width:50%;font-size:12.5px;line-height:1.25;text-align:center}.pz img{display:block;width:100%;border-radius:7px;margin-bottom:4px;background:#05080B}.pzp{font-size:12px;color:#6B7982;margin-top:5px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid #E1E7EA;vertical-align:top;font-size:14px}th{color:#56646E;font-weight:400}ul{margin:0;padding-left:18px}li{margin:2px 0}.av{border-left:3px solid;padding:0 0 0 11px;margin:9px 0;font-size:14px}.h{border-top:1px solid #E1E7EA;padding:7px 0}.h b{display:block}.pie{color:#6B7982;font-size:12px;margin-top:14px;border-top:1px solid #D9E0E4;padding-top:6px}@media print{body{margin:0;max-width:none;font-size:13.8px;line-height:1.32}h1{font-size:27px}h2{margin:11px 0 3px;font-size:15px}td,th{padding:2.5px 9px 2.5px 0;font-size:13.2px}.res{font-size:20px;margin-top:8px}.marca{margin-bottom:9px;padding-bottom:7px}.t4 b{font-size:17px}.dos{margin-top:9px}.pie{margin-top:9px}.una{height:276.5mm;display:flex;flex-direction:column}.una>*{flex:none}.una>.auto{flex:0 1 auto;min-height:27mm;margin:10px 0 9px}.una>.auto img{height:100%;object-fit:contain}.una>.pie{margin-top:auto}.una>:nth-last-child(2){margin-bottom:8px}}";
+        const string EstiloHoja = "@page{size:A4;margin:10mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Saira CarScan','Segoe UI',Arial,sans-serif;color:#141B20;background:#fff;margin:26px auto;max-width:800px;font-size:15px;line-height:1.4}b{font-weight:600}h1{font-size:29px;font-weight:600;line-height:1.1;margin:0 0 3px}h2{font-size:16px;font-weight:600;margin:16px 0 5px}.sub{color:#56646E;font-size:14px}.marca{display:flex;align-items:center;gap:11px;border-bottom:1px solid #D9E0E4;padding-bottom:9px;margin-bottom:12px}.marca img{height:36px}.marca b{font-size:16px}.marca span{color:#56646E;font-size:14px;margin-left:auto}.cab{display:flex;justify-content:space-between;gap:20px}.qr{width:112px;text-align:center;font-size:11px;color:#56646E;line-height:1.2;flex:none}.qr svg{width:112px;height:112px;display:block;margin-bottom:2px}.res{border-left:4px solid;padding:0 0 1px 12px;margin:10px 0 0;font-size:22px;font-weight:600;line-height:1.2}.res small{display:block;font-size:14.5px;font-weight:400;color:#2E3A42;margin-top:2px}.pru{color:#8A5200;font-size:13.5px;font-weight:600;margin:4px 0 0}.auto{background:#05080B;border-radius:9px;margin:13px 0 12px;overflow:hidden}.auto:empty{display:none}.auto img{display:block;width:100%}.t4{display:flex;gap:18px}.t4>div{flex:1;font-size:13px;line-height:1.3;color:#56646E;min-width:0}.t4 b{display:block;font-size:18.5px;line-height:1.25}.dos{display:flex;gap:26px;align-items:flex-start;border-top:1px solid #D9E0E4;margin-top:11px}.dos>*{flex:1.15;min-width:0}.dos>*+*{flex:1}.pz{display:flex;gap:9px;margin-top:14px}.pz>div{flex:1;max-width:50%;font-size:12.5px;line-height:1.25;text-align:center}.pz img{display:block;width:100%;border-radius:7px;margin-bottom:4px;background:#05080B}.pzp{font-size:12px;color:#6B7982;margin-top:5px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid #E1E7EA;vertical-align:top;font-size:14px}th{color:#56646E;font-weight:400}ul{margin:0;padding-left:18px}li{margin:2px 0}.av{border-left:3px solid;padding:0 0 0 11px;margin:9px 0;font-size:14px}.h{border-top:1px solid #E1E7EA;padding:7px 0;break-inside:avoid}.h b{display:block}.pie{color:#6B7982;font-size:12px;margin-top:14px;border-top:1px solid #D9E0E4;padding-top:6px}@media print{body{margin:0;max-width:none;font-size:13.8px;line-height:1.32}h1{font-size:27px}h2{margin:11px 0 3px;font-size:15px}td,th{padding:2.5px 9px 2.5px 0;font-size:13.2px}.res{font-size:20px;margin-top:8px}.marca{margin-bottom:9px;padding-bottom:7px}.t4 b{font-size:17px}.dos{margin-top:9px}.pie{margin-top:9px}.una{height:276.5mm;display:flex;flex-direction:column}.una>*{flex:none}.una>.auto{flex:0 1 auto;min-height:27mm;margin:10px 0 9px}.una>.auto img{height:100%;object-fit:contain}.una>.pie{margin-top:auto}.una>:nth-last-child(2){margin-bottom:8px}}";
 
         // La letra y el logo van adentro de la página, así el informe se ve igual en cualquier lado. Si faltan los archivos, va sin ellos
         public static string Carpeta = "";
@@ -203,12 +203,18 @@ namespace McKayCarScan
             int k = texto.IndexOf(": ", StringComparison.Ordinal);
             return "<div class=\"res\" style=\"color:" + Color(nivel) + "\">" + E(k > 0 ? texto.Substring(0, k) : texto) + (k > 0 ? "<small>" + E(char.ToUpper(texto[k + 2]) + texto.Substring(k + 3)) + ".</small>" : nivel == "ok" ? "<small>Igual conviene que lo vea un mecánico antes de comprar.</small>" : "") + "</div>";
         }
+        // Las fallas para el informe: primero las más graves, que si no entran todas no puede faltar una de esas
+        static List<CodigoJunto> Fallas(Revision rv, Dictionary<string, string> nivel)
+        {
+            var r = new List<CodigoJunto>(); foreach (var n in new[] { "problema", "atencion", "" }) foreach (var c in rv.Juntos()) { string x; if (!nivel.TryGetValue(c.Codigo, out x)) x = ""; if (x == n) r.Add(c); }
+            return r;
+        }
         // Cuánto entra en la hoja, contado en renglones. La hoja mide 1486 de alto cuando el ancho es 1000 (son las medidas de la imagen del auto)
         class Hoja { public int Codigos, Revisar; public double Libre; public bool Piezas; }
         static int Renglones(string s, int letras) { return 1 + s.Length / letras; }
         static Hoja Medir(Revision rv)
         {
-            var j = rv.Juntos(); var que = QueRevisar(rv); var lugares = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado && !lugares.Contains(k.Lugar) && lugares.Count < 6) lugares.Add(k.Lugar);
+            var j = Fallas(rv, McKayCarScan.Piezas.Niveles(rv)); var que = QueRevisar(rv); var lugares = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado && !lugares.Contains(k.Lugar) && lugares.Count < 6) lugares.Add(k.Lugar);
             // Con muchas fallas y muchos km las piezas no entran: primero va lo escrito
             var h = new Hoja { Codigos = rv.Bateria != null ? 8 : 9, Revisar = que.Count }; h.Piezas = Math.Min(j.Count, 9) + lugares.Count <= 7 && Piezas.Ver(rv).Exists(delegate(PiezaVista p) { return p.Nivel != "ok" && p.HayImagen; });
             int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = Math.Min(2, rv.Km.Avisos.Count) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
@@ -218,7 +224,7 @@ namespace McKayCarScan
             {
                 double w = fijo + (h.Piezas ? Math.Max(265, 45 + Renglones(km, 52) * 27 + aviso + filas * 33) : filas > 0 ? 20 + Math.Max(35 + Renglones(km, 52) * 27 + aviso * 2, filas * 33) : 45 + Renglones(km, 104) * 27 + aviso);
                 w += j.Count == 0 ? 75 : 85; for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + 26 * Renglones(Corta(j[i].Titulo, 105), 61); if (j.Count > h.Codigos) w += 33;
-                w += 45; for (int i = 0; i < que.Count && i < h.Revisar; i++) w += 27 * Renglones(que[i], 102);
+                w += 45 + (que.Count > h.Revisar ? 27 : 0); for (int i = 0; i < que.Count && i < h.Revisar; i++) w += 27 * Renglones(que[i], 102);
                 h.Libre = 1486 - w; if (h.Libre >= 190) return h;
                 // No entra: se acortan las listas, y se dice que el resto está en la app
                 if (h.Codigos > 6 && j.Count > 6) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Revisar > 4) h.Revisar--; else if (h.Codigos > 4 && j.Count > 4) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Piezas) h.Piezas = false; else return h;
@@ -249,7 +255,7 @@ namespace McKayCarScan
             int si = 0, mal = 0; foreach (var m in todas) { if (m.Estado == "ok") si++; if (m.Errores.Count > 0 || Kilometros.OtroChasis(rv, m)) mal++; }
             bool grave = rv.Hallazgos.Exists(delegate(Hallazgo h) { return h.Nivel == "problema" && (h.Titulo.StartsWith("Frenos", StringComparison.Ordinal) || h.Titulo.StartsWith("Dirección", StringComparison.Ordinal) || h.Titulo.StartsWith("Airbag", StringComparison.Ordinal)); });
             l.Add(new[] { "computadoras", "Frenos y otras", si == 0 ? "No se leen" : mal == 0 ? "Bien" : grave ? "Con problemas" : "Para revisar", si == 0 ? "info" : grave ? "problema" : mal > 0 ? "atencion" : "ok", si == 0 ? "En este auto" : si + (si == 1 ? " computadora leída" : " computadoras leídas") });
-            l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : "ok", double.IsNaN(rv.TensionBateria) ? "Del motor" : "Batería " + rv.TensionBateria.ToString("N1", ci) + " V" });
+            l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : "ok", rv.Monitores != null && rv.Monitores.LuzFalla && rv.KmConLuz > 0 && rv.KmConLuz < 65535 ? "Hace " + rv.KmConLuz.ToString("N0", ci) + " km" : "Del motor" });
             return l;
         }
 
@@ -330,12 +336,12 @@ namespace McKayCarScan
             if (rv.EsVirtual) sb.Append(rv.EsRegistro ? (rv.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             sb.Append(Veredicto(rv.Resultado, rv.ResultadoTexto)).Append("</div>");
             string qr = ""; try { qr = new Qr(TextoQr(rv)).Svg(); } catch { }
-            if (qr.Length > 0) sb.Append("<div class=\"qr\">").Append(qr).Append("Escaneá para llevarte el resumen</div>");
+            if (qr.Length > 0) sb.Append("<div class=\"qr\">").Append(qr).Append("Escaneá el resumen</div>");
             sb.Append("</div><div class=\"auto\"><!--VISUAL--></div><div class=\"t4\">");
             foreach (var c in Cuadros(rv)) sb.AppendFormat("<div>{0}<b style=\"color:{1}\">{2}</b>{3}</div>", E(c[1]), Color(c[3]), E(c[2]), E(c[4]));
             sb.Append("</div>");
 
-            var j = rv.Juntos(); var lugares = new List<string>(); var hoja = Medir(rv); bool piezas = hoja.Piezas;
+            var nivel = McKayCarScan.Piezas.Niveles(rv); var j = Fallas(rv, nivel); var lugares = new List<string>(); var hoja = Medir(rv); bool piezas = hoja.Piezas;
             sb.Append("<div class=\"dos\"><div><h2>Kilómetros</h2><div>").Append(E(rv.Km.Titulo)).Append(rv.Km.Titulo.EndsWith("?", StringComparison.Ordinal) ? " " : ". ").Append(E(Oraciones(rv.Km.Detalle, 430))).Append("</div>");
             for (int i = 0; i < rv.Km.Avisos.Count && i < 2; i++) if (!rv.Km.Detalle.Contains(rv.Km.Avisos[i])) sb.Append("<div style=\"margin-top:3px\">• ").Append(E(Corta(rv.Km.Avisos[i], 190))).Append("</div>");
             var tabla = new StringBuilder();
@@ -354,7 +360,7 @@ namespace McKayCarScan
                 int tope = hoja.Codigos;
                 for (int i = 0; i < j.Count && i < tope; i++)
                 {
-                    var c = j[i]; string g = c.Info == null ? "atencion" : c.Info.Gravedad;
+                    var c = j[i]; string g; if (!nivel.TryGetValue(c.Codigo, out g)) g = "atencion";
                     sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)), E(c.DondeTexto), E(c.ComoTexto));
                 }
                 if (j.Count > tope) sb.Append("<tr><td></td><td colspan=\"3\">Y ").Append(j.Count - tope).Append(" más: están en la app.</td></tr>");
@@ -363,6 +369,7 @@ namespace McKayCarScan
             if (rv.Bateria != null) sb.Append("<div style=\"margin-top:6px\"><b>Batería al arrancar:</b> ").Append(E(rv.Bateria.Titulo)).Append(".</div>");
             sb.Append("</div><div><h2>Qué revisar o preguntar</h2><ul>");
             var que = QueRevisar(rv); for (int i = 0; i < que.Count && i < hoja.Revisar; i++) sb.Append("<li>").Append(E(que[i])).Append("</li>");
+            if (que.Count > hoja.Revisar) sb.Append("<li>Y ").Append(que.Count - hoja.Revisar).Append(" más: ").Append(que.Count - hoja.Revisar == 1 ? "está" : "están").Append(" en la app.</li>");
             sb.Append("</ul></div>");
             DelModelo(sb, rv, j.Count);
             var q = rv.Lectura;

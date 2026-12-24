@@ -8,8 +8,10 @@ using System.Globalization;
 
 namespace McKayCarScan
 {
+    public class Motivo { public string Nivel, Texto; }      // cada cosa que falla en una zona, suelta
     public class ZonaAuto
     {
+        public List<Motivo> Motivos = new List<Motivo>();
         public string Id;          // motor, escape, caja, frenos, airbag, bateria, tanque, red
         public string Nombre;
         public string Nivel;       // problema / atencion / ok / info (info = no se puede leer, o el auto todavía no lo chequeó)
@@ -40,6 +42,7 @@ namespace McKayCarScan
         static void Subir(Dictionary<string, ZonaAuto> z, string id, string nivel, string detalle)
         {
             var x = z[id];
+            if (Peso(nivel) > 1 && !x.Motivos.Exists(delegate(Motivo m) { return m.Texto == detalle; })) x.Motivos.Add(new Motivo { Nivel = nivel, Texto = detalle });
             if (Peso(nivel) > Peso(x.Nivel)) { x.Nivel = nivel; x.Detalle = detalle; x.SinChequear = false; }
             else if (Peso(nivel) == Peso(x.Nivel) && nivel != "info" && detalle.Length > 0 && x.Detalle.IndexOf(detalle, StringComparison.Ordinal) < 0)
                 x.Detalle = x.Detalle.Length > 0 ? x.Detalle + " · " + detalle : detalle;
@@ -167,7 +170,7 @@ namespace McKayCarScan
             var ci = new CultureInfo("es-AR");
             var l = new List<Luz>();
             if (rv.Monitores != null)
-                l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = rv.Monitores.LuzFalla ? "encendida" : "apagada", Fuente = "Leída del auto", Nivel = "atencion", Detalle = rv.Monitores.LuzFalla ? "La computadora del motor la tiene prendida" : "La computadora del motor la tiene apagada" });
+                l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = rv.Monitores.LuzFalla ? "encendida" : "apagada", Fuente = "Leída del auto", Nivel = "problema", Detalle = rv.Monitores.LuzFalla ? "La computadora del motor la tiene prendida" : "La computadora del motor la tiene apagada" });
             else
                 l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = "desconocida", Fuente = "No contestó", Nivel = "info", Detalle = "El auto no informó el estado" });
 
@@ -188,9 +191,10 @@ namespace McKayCarScan
                 var p = comp.Split(new[] { " · " }, StringSplitOptions.None);
                 string dir = p[0], nombre = p.Length > 1 ? p[1] : p[0];
                 bool falta = rv.FaltaLeer.Count > 0;
-                string nivel = falta ? "info" : "ok"; int n = 0;
+                string nivel = falta ? "info" : "ok"; var vistos = new List<string>();
                 foreach (var c in rv.Codigos)
-                    if (c.Ecu == dir) { n++; string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
+                    if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
+                int n = vistos.Count;      // guardado y permanente es uno solo
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
                 l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
             }
@@ -208,11 +212,12 @@ namespace McKayCarScan
                         if (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Ecu == m.Ecu && c.Codigo == e.Codigo; })) continue;
                         mas++; string g = e.Ahora && e.Codigo[0] != 'U' ? "problema" : "atencion"; if (Peso(g) > Peso(peor)) peor = g;
                     }
-                    if (mas > 0) { int n0 = 0; foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu) n0++; ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " error" : " errores"); }
+                    if (mas > 0) { int n0 = 0; var vistos = new List<string>(); foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu && !vistos.Contains(c.Codigo)) { vistos.Add(c.Codigo); n0++; } ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " error" : " errores"); }
                     continue;
                 }
                 string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }) ? "problema" : "atencion";
-                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
+                bool ajena = Kilometros.OtroChasis(rv, m); if (ajena && nv != "problema") nv = "atencion";
+                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = ajena ? (m.Errores.Count > 0 ? m.Detalle + " · es de otro auto" : "Es de otro auto") : m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
             }
             return l;
         }

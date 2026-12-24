@@ -1,4 +1,4 @@
-﻿    <!-- Estilos: textos, secciones, botones, menú lateral, casillas, barras y listas. Todos los botones comunes miden lo mismo: 36 de alto; los chicos, 30 -->
+﻿    <!-- Estilos: textos, secciones, botones, menú lateral, casillas, barras y listas. Todos los botones miden lo mismo: 36 de alto; los chicos llevan la letra más chica -->
     <Style x:Key="Ico" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="{{ICONOS}}"/>
       <Setter Property="FontSize" Value="17"/>
@@ -91,9 +91,8 @@
       </Setter>
     </Style>
     <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Height" Value="30"/>
       <Setter Property="FontSize" Value="13.5"/>
-      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Padding" Value="13,0"/>
     </Style>
     <Style x:Key="BtnAcc" TargetType="Button">
       <Setter Property="Background" Value="{{BTN}}"/>
@@ -147,11 +146,12 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="t_bd" Background="Transparent">
+            <Grid Background="Transparent">
+              <Border x:Name="t_bd" Margin="-10,-7" CornerRadius="7" Background="Transparent"/>
               <ContentPresenter/>
-            </Border>
+            </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Opacity" Value="0.82"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{ROWH}}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -296,6 +296,20 @@
     </Style>
 
     <!-- Barras de desplazamiento finas -->
+    <!-- La barra va encima del borde: al aparecer no corre lo que está escrito -->
+    <Style TargetType="ScrollViewer">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollViewer">
+            <Grid Background="{TemplateBinding Background}">
+              <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" CanHorizontallyScroll="False" CanVerticallyScroll="False"/>
+              <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Cursor="Arrow" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+              <ScrollBar x:Name="PART_HorizontalScrollBar" Orientation="Horizontal" VerticalAlignment="Bottom" Cursor="Arrow" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}" Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="10"/>
       <Setter Property="MinWidth" Value="10"/>
@@ -303,6 +317,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="ScrollBar">
             <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="2">
+              <Track.Resources><s:Double xmlns:s="clr-namespace:System;assembly=mscorlib" x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">80</s:Double></Track.Resources>
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
@@ -421,7 +436,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="DataGridColumnHeader">
             <Grid>
-              <Border x:Name="t_h" Background="{{SUR}}" BorderBrush="{{LINE}}" BorderThickness="0,1,0,1" Padding="10,9">
+              <Border x:Name="t_h" Background="{{SUR}}" BorderBrush="{{LINE}}" BorderThickness="0,1,0,1" Padding="12,9">
                 <StackPanel Orientation="Horizontal">
                   <ContentPresenter VerticalAlignment="Center"/>
                   <TextBlock x:Name="t_f" FontFamily="{{ICONOS}}" FontSize="9" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{{ACCH}}"/>

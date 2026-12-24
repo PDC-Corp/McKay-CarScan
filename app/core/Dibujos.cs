@@ -254,7 +254,7 @@ namespace McKayCarScan
 
         // ---------------------------------------------------------------- Piezas ----
         // Cada pieza es una imagen en gris (app\datos\piezas\*.jpg) y, encima, el recorte de cada parte de la que el auto dijo algo (verde, ámbar o rojo)
-        class Capa { public string Parte, Color; public double X, Y, W, H, Ax, Ay; }
+        class Capa { public string Parte, Color; public double X, Y, W, H, Ax, Ay, Px, Py; }      // A: dónde va el número; P: el punto de la parte donde apoya su guía
         class Lamina { public double W = 800, H = 624; public Rect Vista = new Rect(0, 0, 800, 624), Pantalla = Rect.Empty; public ImageSource Base; public List<Capa> Capas = new List<Capa>(); }
         static readonly Dictionary<string, Lamina> laminas = new Dictionary<string, Lamina>();
         static readonly Dictionary<string, ImageSource> recortes = new Dictionary<string, ImageSource>();
@@ -279,7 +279,7 @@ namespace McKayCarScan
                 var t = r.Split(' ');
                 if (t[0] == "tam") { l.W = double.Parse(t[1], ci); l.H = double.Parse(t[2], ci); }
                 else if (t[0] == "vista" || t[0] == "pantalla") { var q = new Rect(double.Parse(t[1], ci), double.Parse(t[2], ci), double.Parse(t[3], ci), double.Parse(t[4], ci)); if (t[0] == "vista") l.Vista = q; else l.Pantalla = q; }
-                else if (t.Length >= 8) l.Capas.Add(new Capa { Parte = t[0], Color = t[1], X = double.Parse(t[2], ci), Y = double.Parse(t[3], ci), W = double.Parse(t[4], ci), H = double.Parse(t[5], ci), Ax = double.Parse(t[6], ci), Ay = double.Parse(t[7], ci) });
+                else if (t.Length >= 8) l.Capas.Add(new Capa { Parte = t[0], Color = t[1], X = double.Parse(t[2], ci), Y = double.Parse(t[3], ci), W = double.Parse(t[4], ci), H = double.Parse(t[5], ci), Ax = double.Parse(t[6], ci), Ay = double.Parse(t[7], ci), Px = double.Parse(t[t.Length > 9 ? 8 : 6], ci), Py = double.Parse(t[t.Length > 9 ? 9 : 7], ci) });
             }
             laminas[id] = l;
             return l;
@@ -317,7 +317,7 @@ namespace McKayCarScan
                 var p = partes.Find(delegate(ParteVista x) { return x.Id == k.Parte; });
                 if (elegida == null && k.Color == "a" && p != null && p.Nivel.Length > 0 && p.Falla == falla) elegida = k;
             }
-            if (elegida != null) parte = new Point(elegida.Ax, elegida.Ay);
+            if (elegida != null) { string col = ColorDe(partes.Find(delegate(ParteVista x) { return x.Id == elegida.Parte; }).Nivel); var c = l.Capas.Find(delegate(Capa x) { return x.Parte == elegida.Parte && x.Color == col; }) ?? elegida; parte = new Point(c.Px, c.Py); }
             return Estudio.Pieza(System.IO.Path.Combine(Piezas.Carpeta, imagen + ".jpg"), r, r.Count == 0);
         }
 
@@ -338,11 +338,11 @@ namespace McKayCarScan
             {
                 var p = v.Partes.Find(delegate(ParteVista x) { return x.Id == k.Parte; });
                 if (k.Color != "a" || p == null || hechas.Contains(p.Id)) continue;
-                hechas.Add(p.Id); var a = new Point(k.Ax, k.Ay); string col = Paleta.Nivel(p.Nivel);
+                hechas.Add(p.Id); var suya = l.Capas.Find(delegate(Capa x) { return x.Parte == k.Parte && x.Color == ColorDe(p.Nivel); }) ?? k; var a = p.Corto.Length > 0 ? new Point(k.Ax, k.Ay) : new Point(suya.Px, suya.Py); string col = Paleta.Nivel(p.Nivel);
                 if (p.Falla) vista.Resplandor(a, Math.Max(0.16, Math.Max(k.W / l.W, k.H / l.H) * 0.75), col);
                 if (p.Corto.Length > 0) vista.Marca(a, col, p.Corto, p.Falla);
                 if (v.Partes.Count == 1) continue;      // una sola parte: ya lo dice el título
-                if (p.Falla) vista.Rotular(a, p.Nombre.Split(new[] { " (" }, StringSplitOptions.None)[0], p.Nivel == "problema" ? "Con falla" : "Para revisar", col, true, p.Nombre, false);
+                if (p.Falla) vista.Rotular(a, p.Nombre.Split(new[] { " (" }, StringSplitOptions.None)[0], v.Ejemplo ? "" : p.Nivel == "problema" ? "Con falla" : "Para revisar", col, true, p.Nombre, false);
                 else if (p.Nivel == "ok" && p.Corto.Length == 0 && v.Partes.Count <= 5) vista.Rotular(a, p.Nombre.Split(new[] { " (" }, StringSplitOptions.None)[0], "Bien", col, false, p.Nombre, false);
             }
             return vista;
@@ -385,7 +385,7 @@ namespace McKayCarScan
                 string col = on ? Paleta.Nivel(l.Nivel) : nose ? Paleta.Suave : Paleta.Verde;
                 var sp = new StackPanel { Margin = new Thickness(0, 0, 14, 0), ToolTip = l.Detalle };
                 var n = T(l.Nombre, 13.5, Paleta.Mudo, false); n.TextWrapping = TextWrapping.Wrap; sp.Children.Add(n);
-                var est = T(l.Valor.Length > 0 ? l.Valor : on ? "Encendida" : nose ? "No se sabe" : "Apagada", 23, on ? col : nose ? Paleta.Mudo : Paleta.Texto, true); est.FontFamily = Paleta.Titulo; est.Margin = new Thickness(0, 3, 0, 1);
+                var est = T(l.Valor.Length > 0 ? l.Valor : on ? "Prendida" : nose ? "No se sabe" : "Apagada", 23, on ? col : nose ? Paleta.Mudo : Paleta.Texto, true); est.FontFamily = Paleta.Titulo; est.Margin = new Thickness(0, 3, 0, 1);
                 sp.Children.Add(new Viewbox { Child = est, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });      // con poco lugar se achica, no se corta
                 var fila = new StackPanel { Orientation = Orientation.Horizontal };
                 fila.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Paleta.P(col), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 7, 0) });
@@ -516,7 +516,7 @@ namespace McKayCarScan
             {
                 var g = new StreamGeometry();
                 using (var c = g.Open())
-                    for (int i = 0; i < y.Count; i++) { var q = new Point(4 + (w - 12) * i / (y.Count - 1), Y(y[i])); if (i == 0) c.BeginFigure(q, false, false); else c.LineTo(q, true, true); }
+                    for (int i = 0; i < y.Count; i++) { var q = new Point(4 + (w - 12) * i / (y.Count - 1), Y(y[i])); if (i == 0) { c.BeginFigure(new Point(0, q.Y), false, false); if (q.X > 0) c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
                 g.Freeze();
                 dc.DrawGeometry(null, new Pen(Paleta.P(color), 2) { LineJoin = PenLineJoin.Round }, g);
                 var u = new Point(w - 9, Y(y[y.Count - 1])); dc.DrawEllipse(Paleta.P(color, 0.25), null, u, 8, 8); dc.DrawEllipse(Paleta.P(color), null, u, 3.8, 3.8);
@@ -582,7 +582,7 @@ namespace McKayCarScan
             if (p.Count >= 2)
             {
                 var g = new StreamGeometry();
-                using (var c = g.Open()) for (int i = 0; i < p.Count; i++) { var q = new Point(X(p[i][0]), Y(p[i][1])); if (i == 0) c.BeginFigure(q, false, false); else c.LineTo(q, true, true); }
+                using (var c = g.Open()) for (int i = 0; i < p.Count; i++) { var q = new Point(X(p[i][0]), Y(p[i][1])); if (i == 0) { c.BeginFigure(new Point(0, q.Y), false, false); if (q.X > 0) c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
                 g.Freeze();
                 dc.DrawGeometry(null, new Pen(Paleta.P(color), 2.4) { LineJoin = PenLineJoin.Round }, g);
             }
@@ -643,7 +643,7 @@ namespace McKayCarScan
             if (y.Count >= 2)
             {
                 var g = new StreamGeometry(); double f = Math.Max(0.001, Fin);
-                using (var c = g.Open()) for (int i = 0; i < y.Count; i++) { var q = new Point(w * Math.Min(1, x[i] / f), Y(y[i])); if (i == 0) c.BeginFigure(q, false, false); else c.LineTo(q, true, true); }
+                using (var c = g.Open()) for (int i = 0; i < y.Count; i++) { var q = new Point(w * Math.Min(1, x[i] / f), Y(y[i])); if (i == 0) { c.BeginFigure(new Point(0, q.Y), false, false); if (q.X > 0) c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
                 g.Freeze(); dc.DrawGeometry(null, new Pen(Paleta.P(Color), 1.8) { LineJoin = PenLineJoin.Round }, g);
             }
             if (!Minutos) return;

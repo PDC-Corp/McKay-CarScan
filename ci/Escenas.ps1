@@ -21,7 +21,7 @@ Set-Tam 1240 760
 Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome() }
 Step 'corolla' {
     Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
-    for ($i = 0; $i -lt 300 -and $ui.spLeyendo.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 900; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
+    for ($i = 0; $i -lt 300 -and $ui.spLeyendo.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
     Save-Captura 'b1-resultado'
     foreach ($n in 1..5) { $ui.pgRevisar.ScrollToVerticalOffset(620 * $n); Save-Captura "b2-resultado-$n" }
     $ui.pgRevisar.ScrollToHome(); $ui.tabVerFoto.IsChecked = $true; Save-Captura 'b3-foto'; $ui.tabVerDentro.IsChecked = $true
@@ -42,6 +42,17 @@ Step 'consultar' {
     Show-Pagina 'navFama'; Wait-Ui 1500; Save-Captura 'k1-fama'; Show-FamaGrande 'correa-208|Peugeot|208'; Save-Captura 'k2-fama-208'; Hide-FamaGrande
     Show-Pagina 'navAjustes'; Save-Captura 'l1-ajustes'; $ui.pgAjustes.ScrollToVerticalOffset(560); Save-Captura 'l2-ajustes-abajo'
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Save-Captura 'a4-ultimos'
+}
+Step 'otras' {
+    # Lo que no se ve en un recorrido común: conectar de otra forma, no encontrar el adaptador, buscar un código a mano, de dónde sale un dato
+    Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToVerticalOffset(250); foreach ($x in 'rbPuerto', 'rbWifi', 'rbVirtual', 'rbRegistro') { $ui[$x].IsChecked = $true; Save-Captura "o1-$x" }
+    $ui.rbRegistro.IsChecked = $true; Invoke-Clic $ui.btnConectar; Wait-Ui 800; $ui.pgInicio.ScrollToHome(); Save-Captura 'o2-conectar-error'; $ui.rbAuto.IsChecked = $true
+    [McKayCarScan.Historial]::IncluirVirtuales = $false; Show-Pagina 'navHistorial'; Save-Captura 'o3-historial-vacio'
+    foreach ($n in 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Save-Captura "o4-sinauto-$n" }
+    $ui.txtBuscar.Text = 'P0420'; Find-Codigo 'P0420'; Save-Captura 'o5-buscar'; Find-Codigo 'turbo'; Save-Captura 'o6-buscar-palabra'; Find-Codigo 'xyzxyz'; Save-Captura 'o7-buscar-nada'; $ui.txtBuscar.Text = ''
+    Connect-Virtual 'fallas'; Show-Ficha ([McKayCarScan.Fichas]::DeCodigo('P0171', '').Id); Save-Captura 'o8-de-donde-sale'; $ui.bxFicha.Visibility = 'Collapsed'
+    try { throw 'Error de prueba' } catch { Show-ErrorApp $_ }; Save-Captura 'o9-error-app'; Invoke-Clic $ui.btnErrorCerrar
+    foreach ($x in 'borrado', 'versa', 'focus', 'galaxy', 'usada', 'viejo', 'parcial', 'noconfiable') { Connect-Virtual $x; Save-Captura "p-$x" }
 }
 Step 'chica' {
     Connect-Virtual 'fallas'
