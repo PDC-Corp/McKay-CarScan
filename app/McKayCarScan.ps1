@@ -2391,7 +2391,7 @@ try {
     Test-Que (@($script:PiezasBuenas | Where-Object { $_.Id -eq 'motor' -and $_.Imagen -eq 'motor-l4-diesel' }).Count -eq 1 -and @($script:PiezasBuenas | Where-Object { $_.Id -eq 'escape' }).Count -eq 0) "Lo que dio por bueno la Hilux: $(@($script:PiezasBuenas | ForEach-Object { "$($_.Titulo) [$($_.Imagen)]" }) -join ', ')"
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
-    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2018' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: Toyota Hilux 2018*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
+    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2019' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2019*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6b-hilux-elegida'
     Invoke-Clic $ui.btnElegirModelo
@@ -2546,7 +2546,7 @@ try {
     $eleg = if (Test-Path ([McKayCarScan.Modelos]::ArchivoElegidos)) { [IO.File]::ReadAllText([McKayCarScan.Modelos]::ArchivoElegidos) } else { '' }
     Connect-Virtual 'sano'; $rvP = Invoke-Revision 'AA000AA' '80000'; $ui.pgRevisar.ScrollToHome()
     Test-Que ($ui.bxTira.Visibility -eq 'Visible' -and $ui.icPaso1.Text -eq [string][char]0x2713 -and $ui.txtTira.Text -like $(if ($rvP.EnMarcha) { 'Falta: dar una vuelta*' } else { 'Falta: arrancá el motor*' })) "La tira marca lo hecho y dice qué falta: $($ui.txtTira.Text)"
-    Test-Que ($ui.bxParece.Visibility -eq 'Collapsed' -and $ui.txtResSin.Text -like '*airbag*') "Si el modelo es seguro no pregunta. $($ui.txtResSin.Text)"
+    Test-Que ((($ui.bxParece.Visibility -eq 'Visible') -eq ($rvP.Auto.Como -like '*probable*')) -and $ui.txtResSin.Text -like '*airbag*') "Pregunta solo si el modelo no es seguro ($($rvP.Auto.Como)). $($ui.txtResSin.Text)"
     $rvP.Auto.Como = 'por el VIN (probable)'; Show-Modelo $rvP; Wait-Ui 200
     Test-Que ($ui.bxParece.Visibility -eq 'Visible' -and $ui.txtParece.Text -like 'Parece un *¿es este?') "Si no es seguro, pregunta: $($ui.txtParece.Text)"
     $ui.bxParece.BringIntoView(); Save-Captura '6k-es-este'

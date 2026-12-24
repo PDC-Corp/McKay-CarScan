@@ -304,4 +304,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **135 de modelos que la app no tiene** (CR-V, Tucson, Celta, RAV4...): solo se ven en «Autos» y dicen «Alrededor de 2014», porque los años de esa forma no se comprobaron (en `cual-es.tsv` van con `~`). Para reconocerlos hay que cargar sus motores en `motores.tsv`, con fuente.
   - **Años corregidos con fuente:** Toro, Pulse, Fastback, Corolla Cross, Territory, Commander y Duster. Exactos: 1.358 de 1.640.
   - **Sin foto propia:** Ka de 5 puertas desde 2015 (la página dio el que tiene baúl: se muestra ese y lo dice) y up! hasta 2017 (se muestra el siguiente y lo dice). Polo sedán: silueta.
+- **0.15.8 — Pasos 1, 2 y 3 de la lista para la 1.0 (rama `diseno-2`):**
+  - **Biblioteca:** `Historial` guarda al lado de cada informe la lectura (`.txt`, chasis tapado; el entero queda en `historial.tsv`, que suma las columnas usa, km del tablero y notas). `Sesion.Biblioteca` la vuelve a abrir sin guardarla otra vez (`Revision.DeBiblioteca`). `Historial.Borrar` y `Historial.ParaMandar`. Al conectar otro auto el registro empieza de cero.
+  - **Inicio:** un solo botón; lo demás en `cdConexion`, que se abre con `btnOtras`. La tira de los tres pasos es `Update-Tira`. «Conectar otro auto» llama a `Sesion.OlvidarAuto`.
+  - **Modelos por chasis:** filas nuevas en `modelos.tsv`, sacadas de los avisos de campañas (`campanas.tsv`, «alcanza» = si). Confirmado solo en los años del aviso; fuera de esos, probable, y la app pregunta «¿es este?» (`bxParece`). El Peugeot 936CLYFZ lo confirmó Juan: 208 de 2016, 1.5 nafta, sin GNC.
+  - **Frases sencillas:** `frases.tsv`, una por cada código de `detalle.tsv`. Hay una prueba que avisa si falta alguna.
+  - **Mezcla con el motor frío:** dato gris, no cambia el resultado. El calentador de la sonda, sin código, queda solo en la ficha (`Evaluador.SoloFicha`).
+  - **Fotos:** 587. De las 200 nuevas entraron 152; las 48 que no, con el motivo, en `MALAS` de `reglas_ci.py`. Exactos: 1.534. La Ranger pedida como 2010 tiene la parrilla anterior a esa: se muestra de 2005 a 2011 como «otra versión». Amarok 2024 y Polo Classic: la página dio otra forma, no se usan.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

@@ -240,7 +240,7 @@ namespace McKayCarScan
             return r;
         }
         // Cuánto entra en la hoja, contado en renglones. La hoja mide 1486 de alto cuando el ancho es 1000 (son las medidas de la imagen del auto)
-        class Hoja { public int Codigos, Revisar; public double Libre; public bool Piezas; }
+        class Hoja { public int Codigos, Revisar; public double Libre; public bool Piezas, Frases = true; }
         static int Renglones(string s, int letras) { return 1 + s.Length / letras; }
         static Hoja Medir(Revision rv)
         {
@@ -249,15 +249,15 @@ namespace McKayCarScan
             var h = new Hoja { Codigos = rv.Bateria != null ? 8 : 9, Revisar = que.Count }; h.Piezas = Math.Min(j.Count, 9) + lugares.Count <= 7 && Piezas.Ver(rv).Exists(delegate(PiezaVista p) { return p.Nivel != "ok" && p.HayImagen; });
             int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = Math.Min(2, rv.Km.Avisos.Count) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
             string km = rv.Km.Titulo + ". " + Oraciones(rv.Km.Detalle, 430);
-            double fijo = 440 + (rv.SinRevisarTexto.Length > 0 ? 34 : 0) + (rv.EsVirtual ? 22 : 0) + (modelo > 0 ? 50 + modelo * 40 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
+            double fijo = 440 + (rv.SinRevisarTexto.Length > 0 ? 28 : 0) + (rv.EsVirtual ? 22 : 0) + (modelo > 0 ? 50 + modelo * 40 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
             for (; ; )
             {
                 double w = fijo + (h.Piezas ? Math.Max(265, 45 + Renglones(km, 52) * 27 + aviso + filas * 33) : filas > 0 ? 20 + Math.Max(35 + Renglones(km, 52) * 27 + aviso * 2, filas * 33) : 45 + Renglones(km, 104) * 27 + aviso);
-                w += j.Count == 0 ? 75 : 85; for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + 26 * Renglones(Corta(j[i].Titulo, 105), 61) + (j[i].Info != null && j[i].Info.Frase.Length > 0 ? 23 : 0); if (j.Count > h.Codigos) w += 33;
+                w += j.Count == 0 ? 75 : 85; for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + 26 * Renglones(Corta(j[i].Titulo, 105), 61) + (h.Frases && j[i].Info != null && j[i].Info.Frase.Length > 0 ? 23 : 0); if (j.Count > h.Codigos) w += 33;
                 w += 45 + (que.Count > h.Revisar ? 27 : 0); for (int i = 0; i < que.Count && i < h.Revisar; i++) w += 27 * Renglones(que[i], 102);
                 h.Libre = 1486 - w; if (h.Libre >= 190) return h;
-                // No entra: se acortan las listas, y se dice que el resto está en la app
-                if (h.Codigos > 6 && j.Count > 6) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Revisar > 4) h.Revisar--; else if (h.Codigos > 4 && j.Count > 4) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Piezas) h.Piezas = false; else return h;
+                // No entra: primero se van las frases sencillas (están en la app). Después se acortan las listas, y se dice que el resto está en la app
+                if (h.Frases) h.Frases = false; else if (h.Codigos > 6 && j.Count > 6) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Revisar > 4) h.Revisar--; else if (h.Codigos > 4 && j.Count > 4) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Piezas) h.Piezas = false; else return h;
             }
         }
         // El alto del auto, sobre 1000 de ancho: se queda con lo que sobra de la hoja
@@ -392,7 +392,7 @@ namespace McKayCarScan
                 for (int i = 0; i < j.Count && i < tope; i++)
                 {
                     var c = j[i]; string g; if (!nivel.TryGetValue(c.Codigo, out g)) g = "atencion";
-                    sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)) + (c.Info != null && c.Info.Frase.Length > 0 ? "<div style=\"color:#56646E;font-size:13px\">" + E(c.Info.Frase) + "</div>" : ""), E(c.DondeTexto), E(c.ComoTexto));
+                    sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)) + (hoja.Frases && c.Info != null && c.Info.Frase.Length > 0 ? "<div style=\"color:#56646E;font-size:13px\">" + E(c.Info.Frase) + "</div>" : ""), E(c.DondeTexto), E(c.ComoTexto));
                 }
                 if (j.Count > tope) sb.Append("<tr><td></td><td colspan=\"3\">Y ").Append(j.Count - tope).Append(" más: están en la app.</td></tr>");
                 sb.Append("</table>");
