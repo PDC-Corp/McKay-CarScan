@@ -144,7 +144,7 @@ namespace McKayCarScan
             catch (Exception ex) { lc.Corte = ex.Message; }
             lc.Reinicios = elm.Reinicios - reinicios;
             // La parte que se estaba leyendo cuando se cortó
-            if (lc.Corte.Length > 0 && lc.Partes.Count > 0) { var u = lc.Partes[lc.Partes.Count - 1]; if (u.Detalle.Length == 0) { u.Estado = u.Bien == 0 ? "fallo" : "parcial"; u.Detalle = "Se cortó acá. Lo que sigue no se leyó."; } }
+            if (lc.Corte.Length > 0 && lc.Partes.Count > 0) { var u = lc.Partes[lc.Partes.Count - 1]; if (u.Detalle.Length == 0) { u.Estado = u.Bien == 0 && !lc.LaCortaron ? "fallo" : "parcial"; u.Detalle = "Se cortó acá. Lo que sigue no se leyó."; } }
             lc.Segundos = reloj.Elapsed.TotalSeconds;
             foreach (var p in lc.Partes) nota("Parte: " + p.Nombre + " · " + p.Estado + " · " + p.Bien + " de " + p.Pedidos + " · " + p.Detalle + (p.Falto.Count > 0 ? " · faltó: " + string.Join(", ", p.Falto.ToArray()) : ""));
             nota((lc.Corte.Length > 0 ? "LECTURA COMPLETA CORTADA: " + lc.Corte : "LECTURA COMPLETA: terminó") + " · " + lc.Bien + " de " + lc.Pedidos + " pedidos · el adaptador se reinició " + lc.Reinicios + " veces · " + lc.Segundos.ToString("0", CultureInfo.InvariantCulture) + " s");
