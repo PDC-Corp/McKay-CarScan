@@ -1,5 +1,5 @@
 0.15.3
-- Suma 53 campañas de las marcas, comprobadas en sus páginas, y corrige seis que ya estaban.
+- Suma 52 avisos de campañas de las marcas, comprobados en sus páginas o en la del Estado, y corrige seis que ya estaban.
 - Suma el Ford Mondeo. Mala fama suma dos: Mondeo 2.0 turbo y Voyage I-Motion.
 - Guarda la lectura completa del auto en un archivo, para abrirla después sin el auto. Al terminar dice qué falló y qué no contestó.
 - Diseño nuevo: el auto se ve por dentro, con cada pieza en su lugar. Lo que el auto controló y dio bien va en verde; lo que falla, en ámbar o en rojo.
