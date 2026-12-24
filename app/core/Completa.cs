@@ -40,7 +40,9 @@ namespace McKayCarScan
             {
                 var s = new StringBuilder();
                 if (Corte.Length > 0) s.Append(Corte);
-                if (Mal.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Falló: " + Nombres(Mal) + ".");
+                var no = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo"; }); var medio = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "parcial"; });
+                if (no.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No se pudo leer: " + Nombres(no) + ".");
+                if (medio.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Faltó algo en: " + Nombres(medio) + ".");
                 if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ".");
                 if (Reinicios > 0) s.Append(s.Length > 0 ? " " : "").Append("El adaptador se reinició " + (Reinicios == 1 ? "una vez" : Reinicios + " veces") + ": fijate que esté bien enchufado.");
                 return s.Length > 0 ? s.ToString() : "El auto contestó todo lo que se le preguntó.";
@@ -55,7 +57,7 @@ namespace McKayCarScan
                 if (LaCortaron) return "La cortaste antes de que termine";
                 if (Corte.Length > 0) return "Se cortó la comunicación";
                 int n = Mal.Count;
-                return n == 0 ? (Calladas.Count == 0 ? "Se leyó todo" : "Se leyó todo lo que el auto contestó") : n == 1 ? "Se leyó, pero una parte falló" : "Se leyó, pero fallaron " + n + " partes";
+                return n == 0 ? (Calladas.Count == 0 ? "Se leyó todo" : "Se leyó todo lo que el auto contestó") : Mal.Exists(delegate(ParteLeida p) { return p.Estado == "fallo"; }) ? (n == 1 ? "Se leyó, pero una parte falló" : "Se leyó, pero fallaron " + n + " partes") : n == 1 ? "Se leyó, pero faltó algo en una parte" : "Se leyó, pero faltó algo en " + n + " partes";
             }
         }
     }
@@ -320,7 +322,7 @@ namespace McKayCarScan
             {
                 bool roto = p.Falto.Count > 0;      // llegó algo que no se entendió, o la conexión dio error: no es lo mismo que el silencio
                 p.Estado = roto ? "fallo" : a.DeLaMarca ? "nocontesta" : "notiene";
-                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? "No contesta: puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
+                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? "Puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
                 return;
             }
             Cerrar(p, "Contestó." + (errores < 0 ? " Los errores no sabe darlos de esta forma." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));

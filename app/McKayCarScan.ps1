@@ -363,7 +363,7 @@ function Reset-TarjetaRegistro {
     $ui.bxRegistro.Visibility = if ($Ses.Registrador.Vacio -or ($Ses.Obd -and $Ses.Obd.EsRegistro)) { 'Collapsed' } else { 'Visible' }
     $ui.txtRegistroTitulo.Text = if ($con) { 'Guardar la lectura de este auto' } else { '¿Algo no anduvo? Guardá lo que pasó' }
     $ui.txtRegistroTexto.Text = if ($con) { 'Le pregunta al auto todo lo que se puede leer y lo guarda en un archivo del Escritorio. Después lo abrís sin el auto, o se lo pasás a alguien para que lo revise. Tarda unos 3 minutos, con el auto parado. No lleva la patente, y el final del número de chasis va tapado.' } else { 'La app grabó todo lo que habló con el adaptador. Guardalo en un archivo y pasalo, así se ve qué falló. No lleva la patente, y el final del número de chasis va tapado.' }
-    $ui.btnLeerCompleto.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }
+    $ui.btnLeerCompleto.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }; $ui.btnRegistroGuardar.Content = if ($con) { 'Guardar solo lo leído hasta ahora' } else { 'Guardar el archivo' }
     foreach ($x in 'txtRegistroEstado', 'btnRegistroMostrar', 'bxCompleto', 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Collapsed' }
 }
 function Show-RegistroEstado([string]$Texto, [bool]$Bien) {
@@ -377,10 +377,10 @@ function Show-Completo($c) {
     $ui.txtCompletoTitulo.Text = $c.Titulo; $ui.txtCompletoTitulo.Foreground = New-Pincel $(if ($c.Nivel -eq 'ok') { $Pal.INK } else { $n.Tinta })
     $ui.txtCompletoTexto.Text = "$($c.Texto) El airbag no entra acá: se lee aparte, en «Computadoras»."
     $orden = @{ fallo = 0; parcial = 1; nocontesta = 2; ok = 3; notiene = 4 }
-    $ui.icCompleto.ItemsSource = @(foreach ($p in @($c.Partes | Sort-Object { $orden[$_.Estado] })) {      # lo que salió mal, arriba
+    $ui.icCompleto.ItemsSource = @(foreach ($p in @(foreach ($o in 0..4) { $c.Partes | Where-Object { $orden[$_.Estado] -eq $o } })) {      # lo que salió mal, arriba
         $e = @{ ok = 'ok'; parcial = 'dudoso'; fallo = 'fallo'; nocontesta = 'dudoso'; notiene = 'noinforma' }[$p.Estado]
         [pscustomobject]@{ Icono = $IconoPaso[$e]; Tinta = $TintaPaso[$e]; Letra = $(if ($p.Estado -eq 'notiene') { $Pal.MUTE } else { $Pal.INK }); Detalle = ": $($p.Detalle)"
-            Nombre = $(if ($p.Estado -eq 'fallo') { "Falló · $($p.Nombre)" } elseif ($p.Estado -eq 'parcial') { "Incompleto · $($p.Nombre)" } elseif ($p.Estado -eq 'nocontesta') { "No contestó · $($p.Nombre)" } else { $p.Nombre }) }
+            Nombre = $(if ($p.Estado -eq 'fallo') { "No se pudo leer · $($p.Nombre)" } elseif ($p.Estado -eq 'parcial') { "Incompleto · $($p.Nombre)" } elseif ($p.Estado -eq 'nocontesta') { "No contestó · $($p.Nombre)" } else { $p.Nombre }) }
     })
     $ui.bxCompleto.Visibility = 'Visible'
 }
@@ -2479,7 +2479,7 @@ try {
     Test-Que ($Ses.Completa.LaCortaron -and (Test-Path $script:RegistroGuardado) -and $ui.txtCompletoTitulo.Text -like 'La cortaste*' -and $ui.btnLeerCompleto.IsEnabled) "Si la corto, guarda lo leído: $($ui.txtCompletoTexto.Text)"
     # Con respuestas que faltan, las nombra
     $Ses.SegundosEnVivo = 3; Connect-Virtual 'parcial'; [void](Invoke-Revision '' ''); Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Wait-Tarea 90
-    Test-Que ($Ses.Completa.Nivel -eq 'atencion' -and $ui.txtCompletoTexto.Text -like 'Falló: Datos del motor*' -and @($ui.icCompleto.ItemsSource)[0].Nombre -like 'Incompleto*') "Si algo no llega, lo dice primero: $($ui.txtCompletoTexto.Text)"
+    Test-Que ($Ses.Completa.Nivel -eq 'atencion' -and $ui.txtCompletoTexto.Text -like 'Faltó algo en: Datos del motor*' -and @($ui.icCompleto.ItemsSource)[0].Nombre -like 'Incompleto*') "Si algo no llega, lo dice primero: $($ui.txtCompletoTexto.Text)"
     $ui.bxRegistro.BringIntoView(); Save-Captura '12-lectura-con-fallas'
     # Se abre sin el auto y da lo mismo
     $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $regC; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $rvV = Invoke-Revision '' '98150'
