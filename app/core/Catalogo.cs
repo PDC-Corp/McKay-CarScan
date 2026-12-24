@@ -67,7 +67,7 @@ namespace McKayCarScan
         public static List<string> MarcasConImagen()
         {
             var h = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
-            foreach (var a in Imagenes.Todas) if (a.EsMarca.Length > 0) h.Add(a.EsMarca);
+            foreach (var a in Imagenes.Visibles) if (a.EsMarca.Length > 0) h.Add(a.EsMarca);
             return new List<string>(h);
         }
 
@@ -75,7 +75,7 @@ namespace McKayCarScan
         {
             var pal = Palabras(texto);
             var l = new List<AutoImagen>();
-            foreach (var a in Imagenes.Todas)
+            foreach (var a in Imagenes.Visibles)
                 if (a.EsMarca.Length > 0 && (string.IsNullOrEmpty(marca) || a.EsMarca == marca) && Tiene(Llano(a.EsMarca + " " + a.EsModelo + " " + a.EsAnios + " " + a.Modelo), pal)) l.Add(a);
             l.Sort(delegate(AutoImagen a, AutoImagen b)
             {

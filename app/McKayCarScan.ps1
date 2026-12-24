@@ -2265,7 +2265,7 @@ try {
     Test-Que (@($script:PiezasBuenas | Where-Object { $_.Id -eq 'motor' -and $_.Imagen -eq 'motor-l4-diesel' }).Count -eq 1 -and @($script:PiezasBuenas | Where-Object { $_.Id -eq 'escape' }).Count -eq 0) "Lo que dio por bueno la Hilux: $(@($script:PiezasBuenas | ForEach-Object { "$($_.Titulo) [$($_.Imagen)]" }) -join ', ')"
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
-    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2018' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2018*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
+    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2018' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: Toyota Hilux 2018*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Text -like '*no una foto*') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6b-hilux-elegida'
     Invoke-Clic $ui.btnElegirModelo
@@ -2628,7 +2628,7 @@ try {
     $px = New-Object byte[] (500 * 200 * 4); $rtb.CopyPixels($px, 2000, 0); $tonos = @{}; for ($i = 40 * 2000; $i -lt 150 * 2000; $i += 28) { $tonos[("{0},{1},{2}" -f ($px[$i] -shr 3), ($px[$i + 1] -shr 3), ($px[$i + 2] -shr 3))] = 1 }
     Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $true } else { $tonos.Count -gt 30 })) "Y se dibujan ($($tonos.Count) colores distintos)"
     $total = @($ui.icAutos.ItemsSource).Count
-    Test-Que ($total -eq [McKayCarScan.Imagenes]::Todas.Count -and $ui.txtAutosSub.Text -like "$total autos.*") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
+    Test-Que ($total -eq [McKayCarScan.Imagenes]::Visibles.Count -and ($total -eq 37 -or -not @($ui.icAutos.ItemsSource | Where-Object { $_.Id -notlike 'ci-*' }).Count) -and $ui.txtAutosSub.Text -like "$total autos.*") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
     Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { -not $ui.txtSinImagen.Text } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
     $ui.svFotos.ScrollToVerticalOffset(0); Save-Captura '20-autos'
     $ui.svFotos.ScrollToVerticalOffset(1500); Save-Captura '20a-autos-abajo'; $ui.svFotos.ScrollToVerticalOffset(0)

@@ -4,7 +4,7 @@
 # Los autos que ya estaban y no vienen en ninguna carpeta quedan como están. Después van por_dentro.py ci (con las mismas carpetas) y lugares.py.
 import sys,os,unicodedata
 from comun import *
-from reglas_ci import MALAS,REGLAS,EXTRAS,NOMBRE,_id,rotulo
+from reglas_ci import MALAS,REGLAS,EXTRAS,REEMPLAZOS,OTRO_NOMBRE,NOMBRE,_id,rotulo
 os.makedirs(AP+'autos-ci',exist_ok=True)
 usadas={l.split('|')[4] for l in REGLAS.split('\n') if '|ci-' in l}|set(EXTRAS); hay={}
 antes={l.split('\t')[0]:l.rstrip('\r\n') for l in open(AP+'autos-ci.tsv',encoding='utf-8-sig',newline='') if l.startswith('ci-')}
@@ -22,4 +22,5 @@ for id_,(n,f) in hay.items():
 print('faltan imágenes de:',usadas-set(hay)-listas or 'ninguna')
 esc('autos-ci.tsv','# McKay CarScan - imágenes de carimageryapi.com (app\\datos\\autos-ci\\<id>.jpg). No están en el repositorio: si falta la imagen, se usa la propia.\n# id\tetiqueta\tmodelo de la imagen\tpuntos\tautor\tlicencia\tenlace\n'+'\n'.join(filas)+'\n')
 esc('disenos-ci.tsv','# McKay CarScan - imagen de Carimagery por modelo y año. Van antes que disenos.tsv. * = cualquiera; 0 = no se sabe el año.\n# marca\tmodelo\tanios\tcarroceria\timagen\n'+REGLAS.strip().replace('|','\t')+'\n')
+esc('reemplazos-ci.tsv','# McKay CarScan - cuando están las imágenes de Carimagery, las propias no se muestran: en el lugar de cada una va esta.\n# propia\timagen\tnombre de la forma, si cambia\n'+'\n'.join(a+'\tci-'+b+'\t'+OTRO_NOMBRE.get(a,'') for a,b in REEMPLAZOS.items())+'\n')
 cual_es(); print(len(filas),'imágenes,',sum(os.path.getsize(AP+'autos-ci/'+q) for q in os.listdir(AP+'autos-ci') if q.endswith('.jpg'))//1024,'KB')

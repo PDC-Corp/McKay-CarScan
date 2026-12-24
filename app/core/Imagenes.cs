@@ -19,10 +19,11 @@ namespace McKayCarScan
     {
         public string Id = "", Etiqueta = "", Modelo = "", Autor = "", Licencia = "", Enlace = "", Archivo = "";
         public bool Aparte;      // de carimageryapi.com: por modelo y año, no se ofrece como forma
+        public bool Oculta;      // propia que ahora muestra una de Carimagery (reemplazos-ci.tsv): sirve como forma, no sale en «Autos»
         // Qué auto es de verdad (cual-es.tsv): marca y modelo de la lista de la app, y los años de esa forma
         public string EsMarca = "", EsModelo = "", EsCarroceria = "", EsAnios = "", EsNota = "";
         public int EsDesde, EsHasta;
-        public string AniosTexto { get { return EsHasta >= 2100 ? "Desde " + EsDesde : EsDesde == EsHasta ? EsDesde.ToString() : EsDesde + " a " + EsHasta; } }
+        public string AniosTexto { get { return EsAnios.StartsWith("~") ? "Alrededor de " + EsDesde : EsHasta >= 2100 ? "Desde " + EsDesde : EsDesde == EsHasta ? EsDesde.ToString() : EsDesde + " a " + EsHasta; } }
         public Dictionary<string, Point> Puntos = new Dictionary<string, Point>();
         public Dictionary<string, double[]> Lugares = new Dictionary<string, double[]>();      // por dentro: pieza -> x, y, ancho (fracción de la imagen)
         public override string ToString() { return Etiqueta; }
@@ -34,6 +35,8 @@ namespace McKayCarScan
         static readonly List<string[]> reglas = new List<string[]>();
         static readonly Dictionary<string, ImageSource> fotos = new Dictionary<string, ImageSource>();
         public static IList<AutoImagen> Todas { get { return lista; } }
+        // Las que se ven en «Autos»
+        public static List<AutoImagen> Visibles { get { return lista.FindAll(delegate(AutoImagen a) { return !a.Oculta; }); } }
 
         // Cuando no se sabe qué auto es, o todavía no está la imagen de ese modelo: una silueta de la misma forma, sin marca (dibujo propio).
         // Nunca la imagen de otro auto. No salen en la galería. Se hacen con herramientas\siluetas\siluetas.py
@@ -71,9 +74,24 @@ namespace McKayCarScan
                     var a = p.Length >= 6 && !l.StartsWith("#") ? Buscar(p[0]) : null;
                     if (a == null) continue;
                     a.EsMarca = p[1]; a.EsModelo = p[2]; a.EsCarroceria = p[3]; a.EsAnios = p[4]; a.EsNota = p[5];
-                    var q = p[4].Replace("hoy", "2100").Split('-');
+                    var q = p[4].Replace("hoy", "2100").TrimStart('~').Split('-');
                     int.TryParse(q[0], out a.EsDesde); int.TryParse(q[q.Length - 1], out a.EsHasta);
                 }
+            Reemplazar(Path.Combine(carpeta, "reemplazos-ci.tsv"));
+        }
+
+        // Con las de Carimagery, las propias (modelos 3D de otras páginas) no se ven más: cada una pasa a mostrar la que le toca. Las siluetas ya se quedaron con los puntos de antes
+        static void Reemplazar(string f)
+        {
+            if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            {
+                var p = l.Split('\t'); if (p.Length != 3 || l.StartsWith("#")) continue;
+                AutoImagen a = Buscar(p[0]), b = Buscar(p[1]); if (a == null || b == null || a.Aparte) continue;
+                if (p[2].Length > 0) a.Etiqueta = p[2];
+                a.Oculta = true; a.Archivo = b.Archivo; a.Puntos = b.Puntos; a.Lugares = b.Lugares; a.Modelo = b.Modelo; a.Autor = b.Autor; a.Licencia = b.Licencia; a.Enlace = b.Enlace;
+                a.EsMarca = b.EsMarca; a.EsModelo = b.EsModelo; a.EsCarroceria = b.EsCarroceria; a.EsAnios = b.EsAnios; a.EsNota = b.EsNota; a.EsDesde = b.EsDesde; a.EsHasta = b.EsHasta;
+            }
         }
 
         static void LeerImagenes(string carpeta, string cual, bool aparte)
@@ -145,7 +163,7 @@ namespace McKayCarScan
             if (Parecido(id, marca, modelo, anio, carroceria) != "parecido") return id;
             // Sin el año, sirve cualquier imagen de ese mismo modelo: la más nueva
             AutoImagen propia = null;
-            if (anio <= 0) foreach (var a in lista) if (a.EsMarca == marca && a.EsModelo == modelo && a.EsCarroceria == carroceria && a.EsDesde >= 1900 && (propia == null || a.EsDesde > propia.EsDesde)) propia = a;
+            if (anio <= 0) foreach (var a in lista) if (!a.Oculta && a.EsMarca == marca && a.EsModelo == modelo && a.EsCarroceria == carroceria && a.EsDesde >= 1900 && (propia == null || a.EsDesde > propia.EsDesde)) propia = a;
             if (propia != null) return propia.Id;
             string s = Silueta(string.IsNullOrEmpty(carroceria) ? Buscar(id).EsCarroceria : carroceria);
             return s.Length > 0 ? s : id;
@@ -188,6 +206,7 @@ namespace McKayCarScan
             return Buscar(SinModelo) != null ? SinModelo : DeLaForma(carroceria);
         }
 
+        static string SinBaul(string modelo) { return modelo.EndsWith(" sedán", StringComparison.OrdinalIgnoreCase) ? modelo.Substring(0, modelo.Length - 6) : modelo; }
         // Qué tanto se parece la imagen al auto: "exacto", "version" (mismo modelo, otra forma), "parecido" (otro modelo: solo si se eligió a mano),
         // "silueta" (no hay imagen de ese modelo) o "" (no se sabe qué auto es)
         public static string Parecido(string id, string marca, string modelo, int anio, string carroceria)
@@ -195,7 +214,8 @@ namespace McKayCarScan
             var a = Buscar(id);
             if (a == null || string.IsNullOrEmpty(modelo)) return "";
             if (EsSilueta(id)) return "silueta";
-            if (!string.Equals(a.EsMarca, marca, StringComparison.OrdinalIgnoreCase) || !string.Equals(a.EsModelo, modelo, StringComparison.OrdinalIgnoreCase)) return "parecido";
+            if (!string.Equals(a.EsMarca, marca, StringComparison.OrdinalIgnoreCase) || !string.Equals(SinBaul(a.EsModelo), SinBaul(modelo), StringComparison.OrdinalIgnoreCase)) return "parecido";
+            if (!string.Equals(a.EsModelo, modelo, StringComparison.OrdinalIgnoreCase)) return "version";      // Ka y Ka sedán: el mismo auto, con baúl o sin él
             bool baul = (a.EsCarroceria == "sedan" && carroceria == "hatchback") || (a.EsCarroceria == "hatchback" && carroceria == "sedan");
             if (baul || a.EsDesde < 1900 || (anio > 0 && (anio < a.EsDesde || anio > a.EsHasta))) return "version";
             return "exacto";
@@ -208,9 +228,10 @@ namespace McKayCarScan
             if (a == null) return SinModelo;
             if (EsSilueta(id) || string.IsNullOrEmpty(titulo) || a.EsMarca.Length == 0) return id;
             string s = Silueta(a.EsCarroceria);
-            return titulo.StartsWith(a.EsMarca + " " + a.EsModelo, StringComparison.OrdinalIgnoreCase) || s.Length == 0 ? id : s;
+            return titulo.StartsWith(a.EsMarca + " " + SinBaul(a.EsModelo), StringComparison.OrdinalIgnoreCase) || s.Length == 0 ? id : s;
         }
 
+        static string Chica(string archivo) { return Path.Combine(Path.GetDirectoryName(archivo), "mini", Path.GetFileName(archivo)); }
         static readonly Dictionary<string, ImageSource> chicas = new Dictionary<string, ImageSource>();
         // Imagen chica para la galería (carpeta mini): las grandes, todas juntas, ocuparían demasiada memoria
         public static ImageSource Miniatura(string id)
@@ -219,7 +240,7 @@ namespace McKayCarScan
             if (chicas.TryGetValue(id, out s)) return s;
             var a = Buscar(id);
             if (a == null) return null;
-            string f = Path.Combine(Path.GetDirectoryName(a.Archivo), "mini", a.Id + ".jpg");
+            string f = Chica(a.Archivo);
             s = Estudio.Foto(File.Exists(f) ? f : a.Archivo);
             if (s != null) chicas[id] = s;
             return s;
@@ -237,7 +258,7 @@ namespace McKayCarScan
         public static BitmapSource DentroChica(string id)
         {
             BitmapSource s; if (dentroChicas.TryGetValue(id, out s)) return s;
-            var a = Buscar(id); s = a == null ? null : Estudio.Dentro(Path.Combine(Path.GetDirectoryName(a.Archivo), "mini", a.Id + ".jpg"));
+            var a = Buscar(id); s = a == null ? null : Estudio.Dentro(Chica(a.Archivo));
             dentroChicas[id] = s; return s;
         }
         // Qué lugar ocupa el auto adentro de su imagen

@@ -1,6 +1,7 @@
 ﻿# McKay CarScan - imagen de Carimagery por modelo y año. Van antes que disenos.tsv. * = cualquiera; 0 = no se sabe el año.
 # marca	modelo	anios	carroceria	imagen
-Volkswagen	Gol	2005-2016	*	ci-volkswagen-gol-2007
+Volkswagen	Gol	2005-2007	*	ci-volkswagen-gol-2003
+Volkswagen	Gol	2008-2016	*	ci-volkswagen-gol-2007
 Volkswagen	Gol	0	*	ci-volkswagen-gol-2007
 Volkswagen	Gol	2017-hoy	*	ci-volkswagen-gol-trend-2020
 Volkswagen	Gol Trend	2008-2012	*	ci-volkswagen-gol-trend-2010
@@ -12,12 +13,16 @@ Volkswagen	Amarok	2017-2023	*	ci-volkswagen-amarok-2019
 Volkswagen	Amarok	0	*	ci-volkswagen-amarok-2014
 Volkswagen	Amarok	2024-hoy	*	ci-volkswagen-amarok-2019
 Chevrolet	Corsa	*	hatchback	ci-chevrolet-corsa-2008
-Chevrolet	Onix Plus	*	*	ci-chevrolet-onix-2021
+Chevrolet	Onix Plus	2019-2022	*	ci-chevrolet-onix-2021
+Chevrolet	Onix Plus	2023-hoy	*	ci-chevrolet-onix-plus-2025
+Chevrolet	Onix Plus	0	*	ci-chevrolet-onix-2021
 Citroën	Berlingo	*	*	ci-citroen-berlingo-2006
-Fiat	Palio	2005-2011	*	ci-fiat-palio-2008
+Fiat	Palio	2005-2007	*	ci-fiat-palio-2003
+Fiat	Palio	2008-2011	*	ci-fiat-palio-2008
 Fiat	Palio	2012-hoy	*	ci-fiat-palio-2014
 Fiat	Palio	0	*	ci-fiat-palio-2008
-Fiat	Siena	2005-2012	*	ci-fiat-siena-2008
+Fiat	Siena	2005-2007	*	ci-fiat-siena-2003
+Fiat	Siena	2008-2012	*	ci-fiat-siena-2008
 Fiat	Siena	2013-hoy	*	ci-fiat-grand-siena-2014
 Fiat	Siena	0	*	ci-fiat-siena-2008
 Ford	Ranger	2012-2015	*	ci-ford-ranger-2014
@@ -37,7 +42,8 @@ Toyota	Corolla	2014-2019	*	ci-toyota-corolla-2016
 Toyota	Corolla	2020-hoy	*	ci-toyota-corolla-2021
 Toyota	Corolla	0	*	ci-toyota-corolla-2016
 Toyota	Corolla Cross	*	*	ci-toyota-corolla-cross-2022
-Toyota	Hilux	2005-2011	*	ci-toyota-hilux-2006
+Toyota	Hilux	2005-2008	*	ci-toyota-hilux-2003
+Toyota	Hilux	2009-2011	*	ci-toyota-hilux-2006
 Toyota	Hilux	2012-2015	*	ci-toyota-hilux-2010
 Toyota	Hilux	2016-2020	*	ci-toyota-hilux-2018
 Toyota	Hilux	2021-hoy	*	ci-toyota-hilux-2022
@@ -64,6 +70,7 @@ Volkswagen	Vento	2015-2018	*	ci-volkswagen-vento-2016
 Volkswagen	Vento	2019-2021	*	ci-volkswagen-vento-2020
 Volkswagen	Vento	2022-hoy	*	ci-volkswagen-vento-2023
 Volkswagen	Vento	0	*	ci-volkswagen-vento-2014
+Volkswagen	Polo	2005-2017	hatchback	ci-volkswagen-polo-2005
 Volkswagen	Polo	2018-2022	hatchback	ci-volkswagen-polo-2020
 Volkswagen	Polo	2023-hoy	hatchback	ci-volkswagen-polo-2024
 Volkswagen	Polo	0	hatchback	ci-volkswagen-polo-2020
@@ -90,8 +97,7 @@ Volkswagen	Tiguan	2022-hoy	*	ci-volkswagen-tiguan-2023
 Volkswagen	Tiguan	0	*	ci-volkswagen-tiguan-2019
 Volkswagen	Passat	*	*	ci-volkswagen-passat-2017
 Volkswagen	Scirocco	*	*	ci-volkswagen-scirocco-2013
-Volkswagen	up!	2018-hoy	*	ci-volkswagen-up-2019
-Volkswagen	up!	0	*	ci-volkswagen-up-2019
+Volkswagen	up!	*	*	ci-volkswagen-up-2019
 Chevrolet	Classic	2005-2009	*	ci-chevrolet-classic-viejo-2001
 Chevrolet	Classic	2010-hoy	*	ci-chevrolet-classic-2013
 Chevrolet	Classic	0	*	ci-chevrolet-classic-2013
@@ -162,8 +168,12 @@ Fiat	Argo	0	*	ci-fiat-argo-2019
 Fiat	Cronos	2018-2022	*	ci-fiat-cronos-2021
 Fiat	Cronos	2023-hoy	*	ci-fiat-cronos-2024
 Fiat	Cronos	0	*	ci-fiat-cronos-2021
-Fiat	Fastback	*	*	ci-fiat-fastback-2023
-Fiat	Pulse	*	*	ci-fiat-pulse-2022
+Fiat	Fastback	2022-2023	*	ci-fiat-fastback-2023
+Fiat	Fastback	2024-hoy	*	ci-fiat-fastback-2025
+Fiat	Fastback	0	*	ci-fiat-fastback-2023
+Fiat	Pulse	2021-2023	*	ci-fiat-pulse-2022
+Fiat	Pulse	2024-hoy	*	ci-fiat-pulse-2025
+Fiat	Pulse	0	*	ci-fiat-pulse-2022
 Fiat	Linea	*	*	ci-fiat-linea-2012
 Fiat	Mobi	*	*	ci-fiat-mobi-2018
 Fiat	Punto	2005-2012	*	ci-fiat-punto-2010
@@ -171,11 +181,13 @@ Fiat	Punto	2013-hoy	*	ci-fiat-punto-2015
 Fiat	Punto	0	*	ci-fiat-punto-2010
 Fiat	Stilo	*	*	ci-fiat-stilo-2007
 Fiat	Strada	2005-2008	*	ci-fiat-strada-2006
-Fiat	Strada	2009-2020	*	ci-fiat-strada-2018
+Fiat	Strada	2009-2016	*	ci-fiat-strada-2010
+Fiat	Strada	2017-2020	*	ci-fiat-strada-2018
 Fiat	Strada	2021-hoy	*	ci-fiat-strada-2022
 Fiat	Strada	0	*	ci-fiat-strada-2022
 Fiat	Toro	2016-2021	*	ci-fiat-toro-2018
-Fiat	Toro	2022-hoy	*	ci-fiat-toro-2023
+Fiat	Toro	2022-2023	*	ci-fiat-toro-2023
+Fiat	Toro	2024-hoy	*	ci-fiat-toro-2026
 Fiat	Toro	0	*	ci-fiat-toro-2018
 Fiat	Uno	2005-2010	*	ci-fiat-uno-2008
 Fiat	Uno	2011-2016	*	ci-fiat-uno-2014
@@ -204,6 +216,9 @@ Ford	Focus	2005-2013	sedan	ci-ford-focus-sedan-2010
 Ford	Focus	*	sedan	ci-ford-focus-sedan-2016
 Ford	Ka	2005-2007	*	ci-ford-ka-2005
 Ford	Ka	2008-2014	*	ci-ford-ka-2010
+Ford	Ka	2015-2018	*	ci-ford-ka-5-puertas-2016
+Ford	Ka	2019-hoy	*	ci-ford-ka-sedan-2019
+Ford	Ka	0	*	ci-ford-ka-2010
 Ford	Ka sedán	2015-2018	*	ci-ford-ka-5-puertas-2016
 Ford	Ka sedán	*	*	ci-ford-ka-sedan-2019
 Ford	Kuga	2009-2012	*	ci-ford-kuga-2010
@@ -214,7 +229,8 @@ Ford	Kuga	0	*	ci-ford-kuga-2018
 Ford	Maverick	2022-2024	*	ci-ford-maverick-2023
 Ford	Maverick	2025-hoy	*	ci-ford-maverick-2025
 Ford	Maverick	0	*	ci-ford-maverick-2023
-Ford	Mondeo	2005-2014	*	ci-ford-mondeo-2010
+Ford	Mondeo	2000-2006	*	ci-ford-mondeo-2005
+Ford	Mondeo	2007-2014	*	ci-ford-mondeo-2010
 Ford	Mondeo	2015-hoy	*	ci-ford-mondeo-2016
 Ford	Mondeo	0	*	ci-ford-mondeo-2010
 Ford	Territory	*	*	ci-ford-territory-2024

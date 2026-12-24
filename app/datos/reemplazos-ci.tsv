@@ -1,0 +1,39 @@
+﻿# McKay CarScan - cuando están las imágenes de Carimagery, las propias no se muestran: en el lugar de cada una va esta.
+# propia	imagen	nombre de la forma, si cambia
+sedan-chico-clasico	ci-chevrolet-corsa-sedan-2008	
+sedan-chico	ci-renault-logan-2010	
+sedan-mediano	ci-toyota-corolla-2016	
+sedan-corolla	ci-toyota-corolla-2010	
+sedan-grande	ci-volkswagen-passat-2017	
+sedan-vento	ci-volkswagen-vento-2020	
+sedan-cruze	ci-chevrolet-cruze-2018	
+sedan-etios	ci-toyota-etios-2015	
+sedan-c4-lounge	ci-citroen-c4-lounge-2015	
+auto5-mini	ci-volkswagen-up-2019	
+auto5-chico	ci-peugeot-208-2022	
+auto5-mediano	ci-peugeot-308-2012	
+auto5-etios	ci-toyota-etios-5-puertas-2015	
+auto5-ka	ci-ford-fiesta-2012	5 puertas, chico (Fiesta)
+auto5-argo	ci-fiat-argo-2019	
+auto5-palio	ci-fiat-palio-2008	
+auto5-c3	ci-citroen-c3-2013	
+auto3-chico	ci-ford-ka-2005	
+auto3-fox	ci-volkswagen-fox-3-puertas-2006	
+auto3-mini	ci-fiat-500-2012	
+coupe	ci-audi-tt-2016	Coupé (Audi TT)
+rural	ci-volkswagen-golf-variant-2016	
+monovolumen	ci-renault-scenic-2008	
+suv-chica	ci-ford-ecosport-2020	
+suv-mediana	ci-jeep-compass-2022	
+suv-grande	ci-toyota-sw4-2023	
+suv-cuadrada	ci-jeep-renegade-2018	
+suv-tracker	ci-chevrolet-tracker-2021	
+todoterreno	ci-jeep-wrangler-2012	
+pickup-chica-simple	ci-volkswagen-saveiro-2015	
+pickup-chica-doble	ci-volkswagen-saveiro-doble-cabina-2020	
+pickup-compacta	ci-chevrolet-montana-2023	
+pickup-mediana-simple	ci-toyota-hilux-cabina-simple-2010	
+pickup-mediana-doble	ci-toyota-hilux-2022	
+pickup-ranger	ci-ford-ranger-2024	
+utilitario-chico	ci-renault-kangoo-2006	
+furgon	ci-ford-transit-2016	
