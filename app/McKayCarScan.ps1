@@ -2323,7 +2323,8 @@ try {
     Test-Que ($so.Titulo -like 'Sonda*' -and $so.VerDibujo -eq 'Visible' -and @([McKayCarScan.Piezas]::Ver($rv))[0].Imagen -eq 'sonda') "Si el auto no dice cuántas sondas tiene, la sonda va sola: $($so.Titulo)"
     Save-Captura '6f-sin-reconocer'
     # Un modelo del que no hay imagen: una silueta de su forma, nunca otro auto
-    foreach ($c in @('Fiat', 'Pulse', 'suv'), @('Fiat', 'Mobi', 'hatchback'), @('Ford', 'Maverick', 'pickup'), @('Renault', 'Oroch', 'pickupchica'), @('Volkswagen', 'Virtus', '')) {
+    $sinFotoPropia = @(if ($ci) { , @('Volkswagen', 'Polo', '') } else { @('Fiat', 'Pulse', 'suv'), @('Fiat', 'Mobi', 'hatchback'), @('Ford', 'Maverick', 'pickup'), @('Renault', 'Oroch', 'pickupchica'), @('Volkswagen', 'Virtus', '') })
+    foreach ($c in $sinFotoPropia) {
         $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Ui 200
         $esp = 'sin-modelo' + $(if ($c[2]) { "-$($c[2])" }); $f = Get-Forma $script:Revision
         Test-Que ($f -eq $esp -and $ui.txtCualEs.Text -like 'Todavía no tengo la imagen de este modelo: es una silueta*' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
@@ -2331,7 +2332,7 @@ try {
     }
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Ford'; Wait-Ui 200; Test-Que ($null -eq $ui.cbModelo.SelectedItem -and -not $ui.btnGuardarModelo.IsEnabled) 'No propone un modelo: hasta que no se elige uno, no se puede guardar'
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Fiat'; $ui.cbModelo.SelectedItem = 'Pulse'; Wait-Ui 200
-    Test-Que ($ui.txtElegirEs.Text -like '*silueta de una SUV*' -and $null -ne $ui.imgElegir.Source) "Al elegir el modelo también lo dice: $($ui.txtElegirEs.Text)"
+    Test-Que ($ui.txtElegirEs.Text -like $(if ($ci) { '*Fiat Pulse 2022*' } else { '*silueta de una SUV*' }) -and $null -ne $ui.imgElegir.Source) "Al elegir el modelo también lo dice: $($ui.txtElegirEs.Text)"
     foreach ($i in $ui.cbForma.Items) { if ($i.Tag -eq 'suv-mediana') { $ui.cbForma.SelectedItem = $i } }; Wait-Ui 100
     Test-Que ($ui.txtElegirEs.Text -like 'La elegiste vos: la imagen es de un Jeep Compass*') "Y si se elige otra a mano: $($ui.txtElegirEs.Text)"
     Invoke-Clic $ui.btnCancelarModelo; $ui.pgRevisar.ScrollToHome()
@@ -2617,7 +2618,7 @@ try {
     Invoke-Clic $ui.btnFamaVolver; Test-Que ($ui.svFama.Visibility -eq 'Collapsed' -and $ui.gdFamaLista.Visibility -eq 'Visible') 'Vuelve a la lista'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
-    Wait-Ui 3500
+    for ($i = 0; $i -lt 200 -and $script:CartasFaltan.Count; $i++) { Wait-Ui 60 }; Wait-Ui 500
     $sinFoto = @(foreach ($x in $ui.icAutos.ItemsSource) { if (-not $x.Foto -or -not $x.Dentro) { $x.Id } })
     Test-Que ($sinFoto.Count -eq 0) "En la galería están todas las imágenes, la foto y por dentro $($sinFoto -join ', ')"
     # Además de estar, se tienen que dibujar: se miran los píxeles de las primeras tarjetas
@@ -2628,7 +2629,7 @@ try {
     Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $true } else { $tonos.Count -gt 30 })) "Y se dibujan ($($tonos.Count) colores distintos)"
     $total = @($ui.icAutos.ItemsSource).Count
     Test-Que ($total -eq [McKayCarScan.Imagenes]::Todas.Count -and $ui.txtAutosSub.Text -like "$total autos.*") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
-    Test-Que ($ui.txtSinImagen.Text -like 'Todavía sin imagen*') "$($ui.txtSinImagen.Text)"
+    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { -not $ui.txtSinImagen.Text } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
     $ui.svFotos.ScrollToVerticalOffset(0); Save-Captura '20-autos'
     $ui.svFotos.ScrollToVerticalOffset(1500); Save-Captura '20a-autos-abajo'; $ui.svFotos.ScrollToVerticalOffset(0)
     $ui.txtAutosBuscar.Text = 'hilux'; Wait-Ui 700

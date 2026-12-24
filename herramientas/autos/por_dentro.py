@@ -1,8 +1,9 @@
 # MCKAY CARSCAN - De la imagen de cada auto saca las dos que usa la app: la foto con luz de estudio y el auto «por dentro».
 # Copyright (c) 2026 PDC. GPL-3.0. Salen en app/datos/<carpeta>/: <id>.jpg (foto), <id>-m.png (recorte) y <id>-d.jpg (por dentro: blanco = luz).
-# Uso: python3 por_dentro.py propias|ci|siluetas [id...]
+# Uso: python3 por_dentro.py propias|siluetas [id...]  o  python3 por_dentro.py ci <carpeta de Carimagery>... [id...]   (si un auto está en dos carpetas, vale la última)
+# «ci» necesita sr.py (agranda la foto cuatro veces con Real-ESRGAN, realesr-general-x4v3): está en el proyecto, en McKay-CarScan-modelos-programa.txt. Decir dónde quedó con PYTHONPATH.
 import cv2,numpy as np,sys,os,glob,unicodedata
-H4='/home/claude/mckay-carscan/'; AP=H4+'app/datos/'; W,H,K=1280,720,2
+H4='/home/claude/mckay-carscan/'; AP=os.environ.get('SALIDA',H4+'app/datos')+'/'; W,H,K=1280,720,2
 sys.path.insert(0,H4+'herramientas/autos')
 def borde(m,dx,dy,w):
     M=np.float32([[1,0,dx],[0,1,dy]]); s=cv2.warpAffine(m,M,m.shape[::-1]); return cv2.GaussianBlur(np.clip(m-s,0,1),(0,0),w)*m
@@ -88,11 +89,13 @@ def propias(solo):
         a=sin_sombra(im[...,:3],a,5/255); c,al=encuadrar(im[...,:3],a,1,250); guardar('autos',d[0],c,al)
 def ci(solo):
     from sr import up
-    from reglas_ci import MALAS,REGLAS,_id
-    usadas={l.split('|')[4] for l in REGLAS.split('\n') if '|ci-' in l}
-    for f in sorted(glob.glob('/mnt/user-data/uploads/Downloads/Autos Carimagery/*/*.png')):
-        n=unicodedata.normalize('NFC',os.path.basename(f)[:-4]); i=_id(n)
-        if i not in usadas or (solo and i not in solo): continue
+    from reglas_ci import MALAS,REGLAS,EXTRAS,_id
+    usadas={l.split('|')[4] for l in REGLAS.split('\n') if '|ci-' in l}|set(EXTRAS)
+    carpetas=[x for x in sys.argv[2:] if os.path.isdir(x)]; solo=solo-set(carpetas); hay={}
+    for d in carpetas:
+        for f in sorted(glob.glob(d+'/*/*.png')): n=unicodedata.normalize('NFC',os.path.basename(f)[:-4]); hay[_id(n)]=(n,f)
+    for i,(n,f) in sorted(hay.items()):
+        if i not in usadas or n in MALAS or (solo and i not in solo): continue
         im=cv2.imread(f,-1); rgb=im[...,:3].astype(np.float32); al=recorte(np.clip(cv2.resize(im[...,3].astype(np.float32)/255,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC),0,1)); a=cv2.resize(al,(im.shape[1],im.shape[0]),interpolation=cv2.INTER_AREA)
         v=relleno(rgb/255,a); b=(cuerpo(np.where(a>.5,1,0).astype(np.float32))>.5)[...,None]; v=np.where(b&(a[...,None]<.97),rgb/255,v); r=up(v*255); c,al=encuadrar(r,al,4,235); guardar('autos-ci',i,c,al)
 def siluetas(solo):
