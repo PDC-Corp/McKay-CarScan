@@ -3,8 +3,9 @@
 MALAS={x.strip() for l in """con baúl, o sin él, al revés de lo pedido: Chevrolet Astra 2008
 otro auto: Ford Bronco 2022, Suzuki Fun 2005, Ford Focus 2014, Ford Ka 2016, Ford F-100 2005, Chevrolet Corsa Classic 2007
 la forma de otro país (acá se vendió otra): Volkswagen Amarok 2025, Volkswagen Bora 2011, Volkswagen Golf 2003, Volkswagen Golf 2011, Volkswagen Polo Classic 2006, Ford Ranger 2008, Ford Ranger 2011, Chevrolet Zafira 2008, Chevrolet Trailblazer 2022, Citroën Berlingo 2012, Citroën Berlingo 2022, Citroën C4 2010, Citroën C4 Cactus 2019, Peugeot Partner 2012, Peugeot Partner 2022, Peugeot 207 2010, Peugeot 207 SW 2010, Peugeot 206 sedan 2008, Peugeot 206 SW 2006, Peugeot 308 2017, Renault Clio sedan 2008, Renault Sandero 2022, Renault Stepway 2022, Fiat Doblò 2010, Toyota Corolla 2024
-la forma de otros años: Volkswagen Gol 2003, Fiat Palio 2003, Fiat Siena 2003, Fiat Strada 2010, Ford Focus sedan 2006, Ford Territory 2022, Citroën C3 Aircross 2013, Peugeot 2008 2022, Peugeot 5008 2019, Peugeot 208 2013, Renault Master 2008, Renault Mégane 2002, Renault Mégane sedan 2002, Renault Scénic 2002, Renault Oroch 2023, Toyota Hilux 2003, Toyota Yaris sedan 2020, Nissan Frontier 2003, Nissan March 2013
-repetida, hay otra igual o mejor: Volkswagen up 2016, Volkswagen Suran 2012, Volkswagen Voyage 2015, Chevrolet Onix Plus 2025, Chevrolet Tracker 2025, Citroën C5 Aircross 2021, Fiat Fastback 2025, Fiat Pulse 2025, Fiat Toro 2026, Ford Fiesta 2015, Renault Fluence 2012, Toyota Corolla Cross 2025, BMW Serie 1 2018, Renault Duster 2014, Renault Kangoo 2018
+la forma de otros años: Volkswagen Gol 2003, Fiat Palio 2003, Fiat Siena 2003, Fiat Strada 2010, Ford Focus sedan 2006, Ford Territory 2022, Citroën C3 Aircross 2013, Peugeot 2008 2022, Peugeot 5008 2019, Peugeot 208 2013, Renault Master 2008, Renault Mégane 2002, Renault Mégane sedan 2002, Renault Scénic 2002, Toyota Hilux 2003, Toyota Yaris sedan 2020, Nissan Frontier 2003, Nissan March 2013
+la página dio la misma forma para dos años: Volkswagen up 2016, Chevrolet Onix Plus 2025, Jeep Renegade 2022, Citroën C5 Aircross 2021, Fiat Fastback 2025, Fiat Pulse 2025, Fiat Toro 2026, Ford Fiesta 2015, Renault Fluence 2012, Toyota Corolla Cross 2025, Renault Duster 2014, Renault Kangoo 2018
+con partes de dos años mezcladas: Volkswagen Suran 2015, Volkswagen Voyage 2012
 con defectos: Citroën C3 2015, Renault Logan 2008""".split('\n') for x in l.split(': ',1)[1].split(',')}
 _R='''Volkswagen|Gol|2005-2016:2007;0:2007;2017-hoy:Gol Trend 2020
 Volkswagen|Gol Trend|2008-2012:2010;2013-2016:2015;2017-hoy:2020;0:2015
@@ -25,13 +26,13 @@ Toyota|Hilux|2005-2011:2006;2012-2015:2010;2016-2020:2018;2021-hoy:2022;0:2018
 Volkswagen|Bora|*:2004
 Volkswagen|Golf|*:2017
 Chevrolet|Agile|*:2012
-Volkswagen|Suran|2005-2009:2008;2010-2014:2015;2015-hoy:2018;0:2018
+Volkswagen|Suran|2005-2009:2008;2010-2014:2012;2015-hoy:2018;0:2018
 Volkswagen|Fox|2005-2009:2008;2010-2014:2013;2015-hoy:2018;0:2013
 Volkswagen|Saveiro|2005-2009:2007;2010-2013:2010;2014-2016:2015;2017-hoy:2022;0:2022
 Volkswagen|Vento|2005-2010:2008;2011-2014:2014;2015-2018:2016;2019-2021:2020;2022-hoy:2023;0:2014
 Volkswagen|Polo/hatchback|2018-2022:2020;2023-hoy:2024;0:2020
 Volkswagen|Polo/sedan|2015-hoy:sedan 2015
-Volkswagen|Voyage|2005-2016:2012;2017-hoy:2019;0:2012
+Volkswagen|Voyage|2005-2016:2015;2017-hoy:2019;0:2015
 Volkswagen|Taos|2021-2024:2022;2025-hoy:2025;0:2022
 Volkswagen|Virtus|2018-2022:2019;2023-hoy:2024;0:2019
 Volkswagen|Nivus|2020-2024:2022;2025-hoy:2025;0:2022
@@ -47,7 +48,7 @@ Chevrolet|Onix|2012-2015:2013;2016-2019:2017;2020-hoy:2025;0:2017
 Chevrolet|Prisma|2005-2012:2010;2013-2016:2015;2017-hoy:2018;0:2015
 Chevrolet|S10|2005-2011:2008;2012-2016:2015;2017-2020:2019;2021-2023:2022;2024-hoy:2025;0:2019
 Chevrolet|Spin|2012-2018:2015;2019-2024:2019;2025-hoy:2025;0:2015
-Chevrolet|Tracker|2013-2016:2015;2017-2019:2018;2020-hoy:2021;0:2021
+Chevrolet|Tracker|2013-2016:2015;2017-2019:2018;2020-2025:2021;2026-hoy:2025;0:2021
 Chevrolet|Montana|2005-2010:2007;2011-2021:2012;2022-hoy:2023;0:2023
 Chevrolet|Meriva|*:2010
 Chevrolet|Captiva|2005-2010:2009;2011-hoy:2013;0:2009
@@ -62,7 +63,7 @@ Citroën|C5 Aircross|*:2023
 Citroën|Xsara Picasso|*:2008
 DS|3|*:2014
 DS|4|*:2013
-Fiat|Argo|2017-2022:2019;2023-hoy:2023;0:2019
+Fiat|Argo|2017-2020:2019;2021-hoy:2023;0:2019
 Fiat|Cronos|2018-2022:2021;2023-hoy:2024;0:2021
 Fiat|Fastback|*:2023
 Fiat|Pulse|*:2022
@@ -88,7 +89,7 @@ Ford|Territory|*:2024
 Honda|Civic|2005-2011:2008;2012-2016:2014;2017-2021:2018;2022-hoy:2023;0:2018
 Honda|Fit|2005-2008:2006;2009-2014:2011;2015-hoy:2016;0:2011
 Honda|HR-V|2015-2022:2019;2023-hoy:2023;0:2019
-Jeep|Renegade|2015-2021:2018;2022-hoy:2022;0:2018
+Jeep|Renegade|*:2018
 Jeep|Compass|2017-2021:2018;2022-hoy:2022;0:2018
 Jeep|Commander|*:2022
 Mini|Cooper S|2001-2013:Cooper 2010;2014-hoy:Cooper 2016;0:Cooper 2010
@@ -103,7 +104,7 @@ Peugeot|208|2013-2019:2015;2020-2023:2022;2024-hoy:2025;0:2022
 Peugeot|3008|2005-2016:2012;2017-2020:2018;2021-2024:2022;2025-hoy:2025;0:2018
 Peugeot|307/hatchback|2005-2005:2003;*:2006
 Peugeot|307/sedan|*:sedan 2008
-Peugeot|408|2010-2014:2012;2015-hoy:2018;0:2012
+Peugeot|408|2010-2015:2012;2016-hoy:2018;0:2012
 Peugeot|5008|2005-2016:2012;2017-hoy:2022;0:2022
 Renault|Alaskan|*:2022
 Renault|Clio|2005-2012:2004;2013-hoy:Clio Mio 2014;0:2004
@@ -114,7 +115,7 @@ Renault|Kwid|2017-2022:2018;2023-hoy:2023;0:2018
 Renault|Logan|2005-2013:2010;2014-2019:2015;2020-hoy:2021;0:2021
 Renault|Mégane/hatchback|2005-2009:Megane 2006;2010-hoy:Megane 2012;0:Megane 2006
 Renault|Mégane/sedan|*:sedan 2008
-Renault|Oroch|*:2018
+Renault|Oroch|2016-2022:2018;2023-hoy:2023;0:2018
 Renault|Stepway|2005-2014:2012;2015-hoy:2018;0:2018
 Seat|Altea|*:2009
 Seat|León|*:2010
@@ -143,7 +144,7 @@ for l in _R.split('\n'):
 REGLAS='\n'.join(_o)
 
 # Qué auto es de verdad cada imagen: nombre -> marca|modelo de la lista|carrocería|años de esa forma|aclaración. Años aproximados.
-ES={}
+ES={}; NOMBRE={}   # NOMBRE: cómo se llamaba el archivo bajado
 for l in """Volkswagen Gol 2007|Volkswagen|Gol|hatchback|2005-2016|
 Volkswagen Gol Trend 2010|Volkswagen|Gol Trend|hatchback|2008-2012|
 Volkswagen Gol Trend 2015|Volkswagen|Gol Trend|hatchback|2013-2016|
@@ -151,32 +152,33 @@ Volkswagen Gol Trend 2020|Volkswagen|Gol Trend|hatchback|2017-2026|
 Volkswagen Amarok 2014|Volkswagen|Amarok|pickup|2010-2016|
 Volkswagen Amarok 2019|Volkswagen|Amarok|pickup|2017-2023|
 Volkswagen Suran 2008|Volkswagen|Suran||2006-2009|
-Volkswagen Suran 2015|Volkswagen|Suran||2010-2014|
+Volkswagen Suran 2012|Volkswagen|Suran||2010-2014|
 Volkswagen Fox 2008|Volkswagen|Fox|hatchback|2005-2009|
 Volkswagen Saveiro 2015|Volkswagen|Saveiro|pickupchica|2013-2016|cabina simple
 Volkswagen Vento 2008|Volkswagen|Vento|sedan|2005-2010|
 Volkswagen Vento 2014|Volkswagen|Vento|sedan|2011-2014|
 Volkswagen Polo 2020|Volkswagen|Polo|hatchback|2018-2022|
-Volkswagen Voyage 2012|Volkswagen|Voyage|sedan|2012-2016|
+Volkswagen Voyage 2015|Volkswagen|Voyage|sedan|2013-2016|
 Volkswagen Taos 2022|Volkswagen|Taos|suv|2021-2024|
 Volkswagen Bora 2004|Volkswagen|Bora|sedan|2000-2007|
-Volkswagen Golf 2017|Volkswagen|Golf|hatchback|2014-2021|
+Volkswagen Golf 2017|Volkswagen|Golf|hatchback|2018-2021|
 Chevrolet Classic 2013|Chevrolet|Classic|sedan|2010-2016|
 Chevrolet Corsa 2008|Chevrolet|Corsa|hatchback|2002-2012|
 Chevrolet Cruze 2012|Chevrolet|Cruze|sedan|2009-2015|
 Chevrolet Cruze 2018|Chevrolet|Cruze|sedan|2016-2019|
 Chevrolet Onix 2017|Chevrolet|Onix|hatchback|2016-2019|
-Chevrolet Onix 2021|Chevrolet|Onix Plus|sedan|2019-2026|
+Chevrolet Onix 2021|Chevrolet|Onix Plus|sedan|2019-2025|
 Chevrolet Prisma 2015|Chevrolet|Prisma|sedan|2013-2016|
 Chevrolet S10 2008|Chevrolet|S10|pickup|2001-2011|
 Chevrolet S10 2015|Chevrolet|S10|pickup|2012-2016|
 Chevrolet Spin 2015|Chevrolet|Spin||2012-2018|
 Chevrolet Tracker 2015|Chevrolet|Tracker|suv|2013-2016|
-Chevrolet Tracker 2021|Chevrolet|Tracker|suv|2020-2026|
-Chevrolet Agile 2012|Chevrolet|Agile|hatchback|2009-2017|
-Citroën Berlingo 2006|Citroën|Berlingo|utilitario|1-1|versión europea
+Chevrolet Tracker 2021|Chevrolet|Tracker|suv|2020-2025|
+Chevrolet Tracker 2025|Chevrolet|Tracker|suv|2026-2026|
+Chevrolet Agile 2012|Chevrolet|Agile|hatchback|2009-2013|
+Citroën Berlingo 2006|Citroën|Berlingo|utilitario|2010-2025|
 Citroën C3 2008|Citroën|C3|hatchback|2003-2011|
-Fiat Cronos 2021|Fiat|Cronos|sedan|2018-2022|
+Fiat Cronos 2021|Fiat|Cronos|sedan|2021-2022|
 Fiat Palio 2008|Fiat|Palio|hatchback|2004-2011|
 Fiat Palio 2014|Fiat|Palio|hatchback|2012-2017|
 Fiat Siena 2008|Fiat|Siena|sedan|2004-2012|
@@ -185,7 +187,7 @@ Fiat Strada 2018|Fiat|Strada|pickupchica|2013-2020|
 Fiat Strada 2022|Fiat|Strada|pickupchica|2020-2026|
 Fiat Toro 2018|Fiat|Toro|pickup|2016-2021|
 Fiat Uno 2008|Fiat|Uno|hatchback|2004-2013|
-Fiat Uno 2014|Fiat|Uno|hatchback|2010-2016|
+Fiat Uno 2014|Fiat|Uno|hatchback|2010-2014|
 Ford EcoSport 2008|Ford|EcoSport|suv|2007-2012|
 Ford EcoSport 2015|Ford|EcoSport|suv|2012-2017|
 Ford EcoSport 2020|Ford|EcoSport|suv|2017-2022|
@@ -199,40 +201,40 @@ Ford Ranger 2014|Ford|Ranger|pickup|2012-2015|
 Ford Ranger 2018|Ford|Ranger|pickup|2016-2022|
 Ford Ranger 2024|Ford|Ranger|pickup|2023-2026|
 Honda Fit 2011|Honda|Fit|hatchback|2009-2014|
-Honda HR-V 2019|Honda|HR-V|suv|2015-2022|
-Jeep Renegade 2018|Jeep|Renegade|suv|2015-2021|
+Honda HR-V 2019|Honda|HR-V|suv|2019-2022|
+Jeep Renegade 2018|Jeep|Renegade|suv|2019-2021|
 Jeep Compass 2018|Jeep|Compass|suv|2017-2021|
 Nissan Frontier 2018|Nissan|Frontier|pickup|2016-2021|
 Nissan Kicks 2019|Nissan|Kicks|suv|2016-2020|
-Peugeot 2008 2016|Peugeot|2008|suv|2016-2023|
+Peugeot 2008 2016|Peugeot|2008|suv|2020-2023|
 Peugeot 206 2005|Peugeot|206|hatchback|1999-2012|
 Peugeot 208 2015|Peugeot|208|hatchback|2016-2019|
 Peugeot 208 2022|Peugeot|208|hatchback|2020-2023|
-Peugeot 308 2012|Peugeot|308|hatchback|2012-2021|
-Peugeot Partner 2005|Peugeot|Partner|utilitario|2003-2025|
+Peugeot 308 2012|Peugeot|308|hatchback|2012-2015|
+Peugeot Partner 2005|Peugeot|Partner|utilitario|2010-2025|
 Peugeot 307 2006|Peugeot|307|hatchback|2006-2012|
-Peugeot 408 2012|Peugeot|408|sedan|2010-2014|
+Peugeot 408 2012|Peugeot|408|sedan|2010-2015|
 Renault Clio 2004|Renault|Clio|hatchback|2001-2012|
 Renault Duster 2020|Renault|Duster|suv|2021-2026|con logo de Dacia
 Renault Kangoo 2006|Renault|Kangoo|utilitario|2003-2017|
 Renault Kwid 2018|Renault|Kwid|hatchback|2017-2022|
 Renault Logan 2015|Renault|Logan|sedan|2014-2019|con logo de Dacia
 Renault Sandero 2010|Renault|Sandero|hatchback|2008-2014|con logo de Dacia
-Renault Sandero 2018|Renault|Sandero|hatchback|2015-2026|
+Renault Sandero 2018|Renault|Sandero|hatchback|2020-2026|
 Renault Megane 2006|Renault|Mégane|hatchback|2005-2011|
 Toyota Corolla 2006|Toyota|Corolla|sedan|2003-2007|
 Toyota Corolla 2010|Toyota|Corolla|sedan|2008-2013|
-Toyota Corolla 2016|Toyota|Corolla|sedan|2014-2019|
-Toyota Corolla 2021|Toyota|Corolla|sedan|2020-2026|
+Toyota Corolla 2016|Toyota|Corolla|sedan|2017-2019|
+Toyota Corolla 2021|Toyota|Corolla|sedan|2020-2023|
 Toyota Corolla Cross 2022|Toyota|Corolla Cross|suv|2021-2026|
 Toyota Etios 2015|Toyota|Etios|sedan|2013-2023|
 Toyota Hilux 2006|Toyota|Hilux|pickup|2005-2011|
 Toyota Hilux 2010|Toyota|Hilux|pickup|2012-2015|
-Toyota Hilux 2018|Toyota|Hilux|pickup|2016-2020|
+Toyota Hilux 2018|Toyota|Hilux|pickup|2016-2018|
 Toyota Hilux 2022|Toyota|Hilux|pickup|2021-2026|
 Toyota SW4 2018|Toyota|SW4|suv|2016-2020|
 BMW Serie 1 2008|BMW|Serie 1|hatchback|2004-2011|
-BMW Serie 3 2014|BMW|Serie 3|sedan|2012-2018|
+BMW Serie 3 2014|BMW|Serie 3|sedan|2016-2018|
 BMW X1 2012|BMW|X1|suv|2009-2015|
 Volkswagen Suran 2018|Volkswagen|Suran||2015-2019|
 Volkswagen Fox 2013|Volkswagen|Fox|hatchback|2010-2014|
@@ -262,7 +264,7 @@ Volkswagen Tiguan 2023|Volkswagen|Tiguan|suv|2022-2025|
 Volkswagen Passat 2017|Volkswagen|Passat|sedan|2015-2019|
 Volkswagen Passat 2008|Volkswagen|Passat|rural|2006-2010|rural
 Volkswagen Passat 2013|Volkswagen|Passat|rural|2011-2014|rural
-Volkswagen Golf Variant 2016|Volkswagen|Golf|rural|2015-2019|rural
+Volkswagen Golf Variant 2016|Volkswagen|Golf|rural|2018-2019|rural
 Volkswagen Scirocco 2013|Volkswagen|Scirocco|hatchback|2014-2018|
 Volkswagen up 2019|Volkswagen|up!|hatchback|2018-2022|
 Volkswagen up! 3 puertas 2015|Volkswagen|up!|hatchback|2018-2022|3 puertas
@@ -299,23 +301,23 @@ Citroën C4 Cactus 2024|Citroën|C4 Cactus|suv|2018-2024|
 Citroën C4 Lounge 2015|Citroën|C4 Lounge|sedan|2013-2017|
 Citroën C4 Lounge 2019|Citroën|C4 Lounge|sedan|2018-2023|
 Citroën C4 Picasso 2010|Citroën|C4 Picasso|hatchback|2006-2013|
-Citroën C4 Picasso 2016|Citroën|C4 Picasso|hatchback|2014-2020|
+Citroën C4 Picasso 2016|Citroën|C4 Picasso|hatchback|2017-2020|
 Citroën C5 2006|Citroën|C5|sedan|2005-2007|
 Citroën C5 2010|Citroën|C5|sedan|2008-2016|
 Citroën C5 Aircross 2023|Citroën|C5 Aircross|suv|2022-2025|
 Citroën Xsara Picasso 2008|Citroën|Xsara Picasso|hatchback|2004-2013|
 DS 3 2014|DS|3|hatchback|2010-2015|
 DS 4 2013|DS|4|hatchback|2011-2015|
-Fiat Argo 2019|Fiat|Argo|hatchback|2017-2022|
-Fiat Argo 2023|Fiat|Argo|hatchback|2023-2026|
-Fiat Cronos 2024|Fiat|Cronos|sedan|2023-2026|
+Fiat Argo 2019|Fiat|Argo|hatchback|2017-2020|
+Fiat Argo 2023|Fiat|Argo|hatchback|2021-2022|
+Fiat Cronos 2024|Fiat|Cronos|sedan|2023-2024|
 Fiat Fastback 2023|Fiat|Fastback|suv|2022-2026|
 Fiat Pulse 2022|Fiat|Pulse|suv|2021-2026|
 Fiat Linea 2012|Fiat|Linea|sedan|2009-2018|
-Fiat Mobi 2018|Fiat|Mobi|hatchback|2017-2026|
+Fiat Mobi 2018|Fiat|Mobi|hatchback|2021-2026|
 Fiat Punto 2010|Fiat|Punto|hatchback|2007-2012|
 Fiat Punto 2015|Fiat|Punto|hatchback|2013-2017|
-Fiat Stilo 2007|Fiat|Stilo|hatchback|2002-2012|
+Fiat Stilo 2007|Fiat|Stilo|hatchback|2002-2007|
 Fiat Strada 2006|Fiat|Strada|pickupchica|2005-2008|cabina simple
 Fiat Toro 2023|Fiat|Toro|pickup|2022-2026|
 Fiat Uno 2019|Fiat|Uno|hatchback|2017-2021|
@@ -339,7 +341,7 @@ Ford Kuga 2018|Ford|Kuga|suv|2017-2019|
 Ford Kuga 2021|Ford|Kuga|suv|2020-2025|
 Ford Maverick 2023|Ford|Maverick|pickup|2022-2024|
 Ford Maverick 2025|Ford|Maverick|pickup|2025-2026|
-Ford Mondeo 2010|Ford|Mondeo|sedan|2007-2014|
+Ford Mondeo 2010|Ford|Mondeo|sedan|2011-2014|
 Ford Mondeo 2016|Ford|Mondeo|sedan|2015-2022|
 Ford Ranger cabina simple 2015|Ford|Ranger|pickup|2016-2022|cabina simple
 Ford Territory 2024|Ford|Territory|suv|2023-2026|
@@ -350,7 +352,6 @@ Honda Civic 2023|Honda|Civic|sedan|2022-2026|
 Honda Fit 2006|Honda|Fit|hatchback|2003-2008|
 Honda Fit 2016|Honda|Fit|hatchback|2015-2021|
 Honda HR-V 2023|Honda|HR-V|suv|2023-2026|
-Jeep Renegade 2022|Jeep|Renegade|suv|2022-2026|
 Jeep Compass 2022|Jeep|Compass|suv|2022-2026|
 Jeep Commander 2022|Jeep|Commander|suv|2022-2026|
 Mini Cooper 2010|Mini|Cooper S|hatchback|2007-2013|3 puertas
@@ -361,7 +362,7 @@ Nissan Kicks 2022|Nissan|Kicks|suv|2021-2025|
 Nissan Kicks 2025|Nissan|Kicks|suv|2026-2026|
 Nissan March 2015|Nissan|March|hatchback|2014-2021|
 Nissan Sentra 2010|Nissan|Sentra|sedan|2007-2013|
-Nissan Sentra 2015|Nissan|Sentra|sedan|2014-2019|
+Nissan Sentra 2015|Nissan|Sentra|sedan|2014-2016|
 Nissan Sentra 2021|Nissan|Sentra|sedan|2020-2023|
 Nissan Sentra 2025|Nissan|Sentra|sedan|2024-2026|
 Nissan Versa 2014|Nissan|Versa|sedan|2012-2019|
@@ -377,7 +378,7 @@ Peugeot 3008 2025|Peugeot|3008|suv|2025-2026|
 Peugeot 307 2003|Peugeot|307|hatchback|2001-2005|
 Peugeot 307 sedan 2008|Peugeot|307|sedan|2006-2011|
 Peugeot 307 SW 2007|Peugeot|307|rural|2006-2011|SW
-Peugeot 408 2018|Peugeot|408|sedan|2015-2022|
+Peugeot 408 2018|Peugeot|408|sedan|2016-2022|
 Peugeot 5008 2012|Peugeot|5008|suv|2010-2016|
 Peugeot 5008 2022|Peugeot|5008|suv|2021-2024|
 Renault Alaskan 2022|Renault|Alaskan|pickup|2020-2026|
@@ -392,6 +393,7 @@ Renault Logan 2021|Renault|Logan|sedan|2020-2026|
 Renault Megane 2012|Renault|Mégane|hatchback|2014-2017|
 Renault Mégane sedan 2008|Renault|Mégane|sedan|2005-2011|
 Renault Oroch 2018|Renault|Oroch|pickupchica|2016-2022|
+Renault Oroch 2023|Renault|Oroch|pickupchica|2023-2026|
 Renault Stepway 2012|Renault|Stepway|hatchback|2008-2014|
 Renault Stepway 2018|Renault|Stepway|hatchback|2020-2026|
 Seat Altea 2009|Seat|Altea|hatchback|2005-2011|
@@ -408,31 +410,32 @@ Toyota Yaris sedan 2023|Toyota|Yaris|sedan|2022-2026|
 Toyota Yaris Cross 2025|Toyota|Yaris Cross|suv|2025-2026|
 Audi A3 2006|Audi|A3|hatchback|2004-2008|
 Audi A3 2010|Audi|A3|hatchback|2009-2012|
-Audi A3 2016|Audi|A3|hatchback|2013-2020|
+Audi A3 2016|Audi|A3|hatchback|2017-2020|
 Audi A3 2022|Audi|A3|hatchback|2021-2026|
-Audi A3 sedan 2016|Audi|A3|sedan|2013-2020|con baúl
+Audi A3 sedan 2016|Audi|A3|sedan|2017-2020|con baúl
 Audi A4 2007|Audi|A4|sedan|2005-2007|
-Audi A4 2011|Audi|A4|sedan|2008-2015|
+Audi A4 2011|Audi|A4|sedan|2012-2015|
 Audi A4 2018|Audi|A4|sedan|2016-2019|
 Audi A4 2021|Audi|A4|sedan|2020-2025|
-Audi A5 2012|Audi|A5||2008-2016|coupé
-Audi A5 2019|Audi|A5||2017-2025|Sportback
-Audi Q5 2012|Audi|Q5|suv|2009-2016|
+Audi A5 2012|Audi|A5||2012-2016|coupé
+Audi A5 2019|Audi|A5||2020-2025|Sportback
+Audi Q5 2012|Audi|Q5|suv|2013-2016|
 Audi Q5 2019|Audi|Q5|suv|2017-2020|
 Audi Q5 2022|Audi|Q5|suv|2021-2025|
 Audi TT 2004|Audi|TT|hatchback|1999-2006|
 Audi TT 2010|Audi|TT|hatchback|2007-2014|
 Audi TT 2016|Audi|TT|hatchback|2015-2020|
 BMW Serie 1 2014|BMW|Serie 1|hatchback|2015-2019|
+BMW Serie 1 2018|BMW|Serie 1|hatchback|2015-2019|paquete M
 BMW Serie 3 2008|BMW|Serie 3|sedan|2005-2011|
-BMW Serie 3 2020|BMW|Serie 3|sedan|2019-2026|
-BMW X1 2018|BMW|X1|suv|2016-2022|
+BMW Serie 3 2020|BMW|Serie 3|sedan|2019-2022|
+BMW X1 2018|BMW|X1|suv|2016-2019|
 BMW X1 2024|BMW|X1|suv|2023-2026|
 BMW X3 2008|BMW|X3|suv|2004-2010|
 BMW X3 2013|BMW|X3|suv|2011-2017|
 BMW X3 2019|BMW|X3|suv|2018-2021|
 BMW X3 2023|BMW|X3|suv|2022-2024|""".split('\n'):
-    q=l.split('|'); ES[_id(q[0])]=q[1:]
+    q=l.split('|'); ES[_id(q[0])]=q[1:]; NOMBRE[_id(q[0])]=q[0]
 # las propias (dibujadas a partir de modelos 3D)
 ES_PROPIAS={l.split('|')[0]:l.split('|')[1:] for l in """sedan-chico-clasico|Renault|Clio|sedan|2001-2008|
 sedan-chico|Renault|Logan|sedan|2007-2013|con logo de Dacia
@@ -476,5 +479,5 @@ NOMBRES={'Ford Ka 5 puertas 2016':'Ford Ka sedán 2016','Peugeot 207 sedan 2010'
 def rotulo(n):
     a,b=ES[_id(n)][3].split('-'); n=NOMBRES.get(n,n).replace(' sedan ',' sedán ').replace('Renault Megane','Renault Mégane').replace('Volkswagen up ','Volkswagen up! '); y=int(n[-4:])
     return n if int(a)<1900 or int(a)<=y<=int(b) else n[:-4]+str(min(int(a)+1,int(b)))
-# No le tocan a ningún modelo por el año: son otras carrocerías del mismo auto. Se ven en la pantalla «Autos»
-EXTRAS=[k for k,v in ES.items() if v[4] in ('3 puertas','cabina simple','cabina doble','rural','Weekend','SW','con baúl')]
+# No le tocan a ningún modelo por el año: son otras carrocerías o versiones del mismo auto. Se ven en la pantalla «Autos»
+EXTRAS=[k for k,v in ES.items() if v[4] in ('3 puertas','cabina simple','cabina doble','rural','Weekend','SW','con baúl','paquete M')]

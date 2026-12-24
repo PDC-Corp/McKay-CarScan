@@ -1,5 +1,5 @@
-0.15.5
-- Autos con su foto: suma 198 de Carimagery. Casi todos los modelos muestran ahora la suya, con la forma de esos años; antes 55 salían en silueta y otros con la forma de otra época.
+0.15.6
+- Autos con su foto: suma 200 de Carimagery. Casi todos los modelos muestran ahora la suya; antes 55 salían en silueta y otros con la forma de otra época. Si la foto es de otros años del mismo modelo, lo dice.
 - Corregido con el primer auto real, un Peugeot: con el motor frío también avisa si la mezcla está muy corregida, explica mejor la sonda lambda y dice por qué no salen los km.
 - Suma 52 avisos de campañas de las marcas, comprobados en sus páginas o en la del Estado, y corrige seis que ya estaban.
 - Suma el Ford Mondeo. Mala fama suma dos: Mondeo 2.0 turbo y Voyage I-Motion.

@@ -46,7 +46,7 @@ Volkswagen	Bora	*	*	ci-volkswagen-bora-2004
 Volkswagen	Golf	*	*	ci-volkswagen-golf-2017
 Chevrolet	Agile	*	*	ci-chevrolet-agile-2012
 Volkswagen	Suran	2005-2009	*	ci-volkswagen-suran-2008
-Volkswagen	Suran	2010-2014	*	ci-volkswagen-suran-2015
+Volkswagen	Suran	2010-2014	*	ci-volkswagen-suran-2012
 Volkswagen	Suran	2015-hoy	*	ci-volkswagen-suran-2018
 Volkswagen	Suran	0	*	ci-volkswagen-suran-2018
 Volkswagen	Fox	2005-2009	*	ci-volkswagen-fox-2008
@@ -68,9 +68,9 @@ Volkswagen	Polo	2018-2022	hatchback	ci-volkswagen-polo-2020
 Volkswagen	Polo	2023-hoy	hatchback	ci-volkswagen-polo-2024
 Volkswagen	Polo	0	hatchback	ci-volkswagen-polo-2020
 Volkswagen	Polo	2015-hoy	sedan	ci-volkswagen-polo-sedan-2015
-Volkswagen	Voyage	2005-2016	*	ci-volkswagen-voyage-2012
+Volkswagen	Voyage	2005-2016	*	ci-volkswagen-voyage-2015
 Volkswagen	Voyage	2017-hoy	*	ci-volkswagen-voyage-2019
-Volkswagen	Voyage	0	*	ci-volkswagen-voyage-2012
+Volkswagen	Voyage	0	*	ci-volkswagen-voyage-2015
 Volkswagen	Taos	2021-2024	*	ci-volkswagen-taos-2022
 Volkswagen	Taos	2025-hoy	*	ci-volkswagen-taos-2025
 Volkswagen	Taos	0	*	ci-volkswagen-taos-2022
@@ -123,7 +123,8 @@ Chevrolet	Spin	2025-hoy	*	ci-chevrolet-spin-2025
 Chevrolet	Spin	0	*	ci-chevrolet-spin-2015
 Chevrolet	Tracker	2013-2016	*	ci-chevrolet-tracker-2015
 Chevrolet	Tracker	2017-2019	*	ci-chevrolet-tracker-2018
-Chevrolet	Tracker	2020-hoy	*	ci-chevrolet-tracker-2021
+Chevrolet	Tracker	2020-2025	*	ci-chevrolet-tracker-2021
+Chevrolet	Tracker	2026-hoy	*	ci-chevrolet-tracker-2025
 Chevrolet	Tracker	0	*	ci-chevrolet-tracker-2021
 Chevrolet	Montana	2005-2010	*	ci-chevrolet-montana-2007
 Chevrolet	Montana	2011-2021	*	ci-chevrolet-montana-2012
@@ -155,8 +156,8 @@ Citroën	C5 Aircross	*	*	ci-citroen-c5-aircross-2023
 Citroën	Xsara Picasso	*	*	ci-citroen-xsara-picasso-2008
 DS	3	*	*	ci-ds-3-2014
 DS	4	*	*	ci-ds-4-2013
-Fiat	Argo	2017-2022	*	ci-fiat-argo-2019
-Fiat	Argo	2023-hoy	*	ci-fiat-argo-2023
+Fiat	Argo	2017-2020	*	ci-fiat-argo-2019
+Fiat	Argo	2021-hoy	*	ci-fiat-argo-2023
 Fiat	Argo	0	*	ci-fiat-argo-2019
 Fiat	Cronos	2018-2022	*	ci-fiat-cronos-2021
 Fiat	Cronos	2023-hoy	*	ci-fiat-cronos-2024
@@ -229,9 +230,7 @@ Honda	Fit	0	*	ci-honda-fit-2011
 Honda	HR-V	2015-2022	*	ci-honda-hr-v-2019
 Honda	HR-V	2023-hoy	*	ci-honda-hr-v-2023
 Honda	HR-V	0	*	ci-honda-hr-v-2019
-Jeep	Renegade	2015-2021	*	ci-jeep-renegade-2018
-Jeep	Renegade	2022-hoy	*	ci-jeep-renegade-2022
-Jeep	Renegade	0	*	ci-jeep-renegade-2018
+Jeep	Renegade	*	*	ci-jeep-renegade-2018
 Jeep	Compass	2017-2021	*	ci-jeep-compass-2018
 Jeep	Compass	2022-hoy	*	ci-jeep-compass-2022
 Jeep	Compass	0	*	ci-jeep-compass-2018
@@ -273,8 +272,8 @@ Peugeot	3008	0	*	ci-peugeot-3008-2018
 Peugeot	307	2005-2005	hatchback	ci-peugeot-307-2003
 Peugeot	307	*	hatchback	ci-peugeot-307-2006
 Peugeot	307	*	sedan	ci-peugeot-307-sedan-2008
-Peugeot	408	2010-2014	*	ci-peugeot-408-2012
-Peugeot	408	2015-hoy	*	ci-peugeot-408-2018
+Peugeot	408	2010-2015	*	ci-peugeot-408-2012
+Peugeot	408	2016-hoy	*	ci-peugeot-408-2018
 Peugeot	408	0	*	ci-peugeot-408-2012
 Peugeot	5008	2005-2016	*	ci-peugeot-5008-2012
 Peugeot	5008	2017-hoy	*	ci-peugeot-5008-2022
@@ -302,7 +301,9 @@ Renault	Mégane	2005-2009	hatchback	ci-renault-megane-2006
 Renault	Mégane	2010-hoy	hatchback	ci-renault-megane-2012
 Renault	Mégane	0	hatchback	ci-renault-megane-2006
 Renault	Mégane	*	sedan	ci-renault-megane-sedan-2008
-Renault	Oroch	*	*	ci-renault-oroch-2018
+Renault	Oroch	2016-2022	*	ci-renault-oroch-2018
+Renault	Oroch	2023-hoy	*	ci-renault-oroch-2023
+Renault	Oroch	0	*	ci-renault-oroch-2018
 Renault	Stepway	2005-2014	*	ci-renault-stepway-2012
 Renault	Stepway	2015-hoy	*	ci-renault-stepway-2018
 Renault	Stepway	0	*	ci-renault-stepway-2018
