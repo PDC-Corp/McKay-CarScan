@@ -102,14 +102,14 @@ namespace McKayCarScan
             return r;
         }
 
-        // Modelos de la lista de la app que todavía no tienen ninguna imagen propia: muestran una silueta
+        // Modelos de la lista de la app que todavía no tienen ninguna imagen: muestran una silueta. Una versión de otro país cuenta: se muestra y se dice
         public static List<string> SinImagenPropia()
         {
             var r = new List<string>();
             foreach (var ma in Modelos.Marcas()) foreach (var mo in Modelos.ModelosDe(ma))
             {
                 bool hay = false;
-                foreach (var a in Imagenes.Todas) if (a.EsDesde >= 1900 && a.EsMarca == ma && a.EsModelo == mo) { hay = true; break; }
+                foreach (var a in Imagenes.Todas) if (a.EsMarca == ma && a.EsModelo == mo) { hay = true; break; }
                 if (!hay) r.Add(ma + " " + mo);
             }
             return r;
