@@ -97,10 +97,12 @@ namespace McKayCarScan
         public DateTime KmAntesFecha;
 
         // Cada código una sola vez, con todos los lugares donde apareció
-        public List<CodigoJunto> Juntos()
+        public List<CodigoJunto> Juntos() { return Juntos(Codigos); }
+        // Con los errores del motor recién releídos: lo de las otras computadoras sigue siendo lo de la revisión
+        public List<CodigoJunto> Juntos(List<CodigoLeido> delMotor)
         {
             var l = new List<CodigoJunto>();
-            foreach (var c in Codigos) CodigoJunto.Sumar(l, c.Codigo, c.Info, c.Modulo, c.Tipo, c.Tipo == "Permanente" ? 3 : c.Tipo == "Guardado" ? 2 : 1, "");
+            foreach (var c in delMotor) CodigoJunto.Sumar(l, c.Codigo, c.Info, c.Modulo, c.Tipo, c.Tipo == "Permanente" ? 3 : c.Tipo == "Guardado" ? 2 : 1, "");
             var todos = new List<ModuloLeido>(Modulos); if (Airbag != null) todos.Add(Airbag);
             foreach (var m in todos) foreach (var e in m.Errores) CodigoJunto.Sumar(l, e.Codigo, e.Info, m.Nombre, e.Cuando, e.Ahora ? 3 : e.Confirmado ? 2 : 1, TipoDeFalla.Texto(e.TipoFalla));
             return l;
@@ -729,7 +731,7 @@ namespace McKayCarScan
                 int hechos = 0, total = OrdenModulos.Length + 1, probadas = 0;
                 foreach (var tipo in OrdenModulos)
                 {
-                    avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant() + "...", 91 + hechos++ * 7 / total);
+                    avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant().Replace("abs", "ABS") + "...", 91 + hechos++ * 7 / total);
                     var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
                     if (d == null) continue;
                     // Entre una y otra se vuelve a mirar que siga parado

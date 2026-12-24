@@ -88,10 +88,11 @@ namespace McKayCarScan
         }
 
         // El color de cada código en toda la app (la lista, las piezas y el informe): el peor de los lugares donde apareció, con el mismo criterio que las zonas del auto
-        public static Dictionary<string, string> Niveles(Revision rv)
+        public static Dictionary<string, string> Niveles(Revision rv) { return Niveles(rv, rv.Codigos); }
+        public static Dictionary<string, string> Niveles(Revision rv, List<CodigoLeido> delMotor)
         {
             var nivel = new Dictionary<string, string>();
-            foreach (var c in rv.Codigos) Peor(nivel, c.Codigo, NivelDe(c));
+            foreach (var c in delMotor) Peor(nivel, c.Codigo, NivelDe(c));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
                 Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");

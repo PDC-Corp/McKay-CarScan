@@ -51,7 +51,7 @@ namespace McKayCarScan
                 string c = Llano(b.ToString()); foreach (var p in pal) if (c.IndexOf(p, StringComparison.Ordinal) < 0) return false; return true;
             });
         }
-        static string Llano(string t)
+        public static string Llano(string t)
         {
             var b = new StringBuilder();
             foreach (char c in (t ?? "").Normalize(NormalizationForm.FormD)) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c));

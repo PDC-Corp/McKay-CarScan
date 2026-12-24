@@ -389,7 +389,7 @@ namespace McKayCarScan
                 sp.Children.Add(new Viewbox { Child = est, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });      // con poco lugar se achica, no se corta
                 var fila = new StackPanel { Orientation = Orientation.Horizontal };
                 fila.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Paleta.P(col), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 7, 0) });
-                fila.Children.Add(T(on ? "Para revisar" : nose ? "Sin dato" : "Bien", 13.5, col, true)); sp.Children.Add(fila);
+                fila.Children.Add(T(on ? (l.Nivel == "problema" ? "Con problema" : "Para revisar") : nose ? "Sin dato" : "Bien", 13.5, col, true)); sp.Children.Add(fila);
                 var f = T(l.Fuente, 12.5, Paleta.Suave, false); f.TextWrapping = TextWrapping.Wrap; f.Margin = new Thickness(0, 3, 0, 0); sp.Children.Add(f);
                 wp.Children.Add(sp);
             }
@@ -468,7 +468,7 @@ namespace McKayCarScan
             dc.DrawLine(new Pen(Paleta.P(Paleta.Texto2, 0.6), 1), new Point(w / 2, y - 4), new Point(w / 2, y + alto + 4));
             double x = Math.Max(4, Math.Min(w - 4, X(v)));
             dc.DrawRoundedRectangle(Paleta.P(Paleta.Texto), new Pen(Paleta.P(Paleta.Fondo), 2), new Rect(x - 4, y - 6, 8, alto + 12), 4, 4);
-            var n = Paleta.T(v.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %", 16, Paleta.Texto, true); dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 4));
+            var n = Paleta.T(v.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %", 16, Math.Abs(v) > 25 ? Paleta.Rojo : Math.Abs(v) > 15 ? Paleta.Ambar : Paleta.Texto, true); dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 4));
             var a = Paleta.T("Saca nafta", 13, Paleta.Mudo, false); var b = Paleta.T("Agrega nafta", 13, Paleta.Mudo, false); dc.DrawText(a, new Point(0, y + alto + 9)); dc.DrawText(b, new Point(w - b.Width, y + alto + 9));
         }
     }

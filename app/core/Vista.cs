@@ -79,6 +79,8 @@ namespace McKayCarScan
         // mas: cuántas cosas más hay de lo mismo (se leen pasando el mouse y en la lista)
         public void Rotular(Point a, string nombre, string detalle, string color, bool falla, string cuenta, bool grande, int mas)
         {
+            // Dos cosas en el mismo lugar: una al lado de la otra, para que se vean las dos
+            while (carteles.Exists(delegate(Cartel c) { return Math.Abs(c.A.X - a.X) < 0.02 && Math.Abs(c.A.Y - a.Y) < 0.03; })) a = new Point(a.X + 0.035, a.Y + 0.01);
             var n = new TextBlock { Text = nombre, FontSize = (grande ? 19 : 14.5) * Letra, FontWeight = FontWeights.SemiBold, FontFamily = Paleta.Letra, Foreground = Paleta.P(falla ? color : Paleta.Texto), TextWrapping = TextWrapping.Wrap };
             var d = new TextBlock { Text = detalle, FontSize = 13 * Letra, FontFamily = Paleta.Letra, Foreground = Paleta.P(Paleta.Mudo), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, LineHeight = 17 * Letra, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = (falla ? 68 : 51) * Letra };
             if (detalle.Length == 0) d.Visibility = Visibility.Collapsed;
@@ -96,7 +98,7 @@ namespace McKayCarScan
             {
                 c.Detalle.MaxHeight = 17 * Letra * renglones;
                 // En un solo renglón entra el código, no la explicación: a medias no dice nada
-                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) c.Detalle.Visibility = Visibility.Collapsed; }
+                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) foreach (UIElement x in c.Caja.Children) if (x != c.Nombre) x.Visibility = Visibility.Collapsed; }
                 if (!soloFallas || c.Falla) continue;
                 Children.Remove(c.Caja); carteles.Remove(c); puntos.Add(new Punto { A = c.A, Color = c.Color });
             }
@@ -145,6 +147,16 @@ namespace McKayCarScan
             // Sin lugar para todos, primero se callan los que están bien: de esos queda el punto
             var fallan = carteles.FindAll(delegate(Cartel c) { return c.Falla; });
             if (conCarteles && fallan.Count > 0 && fallan.Count < carteles.Count) { foreach (var c in carteles) c.Va = c.Falla; if (Probar(s, fallan, tope, 0.3)) return; }
+            // Y si tampoco entran todas las fallas, las más graves
+            if (conCarteles)
+            {
+                var graves = fallan.FindAll(delegate(Cartel c) { return c.Color == Paleta.Nivel("problema"); }); if (graves.Count == 0) graves = fallan;
+                for (int n = Math.Min(4, graves.Count); n >= 1; n--)
+                {
+                    var l = graves.GetRange(0, n); foreach (var c in carteles) c.Va = l.Contains(c);
+                    if (Probar(s, l, tope, 0.3)) return;
+                }
+            }
             conCarteles = false; izq = new List<Cartel>(); der = new List<Cartel>(); Marco(s, tope, 0);      // ni así: queda el dibujo con los puntos
         }
         bool Probar(Size s, List<Cartel> lista, double tope, double minimo)
@@ -329,7 +341,8 @@ namespace McKayCarScan
                     var k = Guia(c); var g = new StreamGeometry(); using (var q = g.Open()) { q.BeginFigure(k[0], false, false); q.LineTo(k[1], true, true); q.LineTo(k[2], true, true); } g.Freeze();
                     dc.DrawGeometry(null, new Pen(Paleta.P(c.Falla ? c.Color : "#CFE3EC", c.Falla ? 0.95 : 0.55), 1.2) { LineJoin = PenLineJoin.Round }, g);
                 }
-            foreach (var c in carteles) { var a = En(c.A); dc.DrawEllipse(null, new Pen(Paleta.P(c.Color, 0.45), 1.2), a, 8.5, 8.5); dc.DrawEllipse(Paleta.P(c.Color), null, a, 3.8, 3.8); }
+            // Lo más grave, arriba de todo
+            foreach (bool rojo in new[] { false, true }) foreach (var c in carteles) { if ((c.Color == Paleta.Nivel("problema")) != rojo) continue; var a = En(c.A); dc.DrawEllipse(null, new Pen(Paleta.P(c.Color, 0.45), 1.2), a, 8.5, 8.5); dc.DrawEllipse(Paleta.P(c.Color), null, a, 3.8, 3.8); }
             foreach (var p in puntos)
             {
                 var a = En(p.A);
@@ -354,10 +367,12 @@ namespace McKayCarScan
         public int Maximo { get { return (int)GetValue(MaximoProperty); } set { SetValue(MaximoProperty, value); } }
         public int Columnas(double ancho) { return Math.Max(1, Math.Min(Maximo, (int)Math.Floor((ancho + Aire) / (Minimo + Aire)))); }
 
+        // Cuatro cosas en tres columnas dejan una suelta: mejor dos y dos
+        int Cuantas(double ancho, int hay) { int n = Columnas(ancho); return Maximo == 4 && hay == 4 && n == 3 ? 2 : n; }
         List<UIElement> Visibles() { var l = new List<UIElement>(); foreach (UIElement x in InternalChildren) if (x != null && x.Visibility != Visibility.Collapsed) l.Add(x); return l; }
         protected override Size MeasureOverride(Size a)
         {
-            double w = double.IsInfinity(a.Width) ? 900 : a.Width, alto = 0, fila = 0; int n = Columnas(w), i = 0; double c = Math.Max(1, (w - Aire * (n - 1)) / n);
+            double w = double.IsInfinity(a.Width) ? 900 : a.Width, alto = 0, fila = 0; int n = Cuantas(w, Visibles().Count), i = 0; double c = Math.Max(1, (w - Aire * (n - 1)) / n);
             foreach (UIElement x in InternalChildren)
             {
                 if (x == null) continue;
@@ -370,7 +385,7 @@ namespace McKayCarScan
         }
         protected override Size ArrangeOverride(Size f)
         {
-            var l = Visibles(); int n = Columnas(f.Width); double c = Math.Max(1, (f.Width - Aire * (n - 1)) / n), y = 0;
+            var l = Visibles(); int n = Cuantas(f.Width, l.Count); double c = Math.Max(1, (f.Width - Aire * (n - 1)) / n), y = 0;
             for (int i = 0; i < l.Count; i += n)
             {
                 double fila = 0; for (int k = i; k < Math.Min(l.Count, i + n); k++) fila = Math.Max(fila, l[k].DesiredSize.Height);
@@ -721,7 +736,8 @@ namespace McKayCarScan
                 case 0x05: return new[] { "refrigeracion", "agua" };
                 case 0x42: return new[] { "bateria", "todo" };
                 case 0x0C: case 0x04: { string m = rv == null ? "" : Piezas.MotorDe(rv); return m.Length > 0 ? new[] { m, "" } : null; }
-                case 0x06: case 0x07: case 0x08: case 0x09: case 0x44: case 0x0A: case 0x23: case 0x5E: { int n = rv == null ? 4 : rv.Auto.Cilindros; string i = "inyeccion" + n; return new[] { Piezas.Hay(i) ? i : "inyeccion4", "riel" }; }
+                // Que la mezcla esté corrida no señala una pieza: los inyectores van de referencia, sin prender nada. La presión sí es la del riel
+                case 0x06: case 0x07: case 0x08: case 0x09: case 0x44: case 0x0A: case 0x23: case 0x5E: { int n = rv == null ? 4 : rv.Auto.Cilindros; string i = "inyeccion" + n; return new[] { Piezas.Hay(i) ? i : "inyeccion4", pid == 0x0A || pid == 0x23 ? "riel" : "" }; }
                 case 0x10: return new[] { "admision", "caudal" };
                 case 0x0B: return new[] { "admision", "presion" };
                 case 0x0F: return new[] { "admision", "temperatura" };

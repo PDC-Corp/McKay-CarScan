@@ -229,7 +229,7 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Es más que lo común, aunque algunos motores llegan cerca. Dejalo regulando y mirá la temperatura en vivo: tiene que bajar cuando prende el electroventilador." });
 
             // 6. Autochequeos detallados (modo 06): fallas que todavía no son un código
-            AgregarModo06(rv.Modo06, h, ci);
+            AgregarModo06(rv.Modo06, h, ci, rv.Codigos);
 
             // 7. Lo que dicen los datos: mezcla, termostato
             double rpmM = Valor(rv, 0x0C);
@@ -303,12 +303,23 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = total < -25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora saca mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da rica y la corrige. Causas comunes: inyectores que gotean, presión de combustible alta, sonda lambda o caudalímetro con lectura errónea, filtro de aire tapado. Si tiene GNC, pasalo a nafta, andá unos 15 minutos y medí de nuevo." });
         }
 
-        public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci)
+        // Si el chequeo que no pasa ya tiene su código guardado, cuál es («P0420»); vacío si todavía no lo marcó
+        static string YaMarcado(int mid, List<CodigoLeido> codigos)
+        {
+            string desde, hasta;
+            if (mid == 0x21) { desde = "P0420"; hasta = "P0424"; } else if (mid == 0x22) { desde = "P0430"; hasta = "P0434"; }
+            else if (mid >= 0x01 && mid <= 0x04) { desde = "P0130"; hasta = "P0149"; } else if (mid >= 0x05 && mid <= 0x08) { desde = "P0150"; hasta = "P0169"; }
+            else if (mid == 0x31 || mid == 0x32) { desde = "P0400"; hasta = "P0409"; } else if (mid >= 0x39 && mid <= 0x3D) { desde = "P0440"; hasta = "P0459"; }
+            else return "";
+            if (codigos != null) foreach (var c in codigos) if (string.CompareOrdinal(c.Codigo, desde) >= 0 && string.CompareOrdinal(c.Codigo, hasta) <= 0) return c.Codigo;
+            return "";
+        }
+        public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci, List<CodigoLeido> codigos)
         {
             if (lista == null || lista.Count == 0) return;
             var cilindros = new SortedDictionary<int, double>();
             string peorCil = "ok";
-            var noPasan = new List<string>();
+            var noPasan = new List<string>(); var marcados = new List<string>(); int sinMarcar = 0;
             int sinHacer = 0;
             foreach (var p in lista)
             {
@@ -323,7 +334,7 @@ namespace McKayCarScan
                     }
                     continue;
                 }
-                if (!p.Pasa && !noPasan.Contains(p.Nombre)) noPasan.Add(p.Nombre);
+                if (!p.Pasa && !noPasan.Contains(p.Nombre)) { noPasan.Add(p.Nombre); string ya = YaMarcado(p.Mid, codigos); if (ya.Length == 0) sinMarcar++; else if (!marcados.Contains(ya)) marcados.Add(ya); }
             }
             string cuentas = "";
             foreach (var kv in cilindros) cuentas += (cuentas.Length > 0 ? ", " : "") + string.Format(ci, "cilindro {0}: {1:N0}", kv.Key, kv.Value);
@@ -334,7 +345,9 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = peorCil, Titulo = "Hay fallas de encendido en " + (muchos == 1 ? "un cilindro" : muchos + " cilindros"), Detalle = "Lo cuenta la computadora aunque no haya un código guardado (" + cuentas + "). Suele ser bujía, bobina o inyector de ese cilindro; si son muchas, puede ser compresión." });
             }
             if (noPasan.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite, aunque todavía no lo marcó como error: " + string.Join(", ", noPasan.ToArray()) + ". Si sigue así, el error va a aparecer después de algunos días de uso." });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite: " + string.Join(", ", noPasan.ToArray()) + "."
+                    + (marcados.Count > 0 ? " Coincide con " + (marcados.Count == 1 ? "el código " : "los códigos ") + string.Join(", ", marcados.ToArray()) + "." : "")
+                    + (sinMarcar == 0 ? "" : marcados.Count > 0 ? " Lo demás todavía no lo marcó como error." : " Todavía no lo marcó como error, pero si sigue así va a aparecer después de algunos días de uso.") });
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)
                 h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: hay que usarlo unos días y volver a revisar." });

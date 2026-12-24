@@ -289,7 +289,7 @@ namespace McKayCarScan
                 else if (t.StartsWith("Caja:", StringComparison.Ordinal)) mas("Caja: que la revise un especialista en cajas antes de comprar.");
                 else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea esos errores y diga qué son.");
                 else if (t.StartsWith("La luz de falla", StringComparison.Ordinal)) mas(t.Contains("estuvo") ? "La luz de falla estuvo prendida: preguntá qué le arreglaron." : "Tiene la luz de falla prendida: que un taller vea por qué antes de comprar.");
-                else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un taller los mire aunque la luz esté apagada.");
+                else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un taller los mire" + (rv.Monitores != null && rv.Monitores.LuzFalla ? "." : ", aunque la luz esté apagada."));
                 else if (t.StartsWith("¿El tablero", StringComparison.Ordinal)) mas("Mirá si el tablero dice «km» o «mi».");
                 else if (t == rv.Km.Titulo) mas("Mirá de nuevo el tablero y compará los km con las facturas de service y la VTV.");
                 else if (t.StartsWith("Airbag", StringComparison.Ordinal)) mas("Airbag: que lo revise un especialista antes de comprar.");
@@ -413,22 +413,20 @@ namespace McKayCarScan
             string de = r.Auto + (r.Auto.Length > 0 && r.Patente.Length > 0 ? " · " : "") + r.Patente; sb.Append("<h1>Prueba de manejo</h1>").Append(de.Length > 0 ? "<div class=\"sub\">" + E(de) + "</div>" : "");
             if (r.EsVirtual) sb.Append(r.EsRegistro ? (r.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             sb.Append(Veredicto(r.Resultado, r.ResultadoTexto)).Append("<div class=\"auto\"><!--VISUAL--></div>");
+            // Lo demás (velocidad, vueltas, temperatura, batería) ya está en el gráfico de arriba
             sb.Append("<h2>El recorrido</h2><table>");
-            Fila(sb, "Duración", r.Minutos.ToString("N1", ci) + " min");
-            Fila(sb, "Distancia aproximada", r.KmAprox.ToString("N1", ci) + " km");
-            Fila(sb, "Velocidad máxima", r.VelMax.ToString("N0", ci) + " km/h");
-            Fila(sb, "Vueltas máximas", r.RpmMax.ToString("N0", ci) + " rpm");
-            Fila(sb, "Temperatura máxima del motor", double.IsNaN(r.TempMax) ? "" : r.TempMax.ToString("N0", ci) + " °C");
-            Fila(sb, "Tensión de carga", double.IsNaN(r.VoltMin) ? "" : r.VoltMin.ToString("N1", ci) + " a " + r.VoltMax.ToString("N1", ci) + " V");
-            Fila(sb, "Corrección de mezcla promedio", double.IsNaN(r.MezclaProm) ? "" : r.MezclaProm.ToString("+0.0;-0.0", ci) + " %");
-            Fila(sb, "Lecturas grabadas", r.Muestras.ToString("N0", ci));
+            Fila(sb, "Duración y distancia", r.Minutos.ToString("N1", ci) + " min, " + r.KmAprox.ToString("N1", ci) + " km aproximados (" + r.Muestras.ToString("N0", ci) + " lecturas)");
+            Fila(sb, "Corrección de nafta total, promedio", double.IsNaN(r.MezclaProm) ? "" : r.MezclaProm.ToString("+0.0;-0.0", ci) + " % (la aprendida más la del momento)");
             sb.Append("</table><h2>Qué se encontró</h2>");
             foreach (var h in r.Hallazgos)
                 sb.AppendFormat("<div class=\"h\"><b style=\"color:{0}\">{1}</b>{2}</div>", Color(h.Nivel), E(h.Titulo), E(h.Detalle));
             if (r.Modo06.Count > 0)
             {
+                // Los que dan mal, uno por uno; los que dan bien, contados
+                var mal = r.Modo06.FindAll(delegate(Prueba06 p) { return !p.SinHacer && (p.EsConteoFallas ? p.Valor > 0 : !p.Pasa); }); int bien = r.Modo06.FindAll(delegate(Prueba06 p) { return !p.SinHacer; }).Count - mal.Count;
                 sb.Append("<h2>Autochequeos detallados (modo 06)</h2><table>");
-                foreach (var p in r.Modo06) Fila(sb, p.Nombre, p.Detalle);
+                foreach (var p in mal) Fila(sb, p.Nombre, p.Detalle);
+                Fila(sb, mal.Count > 0 ? "Los demás" : "Todos", bien == 0 ? "" : bien == 1 ? "1 prueba dentro del límite" : bien + " pruebas dentro del límite");
                 sb.Append("</table>");
             }
             sb.Append("<div class=\"pie\">Hecho con McKay CarScan. Lo que muestra es lo que la computadora del motor informa por OBD-II; no reemplaza la revisión de un mecánico.</div></div></body></html>");
@@ -699,17 +697,19 @@ namespace McKayCarScan
             return Registrador.Texto(2000);
         }
 
+        public static int Encontrados;      // cuántos había en total en la última búsqueda, aunque se muestren menos
+        // Sin mirar acentos ni mayúsculas: «inyeccion» encuentra «inyección»
         public static List<InfoCodigo> Buscar(string texto, int max)
         {
-            var r = new List<InfoCodigo>();
+            var r = new List<InfoCodigo>(); Encontrados = 0;
             if (string.IsNullOrEmpty(texto)) return r;
-            string t = texto.Trim();
+            string t = Muestrario.Llano(texto.Trim());
             foreach (var i in CodigosDb.Todos)
             {
-                if (i.Codigo.StartsWith(t, StringComparison.OrdinalIgnoreCase) || i.Titulo.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) >= 0) r.Add(i);
-                if (r.Count >= max) break;
+                if (i.Codigo.StartsWith(t, StringComparison.OrdinalIgnoreCase) || Muestrario.Llano(i.Titulo).IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0) r.Add(i);
             }
             r.Sort(delegate(InfoCodigo a, InfoCodigo b) { return string.CompareOrdinal(a.Codigo, b.Codigo); });
+            Encontrados = r.Count; if (r.Count > max) r.RemoveRange(max, r.Count - max);
             return r;
         }
 

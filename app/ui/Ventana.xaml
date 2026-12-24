@@ -74,6 +74,7 @@
                 </ToggleButton.Template>
               </ToggleButton>
               <Border x:Name="t_foco" BorderBrush="{{ACC}}" BorderThickness="1" CornerRadius="6" Visibility="Collapsed" IsHitTestVisible="False"/>
+              <TextBlock x:Name="t_ph" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{{SOFT}}" Margin="11,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
               <ContentPresenter Margin="11,0,30,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}">
                 <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></ContentPresenter.Resources>
               </ContentPresenter>
@@ -84,6 +85,7 @@
               </Popup>
             </Grid>
             <ControlTemplate.Triggers>
+              <Trigger Property="SelectedItem" Value="{x:Null}"><Setter TargetName="t_ph" Property="Visibility" Value="Visible"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_foco" Property="Visibility" Value="Visible"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.42"/></Trigger>
             </ControlTemplate.Triggers>
@@ -487,7 +489,7 @@
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center"><WrapPanel>
                     <StackPanel Margin="0,0,10,12"><TextBlock Text="Marca" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMarca" Width="185"/></StackPanel>
-                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Modelo" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbModelo" Width="225"/></StackPanel>
+                    <StackPanel Margin="0,0,10,12"><TextBlock Text="Modelo" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbModelo" Width="225" Tag="Elegí el modelo"/></StackPanel>
                     <StackPanel Margin="0,0,10,12"><TextBlock Text="Motor" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbMotorModelo" Width="420"/></StackPanel>
                     <StackPanel Margin="0,0,10,12"><TextBlock Text="Imagen del auto" FontSize="13" Foreground="{{MUTE}}" Margin="1,0,0,4"/><ComboBox x:Name="cbForma" Width="420" ToolTip="Forma del auto en la imagen. Cambiala si, por ejemplo, es de cabina simple."/></StackPanel>
                     </WrapPanel><StackPanel Orientation="Horizontal" Margin="0,2,0,0">
@@ -562,7 +564,7 @@
           <StackPanel x:Name="bxLectura" Margin="0,18,0,0" Visibility="Collapsed">
             <StackPanel x:Name="spLeyendoTitulo" Visibility="Collapsed" Margin="0,0,0,6">
               <TextBlock x:Name="txtLeyendoAuto" Style="{StaticResource H1}" FontSize="36" LineHeight="41" Text="Leyendo el auto"/>
-              <TextBlock Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Falta menos de un minuto. No apagues el contacto."/>
+              <TextBlock Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Suele tardar menos de un minuto. No apagues el contacto."/>
             </StackPanel>
             <Border x:Name="bdLectura" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,18,0,0">
               <DockPanel>
@@ -705,9 +707,12 @@
             <TextBlock x:Name="txtErrSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0" Text="Los errores que guardaron las computadoras del auto, explicados en criollo."/>
             <ProgressBar x:Name="pbErr" Margin="0,9,0,0" Maximum="100" Visibility="Collapsed"/>
           </StackPanel>
-          <Button x:Name="btnLeerErrores" Style="{StaticResource Btn}" VerticalAlignment="Top" Margin="0,2,0,0">
-            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE72C;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="Volver a leer" VerticalAlignment="Center"/></StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,2,0,0">
+            <Button x:Name="btnErrDelAuto" Style="{StaticResource Btn}" Content="Volver a las del auto" Margin="0,0,8,0" Visibility="Collapsed"/>
+            <Button x:Name="btnLeerErrores" Style="{StaticResource Btn}">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE72C;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="Volver a leer" VerticalAlignment="Center"/></StackPanel>
+            </Button>
+          </StackPanel>
         </c:Cabecera>
         <Grid Grid.Row="1" Margin="0,18,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition x:Name="colErrLista" Width="300"/><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -1060,7 +1065,7 @@
               <TextBlock x:Name="txtAutosSub" Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,2,0,0">
-              <RadioButton x:Name="tabFotos" Style="{StaticResource Tab}" GroupName="autos" IsChecked="True" Content="Fotos"/>
+              <RadioButton x:Name="tabFotos" Style="{StaticResource Tab}" GroupName="autos" IsChecked="True" Content="Imágenes"/>
               <RadioButton x:Name="tabArca" Style="{StaticResource Tab}" GroupName="autos" Content="Listado de ARCA" Margin="8,0,0,0"/>
             </StackPanel>
           </c:Cabecera>

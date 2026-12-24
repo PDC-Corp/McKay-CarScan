@@ -55,10 +55,6 @@ namespace McKayCarScan
             lock (g.Muestras) ms = new List<Muestra>(g.Muestras);
             r.Muestras = ms.Count;
             var h = r.Hallazgos;
-            if (ms.Count < 5)
-            {
-                h.Add(new Hallazgo { Nivel = "info", Titulo = "La grabación fue muy corta", Detalle = "Hacen falta al menos unos minutos de manejo para sacar conclusiones." });
-            }
             r.Minutos = ms.Count > 0 ? ms[ms.Count - 1].Segundos / 60 : 0;
 
             double km = 0, mezSum = 0; int mezN = 0;
@@ -142,12 +138,19 @@ namespace McKayCarScan
             }
             else if (!erroresLeidos) h.Add(new Hallazgo { Nivel = "atencion", Titulo = "No se pudieron leer los errores al terminar", Detalle = "No se sabe si apareció alguno al manejar. Volvé a conectar y leelos desde «Códigos de falla»." });
             else h.Add(new Hallazgo { Nivel = "ok", Titulo = "No aparecieron errores al manejar", Detalle = "Al terminar no hay errores guardados ni pendientes." });
-            Evaluador.AgregarModo06(r.Modo06, h, ci);
+            Evaluador.AgregarModo06(r.Modo06, h, ci, codigos);
 
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
-            r.Resultado = peor;
-            r.ResultadoTexto = peor == "problema" ? "En la prueba de manejo aparecieron problemas" : peor == "atencion" ? "En la prueba de manejo hay cosas para revisar" : "La prueba de manejo salió bien";
+            // Unos segundos, o parado en el lugar, no alcanza para decir que salió bien
+            bool corta = r.Minutos < 5 || ms.Exists(delegate(Muestra m) { return !double.IsNaN(m.V(0x0D)); }) && r.KmAprox < 1;
+            if (corta)
+            {
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "La prueba fue muy corta", Detalle = "Para sacar conclusiones hay que manejarlo al menos 10 minutos, con el motor caliente. Lo que salió bien puede ser porque no llegó a pasar." });
+                if (peor == "ok") { r.Resultado = "atencion"; r.ResultadoTexto = "La prueba fue muy corta: no alcanza para saber"; }
+            }
+            if (r.ResultadoTexto.Length == 0) r.Resultado = peor;
+            if (r.ResultadoTexto.Length == 0) r.ResultadoTexto = peor == "problema" ? "En la prueba de manejo aparecieron problemas" : peor == "atencion" ? "En la prueba de manejo hay cosas para revisar" : "La prueba de manejo salió bien";
             h.Sort(delegate(Hallazgo a, Hallazgo b) { return Peso(b.Nivel).CompareTo(Peso(a.Nivel)); });
             return r;
         }

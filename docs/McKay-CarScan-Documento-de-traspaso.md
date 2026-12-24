@@ -4,7 +4,7 @@ Este documento es para quien siga trabajando en la app, sea una persona o Claude
 
 ## Qué es
 
-McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, usa el tema Daedalus de McKay System y **solo lee**: no borra errores ni modifica nada del auto.
+McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un adaptador ELM327. La usa Juan para **revisar autos usados antes de comprarlos**. Está toda en español, tiene diseño propio desde la 0.15.0 y **solo lee**: no borra errores ni modifica nada del auto.
 
 - Repositorio: `PDC-Corp/McKay-CarScan`, público, licencia GPL-3.0.
 - Por ahora es solo un `.exe` para la PC de Juan. No va a la Store ni tiene página.
@@ -38,6 +38,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Modulos.cs`, `Kilometros.cs` | Frenos, dirección, caja, tablero y airbag; y la comparación de los km (0.9). |
 | `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
 | `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
+| `app/core/Vista.cs` | El auto por dentro (`Vista`, `AutoPorDentro`): el contorno, las piezas en su lugar, los carteles con su línea, y los paneles `Rejilla` y `Cabecera`, que acomodan todo según el ancho. |
+| `app/core/Estudio.cs`, `Imagenes.cs` | Arman las imágenes para apoyarlas sobre el negro y eligen cuál le toca a cada auto. |
 | `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
 | `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
 | `app/core/Actualizador.cs`, `app/Instalar.ps1` | Buscar, bajar, comprobar e instalar la versión nueva. |
@@ -89,7 +91,9 @@ Las pruebas corren en `windows-latest` en cada push y siguen estos pasos:
 5. Abren la ventana con `-Prueba`, prueban todos los autos virtuales, sacan capturas y arman el PDF.
 6. Arman el zip.
 
-Las capturas y el zip quedan como artefactos y además salen en el registro como líneas `CAPTURA64:` y `ZIP64:`. Así se pueden bajar desde sesiones que no tienen acceso a los artefactos.
+Las capturas y el zip quedan como artefactos y además salen en el registro, para poder bajarlos desde sesiones que no tienen acceso a los artefactos. Salen en pedazos numerados, `CAPTURA64:archivo:número:base64` y `ZIP64:archivo:número:base64`: hay que juntarlos en orden. Con renglones de varios megas el registro se trababa.
+
+**Vistazo rápido:** si el mensaje del commit dice `[vistazo]`, no corren las pruebas: solo se abre la app y se sacan unas 120 capturas en cuatro tamaños (`ci/Vistazo.ps1` y `ci/Escenas.ps1`), en unos 4 minutos. Sirve para mirar el diseño. Antes de entregar tiene que pasar la prueba completa.
 
 ## Historial de versiones
 
@@ -272,4 +276,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro como
 - **0.14.1 — Cuatro más en «Mala fama» (rama `mala-fama-4`, sale de `main` con la 0.14.0 ya unida):**
   - Peugeot 307 y Citroën C4, dirección que se pone dura (`direccion`, con casos de acá); DS 3 1.2, correa bañada en aceite (`correa-ds`, contado afuera); Mini Cooper S de 2007 a 2010, cadena y bomba de nafta (`mini`, contado afuera). Son 32 fallas y 86 tarjetas (71 autos).
   - Se sumó el Mini Cooper S a `motores.tsv`, con sus cuatro motores. Al C4 Lounge, Cactus y Picasso no les toca el aviso de la dirección.
+- **0.15.0 — Diseño nuevo, «Por dentro» (rama `diseno-2`, sale de `mala-fama-4`):** elegido por Juan entre cuatro modelos. Menú a la izquierda, sin relojes.
+  - **El auto por dentro** (`Vista.cs`): contorno transparente con las piezas en su lugar. Cada auto tiene cuatro archivos: la foto, el recorte (`-m.png`), el contorno (`-d.jpg`) y los chicos de `mini/`. Los hace `herramientas/autos/por_dentro.py`; dónde va cada pieza, `lugares.py` (`autos-dentro.tsv` y `autos-ci-dentro.tsv`).
+  - **Colores:** verde solo si el auto lo controló y dio bien, en partes chicas; ámbar o rojo si avisó algo; apagado si no se pudo leer. **Un código tiene un solo color en toda la app:** sale de `Piezas.Niveles` (dibujo, lista, detalle e informe).
+  - **Carteles:** lo más grave siempre tiene el suyo. `Vista` busca el tamaño y el orden para que no se pisen, las líneas no se crucen ni pasen por arriba de otro punto. Si no entran, primero se callan los que están bien y, si tampoco, van abajo en una fila.
+  - **Logo:** los faros van blancos siempre, celestes mientras lee y rojos en el resultado con problemas. Los hace `herramientas/logo/armar_logo.py`. El lanzador muestra una pantalla de carga con los faros que se prenden.
+  - **Letra** Saira (licencia OFL) e **íconos** de Lucide (ISC), adentro de la app en `app/ui/letra`: ya no depende de los de Windows. Se arman con `herramientas/letra/armar_letra.py`.
+  - **Tamaños parejos:** todos los botones miden 36 de alto. La barra de desplazamiento va encima del borde, así nada se corre cuando aparece. Las pantallas sin datos usan todas el mismo estilo (`Vacio`).
+  - **Informe:** fondo blanco, siempre en una hoja A4 (`Informe.Medir` achica el auto o acorta las listas si hace falta).
+  - **Arreglado de paso:** al buscar un código sin resultados quedaba el anterior; la prueba de manejo juzgaba la batería con el auto ya apagado; el resultado podía decir que los frenos estaban bien porque contestó la dirección.
+  - **Revisión de tres agentes** que no la programaron: uno el código, uno las capturas y uno todo al final.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
