@@ -107,7 +107,32 @@ namespace McKayCarScan
         // Se busca el dibujo más grande con el que todos los carteles entran a los costados, cada uno a la altura que le conviene
         void Acomodar(Size s)
         {
-            Ubicar(s); if (conCarteles) { SinCruces(s, true); SinCruces(s, false); }
+            Ubicar(s); if (!conCarteles) return;
+            SinCruces(s, true); SinCruces(s, false);
+            // Si igual quedaron guías cruzadas, se prueba con el auto un poco más chico o más al costado: gana el que menos enreda
+            double menos = Enredo(izq, der) + Enredo(der, izq); if (menos < 3) return;
+            double ancho = marco.Width * contorno.Cuerpo.Width; var i0 = izq; var d0 = der; Rect m0 = marco; double f1 = 0, c1 = 0;
+            foreach (double f in new[] { 1, 0.95, 0.90, 0.85 }) foreach (double c in new[] { 0, 0.5, -0.5, 1, -1 })
+            {
+                if (menos < 3 || !Otra(s, ancho * f, c, i0, d0)) continue;
+                double e = Enredo(izq, der) + Enredo(der, izq) + (1 - f) * 8; if (e < menos - 0.5) { menos = e; f1 = f; c1 = c; }
+            }
+            if (f1 > 0) { Otra(s, ancho * f1, c1, i0, d0); return; }
+            marco = m0; izq = i0; der = d0; SinCruces(s, true); SinCruces(s, false);
+        }
+        bool Otra(Size s, double ancho, double corre, List<Cartel> i, List<Cartel> d)
+        {
+            Marco(s, ancho, corre); izq = new List<Cartel>(i); der = new List<Cartel>(d);
+            Comparison<Cartel> porAlto = delegate(Cartel a, Cartel b) { return a.A.Y.CompareTo(b.A.Y); }; izq.Sort(porAlto); der.Sort(porAlto);
+            if (!Alguno(s, true) || !Alguno(s, false)) return false;
+            SinCruces(s, true); SinCruces(s, false); return true;
+        }
+        // El primer orden que entra, si el de arriba a abajo no entra
+        bool Alguno(Size s, bool izquierda)
+        {
+            var l = izquierda ? izq : der; if (Entran(l, s, izquierda)) return true; if (l.Count > 5) return false;
+            foreach (var o in Ordenes(l)) if (Entran(o, s, izquierda)) { if (izquierda) izq = o; else der = o; return true; }
+            return false;
         }
         void Ubicar(Size s)
         {
@@ -147,11 +172,16 @@ namespace McKayCarScan
         // Con el tamaño ya elegido, se prueba en qué orden van los carteles de cada lado para que las guías no se crucen
         void SinCruces(Size s, bool izquierda)
         {
-            var l = izquierda ? izq : der; if (l.Count < 2) return;
-            var mejor = new List<Cartel>(l); double menos = Enredo(l); if (menos < 0.8) return;
-            foreach (var o in l.Count < 6 ? Ordenes(l) : Cambios(l)) { if (!Entran(o, s, izquierda)) continue; double e = Enredo(o); if (e < menos - 0.01) { menos = e; mejor = o; } }
+            var l = izquierda ? izq : der; var otros = izquierda ? der : izq; if (l.Count == 0) return;
+            var mejor = new List<Cartel>(l); double menos = Enredo(l, otros), alto = double.NaN; if (menos < 0.8) return;
+            // También a otra altura: a veces alcanza con subir o bajar los carteles para que una guía no pase por arriba de otro punto
+            foreach (var o in l.Count < 6 ? Ordenes(l) : Cambios(l)) foreach (double sube in izquierda ? SubeIzq : SubeDer)
+            {
+                if (!Entra(o, s, izquierda, sube)) continue;
+                double e = Enredo(o, otros) + Math.Abs(sube) * 0.6; if (e < menos - 0.01) { menos = e; mejor = o; alto = sube; }
+            }
             if (izquierda) izq = mejor; else der = mejor;
-            Entran(mejor, s, izquierda);
+            if (double.IsNaN(alto)) Entran(mejor, s, izquierda); else Entra(mejor, s, izquierda, alto);
         }
         static IEnumerable<List<Cartel>> Ordenes(List<Cartel> l)
         {
@@ -161,7 +191,7 @@ namespace McKayCarScan
         // Con muchos carteles son demasiados órdenes: solo se prueba cambiar dos de lugar
         static IEnumerable<List<Cartel>> Cambios(List<Cartel> l) { for (int i = 0; i < l.Count; i++) for (int k = i + 1; k < l.Count; k++) { var r = new List<Cartel>(l); r[i] = l[k]; r[k] = l[i]; yield return r; } }
         // Cada cruce entre dos guías vale 10; una guía que pasa por arriba del punto de otra, 3; y un poco por el largo, para elegir la más corta
-        double Enredo(List<Cartel> l)
+        double Enredo(List<Cartel> l, List<Cartel> otros)
         {
             double e = 0; var g = new List<Point[]>(); foreach (var c in l) g.Add(Guia(c));
             for (int i = 0; i < g.Count; i++)
@@ -170,8 +200,9 @@ namespace McKayCarScan
                 for (int k = 0; k < g.Count; k++)
                 {
                     if (k > i) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) if (Cruza(g[i][a], g[i][a + 1], g[k][b], g[k][b + 1])) e += 10;
-                    if (k != i) for (int a = 0; a < 2; a++) if (Lejos(g[k][2], g[i][a], g[i][a + 1]) < 9) e += 3;
+                    if (k != i) for (int a = 0; a < 2; a++) if (Lejos(g[k][2], g[i][a], g[i][a + 1]) < 12) e += 3;
                 }
+                foreach (var c in otros) for (int a = 0; a < 2; a++) if (Lejos(En(c.A), g[i][a], g[i][a + 1]) < 12) e += 3;
                 foreach (var p in puntos) for (int a = 0; a < 2; a++) if (Lejos(En(p.A), g[i][a], g[i][a + 1]) < 13 && Lejos(En(p.A), g[i][2], g[i][2]) > 13) e += 3;
                 // Por arriba de otra pieza molesta según cuánto la cruza (la carrocería, que ocupa todo, no cuenta)
                 foreach (var p in capas)
@@ -209,20 +240,21 @@ namespace McKayCarScan
         bool Entran(List<Cartel> l, Size s, bool izquierda)
         {
             if (l.Count == 0) return true;
-            foreach (double sube in izquierda ? new[] { 0, -0.10, -0.20, -0.30, -0.40, 0.12, 0.25 } : new[] { 0, 0.10, -0.12, 0.20, -0.22, 0.30, -0.32 })
-            {
-                Alturas(l, s, sube * s.Height);
-                bool bien = true; for (int i = 0; i + 1 < l.Count; i++) if (l[i].Y + l[i].Tam.Height > l[i + 1].Y + 1) bien = false;
-                if (!bien) continue;
-                foreach (var c in l)
-                {
-                    double b = contorno.Borde((c.Y - 4 - marco.Y) / marco.Height, (c.Y + c.Tam.Height + 4 - marco.Y) / marco.Height, izquierda), aire = 24;
-                    if (izquierda) { c.Borde = b > 1.5 ? marco.X + marco.Width * c.A.X - 40 : marco.X + marco.Width * b - aire; c.Borde = Math.Min(c.Borde, marco.X + marco.Width * c.A.X - 26); if (c.Borde - c.Tam.Width < 0) bien = false; }
-                    else { c.Borde = b < 0 ? marco.X + marco.Width * c.A.X + 40 : marco.X + marco.Width * b + aire; c.Borde = Math.Max(c.Borde, marco.X + marco.Width * c.A.X + 26); if (c.Borde + c.Tam.Width > s.Width) bien = false; }
-                }
-                if (bien) return true;
-            }
+            foreach (double sube in izquierda ? SubeIzq : SubeDer) if (Entra(l, s, izquierda, sube)) return true;
             return false;
+        }
+        static readonly double[] SubeIzq = { 0, -0.10, -0.20, -0.30, -0.40, 0.12, 0.25 }, SubeDer = { 0, 0.10, -0.12, 0.20, -0.22, 0.30, -0.32, -0.42 };
+        bool Entra(List<Cartel> l, Size s, bool izquierda, double sube)
+        {
+            Alturas(l, s, sube * s.Height);
+            for (int i = 0; i + 1 < l.Count; i++) if (l[i].Y + l[i].Tam.Height > l[i + 1].Y + 1) return false;
+            foreach (var c in l)
+            {
+                double b = contorno.Borde((c.Y - 4 - marco.Y) / marco.Height, (c.Y + c.Tam.Height + 4 - marco.Y) / marco.Height, izquierda), aire = 24;
+                if (izquierda) { c.Borde = b > 1.5 ? marco.X + marco.Width * c.A.X - 40 : marco.X + marco.Width * b - aire; c.Borde = Math.Min(c.Borde, marco.X + marco.Width * c.A.X - 26); if (c.Borde - c.Tam.Width < 0) return false; }
+                else { c.Borde = b < 0 ? marco.X + marco.Width * c.A.X + 40 : marco.X + marco.Width * b + aire; c.Borde = Math.Max(c.Borde, marco.X + marco.Width * c.A.X + 26); if (c.Borde + c.Tam.Width > s.Width) return false; }
+            }
+            return true;
         }
 
         // Cada cartel a la altura de su punto, separados y sin salirse
