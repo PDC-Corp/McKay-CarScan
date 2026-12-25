@@ -503,7 +503,7 @@ Fiat	Idea	2010-2017	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2
 Fiat	Qubo	2011-2016	1.4 8V	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Fiat	Tipo	2018-2019	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	F-150	2020-2025	5.0 V8	nafta	8	V	no	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Ford	F-150	2021-2025	3.5 V6 híbrida	nafta	6	V	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	F-150	2020-2025	3.5 V6 híbrida	nafta	6	V	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	Mustang	2016-2025	5.0 V8	nafta	8	V	no	coupe	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	S-Max	2008-2011	2.0 TDCi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	S-Max	2008-2011	1.8 TDCi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
@@ -515,8 +515,8 @@ Hyundai	Elantra	2013-2015	1.8 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales
 Hyundai	Elantra	2001-2007	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Hyundai	H-1	2005-2021	2.5 CRDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Hyundai	Santa Fe	2006-2019	2.2 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Hyundai	Santa Fe	2010-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Hyundai	Santa Fe	2007-2010	2.7 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2001-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2001-2010	2.7 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Hyundai	Santa Fe	2010-2013	3.5 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Hyundai	Tucson	2005-2025	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Hyundai	Tucson	2004-2022	2.0 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
@@ -528,7 +528,7 @@ Hyundai	i30	2008-2013	2.0 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales
 Hyundai	i30	2013-2017	1.8 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 JAC	S2	2018-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Jeep	Gladiator	2021-2025	3.6 V6	nafta	6	V	no	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Jeep	Grand Cherokee	2001-2005	4.7 V8	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2001-2009	4.7 V8	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Jeep	Grand Cherokee	2006-2011	5.7 V8 Hemi	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Jeep	Grand Cherokee	2006-2022	6.1 y 6.4 V8 (SRT8)	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Jeep	Grand Cherokee	2011-2025	3.6 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
@@ -551,8 +551,8 @@ Kia	Seltos	2020-2024	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (
 Kia	Seltos	2024-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Kia	Sorento	2002-2010	2.5 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Kia	Sorento	2010-2023	2.2 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Kia	Sorento	2010-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Kia	Sorento	2007-2014	V6 nafta	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2002-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2002-2014	V6 nafta	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Kia	Soul	2009-2021	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Kia	Sportage	2005-2022	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Kia	Sportage	2005-2021	2.0 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
@@ -667,13 +667,18 @@ Volkswagen	The Beetle	2014-2019	1.4 TSI	nafta	4	linea	si	hatchback	ARCA, Bienes 
 Volkswagen	The Beetle	2014-2019	2.0 TSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	The Beetle	2014-2015	2.5 20V	nafta	5	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	Touareg	2004-2007	3.2 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
-Volkswagen	Touareg	2007-2014	3.6 V6 FSI	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2007-2017	3.6 V6 FSI	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	Touareg	2004-2017	4.2 V8	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	Touareg	2004-2010	2.5 TDI	diesel	5	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	Touareg	2011-2021	3.0 V6 TDI	diesel	6	V	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Volkswagen	Touareg	2004-2007	5.0 V10 TDI	diesel	10	V	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Honda	CR-V	2002-2022	2.4 16V i-VTEC	nafta	4	linea	no	suv	https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
 Honda	CR-V	2018-2026	1.5 turbo	nafta	4	linea	si	suv	https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
+Ford	Mustang	2015-2023	2.3 EcoBoost	nafta	4	linea	si	coupe	https://vpic.nhtsa.dot.gov
+Jeep	Grand Cherokee	2005-2010	3.7 V6	nafta	6	V	no	suv	https://vpic.nhtsa.dot.gov
+Jeep	Grand Cherokee	2001-2004	4.0 L6	nafta	6	linea	no	suv	https://vpic.nhtsa.dot.gov
+Jeep	Wrangler	2018-2024	2.0 turbo	nafta	4	linea	si	suv	https://vpic.nhtsa.dot.gov
+Kia	Sportage	2005-2010	2.7 V6	nafta	6	V	no	suv	https://vpic.nhtsa.dot.gov
 Honda	City	2009-2026	1.5 16V i-VTEC	nafta	4	linea	no	sedan	https://es.wikipedia.org/wiki/Honda_City
 Hyundai	Creta	2016-2022	1.6 16V	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Hyundai_Creta
 Hyundai	Creta	2022-2026	1.5 16V	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Hyundai_Creta

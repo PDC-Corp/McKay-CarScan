@@ -7,6 +7,7 @@ Uso: python3 herramientas/autos/motores_arca.py"""
 import os,re,collections
 A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','app','datos')+os.sep
 FUENTE='ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor'
+# Ojo con las versiones que ARCA nombra sin cilindrada: si pudieron tener otra cantidad de cilindros, van también esos motores (así la app no afirma ninguna).
 # marca|modelo|carrocería: motor ; combustible+cilindros+forma(l/v/b)+turbo(t) ; años ; lo que tiene que decir ARCA (si no es la cilindrada del nombre)
 T='''
 Audi|A1|hatchback: 1.2 TFSI;n4lt;2011-2015 / 1.4 TFSI;n4lt;2011-2018 / 1.0 TFSI;n3lt;2015-2019 / 1.0 TFSI (30 TFSI);n3lt;2019-2025;30 TFSI / 1.5 TFSI (35 TFSI);n4lt;2019-2024;35 TFSI
@@ -42,25 +43,25 @@ Fiat|Fiorino|utilitario: 1.7 D;d4l;2001-2006 / 1.7 TD;d4lt;2001-2006;1.7 TD / 1.
 Fiat|Idea|hatchback: 1.4 8V;n4l;2005-2017 / 1.8 8V;n4l;2005-2011 / 1.6 16V;n4l;2010-2017
 Fiat|Qubo|utilitario: 1.4 8V;n4l;2011-2016
 Fiat|Tipo|hatchback: 1.6 16V;n4l;2018-2019
-Ford|F-150|pickup: 5.0 V8;n8v;2020-2025 / 3.5 V6 híbrida;n6vt;2021-2025
+Ford|F-150|pickup: 5.0 V8;n8v;2020-2025 / 3.5 V6 híbrida;n6vt;2020-2025
 Ford|Mustang|coupe: 5.0 V8;n8v;2016-2025
 Ford|S-Max|hatchback: 2.0 TDCi;d4lt;2008-2011;2.0L TDCI / 1.8 TDCi;d4lt;2008-2011 / 2.3 16V;n4l;2008-2014 / 2.0 16V;n4l;2010-2015
 Ford|Transit|utilitario: 2.4 TDCi;d4lt;2010-2014 / 2.2 TDCi;d4lt;2010-2022
 Hyundai|Elantra|sedan: 1.8 16V;n4l;2013-2015 / 2.0 16V;n4l;2001-2007
 Hyundai|H-1|utilitario: 2.5 CRDi;d4lt;2005-2021
-Hyundai|Santa Fe|suv: 2.2 CRDi;d4lt;2006-2019 / 2.4 16V;n4l;2010-2021 / 2.7 V6;n6v;2007-2010 / 3.5 V6;n6v;2010-2013
+Hyundai|Santa Fe|suv: 2.2 CRDi;d4lt;2006-2019 / 2.4 16V;n4l;2001-2021 / 2.7 V6;n6v;2001-2010 / 3.5 V6;n6v;2010-2013
 Hyundai|Tucson|suv: 2.0 16V;n4l;2005-2025 / 2.0 CRDi;d4lt;2004-2022;CRDI / 2.7 V6;n6v;2006-2010;V6 / 1.6 T-GDi;n4lt;2017-2022;TURBO
 Hyundai|i30|hatchback: 1.6 16V;n4l;2008-2013 / 1.4 16V;n4l;2008-2013 / 2.0 16V;n4l;2008-2013 / 1.8 16V;n4l;2013-2017
 JAC|S2|suv: 1.5 16V;n4l;2018-2025
 Jeep|Gladiator|pickup: 3.6 V6;n6v;2021-2025
-Jeep|Grand Cherokee|suv: 4.7 V8;n8v;2001-2005 / 5.7 V8 Hemi;n8v;2006-2011;HEMI / 6.1 y 6.4 V8 (SRT8);n8v;2006-2022;SRT / 3.6 V6;n6v;2011-2025 / 3.0 CRD V6;d6vt;2005-2023;CRD
+Jeep|Grand Cherokee|suv: 4.7 V8;n8v;2001-2009 / 5.7 V8 Hemi;n8v;2006-2011;HEMI / 6.1 y 6.4 V8 (SRT8);n8v;2006-2022;SRT / 3.6 V6;n6v;2011-2025 / 3.0 CRD V6;d6vt;2005-2023;CRD
 Jeep|Wrangler|suv: 3.8 V6;n6v;2007-2012 / 3.6 V6;n6v;2012-2019
 Kia|Carnival|utilitario: 2.9 TDi y CRDi;d4lt;2001-2012 / V6 nafta;n6v;2001-2012;V6 / 2.2 CRDi;d4lt;2016-2021
 Kia|Cerato|sedan: 1.6 16V;n4l;2005-2019 / 2.0 16V;n4l;2010-2025 / 1.6 CRDi;d4lt;2007-2009;1.6 CRDI / 2.0 CRDi;d4lt;2005-2009;2.0 CRDI / 1.6 T-GDi;n4lt;2024-2024;T-GDI
 Kia|Picanto|hatchback: 1.2 16V;n4l;2006-2021 / 1.0 12V;n3l;2013-2018
 Kia|Rio|sedan: 1.4 16V;n4l;2007-2020 / 1.6 16V;n4l;2018-2024
 Kia|Seltos|suv: 1.6 16V;n4l;2020-2024 / 1.5 16V;n4l;2024-2025
-Kia|Sorento|suv: 2.5 CRDi;d4lt;2002-2010 / 2.2 CRDi;d4lt;2010-2023 / 2.4 16V;n4l;2010-2021 / V6 nafta;n6v;2007-2014;V6
+Kia|Sorento|suv: 2.5 CRDi;d4lt;2002-2010 / 2.2 CRDi;d4lt;2010-2023 / 2.4 16V;n4l;2002-2021 / V6 nafta;n6v;2002-2014;V6
 Kia|Soul|hatchback: 1.6 16V;n4l;2009-2021
 Kia|Sportage|suv: 2.0 16V;n4l;2005-2022 / 2.0 CRDi;d4lt;2005-2021;CRDI / 1.6 T-GDi;n4lt;2023-2025
 Mercedes-Benz|Sprinter|utilitario: CDI (turbodiésel);d4lt;2001-2025;CDI
@@ -104,10 +105,15 @@ Volkswagen|New Beetle|hatchback: 2.0 8V;n4l;2001-2012 / 1.8 turbo;n4lt;2001-2012
 Volkswagen|Passat CC|sedan: 2.0 TSI;n4lt;2009-2014 / 1.8 TSI;n4lt;2009-2014 / 3.6 V6 FSI;n6v;2008-2014 / 2.0 TDI;d4lt;2010-2014;2.0 TDI
 Volkswagen|Sharan|utilitario: 1.8 turbo;n4lt;2001-2010 / 2.8 VR6;n6v;2001-2010 / TDI;d4lt;2001-2011 / 1.4 TSI;n4lt;2011-2014 / 2.0 TSI;n4lt;2012-2014
 Volkswagen|The Beetle|hatchback: 1.4 TSI;n4lt;2014-2019 / 2.0 TSI;n4lt;2014-2019 / 2.5 20V;n5l;2014-2015
-Volkswagen|Touareg|suv: 3.2 V6;n6v;2004-2007 / 3.6 V6 FSI;n6v;2007-2014 / 4.2 V8;n8v;2004-2017 / 2.5 TDI;d5lt;2004-2010 / 3.0 V6 TDI;d6vt;2011-2021;3.0 TDI|TDI V6|V6 TDI / 5.0 V10 TDI;d10vt;2004-2007
+Volkswagen|Touareg|suv: 3.2 V6;n6v;2004-2007 / 3.6 V6 FSI;n6v;2007-2017 / 4.2 V8;n8v;2004-2017 / 2.5 TDI;d5lt;2004-2010 / 3.0 V6 TDI;d6vt;2011-2021;3.0 TDI|TDI V6|V6 TDI / 5.0 V10 TDI;d10vt;2004-2007
 '''
 WEB='\n'.join('\t'.join(x.split('|')) for x in '''Honda|CR-V|2002-2022|2.4 16V i-VTEC|nafta|4|linea|no|suv|https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
 Honda|CR-V|2018-2026|1.5 turbo|nafta|4|linea|si|suv|https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
+Ford|Mustang|2015-2023|2.3 EcoBoost|nafta|4|linea|si|coupe|https://vpic.nhtsa.dot.gov
+Jeep|Grand Cherokee|2005-2010|3.7 V6|nafta|6|V|no|suv|https://vpic.nhtsa.dot.gov
+Jeep|Grand Cherokee|2001-2004|4.0 L6|nafta|6|linea|no|suv|https://vpic.nhtsa.dot.gov
+Jeep|Wrangler|2018-2024|2.0 turbo|nafta|4|linea|si|suv|https://vpic.nhtsa.dot.gov
+Kia|Sportage|2005-2010|2.7 V6|nafta|6|V|no|suv|https://vpic.nhtsa.dot.gov
 Honda|City|2009-2026|1.5 16V i-VTEC|nafta|4|linea|no|sedan|https://es.wikipedia.org/wiki/Honda_City
 Hyundai|Creta|2016-2022|1.6 16V|nafta|4|linea|no|suv|https://en.wikipedia.org/wiki/Hyundai_Creta
 Hyundai|Creta|2022-2026|1.5 16V|nafta|4|linea|no|suv|https://en.wikipedia.org/wiki/Hyundai_Creta

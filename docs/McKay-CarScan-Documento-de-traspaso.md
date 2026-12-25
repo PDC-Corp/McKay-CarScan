@@ -115,7 +115,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   1. Si ya elegiste el modelo de ese auto, usa tu elección. Se guarda por VIN, o por patente si el auto no da el VIN, en `%LOCALAPPDATA%\McKayCarScan\autos.tsv`.
   2. Si no, lo busca por el VIN en `app/datos/modelos.tsv`. Ese archivo tiene 668 patrones con fuente, para 182 modelos. Los primeros 67 se cargaron a mano; los demás salen de `herramientas/autos/chasis.py` y son todos «probable».
   3. Si no lo encuentra, no inventa nada: muestra el botón "Elegir el modelo".
-- **Motor:** sale de `app/datos/motores.tsv`, que tiene 683 motores de 220 modelos (los últimos 101 modelos salen de `herramientas/autos/motores_arca.py`). Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
+- **Motor:** sale de `app/datos/motores.tsv`, que tiene 688 motores de 220 modelos (los últimos 101 modelos salen de `herramientas/autos/motores_arca.py`). Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
 - **Cilindros:**
   - Si el motor los informa (modo 06), usa ese dato.
   - Si no, los toma del modelo, siempre que todos los motores posibles tengan la misma cantidad.
