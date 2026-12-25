@@ -23,6 +23,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 
 | Archivo | Qué hace |
 |---|---|
+| `app/core/Garage.cs` | El garage de atrás de las pantallas, el auto adentro, los carteles y la entrada. |
 | `app/McKayCarScan.ps1` | Ventana WPF, pantallas y modo `-Prueba`, que recorre toda la app con autos virtuales. |
 | `app/ui/Ventana.xaml`, `app/ui/Estilos.xaml` | La ventana. Los estilos vienen de McKay System y los colores se reemplazan en los `{{CLAVE}}`. |
 | `app/core/Canales.cs` | Conexión con el adaptador: puerto COM (USB o Bluetooth), TCP (WiFi) y auto virtual. |
@@ -312,4 +313,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Mezcla con el motor frío:** dato gris, no cambia el resultado. El calentador de la sonda, sin código, queda solo en la ficha (`Evaluador.SoloFicha`).
   - **Fotos:** 587. De las 200 nuevas entraron 152; las 48 que no, con el motivo, en `MALAS` de `reglas_ci.py`. Exactos: 1.534. La Ranger pedida como 2010 tiene la parrilla anterior a esa: se muestra de 2005 a 2011 como «otra versión». Amarok 2024 y Polo Classic: la página dio otra forma, no se usan.
 - **0.15.9 — Más «Mala fama» (rama `diseno-2`):** seis fallas nuevas (97 tarjetas, 77 autos) y la campaña de la Ranger V6 (sin números de chasis: no se publicaron). Criterio nuevo, pedido por Juan: no hace falta papel oficial, alcanza con que lo cuenten varios dueños de acá por separado, y la tarjeta dice quién lo cuenta. Cada página se abrió antes de cargarla. Quedaron afuera por poca prueba de acá: caja automática del Cruze, termostato del Cruze 1.8, polea del Renault 1.6 16v, DSG de 7 marchas y consumo del VW 1.6 8v (pasa con muchos km).
+- **0.16.0 — El garage, los autos adentro y la entrada (rama `diseno-2`):** elegido por Juan en la página «opciones de diseño» (camioneta 4, entrada B, fondo 2).
+  - **`app/core/Garage.cs`:** `Garage` va atrás de toda la ventana (`gaFondo`). Se dibuja en medidas de 1044 x 760 y se agranda hasta tapar. Muestra la camioneta, el garage vacío o el auto leído. `AutoEnGarage.Armar` prepara la foto (luz del techo, vidrios, sombra, reflejo) en otro hilo, en unos 150 ms. `Carteles` marca arriba del auto los km, las computadoras o las fallas (`AutoPorDentro.CartelesKm`, `CartelesCompu` y `CartelesCodigos`). Las pantallas con garage están en `$PaginasGarage`; el resto va sobre liso.
+  - **Medidas:** `app/datos/garage.tsv` dice dónde están las ruedas de cada foto (`herramientas/autos/ruedas.py`). Un auto sin medidas o sin recorte no se muestra: queda el garage vacío. Al agregar fotos hay que volver a correrlo.
+  - **Entrada:** dura 5,3 s. `Garage.Entrada`, `Andar`, `Saltear` y `Cuadro(ms)`. Si la compu no llega a 14 cuadros en 1,3 s, se saltea sola. Se apaga con `%LOCALAPPDATA%\McKayCarScan\sin-entrada.txt` (casilla en Ajustes).
+  - **Dos camionetas:** la copia pública lleva una Hilux propia (`app/ui/garage/portada`, hecha con `herramientas/garage/camioneta.py`). La de Juan lleva una Raptor de una foto de Carimagery (`app/datos/autos-ci/portada`): **no subirla**.
+  - **Cambió el recorrido:** al conectar, la lectura y el resumen quedan en Inicio; una lectura guardada o un error van a Revisar. En Códigos no se elige ninguno al principio.
+  - **Windows simulado:** la app entera y toda la prueba de la ventana corren en Linux con wine (la receta está en el proyecto, `claude/McKay-CarScan-windows-simulado.md`). Ahorra casi todas las vueltas a GitHub, pero antes de entregar va igual la completa en Windows de verdad.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

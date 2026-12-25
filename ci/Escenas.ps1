@@ -18,10 +18,14 @@ function Step([string]$Que, [scriptblock]$Hacer) { try { & $Hacer } catch { Writ
 $cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @('todo') }
 function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
 Set-Tam 1240 760
+Step 'entrada' {
+    Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
+    [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Write-Host "  Andando sola tardó $($r.ElapsedMilliseconds) ms"
+}
 Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome(); foreach ($n in 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Save-Captura "a5-nada-$n" } }
 Step 'corolla' {
     Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
-    for ($i = 0; $i -lt 300 -and $ui.spLeyendo.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
+    for ($i = 0; $i -lt 300 -and $ui.spInicioLee.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
     Save-Captura 'b1-resultado'
     foreach ($n in 1..5) { $ui.pgRevisar.ScrollToVerticalOffset(620 * $n); Save-Captura "b2-resultado-$n" }
     $ui.pgRevisar.ScrollToHome(); $ui.tabVerFoto.IsChecked = $true; Save-Captura 'b3-foto'; $ui.tabVerDentro.IsChecked = $true

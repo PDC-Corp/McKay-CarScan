@@ -126,11 +126,19 @@ function New-Relleno($Datos) {
     Add-Type -AssemblyName System.Drawing
     $d = Join-Path $Datos 'autos-ci'; New-Item -ItemType Directory $d -Force | Out-Null
     $b = New-Object System.Drawing.Bitmap 320, 180; $g = [System.Drawing.Graphics]::FromImage($b); $g.Clear([System.Drawing.Color]::FromArgb(255, 0, 255)); $g.Dispose()
-    foreach ($l in [IO.File]::ReadAllLines((Join-Path $Datos 'autos-ci.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $b.Save((Join-Path $d ($l.Split("`t")[0] + '.jpg')), [System.Drawing.Imaging.ImageFormat]::Jpeg) } }
-    $b.Dispose()
+    $m = New-Object System.Drawing.Bitmap 320, 180; $g = [System.Drawing.Graphics]::FromImage($m); $g.Clear([System.Drawing.Color]::Black); $g.FillRectangle([System.Drawing.Brushes]::White, 32, 40, 256, 100); $g.Dispose(); $rec = Join-Path $d 'recorte.png'; $m.Save($rec, [System.Drawing.Imaging.ImageFormat]::Png); $m.Dispose()
+    foreach ($l in [IO.File]::ReadAllLines((Join-Path $Datos 'autos-ci.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $n = Join-Path $d $l.Split("`t")[0]; $b.Save("$n.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); Copy-Item $rec "$n-m.png" } }
+    $b.Dispose(); Remove-Item $rec
 }
 Test-Que (-not (Test-Path (Join-Path $app 'datos\autos-ci'))) 'Las imágenes de Carimagery no están en el repositorio'
 Test-Que (@($ims | Where-Object { $_.Aparte }).Count -eq 0) 'Sin esas imágenes, la app usa las propias'
+# El garage: de cada auto se sabe dónde están las ruedas y dónde pisa, y los propios se arman enteros
+[McKayCarScan.MedidasAuto]::Cargar((Join-Path $app 'datos')); $medidas = @{}; foreach ($l in [IO.File]::ReadAllLines((Join-Path $app 'datos\garage.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $medidas[$l.Split("`t")[0]] = 1 } }
+$propias = @($ims) + @([McKayCarScan.Imagenes]::Siluetas); $sinMedir = @($propias | Where-Object { -not [McKayCarScan.MedidasAuto]::De($_) } | ForEach-Object { $_.Id }) + @([IO.File]::ReadAllLines((Join-Path $app 'datos\autos-ci.tsv')) | Where-Object { -not $_.StartsWith('#') -and $_.Contains("`t") -and -not $medidas.ContainsKey($_.Split("`t")[0]) } | ForEach-Object { $_.Split("`t")[0] })
+Test-Que ($sinMedir.Count -eq 0 -and [McKayCarScan.MedidasAuto]::Cantidad -eq 630) "Están las medidas de los $([McKayCarScan.MedidasAuto]::Cantidad) autos para el garage $($sinMedir -join ', ')"
+$mal = @(foreach ($i in $propias) { $m = [McKayCarScan.MedidasAuto]::De($i); if ($m.Ruedas[0][1] -ge $m.Apoyos[1].Y -or $m.Ruedas[1][1] -ge $m.Apoyos[2].Y -or $m.Ruedas[1][0] -le $m.Ruedas[0][0] -or $m.Hasta -le $m.Desde -or $m.Metros -lt 2.5 -or $m.Metros -gt 9) { "$($i.Id): medidas" }; $x = [McKayCarScan.AutoEnGarage]::Armar($i); if ($null -eq $x -or $x.Ruedas.Count -ne 2) { "$($i.Id): no se arma" } })
+Test-Que ($mal.Count -eq 0) "Los $($propias.Count) propios se arman en el garage $($mal -join ', ')"
+foreach ($f in 'ga.jpg', 'g0.jpg', 'g1.jpg', 'g2.jpg', 'g3.jpg', 'g4.jpg', 'gn.png', 'pa.png', 'hu.png', 'portada\ca.png', 'portada\ru.png', 'portada\pi.png', 'portada\lu.png', 'portada\ll0.png', 'portada\ll1.png', 'portada\ruedas.txt') { if (-not (Test-Path (Join-Path $app "ui\garage\$f"))) { Test-Que $false "Falta $f del garage" } }
 $conCi = Join-Path $env:TEMP 'carscan-datos-ci'; Remove-Item $conCi -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item (Join-Path $app 'datos') $conCi -Recurse; New-Relleno $conCi
 [McKayCarScan.Imagenes]::Cargar($conCi)
 $cis = @([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte })

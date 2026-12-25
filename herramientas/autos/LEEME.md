@@ -12,3 +12,6 @@ Se sacaron 9 imágenes que podían venir de videojuegos (Gol, Bora, Mégane, F-1
 ## Imágenes de Carimagery (desde la 0.6.4)
 `python3 armar_ci.py "<carpeta Autos Carimagery>"` las pasa al fondo de la app, calcula los puntos y arma `autos-ci.tsv` y `disenos-ci.tsv`.
 Qué modelo y años lleva cada una: `reglas_ci.py`. Las imágenes quedan en `app/datos/autos-ci/`, que git ignora: no subirlas mientras el repositorio sea público.
+
+## Ruedas y vidrios para el garage (desde la 0.16.0)
+`python3 ruedas.py` busca en cada foto las llantas, dónde pisan las cubiertas y los vidrios. Escribe `app/datos/garage.tsv` y, al lado de cada foto de Carimagery, `<id>-v.png` (los vidrios; tampoco se suben). Al agregar fotos hay que volver a correrlo.

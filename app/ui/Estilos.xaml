@@ -90,6 +90,10 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- El mismo, para apoyar sobre el garage: con un fondo oscuro atrás -->
+    <Style x:Key="BtnG" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="Background" Value="#D90A1116"/>
+    </Style>
     <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource Btn}">
       <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="Padding" Value="13,0"/>
@@ -514,6 +518,23 @@
               <Image Source="{DynamicResource LogoVacio}" Width="210" Stretch="Uniform" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality"/>
               <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
               <ContentPresenter Margin="0,6,0,0"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Lo mismo sobre el garage: a la izquierda y sin dibujo, que ya está el fondo -->
+    <Style x:Key="VacioGarage" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="MaxWidth" Value="340"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel>
+              <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <ContentPresenter Margin="0,5,0,0"/>
             </StackPanel>
           </ControlTemplate>
         </Setter.Value>

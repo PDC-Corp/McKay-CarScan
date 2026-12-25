@@ -696,6 +696,45 @@ namespace McKayCarScan
             return l.Count == 0 ? SoloAuto(id) : ConComputadoras(id, l, false);
         }
 
+        // Los mismos datos, para los carteles del auto que está en el garage (ver Garage.cs)
+        public static List<CartelGarage> CartelesKm(Revision rv)
+        {
+            var l = new List<CartelGarage>(); if (rv == null) return l; double anotado = Kilometros.Anotados(rv.KmTablero);
+            if (!double.IsNaN(anotado)) l.Add(new CartelGarage { Lugar = "c-tablero", Titulo = anotado.ToString("N0", Es) + " km", Detalle = "Tablero, anotado", Grande = true });
+            foreach (var k in rv.Kms)
+            {
+                if (k.Descartado || (k.Lugar == "tablero" && !double.IsNaN(anotado) && k.Contra != "mas" && k.Contra != "menos")) continue; string n = k.Nombre; int p = n.IndexOf(" (última", StringComparison.Ordinal); if (p > 0) n = n.Substring(0, p);
+                l.Add(new CartelGarage { Lugar = LugarDe(k.Nombre), Titulo = k.Km.ToString("N0", Es) + " km", Detalle = n, Grande = true, Nivel = k.Dudoso ? "info" : k.Contra == "mas" ? "problema" : k.Contra == "menos" ? "atencion" : k.Contra == "igual" && rv.Kms.Count > 1 ? "ok" : "info" });
+            }
+            return Juntos(l);
+        }
+        public static List<CartelGarage> CartelesCompu(Revision rv)
+        {
+            var l = new List<CartelGarage>(); if (rv != null) foreach (var n in Resumen.Mapa(rv)) l.Add(new CartelGarage { Lugar = LugarDe(n.Nombre), Titulo = n.Nombre.Replace(" (ABS)", ""), Detalle = n.Detalle, Nivel = n.Nivel }); return Juntos(l);
+        }
+        // Las fallas, cada una en la parte del auto donde está
+        public static List<CartelGarage> CartelesCodigos(Revision rv)
+        {
+            var l = new List<CartelGarage>(); if (rv == null) return l; var niveles = Piezas.Niveles(rv); var piezas = Piezas.Ver(rv); var cods = new Dictionary<string, List<string>>();
+            foreach (var c in rv.Juntos())
+            {
+                string lugar = "", nombre = ""; string[] q;
+                foreach (var p in piezas) if (p.Codigos.Contains(c.Codigo) && Donde.TryGetValue(p.Id, out q)) { lugar = q[1] == "+" ? q[0] : q[1]; nombre = p.Donde.Length > 0 && p.Donde.Length <= 20 ? p.Donde : ""; break; }
+                if (lugar.Length == 0) { string z = Resumen.ZonaDeCodigo(c.Codigo); bool motor = c.Donde.Count == 0 || c.Donde[0].StartsWith("Motor", StringComparison.Ordinal); lugar = motor ? (z == "frenos" ? "c-frenos" : z) : LugarDe(c.Donde[0]); if (!motor) nombre = c.Donde[0].Replace(" (ABS)", ""); }
+                string nv; if (!niveles.TryGetValue(c.Codigo, out nv)) nv = "atencion"; if (nombre.Length == 0 && !Cortos.TryGetValue(lugar, out nombre)) nombre = lugar == "c-frenos" ? "Frenos" : lugar == "c-direccion" ? "Dirección" : lugar == "c-tablero" ? "Tablero" : lugar == "c-carroceria" ? "Carrocería" : "Motor";
+                if (lugar.Length == 0) lugar = "motor"; CartelGarage e = l.Find(delegate(CartelGarage x) { return x.Lugar == lugar; });
+                if (e == null) { e = new CartelGarage { Lugar = lugar, Titulo = nombre, Nivel = nv }; l.Add(e); cods[lugar] = new List<string>(); } else { if (e.Titulo != nombre && Cortos.ContainsKey(lugar)) e.Titulo = Cortos[lugar]; if (Peso(nv) > Peso(e.Nivel)) e.Nivel = nv; }
+                cods[lugar].Add(c.Codigo);
+            }
+            foreach (var e in l) { var v = cods[e.Lugar]; e.Detalle = v.Count == 1 ? v[0] : v.Count == 2 ? v[0] + " y " + v[1] : v[0] + " y " + (v.Count - 1) + " más"; }
+            return l;
+        }
+        // Dos en el mismo lugar no se pueden poner uno arriba del otro: queda el que está peor
+        static List<CartelGarage> Juntos(List<CartelGarage> l)
+        {
+            var r = new List<CartelGarage>(); foreach (var c in l) { var e = r.Find(delegate(CartelGarage x) { return x.Lugar == c.Lugar; }); if (e == null) r.Add(c); else if (Peso(c.Nivel) > Peso(e.Nivel)) r[r.IndexOf(e)] = c; } return r;
+        }
+
         // Solo las líneas, con las piezas apagadas
         public static Vista SoloAuto(string id)
         {

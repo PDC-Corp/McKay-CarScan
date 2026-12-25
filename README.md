@@ -16,6 +16,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **El auto por dentro**: el modelo que estás revisando (si no está su imagen, una silueta de su forma, nunca otro auto), transparente y con las piezas en su lugar. Verde, el auto lo controló y dio bien; ámbar o rojo, avisó una falla; apagado, no se pudo leer. También va en el informe.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, con los km, las computadoras o las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
 - **Informe de una hoja** con código QR.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
