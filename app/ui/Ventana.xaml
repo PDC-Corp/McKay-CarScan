@@ -27,6 +27,7 @@
               <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
+              <Trigger Property="VerticalContentAlignment" Value="Top"><Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Stretch"/><Setter TargetName="PART_ContentHost" Property="Margin" Value="0,7,0,7"/></Trigger>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{BORD}}"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
             </ControlTemplate.Triggers>
