@@ -24,3 +24,5 @@ ecudocs	Base de computadoras de Renault (ecudocs)	https://github.com/laravelcomp
 b180cdi	w246-b180cdi-obd	https://github.com/vicoMaz/w246-b180cdi-obd		2026-12-25	MIT	Los km que contestó un Mercedes B 180 CDI real, que tiene motor Renault.
 fiatforum	Fiat Forum, hilo 127308	https://www.fiatforum.com/threads/127308/		2026-12-25		Dos dueños de Fiat y Alfa mostraron lo que contestó el motor de su auto cuando le preguntaron los km.
 multiecuscan	Multiecuscan	https://www.multiecuscan.net		2026-12-25		Programa para Fiat. En su foro se ve que al motor de un Palio 1.4 de 2010 se le pueden leer los km.
+ediabaslib	ediabaslib	https://github.com/uholeschak/ediabaslib	973116e	2026-12-25	GPL-3.0	Programa abierto para BMW y Volkswagen. Muestra cómo viene el detalle de cada falla y trae dos respuestas de una Touran de 2011.
+odis	ODIS project explorer	https://github.com/kartoffelpflanze/ODIS-project-explorer	1ae2465	2026-10-25		Explica cómo guardan cada falla las computadoras de Volkswagen. Se tomó solo el dato.

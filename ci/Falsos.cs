@@ -23,10 +23,16 @@ namespace McKayCarScan
         public void Abrir() { }
         public void Dispose() { }
         public string Vaciar() { cola = ""; return ""; }
-        public string LeerHastaPrompt(int ms) { string s = cola; cola = ""; int i = s.IndexOf('>'); Termino = i >= 0; return i >= 0 ? s.Substring(0, i) : s; }
+        bool oye;
+        public string LeerHastaPrompt(int ms)
+        {
+            if (oye) { bool lleno; string o = a.Oir(ms, out lleno); oye = !lleno; Termino = lleno; return o; }
+            string s = cola; cola = ""; int i = s.IndexOf('>'); Termino = i >= 0; return i >= 0 ? s.Substring(0, i) : s;
+        }
         public void Escribir(string t)
         {
-            string c = t.Trim(), x = a.Responder(c);
+            if (oye) { oye = false; cola = "\rSTOPPED\r\r>"; return; }      // estaba mostrando la red: cualquier letra lo frena
+            string c = t.Trim(), x = a.Responder(c); oye = a.Oyendo; if (oye) return;
             if (!c.StartsWith("AT") && !c.StartsWith("ST") && r.NextDouble() < p) { string y = Ensuciar(x); if (y != x) Danos++; x = y; }
             antes = x; cola = x;
         }
@@ -181,6 +187,7 @@ namespace McKayCarScan
         public string MudoDesde = "";      // desde este pedido no contesta nunca más
         bool mudo;
         public List<string> Pedidos = new List<string>();
+        bool oyendo;
         public CanalLento(string idAuto, bool interrumpe) { auto = AutoVirtual.Crear(idAuto); this.interrumpe = interrumpe; }
         public string Descripcion { get { return "Adaptador lento de prueba"; } }
         public bool Termino { get; private set; }
@@ -194,10 +201,11 @@ namespace McKayCarScan
         {
             string c = t.Trim();
             Pedidos.Add(c);
-            if (c == MudoDesde) mudo = true;
+            if (c.Length > 0 && c == MudoDesde) mudo = true;
             if (mudo) return;
             Juntar();
             long ahora = reloj.ElapsedMilliseconds;
+            if (oyendo) { oyendo = false; cola.Clear(); cola.Enqueue(new KeyValuePair<long, string>(ahora + 5, "\rSTOPPED\r\r>")); libre = ahora + 5; return; }      // estaba mostrando la red: cualquier letra lo frena
             if (interrumpe && cola.Count > 0)
             {
                 cola.Clear();
@@ -207,7 +215,7 @@ namespace McKayCarScan
                 return;
             }
             int d; if (!Demoras.TryGetValue(c, out d)) d = 1;
-            string r; if (!Fijas.TryGetValue(c, out r)) r = auto.Responder(c);
+            string r; if (!Fijas.TryGetValue(c, out r)) { r = auto.Responder(c); if (auto.Oyendo) { oyendo = true; return; } }
             Queue<string> sec; if (Secuencias.TryGetValue(c, out sec) && sec.Count > 0) r = sec.Dequeue();
             if (c == ApagadoDesde) apagado = true;
             if (apagado && !c.StartsWith("AT")) r = "NO DATA\r\r>";
@@ -218,6 +226,7 @@ namespace McKayCarScan
         {
             long fin = reloj.ElapsedMilliseconds + ms;
             Termino = false;
+            if (oyendo) { bool lleno; string o = auto.Oir(ms, out lleno); Thread.Sleep(Math.Min(ms / 8, 200)); oyendo = !lleno; Termino = lleno; return o; }
             while (true)
             {
                 Juntar();

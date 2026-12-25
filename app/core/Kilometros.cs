@@ -13,7 +13,12 @@ namespace McKayCarScan
     public class KmLeido
     {
         public string Lugar = "", Ecu = "", Ficha = "", Certeza = "probable";
-        public string Nombre { get { return ModulosDb.Nombre(Lugar); } }
+        public string Nombre { get { return Lugar == "falla" && De.Length > 0 ? ModulosDb.Nombre(De).Replace(" (ABS)", "") + " (falla guardada)" : ModulosDb.Nombre(Lugar); } }
+        public string De = "";               // «falla»: qué computadora la guardó
+        public DateTime? Fecha;              // «falla»: qué día
+        // No dice cuántos km tiene el auto, sino cuántos tenía en un momento: el tablero tiene que marcar eso o más
+        public bool EsDeAntes { get { return Lugar == "ultimouso" || Lugar == "falla"; } }
+        public string Computadora { get { return Lugar == "ultimouso" ? "frenos" : Lugar == "falla" ? De : Lugar; } }
         public double Km = double.NaN;
         public double Original = double.NaN; public bool MillasDelAuto;      // como se leyó: se vuelve a esto cada vez que se compara
         public double Dijo = double.NaN;     // el número tal como lo dio, si hubo que descartarlo o convertirlo
@@ -101,7 +106,7 @@ namespace McKayCarScan
             if (!double.IsNaN(anotado))
             {
                 int enMillas = 0, enKm = 0;
-                foreach (var k in lecturas) if (k.Lugar != "ultimouso" && !k.Dudoso) { if (Igual(k.Km, anotado)) enKm++; else if (EsMilla(anotado, k.Km)) enMillas++; }
+                foreach (var k in lecturas) if (!k.EsDeAntes && !k.Dudoso) { if (Igual(k.Km, anotado)) enKm++; else if (EsMilla(anotado, k.Km)) enMillas++; }
                 if (enMillas > 0 && enKm == 0) { anotadoEnMillas = true; r = anotado * Milla; }
             }
             j.Referencia = r; j.EnMillas = anotadoEnMillas;
@@ -115,7 +120,7 @@ namespace McKayCarScan
             {
                 if (k.Dudoso || double.IsNaN(r)) continue;
                 if (k == tablero && double.IsNaN(anotado)) { k.Contra = "igual"; continue; }      // es la referencia
-                if (k.Lugar == "ultimouso") { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "igual"; continue; }
+                if (k.EsDeAntes) { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "igual"; continue; }
                 if (!Igual(k.Km, r) && EsMilla(k.Km, r) && !k.Millas) { k.Dijo = k.Km; k.Km *= Milla; k.Millas = true; k.Nota = "Estaba en millas"; }
                 k.Contra = Igual(k.Km, r) ? "igual" : k.Km > r ? "mas" : "menos";
                 // Si el mismo lugar dio dos números, vale el que más llama la atención
@@ -136,9 +141,10 @@ namespace McKayCarScan
             else if (mas.Count > 0 || imposible.Length > 0)
             {
                 double max = 0; KmLeido peor = null;
-                mas.RemoveAll(delegate(KmLeido k) { return k.Lugar == "ultimouso" && mas.Exists(delegate(KmLeido o) { return o.Lugar == "frenos"; }); });
+                // La misma computadora no cuenta dos veces: vale su contador y, si no, lo que más km tenga
+                mas.RemoveAll(delegate(KmLeido k) { return k.EsDeAntes && mas.Exists(delegate(KmLeido o) { return o != k && o.Computadora == k.Computadora && (!o.EsDeAntes || o.Km > k.Km || (o.Km == k.Km && o.Lugar == "ultimouso")); }); });
                 foreach (var k in mas) if (k.Km > max) { max = k.Km; peor = k; }
-                bool otroAuto = mas.Count == 1 && imposible.Length == 0 && ChasisDeOtro(rv, peor.Lugar);
+                bool otroAuto = mas.Count == 1 && imposible.Length == 0 && ChasisDeOtro(rv, peor.Computadora);
                 // En Ford los frenos, la dirección y la carrocería pueden copiar el número del tablero: que coincidan no lo confirma
                 bool confirma = igual.Exists(delegate(KmLeido k) { return !DelTablero(k) && (rv.Familia != "ford" || k.Lugar == "motor" || k.Lugar == "caja"); });
                 bool mucho = imposible.Length > 0 || mas.Count >= 2 || max - r > Math.Min(15000, Math.Max(r, 1) * 0.2) || !confirma;
@@ -146,7 +152,7 @@ namespace McKayCarScan
                 if (double.IsNaN(anotado) && tablero != null && tablero.Certeza == "dudoso") mucho = false;
                 // Lo mismo si el que marca de más es un dato que todavía no se confirmó en esta marca
                 if (imposible.Length == 0 && mas.TrueForAll(delegate(KmLeido k) { return k.Certeza == "dudoso"; })) mucho = false;
-                string quien = peor == null ? "" : mas.Count == 1 ? "La computadora " + Del(peor.Lugar) + " tiene guardados " + N(max) : mas.Count + " computadoras tienen guardados más km (hasta " + N(max) + ")";
+                string quien = peor == null ? "" : mas.Count == 1 ? (peor.Lugar == "falla" ? FallaCon(peor) : "La computadora " + Del(peor.Lugar) + " tiene guardados " + N(max)) : mas.Count + " computadoras tienen guardados más km (hasta " + N(max) + ")";
                 string dif = peor == null ? imposible : quien + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ": " + N(max - r) + " de diferencia." + (imposible.Length > 0 ? " " + imposible : "");
                 if (otroAuto)
                 {
@@ -221,10 +227,13 @@ namespace McKayCarScan
             switch (lugar)
             {
                 case "motor": return "el motor"; case "tablero": return "el tablero"; case "airbag": return "el airbag"; case "hibrido": return "el sistema híbrido";
+                case "falla": return "una falla guardada";
                 case "frenos": case "ultimouso": return "los frenos"; case "direccion": return "la dirección"; case "caja": return "la caja"; case "carroceria": return "la carrocería";
                 case "bateriahibrida": return "la batería híbrida"; case "red": return "la red del auto"; default: return lugar;
             }
         }
+        // "La computadora de los frenos guardó una falla con 142.234 km, el 28/07/2018,"
+        static string FallaCon(KmLeido k) { return "La computadora " + Del(k.De) + " guardó una falla con " + N(k.Km) + (k.Fecha == null ? "" : ", el " + k.Fecha.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + ","); }
         static string Lista(List<KmLeido> l)
         {
             var n = new List<string>();
@@ -243,7 +252,7 @@ namespace McKayCarScan
 
         static bool ChasisDeOtro(Revision rv, string lugar)
         {
-            foreach (var m in rv.Modulos) if (m.Tipo == (lugar == "ultimouso" ? "frenos" : lugar) && OtroChasis(rv, m)) return true;
+            foreach (var m in rv.Modulos) if (m.Tipo == lugar && OtroChasis(rv, m)) return true;
             return false;
         }
         // Dos o más computadoras tienen el mismo chasis y el motor da otro: lo más probable es que la cambiada sea la del motor
@@ -262,7 +271,7 @@ namespace McKayCarScan
         // No se sabe qué marca el tablero: se comparan entre ellas
         static void SinTablero(Revision rv, JuicioKm j, List<KmLeido> l)
         {
-            var v = l.FindAll(delegate(KmLeido k) { return !k.Dudoso && k.Lugar != "ultimouso"; });
+            var v = l.FindAll(delegate(KmLeido k) { return !k.Dudoso && !k.EsDeAntes; });
             if (v.Count == 0) { Nada(rv, j); return; }
             double max = Max(v), min = max;
             var lugares = new HashSet<string>();
@@ -277,7 +286,7 @@ namespace McKayCarScan
             }
             foreach (var k in v) k.Contra = "igual";
             string raro = "";
-            foreach (var k in l) if (k.Lugar == "ultimouso" && !k.Dudoso && k.Km > max + Margen(max)) { k.Contra = "mas"; raro = "Los frenos anotaron " + N(k.Km) + " la última vez que se limpiaron solos"; }
+            foreach (var k in l) if (k.EsDeAntes && !k.Dudoso && k.Km > max + Margen(max)) { k.Contra = "mas"; if (raro.Length == 0 && k.Certeza != "dudoso") raro = k.Lugar == "falla" ? FallaCon(k).TrimEnd(',') : "Los frenos anotaron " + N(k.Km) + " la última vez que se limpiaron solos"; }
             if (raro.Length == 0 && rv.KmDesdeBorrado > max + Margen(max) && rv.KmDesdeBorrado < 65535) raro = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de errores";
             if (raro.Length == 0 && rv.KmConLuz > max + Margen(max) && rv.KmConLuz < 65535) raro = "El motor dice que anduvo " + N(rv.KmConLuz) + " con la luz de falla prendida";
             if (raro.Length == 0 && rv.KmAntes > max + Margen(max)) raro = "El " + rv.KmAntesFecha.ToString("dd/MM/yyyy") + " el tablero de este auto marcaba " + N(rv.KmAntes);
@@ -299,6 +308,8 @@ namespace McKayCarScan
         static void Nada(Revision rv, JuicioKm j)
         {
             var uso = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "ultimouso" && !k.Dudoso && !k.Descartado; });
+            var fa = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "falla" && !k.Descartado; });
+            if (fa != null && (uso == null || fa.Km > uso.Km)) { Poner(j, "nosesabe", "info", "El auto tiene más de " + N(fa.Km), FallaCon(fa).TrimEnd(',') + ". El tablero tiene que marcar eso o más: anotalo para comparar.", fa.Certeza, "Falta anotar los km del tablero para comparar."); return; }
             if (uso != null) { Poner(j, "nosesabe", "info", "El auto tiene más de " + N(uso.Km), "Los frenos anotaron " + N(uso.Km) + " la última vez que se limpiaron solos. El tablero tiene que marcar eso o más: anotalo para comparar.", "probable", "Falta anotar los km del tablero para comparar."); return; }
             string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
             // Todavía no se le preguntó a nadie: no se puede decir que el auto no los informe

@@ -54,6 +54,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Km de cada computadora y pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). Conservan esa licencia `app/datos/kilometros.tsv`, `ci/datos/obdb-km.tsv` y `ci/datos/obdb-lecturas.tsv`.
 - Direcciones de las computadoras: OBDb y [opendbc](https://github.com/commaai/opendbc) (MIT).
+- Lo que las computadoras del auto se mandan solas: [PSA-RE](https://github.com/prototux/PSA-RE) (Apache 2.0) para Peugeot y Citroën; opendbc, [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) y [punto-188-bcan](https://github.com/toufik97/punto-188-bcan) (MIT) para otras marcas. Ver `ATRIBUCIONES.txt`.
 - Códigos de marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) (MIT), comparados con [dtc-database](https://github.com/Wal33D/dtc-database) (MIT). Ver `ATRIBUCIONES.txt`.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
 - Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.

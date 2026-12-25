@@ -212,6 +212,40 @@ namespace McKayCarScan
             Ver(ModulosDb.KmDe("toyota").Exists(delegate(DatoKm k) { return k.Pedido == "2128" && k.DesdeAnio == 2010; }), "Toyota 2128 sin año");
         }
 
+        // Con cuántos km quedó guardada cada falla
+        static void KmDeFallas()
+        {
+            Func<string, byte[]> H = delegate(string s) { return Elm.Hex(s.Replace(" ", "")); };
+            // Dos respuestas de una Touran de 2011, publicadas en ediabaslib (UdsFileReader/Program.cs), sin los seis primeros números
+            foreach (var x in new[] { "01 02 01 02 1F 00 93 13 00 00 49 56 B0 A3 71 00 00 80 18 12 00 00 00 CA 84 00 00 FF 00 00 61 02 40 00 00 00 00 10|37651|2018-05-11|1", "01 06 01 02 94 00 A4 FA 00 00 49 F8 F7 95 71 02 86 5B 27 BE BF 01|42234|2018-07-28|1" })
+            { var p = x.Split('|'); var e = new ErrorModulo(); Ver(DetalleFalla.Leer("vw", H(p[0]), e) && e.Km == int.Parse(p[1]) && e.Fecha != null && e.Fecha.Value.ToString("yyyy-MM-dd") == p[2] && e.Veces == int.Parse(p[3]) && !e.SinConfirmar, "falla de la Touran: " + e.Km + " " + e.Fecha + " " + e.Veces); }
+            // Lo que no dice nada o viene de otra forma no se inventa
+            foreach (var x in new[] { "vw|01 02 01 02 1F 0F FF FF 00 00 49 56 B0 A3", "vw|01 02 01 02 1F FF FF FF 00 00 49 56 B0 A3", "vw|01 02 01 02 1F 00 00 00 00 00 49 56 B0 A3", "vw|01 02 01 02 1F 00 93 13", "vw|01 03", "vw|02 1F 00 93 13 00 00 49 56 B0 A3 00 00 00", "vw|01 02 01 02 1F 00 93 13 05 00 49 56 B0 A3", "renault|80 FF FF FF 81 02", "renault|81 02 82 01", "renault|80 00 00 00", "renault|80 00 EF", "ford|01 02 01 02 1F 00 93 13 00 00 49 56 B0 A3" })
+            { var p = x.Split('|'); var e = new ErrorModulo(); Ver(!DetalleFalla.Leer(p[0], H(p[1]), e) && double.IsNaN(e.Km) && e.Cuando == "Pendiente", "una falla que no dice los km: " + x + " " + e.Km); }
+            var r = new ErrorModulo { Estado = 8 }; Ver(DetalleFalla.Leer("renault", H("80 02 2B 8E 81 28 82 05"), r) && r.Km == 142222 && r.Veces == 5 && r.Cuando == "Quedó guardado a los 142.222 km, a probar", "falla de Renault: " + r.Cuando);
+            var sf = new ErrorModulo { Estado = 9 }; Ver(DetalleFalla.Leer("vw", H("01 02 01 02 1F 00 93 13 00 01 FF FF FF FF"), sf) && sf.Fecha == null && sf.Cuando == "Está pasando ahora; quedó guardado a los 37.651 km", "falla sin fecha: " + sf.Cuando);
+            // En un auto: una falla con más km que el tablero acusa; con menos, es lo normal
+            foreach (var x in new[] { "142200|87450|nocoincide", "61000|87450|coincide", "88500|87450|coincide", "142200||nocoincide", "142200|sin tablero|nosesabe", "61000|142000|revisar" })
+            {
+                var p = x.Split('|'); var a = AutoVirtual.Crear("sano"); a.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "713"; }).Error("C0035-31-08").KmDeFalla("C0035-31", int.Parse(p[0]), new DateTime(2022, 3, 9, 8, 5, 0), 2);
+                if (p[1] == "sin tablero") foreach (var m in a.Modulos) foreach (var k in new List<string>(m.Datos.Keys)) if (k.StartsWith("22", StringComparison.Ordinal) && k != "22F190") m.Datos.Remove(k);
+                var rv = Leer(a, p[1] == "sin tablero" ? "" : p[1]); var f = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "falla"; });
+                Ver(rv.Km.Resultado == p[2] && f != null && f.Km == int.Parse(p[0]) && f.De == "frenos" && f.Nombre == "Frenos (falla guardada)" && rv.Lectura.Nivel == "ok", "km de una falla " + x + ": " + rv.Km.Resultado + " · " + rv.Km.Titulo + " · " + rv.Km.Detalle);
+                if (p[2] == "nocoincide") Ver(rv.Km.Detalle.StartsWith("La computadora de los frenos guardó una falla con 142.200 km, el 09/03/2022, y ", StringComparison.Ordinal), "km de una falla, el texto: " + rv.Km.Detalle);
+                if (p[2] == "nosesabe") Ver(rv.Km.Titulo == "El auto tiene más de 142.200 km", "km de una falla, sin tablero: " + rv.Km.Titulo + " " + rv.Km.Detalle);
+                var c = rv.Juntos().Find(delegate(CodigoJunto y) { return y.Codigo == "C0035"; }); Ver(c != null && c.ComoTexto.StartsWith("Quedó guardado a los ", StringComparison.Ordinal) && c.ComoTexto.EndsWith("km (09/03/2022)", StringComparison.Ordinal), "la falla dice con cuántos km: " + (c == null ? "" : c.ComoTexto));
+            }
+            // La guardó el motor, que en Volkswagen las nombra con números propios: no se agrega como un código más
+            var v = AutoVirtual.Crear("sano"); v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "7E0"; }).Error("P2295-00-08").KmDeFalla("P2295-00", 142200, new DateTime(2022, 3, 9), 1); var rm = Leer(v, "87450");
+            Ver(rm.Km.Resultado == "nocoincide" && rm.Kms.Exists(delegate(KmLeido k) { return k.Nombre == "Motor (falla guardada)"; }) && rm.Juntos().Count == 0, "falla del motor: " + rm.Km.Detalle + " " + rm.Juntos().Count);
+            // La computadora que vino de otro auto trae fallas de ese otro: se muestran, pero no cuentan para los km de este
+            var u = Leer(AutoVirtual.Crear("usada"), "98150"); Ver(!u.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "falla"; }) && u.Km.Titulo.StartsWith("Una computadora es de otro auto", StringComparison.Ordinal) && u.Juntos().Exists(delegate(CodigoJunto y) { return y.Codigo == "C0044" && y.ComoTexto.Contains("138.420 km (14/05/2023)"); }), "falla de otro auto: " + u.Km.Titulo);
+            // Renault: sale de una base de datos, así que solo no acusa
+            var re = AutoVirtual.Crear("sano"); re.Ecus[0].Vin = "93Y4SRB2BGJ500123"; re.Modulos.Clear(); re.Modulo("743", "763", re.Ecus[0].Vin).Km("220207", 3, 61200); re.Modulo("740", "760", re.Ecus[0].Vin).Error("C0035-31-08").Km("1906403531FF", 4, unchecked((int)0x80022B8E));
+            var rr = Leer(re, "61200"); Ver(rr.Km.Resultado == "revisar" && rr.Km.Nivel == "atencion" && rr.Km.Avisos.Exists(delegate(string s) { return s.StartsWith("Frenos (falla guardada), a probar: ", StringComparison.Ordinal); }), "falla de Renault en el auto: " + rr.Km.Resultado + " " + rr.Km.Detalle + " " + string.Join(" / ", rr.Km.Avisos.ToArray()));
+            foreach (var x in new[] { "kmfalla:vw", "kmfalla:renault" }) { var f = Fichas.De(x); Ver(f.Titulo.Length > 5 && f.Fuentes.Count >= 2, "de dónde sale " + x + ": " + f.Fuentes.Count); }
+        }
+
         // El Palio de 2017 que se leyó con la 0.17: motor apagado, chasis en blanco y la mezcla dando cualquier cosa
         static void PalioReal()
         {
@@ -245,7 +279,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas })
+                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas, KmDeFallas })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

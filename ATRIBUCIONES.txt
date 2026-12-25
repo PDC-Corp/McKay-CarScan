@@ -37,6 +37,24 @@ Se juntaron los datos de 160 modelos, se eligieron los que contestó un auto rea
 pasaron a una tabla propia. Esas dos tablas llevan esta licencia, no la de la app.
 Las direcciones se compararon además con opendbc: https://github.com/commaai/opendbc
 (MIT, Copyright (c) 2020, Comma.ai, Inc.)
+En Renault, qué pedido da los km y los contadores sale además de la base de ecudocs:
+https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Para
+comparar se usó w246-b180cdi-obd: https://github.com/vicoMaz/w246-b180cdi-obd
+(MIT, Copyright (c) 2026 w246-b180cdi-obd contributors).
+
+LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
+Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE
+Copyright 2020 Jason "prototux" F. Licencia Apache 2.0: el texto completo está en
+app\datos\LICENCIA-Apache-2.0.txt. Se eligió una parte de los mensajes, se tradujo al
+español y se pasó a una tabla propia.
+Las demás marcas:
+  opendbc: https://github.com/commaai/opendbc
+  (MIT, Copyright (c) 2020, Comma.ai, Inc.)
+  Open Vehicle Monitoring System: https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3
+  (MIT, Copyright (c) 2011-2017 Open Vehicles)
+  punto-188-bcan: https://github.com/toufik97/punto-188-bcan
+  (MIT, Copyright (c) 2026 toufik97)
+El texto de la licencia MIT está más arriba, en «Nissan Versa 2012».
 
 CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)
 Caruspex: https://github.com/SenseiIssei/Caruspex

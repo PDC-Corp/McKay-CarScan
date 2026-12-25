@@ -46,6 +46,13 @@ namespace McKayCarScan
             return this;
         }
         public ModuloVirtual Error(string e) { Errores.Add(e); return this; }
+        // Con cuántos km, qué día y cuántas veces quedó guardada una falla, como lo contestan los Volkswagen
+        public ModuloVirtual KmDeFalla(string e, int km, DateTime f, int veces)
+        {
+            var g = e.Split('-'); var c = AutoVirtual.DtcBytes(g[0]); long t = ((((((long)(f.Year - 2000) << 4 | (long)f.Month) << 5 | (long)f.Day) << 5 | (long)f.Hour) << 6 | (long)f.Minute) << 6) | (long)f.Second;
+            Datos["1906" + c[0].ToString("X2") + c[1].ToString("X2") + g[1] + "FF"] = new byte[] { 1, 2, (byte)veces, 2, 0x1F, (byte)(km >> 16), (byte)(km >> 8), (byte)km, 0, (byte)(t >> 32), (byte)(t >> 24), (byte)(t >> 16), (byte)(t >> 8), (byte)t };
+            return this;
+        }
     }
 
     // Un mensaje que una computadora manda sola cada tantos milisegundos
@@ -416,7 +423,7 @@ namespace McKayCarScan
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x0C] = W(0); m.Pids[0x31] = W(21450); m.Pids[0x30] = B(255);
                     a.Ecus.Add(m);
                     a.Modulo("7E0", "7E8", m.Vin).Km("22295A", 3, 98120);
-                    a.Modulo("713", "77D", "9BWAB45U6DT098765").Km("22180E", 3, 141200, 0x10).Error("C0044-29-09").Error("U0121-00-08");
+                    a.Modulo("713", "77D", "9BWAB45U6DT098765").Km("22180E", 3, 141200, 0x10).Error("C0044-29-09").KmDeFalla("C0044-29", 138420, new DateTime(2023, 5, 14, 18, 22, 5), 3).Error("U0121-00-08");
                     a.Modulo("712", "77C", m.Vin).SinErrores = true;
                     a.Modulo("714", "77E", m.Vin).Km("222203", 2, 9815);
                     a.Modulo("715", "77F", m.Vin).Error("B1000-1B-09");
@@ -655,7 +662,7 @@ namespace McKayCarScan
 
         static byte[] Unir(byte[] a, byte[] b) { var r = new byte[a.Length + b.Length]; a.CopyTo(r, 0); b.CopyTo(r, a.Length); return r; }
 
-        static byte[] DtcBytes(string c)
+        public static byte[] DtcBytes(string c)
         {
             int letra = "PCBU".IndexOf(c[0]);
             int n = int.Parse(c.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);

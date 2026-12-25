@@ -135,6 +135,14 @@ namespace McKayCarScan
                 Sumar(f, "ecudocs", "uds");
                 return f;
             }
+            if (p[0] == "kmfalla")
+            {
+                bool vw = p.Length > 1 && p[1] == "vw";
+                f.Titulo = "Km con los que quedó guardada una falla (19 06)"; f.Certeza = vw ? "probable" : "dudoso";
+                f.Porque = (vw ? "Las computadoras de Volkswagen, Audi, Seat y Skoda anotan los km y la fecha junto con cada falla. Lo dicen dos programas abiertos, y uno trae dos respuestas de una Touran de 2011 que tienen sentido. " : "La base de computadoras de Renault dice que anotan los km junto con cada falla. Todavía no lo vimos en un auto. ") + "La fecha sale del reloj del auto, que puede estar mal. Si la computadora vino de otro auto, puede traer fallas de ese otro.";
+                if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");
+                return f;
+            }
             if (p[0] == "norma")
             {
                 f.Titulo = p.Length > 1 ? p[1] : "Dato de la norma"; f.Certeza = "seguro";

@@ -125,6 +125,7 @@ namespace McKayCarScan
         public string Imagen = "";                                // la imagen que le tocó, para el historial
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido Airbag;                                // solo si se tocó el botón
+        public readonly List<ErrorModulo> FallasMotor = new List<ErrorModulo>();      // las que el motor guardó con sus km (Volkswagen y Renault)
         public string ModulosPorque = "";                         // por qué no se les preguntó
         // Cuando se leyó no se sabía qué auto era: que no haya km no quiere decir que no los informe
         public bool NoSeSabiaQueEra { get { return FamiliaPreguntada.Length == 0 && (ModulosPorque == Obd.NoSeSabeLaMarca || ModulosPorque == Obd.ConexionVieja) && (Auto.Marca.Length + Marca.Length == 0 || Familia.Length > 0); } }
@@ -806,7 +807,7 @@ namespace McKayCarScan
                     if (d == null) continue;
                     // Entre una y otra se vuelve a mirar que siga parado
                     if (probadas++ > 0) { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "El motor dejó de contestar en el medio. Desconectá y volvé a conectar."; return; } bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
-                    var m = lector.Leer(d, true);
+                    var m = lector.Leer(d, true); if (m.Errores.Count > 0) lector.Detallar(m.Errores, d.Contesta, rv.Familia);
                     if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
                     rv.Modulos.Add(m);
@@ -816,6 +817,7 @@ namespace McKayCarScan
                 avisar("Buscando los km guardados en cada computadora...", 97);
                 foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && lector.MismaForma(k.Pide)) { probadas++; LeerKm(rv, lector, k, leidos); }
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
+                LeerFallasMotor(rv, lector); SumarKmDeFallas(rv);
                 var rep = elm.Canal as CanalRepetido;
                 if (rep != null && rep.FaltoDeModulo) { rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura no tiene todo lo que hay que preguntarles."; }
                 if (probadas == 0 && rv.ModulosPorque.Length == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
@@ -823,6 +825,25 @@ namespace McKayCarScan
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
                 rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó" + (rv.Familia == "psa" ? ". " + ModulosDb.OtrosContactos : ": este auto puede hablar de otra forma.");
+        }
+
+        // El motor también anota los km de cada falla. Las nombra con números propios de la marca: acá solo interesan los km y la fecha
+        void LeerFallasMotor(Revision rv, LectorModulos lector)
+        {
+            rv.FallasMotor.Clear();
+            if (!DetalleFalla.Sabe(rv.Familia) || !lector.MismaForma("7E0") || !lector.Entrar("7E0", "7E8")) return;
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("19020D")) return;
+            bool negada, mal; var l = lector.LeerErrores("7E8", out negada, out mal); if (l == null) return;
+            lector.Detallar(l, "7E8", rv.Familia); rv.FallasMotor.AddRange(l.FindAll(delegate(ErrorModulo e) { return !double.IsNaN(e.Km); }));
+        }
+
+        // El tablero tiene que marcar lo mismo o más que la falla con más km. Las de una computadora que vino de otro auto no cuentan
+        static void SumarKmDeFallas(Revision rv)
+        {
+            ErrorModulo peor = null; string tipo = "", ecu = "";
+            foreach (var m in rv.Modulos) if (!Kilometros.OtroChasis(rv, m)) foreach (var e in m.Errores) if (peor == null ? !double.IsNaN(e.Km) : e.Km > peor.Km) { peor = e; tipo = m.Tipo; ecu = m.Ecu; }
+            foreach (var e in rv.FallasMotor) if (peor == null || e.Km > peor.Km) { peor = e; tipo = "motor"; ecu = "7E8"; }
+            if (peor != null) rv.Kms.Add(new KmLeido { Lugar = "falla", De = tipo, Ecu = ecu, Km = peor.Km, Dijo = peor.Km, Fecha = peor.Fecha, Certeza = peor.SinConfirmar ? "dudoso" : "probable", Ficha = "kmfalla:" + rv.Familia, Nota = peor.SinConfirmar ? "Los km que guarda cada falla salen de la base de la marca y falta confirmarlos con un auto" : "" });
         }
 
         // Por la línea vieja solo se puede hablar con el motor, pero en algunas marcas tiene guardados los km
@@ -864,6 +885,7 @@ namespace McKayCarScan
 
         void LeerCambiosKm(Revision rv, LectorModulos lector, DireccionModulo d)
         {
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("220208")) return;      // las lecturas de antes no lo preguntaban
             bool igual; var km = lector.Dato("220207", d.Contesta, out igual);
             if (km == null || km.Length != 3) return;      // los tableros más nuevos dan los km en cuatro lugares y no llevan esta cuenta
             var c = new CambiosDeKm(); var x = lector.Dato("220208", d.Contesta, out igual);

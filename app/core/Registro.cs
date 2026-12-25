@@ -529,6 +529,8 @@ namespace McKayCarScan
 
         // ¿Se le preguntó esto al auto cuando se grabó? Si no, que no conteste no quiere decir que esté bien
         public bool SeGrabo(string pedido) { return porPedido.ContainsKey(pedido); }
+        // Lo mismo, a la computadora con la que se está hablando ahora
+        public bool Tiene(string pedido) { return porPedido.ContainsKey(Clave(pedido, cabecera, oido)); }
         public bool Completo { get; private set; }         // llega hasta el final de la revisión
         public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
