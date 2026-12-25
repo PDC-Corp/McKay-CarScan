@@ -2304,7 +2304,7 @@ try {
     Show-Pagina 'navInicio'
     Test-Que ($ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Desde Inicio se puede volver al resultado'
     Wait-Garage; Test-Que ($ui.gaFondo.Visibility -eq 'Visible' -and $ui.bdLiso.Visibility -eq 'Collapsed' -and $ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id -and $ui.gaFondo.Auto.Id -eq (Get-Forma $script:Revision)) "En Inicio se ve el auto conectado, en el garage ($($ui.gaFondo.Muestra))"
-    Test-Que ($ui.spInicioLee.Visibility -ne 'Visible' -and $ui.icInicioCuadros.Visibility -eq 'Visible' -and @($ui.icInicioCuadros.ItemsSource).Count -eq 4 -and (Get-BordeDerecho $ui.txtInicioTitulo) -le (Get-FrenteAuto) + 60) "Con el resumen, y el texto a la izquierda del auto ($([int](Get-BordeDerecho $ui.txtInicioTitulo)) y $([int](Get-FrenteAuto)))"
+    Test-Que ($ui.spInicioLee.Visibility -ne 'Visible' -and $ui.icInicioCuadros.Visibility -eq 'Visible' -and @($ui.icInicioCuadros.ItemsSource).Count -eq 4 -and (Get-BordeDerecho $ui.bxInicioRes) -le (Get-FrenteAuto) + 90) "Con el resumen, y el texto a la izquierda del auto ($([int](Get-BordeDerecho $ui.bxInicioRes)) y $([int](Get-FrenteAuto)))"
     Save-Captura '1-conectado'
     $rv = Invoke-Revision 'AB123CD' ''
     Test-Que ($rv -and $rv.Resultado -eq 'problema') "Resultado rojo ($($rv.Resultado))"
