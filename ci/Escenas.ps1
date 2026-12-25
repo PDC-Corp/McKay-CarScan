@@ -38,10 +38,15 @@ Step 'corolla' {
     Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html'); Copy-Item $Ses.UltimoInformeManejo (Join-Path $Capturas 'informe-manejo.html')
 }
 Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
+Step 'escuchar' {
+    Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o0-sin-conectar'; Connect-Virtual 'c3'; Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o1-antes'; Invoke-Clic $ui.btnOir; Wait-Tarea 90; $ui.pgOir.ScrollToHome(); Wait-Garage; Save-Captura 'o2-listo'
+    $ui.cdOirDatos.BringIntoView(); Save-Captura 'o3-datos'; foreach ($i in $ui.cbAprender.Items) { if ($i.Tag -eq 'puerta') { $ui.cbAprender.SelectedItem = $i } }; 0..2 | ForEach-Object { Invoke-Clic $ui.btnAprender; Wait-Tarea 40 }; $ui.cdAprender.BringIntoView(); Save-Captura 'o4-aprendio'
+    Connect-Virtual 'palio'; Invoke-Clic $ui.btnElegirModelo; $ui.txtChasis.Text = '9BD196270H1123456'; Wait-Ui 200; $ui.bxElegir.BringIntoView(); Save-Captura 'o5-chasis-escrito'; Invoke-Clic $ui.btnGuardarModelo; Wait-Tarea 40; $ui.pgRevisar.ScrollToHome(); Save-Captura 'o6-palio'
+}
 Step 'completa' {
     $Ses.SegundosEnVivo = 4; Connect-Virtual 'usada'; Save-Captura 'q0-resultado'; $ui.cdDatos.BringIntoView(); Save-Captura 'q1-boton-en-resultado'; Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToHome(); Save-Captura 'q2-inicio'
-    Invoke-Clic $ui.btnLeerCompleto; Wait-Ui 700; $script:SinEspera = $true; $ui.bxRegistro.BringIntoView(); Save-Captura 'q3-leyendo'; $script:SinEspera = $false; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q4-lista'
-    Connect-Virtual 'parcial'; Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q5-con-fallas'
+    Invoke-Clic $ui.btnLeerCompleto; Save-Captura 'q2b-pide-los-km'; Invoke-Clic $ui.btnAntesNo; Wait-Ui 700; $script:SinEspera = $true; $ui.bxRegistro.BringIntoView(); Save-Captura 'q3-leyendo'; $script:SinEspera = $false; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q4-lista'
+    Connect-Virtual 'parcial'; Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Invoke-Clic $ui.btnAntesNo; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q5-con-fallas'
     Connect-Virtual 'sinrespuesta'; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q6-no-conecto'
 }
 Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); [void]$Ses.Completar('AB123CD', '104000', 'Lo vi en la agencia, piden 9 palos. El vendedor dice que cambió la bomba de agua.'); Show-Revision $script:Revision; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento-largo.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
