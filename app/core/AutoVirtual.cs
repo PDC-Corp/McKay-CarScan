@@ -141,6 +141,7 @@ namespace McKayCarScan
                 return "?\r\r>";
             }
             if (c.StartsWith("ATTP", StringComparison.Ordinal)) { int i = "6789BC".IndexOf(c[4]); if (i < 0) return "?\r\r>"; linea = new[] { "500", "500x", "250", "250x", "125", "50" }[i]; filtroElm = mascaraElm = 0; return ok; }
+            if (c.StartsWith("ATCFC", StringComparison.Ordinal)) return Clon ? "?\r\r>" : ok;
             if (c.StartsWith("ATCF", StringComparison.Ordinal)) { filtroElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
             if (c.StartsWith("ATCM", StringComparison.Ordinal)) { mascaraElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
             if (c == "ATMA") { Oyendo = true; porStn = false; return ""; }
@@ -487,6 +488,7 @@ namespace McKayCarScan
                 if (c.StartsWith("ATSH")) { cabecera = c.Substring(4); if (cabecera == "7DF" || cabecera == "DB33F1" || cabecera == "C233F1") cabecera = ""; else if (cabecera.Length == 6 && EsCan) cabecera = prioridad + cabecera; }
                 if (c.StartsWith("ATCEA")) extendida = c.Substring(5);
                 if (c.StartsWith("ATFCSD")) flujoDatos = c.Substring(6);
+                if (c == "ATAR" || c == "ATD" || c == "ATZ" || c == "ATCRA") filtroElm = mascaraElm = 0;
                 if (c == "ATAR") filtro = "";
                 if (c.StartsWith("ATCRA")) filtro = c.Substring(5);
                 if (c.StartsWith("ATFCSH")) flujo = c.Substring(6);
@@ -519,6 +521,8 @@ namespace McKayCarScan
             string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
             var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; });
             if (m == null || (filtro.Length > 0 && filtro != m.Contesta.Split(':')[0])) return "NO DATA\r\r>";
+            // Sin decirle a quién escuchar, el adaptador muestra nada más que las de la norma (7E8 a 7EF, o las largas)
+            if (EsCan && filtro.Length == 0) { string id = m.Contesta.Split(':')[0]; int n = int.Parse(id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if (mascaraElm != 0 ? (n & mascaraElm) != (filtroElm & mascaraElm) : id.Length == 3 && (n < 0x7E8 || n > 0x7EF)) return "NO DATA\r\r>"; }
             byte[] r;
             string c = BitConverter.ToString(p).Replace("-", "");
             if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));

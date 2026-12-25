@@ -65,6 +65,8 @@ namespace McKayCarScan
         static readonly List<DireccionModulo> direcciones = new List<DireccionModulo>();
         static readonly List<DatoKm> kms = new List<DatoKm>();
         public static int Direcciones { get { return direcciones.Count; } }
+        public static List<DireccionModulo> Todas { get { return direcciones; } }
+        public static List<DatoKm> Kms { get { return kms; } }
         public static int DatosKm { get { return kms.Count; } }
 
         public static void Cargar(string carpeta)
@@ -345,6 +347,51 @@ namespace McKayCarScan
             return r;
         }
 
+        // Llama a cada número de diagnóstico para ver quién está. Solo pregunta el chasis (22 F1 90), y el adaptador no le avisa a nadie que siga: con el primer pedazo alcanza.
+        // no: los que no se llaman. Devuelve a quién se llamó, con qué número contestó, qué dijo y qué suele ser
+        public int Buscadas; public string BuscarFallo = ""; bool buscando;
+        public List<string[]> Buscar(HashSet<string> no, Func<bool> cortar, Action<string, int, int> avance)
+        {
+            var r = new List<string[]>(); Buscadas = 0; BuscarFallo = "";
+            if (!elm.EsCan || AdaptadorNoPuede) { BuscarFallo = "este adaptador no puede"; return r; }
+            obd.AdaptadorSucio = true; elm.Extendida = false; quien = "";
+            if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
+            bool largos = elm.Es29Bits; buscando = true; elm.Configuracion = null; int nc = 0;
+            var cab = largos ? new[] { "ATCFC0", "ATCF18DAF100", "ATCM1FFFFF00", "ATCP18" } : new[] { "ATCFC0", "ATCF600", "ATCM600" };
+            foreach (var c in cab) if (!Ok(c, ref nc) && !Ok(c, ref nc)) { BuscarFallo = "este adaptador no puede"; return r; }
+            var pide = new List<string>();
+            for (int i = 0; i < 256; i++)
+            {
+                string x = largos ? "18DA" + i.ToString("X2") + "F1" : "7" + i.ToString("X2");
+                if (no.Contains(x) || (largos ? i == 0xF1 : i == 0xDF || (i >= 0xE8 && i <= 0xEF))) continue;
+                pide.Add(x);
+            }
+            var hay = new List<string[]>();
+            for (int k = 0; k < pide.Count; k++)
+            {
+                if (cortar != null && cortar()) return r;
+                string x = pide[k], sh = "ATSH" + (largos ? x.Substring(2) : x); if (avance != null && k % 4 == 0) avance(x, k, pide.Count);
+                elm.Configuracion = null; if (!Ok(sh, ref nc) && !Ok(sh, ref nc)) { BuscarFallo = "el adaptador no contestó bien"; break; }
+                var todo = new List<string>(antes); todo.AddRange(cab); todo.Add(sh); elm.Configuracion = todo; Buscadas++;
+                foreach (var m in elm.ArmarMensajes(elm.Comando("22F190", 1500), "22F190"))
+                {
+                    bool si = m.Datos.Length >= 3 && m.Datos[0] == 0x62 && m.Datos[1] == 0xF1 && m.Datos[2] == 0x90, dijoNo = m.Datos.Length >= 3 && m.Datos[0] == 0x7F && m.Datos[1] == 0x22;
+                    if ((si || dijoNo) && m.Ecu != x && !hay.Exists(delegate(string[] y) { return y[1] == m.Ecu; })) hay.Add(new[] { x, m.Ecu });
+                }
+            }
+            // A las que aparecieron se les pregunta de nuevo, de a una: así se sabe que contestó esa y no otra que venía atrasada
+            if (!Salir()) { BuscarFallo = "el motor dejó de contestar en el medio"; return r; }
+            foreach (var h in hay)
+            {
+                if (cortar != null && cortar()) return r;
+                if (!Entrar(h[0], h[1])) continue;
+                var ms = Pedir("22F190", h[1]); if (ms.Count == 0 && !elm.UltimaNegada && elm.EcusPendientes.Count == 0) continue;
+                var d = ModulosDb.Todas.Find(delegate(DireccionModulo y) { return y.Pide == h[0] && y.Contesta == h[1]; });
+                r.Add(new[] { h[0], h[1], ms.Count > 0 ? BitConverter.ToString(ms[0].Datos).Replace("-", "") : "7F22" + elm.UltimoMotivo.ToString("X2"), d == null ? "" : "en " + d.Familia + " es " + ModulosDb.Nombre(d.Tipo) });
+            }
+            return r;
+        }
+
         // Deja todo como estaba y comprueba que el motor siga contestando
         public bool Salir()
         {
@@ -352,6 +399,7 @@ namespace McKayCarScan
             adentro = false;
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
+            if (buscando) { buscando = false; elm.Configuracion = null; elm.Comando("ATCFC1", 1000); elm.Configuracion = antes; }
             if (segunda) { segunda = false; elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }      // vuelve a la línea de siempre
             for (int i = 0; i < 3; i++)
             {

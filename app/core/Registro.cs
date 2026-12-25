@@ -643,6 +643,7 @@ namespace McKayCarScan
             if (c.StartsWith("STP3", StringComparison.Ordinal) || c.StartsWith("STP5", StringComparison.Ordinal) || c.StartsWith("ATTP", StringComparison.Ordinal)) return c + "/";
             if (c.StartsWith("STPBR", StringComparison.Ordinal)) return actual.Split('/')[0] + "," + c + "/";
             if (c == "STFAC" || c == "ATAR") return actual.Split('/')[0] + "/";
+            if (c.StartsWith("ATCFC", StringComparison.Ordinal)) return actual;
             if (c.StartsWith("ATCF", StringComparison.Ordinal)) return actual.Split('/')[0] + "/" + c;
             return c.StartsWith("STFPA", StringComparison.Ordinal) || c.StartsWith("ATCM", StringComparison.Ordinal) ? actual + c : actual;
         }

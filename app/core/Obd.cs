@@ -965,7 +965,7 @@ namespace McKayCarScan
         const string NoSeSabeSiEstaParado = "No se pudo saber si el auto estaba parado, y andando no se les pregunta.";
 
         // Un solo número mal leído no puede decir que anda ni que está parado: tiene que salir dos veces
-        bool SeMueve(out bool seSabe)
+        internal bool SeMueve(out bool seSabe)
         {
             seSabe = true;
             if (!Soporta(0x0D))
@@ -1034,7 +1034,7 @@ namespace McKayCarScan
         public string VinLeido { get { return vinConectado; } }     // apenas se lee el chasis, la pantalla puede mostrar qué auto es
 
         // Se mide en el momento: entre que se conecta y se revisa pueden haber arrancado el motor
-        double MedirBateria()
+        internal double MedirBateria()
         {
             // Un punto que se pierde convierte 14.1 en 141: lo que no puede ser se mide de nuevo y, si sigue igual, no se usa
             for (int i = 0; i < 3; i++)

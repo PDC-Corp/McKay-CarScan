@@ -190,7 +190,7 @@ namespace McKayCarScan
             var juntados = new List<Mensaje>();      // lo bueno de los intentos anteriores: un intento peor no lo borra
             byte servicio = Convert.ToByte(pedido.Substring(0, 2), 16);
             EcusPendientes.Clear();
-            UltimaNegada = false; HuboDano = false;
+            UltimaNegada = false; HuboDano = false; UltimoMotivo = 0;
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
@@ -206,6 +206,7 @@ namespace McKayCarScan
                     {
                         // 7F: "no". Pero 21 (ocupada), 22 (ahora no puede) y 78 (esperá, estoy en eso) no quieren decir que no tenga el dato
                         int motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10;
+                        UltimoMotivo = motivo;
                         if (motivo != 0x21 && motivo != 0x22 && motivo != 0x23 && motivo != 0x78) UltimaNegada = true;
                         if (motivo == 0x21 || motivo == 0x22 || motivo == 0x23 || motivo == 0x78) EcusPendientes.Add(m.Ecu); else negado = true;
                     }
@@ -250,6 +251,7 @@ namespace McKayCarScan
         // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
         public bool HuboDano;        // en algún intento del último Pedir llegó algo dañado, aunque después haya llegado bien
         public bool UltimaDanada;
+        public int UltimoMotivo;      // el número con el que dijo que no
         public bool UltimaNegada;     // alguna dijo claramente que no tiene ese dato (distinto de no contestar)
         public readonly HashSet<string> EcusPendientes = new HashSet<string>();
 
