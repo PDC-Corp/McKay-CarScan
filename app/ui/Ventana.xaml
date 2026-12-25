@@ -315,6 +315,9 @@
           <RadioButton x:Name="navCompu" Style="{StaticResource Nav}" GroupName="nav" Tag="pgCompu">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE950;" Margin="0,0,12,0"/><TextBlock Text="Computadoras" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
+          <RadioButton x:Name="navOir" Style="{StaticResource Nav}" GroupName="nav" Tag="pgOir">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE7F6;" Margin="0,0,12,0"/><TextBlock Text="Escuchar al auto" VerticalAlignment="Center"/></StackPanel>
+          </RadioButton>
           <RadioButton x:Name="navVivo" Style="{StaticResource Nav}" GroupName="nav" Tag="pgVivo">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" Margin="0,0,12,0"/><TextBlock Text="Datos en vivo" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
@@ -980,6 +983,78 @@
                 </StackPanel>
               </Border>
           </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============ ESCUCHAR AL AUTO ============ -->
+      <ScrollViewer x:Name="pgOir" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <StackPanel Margin="34,26,34,26">
+          <Grid x:Name="gdOirCab" Margin="0,0,0,16">
+            <StackPanel x:Name="spOirTexto" HorizontalAlignment="Left" MaxWidth="372">
+              <TextBlock Text="Escuchar al auto" Style="{StaticResource H1}"/>
+              <TextBlock x:Name="txtOirSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              <TextBlock x:Name="txtOirMal" Foreground="{{WARN}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+              <WrapPanel Margin="0,16,0,0">
+                <Button x:Name="btnOir" Style="{StaticResource BtnAcc}" Content="Escuchar" Margin="0,0,10,8"/>
+                <Button x:Name="btnOirCortar" Style="{StaticResource Btn}" Content="Cortar" Margin="0,0,10,8" Visibility="Collapsed"/>
+                <Button x:Name="btnOirConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" Margin="0,0,10,8" Visibility="Collapsed"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtOirPaso" Style="{StaticResource Mute}" FontSize="14" Margin="0,6,0,0" Visibility="Collapsed"/>
+              <ProgressBar x:Name="pbOir" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
+            </StackPanel>
+          </Grid>
+          <ContentControl x:Name="cdOirDatos" Style="{StaticResource Card}" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="txtOirTitulo" Style="{StaticResource H2}"/>
+              <TextBlock x:Name="txtOirDetalle" Style="{StaticResource Mute}" Margin="0,3,0,6"/>
+              <TextBlock x:Name="txtOirChasis" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,0,0,8" Visibility="Collapsed"/>
+              <ItemsControl x:Name="icOir" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="206" Aire="24" Maximo="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Plano}" Tag="{Binding Ficha}" ToolTip="Tocá para ver de dónde sale" HorizontalContentAlignment="Stretch">
+                      <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,7,0,7"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{{HOV}}"/></Trigger></Style.Triggers></Style></Border.Style>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Nombre}" FontSize="14" Foreground="{{MUTE}}" TextWrapping="Wrap"/>
+                          <TextBlock TextWrapping="Wrap" Margin="0,1,0,0"><Run Text="{Binding Valor, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" Foreground="{Binding Tinta}"/><Run Text="{Binding Pie, Mode=OneWay}" FontSize="13.5" Foreground="{{SOFT}}"/></TextBlock>
+                        </StackPanel>
+                      </Border>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button x:Name="btnOirCrudo" Style="{StaticResource BtnLink}" Content="Ver los mensajes como llegan" HorizontalAlignment="Left" Margin="-6,8,0,0"/>
+              <TextBox x:Name="txtOirCrudo" Style="{StaticResource Campo}" Height="230" Margin="0,6,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13.5" Visibility="Collapsed"/>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdAprender" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Enseñale a la app" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" Text="Hacé una sola cosa en el auto y la app descubre en qué mensaje viaja. Son tres escuchas cortas: antes, mientras la hacés y después."/>
+              <WrapPanel>
+                <ComboBox x:Name="cbAprender" Width="270" Margin="0,0,14,8"/>
+                <TextBox x:Name="txtAprenderNota" Style="{StaticResource Campo}" Width="330" Margin="0,0,0,8" MaxLength="80" ToolTip="Escribí qué vas a hacer" Visibility="Collapsed"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtAprenderCual" Style="{StaticResource Mute}" Margin="0,6,0,0"/>
+              <TextBlock x:Name="txtAprenderHacer" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="btnAprender" Style="{StaticResource BtnG}" Content="Empezar" Margin="0,0,10,8"/>
+                <Button x:Name="btnAprenderNo" Style="{StaticResource Btn}" Content="Dejarlo" Margin="0,0,10,8" Visibility="Collapsed"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtAprenderPaso" Style="{StaticResource Mute}" FontSize="14" Visibility="Collapsed"/>
+              <ProgressBar x:Name="pbAprender" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
+              <StackPanel x:Name="spAprendio" Margin="0,12,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="txtAprendioTitulo" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="txtAprendioDetalle" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,3,0,0"/>
+                <TextBlock x:Name="txtAprendioCambios" FontFamily="Cascadia Mono, Consolas" FontSize="13.5" Foreground="{{MUTE}}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+              <StackPanel x:Name="spAprendido" Margin="0,14,0,0" Visibility="Collapsed">
+                <TextBlock Text="Lo que ya se probó en este auto" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock x:Name="txtAprendido" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,4,0,0"/>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+          <TextBlock x:Name="txtOirPie" Style="{StaticResource Mute}" Margin="0,16,0,0" Text="La app solo escucha: no le manda nada al auto. Todo queda guardado en la lectura de este auto, en Historial."/>
         </StackPanel>
       </ScrollViewer>
 

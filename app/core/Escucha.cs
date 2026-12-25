@@ -388,7 +388,7 @@ namespace McKayCarScan
         {
             get
             {
-                var l = new List<string>(); foreach (var c in Cambios) { if (l.Count == 6) { l.Add("y " + (Cambios.Count - 6) + " más"); break; } l.Add(c.Id + "." + c.Byte + " " + c.Antes.ToString("X2") + "→" + c.Durante.ToString("X2") + " (" + c.Cuales.ToString("X2") + ")"); }
+                var l = new List<string>(); foreach (var c in Cambios) { if (l.Count == 6) { l.Add("y " + (Cambios.Count - 6) + " más"); break; } l.Add("mensaje " + c.Id + ", byte " + c.Byte + ": " + c.Antes.ToString("X2") + " → " + c.Durante.ToString("X2")); }
                 return Accion.Nombre + (Nota.Length > 0 ? " (" + Nota + ")" : "") + ": " + (Acerto ? "coincide con el diccionario · " : "") + (l.Count == 0 ? "no cambió nada" : string.Join(" · ", l.ToArray()));
             }
         }
@@ -399,8 +399,8 @@ namespace McKayCarScan
             {
                 if (!Completo) return "";
                 if (Cambios.Count == 0) return "Puede que ese dato no pase por esta línea, o que no se haya mantenido durante toda la escucha. Probá de nuevo con otra cosa, por ejemplo una puerta.";
-                if (Acerto) return "Queda confirmado para este auto. Guardá la lectura así se aprovecha en los demás.";
-                return Mensajes.Count == 1 ? "Ese mensaje lleva lo que hiciste. Queda anotado en la lectura: guardala para sumarlo al diccionario." : "El de arriba es el que menos cosas cambió: suele ser el bueno. Repetilo para estar seguro, y guardá la lectura.";
+                if (Acerto) return "Queda confirmado para este auto, y anotado en la lectura para aprovecharlo en los demás.";
+                return Mensajes.Count == 1 ? "Ese mensaje lleva lo que hiciste. Quedó anotado en la lectura, para sumarlo al diccionario." : "El de arriba es el que menos cosas cambió: suele ser el bueno. Repetilo para estar seguro. Quedó anotado en la lectura.";
             }
         }
     }

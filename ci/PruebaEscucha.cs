@@ -127,7 +127,7 @@ namespace McKayCarScan
                 var c = s.Aprende.Cambios; string dio = c.Count == 0 ? "" : c[0].Id + "." + c[0].Byte + " " + c[0].Cuales.ToString("X2");
                 Ver(dio == p[1] && s.Aprende.Acerto == (p[2] == "si"), "aprender " + p[0] + ": dio «" + dio + "», acertó " + s.Aprende.Acerto + " (" + s.Aprende.Titulo + ")");
             }
-            Ver(s.Aprendido.Count == 8 && Sesion.ResumenDe(s.Ultima, null, s.Escucha, s.Aprendido).Contains("APRENDIDO: El pedal de freno: coincide con el diccionario · 412.1 18→38 (20)"), "lo aprendido queda en el resumen");
+            Ver(s.Aprendido.Count == 8 && Sesion.ResumenDe(s.Ultima, null, s.Escucha, s.Aprendido).Contains("APRENDIDO: El pedal de freno: coincide con el diccionario · mensaje 412, byte 1: 18 → 38"), "lo aprendido queda en el resumen");
             s.OlvidarAuto(); Ver(s.Escucha == null && s.Aprende == null && s.Aprendido.Count == 0, "pasar a otro auto borra lo escuchado"); s.Desconectar();
         }
 
