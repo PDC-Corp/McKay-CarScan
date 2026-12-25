@@ -112,7 +112,7 @@ namespace McKayCarScan
                 if (!c.Alcanza)
                 {
                     if (rv.Auto.Reconocido && !EsDe(c, rv.Auto) && !NoEsSeguro(rv.Auto)) continue;
-                    if (!rv.Auto.Reconocido || !EsDe(c, rv.Auto)) si.Add("el modelo es " + string.Join(" o ", c.Modelos));
+                    if (!rv.Auto.Reconocido || !EsDe(c, rv.Auto) || NoEsSeguro(rv.Auto)) si.Add("el modelo es " + string.Join(" o ", c.Modelos));
                 }
                 if (c.SoloSi.Length > 0) si.Add(c.SoloSi);
                 porChasis.Add(c.Grupo);

@@ -49,7 +49,7 @@ namespace McKayCarScan
             Ver("Virtus 2026 fuera",R("9BWDA6BZ8TX020000","","","","Nafta",""),"");
             Ver("Amarok 2017 sin combustible",R("8AWDB42H5HA000500","","","","Diésel",""),"vw-amarok-asientos vw-amarok-v6?2 amarok?");
             Ver("Amarok V6 elegida",R("8AWDB42H5HA000500","Volkswagen","Amarok","","Diésel","3.0 V6 TDI"),"vw-amarok-asientos vw-amarok-v6?2");
-            Ver("Ka 2019 sin modelo",R("9BFZH55L3K8211900","","","","Nafta",""),"ford-19c07-ka?1 ford-19s21?1");
+            Ver("Ka 2019 sin modelo",R("9BFZH55L3K8211900","","","","Nafta",""),"ford-19c07-ka?1 ford-19s21?1 correa-ka?");
             Ver("Ka 2019 elegido",R("9BFZH55L3K8211900","Ford","Ka","","Nafta","1.5 Dragon"),"ford-19c07-ka ford-19s21 correa-ka");
             Ver("Ka 2018 4 cil",R("9BFZH55L3J8000000","Ford","Ka","","Nafta","1.5 Sigma"),"");
             Ver("208 2021 1.6",R("8AD3CEC5XMG500000","Peugeot","208","2021","Nafta","1.6 VTi 16v (EC5)"),"");

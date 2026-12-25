@@ -146,7 +146,7 @@ Test-Que ($cis.Count -eq 587 -and [McKayCarScan.Imagenes]::Todas.Count -eq 624) 
 $visibles = @([McKayCarScan.Imagenes]::Visibles); $deAntes = @([McKayCarScan.Imagenes]::Todas | Where-Object { -not $_.Aparte })
 Test-Que ($visibles.Count -eq 587 -and -not @($visibles | Where-Object { -not $_.Aparte }).Count -and $deAntes.Count -eq 37 -and -not @($deAntes | Where-Object { -not $_.Oculta -or $_.Archivo -notlike '*\autos-ci\ci-*' -or $_.Autor -ne 'Carimagery' }).Count) "Las 37 de antes no se ven más: en su lugar va una de Carimagery"
 Test-Que ([McKayCarScan.Imagenes]::Buscar('sin-modelo').Puntos['motor'] -ne [McKayCarScan.Imagenes]::Buscar('sedan-mediano').Puntos['motor'] -and @([McKayCarScan.Imagenes]::Siluetas).Count -eq 6) 'Y las siluetas siguen con sus puntos'
-Test-Que (([McKayCarScan.Imagenes]::Buscar('ci-fiat-500-2012')).AniosTexto -eq 'Alrededor de 2012') "Si no se comprobaron los años de esa forma, lo dice: Fiat 500, $(([McKayCarScan.Imagenes]::Buscar('ci-fiat-500-2012')).AniosTexto)"
+Test-Que (([McKayCarScan.Imagenes]::Buscar('ci-renault-scenic-2008')).AniosTexto -eq 'Alrededor de 2008') "Si no se comprobaron los años de esa forma, lo dice: Scénic, $(([McKayCarScan.Imagenes]::Buscar('ci-renault-scenic-2008')).AniosTexto)"
 $malas = @(foreach ($i in $cis) { foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z) -or $i.Puntos[$z].X -lt 0.05 -or $i.Puntos[$z].X -gt 0.95 -or $i.Puntos[$z].Y -lt 0.1 -or $i.Puntos[$z].Y -gt 0.9) { "$($i.Id): $z" } } })
 Test-Que ($malas.Count -eq 0) "Todas tienen los puntos de cada zona dentro de la imagen $($malas -join ', ')"
 $raras = @(foreach ($i in [McKayCarScan.Imagenes]::Todas) { if (-not $i.EsMarca -or -not $i.EsModelo -or $i.EsHasta -lt $i.EsDesde) { $i.Id } })
