@@ -207,11 +207,12 @@ namespace McKayCarScan
     {
         readonly AutoVirtual auto;
         string pendiente = "";
+        bool oyendo;       // está mostrando lo que pasa por la red: no termina hasta que se le manda algo
 
         public CanalVirtual(AutoVirtual auto) { this.auto = auto; }
         public AutoVirtual Auto { get { return auto; } }
         public string Descripcion { get { return "Auto virtual: " + auto.Nombre; } }
-        public bool Termino { get { return true; } }
+        public bool Termino { get { return !oyendo; } }
         public bool EsVirtual { get { return true; } }
         public bool EsSimulado { get { return true; } }
         public bool EsRegistro { get { return false; } }
@@ -220,15 +221,19 @@ namespace McKayCarScan
         {
             string cmd = texto.Replace("\r", "").Replace("\n", "").Trim();
             Thread.Sleep(auto.DemoraMs);
+            if (oyendo) { oyendo = false; pendiente = "\rSTOPPED\r\r>"; return; }
+            if (cmd.Length == 0 && texto == " ") { pendiente = ""; return; }
             pendiente = auto.Responder(cmd);
+            oyendo = auto.Oyendo;
         }
         public string LeerHastaPrompt(int milisegundos)
         {
+            if (oyendo) { bool lleno; string o = auto.Oir(milisegundos, out lleno); Thread.Sleep(Math.Min(milisegundos / 8, 200)); oyendo = !lleno; return o; }
             string r = pendiente;
             pendiente = "";
             return r.Replace(">", "");
         }
-        public string Vaciar() { pendiente = ""; return ""; }
+        public string Vaciar() { pendiente = ""; oyendo = false; return ""; }
         public void Dispose() { }
     }
 }

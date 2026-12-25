@@ -48,6 +48,14 @@ namespace McKayCarScan
         public ModuloVirtual Error(string e) { Errores.Add(e); return this; }
     }
 
+    // Un mensaje que una computadora manda sola cada tantos milisegundos
+    public class MensajeVirtual
+    {
+        public string Red, Id;
+        public int Cada;
+        public Func<string, int, byte[]> Datos;      // según lo que se esté haciendo en el auto, y qué vuelta es
+    }
+
     public class AutoVirtual
     {
         public string Id;
@@ -67,6 +75,67 @@ namespace McKayCarScan
         int protocoloElegido;
         public List<EcuVirtual> Ecus = new List<EcuVirtual>();
         public List<ModuloVirtual> Modulos = new List<ModuloVirtual>();
+        public List<MensajeVirtual> Red = new List<MensajeVirtual>();      // lo que pasa por los contactos 6 y 14
+        public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
+        public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
+        public bool Oyendo { get; private set; }
+        string linea = "", velocidad = "";      // la que se eligió para escuchar
+        readonly List<int[]> filtros = new List<int[]>();
+        int filtroElm, mascaraElm;
+        bool espacios = true;
+        public AutoVirtual Manda(string red, string id, int cada, Func<string, int, byte[]> datos) { Red.Add(new MensajeVirtual { Red = red, Id = id, Cada = cada, Datos = datos }); return this; }
+        public AutoVirtual Manda(string red, string id, int cada, params int[] datos) { var d = B(datos); return Manda(red, id, cada, delegate { return d; }); }
+
+        // Lo que mostraría el adaptador en ese tiempo. lleno: no dio abasto y frenó solo
+        public string Oir(int ms, out bool lleno)
+        {
+            lleno = false; Oyendo = false;
+            string red = linea + (velocidad.Length > 0 ? "" : "");
+            var l = new List<KeyValuePair<double, string>>();
+            foreach (var m in Red)
+            {
+                if (m.Red != red) continue;
+                int n = int.Parse(m.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                bool pasa = Stn ? filtros.Exists(delegate(int[] f) { return (n & f[1]) == (f[0] & f[1]); }) : (n & mascaraElm) == (filtroElm & mascaraElm);
+                if (!pasa) continue;
+                int vuelta = 0;
+                for (double t = (n % 97) * m.Cada / 97.0; t < ms; t += m.Cada) l.Add(new KeyValuePair<double, string>(t, m.Id + (espacios ? " " : "") + (espacios ? Hx(m.Datos(Accion, vuelta++)) : Hx(m.Datos(Accion, vuelta++)).Replace(" ", ""))));
+            }
+            l.Sort(delegate(KeyValuePair<double, string> a, KeyValuePair<double, string> b) { return a.Key.CompareTo(b.Key); });
+            // A 115200 entran unas 11.500 letras por segundo; lo que sobra se junta en la memoria del adaptador hasta que no entra más
+            var sb = new StringBuilder();
+            foreach (var x in l)
+            {
+                sb.Append(x.Value).Append('\r');
+                if (sb.Length > 11500 * x.Key / 1000 + 2000) { sb.Append("BUFFER FULL\r\r"); lleno = true; break; }
+            }
+            return sb.ToString();
+        }
+
+        // Los comandos para escuchar. null: no es uno de esos
+        string ParaEscuchar(string c)
+        {
+            string ok = "OK\r\r>";
+            if (c.StartsWith("ST", StringComparison.Ordinal))
+            {
+                if (!Stn) return "?\r\r>";
+                if (c == "STI") return "STN1170 v4.3.2\r\r>";
+                if (c == "STP31" || c == "STP32" || c == "STP51") { linea = (c == "STP51" ? "ms125" : "500") + (c == "STP32" ? "x" : ""); return ok; }
+                if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); return ok; }
+                if (c == "STCMM0") return ok;
+                if (c == "STFAC") { filtros.Clear(); return ok; }
+                if (c.StartsWith("STFPA", StringComparison.Ordinal)) { var p = c.Substring(5).Split(','); filtros.Add(new[] { int.Parse(p[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture), int.Parse(p[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture) }); return ok; }
+                if (c == "STM") { Oyendo = true; return ""; }
+                return "?\r\r>";
+            }
+            if (c.StartsWith("ATTP", StringComparison.Ordinal)) { int i = "6789BC".IndexOf(c[4]); if (i < 0) return "?\r\r>"; linea = new[] { "500", "500x", "250", "250x", "125", "50" }[i]; filtroElm = mascaraElm = 0; return ok; }
+            if (c.StartsWith("ATCF", StringComparison.Ordinal)) { filtroElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
+            if (c.StartsWith("ATCM", StringComparison.Ordinal)) { mascaraElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
+            if (c == "ATMA") { Oyendo = true; return ""; }
+            if (c == "ATS0") { espacios = false; return ok; }
+            if (c == "ATS1") { espacios = true; return ok; }
+            return null;
+        }
         string cabecera = "", prioridad = "18", filtro = "", flujo = "";    // a quién se le está hablando
         bool flujoPropio;
         int vecesVelocidad;                  // al principio está parado; arranca cuando se le pide la velocidad muchas veces (datos en vivo)
@@ -329,13 +398,16 @@ namespace McKayCarScan
         public string Responder(string cmd)
         {
             string c = cmd.ToUpperInvariant().Replace(" ", "");
+            Oyendo = false;
             if (c.Length == 0) return "\r>";
             string fija;
             if (Fijas.TryGetValue(c, out fija)) return fija;
+            string oir = ParaEscuchar(c); if (oir != null) return oir;
             if (c.StartsWith("AT"))
             {
-                if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : "ELM327 v1.5") + "\r\r>"; }
-                if (c == "ATI") return (Clon ? "ELM327 v2.1" : "ELM327 v1.5") + "\r\r>";
+                if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; }
+                if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
+                if (c == "ATI") return (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>";
                 if (c == "AT@1") return (Clon ? "?" : "OBDII to RS232 Interpreter") + "\r\r>";
                 if (c == "ATPPS") return (Clon ? "?" : "00:FF F  01:FF F  02:FF F  03:32 F") + "\r\r>";
                 if (Clon && (c == "ATR1" || c == "ATST32")) return "?\r\r>";

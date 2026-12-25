@@ -396,11 +396,12 @@ namespace McKayCarScan
             if (!AdaptadorSucio) return;
             for (int i = 0; i < 2; i++)
             {
-                elm.Comando("ATD", 1500);
-                if (elm.Configuracion != null) foreach (var c in elm.Configuracion) elm.Comando(c, 1000);
-                elm.Comando("ATCRA", 1000); elm.Comando("ATAR", 1000);
-                if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000);
-                if (elm.Pedir("0100", 3000).Exists(delegate(Mensaje m) { return EcuMotor.Length == 0 || m.Ecu == EcuMotor; })) { AdaptadorSucio = false; return; }
+                var conf = elm.Configuracion; elm.Configuracion = null;      // ATD vuelve a prender el eco: no es que se haya reiniciado
+                try { elm.Comando("ATD", 1500); if (conf != null) foreach (var c in conf) elm.Comando(c, 1000); } finally { elm.Configuracion = conf; }
+                if (elm.EsCan) elm.Comando("ATCRA", 1000);
+                elm.Comando("ATAR", 1000);
+                if (elm.EsCan) { if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000); }
+                if (elm.Pedir("0100", elm.EsCan ? 3000 : 9000).Exists(delegate(Mensaje m) { return EcuMotor.Length == 0 || m.Ecu == EcuMotor; })) { AdaptadorSucio = false; return; }
             }
             throw new Exception("El adaptador quedó trabado. Desconectá, volvé a enchufarlo y conectá de nuevo.");
         }

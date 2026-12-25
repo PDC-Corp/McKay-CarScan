@@ -1,0 +1,666 @@
+﻿// MCKAY CARSCAN - Escucha: oír lo que las computadoras del auto se dicen entre ellas, y traducirlo. NO LE MANDA NADA AL AUTO.
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+//
+// Las computadoras se mandan mensajes todo el tiempo por la misma línea que usa el enchufe (contactos 6 y 14). Preguntar es hablar; esto es solo oír.
+// Se hizo con el manual de los chips STN (STP, STPBR, STFAC, STFPA, STM) y la hoja de datos del ELM327 (TP, CSM, CF, CM, MA).
+// El adaptador queda en modo silencioso: ni siquiera avisa que recibió. Qué quiere decir cada mensaje sale de app\datos\mensajes.tsv.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading;
+
+namespace McKayCarScan
+{
+    // Cada línea donde el adaptador puede escuchar
+    public class RedAuto
+    {
+        public string Id, Nombre;
+        public bool Largos;            // los mensajes tienen número largo (29 bits)
+        public int Tandas = 1;         // en cuántas partes se escucha, para que el adaptador dé abasto
+        public string[] Stn, Elm;      // cómo se elige en un chip STN y en un ELM327 común. null: no puede
+
+        public static readonly RedAuto[] Todas =
+        {
+            new RedAuto { Id = "500", Nombre = "500 kbps", Tandas = 8, Stn = new[] { "STP31" }, Elm = new[] { "ATTP6" } },
+            new RedAuto { Id = "500x", Nombre = "500 kbps, números largos", Largos = true, Stn = new[] { "STP32" }, Elm = new[] { "ATTP7" } },
+            new RedAuto { Id = "250", Nombre = "250 kbps", Tandas = 4, Stn = new[] { "STP31", "STPBR250000" }, Elm = new[] { "ATTP8" } },
+            new RedAuto { Id = "250x", Nombre = "250 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR250000" }, Elm = new[] { "ATTP9" } },
+            new RedAuto { Id = "125", Nombre = "125 kbps", Tandas = 2, Stn = new[] { "STP31", "STPBR125000" }, Elm = new[] { "ATTPB" } },
+            new RedAuto { Id = "50", Nombre = "50 kbps", Stn = new[] { "STP31", "STPBR50000" }, Elm = new[] { "ATTPC" } },
+            new RedAuto { Id = "50x", Nombre = "50 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR50000" } }
+        };
+        public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; return null; }
+    }
+
+    // Un mensaje: siempre lo manda la misma computadora, con el mismo número, muchas veces por segundo
+    public class MensajeRed
+    {
+        public const int Tope = 40;
+        public string Id = "";
+        public int Veces, Largo = -1, Raros;
+        public byte[] Primero, Ultimo, Unos, Ceros;                     // Unos y Ceros: qué bits estuvieron alguna vez prendidos y alguna vez apagados
+        public readonly List<string> Valores = new List<string>();      // los distintos, en orden de aparición
+        public bool HayMas;                                             // hubo más de los que se guardan
+
+        public bool Sumar(byte[] d)
+        {
+            if (Largo >= 0 && d.Length != Largo) { Raros++; return false; }
+            if (Largo < 0) { Largo = d.Length; Primero = d; Unos = new byte[d.Length]; Ceros = new byte[d.Length]; }
+            Ultimo = d; Veces++;
+            for (int i = 0; i < d.Length; i++) { Unos[i] |= d[i]; Ceros[i] |= (byte)~d[i]; }
+            string h = Texto(d);
+            if (!Valores.Contains(h)) { if (Valores.Count < Tope) Valores.Add(h); else HayMas = true; }
+            return true;
+        }
+        // Los bits que no cambiaron nunca
+        public byte Fijos(int i) { return (byte)~(Unos[i] & Ceros[i]); }
+        public bool Quieto { get { return Valores.Count <= 1; } }
+        public static string Texto(byte[] d) { return d == null || d.Length == 0 ? "" : BitConverter.ToString(d).Replace("-", " "); }
+    }
+
+    // Todo lo que se oyó en una línea
+    public class CapturaRed
+    {
+        public string Red = "500";
+        public readonly SortedDictionary<string, MensajeRed> Mensajes = new SortedDictionary<string, MensajeRed>(StringComparer.Ordinal);
+        public int Total, Raras, Llenos;        // Llenos: cuántas veces el adaptador no dio abasto
+        public bool NoConoce, Reinicio;         // no tiene el comando · se reinició en el medio
+        public double Segundos;
+
+        public MensajeRed De(string id) { MensajeRed m; return Mensajes.TryGetValue(id, out m) ? m : null; }
+
+        // Suma lo que mostró el adaptador. Devuelve si se llenó
+        public bool Sumar(string texto, bool largos)
+        {
+            bool lleno = false; int cab = largos ? 8 : 3;
+            var ls = (texto ?? "").Replace('\n', '\r').Split('\r');
+            int ultima = -1; for (int i = 0; i < ls.Length; i++) if (EsHex(ls[i].Replace(" ", ""))) ultima = i;
+            for (int i = 0; i < ls.Length; i++)
+            {
+                string h = ls[i].Replace(" ", "").ToUpperInvariant();
+                if (h.Length == 0) continue;
+                if (!EsHex(h))
+                {
+                    if (h.IndexOf("BUFFERFULL", StringComparison.Ordinal) >= 0) { lleno = true; Llenos++; }
+                    else if (h.IndexOf("LVRESET", StringComparison.Ordinal) >= 0 || h.StartsWith("ELM327", StringComparison.Ordinal)) Reinicio = true;
+                    else if (h == "?") NoConoce = true;
+                    else if (h != "STOPPED" && h != "OK" && h != "NODATA" && !h.StartsWith("ST", StringComparison.Ordinal) && !h.StartsWith("AT", StringComparison.Ordinal)) Raras++;
+                    continue;
+                }
+                int resto = h.Length - cab;
+                if (resto < 0 || resto > 16 || resto % 2 != 0) { Raras++; continue; }
+                string id = h.Substring(0, cab);
+                var d = new byte[resto / 2];
+                for (int k = 0; k < d.Length; k++) d[k] = byte.Parse(h.Substring(cab + k * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                MensajeRed m;
+                bool esta = Mensajes.TryGetValue(id, out m);
+                // El último renglón puede haber quedado por la mitad al frenar: si es más corto que los demás, no se cuenta
+                if (i == ultima && d.Length < 8 && esta && d.Length != m.Largo) continue;
+                if (!esta) { m = new MensajeRed { Id = id }; Mensajes[id] = m; }
+                if (m.Sumar(d)) Total++; else Raras++;
+            }
+            return lleno;
+        }
+        static bool EsHex(string s) { if (s.Length == 0) return false; foreach (char c in s) if (!Uri.IsHexDigit(c)) return false; return true; }
+
+        // El número de chasis, si las computadoras se lo pasan entre ellas. En Peugeot y Citroën viene en tres pedazos
+        public string Chasis(string familia)
+        {
+            string v = familia == "psa" ? Letras("4D2", 3) + Letras("492", 6) + Letras("4B2", 8) : "";
+            if (v.Length != 17) return "";
+            foreach (char c in v) if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) || c == 'I' || c == 'O' || c == 'Q') return "";
+            return v;
+        }
+        string Letras(string id, int n)
+        {
+            var m = De(id); if (m == null || m.Largo != n || !m.Quieto) return "";
+            var sb = new StringBuilder(); foreach (byte b in m.Ultimo) sb.Append((char)b); return sb.ToString().ToUpperInvariant();
+        }
+    }
+
+    // Dónde está cada dato adentro de un mensaje y qué quiere decir
+    public class SenalRed
+    {
+        public string Familia, Red, Id, Dato, Unidad, Grupo, Certeza, Visto, Fuentes, Nombre;
+        public int Desde, Hasta, Inicio, Cuantos;          // cuántos bytes tiene que tener el mensaje, y qué bits
+        public bool Intel, ConSigno;
+        public double Por = 1, Mas;
+        public readonly HashSet<double> Nada = new HashSet<double>();
+        public readonly Dictionary<int, string> Valores = new Dictionary<int, string>();
+        public string Ficha { get { return "red:" + Familia + ":" + Id + ":" + Dato + ":" + Inicio; } }
+
+        public static bool Bits(byte[] d, int inicio, int cuantos, bool intel, out ulong v)
+        {
+            v = 0;
+            if (intel)
+            {
+                for (int i = cuantos - 1; i >= 0; i--) { int b = inicio + i; if (b / 8 >= d.Length) return false; v = (v << 1) | (ulong)((d[b / 8] >> (b % 8)) & 1); }
+                return true;
+            }
+            int p = inicio;      // el orden Motorola: del bit más alto para abajo, y sigue en el byte de al lado
+            for (int i = 0; i < cuantos; i++) { if (p / 8 >= d.Length) return false; v = (v << 1) | (ulong)((d[p / 8] >> (p % 8)) & 1); p = p % 8 == 0 ? p + 15 : p - 1; }
+            return true;
+        }
+
+        public bool Sirve(int largo) { return (Desde == 0 || largo >= Desde) && (Hasta == 0 || largo <= Hasta); }
+
+        // NaN: el mensaje no lo trae o dice «no lo sé»
+        public double Leer(byte[] d)
+        {
+            ulong c;
+            if (d == null || !Sirve(d.Length) || !Bits(d, Inicio, Cuantos, Intel, out c) || Nada.Contains((double)c)) return double.NaN;
+            double n = ConSigno && (c >> (Cuantos - 1) & 1) == 1 ? (double)c - Math.Pow(2, Cuantos) : (double)c;
+            return n * Por + Mas;
+        }
+    }
+
+    // Un dato ya traducido
+    public class DatoRed
+    {
+        public SenalRed Senal;
+        public double Valor = double.NaN;
+        public string Texto = "";
+        public bool Avisa, Cambio;         // hay algo para mirar · fue cambiando mientras se escuchaba
+        public int Veces;
+        public string Nombre { get { return Senal.Nombre; } }
+        public string Id { get { return Senal.Id; } }
+        public bool Confirmada { get { return Senal.Certeza == "probable"; } }
+    }
+
+    public static class MensajesDb
+    {
+        static readonly List<SenalRed> todas = new List<SenalRed>();
+        static readonly CultureInfo ci = new CultureInfo("es-AR");
+        public static int Cantidad { get { return todas.Count; } }
+        public static IEnumerable<SenalRed> Todas { get { return todas; } }
+
+        public static void Cargar(string carpeta)
+        {
+            todas.Clear();
+            string f = Path.Combine(carpeta, "mensajes.tsv");
+            if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            {
+                var p = l.Split('\t');
+                if (p.Length < 16 || l.StartsWith("#", StringComparison.Ordinal)) continue;
+                var s = new SenalRed { Familia = p[0], Red = p[1], Id = p[2], Dato = p[4], Por = Numero(p[6]), Mas = Numero(p[7]), Unidad = p[8], Grupo = p[11], Certeza = p[12], Visto = p[13], Fuentes = p[14], Nombre = p[15] };
+                var g = p[3].Split(':');
+                if (p[3].Length > 0) { s.Desde = Entero(g[0]); s.Hasta = Entero(g[g.Length - 1]); }
+                int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@');
+                s.Inicio = Entero(p[5].Substring(0, barra)); s.Cuantos = Entero(p[5].Substring(barra + 1, arroba - barra - 1));
+                s.Intel = p[5][arroba + 1] == '1'; s.ConSigno = p[5].EndsWith("-", StringComparison.Ordinal);
+                foreach (var x in p[9].Split(',')) if (x.Trim().Length > 0) s.Nada.Add(Numero(x));
+                foreach (var x in p[10].Split(';')) { int e = x.IndexOf('='); if (e > 0) s.Valores[Entero(x.Substring(0, e))] = x.Substring(e + 1); }
+                todas.Add(s);
+            }
+        }
+        static int Entero(string s) { int n; int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out n); return n; }
+        static double Numero(string s) { double n; double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out n); return n; }
+
+        public static List<SenalRed> De(string familia, string red) { return todas.FindAll(delegate(SenalRed s) { return s.Familia == familia && (red.Length == 0 || s.Red == red); }); }
+        public static SenalRed PorFicha(string ficha) { return todas.Find(delegate(SenalRed s) { return s.Ficha == ficha; }); }
+        // Los mensajes que traen los km en esta marca
+        public static List<string> IdsKm(string familia, string red)
+        {
+            var l = new List<string>();
+            foreach (var s in De(familia, red)) if (s.Grupo == "km" && !l.Contains(s.Id)) l.Add(s.Id);
+            return l;
+        }
+
+        public static string Decir(SenalRed s, double v)
+        {
+            string t;
+            if (s.Valores.Count > 0) return s.Valores.TryGetValue((int)Math.Round(v), out t) ? t.TrimStart('!') : "";
+            int dec = s.Grupo == "km" || s.Por >= 1 || Math.Abs(v) >= 100 ? 0 : 1;
+            return v.ToString("N" + dec, ci) + (s.Unidad.Length > 0 ? (s.Unidad == "%" || s.Unidad == "°" ? "" : " ") + s.Unidad : "");
+        }
+
+        // Todo lo que se puede traducir de lo que se oyó
+        public static List<DatoRed> Traducir(CapturaRed c, string familia)
+        {
+            var l = new List<DatoRed>();
+            if (c == null) return l;
+            foreach (var s in De(familia, c.Red))
+            {
+                var m = c.De(s.Id);
+                if (m == null || !s.Sirve(m.Largo)) continue;
+                double v = s.Leer(m.Ultimo);
+                if (double.IsNaN(v)) continue;
+                string t = Decir(s, v); if (t.Length == 0) continue;
+                bool cambio = false;
+                foreach (var x in m.Valores) { double o = s.Leer(Elm.Hex(x)); if (!double.IsNaN(o) && Math.Abs(o - v) > s.Por * 0.5) { cambio = true; break; } }
+                string crudo; bool avisa = s.Valores.TryGetValue((int)Math.Round(v), out crudo) && crudo.StartsWith("!", StringComparison.Ordinal);
+                // Para avisar algo tiene que haberlo dicho siempre, y más de una vez
+                l.Add(new DatoRed { Senal = s, Valor = v, Texto = t, Cambio = cambio, Avisa = avisa && !cambio && m.Veces >= 2, Veces = m.Veces });
+            }
+            return l;
+        }
+
+        // Los km: tienen que ser siempre los mismos y ser un número que pueda ser. Si el mismo mensaje se puede leer de dos formas, no se elige ninguna
+        public static List<DatoRed> Km(CapturaRed c, string familia)
+        {
+            var l = Traducir(c, familia).FindAll(delegate(DatoRed d) { return d.Senal.Grupo == "km" && !d.Cambio && d.Valor >= 1 && d.Valor <= 1500000; });
+            l.RemoveAll(delegate(DatoRed d) { return l.Exists(delegate(DatoRed o) { return o != d && o.Id == d.Id && Math.Abs(o.Valor - d.Valor) > 1; }); });
+            return l;
+        }
+    }
+
+    // Lo que quedó de escuchar un auto
+    public class EscuchaLeida
+    {
+        // noleida · ok (se oyó algo) · silencio (no se oyó nada) · nopuede (el adaptador no sabe) · notiene (lectura guardada sin esa parte) · fallo
+        public string Estado = "noleida";
+        public string Porque = "";
+        public string Familia = "";
+        public bool Entera;                          // se escuchó toda la línea, no solo los mensajes de los km
+        public readonly List<CapturaRed> Capturas = new List<CapturaRed>();      // una por cada línea donde se oyó algo
+        public CapturaRed Principal { get { CapturaRed m = null; foreach (var c in Capturas) if (m == null || c.Mensajes.Count > m.Mensajes.Count) m = c; return m; } }
+
+        public List<DatoRed> Datos { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Traducir(c, Familia)); return l; } }
+        public List<DatoRed> Km { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Km(c, Familia)); return l; } }
+        public string Chasis { get { foreach (var c in Capturas) { string v = c.Chasis(Familia); if (v.Length > 0) return v; } return ""; } }
+        public int Distintos { get { int n = 0; foreach (var c in Capturas) n += c.Mensajes.Count; return n; } }
+        public int Total { get { int n = 0; foreach (var c in Capturas) n += c.Total; return n; } }
+        // Cuántos de los que se oyeron tienen algo que se sabe traducir
+        public int Conocidos
+        {
+            get
+            {
+                int n = 0;
+                foreach (var c in Capturas) { var ya = new HashSet<string>(); foreach (var s in MensajesDb.De(Familia, c.Red)) { var m = c.De(s.Id); if (m != null && s.Sirve(m.Largo) && ya.Add(s.Id)) n++; } }
+                return n;
+            }
+        }
+        public string Titulo
+        {
+            get
+            {
+                switch (Estado)
+                {
+                    case "ok": return "Se oyeron " + Distintos + " mensajes distintos" + (Conocidos > 0 ? ", y " + Conocidos + (Conocidos == 1 ? " se sabe traducir" : " se saben traducir") : "");
+                    case "silencio": return "No se oyó nada";
+                    case "nopuede": return "Este adaptador no puede escuchar";
+                    case "notiene": return "Esta lectura no tiene esa parte";
+                    case "fallo": return "No se pudo escuchar";
+                    default: return "Todavía no se escuchó";
+                }
+            }
+        }
+    }
+
+    // Una cosa para hacer en el auto y descubrir en qué mensaje viaja
+    public class AccionAuto
+    {
+        public string Id, Nombre, Antes, Hacer, Soltar;
+        public string[] Datos;      // cómo se llama en el diccionario, para saber si acertó
+        public static readonly AccionAuto[] Lista =
+        {
+            new AccionAuto { Id = "freno", Nombre = "El pedal de freno", Antes = "No toques nada.", Hacer = "Pisá el freno y mantenelo pisado.", Soltar = "Soltá el freno.", Datos = new[] { "brake_pedal_switch", "freno" } },
+            new AccionAuto { Id = "puerta", Nombre = "La puerta del conductor", Antes = "Cerrá todas las puertas.", Hacer = "Abrí la puerta del conductor y dejala abierta.", Soltar = "Cerrala.", Datos = new[] { "driver_door", "puerta1", "puerta2", "puerta3", "puerta4" } },
+            new AccionAuto { Id = "luces", Nombre = "Las luces bajas", Antes = "Dejá las luces apagadas.", Hacer = "Prendé las luces bajas.", Soltar = "Apagalas.", Datos = new[] { "low_beam_state" } },
+            new AccionAuto { Id = "manofreno", Nombre = "El freno de mano", Antes = "Auto en un lugar plano, con el freno de mano puesto.", Hacer = "Pisá el freno y soltá el freno de mano.", Soltar = "Volvé a poner el freno de mano y soltá el pedal.", Datos = new[] { "parking_brake_switch", "freno_mano" } },
+            new AccionAuto { Id = "reversa", Nombre = "La marcha atrás", Antes = "Motor apagado, contacto puesto y punto muerto.", Hacer = "Poné la marcha atrás y dejala puesta.", Soltar = "Volvé a punto muerto.", Datos = new[] { "reverse_gear_manual_gearbox" } },
+            new AccionAuto { Id = "baul", Nombre = "El baúl", Antes = "Cerrá el baúl.", Hacer = "Abrí el baúl.", Soltar = "Cerralo.", Datos = new[] { "trunk_state", "baul" } },
+            new AccionAuto { Id = "cinturon", Nombre = "El cinturón del conductor", Antes = "Dejalo desabrochado.", Hacer = "Abrochalo.", Soltar = "Desabrochalo.", Datos = new string[0] },
+            new AccionAuto { Id = "embrague", Nombre = "El pedal de embrague", Antes = "No toques nada.", Hacer = "Pisá el embrague a fondo y mantenelo.", Soltar = "Soltalo.", Datos = new string[0] },
+            new AccionAuto { Id = "volante", Nombre = "El volante", Antes = "Volante derecho, motor en marcha y auto quieto.", Hacer = "Girá media vuelta a la izquierda y dejalo ahí.", Soltar = "Volvé a ponerlo derecho.", Datos = new[] { "steering_wheel_angle" } },
+            new AccionAuto { Id = "aire", Nombre = "El aire acondicionado", Antes = "Motor en marcha y aire apagado.", Hacer = "Prendé el aire acondicionado.", Soltar = "Apagalo.", Datos = new string[0] },
+            new AccionAuto { Id = "otra", Nombre = "Otra cosa", Antes = "No toques nada.", Hacer = "Hacé lo que quieras probar y dejalo así.", Soltar = "Volvé a dejarlo como estaba.", Datos = new string[0] }
+        };
+        public static AccionAuto Por(string id) { foreach (var a in Lista) if (a.Id == id) return a; return Lista[Lista.Length - 1]; }
+    }
+
+    // Un pedacito de un mensaje que cambió justo cuando se hizo algo y volvió cuando se dejó de hacer
+    public class CambioRed
+    {
+        public string Red = "", Id = "";
+        public int Byte;                    // desde 1
+        public byte Cuales, Antes, Durante;  // qué bits cambiaron, y el byte entero antes y durante
+        public int CuantosBits { get { int n = 0; for (int b = Cuales; b != 0; b >>= 1) n += b & 1; return n; } }
+        public string Texto { get { return "Mensaje " + Id + ", byte " + Byte + ": " + Antes.ToString("X2") + " → " + Durante.ToString("X2") + " → " + Antes.ToString("X2"); } }
+    }
+
+    // El modo aprender: tres escuchas (antes, haciendo algo y después de dejar de hacerlo) y ver qué fue y volvió
+    public class Aprendizaje
+    {
+        public AccionAuto Accion;
+        public string Familia = "", Nota = "";
+        public readonly CapturaRed[] Pasos = new CapturaRed[3];
+        public readonly List<CambioRed> Cambios = new List<CambioRed>();        // del que cambió menos cosas al que cambió más
+        public readonly List<string> Traducidos = new List<string>();           // "Pedal de freno: Suelto → Pisado → Suelto"
+        public bool Acerto;                                                      // el diccionario decía eso mismo
+        public int NoVolvieron;
+        public bool Completo { get { return Pasos[0] != null && Pasos[1] != null && Pasos[2] != null; } }
+
+        public void Comparar()
+        {
+            Cambios.Clear(); Traducidos.Clear(); Acerto = false; NoVolvieron = 0;
+            if (!Completo) return;
+            CapturaRed a = Pasos[0], b = Pasos[1], c = Pasos[2];
+            var porMensaje = new Dictionary<string, int>();
+            foreach (var kv in a.Mensajes)
+            {
+                MensajeRed x = kv.Value, y = b.De(kv.Key), z = c.De(kv.Key);
+                if (y == null || z == null || y.Largo != x.Largo || z.Largo != x.Largo) continue;
+                for (int i = 0; i < x.Largo; i++)
+                {
+                    // Solo cuentan los bits que se quedaron quietos en cada paso: así se descartan los contadores y lo que tiembla
+                    int fijos = x.Fijos(i) & y.Fijos(i) & z.Fijos(i), cambio = (x.Ultimo[i] ^ y.Ultimo[i]) & fijos, volvio = ~(x.Ultimo[i] ^ z.Ultimo[i]);
+                    int cuales = cambio & volvio & 0xFF;
+                    if ((cambio & ~volvio & 0xFF) != 0) NoVolvieron++;
+                    if (cuales == 0) continue;
+                    var k = new CambioRed { Red = a.Red, Id = kv.Key, Byte = i + 1, Cuales = (byte)cuales, Antes = x.Ultimo[i], Durante = y.Ultimo[i] };
+                    Cambios.Add(k);
+                    int n; porMensaje.TryGetValue(k.Id, out n); porMensaje[k.Id] = n + k.CuantosBits;
+                }
+            }
+            Cambios.Sort(delegate(CambioRed p, CambioRed q) { int r = porMensaje[p.Id].CompareTo(porMensaje[q.Id]); return r != 0 ? r : p.Id != q.Id ? string.CompareOrdinal(p.Id, q.Id) : p.Byte.CompareTo(q.Byte); });
+            foreach (var s in MensajesDb.De(Familia, a.Red))
+            {
+                MensajeRed x = a.De(s.Id), y = b.De(s.Id), z = c.De(s.Id);
+                if (x == null || y == null || z == null) continue;
+                double u = s.Leer(x.Ultimo), v = s.Leer(y.Ultimo), w = s.Leer(z.Ultimo);
+                if (double.IsNaN(u) || double.IsNaN(v) || double.IsNaN(w)) continue;
+                // Fue y volvió: al medio cambió de verdad y al final quedó (casi) como al principio
+                bool texto = s.Valores.Count > 0; double cambio = Math.Abs(v - u), resto = Math.Abs(w - u);
+                if (texto ? cambio < 0.5 || resto > 0.5 : cambio <= s.Por * 5 || resto > cambio * 0.3) continue;
+                string t = MensajesDb.Decir(s, u); if (t.Length == 0) continue;
+                Traducidos.Add(s.Nombre + ": " + t + " → " + MensajesDb.Decir(s, v) + " → " + MensajesDb.Decir(s, w));
+                if (Accion != null && Array.IndexOf(Accion.Datos, s.Dato) >= 0) Acerto = true;
+            }
+        }
+
+        public string Titulo
+        {
+            get
+            {
+                if (!Completo) return "Falta terminar";
+                if (Acerto) return "¡Lo encontró, y es lo que decía el diccionario!";
+                int n = Mensajes.Count;
+                return n == 0 ? "No cambió ningún mensaje" : n == 1 ? "Lo encontró: cambió un solo mensaje" : "Cambiaron " + n + " mensajes";
+            }
+        }
+        public List<string> Mensajes { get { var l = new List<string>(); foreach (var c in Cambios) if (!l.Contains(c.Id)) l.Add(c.Id); return l; } }
+        public string Detalle
+        {
+            get
+            {
+                if (!Completo) return "";
+                if (Cambios.Count == 0) return "Puede que ese dato no pase por esta línea, o que no se haya mantenido durante toda la escucha. Probá de nuevo con otra cosa, por ejemplo una puerta.";
+                if (Acerto) return "Queda confirmado para este auto. Guardá la lectura así se aprovecha en los demás.";
+                return Mensajes.Count == 1 ? "Ese mensaje lleva lo que hiciste. Queda anotado en la lectura: guardala para sumarlo al diccionario." : "El de arriba es el que menos cosas cambió: suele ser el bueno. Repetilo para estar seguro, y guardá la lectura.";
+            }
+        }
+    }
+
+    // Pone el adaptador a escuchar y después lo deja como estaba
+    public class Oyente
+    {
+        public const int PorTanda = 1300;       // los mensajes más lentos salen una vez por segundo
+        readonly Obd obd;
+        readonly Elm elm;
+        readonly bool stn;
+        List<string> antes;
+        RedAuto red;
+        public bool NoPuede;                    // le faltan los comandos
+        public Func<bool> Cortar;
+
+        public Oyente(Obd obd) { this.obd = obd; elm = obd.Elm; stn = obd.Chip.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0; }
+
+        // Lo único que se le manda al adaptador para escuchar. Ninguno de estos comandos le manda algo al auto
+        public static bool SoloEscucha(string c)
+        {
+            foreach (var x in new[] { "STP31", "STP32", "STPBR", "STCMM0", "STFAC", "STFPA", "STM", "ATTP", "ATCSM1", "ATCAF0", "ATS0", "ATCF", "ATCM", "ATMA" }) if (c.StartsWith(x, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        bool Ok(string cmd)
+        {
+            if (!SoloEscucha(cmd)) throw new InvalidOperationException("Para escuchar no se manda " + cmd);
+            for (int i = 0; i < 3; i++)
+            {
+                bool no = false;
+                foreach (var x in elm.Comando(cmd, 1000)) { if (x.IndexOf("OK", StringComparison.OrdinalIgnoreCase) >= 0) return true; no |= x.IndexOf('?') >= 0; }
+                if (!no) Thread.Sleep(50);
+            }
+            return false;
+        }
+
+        // Elige la línea. Falso: este adaptador no puede
+        public bool Entrar(RedAuto r)
+        {
+            var como = stn ? r.Stn : r.Elm;
+            if (como == null || NoPuede) return false;
+            if (antes == null) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); obd.AdaptadorSucio = true; }
+            elm.Configuracion = null; red = r;
+            var cab = new List<string>(como); cab.Add("ATCAF0"); cab.Add("ATS0");
+            foreach (var c in cab) if (!Ok(c)) { if (c != "ATS0") return false; }
+            // Silencioso: no avisa que recibió. Es como viene de fábrica; se lo vuelve a decir por las dudas
+            if (stn) return Ok("STCMM0");
+            Ok("ATCSM1");
+            return true;
+        }
+
+        bool Filtrar(string id, string mascara)
+        {
+            if (stn) return Ok("STFAC") && Ok("STFPA" + id + "," + mascara);
+            return Ok("ATCF" + id) && Ok("ATCM" + mascara);
+        }
+
+        void Tanda(CapturaRed c, int id, int mascara, int ms)
+        {
+            if (Cortar != null && Cortar()) return;
+            if (!Filtrar(id.ToString("X3"), mascara.ToString("X3"))) { c.NoConoce = true; return; }
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            bool lleno = c.Sumar(elm.Oir(stn ? "STM" : "ATMA", ms), false);
+            c.Segundos += reloj.Elapsed.TotalSeconds;
+            if (c.Reinicio) { c.Reinicio = false; elm.Comando("ATE0", 1000); foreach (var x in antes) if (x.StartsWith("AT", StringComparison.Ordinal) && !x.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(x, 1000); Entrar(red); }
+            // No dio abasto: la misma tanda, en dos mitades
+            int mitad = (~mascara & 0x7FF) + 1 >> 1;
+            if (lleno && mitad >= 0x20) { Tanda(c, id, mascara | mitad, ms); Tanda(c, id | mitad, mascara | mitad, ms); }
+        }
+
+        // Escucha la línea entera, por tandas. solo: únicamente las tandas donde antes hubo algo
+        public CapturaRed Todo(int ms, CapturaRed solo, Action<int, int> avance)
+        {
+            var c = new CapturaRed { Red = red.Id };
+            if (red.Largos)
+            {
+                if (!Filtrar("00000000", "00000000")) { c.NoConoce = true; return c; }
+                for (int i = 0; i < 3 && (Cortar == null || !Cortar()); i++) { var reloj = System.Diagnostics.Stopwatch.StartNew(); bool lleno = c.Sumar(elm.Oir(stn ? "STM" : "ATMA", ms), true); c.Segundos += reloj.Elapsed.TotalSeconds; if (!lleno) break; }
+                return c;
+            }
+            int ancho = 0x800 / red.Tandas;
+            for (int i = 0; i < red.Tandas; i++)
+            {
+                if (avance != null) avance(i, red.Tandas);
+                if (solo != null) { bool hay = false; foreach (var id in solo.Mensajes.Keys) { int n = int.Parse(id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if (n >= i * ancho && n < (i + 1) * ancho) hay = true; } if (!hay) continue; }
+                Tanda(c, i * ancho, 0x800 - ancho, ms);
+                if (c.NoConoce) break;
+            }
+            return c;
+        }
+
+        // Escucha solo algunos mensajes
+        public CapturaRed Estos(List<string> ids, int ms)
+        {
+            var c = new CapturaRed { Red = red.Id };
+            string todos = red.Largos ? "1FFFFFFF" : "7FF";
+            if (stn)
+            {
+                if (!Ok("STFAC")) { c.NoConoce = true; return c; }
+                foreach (var id in ids) if (!Ok("STFPA" + id + "," + todos)) { c.NoConoce = true; return c; }
+                c.Sumar(elm.Oir("STM", ms), red.Largos);
+                return c;
+            }
+            foreach (var id in ids) { if (!Filtrar(id, todos)) { c.NoConoce = true; return c; } c.Sumar(elm.Oir("ATMA", ms), red.Largos); }
+            return c;
+        }
+
+        // Deja todo como estaba y comprueba que el motor siga contestando. "": bien; si no, qué pasó
+        public string Salir()
+        {
+            if (antes == null) return "";
+            elm.Configuracion = antes; antes = null;
+            try { obd.AsegurarAdaptador(); return ""; } catch (AdaptadorMudo) { throw; } catch (Exception ex) { return ex.Message; }
+        }
+    }
+
+    public partial class Obd
+    {
+        // Una lectura guardada de antes de que la app supiera escuchar
+        bool SinEscuchaGuardada { get { var c = elm.Canal as CanalRepetido; return c != null && !c.TieneEscucha; } }
+
+        // En qué líneas conviene probar, según cómo habla el auto con el enchufe
+        List<RedAuto> RedesPosibles()
+        {
+            var l = new List<RedAuto>();
+            string[] ids = elm.Protocolo == 6 || elm.Protocolo == 7 ? new[] { "500", "500x" } : elm.Protocolo == 8 || elm.Protocolo == 9 ? new[] { "250", "250x" }
+                // El motor va por la línea vieja: la de datos, si llega al enchufe, puede ser de cualquier velocidad (en Fiat, 50)
+                : new[] { "50", "50x", "125", "500", "500x", "250", "250x" };
+            foreach (var id in ids) l.Add(RedAuto.Por(id));
+            return l;
+        }
+
+        // Escucha todo lo que pasa por la línea del enchufe. No le manda nada al auto
+        public EscuchaLeida Escuchar(string familia, Func<bool> cortar, Action<string, int> avisar)
+        {
+            if (avisar == null) avisar = delegate { };
+            var e = new EscuchaLeida { Familia = familia ?? "", Entera = true };
+            if (SinEscuchaGuardada) { e.Estado = "notiene"; e.Porque = "Cuando se guardó, la app todavía no escuchaba."; return e; }
+            AsegurarAdaptador();
+            var o = new Oyente(this) { Cortar = cortar };
+            var redes = RedesPosibles();
+            bool pudo = false; int hechas = 0;
+            try
+            {
+                foreach (var r in redes)
+                {
+                    if (cortar != null && cortar()) break;
+                    int desde = 5 + hechas++ * 90 / redes.Count, ancho = 90 / redes.Count;
+                    avisar("Escuchando la línea de " + r.Nombre + "...", desde);
+                    if (!o.Entrar(r)) continue;
+                    pudo = true;
+                    CapturaRed c = null;
+                    if (!elm.EsCan && r.Tandas > 1)
+                    {
+                        // Antes de escucharla entera, un vistazo: ¿pasa algo por acá?
+                        c = new CapturaRed { Red = r.Id };
+                        c = o.Todo(400, null, null);
+                        if (c.Mensajes.Count == 0) continue;
+                    }
+                    c = o.Todo(Oyente.PorTanda, null, delegate(int i, int n) { avisar("Escuchando lo que se dicen las computadoras (" + (i + 1) + " de " + n + ")...", desde + i * ancho / n); });
+                    if (c.NoConoce && c.Mensajes.Count == 0) { pudo = false; continue; }
+                    if (c.Mensajes.Count > 0) { e.Capturas.Add(c); if (!elm.EsCan) break; }
+                }
+            }
+            finally { string mal = o.Salir(); if (mal.Length > 0) e.Porque = mal; }
+            e.Estado = e.Capturas.Count > 0 ? "ok" : pudo ? "silencio" : "nopuede";
+            if (e.Estado == "silencio" && e.Porque.Length == 0) e.Porque = elm.EsCan ? "Las computadoras no se pasan nada por estos contactos: en muchos autos nuevos hay una que hace de puerta y no lo deja salir." : "Por los contactos del enchufe que usa este cable no pasa ninguna línea de datos.";
+            if (e.Estado == "nopuede") e.Porque = "Le faltan los comandos para escuchar.";
+            return e;
+        }
+
+        // Unos segundos, solo los mensajes que traen los km en esta marca
+        public EscuchaLeida EscucharKm(string familia)
+        {
+            var e = new EscuchaLeida { Familia = familia ?? "" };
+            var ids = MensajesDb.IdsKm(e.Familia, "500");
+            if (ids.Count == 0 || (elm.Protocolo != 6 && elm.Protocolo != 7)) { e.Estado = "notiene"; return e; }
+            if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
+            var o = new Oyente(this);
+            try
+            {
+                if (!o.Entrar(RedAuto.Por("500"))) { e.Estado = "nopuede"; return e; }
+                var c = o.Estos(ids, 2300);
+                e.Estado = c.Mensajes.Count > 0 ? "ok" : c.NoConoce ? "nopuede" : "silencio";
+                if (c.Mensajes.Count > 0) e.Capturas.Add(c);
+                return e;
+            }
+            finally { string mal = o.Salir(); if (mal.Length > 0) e.Porque = mal; }
+        }
+
+        // Un paso del modo aprender: la misma línea que ya se escuchó
+        public CapturaRed EscucharPaso(CapturaRed como, Func<bool> cortar, Action<string, int> avisar)
+        {
+            AsegurarAdaptador();
+            var o = new Oyente(this) { Cortar = cortar };
+            var r = RedAuto.Por(como.Red);
+            try
+            {
+                if (!o.Entrar(r)) throw new Exception("Este adaptador no puede escuchar.");
+                return o.Todo(Oyente.PorTanda, como, delegate(int i, int n) { if (avisar != null) avisar("Escuchando... no cambies nada", 5 + i * 90 / n); });
+            }
+            finally { string mal = o.Salir(); if (mal.Length > 0 && avisar != null) avisar(mal, 100); }
+        }
+    }
+
+    public partial class Sesion
+    {
+        public EscuchaLeida Escucha;             // lo último que se escuchó de este auto
+        public Aprendizaje Aprende;
+
+        string FamiliaDelAuto { get { return Ultima == null ? "" : ModulosDb.Familia(Ultima.Auto.Marca.Length > 0 ? Ultima.Auto.Marca : Ultima.Marca); } }
+
+        public Tarea Escuchar()
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                Energia.NoSuspender();
+                lock (this)
+                {
+                    if (!Obd.EsRegistro) Registrador.Nota("ESCUCHAR: empieza");
+                    var e = Obd.Escuchar(FamiliaDelAuto, delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); });
+                    Escucha = e;
+                    AnotarEscucha(e);
+                    return e;
+                }
+            });
+        }
+
+        // En el archivo queda, además de lo crudo, lo que la app entendió
+        void AnotarEscucha(EscuchaLeida e)
+        {
+            if (Obd == null || Obd.EsRegistro) return;
+            Registrador.Nota("ESCUCHAR: " + e.Estado + " · " + e.Titulo + (e.Porque.Length > 0 ? " · " + e.Porque : ""));
+            foreach (var c in e.Capturas) Registrador.Nota("Línea " + c.Red + ": " + c.Mensajes.Count + " mensajes distintos · " + c.Total + " en total · se llenó " + c.Llenos + " veces · raros " + c.Raras);
+            foreach (var d in e.Datos) Registrador.Nota("Oído " + d.Id + " · " + d.Nombre + ": " + d.Texto + (d.Avisa ? " (AVISA)" : ""));
+            CopiarRegistro();
+        }
+
+        // Modo aprender: 0 = antes, 1 = haciéndolo, 2 = después
+        public Tarea AprenderPaso(string accion, int paso, string nota)
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para aprender hace falta el auto enchufado.");
+                Energia.NoSuspender();
+                lock (this)
+                {
+                    if (Escucha == null || Escucha.Principal == null) throw new Exception("Primero tocá «Escuchar al auto»: hay que saber por qué línea hablan.");
+                    if (paso == 0 || Aprende == null) Aprende = new Aprendizaje { Accion = AccionAuto.Por(accion), Familia = FamiliaDelAuto, Nota = nota ?? "" };
+                    Registrador.Nota("APRENDER " + Aprende.Accion.Id + (Aprende.Nota.Length > 0 ? " (" + Aprende.Nota + ")" : "") + ": " + (paso == 0 ? "antes" : paso == 1 ? "haciéndolo" : "después"));
+                    var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null;
+                    if (virt != null) virt.Auto.Accion = paso == 1 ? Aprende.Accion.Id : "";
+                    var c = Obd.EscucharPaso(paso == 0 ? Escucha.Principal : Aprende.Pasos[0], delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); });
+                    if (t.Cancelada) { Aprende = null; throw new Exception("Cortado."); }
+                    Aprende.Pasos[paso] = c;
+                    if (paso == 2)
+                    {
+                        Aprende.Comparar();
+                        Registrador.Nota("APRENDER " + Aprende.Accion.Id + ": " + Aprende.Titulo);
+                        foreach (var x in Aprende.Traducidos) Registrador.Nota("Aprendido (diccionario) " + x);
+                        int n = 0; foreach (var x in Aprende.Cambios) { if (++n > 40) break; Registrador.Nota("Aprendido " + x.Texto + " · bits " + x.Cuales.ToString("X2")); }
+                        CopiarRegistro();
+                    }
+                    return Aprende;
+                }
+            });
+        }
+    }
+}

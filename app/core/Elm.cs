@@ -145,6 +145,24 @@ namespace McKayCarScan
             try { canal.Vaciar(); canal.Escribir("ATPC\r"); canal.LeerHastaPrompt(500); } catch { }
         }
 
+        // El adaptador muestra todo lo que pasa por la línea hasta que se le manda una letra.
+        // Se frena con un espacio y no con Enter: si justo había terminado solo, un Enter repite el último comando
+        public string Oir(string cmd, int ms)
+        {
+            string r;
+            try
+            {
+                if (atrasado) PonerseAlDia();
+                canal.Vaciar();
+                canal.Escribir(cmd + "\r");
+                r = canal.LeerHastaPrompt(ms);
+                if (!canal.Termino) { canal.Escribir(" "); r += canal.LeerHastaPrompt(2500); atrasado = !canal.Termino; }
+            }
+            catch (AdaptadorMudo) { throw; }
+            catch (Exception) { throw new AdaptadorMudo(); }
+            return r;
+        }
+
         public bool VioEco { get { return vioEco; } }
 
         public string ComandoTexto(string cmd, int msEspera)
