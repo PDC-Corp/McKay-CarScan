@@ -318,6 +318,9 @@
           <RadioButton x:Name="navOir" Style="{StaticResource Nav}" GroupName="nav" Tag="pgOir">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE7F6;" Margin="0,0,12,0"/><TextBlock Text="Escuchar al auto" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
+          <RadioButton x:Name="navPuente" Style="{StaticResource Nav}" GroupName="nav" Tag="pgPuente">
+            <DockPanel><Ellipse x:Name="elNavPuente" DockPanel.Dock="Right" Width="8" Height="8" Fill="{{OK}}" VerticalAlignment="Center" ToolTip="Está abierto" Visibility="Collapsed"/><TextBlock Style="{StaticResource Ico}" Text="&#xE99A;" Margin="0,0,12,0"/><TextBlock Text="Aprender con Claude" VerticalAlignment="Center"/></DockPanel>
+          </RadioButton>
           <RadioButton x:Name="navVivo" Style="{StaticResource Nav}" GroupName="nav" Tag="pgVivo">
             <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" Margin="0,0,12,0"/><TextBlock Text="Datos en vivo" VerticalAlignment="Center"/></StackPanel>
           </RadioButton>
@@ -1067,6 +1070,83 @@
             </StackPanel>
           </ContentControl>
           <TextBlock x:Name="txtOirPie" Style="{StaticResource Mute}" Margin="0,16,0,0" Text="La app solo escucha: no le manda nada al auto. Todo queda guardado en la lectura de este auto, en Historial."/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============ APRENDER CON CLAUDE ============ -->
+      <ScrollViewer x:Name="pgPuente" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <StackPanel Margin="34,26,34,26">
+          <Grid x:Name="gdPuCab" Margin="0,0,0,16">
+            <StackPanel x:Name="spPuTexto" HorizontalAlignment="Left" MaxWidth="372">
+              <TextBlock Text="Aprender con Claude" Style="{StaticResource H1}"/>
+              <TextBlock x:Name="txtPuSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              <TextBlock x:Name="txtPuMal" Foreground="{{WARN}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+              <WrapPanel Margin="0,16,0,0">
+                <Button x:Name="btnPu" Style="{StaticResource BtnAcc}" Content="Empezar" Margin="0,0,10,8"/>
+                <Button x:Name="btnPuCortar" Style="{StaticResource Btn}" Content="Cortar" Margin="0,0,10,8" Visibility="Collapsed"/>
+                <Button x:Name="btnPuConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" Margin="0,0,10,8" Visibility="Collapsed"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtPuPaso" Style="{StaticResource Mute}" FontSize="14" Margin="0,6,0,0" Visibility="Collapsed"/>
+              <ProgressBar x:Name="pbPu" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
+              <TextBlock x:Name="txtPuCuenta" Style="{StaticResource Mute}" FontSize="14" Margin="0,8,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+          </Grid>
+          <ContentControl x:Name="cdPuDice" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="txtPuDiceQue" Style="{StaticResource Mute}"/>
+              <TextBlock x:Name="txtPuDice" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0"/>
+              <Button x:Name="btnPuListo" Style="{StaticResource BtnG}" Content="Listo" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdPuClaude" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Ahora avisale a Claude" Style="{StaticResource H2}"/>
+              <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,3,0,12" Text="El botón copia el mensaje y abre Claude. Allá pegalo con Ctrl + V y mandalo. Dejá esta ventana abierta: acá vas a ver cada pregunta."/>
+              <WrapPanel>
+                <Button x:Name="btnPuAbrir" Style="{StaticResource BtnAcc}" Content="Copiar el mensaje y abrir Claude" Margin="0,0,10,8"/>
+                <Button x:Name="btnPuCopiar" Style="{StaticResource Btn}" Content="Solo copiar el mensaje" Margin="0,0,10,8"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtPuCopiado" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,2,0,0" Visibility="Collapsed"/>
+              <Button x:Name="btnPuCual" Style="{StaticResource BtnLink}" Content="Elegir qué chat se abre" HorizontalAlignment="Left" Margin="-6,4,0,0"/>
+              <StackPanel x:Name="spPuCual" Margin="0,4,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="txtPuCualAyuda" Style="{StaticResource Mute}" TextWrapping="Wrap" Text="Pegá el enlace de tu chat o de tu proyecto de Claude. Se guarda en esta computadora y no hay que hacerlo más."/>
+                <WrapPanel Margin="0,8,0,0">
+                  <TextBox x:Name="txtPuChat" Style="{StaticResource Campo}" Width="430" Margin="0,0,10,8" MaxLength="300" ToolTip="https://claude.ai/chat/... o https://claude.ai/project/..."/>
+                  <Button x:Name="btnPuChat" Style="{StaticResource Btn}" Content="Guardar" Margin="0,0,0,8"/>
+                </WrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdPuVivo" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="txtPuVivoTitulo" Text="Lo que se le va preguntando" Style="{StaticResource H2}"/>
+              <TextBox x:Name="txtPuVivo" Style="{StaticResource Campo}" Height="250" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontSize="14" AutomationProperties.Name="Lo que se le va preguntando al auto"/>
+              <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="btnPuRespuesta" Style="{StaticResource Btn}" Content="Copiar la última respuesta" Margin="0,0,10,8"/>
+                <Button x:Name="btnPuCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta" Margin="0,0,10,8"/>
+              </WrapPanel>
+              <TextBlock x:Name="txtPuRespuesta" Style="{StaticResource Mute}" TextWrapping="Wrap" Visibility="Collapsed"/>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdPuPegar" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Si Claude no ve la carpeta" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,3,0,8" Text="Pedile que te escriba las preguntas en un bloque y pegalas acá. Cuando termine, copiá la respuesta y pegásela en el chat."/>
+              <TextBox x:Name="txtPuPegar" Style="{StaticResource Campo}" Height="120" AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13.5" MaxLength="100000" AutomationProperties.Name="Preguntas de Claude"/>
+              <WrapPanel Margin="0,12,0,0"><Button x:Name="btnPuPegar" Style="{StaticResource Btn}" Content="Hacerle estas preguntas" Margin="0,0,10,8"/></WrapPanel>
+              <TextBlock x:Name="txtPuPegarMal" TextWrapping="Wrap" Foreground="{{WARN}}" Visibility="Collapsed"/>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdPuListas" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Sin internet: preguntas ya preparadas" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,3,0,10" Text="La app las hace sola y guarda las respuestas. Después se las pasás a Claude."/>
+              <ComboBox x:Name="cbPuLista" Width="520" HorizontalAlignment="Left" DisplayMemberPath="Nombre" AutomationProperties.Name="Preguntas preparadas"/>
+              <TextBlock x:Name="txtPuLista" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,10,0,0"/>
+              <WrapPanel Margin="0,12,0,0"><Button x:Name="btnPuLista" Style="{StaticResource Btn}" Content="Hacerle estas preguntas" Margin="0,0,10,8"/></WrapPanel>
+            </StackPanel>
+          </ContentControl>
+          <TextBlock x:Name="txtPuPie" Style="{StaticResource Mute}" Text="Solo se lee. La app controla cada pregunta antes de mandarla: nada que borre, escriba o mueva algo puede pasar por acá, aunque Claude se equivoque. Todo queda guardado en Documentos, McKay CarScan, Puente."/>
         </StackPanel>
       </ScrollViewer>
 

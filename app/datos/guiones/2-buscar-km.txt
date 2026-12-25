@@ -1,0 +1,11 @@
+﻿# nombre: Buscar los km en todas las computadoras (de 5 a 15 minutos)
+# detalle: Le pregunta a cada computadora por cientos de datos y avisa si en alguno aparece el número que marca el tablero. Antes anotá los km en «Revisar auto usado»: sin ese número no hay qué buscar.
+# para: can
+direcciones
+cada rango 220100 2201FF
+cada rango 222000 2220FF
+cada rango 222200 2222FF
+cada rango 22D000 22D0FF
+cada rango 22DD00 22DD3F
+cada rango 22F400 22F4FF
+cada rango 2100 21FF

@@ -1,0 +1,21 @@
+﻿# nombre: Puertas, luces y pedales (unos 8 minutos)
+# detalle: La app te va pidiendo que hagas cosas en el auto, de a una, y escucha qué mensaje cambia. No le pregunta nada al auto. Con el contacto puesto y el motor apagado.
+# para: can
+nota como estaba
+escuchar
+listo Prendé las luces de posición y tocá «Listo»
+escuchar
+listo Prendé las luces bajas y tocá «Listo»
+escuchar
+listo Apagá las luces. Poné el giro a la izquierda y tocá «Listo»
+escuchar
+listo Sacá el giro. Abrí la puerta del conductor y tocá «Listo»
+escuchar
+listo Cerrá la puerta. Pisá el freno, mantenelo pisado y tocá «Listo»
+escuchar
+listo Soltá el freno. Poné marcha atrás con el embrague pisado y tocá «Listo»
+escuchar
+listo Poné punto muerto. Prendé el limpiaparabrisas y tocá «Listo»
+escuchar
+listo Apagá todo y tocá «Listo»
+escuchar

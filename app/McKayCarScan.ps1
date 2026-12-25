@@ -108,7 +108,7 @@ $ExeApp = Join-Path $AppDir 'McKay CarScan.exe'
 $Win.Add_SourceInitialized({ if (Test-Path $ExeApp) { [void][McKayCarScan.BarraDeTareas]::Poner((New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle, $ExeApp) } })
 # --- El garage: el fondo de Inicio y de las seis Herramientas -------------------------------------------------
 # Sin conectar, en Inicio está la camioneta y en las demás el garage vacío. Con un auto leído, ese auto; si no se sabe cuál es, su silueta (ver Garage.cs)
-$PaginasGarage = @{ pgInicio = 'pgInicio'; pgErrores = ''; pgKm = 'pgKm'; pgCompu = 'pgCompu'; pgOir = 'pgOir'; pgVivo = 'svVivo'; pgInfo = 'pgInfo' }
+$PaginasGarage = @{ pgInicio = 'pgInicio'; pgErrores = ''; pgKm = 'pgKm'; pgCompu = 'pgCompu'; pgOir = 'pgOir'; pgPuente = 'pgPuente'; pgVivo = 'svVivo'; pgInfo = 'pgInfo' }
 $script:GaAuto = ''; $script:GaLeyendo = ''; $script:GaPagina = ''
 function Get-PaginaActual { foreach ($n in $Navs) { if ($ui[$n].IsChecked) { return [string]$ui[$n].Tag } }; '' }
 # Con la ventana muy chica no hay lugar para el auto al lado del texto: queda de fondo, tapado
@@ -137,23 +137,24 @@ function Update-Velo([bool]$DeGolpe) {
     $v = if (Test-GarageChico) { 0.80 } else { 0.0 }
     if ($pag -eq 'pgErrores' -and $ui.svDetalle.Visibility -eq 'Visible') { $v = 0.95 }
     if ($pag -eq 'pgVivo' -and ($ui.bxBateria.Visibility -eq 'Visible' -or $ui.bxManejo.Visibility -eq 'Visible' -or ($ui.ugVivo.Children.Count -and -not $script:VivoEnFila))) { $v = 0.95 }
+    if ($pag -eq 'pgPuente' -and $script:PuAbierta) { $v = 0.95 }
     if ($PaginasGarage[$pag]) { $sv = $ui[$PaginasGarage[$pag]]; $v = [Math]::Max($v, [Math]::Min(1, $sv.VerticalOffset / [Math]::Max(60, $sv.ViewportHeight * 0.30)) * 0.95) }
     $ui.gaFondo.Tapar($v, $DeGolpe)
 }
 # Los carteles de la izquierda del auto van abajo del texto, no arriba
-function Set-FinTexto { $t = switch ($script:GaPagina) { 'pgKm' { $ui.spKmTexto } 'pgCompu' { $ui.spCompuTexto } 'pgOir' { $ui.spOirTexto } 'pgErrores' { $ui.lstCodigos } }; $ui.gaFondo.Rotulos.TextoHasta = if (-not $t -or $script:GaPagina -eq 'pgErrores') { 0 } else { $ui.gaFondo.Arriba + 26 + $t.ActualHeight + 12 } }
-foreach ($x in 'spKmTexto', 'spCompuTexto', 'spOirTexto') { $ui[$x].Add_SizeChanged({ Set-FinTexto; $ui.gaFondo.Rotulos.InvalidateVisual() }) }
-foreach ($x in 'pgInicio', 'pgKm', 'pgCompu', 'pgOir', 'svVivo', 'pgInfo') { $ui[$x].Add_ScrollChanged({ param($s, $e) if ($e.VerticalChange -and $s.IsVisible) { Update-Velo $false } }) }
+function Set-FinTexto { $t = switch ($script:GaPagina) { 'pgKm' { $ui.spKmTexto } 'pgCompu' { $ui.spCompuTexto } 'pgOir' { $ui.spOirTexto } 'pgPuente' { $ui.spPuTexto } 'pgErrores' { $ui.lstCodigos } }; $ui.gaFondo.Rotulos.TextoHasta = if (-not $t -or $script:GaPagina -eq 'pgErrores') { 0 } else { $ui.gaFondo.Arriba + 26 + $t.ActualHeight + 12 } }
+foreach ($x in 'spKmTexto', 'spCompuTexto', 'spOirTexto', 'spPuTexto') { $ui[$x].Add_SizeChanged({ Set-FinTexto; $ui.gaFondo.Rotulos.InvalidateVisual() }) }
+foreach ($x in 'pgInicio', 'pgKm', 'pgCompu', 'pgOir', 'pgPuente', 'svVivo', 'pgInfo') { $ui[$x].Add_ScrollChanged({ param($s, $e) if ($e.VerticalChange -and $s.IsVisible) { Update-Velo $false } }) }
 # Lo de arriba de cada pantalla ocupa casi todo el alto, para que se vea el auto; de lo que sigue asoma el principio
 function Set-AltoGarage {
     $w = $ui.gdPaginas.ActualWidth; $h = $ui.gdPaginas.ActualHeight; if ($w -le 0 -or $h -le 0) { return }
     $ch = Test-GarageChico; $texto = if ($ch) { 560 } elseif ($w -ge 800) { 372 } else { 320 }
-    foreach ($x in 'spKmTexto', 'spCompuTexto', 'spOirTexto') { $ui[$x].MaxWidth = $texto }; $ui.spInicioTexto.MaxWidth = if ($ch) { 560 } elseif ($w -ge 1150) { 420 } elseif ($w -ge 900) { 372 } else { 330 }
+    foreach ($x in 'spKmTexto', 'spCompuTexto', 'spOirTexto', 'spPuTexto') { $ui[$x].MaxWidth = $texto }; $ui.spInicioTexto.MaxWidth = if ($ch) { 560 } elseif ($w -ge 1150) { 420 } elseif ($w -ge 900) { 372 } else { 330 }
     # Lo que queda a la altura del auto termina antes del paragolpes
     $libre = [Math]::Max(250, $ui.gaFondo.EnPantalla(510, 0).X - $ui.gaFondo.Menu - 34 - 16); foreach ($x in 'bxConError', 'txtInicioLee') { $ui[$x].MaxWidth = if ($ch) { 560 } else { [Math]::Min(372, $libre) } }; $ui.bxInicioRes.MaxWidth = if ($ch) { 560 } elseif ($w -ge 960) { 420 } else { [Math]::Max(280, $libre) }
     $conAuto = $ui.icInicioCuadros.Visibility -eq 'Visible'
     $ui.gdPortada.MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $h - 26 - $(if ($conAuto) { 126 } else { 150 })) }
-    foreach ($x in 'gdKmCab', 'gdCompuCab', 'gdOirCab') { $ui[$x].MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $h - 26 - 78) } }
+    foreach ($x in 'gdKmCab', 'gdCompuCab', 'gdOirCab', 'gdPuCab') { $ui[$x].MinHeight = if ($ch -or ($x -eq 'gdPuCab' -and $script:PuAbierta)) { 0 } else { [Math]::Max(330, $h - 26 - 78) } }
     $ui.gdFicha.MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $h - 26 - 130) }
     Set-AltoVivo
 }
@@ -185,8 +186,8 @@ $Win.Add_StateChanged({
 })
 
 # --- Menú lateral -------------------------------------------------------------------------------------------
-$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgOir', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgPiezas', 'pgFama', 'pgAjustes'
-$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes'
+$Paginas = 'pgInicio', 'pgRevisar', 'pgErrores', 'pgKm', 'pgCompu', 'pgOir', 'pgPuente', 'pgVivo', 'pgInfo', 'pgHistorial', 'pgAutos', 'pgPiezas', 'pgFama', 'pgAjustes'
+$Navs = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes'
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
@@ -196,6 +197,7 @@ foreach ($n in $Navs) {
             'pgKm' { Show-Km $script:Revision }
             'pgCompu' { Show-Compu $script:Revision }
             'pgOir' { Show-Oir $script:Revision }
+            'pgPuente' { Show-Puente }
             'pgHistorial' { $script:BorrarDe = ''; $ui.txtHistAviso.Visibility = 'Collapsed'; Update-Historial }
             'pgPiezas' { if (-not $ui.icMuestra.ItemsSource) { Update-Muestra } }
             'pgFama' { if (-not $ui.icFama.ItemsSource) { Update-Fama } }
@@ -241,7 +243,7 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
     Set-Ocupado $true
 }
 function Set-Ocupado([bool]$Si) {
-    foreach ($b in 'btnConectar', 'btnConectarAsi', 'btnOtras', 'btnOtraVezSi', 'btnAntesSi', 'btnAntesNo', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnManejoOtra', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnGrabar', 'btnElegirModelo', 'btnAirbag', 'btnOir', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnLeerCompleto', 'btnIrCompleto', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si -and (-not $script:TareaManejo -or $b -eq 'btnGrabar') }
+    foreach ($b in 'btnConectar', 'btnConectarAsi', 'btnOtras', 'btnOtraVezSi', 'btnAntesSi', 'btnAntesNo', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnManejoOtra', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnGrabar', 'btnElegirModelo', 'btnAirbag', 'btnOir', 'btnPu', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnLeerCompleto', 'btnIrCompleto', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si -and (-not $script:TareaManejo -or $b -eq 'btnGrabar') }
     Update-Logo; Update-Tira
 }
 $Reloj = New-Object System.Windows.Threading.DispatcherTimer
@@ -371,7 +373,7 @@ $ui.btnOtroAuto.Add_Click({
 
 # --- Los tres pasos: contacto, motor prendido y una vuelta. Dice en cuál está y qué falta -----------------------
 $script:TiraDe = $null; $script:TiraMotor = $false; $script:TiraVuelta = $false; $script:TiraIr = ''
-$PaginasTira = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navVivo', 'navInfo'
+$PaginasTira = 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo'
 function Update-Tira {
     $o = $Ses.Obd; $con = [bool]($o -and $o.Conectado); $rv = if ($con) { $script:Revision } else { $null }
     if (-not $con -or -not [object]::ReferenceEquals($o, $script:TiraDe)) { $script:TiraDe = $o; $script:TiraMotor = $false; $script:TiraVuelta = $false }
@@ -1183,7 +1185,7 @@ function Show-Revision($rv) {
     Set-Codigos $rv.Codigos
     if ($ui.navKm.IsChecked) { Show-Km $rv }
     if ($ui.navCompu.IsChecked) { Show-Compu $rv }
-    if ($ui.navOir.IsChecked) { Show-Oir $rv }
+    if ($ui.navOir.IsChecked) { Show-Oir $rv }; if ($ui.navPuente.IsChecked) { Show-Puente }
     Update-Ficha $rv
     Update-EstadoAuto
     Update-BotonesRevision
@@ -1194,7 +1196,7 @@ function Show-Revision($rv) {
     if ($png) { $pz = Get-PiezasInforme $rv; [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png, $pz.Png, $pz.Nombres, $pz.Faltan) }
 }
 # Con otro auto, cada pantalla arranca desde arriba
-function Reset-Alturas { foreach ($x in 'pgInicio', 'pgRevisar', 'pgKm', 'pgCompu', 'pgOir', 'pgInfo', 'svVivo', 'svDetalle') { $ui[$x].ScrollToHome() } }
+function Reset-Alturas { foreach ($x in 'pgInicio', 'pgRevisar', 'pgKm', 'pgCompu', 'pgOir', 'pgPuente', 'pgInfo', 'svVivo', 'svDetalle') { $ui[$x].ScrollToHome() } }
 # Los datos que escribe la persona: se pueden poner antes o después de leer el auto.
 # De cada casillero se sabe si lo escrito es nuevo o ya se usó en una revisión: lo ya usado es de ESE auto y no pasa a otro.
 foreach ($x in 'No sé', 'Nafta', 'Nafta y GNC', 'Diésel') { [void]$ui.cbUsa.Items.Add($x) }; $ui.cbUsa.SelectedIndex = 0
@@ -1247,7 +1249,7 @@ function Clear-Auto {
     $script:AirbagMal = $false; $ui.txtAirbag.Visibility = 'Collapsed'
     if (-not $script:Tarea) { Set-Orden 'vacio' }
     if ($ui.navKm.IsChecked) { Show-Km $null }; if ($ui.navCompu.IsChecked) { Show-Compu $null }
-    $script:AprPaso = 0; $script:OirMal = ''; if ($ui.navOir.IsChecked) { Show-Oir $null }
+    $script:AprPaso = 0; $script:OirMal = ''; if ($ui.navOir.IsChecked) { Show-Oir $null }; $script:PuMal = ''; if ($ui.navPuente.IsChecked) { Show-Puente }
     Update-BotonesRevision; Update-Garage
 }
 $ui.cbUsa.Add_SelectionChanged({ if (-not $script:LlenandoYo) { $script:Editado.cbUsa = $true }; Update-BotonesRevision })
@@ -1268,7 +1270,7 @@ function Start-Revision {
     $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)
-        $sigue = $script:LuegoTodo; $script:LuegoTodo = $false
+        $sigue = $script:LuegoTodo; $script:LuegoTodo = $false; $puente = $script:LuegoPuente; $script:LuegoPuente = $null
         if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
         if ($t.Error) { if ($ui.navInicio.IsChecked) { Show-Pagina 'navRevisar' }; $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; Clear-Auto; $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; Update-ErrVacio; return }
         $rv = $t.Resultado
@@ -1284,6 +1286,7 @@ function Start-Revision {
         $rpm = @($rv.Instantaneos | Where-Object { $_.Pid -eq 0x0C })
         $ui.txtRevPaso.Text = "Revisado a las $($rv.Fecha.ToString('HH:mm'))" + $(if (-not $rpm.Count) { '.' } elseif ($rpm[0].Valor -gt 300) { ' con el motor en marcha.' } else { ' con el motor apagado. Si lo arrancás, tocá «Revisar de nuevo».' })
         if ($sigue) { Show-Pagina 'navInicio'; $ui.bxRegistro.BringIntoView(); Invoke-LeerTodo }
+        elseif ($puente) { Show-Pagina 'navPuente'; Start-Puente $puente.Comienzo $puente.Texto }
     }
     $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior
     $ui.pgRevisar.ScrollToHome()
@@ -1316,6 +1319,121 @@ function Save-Pdf([string]$Html, [string]$Pdf) {
     $null = $p.WaitForExit(45000)
     return (Test-Path $Pdf)
 }
+
+# --- Aprender con Claude ------------------------------------------------------------------------------------
+# La app abre una carpeta; Claude (o una lista ya preparada) deja preguntas ahí y la app se las hace al auto. Solo lectura: lo controla Puente.cs
+$script:PuAbierta = $false; $script:PuMal = ''; $script:LuegoPuente = $null; $script:PuPendiente = $null; $script:PuLargo = 0
+$CarpetaPuente = [McKayCarScan.BuzonPuente]::Carpeta; $ArchivoChat = Join-Path $Datos 'chat-de-claude.txt'
+function Get-Chat { if (Test-Path -LiteralPath $ArchivoChat) { try { ([IO.File]::ReadAllText($ArchivoChat)).Trim() } catch { '' } } else { '' } }
+# Del enlace que se copia del navegador, qué abrir. Vacío: no es un chat ni un proyecto de Claude
+function Get-EnlaceClaude([string]$Enlace) { if ($Enlace -match '^\s*(?:https?|claude)://(?:www\.)?claude\.ai/(chat|project)/([0-9a-fA-F-]{36})') { "claude.ai/$($Matches[1])/$($Matches[2].ToLowerInvariant())" } else { '' } }
+function Show-Puente {
+    $st = $Ses.Puente; $ab = [bool]$script:PuAbierta; $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado); $guardada = $con -and $Ses.Obd.EsRegistro; $puede = $con -and -not $guardada
+    $ui.txtPuSub.Text = if ($ab) { 'Está abierto. Dejá el contacto puesto y el auto quieto.' }
+        elseif ($guardada) { 'Esto es una lectura guardada. Para preguntarle cosas hay que tener el auto enchufado.' }
+        elseif ($puede) { "Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien. Dejá el contacto puesto y el auto quieto.$(if (-not $script:Revision) { ' Primero lo revisa, así Claude sabe qué auto es.' })" }
+        else { 'Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien. Conectá el adaptador para empezar.' }
+    $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = if ($script:PuMal) { 'Visible' } else { 'Collapsed' }
+    $ui.btnPuConectar.Visibility = if ($con) { 'Collapsed' } else { 'Visible' }
+    $ui.btnPu.Visibility = if ($puede -and -not $ab) { 'Visible' } else { 'Collapsed' }; $ui.btnPuCortar.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
+    $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
+    foreach ($x in 'txtPuPaso', 'txtPuCuenta', 'cdPuClaude', 'cdPuPegar') { $ui[$x].Visibility = if ($ab) { 'Visible' } else { 'Collapsed' } }
+    $ui.cdPuVivo.Visibility = if ($ab -or $ui.txtPuVivo.Text) { 'Visible' } else { 'Collapsed' }
+    $ui.txtPuVivoTitulo.Text = if ($ab) { 'Lo que se le va preguntando' } else { 'Lo que se le preguntó' }
+    $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima
+    $l = @(if ($puede) { $Ses.GuionesPara((Join-Path $AppDir 'datos\guiones')) }); $ui.cdPuListas.Visibility = if ($l.Count) { 'Visible' } else { 'Collapsed' }
+    $antes = if ($ui.cbPuLista.SelectedItem) { $ui.cbPuLista.SelectedItem.Archivo } else { '' }
+    if ((@($ui.cbPuLista.ItemsSource | ForEach-Object { $_.Archivo }) -join '|') -ne (@($l | ForEach-Object { $_.Archivo }) -join '|')) { $ui.cbPuLista.ItemsSource = $l; $cual = @($l | Where-Object { $_.Archivo -eq $antes }); $ui.cbPuLista.SelectedItem = if ($cual.Count) { $cual[0] } elseif ($l.Count) { $l[0] } else { $null } }
+    $ui.txtPuChat.Text = if ($ui.txtPuChat.IsKeyboardFocused) { $ui.txtPuChat.Text } else { Get-Chat }
+    Update-PuenteVivo
+    Set-AltoGarage; if ($ui.navPuente.IsChecked) { Update-Garage }
+}
+# Lo que va pasando: se mira cuatro veces por segundo mientras está abierto
+function Update-PuenteVivo {
+    $st = $Ses.Puente
+    $l = @(foreach ($x in $st.Nuevos()) { $h = [McKayCarScan.EstadoPuente]::Humano($x); if ($h) { $h } })
+    if ($l.Count) {
+        if ($ui.txtPuVivo.Text.Length -gt 120000) { $ui.txtPuVivo.Text = $ui.txtPuVivo.Text.Substring(60000) }
+        $abajo = $ui.txtPuVivo.VerticalOffset + $ui.txtPuVivo.ViewportHeight -ge $ui.txtPuVivo.ExtentHeight - 30
+        $ui.txtPuVivo.AppendText($(if ($ui.txtPuVivo.Text) { "`r`n" } else { '' }) + ($l -join "`r`n")); if ($abajo) { $ui.txtPuVivo.ScrollToEnd() }
+    }
+    if ($script:PuAbierta) {
+        $ui.txtPuCuenta.Text = "$($st.Hechas) $(if ($st.Hechas -eq 1) { 'pregunta' } else { 'preguntas' })$(if ($st.Tension) { " · batería $($st.Tension)" })$(if ($st.Minutos) { " · $($st.Minutos) de $([McKayCarScan.CorredorPuente]::MinutosApagado) minutos con el motor apagado" })"
+        $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima
+        if ($script:PuPendiente -and $st.Prendido) { $q = $script:PuPendiente; $script:PuPendiente = $null; try { [void]$Ses.PuenteDejar($q.Comienzo, $q.Texto) } catch { $script:PuMal = "No se pudo: $($_.Exception.GetBaseException().Message)"; $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = 'Visible' } }
+    }
+    $pide = $st.Pide; $dice = if ($pide) { $pide } else { $st.Dice }
+    $ui.cdPuDice.Visibility = if ($dice -and $script:PuAbierta) { 'Visible' } else { 'Collapsed' }; $ui.btnPuListo.Visibility = if ($pide) { 'Visible' } else { 'Collapsed' }
+    if ($ui.txtPuDice.Text -ne $dice) { $ui.txtPuDice.Text = $dice; $ui.txtPuDiceQue.Text = if ($pide) { 'Hacé esto y tocá «Listo»' } else { 'Dice Claude' }; if ($pide -and $ui.navPuente.IsChecked) { $ui.pgPuente.ScrollToHome() } }
+}
+$RelojPuente = New-Object System.Windows.Threading.DispatcherTimer; $RelojPuente.Interval = [TimeSpan]::FromMilliseconds(250); $RelojPuente.Add_Tick({ if ($script:PuAbierta) { Update-PuenteVivo } })
+$Win.Add_Closed({ $RelojPuente.Stop() })
+# Con algo para preguntar, lo deja apenas abre
+function Start-Puente([string]$Comienzo, [string]$Texto) {
+    if (-not $Ses.Obd -or $Ses.Obd.EsRegistro -or $script:Tarea -or $script:TareaManejo) { return }
+    $script:PuMal = ''
+    if (-not $script:Revision) { $script:LuegoPuente = @{ Comienzo = $Comienzo; Texto = $Texto }; Show-Pagina 'navRevisar'; Start-Revision; return }
+    Stop-Vivo; Save-Datos $false
+    $script:PuAbierta = $true; $script:PuPendiente = if ($Texto) { @{ Comienzo = $Comienzo; Texto = $Texto } } else { $null }
+    $ui.txtPuVivo.Text = ''; $ui.txtPuCopiado.Visibility = 'Collapsed'; $ui.txtPuRespuesta.Visibility = 'Collapsed'; $ui.txtPuPegarMal.Visibility = 'Collapsed'; $ui.btnPuCortar.IsEnabled = $true
+    $leeme = ''; try { $leeme = [IO.File]::ReadAllText((Join-Path $AppDir 'datos\puente-leeme.txt')) } catch { }
+    Start-Tarea ($Ses.PuenteAbrir($CarpetaPuente, $leeme)) $ui.txtPuPaso $ui.pbPu {
+        param($t)
+        $RelojPuente.Stop(); $script:PuAbierta = $false; $script:PuPendiente = $null
+        $script:PuMal = if ($t.Error) { $t.Error } else { $Ses.Puente.Corte }
+        Show-Puente
+    }
+    $RelojPuente.Start(); $ui.pgPuente.ScrollToHome(); Show-Puente
+}
+$ui.btnPu.Add_Click({ Start-Puente '' '' })
+$ui.btnPuCortar.Add_Click({ if ($script:Tarea -and $script:PuAbierta) { $script:Tarea.T.Cancelada = $true; $ui.btnPuCortar.IsEnabled = $false } })
+$ui.btnPuListo.Add_Click({ $Ses.Puente.Listo(); Update-PuenteVivo })
+# Lo que hay que pegarle a Claude
+function Get-MensajePuente {
+    $rv = $script:Revision; $auto = if ($rv -and $rv.Auto.Reconocido) { $rv.Auto.Titulo } elseif ($rv) { "$($rv.Marca) $($rv.AnioModelo)".Trim() + ' (la app no reconoció el modelo)' } else { 'sin revisar' }
+    @("Estoy con el auto enchufado y la app McKay CarScan $Version abierta en «Aprender con Claude»."
+        "Auto: $auto$(if ($rv -and $rv.EsSimulado) { ' (es el auto virtual, para probar)' })$(if ($rv -and $rv.KmTablero) { " · el tablero marca $($rv.KmTablero) km" })"
+        "La carpeta para pasarse las preguntas es: $CarpetaPuente"
+        'Leé primero LEEME.txt y estado.txt de esa carpeta. Dejá las preguntas en «pedidos» (001.txt, 002.txt...) y leé lo que contesta en «respuestas». Todo es de solo lectura.'
+        'Si no ves la carpeta, decímelo: me escribís las preguntas en un bloque y yo las pego en la app.'
+        'Quiero saber qué computadoras tiene, dónde guarda los km cada una, y si lo que la app lee está bien. Andá contándome cortito lo que encontrás.') -join "`r`n"
+}
+function Set-Portapapeles([string]$Texto) { for ($i = 0; $i -lt 4; $i++) { try { [System.Windows.Clipboard]::SetText($Texto); return $true } catch { Start-Sleep -Milliseconds 120 } }; $false }
+# Con el programa de Claude instalado se abre ahí; si no, en el navegador
+function Open-Claude {
+    $e = Get-EnlaceClaude (Get-Chat); $a = if ($e) { $e } else { 'claude.ai' }
+    $prog = (Test-Path 'Registry::HKEY_CURRENT_USER\Software\Classes\claude\shell\open\command') -or (Test-Path 'Registry::HKEY_LOCAL_MACHINE\Software\Classes\claude\shell\open\command')
+    $script:PuAbrio = if ($prog -and $e) { "claude://$a" } else { "https://$a" }
+    if ($Prueba) { return $true }
+    try { Start-Process $script:PuAbrio; $true } catch { if ($prog) { try { Start-Process "https://$a"; return $true } catch { } }; $false }
+}
+function Show-Copiado([string]$Texto, [bool]$Bien) { $ui.txtPuCopiado.Text = $Texto; $ui.txtPuCopiado.Foreground = New-Pincel $(if ($Bien) { $Pal.OK } else { $Pal.WARN }); $ui.txtPuCopiado.Visibility = 'Visible' }
+$ui.btnPuCopiar.Add_Click({ if (Set-Portapapeles (Get-MensajePuente)) { Show-Copiado 'Copiado. Pegalo en el chat con Ctrl + V.' $true } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false } })
+$ui.btnPuAbrir.Add_Click({
+    $c = Set-Portapapeles (Get-MensajePuente); $a = Open-Claude
+    if ($c -and $a) { Show-Copiado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y mandalo.' $true } elseif ($c) { Show-Copiado 'El mensaje está copiado, pero no se pudo abrir Claude. Abrilo vos y pegalo con Ctrl + V.' $false } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false }
+})
+$ui.btnPuCual.Add_Click({ $ui.spPuCual.Visibility = if ($ui.spPuCual.Visibility -eq 'Visible') { 'Collapsed' } else { 'Visible' } })
+$ui.btnPuChat.Add_Click({
+    $x = $ui.txtPuChat.Text.Trim(); $e = Get-EnlaceClaude $x
+    if (-not $x) { Remove-Item -LiteralPath $ArchivoChat -Force -ErrorAction SilentlyContinue; $ui.txtPuCualAyuda.Text = 'Borrado. Se abre Claude, sin elegir un chat.' }
+    elseif (-not $e) { $ui.txtPuCualAyuda.Text = 'Ese enlace no es de un chat ni de un proyecto de Claude. Tiene que empezar con https://claude.ai/chat/ o https://claude.ai/project/' }
+    else { try { [IO.File]::WriteAllText($ArchivoChat, "https://$e"); $ui.txtPuChat.Text = "https://$e"; $ui.txtPuCualAyuda.Text = 'Guardado. Desde ahora se abre ahí.' } catch { $ui.txtPuCualAyuda.Text = 'No se pudo guardar.' } }
+})
+$ui.btnPuCarpeta.Add_Click({ New-Item -ItemType Directory $CarpetaPuente -Force | Out-Null; if (-not $Prueba) { Start-Process explorer.exe "`"$CarpetaPuente`"" } })
+$ui.btnPuRespuesta.Add_Click({
+    $f = $Ses.Puente.Ultima; $t = ''; if ($f -and (Test-Path -LiteralPath $f)) { try { $t = [IO.File]::ReadAllText($f) } catch { } }
+    $ui.txtPuRespuesta.Text = if ($t -and (Set-Portapapeles $t)) { 'Copiada. Pegala en el chat con Ctrl + V.' } else { 'No se pudo copiar. Está en la carpeta, en «respuestas».' }; $ui.txtPuRespuesta.Visibility = 'Visible'
+})
+$ui.btnPuPegar.Add_Click({
+    $ui.txtPuPegarMal.Visibility = 'Collapsed'
+    try { [void]$Ses.PuenteDejar('pegado', $ui.txtPuPegar.Text); $ui.txtPuPegar.Text = '' } catch { $ui.txtPuPegarMal.Text = $_.Exception.GetBaseException().Message; $ui.txtPuPegarMal.Visibility = 'Visible' }
+})
+$ui.cbPuLista.Add_SelectionChanged({ $g = $ui.cbPuLista.SelectedItem; $ui.txtPuLista.Text = if ($g) { $g.Detalle } else { '' } })
+$ui.btnPuLista.Add_Click({
+    $g = $ui.cbPuLista.SelectedItem; if (-not $g) { return }
+    if ($script:PuAbierta) { try { [void]$Ses.PuenteDejar($g.Archivo, $g.Texto); $ui.pgPuente.ScrollToHome() } catch { $script:PuMal = $_.Exception.GetBaseException().Message; Show-Puente } } else { Start-Puente $g.Archivo $g.Texto }
+})
 
 # --- Códigos de falla ---------------------------------------------------------------------------------------
 # De la pieza al código: abre «Códigos de falla» parado en ese
