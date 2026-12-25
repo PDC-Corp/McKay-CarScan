@@ -1933,6 +1933,7 @@ function Invoke-Lectura([string]$Que, [string]$Nombre) {
     Update-Historial
 }
 $ui.btnLecJuntar.Add_Click({
+    if (-not @([McKayCarScan.Lecturas]::Todas() | Where-Object { -not $_.EsVirtual }).Count) { Show-AvisoHist 'Todavía no hay lecturas de autos de verdad para juntar.' $false; return }
     try {
         $n = 0; $script:Juntado = [McKayCarScan.Lecturas]::Juntar((Split-Path ([McKayCarScan.Lecturas]::Carpeta) -Parent), [ref]$n)
         Show-AvisoHist "Listo: $(if ($n -eq 1) { 'la lectura quedó' } else { "las $n quedaron" }) en «$([IO.Path]::GetFileName($script:Juntado))», en Documentos, McKay CarScan. Adjuntá ese archivo." $true
