@@ -47,7 +47,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Avisos.cs` | Avisos del auto revisado: campañas de la marca por el chasis (`app/datos/campanas.tsv`) y mala fama del modelo. |
 | `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
-| `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 200 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`. |
+| `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 546 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`; 346 explicaciones salen de `herramientas/codigos_mas.py`, que se corre después. |
 | `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
 | `ci/Probar.ps1` | Todas las pruebas (ver más abajo). |
 
@@ -113,9 +113,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
 ## 0.4.0 — Reconoce el modelo (rama `modelos-0.4`)
 - **Cómo reconoce el auto:**
   1. Si ya elegiste el modelo de ese auto, usa tu elección. Se guarda por VIN, o por patente si el auto no da el VIN, en `%LOCALAPPDATA%\McKayCarScan\autos.tsv`.
-  2. Si no, lo busca por el VIN en `app/datos/modelos.tsv`. Ese archivo tiene 28 patrones con fuente: Toyota (Hilux, SW4, Corolla, Corolla Cross, Etios, Yaris), VW (Polo, Virtus, Amarok; además Gol Trend, Fox, Vento, T-Cross y Taos marcados como "probable") y la Ranger 2024+.
+  2. Si no, lo busca por el VIN en `app/datos/modelos.tsv`. Ese archivo tiene 668 patrones con fuente, para 182 modelos. Los primeros 67 se cargaron a mano; los demás salen de `herramientas/autos/chasis.py` y son todos «probable».
   3. Si no lo encuentra, no inventa nada: muestra el botón "Elegir el modelo".
-- **Motor:** sale de `app/datos/motores.tsv`, que tiene 251 motores de 72 modelos. Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
+- **Motor:** sale de `app/datos/motores.tsv`, que tiene 683 motores de 220 modelos (los últimos 101 modelos salen de `herramientas/autos/motores_arca.py`). Se filtra por año, combustible y cilindros. Si quedan varios posibles, los muestra todos y no elige uno al azar.
 - **Cilindros:**
   - Si el motor los informa (modo 06), usa ese dato.
   - Si no, los toma del modelo, siempre que todos los motores posibles tengan la misma cantidad.
@@ -324,4 +324,10 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **`app/core/Lecturas.cs`:** la carpeta (`Documentos\McKay CarScan\Lecturas`), los nombres, leer el principio de cada archivo, `Juntar` (un .zip con `LISTA.txt`), `Borrar` y `Traer` (la primera vez copia las del Escritorio y las del historial; marca en `lecturas-traidas.txt`).
   - **Una sola por auto y por conexión:** `Sesion.GuardarEn` escribe siempre el mismo archivo. La de la revisión se guarda sola (`GuardarSola`, solo autos de verdad); «Leer todo y guardar», los km, el airbag, la batería y la vuelta la completan. También queda si la revisión se corta o el auto no contesta.
   - **Pantalla:** pestaña en Historial (`tabHistLecturas`, `Update-Lecturas`, `Invoke-Lectura`). Las de autos virtuales se ven, pero no van en el archivo para mandar.
+- **0.18.0 — Más autos y más códigos (rama `diseno-2`):** pedido por Juan antes de salir a leer varios autos.
+  - **Chasis (`herramientas/autos/chasis.py`):** 601 reglas nuevas, todas «probable»: la app pregunta «¿es este?». Salen de listados oficiales argentinos con marca, modelo y chasis (Ministerio de Seguridad, Ciudad de Buenos Aires, bienes del Estado), de fallos y diarios oficiales publicados, y de la base de chasis de NHTSA. Se copió solo el principio del chasis. **No reconoce por chasis:** los Chery, JAC, BYD y Haval, BMW Serie 3 y X3, C4 Cactus y Lounge, Commander, Territory y Kuga, entre otros: no se encontraron ejemplos suficientes. Las lecturas de Juan sirven para confirmar o corregir cada regla.
+  - **Motores (`herramientas/autos/motores_arca.py`):** 101 modelos. La versión y los años tienen que estar en `arca.tsv`; si no, la fila no entra. Si a un modelo le falta alguna versión que no se puede asegurar, queda afuera entero, para no afirmar cilindros de más o de menos.
+  - **Modelos sin motores:** `Modelos.SumarSinMotores` los suma igual a la lista para elegir a mano (salen de `modelos.tsv` y `cual-es.tsv`).
+  - **Fotos:** 213 de las 230 que tenían «~» ya tienen los años de esa forma (`FORMA`, en `reglas_ci.py`). Un modelo sin regla en `disenos-ci.tsv` usa la imagen de años más cercanos (`Imagenes.MasCercana`), y si no es de esos años dice «otra versión». Ducato, Boxer y Jumper: hasta 2017 acá se vendió la hecha en Brasil, con la forma vieja.
+  - **Códigos (`herramientas/codigos_mas.py`):** 346 explicaciones nuevas. Tres clases: gemelos de uno que ya estaba (otro cilindro o banco), eléctricos (las causas salen de la norma) y redactados, contrastados con varias páginas. El programa explica cuál es cuál.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

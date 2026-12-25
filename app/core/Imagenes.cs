@@ -159,7 +159,11 @@ namespace McKayCarScan
         public static string DelModelo(string marca, string modelo, int anio, string carroceria)
         {
             string id = DeLasReglas(marca, modelo, anio, carroceria);
-            if (id.Length == 0) { var m = Modelos.MotoresDe(marca, modelo); return m.Count == 0 ? "" : Silueta(string.IsNullOrEmpty(carroceria) ? m[0].Carroceria : carroceria); }
+            if (id.Length == 0)
+            {
+                id = MasCercana(marca, modelo, anio, carroceria); if (id.Length > 0) return id;
+                string c = string.IsNullOrEmpty(carroceria) ? Modelos.CarroceriaDe(marca, modelo) : carroceria; return c.Length == 0 ? "" : Silueta(c);
+            }
             if (Parecido(id, marca, modelo, anio, carroceria) != "parecido") return id;
             // Sin el año, sirve cualquier imagen de ese mismo modelo: la más nueva
             AutoImagen propia = null;
@@ -167,6 +171,20 @@ namespace McKayCarScan
             if (propia != null) return propia.Id;
             string s = Silueta(string.IsNullOrEmpty(carroceria) ? Buscar(id).EsCarroceria : carroceria);
             return s.Length > 0 ? s : id;
+        }
+
+        // Un modelo sin reglas propias: de sus imágenes, la de años más cercanos (y de la misma forma, si hay). Sin el año, la más nueva
+        static string MasCercana(string marca, string modelo, int anio, string carroceria)
+        {
+            AutoImagen mejor = null; int menos = int.MaxValue;
+            foreach (var a in lista)
+            {
+                if (a.Oculta || a.EsDesde < 1900 || !string.Equals(a.EsMarca, marca, StringComparison.OrdinalIgnoreCase) || !string.Equals(a.EsModelo, modelo, StringComparison.OrdinalIgnoreCase)) continue;
+                int d = anio <= 0 ? 2200 - a.EsDesde : anio < a.EsDesde ? a.EsDesde - anio : anio > a.EsHasta ? anio - a.EsHasta : 0;
+                if (!string.IsNullOrEmpty(carroceria) && a.EsCarroceria != carroceria) d += 1000;
+                if (d < menos) { menos = d; mejor = a; }
+            }
+            return mejor == null ? "" : mejor.Id;
         }
 
         static string DeLasReglas(string marca, string modelo, int anio, string carroceria)

@@ -1,6 +1,5 @@
-0.17.0
-- Lecturas para pasar: la lectura de cada auto queda guardada sola en una carpeta, en Documentos, McKay CarScan, Lecturas. Un archivo por auto, con su nombre y la fecha.
-- Se ven en Historial, «Lecturas para pasar». Dice cuáles están completas y a cuáles les faltan los km del tablero.
-- «Juntar todas en un archivo» arma uno solo con todas, para mandarlas de una vez.
-- «Leer todo y guardar» completa esa misma lectura. Las que habían quedado en el Escritorio se copian solas la primera vez.
-- Si la lectura se corta o el auto no contesta, también queda guardada, para ver qué pasó.
+0.18.0
+- Reconoce muchos más autos por el chasis: 182 modelos (antes 30). En los nuevos pregunta «¿es este?», porque salen de listados y no de la marca.
+- Ahora se puede elegir a mano entre 272 modelos (antes 120). Se sumaron los motores de 101, con los años de la lista de ARCA.
+- Si la foto no es de los años de ese auto, lo dice.
+- Más códigos explicados en criollo: 546 (antes 200), cada uno con sus causas, qué se nota y qué decirle al mecánico.

@@ -40,11 +40,12 @@ namespace McKayCarScan
         class Patron { public string Wmi, Marca, Modelo, Carroceria, Anios; public bool Probable; public List<int[]> Tramos = new List<int[]>(); public List<string> Valores = new List<string>(); }
         static readonly List<Patron> patrones = new List<Patron>();
         static readonly List<MotorModelo> motores = new List<MotorModelo>();
+        static readonly List<string[]> sinMotores = new List<string[]>();      // marca, modelo, carrocería: se reconocen o tienen imagen, pero no están cargados sus motores
         public static string ArchivoElegidos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "autos.tsv");
 
         public static void Cargar(string carpeta)
         {
-            patrones.Clear(); motores.Clear();
+            patrones.Clear(); motores.Clear(); sinMotores.Clear();
             string f = Path.Combine(carpeta, "modelos.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -75,20 +76,41 @@ namespace McKayCarScan
                     int c; int.TryParse(p[5], out c);
                     motores.Add(new MotorModelo { Marca = p[0], Modelo = p[1], Anios = p[2], Nombre = p[3], Combustible = p[4], Cilindros = c, Disposicion = p[6], Turbo = p[7] == "si", Carroceria = p[8] });
                 }
+            foreach (var p in patrones) SumarSinMotores(p.Marca, p.Modelo, p.Carroceria);
+            f = Path.Combine(carpeta, "cual-es.tsv");
+            if (File.Exists(f))
+                foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 4 && !l.StartsWith("#") && p[0].StartsWith("ci-", StringComparison.Ordinal)) SumarSinMotores(p[1], p[2], p[3]); }
         }
 
-        public static int CantidadModelos { get { var h = new HashSet<string>(); foreach (var m in motores) h.Add(m.Marca + "|" + m.Modelo); foreach (var p in patrones) h.Add(p.Marca + "|" + p.Modelo); return h.Count; } }
+        static void SumarSinMotores(string marca, string modelo, string carroceria)
+        {
+            if (marca.Length == 0 || modelo.Length == 0) return;
+            foreach (var m in motores) if (m.Marca == marca && m.Modelo == modelo) return;
+            foreach (var x in sinMotores) if (x[0] == marca && x[1] == modelo) { if (x[2].Length == 0) x[2] = carroceria; return; }
+            sinMotores.Add(new[] { marca, modelo, carroceria });
+        }
+        // La forma de un modelo: la de sus motores o, si no están cargados, la que dice su imagen
+        public static string CarroceriaDe(string marca, string modelo)
+        {
+            foreach (var m in motores) if (string.Equals(m.Marca, marca, StringComparison.OrdinalIgnoreCase) && string.Equals(m.Modelo, modelo, StringComparison.OrdinalIgnoreCase)) return m.Carroceria;
+            foreach (var x in sinMotores) if (string.Equals(x[0], marca, StringComparison.OrdinalIgnoreCase) && string.Equals(x[1], modelo, StringComparison.OrdinalIgnoreCase)) return x[2];
+            return "";
+        }
+
+        public static int CantidadModelos { get { var h = new HashSet<string>(); foreach (var m in motores) h.Add(m.Marca + "|" + m.Modelo); foreach (var x in sinMotores) h.Add(x[0] + "|" + x[1]); return h.Count; } }
 
         public static List<string> Marcas()
         {
             var h = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
             foreach (var m in motores) h.Add(m.Marca);
+            foreach (var x in sinMotores) h.Add(x[0]);
             return new List<string>(h);
         }
         public static List<string> ModelosDe(string marca)
         {
             var h = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
             foreach (var m in motores) if (string.Equals(m.Marca, marca, StringComparison.OrdinalIgnoreCase)) h.Add(m.Modelo);
+            foreach (var x in sinMotores) if (string.Equals(x[0], marca, StringComparison.OrdinalIgnoreCase)) h.Add(x[1]);
             return new List<string>(h);
         }
         public static List<MotorModelo> MotoresDe(string marca, string modelo)
@@ -161,6 +183,7 @@ namespace McKayCarScan
                 }
             }
             if (cilindrosLeidos > 0) { a.Cilindros = cilindrosLeidos; a.ComoCilindros = "informados por el motor"; }
+            if (a.Carroceria.Length == 0 && a.Reconocido) a.Carroceria = CarroceriaDe(a.Marca, a.Modelo);
             if (a.Carroceria.Length == 0) a.Carroceria = "sedan";
             return a;
         }

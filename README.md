@@ -8,7 +8,8 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
 - **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda y Fiat, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
-- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
 - **Ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
 - **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.

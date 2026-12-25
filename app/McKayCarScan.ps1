@@ -860,7 +860,8 @@ function Save-Modelo([string]$Marca, [string]$Modelo, $Motor, [string]$Forma = '
     $rv = $script:Revision
     if (-not $rv -or $script:Tarea) { return }
     $motorTxt = if ($Motor) { $Motor.Texto } else { '' }
-    $carr = if ($Motor) { $Motor.Carroceria } elseif ($Carr) { $Carr } else { $m0 = @([McKayCarScan.Modelos]::MotoresDe($Marca, $Modelo)); if ($m0.Count) { $m0[0].Carroceria } else { 'sedan' } }
+    $carr = if ($Motor) { $Motor.Carroceria } elseif ($Carr) { $Carr } else { $m0 = @([McKayCarScan.Modelos]::MotoresDe($Marca, $Modelo)); if ($m0.Count) { $m0[0].Carroceria } else { [McKayCarScan.Modelos]::CarroceriaDe($Marca, $Modelo) } }
+    if (-not $carr) { $carr = 'sedan' }
     Save-Datos $false      # si la patente está escrita y sin agregar, el modelo se recuerda con ella
     [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr, $Forma)
     $ui.bxElegir.Visibility = 'Collapsed'
@@ -1835,7 +1836,7 @@ function Update-Autos {
         if ($script:CartasFaltan.Count) { $RelojCartas.Start() }
         $ui.txtAutosSub.Text = if (-not $n) { 'No hay ninguna imagen con ese nombre.' } elseif ($n -eq 1) { '1 auto. Tocalo para ver sus motores y de qué tiene mala fama.' } else { "$n autos. Tocá uno para ver sus motores y de qué tiene mala fama. Son ilustraciones, no fotos." }
         $falta = @([McKayCarScan.Catalogo]::SinImagenPropia())
-        $ui.txtSinImagen.Text = if ($filtra -or -not $falta.Count) { '' } else { "Todavía sin imagen de ese modelo ($($falta.Count)), se muestra una silueta: $($falta -join ', ')." }
+        $ui.txtSinImagen.Text = if ($filtra -or -not $falta.Count) { '' } else { "Todavía sin imagen de ese modelo ($($falta.Count)), se muestra una silueta$(if ($falta.Count -le 20) { ": $($falta -join ', ')" })." }
     }
     $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }
     $ui.btnAutosLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
@@ -2604,7 +2605,10 @@ try {
     Test-Que (@($rv.Codigos | Where-Object { $_.Codigo -eq 'P0130' }).Count -eq 1) 'Lee P0130 por K-line'
     Test-Que ($rv.FaltaLeer.Count -eq 0) "Se leyó todo lo importante $($rv.FaltaLeer -join ', ')"
     Test-Que ($rv.Vin -eq '9BD17140T95301234') 'Lee el VIN por K-line'
-    Test-Que (-not $rv.Auto.Reconocido -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Palio sin reconocer: pide elegirlo ($($ui.txtModeloComo.Text))"
+    Test-Que ($rv.Auto.Modelo -eq 'Palio' -and $ui.bxParece.Visibility -eq 'Visible' -and $ui.txtParece.Text -like 'Parece un *Palio*¿es este?') "El Palio lo reconoce por el principio del chasis, y pregunta: $($ui.txtParece.Text)"
+    # Con un chasis que no conoce
+    $rv.Vin = '9BD99940T95301234'; [void]$Ses.Completar('', '', ''); Show-Revision $rv; Wait-Ui 200
+    Test-Que (-not $rv.Auto.Reconocido -and $ui.bxParece.Visibility -ne 'Visible' -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Un chasis que no conoce: pide elegir el modelo ($($ui.txtModeloComo.Text))"
     Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.txtImagenDe.Text -like 'Es una silueta*' -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
     $ui.ccAuto.BringIntoView(); Save-Captura '6f1-silueta'; $ui.pgRevisar.ScrollToHome()
     $so = @($ui.icPiezas.ItemsSource)[0]
@@ -2958,7 +2962,7 @@ try {
     Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $true } else { $tonos.Count -gt 30 })) "Y se dibujan ($($tonos.Count) colores distintos)"
     $total = @($ui.icAutos.ItemsSource).Count
     Test-Que ($total -eq [McKayCarScan.Imagenes]::Visibles.Count -and ($total -eq 37 -or -not @($ui.icAutos.ItemsSource | Where-Object { $_.Id -notlike 'ci-*' }).Count) -and $ui.txtAutosSub.Text -like "$total autos.*") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
-    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { -not $ui.txtSinImagen.Text } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
+    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $ui.txtSinImagen.Text -like '*(1), se muestra una silueta: Volkswagen Polo Classic.' } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
     $ui.svFotos.ScrollToVerticalOffset(0); Save-Captura '20-autos'
     $ui.svFotos.ScrollToVerticalOffset(1500); Save-Captura '20a-autos-abajo'; $ui.svFotos.ScrollToVerticalOffset(0)
     $ui.txtAutosBuscar.Text = 'hilux'; Wait-Ui 700

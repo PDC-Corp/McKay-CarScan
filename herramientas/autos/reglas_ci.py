@@ -742,6 +742,155 @@ Volkswagen Touareg 2012|suv
 Volvo XC60 2012|suv""".split('\n'):
     n,c=l.split('|'); ma=next(x for x in ('Mercedes-Benz',n.split(' ')[0]) if n.startswith(x)); mo=n[len(ma)+1:-5].replace(' sedan',''); i=_id(n)
     ES[i]=[ma,mo,c,'~'+OTRO_ANIO.get(n,n[-4:]),'con baúl' if n in ('Chevrolet Sonic sedan 2014','Peugeot 306 sedan 2001','Nissan Tiida sedan 2010') else '']; NOMBRE[i]=n; SOLO_GALERIA.append(i)
+# Años de esa forma, de las que se pueden asegurar. Las demás siguen con «~»: la app las muestra como «otra versión», salvo que el año sea justo ese.
+# Ducato, Boxer y Jumper: hasta 2017 acá se vendió la hecha en Brasil, con la forma vieja; la de 2010 es la europea y queda sin años.
+FORMA='''Audi A1|2012:2011-2018;2020:2019-2026
+Audi A6|2012:2012-2018
+Audi Q2|2018:2017-2026
+Audi Q3|2014:2012-2018;2021:2020-2025
+Audi Q7|2010:2006-2015
+BMW Serie 2|2016:2015-2021
+BMW Serie 5|2012:2010-2016
+BMW X5|2010:2007-2013;2016:2014-2018
+BMW X6|2012:2008-2014
+BYD Dolphin Mini|2025:2025-2026
+BYD Yuan Pro|2025:2025-2026
+Chery QQ|2012:2010-2014
+Chery Tiggo|2012:2008-2016
+Chery Tiggo 2|2019:2018-2020
+Chery Tiggo 3|2018:2016-2022
+Chery Tiggo 4|2021:2020-2025
+Chery Tiggo 8|2023:2023-2024
+Chevrolet Astra sedan|2008:2003-2012
+Chevrolet Aveo|2010:2008-2014
+Chevrolet Blazer|2008:2001-2011
+Chevrolet Cobalt|2014:2012-2015
+Chevrolet Equinox|2019:2018-2021;2024:2022-2024
+Chevrolet Silverado|2023:2022-2026
+Chevrolet Sonic|2013:2012-2017
+Chevrolet Sonic sedan|2014:2012-2017
+Chevrolet Spark|2012:2010-2015
+Chevrolet Trailblazer|2015:2013-2016;2019:2017-2023
+Chevrolet Vectra|2008:2006-2009
+Chevrolet Zafira|2005:2001-2012
+Chrysler PT Cruiser|2006:2006-2010
+Citroën Basalt|2025:2024-2026
+Citroën C-Elysée|2017:2017-2019
+Citroën C3 Picasso|2012:2011-2016
+Citroën C4 Aircross|2014:2012-2016
+Citroën Jumper|2019:2017-2024
+Citroën Jumpy|2019:2017-2023
+Citroën Xsara|2003:2001-2005
+Dodge Journey|2012:2009-2019
+Fiat 500|2012:2008-2015
+Fiat 500X|2017:2017-2018
+Fiat 600|2025:2025-2026
+Fiat Bravo|2012:2012-2015
+Fiat Ducato|2005:2003-2017;2020:2018-2026
+Fiat Fiorino|2016:2014-2021;2023:2022-2026
+Fiat Idea|2010:2005-2010
+Fiat Qubo|2013:2011-2016
+Fiat Tipo|2018:2017-2019
+Fiat Titano|2025:2025-2026
+Ford Courier|2008:2001-2011
+Ford F-100|2003:2001-2006
+Ford F-150|2018:2018-2020;2023:2021-2023
+Ford F-150 Raptor|2018:2017-2020
+Ford Mustang|2018:2018-2023
+Ford S-Max|2010:2007-2014
+Ford Transit|2010:2007-2013;2016:2014-2025
+Haval H6|2022:2021-2025
+Haval Jolion|2023:2022-2025
+Honda Accord|2010:2008-2012;2015:2013-2017
+Honda City|2010:2009-2013;2015:2014-2021;2023:2022-2025
+Honda CR-V|2004:2002-2006;2009:2007-2011;2014:2012-2014;2016:2015-2017;2019:2018-2022;2023:2023-2026
+Honda ZR-V|2024:2023-2026
+Hyundai Accent|2010:2006-2011
+Hyundai Creta|2018:2016-2021;2023:2022-2024
+Hyundai Elantra|2013:2011-2015
+Hyundai H-1|2012:2008-2018
+Hyundai Santa Fe|2007:2006-2009;2010:2010-2012;2015:2013-2018;2020:2019-2020
+Hyundai Tucson|2008:2004-2009;2013:2010-2015;2018:2016-2018;2020:2019-2021;2023:2022-2024
+Hyundai Veloster|2013:2012-2017
+Hyundai i30|2011:2008-2012
+Jeep Cherokee|2015:2014-2018
+Jeep Gladiator|2022:2020-2023
+Jeep Grand Cherokee|2008:2005-2010;2014:2014-2016;2020:2017-2021
+Jeep Patriot|2010:2008-2010
+Jeep Wrangler|2012:2007-2017;2020:2018-2023
+JAC S2|2019:2018-2021
+Kia Carnival|2010:2006-2014
+Kia Cerato|2012:2009-2012;2016:2017-2018;2020:2019-2022
+Kia Picanto|2008:2008-2010;2012:2011-2016;2018:2017-2020
+Kia Rio|2015:2012-2017;2019:2018-2020
+Kia Seltos|2022:2020-2022
+Kia Sorento|2008:2003-2009;2012:2010-2012;2017:2015-2020;2022:2021-2023
+Kia Soul|2012:2009-2013
+Kia Sportage|2008:2005-2010;2013:2011-2015;2018:2016-2021;2023:2022-2025
+Mercedes-Benz Clase A|2015:2013-2018;2020:2019-2022
+Mercedes-Benz Clase B|2010:2006-2011;2015:2012-2018
+Mercedes-Benz Clase C|2003:2001-2006;2008:2007-2010;2012:2011-2013;2017:2014-2021;2023:2022-2026
+Mercedes-Benz Clase E|2012:2009-2012
+Mercedes-Benz GLA|2016:2014-2019;2022:2020-2023
+Mercedes-Benz GLC|2018:2016-2019;2023:2023-2026
+Mercedes-Benz GLK|2012:2008-2015
+Mercedes-Benz Sprinter|2005:2001-2011;2010:2012-2013;2016:2014-2018;2020:2019-2025
+Mercedes-Benz Vito|2017:2015-2023
+Mitsubishi L200|2003:2001-2006;2012:2007-2014;2016:2015-2018;2019:2019-2023
+Mitsubishi Lancer|2010:2008-2015
+Mitsubishi Outlander|2010:2010-2012
+Nissan Murano|2010:2009-2014
+Nissan Note|2016:2015-2020
+Nissan Pathfinder|2008:2005-2012
+Nissan Tiida|2010:2007-2015
+Nissan Tiida sedan|2010:2007-2015
+Nissan X-Trail|2006:2002-2007;2012:2008-2014;2017:2018-2022;2023:2023-2026
+Peugeot 301|2016:2017-2019
+Peugeot 406|2002:2001-2005
+Peugeot 407|2007:2005-2011
+Peugeot 508|2014:2015-2018
+Peugeot Boxer|2005:2001-2016;2018:2017-2026
+Peugeot Expert|2019:2017-2023
+Ram 1500|2014:2013-2018;2021:2019-2024
+Ram 2500|2014:2013-2018;2020:2019-2024
+Ram Rampage|2024:2024-2026
+Renault Arkana|2025:2024-2026
+Renault Boreal|2026:2025-2026
+Renault Captur|2018:2016-2024
+Renault Kardian|2024:2024-2026
+Renault Koleos|2012:2012-2015;2018:2017-2022
+Renault Laguna|2005:2005-2007;2010:2008-2012
+Renault Latitude|2012:2011-2014
+Renault Master|2005:2004-2012;2016:2013-2019;2023:2020-2025
+Renault Symbol|2010:2008-2013
+Renault Trafic|2008:2007-2013
+Seat Córdoba|2006:2003-2009
+Seat Ibiza|2008:2003-2008
+Subaru Forester|2012:2013-2018
+Subaru Impreza|2010:2008-2011
+Subaru XV|2014:2012-2017
+Suzuki Fun|2006:2006-2011
+Suzuki Grand Vitara|2010:2006-2015
+Suzuki Jimny|2010:2013-2018;2020:2019-2026
+Suzuki Swift|2010:2005-2011;2019:2018-2022
+Toyota C-HR|2020:2018-2023
+Toyota Hiace|2021:2020-2026
+Toyota Innova|2018:2016-2020
+Toyota Land Cruiser Prado|2012:2010-2013;2020:2018-2023
+Toyota Prius|2018:2016-2018
+Toyota RAV4|2005:2001-2005;2010:2009-2012;2014:2013-2015;2016:2016-2018;2021:2019-2025
+Volkswagen CrossFox|2012:2010-2014
+Volkswagen New Beetle|2006:2006-2010
+Volkswagen Passat CC|2010:2008-2012
+Volkswagen Sharan|2008:2001-2010
+Volkswagen Tera|2025:2025-2026
+Volkswagen The Beetle|2014:2012-2019
+Volkswagen Touareg|2012:2011-2014
+Volvo XC60|2012:2009-2013'''
+for l in FORMA.split('\n'):
+    n,r=l.split('|')
+    for q in r.split(';'):
+        y,a=q.split(':'); i=_id(n+' '+y); assert i in SOLO_GALERIA,i; ES[i][3]=a
 # Las 37 imágenes de antes (modelos 3D de otras páginas) no se muestran más cuando están las de Carimagery: en el lugar de cada una va esta
 REEMPLAZOS=dict(x.split('=') for x in '''sedan-chico-clasico=chevrolet-corsa-sedan-2008 sedan-chico=renault-logan-2010 sedan-mediano=toyota-corolla-2016 sedan-corolla=toyota-corolla-2010 sedan-grande=volkswagen-passat-2017
 sedan-vento=volkswagen-vento-2020 sedan-cruze=chevrolet-cruze-2018 sedan-etios=toyota-etios-2015 sedan-c4-lounge=citroen-c4-lounge-2015 auto5-mini=volkswagen-up-2019 auto5-chico=peugeot-208-2022 auto5-mediano=peugeot-308-2012
