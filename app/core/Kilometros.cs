@@ -174,6 +174,8 @@ namespace McKayCarScan
             else SoloTablero(rv, j, tablero, anotado);
 
             if (rv.KmTablero.Trim().Length > 0 && double.IsNaN(anotado)) j.Avisos.Add("No se entendió lo que anotaste en km: escribí solo el número.");
+            // Lo que todavía no se confirmó en esta marca, con lo que hay que tener en cuenta
+            foreach (var k in lecturas) if (k.Certeza == "dudoso" && k.Nota.Length > 0 && k.Lugar != "red") j.Avisos.Add(k.Nombre + ", a probar: " + char.ToLowerInvariant(k.Nota[0]) + k.Nota.Substring(1) + ".");
             if (rv.KmSinLeer.Count > 0) j.Avisos.Add("No llegaron bien los km " + ListaLugares(rv.KmSinLeer) + ": repetí la revisión.");
             if (anotadoEnMillas && j.Resultado != "revisar") j.Avisos.Add("Se tomó como si el tablero estuviera en millas. Mirá si dice «km» o «mi».");
             if (tablero != null && !double.IsNaN(anotado) && !Igual(tablero.Km, anotado) && !anotadoEnMillas && j.Resultado != "revisar")
@@ -255,7 +257,7 @@ namespace McKayCarScan
             }
             return false;
         }
-        public static bool OtroChasis(Revision rv, ModuloLeido m) { return m.Vin.Length == 17 && rv.Vin.Length == 17 && !m.VinDudoso && !rv.VinDudoso && m.Vin != rv.Vin; }
+        public static bool OtroChasis(Revision rv, ModuloLeido m) { return m.Vin.Length == 17 && rv.Vin.Length == 17 && !m.VinDudoso && !rv.VinDudoso && !rv.VinEscrito && m.Vin != rv.Vin; }
 
         // No se sabe qué marca el tablero: se comparan entre ellas
         static void SinTablero(Revision rv, JuicioKm j, List<KmLeido> l)
@@ -299,6 +301,8 @@ namespace McKayCarScan
             var uso = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "ultimouso" && !k.Dudoso && !k.Descartado; });
             if (uso != null) { Poner(j, "nosesabe", "info", "El auto tiene más de " + N(uso.Km), "Los frenos anotaron " + N(uso.Km) + " la última vez que se limpiaron solos. El tablero tiene que marcar eso o más: anotalo para comparar.", "probable", "Falta anotar los km del tablero para comparar."); return; }
             string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
+            // Todavía no se le preguntó a nadie: no se puede decir que el auto no los informe
+            if (rv.NoSeSabiaQueEra) { Poner(j, "nosesabe", "info", "Falta preguntarle los km", rv.EsRegistro ? "Cuando se guardó esta lectura no se sabía qué auto era, y sin eso la app no sabe cómo preguntárselos." : Obd.NoSeSabeLaMarca + " Mientras tanto, mirá el tablero.", "sindato", Obd.NoSeSabeLaMarca); return; }
             Poner(j, "nosesabe", "info", "Este auto no informa los km", por + " Es común. Preguntalos y mirá el tablero.", "sindato", por);
         }
     }

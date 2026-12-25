@@ -235,15 +235,15 @@ namespace McKayCarScan
             foreach (var m in Preguntar(p, "0900", "la lista", false, null, "")) if (m.Datos.Length >= 6) DelMapa(m.Datos, m.Datos.Length >= 7 && !elm.EsCan ? 3 : 2, 0, tiene);
             if (!tiene.Contains(0x02)) tiene.Add(0x02);
             tiene.RemoveAll(delegate(int x) { return x % 0x20 == 0; }); tiene.Sort();
-            bool chasis = false;
+            bool chasis = false, blanco = false;
             for (int i = 0; i < tiene.Count; i++)
             {
                 avisar("Leyendo la identificación del auto (" + (i + 1) + " de " + tiene.Count + ")...", 46 + i * 5 / tiene.Count);
                 string n = tiene[i] == 0x02 ? "el número de chasis" : tiene[i] == 0x04 ? "la versión del programa" : tiene[i] == 0x06 ? "la verificación del programa" : tiene[i] == 0x08 || tiene[i] == 0x0B ? "los contadores de uso" : "el dato " + tiene[i].ToString("X2");
-                bool hubo = Preguntar(p, "09" + tiene[i].ToString("X2"), n, false, null, "").Count > 0;
-                if (tiene[i] == 0x02) chasis = hubo;
+                var hubo = Preguntar(p, "09" + tiene[i].ToString("X2"), n, false, null, "");
+                if (tiene[i] == 0x02) { chasis = TextoModo9(hubo, 0x02).Length > 0; blanco = hubo.Count > 0 && !chasis; }
             }
-            Cerrar(p, chasis ? "Número de chasis, programa del motor y contadores." : "El auto no informa el número de chasis por acá: pasa en autos viejos.");
+            Cerrar(p, chasis ? "Número de chasis, programa del motor y contadores." : blanco ? "Programa del motor y contadores. El número de chasis está en blanco: la computadora no lo tiene cargado." : "El auto no informa el número de chasis por acá: pasa en autos viejos.");
         }
 
         class AQuien { public string Nombre, Pide, Contesta; public bool DeLaMarca; }
@@ -464,7 +464,7 @@ namespace McKayCarScan
             {
                 r("Fecha: " + rv.Fecha.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + (rv.EsSimulado ? " · AUTO VIRTUAL, datos simulados" : ""));
                 r("Auto: " + (rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim() + " (modelo sin reconocer)"));
-                r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinDudoso ? " (dudoso)" : ""));
+                r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinEscrito ? " (lo escribió la persona: el auto no lo dio)" : "") + (rv.VinDudoso ? " (dudoso)" : ""));
                 r("Modelo y motor: " + (rv.Auto.Reconocido ? rv.Auto.Marca + " " + rv.Auto.Modelo + " (" + (rv.Auto.Como == "elegido por vos" ? "lo confirmó la persona" : rv.Auto.Como == "por el VIN" ? "por el chasis" : "por el chasis, sin confirmar") + ")" : "sin confirmar") + " · motor: " + (rv.Auto.Motor.Length > 0 ? rv.Auto.Motor : rv.Auto.MotoresPosibles.Count > 0 ? "sin confirmar, puede ser " + string.Join(" / ", rv.Auto.MotoresPosibles.ToArray()) : "sin confirmar"));
                 r("Usa (lo dice la persona): " + (rv.Usa.Length > 0 ? rv.Usa : "no lo dijo"));
                 r("Km del tablero (los anota la persona): " + (rv.KmTablero.Length > 0 ? rv.KmTablero : "no los anotó"));

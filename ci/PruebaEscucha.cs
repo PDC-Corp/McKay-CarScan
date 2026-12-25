@@ -212,6 +212,32 @@ namespace McKayCarScan
             Ver(ModulosDb.KmDe("toyota").Exists(delegate(DatoKm k) { return k.Pedido == "2128" && k.DesdeAnio == 2010; }), "Toyota 2128 sin año");
         }
 
+        // El Palio de 2017 que se leyó con la 0.17: motor apagado, chasis en blanco y la mezcla dando cualquier cosa
+        static void PalioReal()
+        {
+            string antes = Modelos.ArchivoElegidos, f = Path.GetTempFileName(); Modelos.ArchivoElegidos = f; Modelos.OlvidarElegidosDeRegistro();
+            try
+            {
+                var s = new Sesion(); s.Conectar("registro", Path.Combine(Datos, "fiat-palio-2017.txt")).Esperar(60000); s.Revisar("", "", "").Esperar(60000); var rv = s.Ultima;
+                var c = rv.Lectura.Paso("chasis"); Ver(rv.Vin == "" && c.Estado == "noinforma" && c.Detalle.Contains("en blanco") && rv.Lectura.Nivel == "ok", "Palio real: chasis " + c.Estado + " " + c.Detalle);
+                Ver(!rv.Instantaneos.Exists(delegate(ValorPid v) { return v.Pid == 0x06 || v.Pid == 0x07; }) && rv.Instantaneos.Exists(delegate(ValorPid v) { return v.Pid == 0x05; }), "Palio real: muestra la mezcla con el motor apagado");
+                Ver(rv.Km.Titulo == "Falta preguntarle los km" && rv.Lectura.Paso("km").Detalle.StartsWith("Cuando se guardó no se sabía", StringComparison.Ordinal), "Palio real: " + rv.Km.Titulo + " · " + rv.Lectura.Paso("km").Detalle);
+                Ver(s.PonerChasis("9bd 196-27OhI123456") && rv.Vin == "9BD196270H1123456" && rv.VinEscrito, "chasis de la cédula: " + rv.Vin); s.Completar("", "", "");
+                Ver(rv.Auto.Titulo == "Fiat Palio 2017" && rv.Familia == "fiat" && !s.FaltaPreguntar, "Palio por la cédula: " + rv.Auto.Titulo);
+                Ver(Sesion.ResumenDe(rv, null).Contains("Chasis: 9BD196270H0000000 (lo escribió la persona"), "el chasis escrito sale tapado en el archivo");
+                foreach (var x in new[] { "123", "", "9BD196270H11234567" }) Ver(!s.PonerChasis(x), "un chasis de " + x.Length + " letras no sirve");
+                s.Revisar("", "", "").Esperar(60000); Ver(s.Ultima.Vin == "9BD196270H1123456" && s.Ultima.VinEscrito, "al revisar de nuevo sigue siendo ese auto"); s.Desconectar();
+            }
+            finally { Modelos.ArchivoElegidos = antes; Modelos.OlvidarElegidosDeRegistro(); File.Delete(f); }
+            // Nunca pisa el chasis que dio el auto
+            var v2 = new Sesion(); v2.Conectar("virtual", "sano").Esperar(60000); v2.Revisar("", "", "").Esperar(60000); Ver(!v2.PonerChasis("9BD196270H1123456") && v2.Ultima.Vin == "9BWAB45U8FT012345", "el chasis escrito pisó el del auto"); v2.Desconectar();
+            foreach (var x in new[] { "936CLYFZ0GB012345|Peugeot|2016|1.5", "935SLYFZ0GB012345|Citroën|2016|1.5", "935SLN6A0GB012345|Citroën|2016|" })
+            { var p = x.Split('|'); var a = Modelos.Reconocer(p[0], "", p[1], p[2], "nafta", 0); Ver(p[3].Length > 0 ? a.Motor.StartsWith(p[3], StringComparison.Ordinal) && a.MotoresPosibles.Count == 1 : a.Motor == "" && a.MotoresPosibles.Count > 1, "motor por el chasis " + p[0].Substring(0, 9) + ": «" + a.Motor + "» de " + a.MotoresPosibles.Count); }
+            var off = new ContextoVivo { Rpm = 0, Temp = 38 }; var on = new ContextoVivo { Rpm = 800, Temp = 90 };
+            Ver(Vivo.Juzgar(0x06, -100, null, off).Sin && Vivo.Juzgar(0x07, 71, null, off).Sin && Vivo.Juzgar(0x04, 100, null, off).Sin && !Vivo.Juzgar(0x06, 2, null, on).Sin && !Vivo.Juzgar(0x05, 38, null, off).Sin && !Vivo.Juzgar(0x06, 2, null, new ContextoVivo()).Sin, "datos en vivo con el motor apagado");
+        }
+        public static string Datos = "";      // la carpeta ci\datos
+
         // carpeta: donde se pueden dejar archivos. Vacío = todo bien
         public static string Todo(string carpeta)
         {
@@ -219,7 +245,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, OtrasMarcas })
+                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

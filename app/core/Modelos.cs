@@ -167,6 +167,9 @@ namespace McKayCarScan
                     if (cilindrosLeidos > 0 && m.Cilindros != cilindrosLeidos) continue;
                     cand.Add(m);
                 }
+                // En los Peugeot y Citroën hechos en Brasil, las letras 6 a 8 del chasis dicen el motor. YFZ es el 1.5 (visto en un 208 de 2016)
+                if (vin != null && vin.Length == 17 && (vin.StartsWith("936", StringComparison.OrdinalIgnoreCase) || vin.StartsWith("935", StringComparison.OrdinalIgnoreCase)) && string.Equals(vin.Substring(5, 3), "YFZ", StringComparison.OrdinalIgnoreCase))
+                    { var solo = cand.FindAll(delegate(MotorModelo m) { return m.Nombre.StartsWith("1.5", StringComparison.Ordinal); }); if (solo.Count > 0) cand = solo; }
                 if (a.Motor.Length > 0)
                 {
                     foreach (var m in MotoresDe(a.Marca, a.Modelo)) if (m.Texto == a.Motor || m.Nombre == a.Motor) { cand.Clear(); cand.Add(m); break; }

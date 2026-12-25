@@ -455,7 +455,7 @@ function Reset-TarjetaRegistro {
     $ui.txtRegistroTitulo.Text = if ($con) { 'Guardar la lectura de este auto' } else { '¿Algo no anduvo? Guardá lo que pasó' }
     $ui.txtRegistroTexto.Text = if ($con) { 'Le pregunta al auto todo lo que se puede leer y lo guarda en un archivo, en Historial, «Lecturas para pasar». Después lo abrís sin el auto, o se lo pasás a alguien para que lo revise. Tarda unos 3 minutos, con el auto parado. No lleva la patente, y el final del número de chasis va tapado.' } else { 'La app grabó todo lo que habló con el adaptador. Guardalo en un archivo y pasalo, así se ve qué falló. No lleva la patente, y el final del número de chasis va tapado.' }
     $ui.btnLeerCompleto.Visibility = if ($con) { 'Visible' } else { 'Collapsed' }; $ui.btnRegistroGuardar.Content = if ($con) { 'Guardar solo lo leído hasta ahora' } else { 'Guardar el archivo' }
-    foreach ($x in 'txtRegistroEstado', 'bxGuardado', 'bxOtraVez', 'btnRegistroMostrar', 'bxCompleto', 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Collapsed' }
+    foreach ($x in 'txtRegistroEstado', 'bxGuardado', 'bxOtraVez', 'bxKmAntes', 'btnRegistroMostrar', 'bxCompleto', 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Collapsed' }
 }
 # Si salió bien, un cartel verde grande; si no, en rojo qué pasó
 $script:GuardadoEn = $null
@@ -492,7 +492,7 @@ function Show-Completo($c) {
 function Start-Completo {
     if ($script:Tarea -or $script:TareaManejo -or -not $Ses.Obd -or $Ses.Obd.EsRegistro) { return }
     Stop-Vivo
-    foreach ($x in 'txtRegistroEstado', 'bxGuardado', 'bxOtraVez', 'btnRegistroMostrar', 'bxCompleto', 'btnLeerCompleto', 'btnRegistroGuardar') { $ui[$x].Visibility = 'Collapsed' }
+    foreach ($x in 'txtRegistroEstado', 'bxGuardado', 'bxOtraVez', 'bxKmAntes', 'btnRegistroMostrar', 'bxCompleto', 'btnLeerCompleto', 'btnRegistroGuardar') { $ui[$x].Visibility = 'Collapsed' }
     foreach ($x in 'spCompleto', 'btnCompletoCortar') { $ui[$x].Visibility = 'Visible' }
     $ui.btnCompletoCortar.IsEnabled = $true
     Start-Tarea ($Ses.LeerCompletaYGuardar($script:CarpetaRegistros)) $ui.txtCompletoPaso $ui.pbCompleto {
@@ -506,8 +506,22 @@ function Start-Completo {
         Show-Completo $c
     }
 }
-$ui.btnLeerCompleto.Add_Click({ if (-not (Test-OtraVez 'todo')) { Start-Completo } })
-$ui.btnIrCompleto.Add_Click({ Show-Pagina 'navInicio'; $ui.bxRegistro.BringIntoView(); if (-not (Test-OtraVez 'todo')) { Start-Completo } })
+# Los km del tablero se piden antes de guardar: sin ellos, después no hay con qué comparar. Se pregunta una sola vez por conexión
+$script:KmPedidoDe = $null
+function Test-KmAntes {
+    if ($script:Tarea -or $script:TareaManejo -or -not $script:Revision -or $script:Revision.KmTablero -or $ui.txtKm.Text.Trim() -or [object]::ReferenceEquals($script:KmPedidoDe, $Ses.Obd)) { return $false }
+    $ui.txtKmAntes.Text = ''; $ui.bxKmAntes.Visibility = 'Visible'; $ui.bxKmAntes.BringIntoView(); [void]$ui.txtKmAntes.Focus(); $true
+}
+function Invoke-KmAntes([bool]$Anotar) {
+    if ($Anotar) { if (-not $ui.txtKmAntes.Text.Trim()) { [void]$ui.txtKmAntes.Focus(); return }; $ui.txtKm.Text = $ui.txtKmAntes.Text.Trim(); Save-Datos $true }
+    $script:KmPedidoDe = $Ses.Obd; $ui.bxKmAntes.Visibility = 'Collapsed'; Start-Completo
+}
+$ui.btnKmAntesSi.Add_Click({ Invoke-KmAntes $true })
+$ui.btnKmAntesNo.Add_Click({ Invoke-KmAntes $false })
+$ui.txtKmAntes.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Invoke-KmAntes $true } })
+function Invoke-LeerTodo { if (-not (Test-OtraVez 'todo') -and -not (Test-KmAntes)) { Start-Completo } }
+$ui.btnLeerCompleto.Add_Click({ Invoke-LeerTodo })
+$ui.btnIrCompleto.Add_Click({ Show-Pagina 'navInicio'; $ui.bxRegistro.BringIntoView(); Invoke-LeerTodo })
 $ui.btnCompletoCortar.Add_Click({ if ($script:Tarea) { $script:Tarea.T.Cancelada = $true; $ui.btnCompletoCortar.IsEnabled = $false } })
 function Set-RegistroElegido([string]$Ruta) {
     $script:RegistroElegido = $Ruta
@@ -932,10 +946,26 @@ $ui.btnElegirModelo.Add_Click({
     $ui.cbForma.SelectedIndex = 0
     if ($rv -and $rv.Auto.Forma) { foreach ($i in $ui.cbForma.Items) { if ($i.Tag -eq $rv.Auto.Forma) { $ui.cbForma.SelectedItem = $i } } }
     Update-VistaPrevia
+    # Si el auto no dio su chasis, se puede escribir el de la cédula
+    $ui.spChasisEscrito.Visibility = if ($rv -and -not $rv.DeBiblioteca -and ($rv.Vin.Length -ne 17 -or $rv.VinEscrito -or $rv.VinDudoso)) { 'Visible' } else { 'Collapsed' }
+    $ui.txtChasis.Text = if ($rv -and $rv.VinEscrito) { $rv.Vin } else { '' }
     $ui.txtElegirAyuda.Text = $AyudaElegir; $ui.bxParece.Visibility = 'Collapsed'
     $ui.bxElegir.Visibility = 'Visible'
 })
 $AyudaElegir = $ui.txtElegirAyuda.Text
+# Al completar las 17 letras y números se busca la marca, el modelo y el año
+$ui.txtChasis.Add_TextChanged({
+    $v = [McKayCarScan.Sesion]::LimpiarChasis($ui.txtChasis.Text)
+    $ui.txtChasisEs.Visibility = if ($v) { 'Visible' } else { 'Collapsed' }; $ui.txtChasisEs.Foreground = New-Pincel $Pal.MUTE
+    if ($v.Length -ne 17) { $ui.txtChasisEs.Text = "Van $($v.Length) de 17."; return }
+    $a = [McKayCarScan.Modelos]::Reconocer($v, '', [McKayCarScan.Vin]::Fabricante($v), [McKayCarScan.Vin]::Anio($v), '', 0)
+    if ($a.Reconocido) {
+        foreach ($m in $ui.cbMarca.Items) { if ($a.Marca -like "*$m*") { $ui.cbMarca.SelectedItem = $m; break } }
+        $ui.cbModelo.SelectedItem = $a.Modelo
+        $ui.txtChasisEs.Text = "Es un $($a.Titulo). Fijate si está bien y tocá Guardar."; $ui.txtChasisEs.Foreground = New-Pincel $Pal.OK
+    } elseif ([McKayCarScan.Vin]::Fabricante($v)) { $ui.txtChasisEs.Text = "Es de $([McKayCarScan.Vin]::Fabricante($v)). El modelo elegilo vos." }
+    else { $ui.txtChasisEs.Text = 'No se reconoce: fijate si está bien escrito. Igual podés elegir el modelo.'; $ui.txtChasisEs.Foreground = New-Pincel $Pal.WARN }
+})
 $ui.btnCancelarModelo.Add_Click({ $ui.bxElegir.Visibility = 'Collapsed'; if ($script:Revision) { Show-Modelo $script:Revision } })
 # «Parece un 208, ¿es este?». Con «Sí» queda confirmado; si puede tener más de un motor, se pregunta cuál
 $ui.btnPareceSi.Add_Click({
@@ -955,6 +985,7 @@ function Save-Modelo([string]$Marca, [string]$Modelo, $Motor, [string]$Forma = '
     $carr = if ($Motor) { $Motor.Carroceria } elseif ($Carr) { $Carr } else { $m0 = @([McKayCarScan.Modelos]::MotoresDe($Marca, $Modelo)); if ($m0.Count) { $m0[0].Carroceria } else { [McKayCarScan.Modelos]::CarroceriaDe($Marca, $Modelo) } }
     if (-not $carr) { $carr = 'sedan' }
     Save-Datos $false      # si la patente está escrita y sin agregar, el modelo se recuerda con ella
+    if ($ui.spChasisEscrito.Visibility -eq 'Visible' -and $ui.txtChasis.Text -and $Ses.PonerChasis($ui.txtChasis.Text) -and $script:HuboRevision) { $script:VinDeLosDatos = [string]$rv.Vin }
     [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr, $Forma)
     $ui.bxElegir.Visibility = 'Collapsed'
     $mal = $Ses.Completar($rv.Patente, $rv.KmTablero, $rv.Notas)      # el informe también queda con el modelo
@@ -1519,6 +1550,7 @@ function Update-Vivo {
         $h = $Ses.HistoriaDe($idPid)
         $e = [McKayCarScan.Vivo]::Juzgar($idPid, $v.Valor, $h, $ctx)
         $n = Get-Nivel $e.Nivel
+        if ($e.Sin) { $tl.Valor.Text = '—'; $tl.Unidad.Text = '' }      # con el motor apagado, ese número no dice nada
         $tl.Valor.Foreground = New-Pincel $(if ($e.Nivel -in 'problema', 'atencion') { $n.Tinta } else { $Pal.INK })
         $tl.Chip.Visibility = if ($e.Palabra) { 'Visible' } else { 'Collapsed' }
         $tl.Nivel = $e.Nivel; $tl.ChipT.Text = $e.Palabra; $tl.ChipT.Foreground = New-Pincel $n.Tinta

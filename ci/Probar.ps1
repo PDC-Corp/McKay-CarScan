@@ -316,7 +316,7 @@ Test-Que ((& $fm $r1.Resultado) -eq (& $fm $r2.Resultado)) "Repetir el registro 
 Remove-Item $a1 -ErrorAction SilentlyContinue
 
 Write-Host '== 2d2. Escuchar al auto, aprender, Fiat viejos y las marcas que se hablan distinto'
-$esc = [McKayCarScan.PruebaEscucha]::Todo((Join-Path $env:TEMP 'carscan-escucha')); Test-Que ($esc -eq '' -and [McKayCarScan.MensajesDb]::Cantidad -ge 70) "Escucha y traduce sin mandarle nada al auto, aprende, guarda con el chasis tapado, y el adaptador queda como estaba ($([McKayCarScan.MensajesDb]::Cantidad) datos) $esc"
+[McKayCarScan.PruebaEscucha]::Datos = Join-Path $PSScriptRoot 'datos'; $esc = [McKayCarScan.PruebaEscucha]::Todo((Join-Path $env:TEMP 'carscan-escucha')); Test-Que ($esc -eq '' -and [McKayCarScan.MensajesDb]::Cantidad -ge 70) "Escucha y traduce sin mandarle nada al auto, aprende, guarda con el chasis tapado, y el adaptador queda como estaba ($([McKayCarScan.MensajesDb]::Cantidad) datos) $esc"
 Remove-Item (Join-Path $env:TEMP 'carscan-escucha') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'

@@ -121,10 +121,13 @@ namespace McKayCarScan
         public string FamiliaPreguntada = "";                     // con qué marca se les preguntó: si después se supo que es otra, hay que volver a preguntar
         public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
         public bool VinDudoso;
+        public bool VinEscrito;                                   // lo escribió la persona, de la cédula: el auto no lo dio
         public string Imagen = "";                                // la imagen que le tocó, para el historial
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido Airbag;                                // solo si se tocó el botón
         public string ModulosPorque = "";                         // por qué no se les preguntó
+        // Cuando se leyó no se sabía qué auto era: que no haya km no quiere decir que no los informe
+        public bool NoSeSabiaQueEra { get { return FamiliaPreguntada.Length == 0 && (ModulosPorque == Obd.NoSeSabeLaMarca || ModulosPorque == Obd.ConexionVieja) && (Auto.Marca.Length + Marca.Length == 0 || Familia.Length > 0); } }
         public readonly List<string> KmSinLeer = new List<string>();      // computadoras que tienen los km pero no llegaron bien
         public bool ModulosFallo;                                 // fue por un problema de la lectura, no por el auto
         public List<KmLeido> Kms = new List<KmLeido>();
@@ -300,6 +303,7 @@ namespace McKayCarScan
         readonly List<string> ecus = new List<string>();     // las que contestaron el 0100
         bool mapasIncompletos;                               // no se pudo leer toda la lista de datos que ofrece el auto
         string vinConectado = "";
+        public string ChasisEscrito = "";                    // lo escribió la persona, de la cédula, porque este auto no lo da
 
         void LeerMapas(List<Mensaje> primero)
         {
@@ -669,9 +673,10 @@ namespace McKayCarScan
             return l;
         }
 
-        public string LeerTextoModo9(int pid)
+        public string LeerTextoModo9(int pid) { return TextoModo9(elm.Pedir("09" + pid.ToString("X2"), 3000), pid); }
+        static string TextoModo9(List<Mensaje> ms, int pid)
         {
-            foreach (var m in elm.Pedir("09" + pid.ToString("X2"), 3000))
+            foreach (var m in ms)
             {
                 if (m.Datos.Length < 3 || m.Datos[0] != 0x49 || m.Datos[1] != pid) continue;
                 var sb = new StringBuilder();
@@ -776,7 +781,7 @@ namespace McKayCarScan
 
             var reg = elm.Canal as CanalRepetido;
             if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura está cortada: le falta el final de la revisión."; return; }
-            string no = PorQueNoModulos(rv.Familia);
+            string no = PorQueNoModulos(rv.Familia, rv.Auto.Marca + rv.Marca);
             if (no.Length > 0)
             {
                 rv.ModulosPorque = no;
@@ -902,17 +907,19 @@ namespace McKayCarScan
         }
 
         // "" = se puede. Nunca se le pregunta a los frenos o a la dirección con el auto andando
-        string PorQueNoModulos(string familia)
+        string PorQueNoModulos(string familia, string marca)
         {
             if (elm.Protocolo == 0) return "No se pudo saber cómo habla este auto. Desconectá, volvé a conectar y probá otra vez.";
-            if (!elm.EsCan) return "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
-            if (familia.Length == 0) return "No sabemos de qué marca es, o todavía no sabemos preguntarles a las computadoras de esta marca.";
+            if (!elm.EsCan) return ConexionVieja;
+            if (familia.Length == 0) return marca.Length == 0 ? NoSeSabeLaMarca : "Todavía no sabemos preguntarles a las computadoras de esta marca.";
             if (ModulosDb.De(familia).Count == 0 && ModulosDb.KmDe(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
             var c = elm.Canal as CanalRepetido;
             if (c != null && !c.TieneModulos) return "Esta lectura no tiene esa parte.";
             bool seSabe, anda = SeMueve(out seSabe);
             return anda ? SeMovia : seSabe ? "" : NoSeSabeSiEstaParado;
         }
+        public const string ConexionVieja = "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
+        public const string NoSeSabeLaMarca = "Falta saber qué auto es: elegí el modelo y se les pregunta.";
         const string SeMovia = "El auto se estaba moviendo, y se les pregunta solo con el auto parado.";
         const string NoSeSabeSiEstaParado = "No se pudo saber si el auto estaba parado, y andando no se les pregunta.";
 
@@ -942,12 +949,15 @@ namespace McKayCarScan
             var n = new List<string>();
             foreach (var k in rv.Kms) if (!k.Descartado && !k.Dudoso) n.Add(k.Nombre.ToLowerInvariant());
             if (n.Count > 0 && q.Paso("km").Estado != "ok") q.Poner("km", "ok", "Los guardan: " + string.Join(", ", n.ToArray()) + ".");
+            // No es lo mismo que el auto no los informe a que no se le haya podido preguntar
+            else if (n.Count == 0 && q.Paso("km").Estado == "noinforma")
+                q.Poner("km", "noinforma", rv.NoSeSabiaQueEra ? (rv.EsRegistro ? "Cuando se guardó no se sabía qué auto era, y no se le pudo preguntar." : "Falta preguntarle: elegí el modelo y la app se los pide.") : rv.Modulos.Count == 0 && rv.ModulosPorque.Length > 0 ? "El motor no los da, y a las demás computadoras no se les pudo preguntar." : "Se le preguntó y no los informa. Es común.");
         }
 
         // El airbag va aparte: solo cuando la persona toca el botón, con el auto parado y el motor apagado. Solo se leen los errores
         public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
         {
-            string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia);
+            string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia, marca ?? "");
             if (no.Length > 0) throw new Exception(no);
             var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
             if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
@@ -1006,16 +1016,18 @@ namespace McKayCarScan
             int i0 = elm.Pedidos.Count;
             bool vinDudoso;
             rv.Vin = LeerChasis(out vinDudoso);
+            if (rv.Vin.Length == 0 && ChasisEscrito.Length == 17) { rv.Vin = ChasisEscrito; rv.VinEscrito = true; }
             if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
             Cerrar(q, "chasis", i0);
+            if ((rv.Vin.Length == 0 || rv.VinEscrito) && q.Paso("chasis").Estado == "ok") q.Poner("chasis", "noinforma", "La computadora del motor lo tiene en blanco. Pasa en muchos autos: miralo en la cédula.");
             // Se pasó el adaptador a otro auto sin desconectar (o la lista quedó a medias): se lee de nuevo qué ofrece este
-            if (mapasIncompletos || EcuMotor.Length == 0 || (rv.Vin.Length > 0 && vinConectado.Length > 0 && rv.Vin != vinConectado))
+            if (mapasIncompletos || EcuMotor.Length == 0 || (rv.Vin.Length > 0 && vinConectado.Length > 0 && rv.Vin != vinConectado && !rv.VinEscrito))
             {
                 var m0 = elm.Pedir("0100", 5000);
                 if (m0.Count > 0) LeerMapas(m0);
                 if (EcuMotor.Length == 0) { Thread.Sleep(300); m0 = elm.Pedir("0100", 5000); if (m0.Count > 0) LeerMapas(m0); }
             }
-            if (rv.Vin.Length > 0) vinConectado = rv.Vin;
+            if (rv.Vin.Length > 0 && !rv.VinEscrito) vinConectado = rv.Vin;
             rv.VinDudoso = vinDudoso;
             if (vinDudoso) q.Poner("chasis", "dudoso", "Llegó distinto cada vez que se preguntó. Comparalo con la cédula.");
             if (rv.Vin.Length > 0 && (rv.Vin.Length != 17 || rv.Vin.IndexOfAny(new[] { 'I', 'O', 'Q', ' ' }) >= 0)) q.Poner("chasis", "dudoso", "Llegó, pero no tiene la forma de un número de chasis. Comparalo con la cédula.");
@@ -1130,6 +1142,7 @@ namespace McKayCarScan
             foreach (int pid in new[] { 0x05, 0x0C, 0x0D, 0x1F, 0x06, 0x07, 0x08, 0x09, 0x42, 0x2F, 0x5C, 0x46 })
             {
                 if (!Soporta(pid)) continue;
+                if (pid >= 0x06 && pid <= 0x09 && rv.Instantaneos.Exists(delegate(ValorPid x) { return x.Pid == 0x0C && x.Valor < 300; })) continue;      // con el motor apagado, la mezcla da cualquier cosa
                 var v = LeerPidMotor(pid);
                 if (v == null) continue;
                 // Un motor recalentado es grave: se pregunta de nuevo antes de decirlo

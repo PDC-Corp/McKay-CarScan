@@ -364,7 +364,7 @@ namespace McKayCarScan
             if (rv.Patente.Length > 0) datos.Add("<b>" + E(rv.Patente) + "</b>");
             if (rv.Auto.Motor.Length > 0) datos.Add(E(rv.Auto.Motor)); else if (rv.Combustible.Length > 0) datos.Add(E(rv.Combustible));
             if (rv.Usa.Length > 0) datos.Add("Usa: " + E(rv.Usa.ToLowerInvariant()));
-            datos.Add("Chasis: " + (rv.Vin.Length > 0 ? E(rv.Vin) : "el auto no lo informa"));
+            datos.Add("Chasis: " + (rv.Vin.Length > 0 ? E(rv.Vin) + (rv.VinEscrito ? " (de la cédula: el auto no lo informa)" : "") : "el auto no lo informa"));
             sb.Append(string.Join(" · ", datos.ToArray())).Append("</div>");
             if (rv.EsVirtual) sb.Append(rv.EsRegistro ? (rv.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
             sb.Append(Veredicto(rv.Resultado, rv.ResultadoTexto)).Append(rv.SinRevisarTexto.Length > 0 ? "<div class=\"sub\" style=\"margin-top:4px\">" + E(rv.SinRevisarTexto) + "</div>" : "").Append("</div>");
@@ -680,6 +680,23 @@ namespace McKayCarScan
             MemoriaKm.Guardar(rv);
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); if (rv.EsSimulado) GuardarSola(); return ""; }
             catch (Exception ex) { return ex.Message; }
+        }
+
+        // El auto no dio su chasis y la persona lo escribió, mirando la cédula. Nunca pisa el que dio el auto
+        public bool PonerChasis(string escrito)
+        {
+            var rv = Ultima; string v = LimpiarChasis(escrito);
+            if (rv == null || v.Length != 17 || (rv.Vin.Length == 17 && !rv.VinEscrito && !rv.VinDudoso)) return false;
+            if (Obd != null) Obd.ChasisEscrito = v;      // si se revisa de nuevo sin desconectar, sigue siendo este auto
+            rv.Vin = v; rv.VinEscrito = true; rv.VinDudoso = false; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v);
+            return true;
+        }
+        // En un chasis no hay I, O ni Q: si aparecen, es un 1 o un 0 mal leído. Vacío: no tiene la forma de un chasis
+        public static string LimpiarChasis(string s)
+        {
+            var b = new StringBuilder();
+            foreach (char c in (s ?? "").ToUpperInvariant()) { char x = c == 'O' || c == 'Q' ? '0' : c == 'I' ? '1' : c; if ((x >= 'A' && x <= 'Z') || (x >= '0' && x <= '9')) b.Append(x); }
+            return b.ToString();
         }
 
         // El auto no dio su chasis y la persona dijo qué es: ahora sí se sabe a qué computadoras preguntarles
