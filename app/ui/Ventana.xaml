@@ -376,7 +376,7 @@
               </WrapPanel>
               <ProgressBar x:Name="pbCon" Margin="0,7,0,0" Maximum="100" Visibility="Collapsed"/>
               <Button x:Name="btnOtras" Style="{StaticResource BtnLink}" Content="Otras formas de conectar" HorizontalAlignment="Left" Margin="-6,0,0,0"/>
-              <TextBlock x:Name="txtInicioLee" Foreground="{{MUTE}}" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
+              <TextBlock x:Name="txtInicioLee" HorizontalAlignment="Left" Foreground="{{MUTE}}" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap" Text="Solo lee: no cambia nada en el auto."/>
               <DockPanel x:Name="bxConError" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Ico}" Text="&#xEA39;" Foreground="{{BAD}}" VerticalAlignment="Top" Margin="0,1,9,0"/>
                 <TextBlock x:Name="txtConError" Foreground="{{BAD}}" TextWrapping="Wrap"/>
