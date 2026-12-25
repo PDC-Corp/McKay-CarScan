@@ -533,6 +533,7 @@ namespace McKayCarScan
         public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
         public bool TieneEscucha { get; private set; }     // se escuchó la red
+        public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
         // El mismo pedido vale distinto según a qué computadora se le esté hablando
         static string A(string c, string cabecera) { return cabecera.Length == 0 || c.StartsWith("AT", StringComparison.Ordinal) ? c : cabecera + ">" + c; }
@@ -630,7 +631,7 @@ namespace McKayCarScan
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
-                Completo |= l.Contains("# Revisión terminada");
+                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza");
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {

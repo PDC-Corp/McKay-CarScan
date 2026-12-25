@@ -118,6 +118,7 @@ namespace McKayCarScan
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
         // Las demás computadoras del auto y los km que guarda cada una
+        public string FamiliaPreguntada = "";                     // con qué marca se les preguntó: si después se supo que es otra, hay que volver a preguntar
         public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
         public bool VinDudoso;
         public string Imagen = "";                                // la imagen que le tocó, para el historial
@@ -127,6 +128,7 @@ namespace McKayCarScan
         public readonly List<string> KmSinLeer = new List<string>();      // computadoras que tienen los km pero no llegaron bien
         public bool ModulosFallo;                                 // fue por un problema de la lectura, no por el auto
         public List<KmLeido> Kms = new List<KmLeido>();
+        public CambiosDeKm CambiosKm;                             // null: este auto no lo cuenta, o no se sabe preguntarle
         public JuicioKm Km = new JuicioKm();
         public double HorasMotor = double.NaN;
         public double KmAntes;                                    // la vez anterior que se vio este auto
@@ -738,7 +740,32 @@ namespace McKayCarScan
 
         void LeerModulos(Revision rv, Action<string, int> avisar)
         {
-            rv.Familia = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);
+            PreguntarModulos(rv, avisar);
+            // En varias marcas el tablero manda los km solo, sin que nadie se los pida: alcanza con escuchar unos segundos
+            if (rv.RegistroIncompleto || rv.ModulosFallo || HayKmDelTablero(rv)) return;
+            avisar("Escuchando si el auto manda sus km...", 98);
+            try { SumarKmDeLaRed(rv, EscucharKm(rv.Familia)); }
+            catch (AdaptadorMudo) { throw; }
+            catch { }      // es un agregado: si no se pudo, la revisión vale igual
+        }
+
+        static bool HayKmDelTablero(Revision rv) { return rv.Kms.Exists(delegate(KmLeido k) { return (k.Lugar == "tablero" || k.Lugar == "red") && !k.Dudoso && !k.Descartado; }); }
+
+        // Suma los km que se oyeron. Es el número del tablero, así que si ya se lo leyó no agrega nada
+        public static bool SumarKmDeLaRed(Revision rv, EscuchaLeida e)
+        {
+            if (e.Estado != "ok" || HayKmDelTablero(rv)) return false;
+            foreach (var d in e.Km)
+            {
+                rv.Kms.Add(new KmLeido { Lugar = "red", Ecu = d.Id, Km = d.Valor, Certeza = d.Senal.Certeza, Ficha = d.Senal.Ficha, Nota = d.Senal.Nombre + (d.Confirmada ? "" : ": falta confirmarlo con otro auto") });
+                return true;
+            }
+            return false;
+        }
+
+        void PreguntarModulos(Revision rv, Action<string, int> avisar)
+        {
+            rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
             // Lo que da la norma, si el auto lo tiene
             if (!double.IsNaN(rv.Odometro))
             {
@@ -756,6 +783,7 @@ namespace McKayCarScan
                 var ch = rv.Lectura.Paso("chasis");
                 if (rv.Familia.Length == 0 && elm.EsCan && ch != null && (ch.Estado == "fallo" || ch.Estado == "dudoso")) { rv.ModulosFallo = true; rv.ModulosPorque = "No llegó el número de chasis, y sin eso no se sabe a qué computadoras preguntarles."; }
                 if (no == NoSeSabeSiEstaParado || no == SeMovia) rv.ModulosFallo = true;
+                if (!elm.EsCan) LeerMotorViejo(rv, avisar);
                 return;
             }
 
@@ -769,7 +797,7 @@ namespace McKayCarScan
                 foreach (var tipo in OrdenModulos)
                 {
                     avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant().Replace("abs", "ABS") + "...", 91 + hechos++ * 7 / total);
-                    var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
+                    var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && lector.MismaForma(x.Pide); });
                     if (d == null) continue;
                     // Entre una y otra se vuelve a mirar que siga parado
                     if (probadas++ > 0) { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "El motor dejó de contestar en el medio. Desconectá y volvé a conectar."; return; } bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
@@ -778,23 +806,75 @@ namespace McKayCarScan
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
                     rv.Modulos.Add(m);
                     if (m.Contesto) foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+                    if (m.Contesto && tipo == "tablero" && rv.Familia == "renault" && Array.IndexOf(CambiosDeKm.Modelos, rv.Auto.Modelo) >= 0) LeerCambiosKm(rv, lector, d);
                 }
                 avisar("Buscando los km guardados en cada computadora...", 97);
-                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && k.Pide.Length == (elm.Es29Bits ? 8 : 3)) { probadas++; LeerKm(rv, lector, k, leidos); }
+                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && lector.MismaForma(k.Pide)) { probadas++; LeerKm(rv, lector, k, leidos); }
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
                 var rep = elm.Canal as CanalRepetido;
                 if (rep != null && rep.FaltoDeModulo) { rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura no tiene todo lo que hay que preguntarles."; }
-                if (probadas == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
+                if (probadas == 0 && rv.ModulosPorque.Length == 0) rv.ModulosPorque = "Este auto usa otra forma de direcciones y todavía no sabemos preguntarles.";
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
                 rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó" + (rv.Familia == "psa" ? ". " + ModulosDb.OtrosContactos : ": este auto puede hablar de otra forma.");
         }
 
+        // Por la línea vieja solo se puede hablar con el motor, pero en algunas marcas tiene guardados los km
+        void LeerMotorViejo(Revision rv, Action<string, int> avisar)
+        {
+            var reg = elm.Canal as CanalRepetido;
+            var kms = ModulosDb.KmDe(rv.Familia).FindAll(delegate(DatoKm k) { return LectorModulos.MismaForma(elm, k.Pide) && k.Contesta == EcuMotor; });
+            if (kms.Count == 0 || (reg != null && !reg.TieneModulos)) return;
+            avisar("Preguntándole al motor si tiene guardados los km...", 94);
+            var lector = new LectorModulos(this); var leidos = new HashSet<string>();
+            try
+            {
+                foreach (var k in kms)
+                {
+                    LeerKm(rv, lector, k, leidos);
+                    if (leidos.Contains(k.Lugar) || lector.DijoQueNo || rv.Kms.Exists(delegate(KmLeido x) { return x.Ficha == k.Id; })) continue;
+                    // No dijo nada: hay computadoras que solo contestan si la charla empieza hablándoles a ellas
+                    elm.Comando("ATPC", 1000);
+                    LeerKm(rv, lector, k, leidos);
+                }
+                rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
+            }
+            finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarle por los km, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+        }
+
+        // Cuando recién se supo la marca (la eligió la persona, porque el auto no dio su chasis), se les pregunta lo que antes no se podía
+        public void VolverAPreguntar(Revision rv, Action<string, int> avisar)
+        {
+            if (avisar == null) avisar = delegate { };
+            AsegurarAdaptador();
+            rv.Modulos.Clear(); rv.KmSinLeer.Clear(); rv.ModulosPorque = ""; rv.ModulosFallo = false;
+            rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar != "red"; }); rv.CambiosKm = null;
+            rv.Lectura.Poner("computadoras", "encurso", "");
+            try { LeerModulos(rv, avisar); }
+            catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
+            catch (Exception ex) { rv.ModulosFallo = true; rv.ModulosPorque = "Algo falló mientras se les preguntaba (" + ex.Message + ")."; }
+            CerrarModulos(rv, rv.Lectura);
+        }
+
+        void LeerCambiosKm(Revision rv, LectorModulos lector, DireccionModulo d)
+        {
+            bool igual; var km = lector.Dato("220207", d.Contesta, out igual);
+            if (km == null || km.Length != 3) return;      // los tableros más nuevos dan los km en cuatro lugares y no llevan esta cuenta
+            var c = new CambiosDeKm(); var x = lector.Dato("220208", d.Contesta, out igual);
+            if (x == null || x.Length != 1 || !igual || x[0] == 0xFF) return;
+            c.ConAparato = x[0];
+            x = lector.Dato("220209", d.Contesta, out igual); if (x != null && x.Length == 1 && igual && x[0] != 0xFF) c.OtraComputadora = x[0];
+            if (c.ConAparato > 0) { x = lector.Dato("222605", d.Contesta, out igual); if (x != null && x.Length == 4 && igual && x[0] == 0) { double n = x[1] * 65536 + x[2] * 256 + x[3]; if (n >= 1 && n <= 1500000) c.Antes = n; } }
+            rv.CambiosKm = c;
+        }
+
         // De cada lugar alcanza con un dato que haya llegado bien
         static void LeerKm(Revision rv, LectorModulos lector, DatoKm k, HashSet<string> leidos)
         {
             if (leidos.Contains(k.Lugar)) return;
+            int anio; int.TryParse(rv.AnioModelo, out anio);
+            if (anio > 0 && anio < k.DesdeAnio) return;
             if (!lector.Entrar(k.Pide, k.Contesta)) { if (!lector.AdaptadorNoPuede && !rv.KmSinLeer.Contains(k.Lugar)) rv.KmSinLeer.Add(k.Lugar); return; }
             bool igual, millas; double dijo;
             var d = lector.Dato(k.Pedido, k.Contesta, out igual);
@@ -827,7 +907,7 @@ namespace McKayCarScan
             if (elm.Protocolo == 0) return "No se pudo saber cómo habla este auto. Desconectá, volvé a conectar y probá otra vez.";
             if (!elm.EsCan) return "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
             if (familia.Length == 0) return "No sabemos de qué marca es, o todavía no sabemos preguntarles a las computadoras de esta marca.";
-            if (ModulosDb.De(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
+            if (ModulosDb.De(familia).Count == 0 && ModulosDb.KmDe(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
             var c = elm.Canal as CanalRepetido;
             if (c != null && !c.TieneModulos) return "Esta lectura no tiene esa parte.";
             bool seSabe, anda = SeMueve(out seSabe);
@@ -869,7 +949,7 @@ namespace McKayCarScan
         {
             string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia);
             if (no.Length > 0) throw new Exception(no);
-            var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && x.Pide.Length == (elm.Es29Bits ? 8 : 3); });
+            var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
             if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
             var rpm = LeerPidMotor(0x0C);
             if (rpm != null && !(rpm.Valor > 0)) rpm = LeerPidMotor(0x0C);      // dos veces: un solo cero mal leído no alcanza
@@ -1219,6 +1299,13 @@ namespace McKayCarScan
             {"4T1","Toyota"},{"5TD","Toyota"},{"5TF","Toyota"},{"3TM","Toyota (México)"},{"2T1","Toyota"},{"SB1","Toyota (Reino Unido)"},{"NMT","Toyota (Turquía)"},{"VNK","Toyota (Francia)"},
             {"1HG","Honda"},{"2HG","Honda"},{"19X","Honda"},{"3HG","Honda (México)"},{"WVG","Volkswagen"},{"1VW","Volkswagen"},{"3VV","Volkswagen (México)"},{"93U","Audi (Brasil)"},
             {"UU1","Dacia"},{"9FB","Renault (Colombia)"},{"8AE","Peugeot (Argentina)"},{"VS7","Citroën (España)"},{"8AK","Suzuki (Argentina)"},{"93X","Mitsubishi (Brasil)"},
+            // Agregados en la 0.19 (la misma lista, leída el 25/12/2026)
+            {"JF1","Subaru"},{"JF2","Subaru"},{"4S3","Subaru"},{"4S4","Subaru"},{"LSJ","MG"},{"KND","Kia"},{"3KP","Kia / Hyundai (México)"},{"U5Y","Kia (Eslovaquia)"},{"U6Y","Kia (Eslovaquia)"},
+            {"MAL","Hyundai (India)"},{"TMA","Hyundai (República Checa)"},{"NLH","Hyundai (Turquía)"},{"MMA","Mitsubishi (Tailandia)"},{"MMB","Mitsubishi (Tailandia)"},{"MMC","Mitsubishi (Tailandia)"},{"JMY","Mitsubishi"},
+            {"1C6","RAM / Dodge"},{"3C6","RAM / Dodge (México)"},{"3C4","Dodge / Fiat (México)"},{"3D4","Dodge"},{"1J4","Jeep"},{"1J8","Jeep"},{"98M","BMW (Brasil)"},{"3MW","BMW (México)"},{"WBY","BMW"},
+            {"TSM","Suzuki (Hungría)"},{"MA3","Suzuki (India)"},{"1GN","Chevrolet"},{"2GN","Chevrolet"},{"2GC","Chevrolet"},{"1GT","GMC"},{"3GT","GMC"},{"98R","Chery (Brasil)"},{"9UJ","Chery (Uruguay)"},{"LVT","Chery"},
+            {"VR1","DS"},{"W1V","Mercedes-Benz"},{"WDF","Mercedes-Benz"},{"VSA","Mercedes-Benz (España)"},{"4JG","Mercedes-Benz SUV"},{"93R","Toyota (Brasil)"},{"JMZ","Mazda"},{"3MZ","Mazda (México)"},{"3MD","Mazda (México)"},{"3MV","Mazda (México)"},
+            {"MNA","Ford (Tailandia)"},{"MNB","Ford (Tailandia)"},{"MNC","Ford (Tailandia)"},{"8AT","Iveco (Argentina)"},
             {"YV1","Volvo"},{"SAL","Land Rover"},{"SAJ","Jaguar"},{"ZAR","Alfa Romeo"},{"VSS","SEAT"},{"TMB","Škoda"},{"VR3","Peugeot (nuevo)"},{"VR7","Citroën (nuevo)"},{"9BM","Mercedes-Benz (Brasil)"}
         };
 

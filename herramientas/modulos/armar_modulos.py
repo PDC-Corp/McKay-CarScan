@@ -104,10 +104,11 @@ K=[
  ('honda','tablero','18DA60F1','18DAF160','227022',6,'3','normal',1,1,'tablero','',''),
  ('nissan','tablero','743','763','220E01',0,'3','normal',1,1,'tablero','',''),
  ('renault','tablero','743','763','220207',0,'3','normal',1,1,'km','',''),
- ('renault','frenos','740','760','224B06',0,'4','normal',1,100,'km','',''),
+ # En 75 de 92 computadoras de la base de Renault son 28 bits: los 4 de más arriba son otra cosa
+ ('renault','frenos','740','760','224B06',0,'4','normal28',1,100,'km','',''),
  ('psa','motor','6A8','688','22D49C',0,'4','normal',1,1,'km','',''),
  ('psa','caja','6A9','689','22D802',0,'3','normal',1,1,'km','',''),
- ('bmw','tablero','6F1:60','660:F1','22D10D',0,'4','normal',1,1,'km','',''),
+ ('bmw','tablero','6F1:60','660:F1','22D10D',4,'4/8','normal',1,1,'km','',''),
  ('bmw','carroceria','6F1:40','640:F1','221700',0,'4','normal',1,1,'km','',''),
  ('bmw','caja','6F1:18','618:F1','22DA23',0,'4','normal',8,1,'km','1000000','La cuenta de a 8 km'),
  ('bmw','motor','6F1:12','612:F1','22558E',0,'4','normal',1,1,'km','','Puede ser el contador de la bomba de combustible: si la cambiaron, da menos'),
@@ -116,7 +117,7 @@ K=[
  ('subaru','motor','7E0','7E8','2210E5',0,'2','normal',2,1,'km','131070','La cuenta de a 2 km'),
  ('mitsubishi','tablero','6A0','514','21AD',0,'3','reves',1,1,'km','',''),
  ('mitsubishi','frenos','784','785','2154',3,'2','normal',256,10,'km','','La cuenta de a 26 km'),
- ('mg','tablero','710','718','22B921',0,'3','normal',1,1,'km','',''),
+ ('mg','tablero','710','718','22B921',0,'3/6','normal',1,1,'km','',''),
  ('mg','motor','760','768','22B101',0,'3','normal',1,1,'km','',''),
  ('nissan','tablero','743','763','2101',7,'3','normal',1,1,'tablero','',''),
  ('mercedes','tablero','60A','481','220001',0,'3','normal',1,1,'km','',''),
@@ -136,7 +137,14 @@ E={
 X=[
  # Fiat con el motor por la línea vieja. Dos motores Bosch contestaron así (fiatforum, hilo 127308); Multiecuscan le lee los km al de un Palio 1.4 2010
  (('fiat','motor','8110F1','10','2103',0,'3','normal',1,10,'km','','En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más'),'dudoso','Fiat con motor Bosch ME7','fiatforum multiecuscan'),
- # Renault Fluence y Mégane III: tablero (base de computadoras de Renault) y ABS. Sin auto real grabado
+ # Fiat con números largos (Cronos, Argo, Strada, Toro, Mobi): OBDb lo tiene para probar, sin ninguna respuesta grabada
+ (('fiat','motor','18DA10F1','18DAF110','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),
+ (('fiat','tablero','18DA60F1','18DAF160','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),
+ # Renault (base de computadoras de Renault, ecudocs.com). 222006 está en todos los motores que hablan por CAN; el de números largos contestó en un Sandero 2025
+ (('renault','motor','18DA15F1','18DAF115','222006',0,'3','normal',1,1,'km','',''),'dudoso','Sandero:2025','ecudocs obdb'),
+ (('renault','motor','7E0','7E8','222C4E',0,'3','normal',1,1,'km','','Motores diésel'),'dudoso','','ecudocs'),
+ # Fluence, Mégane III y Laguna III: tablero 220205 o 220206 (en otros es un dato de un solo byte: no se confunde) y ABS 2105
+ (('renault','frenos','740','760','2105',0,'4','normal28',1,100,'km','',''),'dudoso','','ecudocs'),
  (('renault','tablero','743','763','220205',0,'3','normal',1,1,'km','',''),'dudoso','','ecudocs'),
  (('renault','tablero','743','763','220206',0,'3','normal',1,1,'km','',''),'dudoso','','ecudocs'),
 ]
@@ -156,13 +164,14 @@ def calc(k,resp):
         elif t==2: b+=d[1:]
     b=bytes(b[:tot]) if tot else bytes(b); cab=bytes.fromhex(ped); cab=bytes([cab[0]+0x40])+cab[1:]
     if not b.startswith(cab): return None
-    d=b[len(cab):]; n=int(largo.split(':')[-1]); m=mul
+    d=b[len(cab):]; largo,_,todo=largo.partition('/'); n=int(largo.split(':')[-1]); m=mul
+    if todo and len(d)!=int(todo): return None        # la respuesta trae más cosas y se sabe cuántas
     if ':' in largo and len(d)==2: n=2; m=10
     x=d[desde:desde+n]
     if len(x)<n: return None
     # Con un lugar de más (VW y Renault desde 2020), OBDb toma solo los primeros: un A4 2022 daba 523 km. La app usa el número entero
     entero=d if desde==0 and len(d)==n+1 else x
-    N=lambda b:int.from_bytes(b,'little' if orden=='reves' else 'big')*m/div
+    N=lambda b:(int.from_bytes(b,'little' if orden=='reves' else 'big')&(0xFFFFFFF if orden=='normal28' else -1))*m/div
     return N(x),d,N(entero)
 def conf_de(x):
     r=collections.defaultdict(set)
@@ -179,7 +188,7 @@ for k in K:
         if f!=fam or p.split(':')[0]!=pide.split(':')[0] and not (p==pide.replace('18','',1).replace('F1','')) or (':' in p and p!=pide) or cmd!=ped or not resp: continue
         r=calc(k,resp)
         if r is None: continue
-        if abs(r[0]-v)<=max(1,.0001*v) or (ped=='22043B' and abs(r[0]-v*1.609344)<=15) or (ped=='221160' and abs(r[0]*1000-v)<2): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.strip()),round(v) if r[2]==r[0] else round(r[2])))
+        if abs(r[0]-v)<=max(1,.0001*v) or (ped=='22043B' and abs(r[0]-v*1.609344)<=15) or (ped=='221160' and abs(r[0]*1000-v)<2): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.replace(' ','').strip()),round(v) if r[2]==r[0] and ped!='22043B' else round(r[2])))
         else: mal+=1; malos.append((m,a,resp[:40],v,r[0]))
     n=sum(len(x) for x in autos.values()); print(fam,lugar,ped,'bien',ok,'distinto',mal,'modelos-año',n,malos[:2])
     e=E.get((fam,ped)); assert n>=3 or e,k
@@ -194,12 +203,17 @@ for k in K:
     conf=';'.join(m.split('-',1)[1].replace('-',' ')+':'+','.join(sorted(x)) if '-' in m else m+':'+','.join(sorted(x)) for m,x in sorted(autos.items()))
     filas.append('\t'.join(map(str,list(k)+[e[0] if e else 'probable',n,conf,e[1] if e else 'obdb',DESDE.get((fam,ped),'')])))
 for k,cert,visto,fu in X: filas.append('\t'.join(map(str,list(k)+[cert,0,visto,fu,'']))); print(*k[:5],'sin grabar')
-cab='# McKay CarScan - dónde guarda los km cada computadora. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Origen: OBDb (https://github.com/OBDb). Licencia de ESTE archivo: CC BY-SA 4.0. Cambios: se eligieron los que contestó algún auto real y se unificó el formato.\n# confirmados: modelos y años de autos reales que contestaron así. Fuera de esos, la app lo prueba igual pero lo dice.\n# familia\tlugar\tpide\tcontesta\tpedido\tdesde\tlargo\torden\tmultiplica\tdivide\tunidad\tfalsos\tnota\tcerteza\tautos\tconfirmados\tfuentes\n'
+cab='# McKay CarScan - dónde guarda los km cada computadora. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Origen: OBDb (https://github.com/OBDb). Licencia de ESTE archivo: CC BY-SA 4.0. Cambios: se eligieron los que contestó algún auto real y se unificó el formato.\n# confirmados: modelos y años de autos reales que contestaron así. Fuera de esos, la app lo prueba igual pero lo dice.\n# familia\tlugar\tpide\tcontesta\tpedido\tdesde\tlargo\torden\tmultiplica\tdivide\tunidad\tfalsos\tnota\tcerteza\tautos\tconfirmados\tfuentes\tdesde qué año\n'
 esc('app/datos/kilometros.tsv',cab+'\n'.join(filas)+'\n')
 vistos=set(); P=[]
 for x in tabla('ci/datos/obdb-km.tsv'): vistos.add(tuple(x[:6])); P.append('\t'.join(x))
+def limpia(r):                         # una sola respuesta: un mensaje corto, o uno largo con sus pedazos en orden
+    l=r.split(' / '); n=8 if l[0][:2] in('18','14') else 3; c=[x[n:] for x in l]
+    if any(x[:n]!=l[0][:n] for x in l): return False
+    if c[0][:2]=='F1' and l[0][0]=='6' and n==3: c=[x[2:] for x in c]
+    return len(l)==1 and c[0][0]=='0' or len(l)>1 and c[0][0]=='1' and [x[:2] for x in c[1:]]==['2%X'%(i%16) for i in range(1,len(l))]
 for x in pruebas:
-    if x[:6] in vistos: continue
+    if x[:6] in vistos or not limpia(x[5]): continue
     vistos.add(x[:6]); P.append('\t'.join(map(str,x)))
 esc('ci/datos/obdb-km.tsv','# Km que contestaron autos reales, para controlar que la app los calcule bien. Origen: OBDb (https://github.com/OBDb), tests/test_cases de cada modelo.\n# Licencia de ESTE archivo: CC BY-SA 4.0. No va dentro de la app.\n# familia\tlugar\tpedido\tmodelo\taño\trespuesta\tkm\n'+'\n'.join(P)+'\n'); print(len(P),'respuestas de prueba')
 json.dump({d:[git(d,'%h'),git(d,'%cs')] for d in sorted(os.listdir(B)) if os.path.isdir(os.path.join(B,d,'.git'))},open(os.path.join(B,'versiones.json'),'w'),indent=0)

@@ -16,6 +16,8 @@ def psa(v,i):
 def motorola(b):                       # "1.7-3.4" (byte.bit, desde 1) -> "7|20@0"
     a,z=(b.split('-')+[b])[:2]; B,x=map(int,a.split('.')); C,y=map(int,z.split('.'))
     n=(C-B)*8+x-y+1; return '%d|%d@0'%((B-1)*8+x,n)
+def alcanza(bits):                     # hasta qué byte llega el dato
+    p,n=map(int,bits.split('@')[0].split('|')); return p//8+1+max(0,-(-(n-(p%8+1))//8))
 VISTO='Peugeot 207 2008'               # captura pública de un auto real por 6 y 14: foro de Arduino, tema 387242
 EN207={'2F5','488','612','38D','432','348','412','072','208','30D','592'}
 # id, señal, nombre, grupo, valores ("!" = para avisar), qué valores no dicen nada
@@ -71,7 +73,7 @@ for i,s,nom,gr,val,nada in S:
         x=a['signals'][s]; y=b['signals'][s]; clave=s
         g=lambda z:(str(z['bits']),z.get('type'),z.get('factor'),z.get('offset'),z.get('units')); assert g(x)==g(y),(i,s,g(x),g(y))
     bits=motorola(str(x['bits'])); assert x.get('type')!='sint' or bits.endswith('@0')
-    fila(familia='psa',id=i,largo='%d:8'%min(a.get('length') or 8,b.get('length') or 8),dato=clave.lower(),bits=bits+('-' if x.get('type')=='sint' else ''),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad=UN[x.get('units')],nada=nada,valores=val,grupo=gr,
+    fila(familia='psa',id=i,largo='%d:8'%alcanza(bits),dato=clave.lower(),bits=bits+('-' if x.get('type')=='sint' else ''),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad=UN[x.get('units')],nada=nada,valores=val,grupo=gr,
          certeza='probable' if i in EN207 else 'dudoso',visto=VISTO if i in EN207 else '',fuente='psa-re',nombre=nom)
 # Los que solo están en una de las dos generaciones. El 552 de la 2004 (5 bytes) es un reloj: el de los km tiene 8
 def una(v,i,s,nom,gr,val='',nada='',largo='8',cert='dudoso'):
@@ -83,16 +85,24 @@ una('AEE2004.ev','5B2','SERVICE_DUE','Service','aviso','0=No está vencido;1=!Ve
 # ---- Fiat, línea de 50 kbps (toufik97/punto-188-bcan, MIT: un Punto 1.2 8v, controlado contra el escáner) ----------
 V='Fiat Punto 188 1.2'
 f=lambda **k:fila(familia='fiat',red='50',certeza='dudoso',visto=V,fuente='punto-188-bcan',**k)
-f(id='0DD',dato='rpm',bits='55|8@0',por=32,unidad='rpm',grupo='vivo',nombre='Vueltas del motor')
-f(id='0DD',dato='refrigerante',bits='23|8@0',mas=-40,unidad='°C',nada='255,0',nombre='Temperatura del refrigerante')
-f(id='0E5',dato='velocidad',bits='7|16@0',por=0.1,unidad='km/h',nada='65535',grupo='vivo',nombre='Velocidad')
-f(id='0F0',dato='puerta1',bits='10|1@0',valores='0=Cerrada;1=Abierta',nombre='Una puerta (04)')
-f(id='0F0',dato='puerta2',bits='11|1@0',valores='0=Cerrada;1=Abierta',nombre='Una puerta (08)')
-f(id='0F0',dato='puerta3',bits='12|1@0',valores='0=Cerrada;1=Abierta',nombre='Una puerta (10)')
-f(id='0F0',dato='puerta4',bits='13|1@0',valores='0=Cerrada;1=Abierta',nombre='Una puerta (20)')
-f(id='0F0',dato='baul',bits='14|1@0',valores='0=Cerrado;1=Abierto',nombre='Baúl')
-f(id='0F0',dato='freno_mano',bits='5|1@0',valores='0=Suelto;1=Puesto',nombre='Freno de mano')
-f(id='0CF',dato='freno',bits='7|1@0',valores='0=Suelto;1=Pisado',nombre='Pedal de freno')
+f(id='0DD',largo=7,dato='rpm',bits='55|8@0',por=32,unidad='rpm',grupo='vivo',nombre='Vueltas del motor')
+f(id='0DD',largo=7,dato='refrigerante',bits='23|8@0',mas=-40,unidad='°C',nada='255,0',nombre='Temperatura del refrigerante')
+f(id='0DD',largo=7,dato='luz_bateria',bits='7|1@0',valores='0=Apagada;1=Prendida (con el motor apagado es normal)',nombre='Luz de la batería')
+f(id='0DD',largo=7,dato='luz_aceite',bits='12|1@0',valores='0=Apagada;1=Prendida (con el motor apagado es normal)',nombre='Luz de presión de aceite')
+f(id='0E5',largo=4,dato='velocidad',bits='7|16@0',por=0.1,unidad='km/h',nada='65535',grupo='vivo',nombre='Velocidad')
+f(id='0F0',largo=8,dato='driver_door',bits='10|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta del conductor')
+f(id='0F0',largo=8,dato='passenger_door',bits='11|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta del acompañante')
+f(id='0F0',largo=8,dato='rear_left_door',bits='12|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta trasera izquierda')
+f(id='0F0',largo=8,dato='rear_right_door',bits='13|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta trasera derecha')
+f(id='0F0',largo=8,dato='trunk_state',bits='14|1@0',valores='0=Cerrado;1=Abierto',nombre='Baúl')
+f(id='0F0',largo=8,dato='parking_brake_switch',bits='5|1@0',valores='0=Suelto;1=Puesto',nombre='Freno de mano')
+f(id='0F0',largo=8,dato='combustible',bits='47|8@0',unidad='%',nada='255,0',nombre='Combustible en el tanque (aproximado)')
+f(id='0F0',largo=8,dato='llave',bits='49|1@0',grupo='aviso',valores='0=Reconoce la llave;1=!No reconoce la llave',nombre='Inmovilizador')
+f(id='0CF',largo=6,dato='brake_pedal_switch',bits='7|1@0',valores='0=Suelto;1=Pisado',nombre='Pedal de freno')
+f(id='0CF',largo=6,dato='low_beam_state',bits='11|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces bajas')
+f(id='0CF',largo=6,dato='high_beam_state',bits='12|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces altas')
+f(id='0CF',largo=6,dato='left_indicator_request',bits='22|1@0',valores='0=Apagado;1=Prendido',nombre='Giro izquierdo')
+f(id='0CF',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
 # El 500 eléctrico y los Fiat con números largos mandan los km en la línea de 50 kbps (OVMS, MIT)
 fila(familia='fiat',red='50x',id='0C014003',largo='4:8',dato='km',bits='11|20@0',unidad='km',nada='1048575',grupo='km',visto='Fiat 500 eléctrico',fuente='ovms',nombre='Km que manda el tablero')
 

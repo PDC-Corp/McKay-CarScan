@@ -24,21 +24,23 @@ namespace McKayCarScan
     {
         public string Familia, Lugar, Pide, Contesta, Pedido, Orden, Unidad, Nota, Certeza, Confirmados, Fuentes;
         public int Desde, Largo, LargoMax;
+        public int Entera;           // la respuesta trae más cosas: cuántos bytes tiene que tener en total. 0: solo los km
+        public int DesdeAnio;        // en autos de antes, ese mismo pedido contesta otra cosa. 0: vale siempre
         public double Multiplica, Divide;
         public int Autos;
         public readonly HashSet<double> Falsos = new HashSet<double>();
         public string Id { get { return "km:" + Familia + ":" + Lugar + ":" + Pedido + ":" + Pide; } }
 
         // En VW está confirmado: en el mismo auto, el tablero, la caja o la norma dan el mismo número. En las demás marcas, todavía no
-        public bool SinConfirmar(byte[] d) { return Desde == 0 && d.Length == LargoMax + 1 && Familia != "vw"; }
+        public bool SinConfirmar(byte[] d) { return Entera == 0 && Desde == 0 && d.Length == LargoMax + 1 && Familia != "vw"; }
 
         // NaN: no es un número de km que se pueda creer. crudo: lo que dijo, para contarlo
         public double Leer(byte[] d, out double crudo, out bool millas)
         {
             crudo = double.NaN; millas = false;
             // Algunos autos dan el mismo número con un lugar más adelante (VW desde 2020: 00 02 0B 2B). Si sobra más que eso, no es el dato que conocemos
-            int largo = Desde == 0 && d.Length == LargoMax + 1 ? d.Length : Math.Min(LargoMax, d.Length - Desde);
-            if (largo < Largo || (Desde == 0 && d.Length > LargoMax + 1)) return double.NaN;
+            int largo = Entera == 0 && Desde == 0 && d.Length == LargoMax + 1 ? d.Length : Math.Min(LargoMax, d.Length - Desde);
+            if (largo < Largo || (Entera > 0 ? d.Length != Entera : Desde == 0 && d.Length > LargoMax + 1)) return double.NaN;
             bool todoFF = true;
             double n = 0;
             for (int i = 0; i < largo; i++)
@@ -48,6 +50,7 @@ namespace McKayCarScan
                 n = n * 256 + b;
             }
             if (todoFF || n == 0xFFFE || (n == 0xFFFF && largo > 2) || n == 0xFFFFFE || (n == 0xFFFFFF && largo > 3)) return double.NaN;      // "no lo sé"
+            if (Orden == "normal28") n %= 268435456;             // los cuatro bits de más arriba son otra cosa
             if (LargoMax > Largo && largo == Largo) n *= 10;     // el mismo dato, en la forma corta, viene de a 10 km
             crudo = n * Multiplica / Divide;
             if (Unidad == "byte") { if (d[0] == 2) millas = true; else if (d[0] != 1) return double.NaN; }
@@ -81,7 +84,8 @@ namespace McKayCarScan
                 {
                     var p = l.Split('\t');
                     if (p.Length < 17 || l.StartsWith("#", StringComparison.Ordinal)) continue;
-                    var k = new DatoKm { Familia = p[0], Lugar = p[1], Pide = p[2], Contesta = p[3], Pedido = p[4], Desde = Entero(p[5]), Orden = p[7], Multiplica = Numero(p[8]), Divide = Numero(p[9]), Unidad = p[10], Nota = p[12], Certeza = p[13], Autos = Entero(p[14]), Confirmados = p[15], Fuentes = p[16] };
+                    var k = new DatoKm { Familia = p[0], Lugar = p[1], Pide = p[2], Contesta = p[3], Pedido = p[4], Desde = Entero(p[5]), Orden = p[7], Multiplica = Numero(p[8]), Divide = Numero(p[9]), Unidad = p[10], Nota = p[12], Certeza = p[13], Autos = Entero(p[14]), Confirmados = p[15], Fuentes = p[16], DesdeAnio = p.Length > 17 ? Entero(p[17]) : 0 };
+                    int barra = p[6].IndexOf('/'); if (barra > 0) { k.Entera = Entero(p[6].Substring(barra + 1)); p[6] = p[6].Substring(0, barra); }
                     var g = p[6].Split(':');
                     k.Largo = Entero(g[0]); k.LargoMax = g.Length > 1 ? Entero(g[1]) : k.Largo;
                     foreach (var x in p[11].Split(',')) if (x.Trim().Length > 0) k.Falsos.Add(Numero(x));
@@ -100,6 +104,9 @@ namespace McKayCarScan
         // Peugeot y Citroën de los últimos años: el resto de las computadoras va por los contactos 3 y 8 del enchufe, y los adaptadores comunes usan el 6 y el 14
         public const string OtrosContactos = "En muchos Peugeot y Citroën van por otros contactos del enchufe, y los adaptadores comunes no llegan ahí. No es una falla del auto.";
 
+        // La Alaskan es una Nissan Frontier con otra marca
+        public static string FamiliaDe(AutoReconocido a, string marcaDelChasis) { return a != null && a.Modelo == "Alaskan" ? "nissan" : Familia(a != null && a.Marca.Length > 0 ? a.Marca : marcaDelChasis); }
+
         // Marcas que usan las mismas computadoras. "" = no sabemos cómo preguntarle
         public static string Familia(string marca)
         {
@@ -107,8 +114,8 @@ namespace McKayCarScan
             string[][] t = {
                 new[] { "vw", "volkswagen", "audi", "seat", "škoda", "skoda" }, new[] { "ford", "ford" }, new[] { "toyota", "toyota", "lexus" },
                 new[] { "nissan", "nissan" }, new[] { "renault", "renault", "dacia" }, new[] { "psa", "peugeot", "citroën", "citroen", " ds " },
-                new[] { "honda", "honda" }, new[] { "fiat", "fiat", "jeep", "alfa romeo", "chrysler", "dodge", " ram " }, new[] { "gm", "chevrolet" },
-                new[] { "hyundai", "hyundai", " kia " }, new[] { "mitsubishi", "mitsubishi" }, new[] { "mercedes", "mercedes" } };
+                new[] { "honda", "honda" }, new[] { "fiat", "fiat", "jeep", "alfa romeo", "chrysler", "dodge", " ram " }, new[] { "gm", "chevrolet", " gmc ", "cadillac", "buick" },
+                new[] { "hyundai", "hyundai", " kia " }, new[] { "mitsubishi", "mitsubishi" }, new[] { "mercedes", "mercedes" }, new[] { "bmw", " bmw ", " mini " }, new[] { "subaru", "subaru" }, new[] { "mg", " mg " } };
             foreach (var f in t) for (int i = 1; i < f.Length; i++) if (m.Contains(f[i])) return f[0];
             return "";
         }
@@ -197,13 +204,21 @@ namespace McKayCarScan
 
         public LectorModulos(Obd obd) { this.obd = obd; elm = obd.Elm; }
 
-        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), leer los errores (19 02) o el detalle de uno (19 04, 19 06).
+        // Si a una computadora con esa dirección se le puede hablar por la línea en la que está este auto: números cortos (7E0, o 6F1:60 en BMW) o largos (18DA10F1)
+        public bool MismaForma(string pide) { return MismaForma(elm, pide); }
+        public static bool MismaForma(Elm elm, string pide)
+        {
+            if (!elm.EsCan) return pide.Length == 6 && pide.IndexOf(':') < 0 && (elm.Protocolo == 4 || elm.Protocolo == 5);      // la línea vieja: 8110F1
+            return elm.Es29Bits ? pide.Length == 8 : pide.Length == 3 || pide.IndexOf(':') == 3;
+        }
+
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02) o el detalle de uno (19 04, 19 06).
         // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
         public static bool SoloLee(string pedido)
         {
             if (pedido == null) return false;
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
-            return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && pedido.StartsWith("21", StringComparison.Ordinal))
+            return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && (pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("1A", StringComparison.Ordinal)))
                 || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 
@@ -218,13 +233,21 @@ namespace McKayCarScan
 
         public bool Entrar(string pide, string contesta)
         {
-            if (!elm.EsCan || AdaptadorNoPuede || elm.Es29Bits != (pide.Length == 8)) return false;
+            if (AdaptadorNoPuede || !MismaForma(pide)) return false;
             obd.AdaptadorSucio = true;
             if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
-            var cab = new List<string>();
-            if (pide.Length == 8) { cab.Add("ATCP" + pide.Substring(0, 2)); cab.Add("ATSH" + pide.Substring(2)); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
+            var cab = new List<string>(); int dos = pide.IndexOf(':'); quien = contesta.Split(':')[0];
+            elm.Extendida = dos > 0;
+            if (!elm.EsCan) { quien = contesta; cab.Add("ATSH" + pide); }
+            else if (dos > 0)
+            {
+                // BMW: todo se manda al 6F1 y el primer byte dice para qué computadora es. La respuesta vuelve igual, con F1 adelante
+                string a = pide.Substring(0, dos), x = pide.Substring(dos + 1);
+                cab.Add("ATSH" + a); cab.Add("ATCEA" + x); cab.Add("ATCRA" + quien); cab.Add("ATFCSH" + a); cab.Add("ATFCSD" + x + "300000"); cab.Add("ATFCSM1");
+            }
+            else if (pide.Length == 8) { cab.Add("ATCP" + pide.Substring(0, 2)); cab.Add("ATSH" + pide.Substring(2)); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
             else { cab.Add("ATSH" + pide); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
-            cab.Add("ATFCSD300000"); cab.Add("ATFCSM1");
+            if (elm.EsCan && dos < 0) { cab.Add("ATFCSD300000"); cab.Add("ATFCSM1"); }
             // Si el adaptador se reinicia en el medio, se le vuelve a mandar todo, también a quién se le está hablando
             var todo = new List<string>(antes); todo.AddRange(cab);
             elm.Configuracion = null;
@@ -240,10 +263,13 @@ namespace McKayCarScan
             return true;
         }
 
+        string quien = "";      // con qué número contesta la computadora a la que se le está hablando
+
         public List<Mensaje> Pedir(string pedido, string contesta)
         {
             if (!SoloLee(pedido)) throw new InvalidOperationException("La app solo lee: no manda " + pedido);
-            var r = elm.Pedir(pedido, 2500);
+            contesta = quien;
+            var r = elm.Pedir(pedido, elm.EsCan ? 2500 : 4000);
             if (r.Count == 0 && elm.EcusPendientes.Count > 0)
             {
                 // Pidió que la esperen: se le da el tiempo más largo que permite el adaptador
@@ -261,8 +287,18 @@ namespace McKayCarScan
             if (!adentro) return true;
             adentro = false;
             elm.Configuracion = antes;
+            bool extendida = elm.Extendida; elm.Extendida = false;
             for (int i = 0; i < 3; i++)
             {
+                if (!elm.EsCan)
+                {
+                    // Primero se vuelve a hablarle a todas, sin cortar la charla. Si no, se empieza de nuevo
+                    if (i == 0) elm.Comando("ATSHC233F1", 1000);
+                    else { elm.Configuracion = null; elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
+                    if (elm.Pedir("0100", 9000).Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
+                    continue;
+                }
+                if (extendida) elm.Comando("ATCEA", 1000);
                 if (i > 0) { elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); }
                 else
                 {

@@ -298,12 +298,12 @@ namespace McKayCarScan
         public string[] Datos;      // cómo se llama en el diccionario, para saber si acertó
         public static readonly AccionAuto[] Lista =
         {
-            new AccionAuto { Id = "freno", Nombre = "El pedal de freno", Antes = "No toques nada.", Hacer = "Pisá el freno y mantenelo pisado.", Soltar = "Soltá el freno.", Datos = new[] { "brake_pedal_switch", "freno" } },
-            new AccionAuto { Id = "puerta", Nombre = "La puerta del conductor", Antes = "Cerrá todas las puertas.", Hacer = "Abrí la puerta del conductor y dejala abierta.", Soltar = "Cerrala.", Datos = new[] { "driver_door", "puerta1", "puerta2", "puerta3", "puerta4" } },
+            new AccionAuto { Id = "freno", Nombre = "El pedal de freno", Antes = "No toques nada.", Hacer = "Pisá el freno y mantenelo pisado.", Soltar = "Soltá el freno.", Datos = new[] { "brake_pedal_switch" } },
+            new AccionAuto { Id = "puerta", Nombre = "La puerta del conductor", Antes = "Cerrá todas las puertas.", Hacer = "Abrí la puerta del conductor y dejala abierta.", Soltar = "Cerrala.", Datos = new[] { "driver_door" } },
             new AccionAuto { Id = "luces", Nombre = "Las luces bajas", Antes = "Dejá las luces apagadas.", Hacer = "Prendé las luces bajas.", Soltar = "Apagalas.", Datos = new[] { "low_beam_state" } },
-            new AccionAuto { Id = "manofreno", Nombre = "El freno de mano", Antes = "Auto en un lugar plano, con el freno de mano puesto.", Hacer = "Pisá el freno y soltá el freno de mano.", Soltar = "Volvé a poner el freno de mano y soltá el pedal.", Datos = new[] { "parking_brake_switch", "freno_mano" } },
+            new AccionAuto { Id = "manofreno", Nombre = "El freno de mano", Antes = "Auto en un lugar plano, con el freno de mano puesto.", Hacer = "Pisá el freno y soltá el freno de mano.", Soltar = "Volvé a poner el freno de mano y soltá el pedal.", Datos = new[] { "parking_brake_switch" } },
             new AccionAuto { Id = "reversa", Nombre = "La marcha atrás", Antes = "Motor apagado, contacto puesto y punto muerto.", Hacer = "Poné la marcha atrás y dejala puesta.", Soltar = "Volvé a punto muerto.", Datos = new[] { "reverse_gear_manual_gearbox" } },
-            new AccionAuto { Id = "baul", Nombre = "El baúl", Antes = "Cerrá el baúl.", Hacer = "Abrí el baúl.", Soltar = "Cerralo.", Datos = new[] { "trunk_state", "baul" } },
+            new AccionAuto { Id = "baul", Nombre = "El baúl", Antes = "Cerrá el baúl.", Hacer = "Abrí el baúl.", Soltar = "Cerralo.", Datos = new[] { "trunk_state" } },
             new AccionAuto { Id = "cinturon", Nombre = "El cinturón del conductor", Antes = "Dejalo desabrochado.", Hacer = "Abrochalo.", Soltar = "Desabrochalo.", Datos = new string[0] },
             new AccionAuto { Id = "embrague", Nombre = "El pedal de embrague", Antes = "No toques nada.", Hacer = "Pisá el embrague a fondo y mantenelo.", Soltar = "Soltalo.", Datos = new string[0] },
             new AccionAuto { Id = "volante", Nombre = "El volante", Antes = "Volante derecho, motor en marcha y auto quieto.", Hacer = "Girá media vuelta a la izquierda y dejalo ahí.", Soltar = "Volvé a ponerlo derecho.", Datos = new[] { "steering_wheel_angle" } },
@@ -381,6 +381,15 @@ namespace McKayCarScan
                 if (Acerto) return "¡Lo encontró, y es lo que decía el diccionario!";
                 int n = Mensajes.Count;
                 return n == 0 ? "No cambió ningún mensaje" : n == 1 ? "Lo encontró: cambió un solo mensaje" : "Cambiaron " + n + " mensajes";
+            }
+        }
+        // Para el principio del archivo: qué se hizo y qué cambió, con lo necesario para sumarlo al diccionario
+        public string Renglon
+        {
+            get
+            {
+                var l = new List<string>(); foreach (var c in Cambios) { if (l.Count == 6) { l.Add("y " + (Cambios.Count - 6) + " más"); break; } l.Add(c.Id + "." + c.Byte + " " + c.Antes.ToString("X2") + "→" + c.Durante.ToString("X2") + " (" + c.Cuales.ToString("X2") + ")"); }
+                return Accion.Nombre + (Nota.Length > 0 ? " (" + Nota + ")" : "") + ": " + (Acerto ? "coincide con el diccionario · " : "") + (l.Count == 0 ? "no cambió nada" : string.Join(" · ", l.ToArray()));
             }
         }
         public List<string> Mensajes { get { var l = new List<string>(); foreach (var c in Cambios) if (!l.Contains(c.Id)) l.Add(c.Id); return l; } }
@@ -484,6 +493,15 @@ namespace McKayCarScan
             return c;
         }
 
+        // Un vistazo corto, sin separar por tandas: ¿pasa algo por esta línea?
+        public bool Pasa(int ms)
+        {
+            var c = new CapturaRed { Red = red.Id }; string nada = red.Largos ? "00000000" : "000";
+            if (!Filtrar(nada, nada)) return false;
+            c.Sumar(elm.Oir(stn ? "STM" : "ATMA", ms), red.Largos);
+            return c.Mensajes.Count > 0 || c.Llenos > 0;
+        }
+
         // Escucha solo algunos mensajes
         public CapturaRed Estos(List<string> ids, int ms)
         {
@@ -513,6 +531,8 @@ namespace McKayCarScan
     {
         // Una lectura guardada de antes de que la app supiera escuchar
         bool SinEscuchaGuardada { get { var c = elm.Canal as CanalRepetido; return c != null && !c.TieneEscucha; } }
+        // O una donde solo se escucharon los mensajes de los km
+        bool SinEscuchaEntera { get { var c = elm.Canal as CanalRepetido; return c != null && !c.TieneEscuchaEntera; } }
 
         // En qué líneas conviene probar, según cómo habla el auto con el enchufe
         List<RedAuto> RedesPosibles()
@@ -530,7 +550,7 @@ namespace McKayCarScan
         {
             if (avisar == null) avisar = delegate { };
             var e = new EscuchaLeida { Familia = familia ?? "", Entera = true };
-            if (SinEscuchaGuardada) { e.Estado = "notiene"; e.Porque = "Cuando se guardó, la app todavía no escuchaba."; return e; }
+            if (SinEscuchaEntera) { e.Estado = "notiene"; e.Porque = "Cuando se guardó no se escuchó al auto."; return e; }
             AsegurarAdaptador();
             var o = new Oyente(this) { Cortar = cortar };
             var redes = RedesPosibles();
@@ -544,15 +564,8 @@ namespace McKayCarScan
                     avisar("Escuchando la línea de " + r.Nombre + "...", desde);
                     if (!o.Entrar(r)) continue;
                     pudo = true;
-                    CapturaRed c = null;
-                    if (!elm.EsCan && r.Tandas > 1)
-                    {
-                        // Antes de escucharla entera, un vistazo: ¿pasa algo por acá?
-                        c = new CapturaRed { Red = r.Id };
-                        c = o.Todo(400, null, null);
-                        if (c.Mensajes.Count == 0) continue;
-                    }
-                    c = o.Todo(Oyente.PorTanda, null, delegate(int i, int n) { avisar("Escuchando lo que se dicen las computadoras (" + (i + 1) + " de " + n + ")...", desde + i * ancho / n); });
+                    if (!elm.EsCan && r.Tandas > 1 && !o.Pasa(Oyente.PorTanda)) continue;
+                    var c = o.Todo(Oyente.PorTanda, null, delegate(int i, int n) { avisar("Escuchando lo que se dicen las computadoras (" + (i + 1) + " de " + n + ")...", desde + i * ancho / n); });
                     if (c.NoConoce && c.Mensajes.Count == 0) { pudo = false; continue; }
                     if (c.Mensajes.Count > 0) { e.Capturas.Add(c); if (!elm.EsCan) break; }
                 }
@@ -602,8 +615,20 @@ namespace McKayCarScan
     {
         public EscuchaLeida Escucha;             // lo último que se escuchó de este auto
         public Aprendizaje Aprende;
+        public readonly List<string> Aprendido = new List<string>();      // lo que se fue descubriendo de este auto, un renglón por cosa
 
-        string FamiliaDelAuto { get { return Ultima == null ? "" : ModulosDb.Familia(Ultima.Auto.Marca.Length > 0 ? Ultima.Auto.Marca : Ultima.Marca); } }
+        string FamiliaDelAuto { get { return Ultima == null ? "" : ModulosDb.FamiliaDe(Ultima.Auto, Ultima.Marca); } }
+        // Si se escuchó antes de saber la marca, se traduce igual apenas se la sabe
+        public EscuchaLeida EscuchaDelAuto { get { if (Escucha != null) { string f = FamiliaDelAuto; if (f.Length > 0) Escucha.Familia = f; } return Escucha; } }
+        void OlvidarEscucha() { Escucha = null; Aprende = null; Aprendido.Clear(); }
+
+        // Los km que el auto manda solo entran en la cuenta, si no se los había dado ya la computadora del tablero
+        void SumarKmOidos(Revision rv, EscuchaLeida e)
+        {
+            if (rv == null || e == null || !McKayCarScan.Obd.SumarKmDeLaRed(rv, e)) return;
+            Evaluador.Evaluar(rv);
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
+        }
 
         public Tarea Escuchar()
         {
@@ -615,7 +640,8 @@ namespace McKayCarScan
                 {
                     if (!Obd.EsRegistro) Registrador.Nota("ESCUCHAR: empieza");
                     var e = Obd.Escuchar(FamiliaDelAuto, delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); });
-                    Escucha = e;
+                    Escucha = e; Aprende = null;
+                    SumarKmOidos(Ultima, e);
                     AnotarEscucha(e);
                     return e;
                 }
@@ -627,10 +653,15 @@ namespace McKayCarScan
         {
             if (Obd == null || Obd.EsRegistro) return;
             Registrador.Nota("ESCUCHAR: " + e.Estado + " · " + e.Titulo + (e.Porque.Length > 0 ? " · " + e.Porque : ""));
+            AnotarOido(e);
+            GuardarLoOido();
+        }
+        void AnotarOido(EscuchaLeida e)
+        {
             foreach (var c in e.Capturas) Registrador.Nota("Línea " + c.Red + ": " + c.Mensajes.Count + " mensajes distintos · " + c.Total + " en total · se llenó " + c.Llenos + " veces · raros " + c.Raras);
             foreach (var d in e.Datos) Registrador.Nota("Oído " + d.Id + " · " + d.Nombre + ": " + d.Texto + (d.Avisa ? " (AVISA)" : ""));
-            CopiarRegistro();
         }
+        void GuardarLoOido() { if (Ultima != null) Registrador.Resumen = ResumenDe(Ultima, Completa, Escucha, Aprendido); CopiarRegistro(); GuardarLectura(Ultima); }
 
         // Modo aprender: 0 = antes, 1 = haciéndolo, 2 = después
         public Tarea AprenderPaso(string accion, int paso, string nota)
@@ -648,7 +679,8 @@ namespace McKayCarScan
                     var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null;
                     if (virt != null) virt.Auto.Accion = paso == 1 ? Aprende.Accion.Id : "";
                     var c = Obd.EscucharPaso(paso == 0 ? Escucha.Principal : Aprende.Pasos[0], delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); });
-                    if (t.Cancelada) { Aprende = null; throw new Exception("Cortado."); }
+                    if (t.Cancelada) { Aprende = null; throw new Exception("Lo cortaste. Empezá de nuevo cuando quieras."); }
+                    if (c.Mensajes.Count == 0) { Aprende = null; throw new Exception("Esta vez no se oyó nada. Fijate que el contacto esté puesto y probá de nuevo."); }
                     Aprende.Pasos[paso] = c;
                     if (paso == 2)
                     {
@@ -656,7 +688,8 @@ namespace McKayCarScan
                         Registrador.Nota("APRENDER " + Aprende.Accion.Id + ": " + Aprende.Titulo);
                         foreach (var x in Aprende.Traducidos) Registrador.Nota("Aprendido (diccionario) " + x);
                         int n = 0; foreach (var x in Aprende.Cambios) { if (++n > 40) break; Registrador.Nota("Aprendido " + x.Texto + " · bits " + x.Cuales.ToString("X2")); }
-                        CopiarRegistro();
+                        Aprendido.Add(Aprende.Renglon);
+                        GuardarLoOido();
                     }
                     return Aprende;
                 }

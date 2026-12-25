@@ -141,7 +141,7 @@ namespace McKayCarScan
 
             // 1. Errores
             int guardados = 0, pendientes = 0, permanentes = 0, graves = 0;
-            if (rv.Familia.Length == 0) rv.Familia = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);
+            if (rv.Familia.Length == 0) rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
             foreach (var c in rv.Codigos)
             {
                 if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.Familia);
@@ -209,6 +209,8 @@ namespace McKayCarScan
             string fichaKm = "";
             foreach (var k in rv.Kms) if (!k.Descartado && k.Lugar != "tablero") { fichaKm = k.Ficha; break; }
             h.Add(new Hallazgo { Nivel = rv.Km.Nivel, Titulo = rv.Km.Titulo, Detalle = rv.Km.Detalle + (rv.Km.Avisos.Count > 0 ? " " + string.Join(" ", rv.Km.Avisos.ToArray()) : ""), Certeza = rv.Km.Certeza, Porque = rv.Km.Porque, Ficha = fichaKm });
+
+            if (rv.CambiosKm != null) { var cambios = rv.CambiosKm.Decir(); if (cambios != null) h.Add(cambios); }
 
             // 4b. Las demás computadoras: errores y chasis
             AgregarModulos(rv, h);

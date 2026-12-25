@@ -20,7 +20,7 @@ namespace McKayCarScan
                 var p = l.Split('\t');
                 if (p.Length < 7 || l.StartsWith("#", StringComparison.Ordinal)) continue;
                 DatoKm k = null;
-                foreach (var x in ModulosDb.KmDe(p[0])) if (x.Lugar == p[1] && x.Pedido == p[2] && p[5].StartsWith(x.Contesta, StringComparison.OrdinalIgnoreCase)) k = x;
+                foreach (var x in ModulosDb.KmDe(p[0])) if (x.Lugar == p[1] && x.Pedido == p[2] && p[5].StartsWith(x.Contesta.Split(':')[0], StringComparison.OrdinalIgnoreCase)) k = x;
                 if (k == null) { raros++; continue; }
                 var lineas = new List<string>();
                 foreach (var t in p[5].Split(new[] { " / " }, StringSplitOptions.RemoveEmptyEntries))
@@ -29,7 +29,7 @@ namespace McKayCarScan
                     for (int i = cab == 8 ? 0 : 3; i + 1 < t.Length; i += 2) { if (sb.Length > 0) sb.Append(' '); sb.Append(t.Substring(i, 2)); }
                     lineas.Add(sb.ToString());
                 }
-                var e = new Elm(null) { Protocolo = k.Contesta.Length == 8 ? 7 : 6 };
+                var e = new Elm(null) { Protocolo = k.Contesta.Length == 8 ? 7 : 6, Extendida = k.Contesta.IndexOf(':') > 0 };
                 var ms = e.ArmarMensajes(lineas, k.Pedido);
                 int s = k.Pedido.Length / 2;
                 if (ms.Count != 1 || ms[0].Datos.Length <= s) { raros++; continue; }
@@ -136,7 +136,7 @@ namespace McKayCarScan
             {
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal) || c.Length < 2) continue;
                 string s = c.Substring(0, 2);
-                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "19", "21", "22" }, s) < 0) r.Add(c);
+                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "19", "1A", "21", "22" }, s) < 0) r.Add(c);
             }
             return string.Join(" ", r.ToArray());
         }

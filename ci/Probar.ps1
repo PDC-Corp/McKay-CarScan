@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -40,7 +40,7 @@ catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
 
-[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
+[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MensajesDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
 
 Write-Host '== 2b. Reconocer el modelo'
 [McKayCarScan.Modelos]::Cargar((Join-Path $app 'datos'))
@@ -279,7 +279,7 @@ Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 Write-Host '== 2d. Kilómetros y las demás computadoras'
 Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 40 -and [McKayCarScan.ModulosDb]::DatosKm -ge 25 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
 $k = [McKayCarScan.PruebaModulos]::KmReales((Join-Path $PSScriptRoot 'datos\obdb-km.tsv'))
-Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 3700) "Km que contestaron autos reales: $k"
+Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 6600) "Km que contestaron autos reales: $k"
 $malo = @('14FFFFFF', '2EF190', '310101', '1003', '1101', '2701', '3E00', '190203', '04', '22F19', 'ATZ', '', '2F0101', '19020D00') | Where-Object { [McKayCarScan.LectorModulos]::SoloLee($_) -and $_ -ne '190203' }
 Test-Que ($malo.Count -eq 0 -and [McKayCarScan.LectorModulos]::SoloLee('22F190') -and [McKayCarScan.LectorModulos]::SoloLee('19020D') -and [McKayCarScan.LectorModulos]::SoloLee('2128') -and [McKayCarScan.LectorModulos]::SoloLee('1906C04409FF') -and -not [McKayCarScan.LectorModulos]::SoloLee('2F0101000000') -and -not [McKayCarScan.LectorModulos]::SoloLee('14C0440900FF')) "Solo deja pasar pedidos de lectura $malo"
 function Read-Auto([string]$Id, [string]$Km = '') { $c = New-Object McKayCarScan.PruebaModulos+CanalEspia $Id; $o = New-Object McKayCarScan.Obd $c; $o.Conectar($null); $rv = $o.Revisar($null, '', $Km); [pscustomobject]@{ C = $c; O = $o; R = $rv } }
@@ -314,6 +314,10 @@ $s2 = New-Object McKayCarScan.Sesion; $s2.Conectar('registro', $a1).Esperar(6000
 $fm = { param($r) (@($r.Kms | ForEach-Object { "$($_.Lugar)=$($_.Km)" }) + @($r.Modulos | ForEach-Object { "$($_.Tipo):$($_.Estado):$($_.Errores.Count)" }) + $r.Km.Resultado) -join ' ' }
 Test-Que ((& $fm $r1.Resultado) -eq (& $fm $r2.Resultado)) "Repetir el registro da lo mismo: $(& $fm $r2.Resultado)"
 Remove-Item $a1 -ErrorAction SilentlyContinue
+
+Write-Host '== 2d2. Escuchar al auto, aprender, Fiat viejos y las marcas que se hablan distinto'
+$esc = [McKayCarScan.PruebaEscucha]::Todo((Join-Path $env:TEMP 'carscan-escucha')); Test-Que ($esc -eq '' -and [McKayCarScan.MensajesDb]::Cantidad -ge 70) "Escucha y traduce sin mandarle nada al auto, aprende, guarda con el chasis tapado, y el adaptador queda como estaba ($([McKayCarScan.MensajesDb]::Cantidad) datos) $esc"
+Remove-Item (Join-Path $env:TEMP 'carscan-escucha') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
 $sinF = @([McKayCarScan.CodigosDb]::Todos | Where-Object { [McKayCarScan.Fichas]::DeCodigo($_.Codigo, '').Fuentes.Count -eq 0 }).Count
