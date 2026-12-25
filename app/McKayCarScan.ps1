@@ -438,7 +438,10 @@ function Start-Conexion([string]$modo, [string]$destino) {
         if (-not $t.Error) { if ($script:ModoConexion -eq 'registro') { Show-Pagina 'navRevisar' }; Start-Revision }
     }
 }
-$ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision; Update-Ultimos })
+$ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision; Update-Ultimos
+    # Ya no se le puede preguntar nada al auto: queda guardar lo que se leyó
+    $ui.btnLeerCompleto.Visibility = 'Collapsed'; $ui.bxOtraVez.Visibility = 'Collapsed'; $ui.btnRegistroGuardar.Content = 'Guardar el archivo'; $ui.txtRegistroTitulo.Text = 'Guardar lo que se leyó'
+    $ui.txtRegistroTexto.Text = 'Quedó grabado todo lo que contestó el auto. Guardalo en un archivo para abrirlo después sin el auto, o para pasárselo a alguien. No lleva la patente, y el final del número de chasis va tapado.' })
 $ui.btnIrRevisar.Add_Click({ Show-Pagina 'navRevisar' })
 
 # --- Registro para revisar: guardar toda la conversación con el adaptador, o abrir una guardada --------------
@@ -3020,7 +3023,7 @@ try {
     Connect-Virtual 'sano' -EnInicio; Wait-Garage; Test-Que ($ui.navInicio.IsChecked -and $script:Revision.Resultado -eq 'ok' -and $ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Al conectar se queda en Inicio, con el auto en el garage y el resumen'; Save-Captura '26-garage-conectado'
     foreach ($n in 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Visible' -and $ui.bdLiso.Visibility -eq 'Collapsed' -and $ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "El mismo garage y el mismo auto: $n" }
     foreach ($n in 'navRevisar', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Hidden' -and $ui.bdLiso.Visibility -eq 'Visible') "Sobre fondo liso: $n" }
-    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.gaFondo.Muestra -eq 'camioneta' -and $ui.txtConPaso.Text -eq 'Desconectado.') 'Al desconectar vuelve la camioneta'
+    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.gaFondo.Muestra -eq 'camioneta' -and $ui.txtConPaso.Text -eq 'Desconectado.' -and $ui.btnLeerCompleto.Visibility -eq 'Collapsed') 'Al desconectar vuelve la camioneta, y no ofrece leer un auto que ya no está'
     foreach ($n in 'navKm', 'navErrores') { Show-Pagina $n; Wait-Ui 100; Test-Que ($ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "Y en $n sigue el auto que se leyó" }
     Show-Pagina 'navInicio'; Test-Que (Set-Entrada) 'Arranca la entrada'
     Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0 -and $ui.bdBarra.Opacity -eq 0 -and $ui.bdSaltear.Visibility -eq 'Visible') 'Al principio está solo el garage'
