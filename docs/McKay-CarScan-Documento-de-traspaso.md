@@ -340,5 +340,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Autos que no dan el chasis:** se puede escribir el de la cédula (`Sesion.PonerChasis`, `Revision.VinEscrito`). Nunca pisa el que da el auto, y en el archivo va tapado. Al elegir el modelo se vuelve a preguntar lo que antes no se podía (`Sesion.PreguntarAhora`).
   - **«Falta preguntarle» no es «no lo informa»** (`Revision.NoSeSabiaQueEra`).
   - **Segunda línea de los Ford (`LectorModulos.PasarASegundaLinea`, contactos 3 y 11):** `STP53`, solo con chips STN y solo si el tablero no contestó por la de siempre. Le pregunta al tablero y a la carrocería. Falta verlo en un auto (la Ranger 2012 a 2018 es la candidata).
-  - **Quedó afuera:** TP2.0 (Vento 2006 a 2010, Bora, Golf V) y los Peugeot y Citroën por 3 y 8, que este cable no tiene.
+  - **Quedó afuera:** TP2.0 (Vento 2006 a 2010, Bora, Golf V), porque pide abrir una sesión y la app no abre ninguna, y los Peugeot y Citroën por 3 y 8, que este cable no tiene.
+  - **Toques al azar en el Windows simulado:** `ci/Romper.ps1` se puede correr solo desde una escena (hay que definir antes `$reg`, una lectura guardada, y `CARSCAN_SEMILLA`). No hay que dejarlo tocar «Conectar» si no está elegido el auto virtual o una lectura: wine se cae al buscar un cable de verdad.
+  - **Prueba completa en Windows:** 1.333 controles bien, ninguna falla (25/12, 18:25, commit `ade1d3e`).
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
