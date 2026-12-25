@@ -258,6 +258,13 @@ namespace McKayCarScan
                 Ver((km != null) == (p[1] != "no") && (km == null || km.Km == 45377) && mt != null && mt.Contesto == (p[1] != "no") && rv.Lectura.Nivel == "ok" && !rv.ModulosFallo, "Ford, segunda línea " + x + ": " + (km == null ? "sin km" : km.Km.ToString()) + " " + rv.Lectura.Nivel + " " + rv.ModulosPorque);
                 Ver(e.Mandado.Contains("STP53") == (p[0].StartsWith("stn", StringComparison.Ordinal) && p[1] != "nunca") && o.LeerPidMotor(5) != null && PruebaModulos.NoEsLeer(e.Mandado) == "", "Ford, segunda línea " + x + ": lo que se mandó");
             }
+            // En los Peugeot y Citroën de la otra generación, nada de lo que se oye está confirmado todavía
+            foreach (var x in new[] { "C3|2016|si", "208|2016|no", "2008|2016|no", "207|2012|no", "408|2015|si", "C4 Lounge|2016|no", "|0|no" }) { var p = x.Split('|'); Ver(RedPsa.EsPrimera(p[0], int.Parse(p[1])) == (p[2] == "si"), "generación de " + x); }
+            foreach (var x in new[] { "936CLYFZ0GB012345|208|0", "|C3|11" })
+            {
+                var p = x.Split('|'); var a = AutoVirtual.Crear("c3"); if (p[0].Length > 0) a.Ecus[0].Vin = p[0]; Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); var es = o.Escuchar("psa", null, null); es.Es(rv);
+                int si = es.Datos.FindAll(delegate(DatoRed d) { return d.Confirmada; }).Count; Ver(rv.Auto.Modelo == p[1] && (p[2] == "0" ? si == 0 : si > int.Parse(p[2])) && es.Datos.Count > 20, "lo que se oye en un " + p[1] + ": " + rv.Auto.Titulo + ", " + si + " de " + es.Datos.Count + " sin «a probar»");
+            }
             // Lo guardado se vuelve a abrir igual
             var v = AutoVirtual.Crear("fiesta"); v.Stn = true; v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }).Segunda = true;
             var reg = new Registrador(); reg.EmpezarConexion("prueba", false); var or = new Obd(new CanalRegistrado(new CanalVirtual(v), reg)); or.Conectar(null); reg.Conectado("prueba"); or.Revisar(null, "", ""); reg.Nota("Revisión terminada: prueba");

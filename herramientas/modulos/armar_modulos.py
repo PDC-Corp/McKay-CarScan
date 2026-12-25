@@ -143,6 +143,8 @@ X=[
  # Renault (base de computadoras de Renault, ecudocs.com). 222006 está en todos los motores que hablan por CAN; el de números largos contestó en un Sandero 2025
  (('renault','motor','18DA15F1','18DAF115','222006',0,'3','normal',1,1,'km','',''),'dudoso','Sandero:2025','ecudocs obdb'),
  (('renault','motor','7E0','7E8','222C4E',0,'3','normal',1,1,'km','','Motores diésel'),'dudoso','','ecudocs'),
+ # Los Mercedes chicos diésel llevan motor Renault: a un B 180 CDI le subió 1,01 por cada km andado (w246-b180cdi-obd)
+ (('mercedes','motor','7E0','7E8','222006',0,'3','normal',1,1,'km','','Solo en los diésel chicos, que llevan motor Renault (B 180 CDI y parecidos)'),'dudoso','Clase B 180 CDI:2013','b180cdi ecudocs'),
  # Fluence, Mégane III y Laguna III: tablero 220205 o 220206 (en otros es un dato de un solo byte: no se confunde) y ABS 2105
  (('renault','frenos','740','760','2105',0,'4','normal28',1,100,'km','',''),'dudoso','','ecudocs'),
  (('renault','tablero','743','763','220205',0,'3','normal',1,1,'km','',''),'dudoso','','ecudocs'),

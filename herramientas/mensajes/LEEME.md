@@ -16,6 +16,7 @@ Necesita `pyyaml`. Los lugares exactos de cada dato se leen de esas bases: en el
 - **A probar (`dudoso`):** sale de una base de datos y todavía no se vio en un auto real. La app lo muestra con «a probar».
 - **Nunca se confirma solo:** los km que pasan por la red son la misma cuenta del tablero. Sirven de referencia para comparar, no como prueba.
 - En Peugeot y Citroën, el dato tiene que estar en el mismo lugar en las dos generaciones (2004 y 2010).
+- Lo que se vio en un auto de la primera generación (el 207) sale «a probar» en los de la segunda, como el 208 (`RedPsa`, en `Escucha.cs`). Qué red tiene cada modelo lo anota PSA-RE.
 - `largo` es cuántos bytes tiene que tener el mensaje. Si llega más corto que el dato, no se usa.
 - Un valor de la columna `nada` no dice nada (por ejemplo, 255 = la computadora no lo sabe).
 

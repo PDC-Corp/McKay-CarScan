@@ -648,7 +648,7 @@ namespace McKayCarScan
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
-                    if (Escucha != null) { Escucha.Familia = rv.Familia; if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha)) Evaluador.Evaluar(rv); }
+                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha)) Evaluador.Evaluar(rv); }
                     Ultima = rv;
                     var cods = new List<string>();
                     foreach (var c in rv.Codigos) cods.Add(c.Codigo + "/" + c.Tipo);
@@ -712,7 +712,7 @@ namespace McKayCarScan
                 {
                     Registrador.Nota("Ahora se sabe qué auto es: se les pregunta a las otras computadoras");
                     Obd.VolverAPreguntar(rv, delegate(string s, int p) { t.Avisar(s, Math.Max(5, (p - 90) * 9)); });
-                    if (Escucha != null) { Escucha.Familia = rv.Familia; McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha); }
+                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha); }
                     MemoriaKm.Buscar(rv); Evaluador.Evaluar(rv); MemoriaKm.Guardar(rv);
                     AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro();
                     try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }

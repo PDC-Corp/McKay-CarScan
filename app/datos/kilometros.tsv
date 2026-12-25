@@ -50,6 +50,7 @@ fiat	motor	18DA10F1	18DAF110	222001	0	3	normal	1	10	km			dudoso	0		obdb
 fiat	tablero	18DA60F1	18DAF160	222001	0	3	normal	1	10	km			dudoso	0		obdb	
 renault	motor	18DA15F1	18DAF115	222006	0	3	normal	1	1	km			dudoso	0	Sandero:2025	ecudocs obdb	
 renault	motor	7E0	7E8	222C4E	0	3	normal	1	1	km		Motores diésel	dudoso	0		ecudocs	
+mercedes	motor	7E0	7E8	222006	0	3	normal	1	1	km		Solo en los diésel chicos, que llevan motor Renault (B 180 CDI y parecidos)	dudoso	0	Clase B 180 CDI:2013	b180cdi ecudocs	
 renault	frenos	740	760	2105	0	4	normal28	1	100	km			dudoso	0		ecudocs	
 renault	tablero	743	763	220205	0	3	normal	1	1	km			dudoso	0		ecudocs	
 renault	tablero	743	763	220206	0	3	normal	1	1	km			dudoso	0		ecudocs	

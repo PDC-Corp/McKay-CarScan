@@ -492,6 +492,7 @@ namespace McKayCarScan
             }
             if (e != null && e.Estado != "noleida")
             {
+                e.Es(rv);
                 r("SE ESCUCHÓ AL AUTO: " + e.Titulo + (e.Porque.Length > 0 ? " · " + e.Porque : ""));
                 foreach (var x in e.Capturas) r("  Línea de " + x.Red + ": " + x.Mensajes.Count + " mensajes distintos, " + x.Total + " en total" + (x.Llenos > 0 ? " · el adaptador se llenó " + x.Llenos + " veces" : ""));
                 foreach (var d in e.Datos) r("  " + d.Id + " " + d.Nombre + ": " + d.Texto + (d.Avisa ? " (AVISA)" : "") + (d.Confirmada ? "" : " · a probar"));

@@ -167,7 +167,20 @@ namespace McKayCarScan
         public int Veces;
         public string Nombre { get { return Senal.Nombre; } }
         public string Id { get { return Senal.Id; } }
-        public bool Confirmada { get { return Senal.Certeza == "probable"; } }
+        public bool OtraRed;               // se vio en un auto real, pero con una red de otra generación
+        public bool Confirmada { get { return Senal.Certeza == "probable" && !OtraRed; } }
+    }
+
+    // Peugeot y Citroën tienen dos generaciones de red. Los mensajes se vieron en un auto de la primera (un 207 de 2008). En los de la segunda, como el 208, los datos
+    // tendrían que estar en el mismo lugar, pero falta verlo. Cuál tiene cada modelo lo anota PSA-RE; de los que no se sabe seguro, se dice «a probar»
+    public static class RedPsa
+    {
+        static readonly string[] Primera = { "307|2006|2011", "407|2004|2011", "308|2008|2014", "408|2010|2022", "3008|2009|2016", "5008|2009|2016", "C3|2012|2021", "C3 Picasso|2009|2017", "C3 Aircross|2010|2019", "C4|2005|2012", "C4 Picasso|2006|2013", "3|2010|2015" };
+        public static bool EsPrimera(string modelo, int anio)
+        {
+            foreach (var x in Primera) { var p = x.Split('|'); if (p[0] == modelo) return anio >= int.Parse(p[1], CultureInfo.InvariantCulture) && anio <= int.Parse(p[2], CultureInfo.InvariantCulture); }
+            return false;
+        }
     }
 
     public static class MensajesDb
@@ -254,12 +267,18 @@ namespace McKayCarScan
         // noleida · ok (se oyó algo) · silencio (no se oyó nada) · nopuede (el adaptador no sabe) · notiene (lectura guardada sin esa parte) · fallo
         public string Estado = "noleida";
         public string Porque = "";
-        public string Familia = "";
+        public string Familia = "", Modelo = ""; public int Anio;
+        // De qué auto es: define cómo se traduce y qué tan confirmado está
+        public void Es(Revision rv)
+        {
+            if (rv == null) return; string f = ModulosDb.FamiliaDe(rv.Auto, rv.Marca); if (f.Length == 0) return;
+            Familia = f; Modelo = rv.Auto.Modelo; int.TryParse(rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo, out Anio);
+        }
         public bool Entera;                          // se escuchó toda la línea, no solo los mensajes de los km
         public readonly List<CapturaRed> Capturas = new List<CapturaRed>();      // una por cada línea donde se oyó algo
         public CapturaRed Principal { get { CapturaRed m = null; foreach (var c in Capturas) if (m == null || c.Mensajes.Count > m.Mensajes.Count) m = c; return m; } }
 
-        public List<DatoRed> Datos { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Traducir(c, Familia)); return l; } }
+        public List<DatoRed> Datos { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Traducir(c, Familia)); if (Familia == "psa" && !RedPsa.EsPrimera(Modelo, Anio)) foreach (var d in l) d.OtraRed = true; return l; } }
         public List<DatoRed> Km { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Km(c, Familia)); return l; } }
         public string Chasis { get { foreach (var c in Capturas) { string v = c.Chasis(Familia); if (v.Length > 0) return v; } return ""; } }
         public int Distintos { get { int n = 0; foreach (var c in Capturas) n += c.Mensajes.Count; return n; } }
@@ -619,7 +638,7 @@ namespace McKayCarScan
 
         string FamiliaDelAuto { get { return Ultima == null ? "" : ModulosDb.FamiliaDe(Ultima.Auto, Ultima.Marca); } }
         // Si se escuchó antes de saber la marca, se traduce igual apenas se la sabe
-        public EscuchaLeida EscuchaDelAuto { get { if (Escucha != null) { string f = FamiliaDelAuto; if (f.Length > 0) Escucha.Familia = f; } return Escucha; } }
+        public EscuchaLeida EscuchaDelAuto { get { if (Escucha != null) Escucha.Es(Ultima); return Escucha; } }
         void OlvidarEscucha() { Escucha = null; Aprende = null; Aprendido.Clear(); }
 
         // Los km que el auto manda solo entran en la cuenta, si no se los había dado ya la computadora del tablero
