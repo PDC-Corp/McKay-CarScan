@@ -1420,7 +1420,7 @@ $ui.btnPuAbrir.Add_Click({
 $ui.btnPuCual.Add_Click({ $ui.spPuCual.Visibility = if ($ui.spPuCual.Visibility -eq 'Visible') { 'Collapsed' } else { 'Visible' } })
 $ui.btnPuChat.Add_Click({
     $x = $ui.txtPuChat.Text.Trim(); $e = Get-EnlaceClaude $x
-    if (-not $x) { Remove-Item -LiteralPath $ArchivoChat -Force -ErrorAction SilentlyContinue; $ui.txtPuCualAyuda.Text = 'Borrado. Se abre Claude, sin elegir un chat.' }
+    if (-not $x) { if (Test-Path -LiteralPath $ArchivoChat) { Remove-Item -LiteralPath $ArchivoChat -Force -ErrorAction SilentlyContinue }; $ui.txtPuCualAyuda.Text = 'Borrado. Se abre Claude, sin elegir un chat.' }
     elseif (-not $e) { $ui.txtPuCualAyuda.Text = 'Ese enlace no es de un chat ni de un proyecto de Claude. Tiene que empezar con https://claude.ai/chat/ o https://claude.ai/project/' }
     else { try { [IO.File]::WriteAllText($ArchivoChat, "https://$e"); $ui.txtPuChat.Text = "https://$e"; $ui.txtPuCualAyuda.Text = 'Guardado. Desde ahora se abre ahí.' } catch { $ui.txtPuCualAyuda.Text = 'No se pudo guardar.' } }
 })
