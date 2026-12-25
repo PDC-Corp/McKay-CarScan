@@ -767,12 +767,13 @@ function Get-MensajesCrudos($e) {
 }
 function Show-Oir($rv) {
     $e = $Ses.EscuchaDelAuto; $ok = $e -and $e.Estado -eq 'ok'; $ocupado = [bool]$script:Tarea
-    $ui.txtOirSub.Text = if ($ok) { "$($e.Titulo)." } elseif ($e -and $e.Estado -ne 'noleida') { "$($e.Titulo). $($e.Porque)" }
+    $nada = $Ses.SinEscuchaGuardada
+    $ui.txtOirSub.Text = if ($nada) { 'Esta lectura se guardó sin escuchar al auto. Para eso hay que tenerlo enchufado.' } elseif ($ok) { "$($e.Titulo)." } elseif ($e -and $e.Estado -ne 'noleida') { "$($e.Titulo). $($e.Porque)" }
         elseif ($Ses.Obd) { 'Las computadoras del auto se pasan datos todo el tiempo: puertas, luces, combustible, temperaturas. La app las escucha unos segundos, sin preguntarles nada. Dejá el contacto puesto y el auto quieto.' }
         else { 'Las computadoras del auto se pasan datos todo el tiempo. Conectá el adaptador y la app las escucha, sin preguntarles nada.' }
     $ui.txtOirMal.Text = $script:OirMal; $ui.txtOirMal.Visibility = if ($script:OirMal) { 'Visible' } else { 'Collapsed' }
     $ui.btnOirConectar.Visibility = if ($Ses.Obd) { 'Collapsed' } else { 'Visible' }
-    $ui.btnOir.Visibility = if ($Ses.Obd -and $ui.btnOirCortar.Visibility -ne 'Visible') { 'Visible' } else { 'Collapsed' }
+    $ui.btnOir.Visibility = if ($Ses.Obd -and -not $nada -and $ui.btnOirCortar.Visibility -ne 'Visible') { 'Visible' } else { 'Collapsed' }
     $ui.btnOir.Content = if ($ok) { 'Escuchar de nuevo' } else { 'Escuchar' }; $ui.btnOir.Style = $Win.FindResource($(if ($ok) { 'Btn' } else { 'BtnAcc' }))
     $ui.cdOirDatos.Visibility = if ($ok) { 'Visible' } else { 'Collapsed' }
     if ($ok) {
@@ -791,7 +792,7 @@ function Show-Oir($rv) {
         $ui.txtOirCrudo.Visibility = if ($script:OirVerCrudo) { 'Visible' } else { 'Collapsed' }; $ui.txtOirCrudo.Text = if ($script:OirVerCrudo) { Get-MensajesCrudos $e } else { '' }
     } else { $ui.icOir.ItemsSource = $null }
     $ui.cdAprender.Visibility = if ($ok -and $Ses.Obd -and -not $Ses.Obd.EsRegistro) { 'Visible' } else { 'Collapsed' }
-    $ui.txtOirPie.Visibility = if ($Ses.Obd -or $e) { 'Visible' } else { 'Collapsed' }
+    $ui.txtOirPie.Visibility = if (($Ses.Obd -or $e) -and -not $nada) { 'Visible' } else { 'Collapsed' }
     Show-Aprender
     if ($ui.navOir.IsChecked) { Update-Garage }
 }
@@ -2988,6 +2989,7 @@ try {
     Test-Que ((& $firma $rvA) -eq (& $firma $rvB)) 'Al repetirlo da la misma revisión que el original'
     Test-Que ($rvB.Vin -eq '9BRBD48E2C0000000' -and $rvB.Auto.Modelo -eq 'Corolla') "Igual reconoce el modelo con el chasis tapado ($($rvB.Vin))"
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'LECTURA GUARDADA DE UN AUTO VIRTUAL' -and $ui.txtResSub.Text -like 'LECTURA DE AUTO VIRTUAL*') 'El informe dice que es el registro de un auto virtual'
+    Show-Pagina 'navOir'; Test-Que ($ui.btnOir.Visibility -eq 'Collapsed' -and $ui.txtOirSub.Text -like 'Esta lectura se guardó sin escuchar*') "Una lectura sin esa parte no ofrece escuchar: $($ui.txtOirSub.Text)"; Show-Pagina 'navRevisar'
     Save-Captura '14-registro-revision'
     Show-Pagina 'navInicio'
     Set-RegistroElegido (Join-Path $AppDir 'version.txt')

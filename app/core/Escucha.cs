@@ -638,6 +638,8 @@ namespace McKayCarScan
 
         string FamiliaDelAuto { get { return Ultima == null ? "" : ModulosDb.FamiliaDe(Ultima.Auto, Ultima.Marca); } }
         // Si se escuchó antes de saber la marca, se traduce igual apenas se la sabe
+        // Una lectura guardada que no trae esa parte: no hay nada para escuchar
+        public bool SinEscuchaGuardada { get { var c = Obd == null ? null : Obd.Elm.Canal as CanalRepetido; return c != null && !c.TieneEscuchaEntera; } }
         public EscuchaLeida EscuchaDelAuto { get { if (Escucha != null) Escucha.Es(Ultima); return Escucha; } }
         void OlvidarEscucha() { Escucha = null; Aprende = null; Aprendido.Clear(); }
 

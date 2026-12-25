@@ -960,7 +960,7 @@ namespace McKayCarScan
             return anda ? SeMovia : seSabe ? "" : NoSeSabeSiEstaParado;
         }
         public const string ConexionVieja = "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
-        public const string NoSeSabeLaMarca = "Falta saber qué auto es: elegí el modelo y se les pregunta.";
+        public const string NoSeSabeLaMarca = "Falta saber qué auto es: elegí el modelo y la app le pregunta.";
         const string SeMovia = "El auto se estaba moviendo, y se les pregunta solo con el auto parado.";
         const string NoSeSabeSiEstaParado = "No se pudo saber si el auto estaba parado, y andando no se les pregunta.";
 

@@ -313,7 +313,7 @@ namespace McKayCarScan
             if (uso != null) { Poner(j, "nosesabe", "info", "El auto tiene más de " + N(uso.Km), "Los frenos anotaron " + N(uso.Km) + " la última vez que se limpiaron solos. El tablero tiene que marcar eso o más: anotalo para comparar.", "probable", "Falta anotar los km del tablero para comparar."); return; }
             string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
             // Todavía no se le preguntó a nadie: no se puede decir que el auto no los informe
-            if (rv.NoSeSabiaQueEra) { Poner(j, "nosesabe", "info", "Falta preguntarle los km", rv.EsRegistro ? "Cuando se guardó esta lectura no se sabía qué auto era, y sin eso la app no sabe cómo preguntárselos." : Obd.NoSeSabeLaMarca + " Mientras tanto, mirá el tablero.", "sindato", Obd.NoSeSabeLaMarca); return; }
+            if (rv.NoSeSabiaQueEra) { string q = rv.EsRegistro ? "Cuando se guardó esta lectura no se sabía qué auto era, y sin eso la app no sabe cómo preguntárselos." : Obd.NoSeSabeLaMarca; Poner(j, "nosesabe", "info", "Falta preguntarle los km", rv.EsRegistro ? q : q + " Mientras tanto, mirá el tablero.", "sindato", q); return; }
             Poner(j, "nosesabe", "info", "Este auto no informa los km", por + " Es común. Preguntalos y mirá el tablero.", "sindato", por);
         }
     }
