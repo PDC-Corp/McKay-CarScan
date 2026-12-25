@@ -80,7 +80,7 @@ namespace McKayCarScan
         {
             lock (traba)
             {
-                if (guardado && !hayNuevo) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
+                if (guardado && !hayNuevo) { chasis.Clear(); lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
                 if (conexiones == 0) inicio = DateTime.Now;
                 if (!simulada) hayReal = true;
                 conexiones++;
@@ -91,7 +91,7 @@ namespace McKayCarScan
         }
 
         // El auto de antes ya quedó guardado con su informe: se empieza de cero
-        public void Limpiar() { lock (traba) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; hayNuevo = false; guardado = false; Resumen = ""; } }
+        public void Limpiar() { lock (traba) { chasis.Clear(); lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; hayNuevo = false; guardado = false; Resumen = ""; } }
 
         public void Conectado(string detalle) { Agregar("#", MarcaConectado + UnaLinea(detalle)); }
         public void Nota(string texto) { Agregar("#", "# " + UnaLinea(texto)); }
@@ -101,6 +101,28 @@ namespace McKayCarScan
         }
         public void Recibido(string texto, bool termino) { Agregar(termino ? "<" : "<!", texto); }
         public void Descartado(string texto) { if (!string.IsNullOrEmpty(texto)) Agregar("~", texto); }
+
+        // Los chasis que se saben de este auto: se tapan aunque vengan en un dato que no es el del chasis
+        readonly HashSet<string> chasis = new HashSet<string>();
+        public void Conocer(string vin) { if (vin != null && vin.Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal)) lock (traba) chasis.Add(vin.ToUpperInvariant()); }
+
+        // Al preguntar de todo, el chasis puede aparecer en cualquier dato (en un Fiat viejo, en el 1A 90). Lo que contestó cada pedido se junta, se tapa y se vuelve a separar igual
+        void TaparEnCualquierDato(List<Linea> l)
+        {
+            string cmd = ""; var junta = new List<int>(); List<string> vins; lock (traba) vins = new List<string>(chasis);
+            for (int i = 0; i <= l.Count; i++)
+            {
+                if (i < l.Count && l[i].Signo[0] == '<') { junta.Add(i); continue; }
+                if (junta.Count > 0 && cmd.Length >= 4 && !cmd.StartsWith("AT", StringComparison.Ordinal) && !cmd.StartsWith("ST", StringComparison.Ordinal) && !cmd.StartsWith("0902", StringComparison.Ordinal) && !cmd.StartsWith("22F190", StringComparison.Ordinal))
+                {
+                    var sb = new StringBuilder(); foreach (int j in junta) sb.Append(l[j].Texto);
+                    string antes = sb.ToString(), ya = Chasis.TaparDatos(antes, vins);
+                    if (ya != antes) { int p = 0; foreach (int j in junta) { int n = l[j].Texto.Length; l[j] = new Linea { Seg = l[j].Seg, Signo = l[j].Signo, Texto = ya.Substring(p, n) }; p += n; } }
+                }
+                junta.Clear();
+                if (i < l.Count && l[i].Signo == ">") cmd = l[i].Texto.Replace(" ", "").Trim().ToUpperInvariant();
+            }
+        }
 
         static string UnaLinea(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); }
 
@@ -112,6 +134,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             int desde = ultimas > 0 ? Math.Max(0, copia.Count - ultimas) : 0;
             if (desde > 200) { copia.RemoveRange(0, desde - 200); desde = 200; }   // unas líneas de más, para saber en qué venía
+            TaparEnCualquierDato(copia);
             string cmd = "";
             bool deModulo = false, escucha = false, cortado = false;      // escucha: son mensajes crudos de la red, con otra forma
             int sospecha = 0;   // el chasis no llegó entero: puede terminar de llegar en los pedidos siguientes
@@ -266,6 +289,72 @@ namespace McKayCarScan
             }
             return string.Join("\r", ls);
         }
+
+        // Un chasis en el medio de cualquier respuesta. Se arma lo que dijo cada computadora, se busca y se tapan los últimos 7 lugares donde estén. El texto queda del mismo largo
+        static readonly Regex EnRed = new Regex("^ *([0-9A-F]{3}|1[0-9A-F] ?[0-9A-F]{2} ?[0-9A-F]{2} ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
+        static readonly Regex SoloBytes = new Regex("^ *[0-9A-F]{2}(?: ?[0-9A-F]{2})+ *$");
+        class Hilo { public readonly List<byte> D = new List<byte>(); public readonly List<int[]> Donde = new List<int[]>(); }
+        public static string TaparDatos(string texto, List<string> vins)
+        {
+            var ls = texto.Split('\r'); var c = new char[ls.Length][]; var hilos = new List<Hilo>(); var de = new Dictionary<string, Hilo>(); var viejos = new List<int>();
+            for (int i = 0; i < ls.Length; i++)
+            {
+                c[i] = ls[i].ToCharArray(); string may = ls[i].ToUpperInvariant(); var m = EnRed.Match(may);
+                if (!m.Success && !SoloBytes.IsMatch(may)) continue;
+                var pos = new List<int>(); for (int k = m.Success ? m.Groups[2].Index : 0; k < may.Length; k++) if (Uri.IsHexDigit(may[k])) pos.Add(k);
+                var b = new byte[pos.Count / 2]; for (int k = 0; k < b.Length; k++) b[k] = (byte)(Uri.FromHex(may[pos[k * 2]]) * 16 + Uri.FromHex(may[pos[k * 2 + 1]]));
+                int desde = 0; Hilo h;
+                if (m.Success)
+                {
+                    if (b.Length > 2 && b[0] == 0xF1 && b[1] >> 4 <= 2) desde = 1;      // el primer byte dice para quién es
+                    string ecu = Compacto(m.Groups[1].Value); int tipo = b[desde] >> 4;
+                    if (tipo == 2 && de.TryGetValue(ecu, out h)) desde++;
+                    else { h = new Hilo(); de[ecu] = h; hilos.Add(h); desde += tipo == 1 ? 2 : 1; }
+                }
+                else { h = new Hilo(); hilos.Add(h); viejos.Add(i); }
+                for (int k = desde; k < b.Length; k++) { h.D.Add(b[k]); h.Donde.Add(new[] { i, pos[k * 2], pos[k * 2 + 1] }); }
+            }
+            bool algo = false;
+            foreach (var h in hilos) foreach (int k in Lugares(h.D.ToArray(), vins)) { var p = h.Donde[k]; c[p[0]][p[1]] = '3'; c[p[0]][p[2]] = '0'; algo = true; }
+            if (!algo) return texto;
+            for (int i = 0; i < ls.Length; i++)
+            {
+                string antes = ls[i]; ls[i] = new string(c[i]);
+                if (ls[i] != antes && viejos.Contains(i)) ls[i] = ConSuma(antes, ls[i]);
+            }
+            return string.Join("\r", ls);
+        }
+        // En la línea vieja el último número es la suma de los demás: si cerraba, tiene que seguir cerrando
+        static string ConSuma(string antes, string ya)
+        {
+            string a = Compacto(antes), b = Compacto(ya); int sa = 0, sb = 0; for (int k = 0; k + 3 < a.Length; k += 2) { sa += Byte(a, k); sb += Byte(b, k); }
+            if ((sa & 255) != Byte(a, a.Length - 2)) return ya;
+            var c = ya.ToCharArray(); string s = (sb & 255).ToString("X2"); int q = 1; for (int k = c.Length - 1; k >= 0 && q >= 0; k--) if (Uri.IsHexDigit(c[k])) c[k] = s[q--];
+            return new string(c);
+        }
+        // Qué lugares hay que tapar: los últimos 7 de algo con forma de chasis, y cualquier pedazo del final de uno conocido
+        public static List<int> Lugares(byte[] d, List<string> vins)
+        {
+            var r = new List<int>();
+            for (int i = 0; i + 17 <= d.Length; i++)
+            {
+                int letras = 0; bool ok = true;
+                for (int k = 0; k < 17 && ok; k++) { byte x = d[i + k]; bool cifra = x >= '0' && x <= '9', letra = x >= 'A' && x <= 'Z' && x != 'I' && x != 'O' && x != 'Q'; if (letra) letras++; ok = cifra || (letra && k < 13); }
+                if (!ok || letras < 2) continue;
+                string v = Encoding.ASCII.GetString(d, i, 17); bool sola = (i == 0 || !Alfanumerico(d[i - 1])) && (i + 17 == d.Length || !Alfanumerico(d[i + 17]));
+                if (sola || Vin.Fabricante(v).Length > 0) for (int k = 10; k < 17; k++) if (!r.Contains(i + k)) r.Add(i + k);
+            }
+            foreach (var v in vins)
+                for (int i = 0; i + 5 <= d.Length; i++)
+                    for (int s = 10; s + 5 <= 17; s++)
+                    {
+                        int n = 0; while (s + n < 17 && i + n < d.Length && d[i + n] == v[s + n]) n++;
+                        if (n >= 5) for (int k = 0; k < n; k++) if (!r.Contains(i + k)) r.Add(i + k);
+                    }
+            return r;
+        }
+        static bool Alfanumerico(byte b) { return (b >= '0' && b <= '9') || (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z'); }
+        public static byte[] TaparBytes(byte[] d, List<string> vins) { var r = (byte[])d.Clone(); foreach (int i in Lugares(d, vins)) r[i] = 0x30; return r; }
 
         // Las demás computadoras dan el chasis con otro pedido (22 F1 90) y desde cualquier dirección.
         static readonly Regex CanCualquiera = new Regex("^ *([0-9A-F]{3}|18 ?DA ?F1 ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");

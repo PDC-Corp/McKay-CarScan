@@ -647,6 +647,7 @@ namespace McKayCarScan
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
+                    if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
                     if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha)) Evaluador.Evaluar(rv); }
                     Ultima = rv;
@@ -687,6 +688,7 @@ namespace McKayCarScan
         {
             var rv = Ultima; string v = LimpiarChasis(escrito);
             if (rv == null || v.Length != 17 || (rv.Vin.Length == 17 && !rv.VinEscrito && !rv.VinDudoso)) return false;
+            Registrador.Conocer(v);
             if (Obd != null) Obd.ChasisEscrito = v;      // si se revisa de nuevo sin desconectar, sigue siendo este auto
             rv.Vin = v; rv.VinEscrito = true; rv.VinDudoso = false; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v);
             return true;
