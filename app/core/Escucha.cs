@@ -436,7 +436,9 @@ namespace McKayCarScan
         public bool NoPuede;                    // le faltan los comandos
         public Func<bool> Cortar;
 
-        public Oyente(Obd obd) { this.obd = obd; elm = obd.Elm; stn = obd.Chip.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0; }
+        public Oyente(Obd obd) : this(obd, obd.EsStn && !obd.OirComoElm) { }
+        // conStn: con los comandos propios del chip STN. Si no, con los que entiende cualquier ELM327
+        public Oyente(Obd obd, bool conStn) { this.obd = obd; elm = obd.Elm; stn = conStn; }
 
         // Lo único que se le manda al adaptador para escuchar. Ninguno de estos comandos le manda algo al auto
         public static bool SoloEscucha(string c)
@@ -483,7 +485,8 @@ namespace McKayCarScan
             if (Cortar != null && Cortar()) return;
             if (!Filtrar(id.ToString("X3"), mascara.ToString("X3"))) { c.NoConoce = true; return; }
             var reloj = System.Diagnostics.Stopwatch.StartNew();
-            bool lleno = c.Sumar(elm.Oir(stn ? "STM" : "ATMA", ms), false);
+            string oido = elm.Oir(stn ? "STM" : "ATMA", ms); if (oido.Trim() == "?") { c.NoConoce = true; return; }
+            bool lleno = c.Sumar(oido, false);
             c.Segundos += reloj.Elapsed.TotalSeconds;
             if (c.Reinicio) { c.Reinicio = false; elm.Comando("ATE0", 1000); foreach (var x in antes) if (x.StartsWith("AT", StringComparison.Ordinal) && !x.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(x, 1000); Entrar(red); }
             // No dio abasto: la misma tanda, en dos mitades
@@ -548,6 +551,8 @@ namespace McKayCarScan
 
     public partial class Obd
     {
+        public bool EsStn { get { return Chip.IndexOf("STN", StringComparison.OrdinalIgnoreCase) >= 0; } }
+        public bool OirComoElm;        // con los comandos propios del chip no anduvo: se usan los comunes
         // Una lectura guardada de antes de que la app supiera escuchar
         bool SinEscuchaGuardada { get { var c = elm.Canal as CanalRepetido; return c != null && !c.TieneEscucha; } }
         // O una donde solo se escucharon los mensajes de los km
@@ -573,7 +578,7 @@ namespace McKayCarScan
             AsegurarAdaptador();
             var o = new Oyente(this) { Cortar = cortar };
             var redes = RedesPosibles();
-            bool pudo = false; int hechas = 0;
+            bool pudo = false, conStn = EsStn && !OirComoElm; int hechas = 0;
             try
             {
                 foreach (var r in redes)
@@ -588,6 +593,20 @@ namespace McKayCarScan
                     if (c.NoConoce && c.Mensajes.Count == 0) { pudo = false; continue; }
                     if (c.Mensajes.Count > 0) { e.Capturas.Add(c); if (!elm.EsCan) break; }
                 }
+                // Con los comandos propios del chip no se oyó nada, o no los conoce: se prueba con los comunes, que hacen lo mismo
+                if (e.Capturas.Count == 0 && conStn && (cortar == null || !cortar()) && o.Salir().Length == 0)
+                {
+                    o = new Oyente(this, false) { Cortar = cortar };
+                    foreach (var r in redes)
+                    {
+                        if (cortar != null && cortar()) break;
+                        avisar("Escuchando la línea de " + r.Nombre + " de otra forma...", 95);
+                        if (!o.Entrar(r)) continue;
+                        pudo = true; if (!o.Pasa(Oyente.PorTanda)) continue;
+                        var c = o.Todo(Oyente.PorTanda, null, null); if (c.Mensajes.Count == 0) continue;
+                        e.Capturas.Add(c); OirComoElm = true; if (!elm.EsCan) break;
+                    }
+                }
             }
             finally { string mal = o.Salir(); if (mal.Length > 0) e.Porque = mal; }
             e.Estado = e.Capturas.Count > 0 ? "ok" : pudo ? "silencio" : "nopuede";
@@ -598,6 +617,12 @@ namespace McKayCarScan
 
         // Unos segundos, solo los mensajes que traen los km en esta marca
         public EscuchaLeida EscucharKm(string familia)
+        {
+            var e = OirKm(familia);
+            if (e.Estado == "nopuede" && EsStn && !OirComoElm) { OirComoElm = true; e = OirKm(familia); }      // no conoce los comandos propios del chip: con los comunes
+            return e;
+        }
+        EscuchaLeida OirKm(string familia)
         {
             var e = new EscuchaLeida { Familia = familia ?? "" };
             var ids = MensajesDb.IdsKm(e.Familia, "500");

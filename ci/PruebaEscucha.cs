@@ -258,6 +258,14 @@ namespace McKayCarScan
                 Ver((km != null) == (p[1] != "no") && (km == null || km.Km == 45377) && mt != null && mt.Contesto == (p[1] != "no") && rv.Lectura.Nivel == "ok" && !rv.ModulosFallo, "Ford, segunda línea " + x + ": " + (km == null ? "sin km" : km.Km.ToString()) + " " + rv.Lectura.Nivel + " " + rv.ModulosPorque);
                 Ver(e.Mandado.Contains("STP53") == (p[0].StartsWith("stn", StringComparison.Ordinal) && p[1] != "nunca") && o.LeerPidMotor(5) != null && PruebaModulos.NoEsLeer(e.Mandado) == "", "Ford, segunda línea " + x + ": lo que se mandó");
             }
+            // Si el chip no entiende sus propios comandos para escuchar, o no muestra nada, se usan los comunes
+            foreach (var x in new[] { "filtros", "stm", "mudo", "" })
+            {
+                var a = AutoVirtual.Crear("c3"); a.StnFalla = x; Espia e; var o = Conectar(a, out e); var es = o.Escuchar("psa", null, null);
+                Ver(es.Estado == "ok" && es.Datos.Count > 20 && o.OirComoElm == (x.Length > 0) && e.Mandado.Contains("ATMA") == (x.Length > 0) && o.LeerPidMotor(5) != null, "escuchar con el chip que falla en «" + x + "»: " + es.Estado + " " + es.Datos.Count + " " + es.Porque);
+                var paso = o.EscucharPaso(es.Principal, null, null); Ver(paso.Mensajes.Count > 5, "enseñarle con el chip que falla en «" + x + "»: " + paso.Mensajes.Count);
+                a = AutoVirtual.Crear("cruze"); a.Stn = true; a.StnFalla = x; o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); Ver(rv.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "red"; }) == (x != "mudo"), "km por la red con el chip que falla en «" + x + "»: " + rv.Km.Titulo);
+            }
             // En los Peugeot y Citroën de la otra generación, nada de lo que se oye está confirmado todavía
             foreach (var x in new[] { "C3|2016|si", "208|2016|no", "2008|2016|no", "207|2012|no", "408|2015|si", "C4 Lounge|2016|no", "|0|no" }) { var p = x.Split('|'); Ver(RedPsa.EsPrimera(p[0], int.Parse(p[1])) == (p[2] == "si"), "generación de " + x); }
             foreach (var x in new[] { "936CLYFZ0GB012345|208|0", "|C3|11" })
