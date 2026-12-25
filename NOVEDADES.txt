@@ -1,5 +1,11 @@
-0.18.0
-- Reconoce muchos más autos por el chasis: 182 modelos (antes 30). En los nuevos pregunta «¿es este?», porque salen de listados y no de la marca.
-- Ahora se puede elegir a mano entre 272 modelos (antes 120). Se sumaron los motores de 101, con los años de la lista de ARCA.
-- Si la foto no es de los años de ese auto, lo dice.
-- Más códigos explicados en criollo: 546 (antes 200), cada uno con sus causas, qué se nota y qué decirle al mecánico.
+0.19.0
+- Nuevo: «Escuchar al auto». La app oye lo que las computadoras del auto se pasan entre ellas y lo traduce: puertas, luces, nafta, freno de mano, temperaturas. Por ahora anda sobre todo en Peugeot y Citroën.
+- Nuevo: «Enseñale a la app». Pisás el freno o abrís una puerta, y la app busca qué cambió.
+- Busca los km en muchos más autos: BMW, MINI, Hyundai, Kia, Jeep, RAM, Nissan, Mitsubishi, Subaru, MG, Mercedes, Renault y los Fiat de conexión vieja, como el Palio.
+- En Volkswagen, Audi, Seat y Skoda dice con cuántos km y qué día quedó guardada cada falla. Si una tiene más km que el tablero, avisa.
+- En algunos Renault dice cuántas veces le cambiaron los km al tablero.
+- En los Ford, si el tablero no contesta por la línea de siempre, lo busca en la otra (hace falta un cable como el vLinker FS).
+- Si el auto no da su número de chasis, podés escribir el de la cédula y la app busca qué auto es.
+- Antes de «Leer todo y guardar» pregunta qué auto es y cuántos km marca el tablero.
+- Con el motor apagado ya no muestra números de la mezcla: no quieren decir nada.
+- Lo que dice «a probar» todavía no se confirmó en un auto de verdad.

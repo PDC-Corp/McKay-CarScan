@@ -816,6 +816,7 @@ namespace McKayCarScan
                 }
                 avisar("Buscando los km guardados en cada computadora...", 97);
                 foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide; }) && lector.MismaForma(k.Pide)) { probadas++; LeerKm(rv, lector, k, leidos); }
+                if (rv.Familia == "ford" && !HayKmDelTablero(rv)) LeerSegundaLinea(rv, lector, dirs, kms, leidos);
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
                 LeerFallasMotor(rv, lector); SumarKmDeFallas(rv);
                 var rep = elm.Canal as CanalRepetido;
@@ -825,6 +826,24 @@ namespace McKayCarScan
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Modulos.Count > 0 && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && rv.ModulosPorque.Length == 0)
                 rv.ModulosPorque = "Se les preguntó a las otras computadoras y ninguna contestó" + (rv.Familia == "psa" ? ". " + ModulosDb.OtrosContactos : ": este auto puede hablar de otra forma.");
+        }
+
+        // Si el tablero de un Ford no dijo nada por la línea de siempre, puede estar en la otra (contactos 3 y 11)
+        void LeerSegundaLinea(Revision rv, LectorModulos lector, List<DireccionModulo> dirs, List<DatoKm> kms, HashSet<string> leidos)
+        {
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("STP53")) return;
+            if (!lector.Salir()) return;      // el que llama vuelve a comprobar que el motor conteste, y lo dice
+            bool sabe; if (SeMueve(out sabe) || !sabe || !lector.PasarASegundaLinea()) return;
+            foreach (var tipo in new[] { "tablero", "carroceria" })
+            {
+                int i = rv.Modulos.FindIndex(delegate(ModuloLeido x) { return x.Tipo == tipo; }); if (i >= 0 && rv.Modulos[i].Contesto) continue;
+                var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo; }); if (d == null) continue;
+                var m = lector.Leer(d, true); if (!m.Contesto) continue;
+                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
+                if (i >= 0) rv.Modulos[i] = m; else rv.Modulos.Add(m);
+                foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+            }
+            lector.Salir();
         }
 
         // El motor también anota los km de cada falla. Las nombra con números propios de la marca: acá solo interesan los km y la fecha

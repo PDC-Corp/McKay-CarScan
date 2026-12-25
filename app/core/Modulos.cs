@@ -302,7 +302,7 @@ namespace McKayCarScan
             else { cab.Add("ATSH" + pide); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
             if (elm.EsCan && dos < 0) { cab.Add("ATFCSD300000"); cab.Add("ATFCSM1"); }
             // Si el adaptador se reinicia en el medio, se le vuelve a mandar todo, también a quién se le está hablando
-            var todo = new List<string>(antes); todo.AddRange(cab);
+            var todo = new List<string>(antes); if (segunda) todo.Add("STP53"); todo.AddRange(cab);
             elm.Configuracion = null;
             foreach (var c in cab)
             {
@@ -317,6 +317,17 @@ namespace McKayCarScan
         }
 
         string quien = "";      // con qué número contesta la computadora a la que se le está hablando
+
+        // Los Ford tienen otra línea en los contactos 3 y 11, a 125: en varios está ahí el tablero o la carrocería. Pocos adaptadores llegan: el vLinker FS es uno
+        bool segunda;
+        public bool PasarASegundaLinea()
+        {
+            if (!elm.EsCan || elm.Es29Bits || AdaptadorNoPuede || obd.Chip.IndexOf("STN", StringComparison.OrdinalIgnoreCase) < 0) return false;
+            if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
+            obd.AdaptadorSucio = true; elm.Configuracion = null; int no = 0;
+            segunda = Ok("STP53", ref no) || (no == 0 && Ok("STP53", ref no));
+            return segunda;
+        }
 
         public List<Mensaje> Pedir(string pedido, string contesta)
         {
@@ -341,6 +352,7 @@ namespace McKayCarScan
             adentro = false;
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
+            if (segunda) { segunda = false; elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }      // vuelve a la línea de siempre
             for (int i = 0; i < 3; i++)
             {
                 if (!elm.EsCan)

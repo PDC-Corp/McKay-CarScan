@@ -4,9 +4,11 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 
 - **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
+- **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot y Citroën.
+- **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
-- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda y Fiat, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.

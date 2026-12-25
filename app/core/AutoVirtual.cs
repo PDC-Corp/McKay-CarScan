@@ -37,6 +37,7 @@ namespace McKayCarScan
         public string Pide, Contesta, Vin = "";
         public Dictionary<string, byte[]> Datos = new Dictionary<string, byte[]>();     // "22DD01" -> lo que guarda
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
+        public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
         {
@@ -86,6 +87,7 @@ namespace McKayCarScan
         public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
         public bool Oyendo { get; private set; }
+        bool segunda;                           // está hablando por la segunda línea de los Ford
         string linea = "";                      // la que se eligió para escuchar
         readonly List<int[]> filtros = new List<int[]>();
         int filtroElm, mascaraElm;
@@ -126,6 +128,7 @@ namespace McKayCarScan
             {
                 if (!Stn) return "?\r\r>";
                 if (c == "STI") return "STN1170 v4.3.2\r\r>";
+                if (c == "STP53") { segunda = true; return ok; }
                 if (c == "STP31" || c == "STP32" || c == "STP51") { linea = (c == "STP51" ? "ms125" : "500") + (c == "STP32" ? "x" : ""); return ok; }
                 if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); return ok; }
                 if (c == "STCMM0") return ok;
@@ -464,6 +467,7 @@ namespace McKayCarScan
             string oir = ParaEscuchar(c); if (oir != null) return oir;
             if (c.StartsWith("AT"))
             {
+                if (c == "ATZ" || c == "ATWS" || c == "ATD" || c.StartsWith("ATSP", StringComparison.Ordinal)) segunda = false;
                 if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
                 if (c == "ATI") return (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>";
@@ -496,7 +500,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             if (pedido.Length > 1 && pedido[0] == 9 && pedido[1] == 2) vecesVelocidad = 0;      // empieza una revisión: está parado
             if (EsCan ? cabecera.Length > 0 || pedido[0] > 0x0A : cabecera.Length > 0) return ContestarModulo(pedido);
-            foreach (var e in Ecus)
+            if (!segunda) foreach (var e in Ecus)
             {
                 if (filtro.Length > 0 && filtro != e.Id) continue;
                 byte[] r = Contestar(e, pedido);
@@ -510,7 +514,7 @@ namespace McKayCarScan
         string ContestarModulo(byte[] p)
         {
             string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
-            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide; });
+            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; });
             if (m == null || (filtro.Length > 0 && filtro != m.Contesta.Split(':')[0])) return "NO DATA\r\r>";
             byte[] r;
             string c = BitConverter.ToString(p).Replace("-", "");

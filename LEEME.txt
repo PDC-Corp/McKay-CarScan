@@ -29,6 +29,12 @@ PARA SABER MÁS DEL AUTO
 - "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
   el auto parado.
 - El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
+- "Escuchar al auto": las computadoras del auto se pasan datos todo el tiempo. La
+  app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
+  también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
+- Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
+  cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
+- Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
 
 PARA PROBAR LA BATERÍA

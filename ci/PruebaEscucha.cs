@@ -246,6 +246,25 @@ namespace McKayCarScan
             foreach (var x in new[] { "kmfalla:vw", "kmfalla:renault" }) { var f = Fichas.De(x); Ver(f.Titulo.Length > 5 && f.Fuentes.Count >= 2, "de dónde sale " + x + ": " + f.Fuentes.Count); }
         }
 
+        // Un Ford con el tablero en la segunda línea (contactos 3 y 11)
+        static void SegundaLinea()
+        {
+            foreach (var x in new[] { "stn|si", "elm|no", "stn sin nada ahí|no", "stn y el tablero en la de siempre|nunca" })
+            {
+                var p = x.Split('|'); var a = AutoVirtual.Crear("fiesta"); a.Stn = p[0].StartsWith("stn", StringComparison.Ordinal);
+                var t = a.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }); if (p[1] == "si") t.Segunda = true; else if (p[1] == "no") a.Modulos.Remove(t);
+                Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "92100"); var mt = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == "tablero"; });
+                var km = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "tablero"; });
+                Ver((km != null) == (p[1] != "no") && (km == null || km.Km == 45377) && mt != null && mt.Contesto == (p[1] != "no") && rv.Lectura.Nivel == "ok" && !rv.ModulosFallo, "Ford, segunda línea " + x + ": " + (km == null ? "sin km" : km.Km.ToString()) + " " + rv.Lectura.Nivel + " " + rv.ModulosPorque);
+                Ver(e.Mandado.Contains("STP53") == (p[0].StartsWith("stn", StringComparison.Ordinal) && p[1] != "nunca") && o.LeerPidMotor(5) != null && PruebaModulos.NoEsLeer(e.Mandado) == "", "Ford, segunda línea " + x + ": lo que se mandó");
+            }
+            // Lo guardado se vuelve a abrir igual
+            var v = AutoVirtual.Crear("fiesta"); v.Stn = true; v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }).Segunda = true;
+            var reg = new Registrador(); reg.EmpezarConexion("prueba", false); var or = new Obd(new CanalRegistrado(new CanalVirtual(v), reg)); or.Conectar(null); reg.Conectado("prueba"); or.Revisar(null, "", ""); reg.Nota("Revisión terminada: prueba");
+            string f = Path.GetTempFileName(); reg.Guardar(f); var r2 = new Obd(new CanalRepetido(f)); r2.Conectar(null); var rv2 = r2.Revisar(null, "", ""); File.Delete(f);
+            Ver(rv2.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "tablero" && k.Km == 45377; }) && !rv2.ModulosFallo, "Ford, segunda línea guardada: " + rv2.Kms.Count + " " + rv2.ModulosPorque);
+        }
+
         // El Palio de 2017 que se leyó con la 0.17: motor apagado, chasis en blanco y la mezcla dando cualquier cosa
         static void PalioReal()
         {
@@ -279,7 +298,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas, KmDeFallas })
+                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas, KmDeFallas, SegundaLinea })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }
