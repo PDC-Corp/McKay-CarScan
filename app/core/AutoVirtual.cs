@@ -38,6 +38,7 @@ namespace McKayCarScan
         public Dictionary<string, byte[]> Datos = new Dictionary<string, byte[]>();     // "22DD01" -> lo que guarda
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
         public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
+        public bool Callada;          // a lo que no tiene, no contesta nada
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
         {
@@ -520,6 +521,9 @@ namespace McKayCarScan
         {
             string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
             var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; });
+            // Con el filtro abierto también entra lo que el auto manda solo
+            string solos = ""; if (EsCan && filtro.Length == 0 && mascaraElm != 0) foreach (var x in Red) if (x.Red == "500" && x.Cada <= 200) { int n = int.Parse(x.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if ((n & mascaraElm) == (filtroElm & mascaraElm)) solos += x.Id + " " + Hx(x.Datos("", 0)) + "\r"; }
+            if (solos.Length > 0 && m == null) return solos + "\r>";
             if (m == null || (filtro.Length > 0 && filtro != m.Contesta.Split(':')[0])) return "NO DATA\r\r>";
             // Sin decirle a quién escuchar, el adaptador muestra nada más que las de la norma (7E8 a 7EF, o las largas)
             if (EsCan && filtro.Length == 0) { string id = m.Contesta.Split(':')[0]; int n = int.Parse(id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if (mascaraElm != 0 ? (n & mascaraElm) != (filtroElm & mascaraElm) : id.Length == 3 && (n < 0x7E8 || n > 0x7EF)) return "NO DATA\r\r>"; }
@@ -534,6 +538,7 @@ namespace McKayCarScan
                 foreach (var e in m.Errores) { var g = e.Split('-'); l.AddRange(DtcBytes(g[0])); l.Add(Convert.ToByte(g[1], 16)); l.Add(Convert.ToByte(g[2], 16)); }
                 r = l.ToArray();
             }
+            else if (m.Callada) return solos + "NO DATA\r\r>";
             else r = B(0x7F, p[0], p[0] == 0x19 ? 0x11 : 0x31);
             if (!EsCan)
             {
@@ -546,7 +551,7 @@ namespace McKayCarScan
             // Un mensaje largo solo sigue si el adaptador le avisa a ESA computadora que puede seguir
             bool avisa = cabecera.StartsWith("7E", StringComparison.Ordinal) && cabecera.Length == 3 ? true : flujoPropio && flujo == cabecera && flujoDatos.StartsWith(extendida + "30", StringComparison.Ordinal);
             if (tr.Count > 1 && !avisa) tr.RemoveRange(1, tr.Count - 1);
-            return string.Join("\r", tr.ToArray()) + "\r\r>";
+            return solos + string.Join("\r", tr.ToArray()) + "\r\r>";
         }
 
         byte[] Contestar(EcuVirtual e, byte[] p)

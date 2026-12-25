@@ -104,6 +104,13 @@ namespace McKayCarScan
             Ver(Con(l, "PUEDEN SER LOS KM: 87420 (bytes 2 a 3").Length == 0, "km corridos"); Ver(Con(l, "? | 22D301").Contains("PUEDEN SER LOS KM") || Con(l, "? | 22D301").Contains("quizás") || Con(l, "? | 222101").Contains("PUEDEN SER LOS KM: 87420 (bytes 1 a 3, al derecho, dividido 10)"), "los km de a 10: " + Con(l, "? | 222101"));
             Ver(Con(l, "X | 7A5").Length > 0, "le preguntó a un número que el auto usa para otra cosa"); Ver(!e.Mandado.Contains("ATSH7A5"), "llamó al 7A5"); Ver(!e.Mandado.Contains("ATSH744"), "llamó al airbag al buscar"); Ver(!e.Mandado.Contains("ATSH7E8"), "llamó a un número de contestar");
             foreach (var x in l) Ver(!x.Contains("7654321") && !x.Contains("37363534333231"), "se vio el chasis: " + x); string r = LoRaro(e.Mandado); Ver(r.Length == 0, "buscar: se mandó " + r); Ver(!o.AdaptadorSucio, "buscar: el adaptador no quedó como estaba");
+            Ver(e.Mandado.Contains("ATCM600") && !e.Mandado.Contains("ATCM700"), "el filtro de la búsqueda"); Ver(e.Mandado.LastIndexOf("ATAT1") > e.Mandado.LastIndexOf("ATAT0"), "la espera no volvió a ser la de siempre");
+            // Con mucho tráfico, en dos vueltas: igual la encuentra
+            a = AutoVirtual.Crear("c3"); a.Quieto = true; a.Modulo("76D", "66D", "935SLYFZ0G7654321"); for (int i = 0; i < 2; i++) { a.Manda("500", "62" + i, 200, 1, 2, 3); a.Manda("500", "7A" + i, 200, 1, 2, 3); } PruebaEscucha.Espia e2; var o2 = Conectar(a, out e2);
+            var l2 = Correr(o2, "psa", "direcciones todas", out corte, out c); Ver(corte.Length == 0 && Con(l2, "en dos vueltas").Length > 0 && l2.FindAll(delegate(string x) { return x.StartsWith("D | 76D | 66D", StringComparison.Ordinal); }).Count == 1, "buscar con mucho tráfico: " + corte + " " + Con(l2, "movimiento") + Con(l2, "D | "));
+            // Una que, a lo que no tiene, no le contesta nada: el rango igual llega al final
+            a = AutoVirtual.Crear("c3"); a.Quieto = true; var muda = a.Modulo("76D", "66D", "935SLYFZ0G7654321"); muda.Datos["2220F0"] = new byte[] { 1, 2, 3 }; muda.Callada = true; o2 = Conectar(a, out e2); l2 = Correr(o2, "psa", "a 76D 66D\n? 22F190\nrango 222000 2220FF\ndirecciones todas\na 76D 66D\nrango 222000 2220FF", out corte, out c);
+            Ver(l2.FindAll(delegate(string x) { return x.StartsWith("? | 2220F0 | si", StringComparison.Ordinal); }).Count >= 1, "una computadora que se calla cuando no tiene el dato: " + Con(l2, "R | "));
             int prende = e.Mandado.LastIndexOf("ATCFC1"), apaga = e.Mandado.LastIndexOf("ATCFC0"); Ver(prende > apaga && apaga >= 0, "no volvió a prender el aviso de seguir");
         }
 

@@ -349,31 +349,35 @@ namespace McKayCarScan
 
         // Llama a cada número de diagnóstico para ver quién está. Solo pregunta el chasis (22 F1 90), y el adaptador no le avisa a nadie que siga: con el primer pedazo alcanza.
         // no: los que no se llaman. Devuelve a quién se llamó, con qué número contestó, qué dijo y qué suele ser
+        // filtro: qué números de los que contestan se dejan pasar, «600/600» o «700/700» (los que el auto usa para hablar solo también entran, y si son muchos el adaptador no termina nunca)
         public int Buscadas; public string BuscarFallo = ""; bool buscando;
-        public List<string[]> Buscar(HashSet<string> no, Func<bool> cortar, Action<string, int, int> avance)
+        public List<string[]> Buscar(HashSet<string> no, int desde, int hasta, string filtro, Func<bool> cortar, Action<string> avance)
         {
             var r = new List<string[]>(); Buscadas = 0; BuscarFallo = "";
             if (!elm.EsCan || AdaptadorNoPuede) { BuscarFallo = "este adaptador no puede"; return r; }
             obd.AdaptadorSucio = true; elm.Extendida = false; quien = "";
             if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
             bool largos = elm.Es29Bits; buscando = true; elm.Configuracion = null; int nc = 0;
-            var cab = largos ? new[] { "ATCFC0", "ATCF18DAF100", "ATCM1FFFFF00", "ATCP18" } : new[] { "ATCFC0", "ATCF600", "ATCM600" };
+            // 80 milésimas por cada una, fijas: la norma les da 50 para contestar
+            var cab = largos ? new[] { "ATCFC0", "ATAT0", "ATST14", "ATCF18DAF100", "ATCM1FFFFF00", "ATCP18" } : new[] { "ATCFC0", "ATAT0", "ATST14", "ATCF" + filtro.Split('/')[0], "ATCM" + filtro.Split('/')[1] };
             foreach (var c in cab) if (!Ok(c, ref nc) && !Ok(c, ref nc)) { BuscarFallo = "este adaptador no puede"; return r; }
             var pide = new List<string>();
-            for (int i = 0; i < 256; i++)
+            for (int i = desde; i < hasta; i++)
             {
                 string x = largos ? "18DA" + i.ToString("X2") + "F1" : "7" + i.ToString("X2");
                 if (no.Contains(x) || (largos ? i == 0xF1 : i == 0xDF || (i >= 0xE8 && i <= 0xEF))) continue;
                 pide.Add(x);
             }
-            var hay = new List<string[]>();
+            var hay = new List<string[]>(); int tardo = 0;
             for (int k = 0; k < pide.Count; k++)
             {
                 if (cortar != null && cortar()) return r;
-                string x = pide[k], sh = "ATSH" + (largos ? x.Substring(2) : x); if (avance != null && k % 4 == 0) avance(x, k, pide.Count);
+                string x = pide[k], sh = "ATSH" + (largos ? x.Substring(2) : x); if (avance != null && k % 4 == 0) avance(x);
                 elm.Configuracion = null; if (!Ok(sh, ref nc) && !Ok(sh, ref nc)) { BuscarFallo = "el adaptador no contestó bien"; break; }
                 var todo = new List<string>(antes); todo.AddRange(cab); todo.Add(sh); elm.Configuracion = todo; Buscadas++;
-                foreach (var m in elm.ArmarMensajes(elm.Comando("22F190", 1500), "22F190"))
+                var reloj = System.Diagnostics.Stopwatch.StartNew(); var ls = elm.Comando("22F190", 700);
+                if (reloj.ElapsedMilliseconds > 700 && ++tardo >= 3) { BuscarFallo = "hay demasiado movimiento en la red"; break; }
+                foreach (var m in elm.ArmarMensajes(ls, "22F190"))
                 {
                     bool si = m.Datos.Length >= 3 && m.Datos[0] == 0x62 && m.Datos[1] == 0xF1 && m.Datos[2] == 0x90, dijoNo = m.Datos.Length >= 3 && m.Datos[0] == 0x7F && m.Datos[1] == 0x22;
                     if ((si || dijoNo) && m.Ecu != x && !hay.Exists(delegate(string[] y) { return y[1] == m.Ecu; })) hay.Add(new[] { x, m.Ecu });
@@ -399,7 +403,7 @@ namespace McKayCarScan
             adentro = false;
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
-            if (buscando) { buscando = false; elm.Configuracion = null; elm.Comando("ATCFC1", 1000); elm.Configuracion = antes; }
+            if (buscando) { buscando = false; elm.Configuracion = null; foreach (var c in new[] { "ATCFC1", "ATAT1", obd.Espera }) elm.Comando(c, 1000); elm.Configuracion = antes; }
             if (segunda) { segunda = false; elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }      // vuelve a la línea de siempre
             for (int i = 0; i < 3; i++)
             {
