@@ -1,4 +1,4 @@
-# Peugeot 208 2016, 1.5 nafta (hecho en Brasil)
+# Peugeot 208 Allure 2016, 1.5 nafta (hecho en Brasil)
 
 - **Cómo habla:** CAN de 500 kbps, números cortos (contactos 6 y 14).
 - **Chasis:** 936CLYFZ0G0000000 (tapado).

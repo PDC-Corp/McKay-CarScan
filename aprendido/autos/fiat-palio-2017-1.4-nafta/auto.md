@@ -1,7 +1,7 @@
-# Fiat Palio 2017, nafta
+# Fiat Palio Attractive 2017, 1.4 8v nafta
 
 - **Cómo habla:** por la línea vieja (K, contacto 7), ISO 14230 de inicio rápido. El motor contesta como 10.
-- **Chasis:** la computadora lo tiene en blanco (contesta FF FF FF...), así que por ahí no se puede saber qué auto es. Se escribe el de la cédula.
+- **Chasis:** la computadora lo tiene en blanco (contesta FF FF FF...), así que por ahí no se puede saber qué auto es. El de la cédula empieza con 8AP19647.
 - **Leído:** 25/12/2026, con la versión 0.17, motor apagado.
 
 ## Qué se aprendió
