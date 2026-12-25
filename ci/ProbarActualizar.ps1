@@ -39,7 +39,8 @@ $b = [byte[]]$zipBueno.Clone(); $b[[int]($b.Length / 2)] = $b[[int]($b.Length / 
 $t = Invoke-Bajar; Test-Que ($t.Error -like '*dañada*' -and -not (Test-Path -LiteralPath (Join-Path $cAct 'nueva'))) "Un solo byte cambiado: $($t.Error)"
 [IO.File]::WriteAllBytes($nz, [byte[]]($zipBueno[0..99999])); $t = Invoke-Bajar; Test-Que ($t.Error -like '*se cortó*') "Cortada: $($t.Error)"
 [IO.File]::WriteAllBytes($nz, $zipBueno); $fs = [IO.File]::Open($nz, 'Append'); $fs.Write($zipBueno, 0, 100); $fs.Dispose(); $t = Invoke-Bajar; Test-Que ($t.Error -like '*no es la que tenía que ser*') "Más larga: $($t.Error)"
-Remove-Item $nz; $t = Invoke-Bajar; Test-Que ($t.Error -like '*ya no está*') "La sacaron: $($t.Error)"
+for ($i = 0; (Test-Path $nz) -and $i -lt 40; $i++) { try { Remove-Item $nz -ErrorAction Stop } catch { Start-Sleep -Milliseconds 250 } }   # el servidor de la prueba a veces todavía lo tiene abierto
+$t = Invoke-Bajar; Test-Que ($t.Error -like '*ya no está*') "La sacaron: $($t.Error)"
 # Un .zip con la huella bien pero con algo raro adentro
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 foreach ($x in @('McKay CarScan/../../afuera.txt', 'dañada'), @('otra carpeta/a.txt', 'dañada'), @('McKay CarScan/C:/a.txt', 'dañada'), @('McKay CarScan/version.txt', 'archivos.txt')) {
