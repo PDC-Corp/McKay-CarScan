@@ -782,7 +782,7 @@ function Show-Oir($rv) {
         $avisan = @($datos | Where-Object { $_.Avisa }).Count
         $ui.txtOirTitulo.Text = if (-not $datos.Count) { 'Lo que se oyó' } elseif ($avisan) { "Lo que dijo el auto: $(if ($avisan -eq 1) { 'un aviso' } else { "$avisan avisos" }) para mirar" } else { 'Lo que dijo el auto' }
         $ui.txtOirDetalle.Text = if ($datos.Count) { 'Lo que dice «a probar» sale de una base de datos: falta confirmarlo en este modelo. Tocá un dato para ver de dónde sale.' } elseif (-not $e.Familia) { 'Todavía no se sabe de qué marca es el auto. Revisalo, o elegí el modelo, y se traduce lo que se conozca.' } else { 'Para esta marca todavía no se sabe qué quiere decir cada mensaje. Igual sirve: queda guardado, y abajo le podés enseñar.' }
-        $ui.icOir.ItemsSource = @(foreach ($d in $datos) { [pscustomobject]@{ Nombre = $d.Nombre; Valor = $d.Texto; Ficha = $d.Senal.Ficha; Tinta = $(if ($d.Avisa) { $Pal.WARN } else { $Pal.INK }); Pie = $(if ($d.Confirmada) { '' } else { '  a probar' }) } })
+        $ui.icOir.ItemsSource = @(foreach ($d in $datos) { [pscustomobject]@{ Nombre = $d.Nombre; Valor = $d.Texto; Ficha = $d.Senal.Ficha; Tinta = $(if ($d.Avisa) { $Pal.WARN } else { $Pal.INK }); Pie = $(if ($d.Confirmada) { '' } else { "  a$([char]0xA0)probar" }) } })
         $v = $e.Chasis; $mio = if ($rv) { [string]$rv.Vin } else { '' }
         $igual = $v -and $mio.Length -eq 17 -and ($v -eq $mio -or ($v.Substring(0, 10) -eq $mio.Substring(0, 10) -and ($v.EndsWith('0000000') -or $mio.EndsWith('0000000'))))
         $ui.txtOirChasis.Visibility = if ($v -and $mio.Length -eq 17) { 'Visible' } else { 'Collapsed' }
@@ -2502,7 +2502,7 @@ try {
     Test-Que ([bool]$Ses.Obd) 'Se conecta al auto virtual'
     Test-Que ($ui.navRevisar.IsChecked -and $script:Revision -and $ui.spResultado.Visibility -eq 'Visible' -and $ui.spRevisar.Children[0].Name -eq 'spResultado' -and $script:Revision.Codigos.Count -eq 4) 'Al conectar revisa solo y muestra el resultado'
     Test-Que ($ui.txtRevisarBtn.Text -eq 'Revisar de nuevo' -and $ui.txtRevPaso.Text -like 'Revisado a las*') "El botón cambia: $($ui.txtRevPaso.Text)"
-    Test-Que ($ui.cbVirtual.Items.Count -eq 6) "En la lista quedan 6 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
+    Test-Que ($ui.cbVirtual.Items.Count -eq 7) "En la lista quedan 7 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
     Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq 0 -and (Test-Path $Ses.UltimoInforme)) 'El auto virtual no queda en el historial, pero el informe se puede abrir'
     $antes = $Ses.UltimoInforme; $cuantos = @([McKayCarScan.Historial]::Leer()).Count; $pedidos = $Ses.Registrador.Texto(0).Length
     $ui.txtPatente.Text = 'AB999ZZ'; $ui.txtKm.Text = '150.000'; $ui.txtNotas.Text = 'Prueba de notas'
@@ -2789,7 +2789,7 @@ try {
     # Un modelo del que no hay imagen: una silueta de su forma, nunca otro auto
     $sinFotoPropia = @(if ($ci) { , @('Volkswagen', 'Polo', '') } else { @('Fiat', 'Pulse', 'suv'), @('Fiat', 'Mobi', 'hatchback'), @('Ford', 'Maverick', 'pickup'), @('Renault', 'Oroch', 'pickupchica'), @('Volkswagen', 'Virtus', '') })
     foreach ($c in $sinFotoPropia) {
-        $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Ui 200
+        $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Tarea 40; Wait-Ui 200
         $esp = 'sin-modelo' + $(if ($c[2]) { "-$($c[2])" }); $f = Get-Forma $script:Revision
         Test-Que ($f -eq $esp -and $ui.txtCualEs.Text -like 'Todavía no tengo la imagen de este modelo: es una silueta*' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
         if ($c[1] -in 'Pulse', 'Maverick') { $ui.ccAuto.BringIntoView(); Save-Captura "6f3-silueta-$($c[1])" }
@@ -3218,26 +3218,26 @@ try {
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'no sali.{1,8} de la lectura') 'El aviso queda en el informe, y dice que no salió de la lectura'
     Save-Captura '31-avisos-gol'; $ui.cdAvisos.BringIntoView(); Save-Captura '31b-avisos-gol-cartel'
     $rv = $script:Revision; $rv.Vin = '9BFZH55L3K8211900'; $rv.Marca = 'Ford (Brasil)'; $rv.AnioModelo = '2019'
-    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Dragon*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Ui 300
+    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Dragon*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Tarea 40; Wait-Ui 300
     Test-Que (@($ui.icCampanas.ItemsSource).Count -eq 2 -and @($ui.icFamaAuto.ItemsSource).Count -eq 1 -and -not @($ui.icFamaAuto.ItemsSource)[0].Condicion) "Un Ka 2019 de 3 cilindros: $(@(@($ui.icCampanas.ItemsSource) + @($ui.icFamaAuto.ItemsSource) | ForEach-Object Titulo) -join ', ')"
     $ui.cdAvisos.BringIntoView(); Save-Captura '31c-avisos-ka'
     $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icFamaAuto); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'fama|correa-ka|Ford|Ka') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
     Invoke-Clic $bt; Wait-Ui 200
     Test-Que ($ui.navFama.IsChecked -and $ui.svFama.Visibility -eq 'Visible' -and $ui.txtFamaTitulo.Text -eq 'Ford Ka' -and $ui.txtFamaVolver.Text -eq 'Volver al auto') 'Desde el aviso se abre qué mirar'
     Invoke-Clic $ui.btnFamaVolver; Wait-Ui 100; Test-Que ($ui.navRevisar.IsChecked -and $ui.txtFamaVolver.Text -eq 'Volver a todos') 'Y el botón vuelve al auto'
-    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Sigma*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Ui 200
+    $m = @([McKayCarScan.Modelos]::MotoresDe('Ford', 'Ka') | Where-Object { $_.Nombre -like '*Sigma*' })[0]; Save-Modelo 'Ford' 'Ka' $m; Wait-Tarea 40; Wait-Ui 200
     Test-Que ($ui.spFamaAuto.Visibility -eq 'Collapsed') 'Con el motor de 4 cilindros no avisa la correa'
-    $rv.Vin = ''; $rv.Marca = ''; $rv.AnioModelo = '2019'; $rv.Combustible = 'Diésel'; $rv.Patente = 'AD123EF'; Save-Modelo 'Ford' 'Ranger' $null; Wait-Ui 300
+    $rv.Vin = ''; $rv.Marca = ''; $rv.AnioModelo = '2019'; $rv.Combustible = 'Diésel'; $rv.Patente = 'AD123EF'; Save-Modelo 'Ford' 'Ranger' $null; Wait-Tarea 40; Wait-Ui 300
     $v = @($ui.icCampanas.ItemsSource); $f = @($ui.icFamaAuto.ItemsSource)
     Test-Que ($v.Count -eq 2 -and $script:AvisosCampana.Count -ge 2 -and $f.Count -eq 2 -and @($f | Where-Object { $_.Condicion -like 'Solo si*' }).Count -eq 2 -and $v[0].Porque -like '*no dijo su chasis*') "Una Ranger sin chasis y sin saber el motor: $(@($v + $f | ForEach-Object { "$($_.Titulo) ($($_.Condicion))" }) -join ', ')"
     $ui.cdAvisos.BringIntoView(); Save-Captura '31d-avisos-ranger'
-    $rv.AnioModelo = ''; Save-Modelo 'Chevrolet' 'Tracker' $null; Wait-Ui 300; $n = @($ui.icCampanas.ItemsSource).Count
+    $rv.AnioModelo = ''; Save-Modelo 'Chevrolet' 'Tracker' $null; Wait-Tarea 40; Wait-Ui 300; $n = @($ui.icCampanas.ItemsSource).Count
     if ($ui.btnCampanasMas.Visibility -eq 'Visible') { Invoke-Clic $ui.btnCampanasMas; Wait-Ui 100 }
     Test-Que ($n -eq 2 -and @($ui.icCampanas.ItemsSource).Count -eq $script:AvisosCampana.Count) "Con varias muestra dos y el resto con un botón ($n de $($script:AvisosCampana.Count))"
     $pdf = Join-Path $Capturas 'informe-con-avisos.pdf'; [void](Save-Pdf $Ses.UltimoInforme $pdf)
     $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
     Test-Que ($hojas -eq 1) "El informe con los avisos sigue entrando en una hoja ($hojas)"
-    Save-Modelo 'Renault' 'Clio' $null; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Collapsed') 'Un auto sin avisos no muestra el cartel'
+    Save-Modelo 'Renault' 'Clio' $null; Wait-Tarea 40; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Collapsed') 'Un auto sin avisos no muestra el cartel'
     Write-Host '--- Ventana ancha'
     # La pantalla de las pruebas es angosta: se achica todo a 2/3 y así el contenido se acomoda como en una pantalla de 1.560
     function Save-CapturaAncha([string]$Nombre) {
@@ -3284,7 +3284,7 @@ try {
     Test-Que ($ui.btnOir.Visibility -eq 'Visible' -and $ui.btnOir.Content -eq 'Escuchar' -and $ui.cdOirDatos.Visibility -eq 'Collapsed' -and $ui.cdAprender.Visibility -eq 'Collapsed') "Antes de escuchar: $($ui.txtOirSub.Text)"
     Invoke-Clic $ui.btnOir; Test-Que ($ui.btnOirCortar.Visibility -eq 'Visible' -and $ui.btnOir.Visibility -eq 'Collapsed') 'Mientras escucha se puede cortar'; Wait-Tarea 90; Wait-Ui 200
     $o = @($ui.icOir.ItemsSource)
-    Test-Que ($Ses.Escucha.Estado -eq 'ok' -and $o.Count -ge 20 -and @($o | Where-Object { $_.Pie -like '*a probar*' }).Count -ge 3 -and $ui.txtOirChasis.Text -like '*es el mismo*' -and $ui.cdAprender.Visibility -eq 'Visible') "Lo que se oyó: $($ui.txtOirSub.Text) $($o.Count) datos · $($o[0].Nombre) $($o[0].Valor)"
+    Test-Que ($Ses.Escucha.Estado -eq 'ok' -and $o.Count -ge 20 -and @($o | Where-Object { $_.Pie -like '*a?probar*' }).Count -ge 3 -and $ui.txtOirChasis.Text -like '*es el mismo*' -and $ui.cdAprender.Visibility -eq 'Visible') "Lo que se oyó: $($ui.txtOirSub.Text) $($o.Count) datos · $($o[0].Nombre) $($o[0].Valor)"
     Test-Que (@($o | Where-Object { -not $_.Nombre -or -not $_.Valor -or -not $_.Ficha }).Count -eq 0) 'Cada dato dice qué es, cuánto vale y de dónde sale'
     $ui.pgOir.ScrollToHome(); Wait-Garage; Save-Captura '33-escuchar'; $ui.cdOirDatos.BringIntoView(); Save-Captura '33b-lo-que-dijo'
     foreach ($i in $ui.cbAprender.Items) { if ($i.Tag -eq 'freno') { $ui.cbAprender.SelectedItem = $i } }
