@@ -1,25 +1,3 @@
-0.15.8
-- Historial: guarda solo cada auto con su foto, el informe y la lectura entera. Se puede ver de nuevo sin el auto, sacar el archivo para mandar o borrarlo.
-- Inicio con un solo botón, «Conectar», y arriba los tres pasos: contacto, motor prendido y una vuelta. Dice en cuál estás y qué falta.
-- «Conectar otro auto» limpia todo lo del anterior.
-- Al guardar, un cartel grande dice que ya está guardado. Si lo guardás otra vez, pregunta.
-- Reconoce más modelos por el chasis, con avisos oficiales de Volkswagen y Renault. Si no está segura, pregunta «¿es este?».
-- Cada falla con explicación lleva abajo una frase sencilla.
-- Dice qué no se pudo revisar, como los km o los frenos. Con el motor frío ya no da un aviso por la nafta: dice que falta medirla.
-- El archivo de la lectura suma el modelo, qué usa el auto, los km del tablero, cómo estaba el motor y tu nota.
-- 152 fotos nuevas: ahora son 587. Más autos muestran la de sus años.
-- Letra más grande y clara, y los créditos en una sola caja.
-- Corregido con el primer auto real, un Peugeot: con el motor frío también avisa si la mezcla está muy corregida, explica mejor la sonda lambda y dice por qué no salen los km.
-- Suma 52 avisos de campañas de las marcas, comprobados en sus páginas o en la del Estado, y corrige seis que ya estaban.
-- Suma el Ford Mondeo. Mala fama suma dos: Mondeo 2.0 turbo y Voyage I-Motion.
-- Guarda la lectura completa del auto en un archivo, para abrirla después sin el auto. Al terminar dice qué falló y qué no contestó.
-- Diseño nuevo: el auto se ve por dentro, con cada pieza en su lugar. Lo que el auto controló y dio bien va en verde; lo que falla, en ámbar o en rojo.
-- Terminaciones: las ruedas y el borde de abajo de los autos quedan limpios, y mejores tamaños, márgenes y textos en todas las pantallas.
-- Logo nuevo, con los faros que dicen qué está pasando, y una pantalla mientras abre.
-- Informe nuevo, en una sola hoja.
-- Mala fama suma cuatro: Peugeot 307 y Citroën C4 por la dirección, DS 3 1.2 por la correa y Mini Cooper S por la cadena.
-- Botón para actualizar la app, en Ajustes y créditos.
-- Al revisar un auto avisa si puede estar en una campaña de revisión de la marca.
-- Avisa si el modelo tiene mala fama, y hay una pantalla con toda la lista.
-- Cuenta los arranques del motor y prueba la batería al arrancar.
-- Muestra qué pieza falla, con su imagen.
+0.15.9
+- Mala fama: nueve avisos nuevos. Correa del Peugeot 208 anterior que se corta antes, caja de 4 marchas del 208, filtro de partículas de la Hilux y la SW4, gasoil en el aceite de la S10, consumo de aceite del 1.3 de Cronos, Argo y Strada, e inyectores de la Amarok 2.0.
+- Campaña nueva: piñón del árbol de levas de la Ranger V6 de 2023 a 2025.

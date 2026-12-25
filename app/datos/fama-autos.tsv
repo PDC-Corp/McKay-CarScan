@@ -88,3 +88,12 @@ tsi	Seat	Altea	2.0 turbo	2008	2011	hatchback	^2\.0 TFSI	si
 captiva	Chevrolet	Captiva	2.4 nafta	2011	2018	suv	^2\.4	si
 correa-ds	DS	3	1.2 turbo (PureTech 110)	2017	2020	hatchback	1\.2	si
 mini	Mini	Cooper S	1.6 turbo	2007	2010	hatchback	N14	si
+correa-seca-208	Peugeot	208	1.5 y 1.6, la forma anterior	2013	2019	hatchback	^1\.5 8v|^1\.6 VTi	si
+caja-4-208	Peugeot	208	1.6 automático de 4 marchas	2015	2017	hatchback	^1\.6 VTi	no
+dpf-toyota	Toyota	Hilux	2.4 y 2.8 diésel	2018	2025	pickup	^2\.[48] GD	si
+dpf-toyota	Toyota	SW4	2.8 diésel	2018	2025	suv	^2\.8 GD	si
+dpf-s10	Chevrolet	S10	2.8 diésel	2018	2025	pickup	^2\.8 Duramax	si
+firefly	Fiat	Cronos	1.3	2018	2025	sedan	^1\.3 Firefly	si
+firefly	Fiat	Argo	1.3	2017	2025	hatchback	^1\.3 Firefly	si
+firefly	Fiat	Strada	1.3	2020	2025	pickupchica	^1\.3 Firefly	si
+amarok-iny	Volkswagen	Amarok	2.0 diésel	2010	2016	pickup	^2\.0	si
