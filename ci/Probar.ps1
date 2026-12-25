@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -319,6 +319,10 @@ Remove-Item $a1 -ErrorAction SilentlyContinue
 Write-Host '== 2d2. Escuchar al auto, aprender, Fiat viejos y las marcas que se hablan distinto'
 [McKayCarScan.PruebaEscucha]::Datos = Join-Path $PSScriptRoot 'datos'; $esc = [McKayCarScan.PruebaEscucha]::Todo((Join-Path $env:TEMP 'carscan-escucha')); Test-Que ($esc -eq '' -and [McKayCarScan.MensajesDb]::Cantidad -ge 70) "Escucha y traduce sin mandarle nada al auto, aprende, guarda con el chasis tapado, y el adaptador queda como estaba ($([McKayCarScan.MensajesDb]::Cantidad) datos) $esc"
 Remove-Item (Join-Path $env:TEMP 'carscan-escucha') -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host '== 2d3. Aprender con Claude: solo pasan preguntas de lectura, y lo que contesta está bien'
+[McKayCarScan.PruebaPuente]::Carpeta = Join-Path $app 'datos'; $pue = [McKayCarScan.PruebaPuente]::Todo((Join-Path $env:TEMP 'carscan-puente')); Test-Que ($pue -eq '') "Nada que borre, escriba o mueva puede pasar por ahí (lo prohibido, miles de pedidos al azar, el airbag, la batería y el auto andando), y las listas preparadas andan $pue"
+Remove-Item (Join-Path $env:TEMP 'carscan-puente') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
 $sinF = @([McKayCarScan.CodigosDb]::Todos | Where-Object { [McKayCarScan.Fichas]::DeCodigo($_.Codigo, '').Fuentes.Count -eq 0 }).Count
@@ -841,12 +845,12 @@ if ($v) {
     $quien = [McKayCarScan.BarraDeTareas]::Leer([IntPtr]$v.Current.NativeWindowHandle, 5); Write-Host "      La ventana dice que es: $quien"; Test-Que ($quien -eq 'PDC.McKayCarScan') 'La barra de tareas la ve como McKay CarScan y no como PowerShell'
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
     Start-Sleep -Seconds 3; $visto = @()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
         $e = Get-Pieza $n
         if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos', 'navPiezas') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
-    Test-Que ($visto.Count -eq 12 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 12)"
+    Test-Que ($visto.Count -eq 14 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 14)"
     try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'

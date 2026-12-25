@@ -43,6 +43,11 @@ Step 'escuchar' {
     $ui.cdOirDatos.BringIntoView(); Save-Captura 'o3-datos'; foreach ($i in $ui.cbAprender.Items) { if ($i.Tag -eq 'puerta') { $ui.cbAprender.SelectedItem = $i } }; 0..2 | ForEach-Object { Invoke-Clic $ui.btnAprender; Wait-Tarea 40 }; $ui.cdAprender.BringIntoView(); Save-Captura 'o4-aprendio'
     Connect-Virtual 'palio'; Invoke-Clic $ui.btnElegirModelo; $ui.txtChasis.Text = '9BD196270H1123456'; Wait-Ui 200; $ui.bxElegir.BringIntoView(); Save-Captura 'o5-chasis-escrito'; Invoke-Clic $ui.btnGuardarModelo; Wait-Tarea 40; $ui.pgRevisar.ScrollToHome(); Save-Captura 'o6-palio'
 }
+Step 'puente' {
+    Show-Pagina 'navPuente'; Wait-Garage; Save-Captura 'u0-sin-conectar'; Connect-Virtual 'fiesta'; Show-Pagina 'navPuente'; Wait-Garage; Save-Captura 'u1-antes'; Invoke-Clic $ui.btnPu; for ($i = 0; $i -lt 60 -and -not $Ses.Puente.Prendido; $i++) { Wait-Ui 100 }; Wait-Ui 400; Save-Captura 'u2-abierto'
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "direcciones`r`na 720 728`r`n? 22F190 22F187 1902FF`r`nlisto Prendé las luces bajas`r`na motor`r`n? 010C 0105 03"); for ($i = 0; $i -lt 100 -and $ui.btnPuListo.Visibility -ne 'Visible'; $i++) { Wait-Ui 100 }; Save-Captura 'u3-pide-algo'
+    Invoke-Clic $ui.btnPuListo; for ($i = 0; $i -lt 100 -and -not $Ses.Puente.Ultima; $i++) { Wait-Ui 100 }; Wait-Ui 500; Save-Captura 'u4-contesto'; $ui.cdPuPegar.BringIntoView(); Save-Captura 'u5-pegar'; Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; $ui.pgPuente.ScrollToHome(); Wait-Garage; Save-Captura 'u6-cortado'; $ui.pgPuente.ScrollToEnd(); Save-Captura 'u7-listas'
+}
 Step 'completa' {
     $Ses.SegundosEnVivo = 4; Connect-Virtual 'usada'; Save-Captura 'q0-resultado'; $ui.cdDatos.BringIntoView(); Save-Captura 'q1-boton-en-resultado'; Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToHome(); Save-Captura 'q2-inicio'
     Invoke-Clic $ui.btnLeerCompleto; Save-Captura 'q2b-pide-los-km'; Invoke-Clic $ui.btnAntesNo; Wait-Ui 700; $script:SinEspera = $true; $ui.bxRegistro.BringIntoView(); Save-Captura 'q3-leyendo'; $script:SinEspera = $false; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q4-lista'

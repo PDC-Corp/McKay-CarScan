@@ -62,7 +62,7 @@ function Invoke-Azar([int]$Veces, [int]$Segundos, [string[]]$NoTocar = @()) {
 function Stop-Todo {
     $ui.bxFicha.Visibility = 'Collapsed'
     if ($script:TareaManejo) { Invoke-Clic $ui.btnGrabar }
-    if ($script:Tarea -and $script:Tarea.Bateria) { $script:Tarea.T.Cancelada = $true }
+    if ($script:Tarea -and ($script:Tarea.Bateria -or $script:PuAbierta)) { $script:Tarea.T.Cancelada = $true }
     Wait-Tarea 60; Stop-Vivo
 }
 # Lo que no entra en su lugar y sale cortado

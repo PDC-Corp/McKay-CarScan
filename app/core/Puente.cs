@@ -127,6 +127,7 @@ namespace McKayCarScan
             {
                 case "cada":
                     if (resto.Length == 0) return "falta qué preguntarle a cada una";
+                    if (SinTildes(resto).StartsWith("cada", StringComparison.Ordinal)) return "«cada» va una sola vez";
                     bool sola = true; int van = Pedidos; mal = Renglon(o, resto, ref sola); if (mal.Length > 0) return mal;
                     if (o.Tipo != "pregunta" && o.Tipo != "rango") return "va así: cada 22F187 22F195, o cada rango 22F180 22F19F";
                     o.Cada = true; Pedidos += (Pedidos - van) * 5; return "";
@@ -163,6 +164,7 @@ namespace McKayCarScan
                     if (p.Length == 2 && SinTildes(p[1]) == "ford2") { o.Tipo = "ford2"; deUna = true; return ""; }
                     return "solo se puede «linea ford2» (y se vuelve con «a motor»)";
                 case "voltaje": case "app": o.Tipo = cual; return "";
+                case "terminar": if (SinTildes(resto) != "si no se oye") return "va así: terminar si no se oye"; o.Tipo = cual; return "";
                 case "direcciones":
                     o.Tipo = cual; o.Todas = p.Length > 1 && SinTildes(p[1]) == "todas"; Pedidos += o.Todas ? 256 : 20; return p.Length > 1 && !o.Todas ? "va «direcciones» o «direcciones todas»" : "";
                 case "esperar":
@@ -231,7 +233,7 @@ namespace McKayCarScan
                 case "=": return "   " + c(3) + ": " + c(4) + (c(5) == "confirmado" ? "" : " (a probar)");
                 case "V": return "Batería: " + c(1) + " V" + (c(2).Length > 0 ? ", " + c(2) : "");
                 case "K": return "Busco " + c(1) + " km en todo lo que conteste";
-                case "N": return c(1);
+                case "N": return c(1).Length == 0 ? "" : char.ToUpper(c(1)[0], new CultureInfo("es-AR")) + c(1).Substring(1);
                 case "X": return "No se pudo: " + string.Join(", ", p, 1, p.Length - 1);
             }
             return "";
@@ -241,7 +243,11 @@ namespace McKayCarScan
     // Preguntas ya preparadas, para cuando no hay internet: app\datos\guiones
     public class GuionPreparado
     {
-        public string Archivo = "", Nombre = "", Detalle = "", Para = "", Texto = "";
+        public string Archivo { get; set; }
+        public string Nombre { get; set; }       // propiedades: la lista de la pantalla no ve los campos sueltos
+        public string Detalle { get; set; }
+        public string Para = "", Texto = "";
+        public GuionPreparado() { Archivo = Nombre = Detalle = ""; }
         public static List<GuionPreparado> Todos(string carpeta)
         {
             var r = new List<GuionPreparado>(); if (!Directory.Exists(carpeta)) return r;
@@ -276,6 +282,8 @@ namespace McKayCarScan
         public const double Baja = 11.7, Floja = 12.0;
         public const int CadaCuanto = 15, MinutosApagado = 30;
         class Cortado : Exception { }
+        class Terminado : Exception { }
+        bool noSeOyo;                               // la última vez que se escuchó
 
         readonly Obd obd; readonly Elm elm; readonly LectorModulos lector;
         public Revision Rv; public string Familia = "", Resumen = "";
@@ -477,6 +485,7 @@ namespace McKayCarScan
                 if (enMarcha != true && tension < Floja) R("N", "la batería está floja: convendría ponerlo en marcha un rato");
                 foreach (var o in g.Ordenes) { Cuidar(false); Una(o, ya++, g.Ordenes.Count); }
             }
+            catch (Terminado) { }
             catch (Cortado) { corte = "lo cortó la persona"; }
             catch (FrenoPuente ex) { corte = ex.Message; Estado.Corte = ex.Message; }
             catch (AdaptadorMudo ex) { corte = ex.Message; Estado.Corte = ex.Message; }
@@ -537,6 +546,7 @@ namespace McKayCarScan
                 case "esperar": Ver("Esperando " + o.Segundos.ToString("0.#", Ci) + " segundos...", Avance(va, de, 0, 1)); Dormir(o.Segundos); return;
                 case "km": km = o.Km; R("K", km.ToString("0", Inv), "se busca ese número en todo lo que conteste"); return;
                 case "nota": R("N", o.Texto); return;
+                case "terminar": if (noSeOyo) { R("N", "por estos contactos no se oye nada: no tiene sentido seguir"); throw new Terminado(); } return;
                 case "decir": Estado.Dice = o.Texto; R("N", "se le dijo a la persona: " + o.Texto); return;
                 case "listo": Listo(o, va, de); return;
                 case "app": foreach (var l in Resumen.Replace("\r", "").Split('\n')) if (l.Length > 0) R("I", l.TrimStart('#', ' ', '|')); if (Resumen.Length == 0) R("I", "todavía no se hizo la revisión"); return;
@@ -623,6 +633,7 @@ namespace McKayCarScan
                 }
                 foreach (var d in MensajesDb.Traducir(c, Familia)) R("=", c.Red, d.Id, d.Nombre, d.Texto, d.Confirmada ? "confirmado" : "a probar");
             }
+            noSeOyo = !caps.Exists(delegate(CapturaRed c) { return c.Mensajes.Count > 0; });
             if (mal.Length > 0) R("X", "escuchar", mal);
             Cuidar(true);
         }
@@ -695,9 +706,9 @@ namespace McKayCarScan
         // Lo que se pega a mano, y las preguntas ya preparadas, entran por el mismo lugar
         public string Dejar(string comienzo, string texto)
         {
-            Directory.CreateDirectory(Path.Combine(Base, "pedidos"));
-            for (int i = 1; i < 1000; i++) { string n = comienzo + "-" + i.ToString("000", CultureInfo.InvariantCulture) + ".txt"; if (File.Exists(En("pedidos", n)) || File.Exists(En("respuestas", n))) continue; Escribir(En("pedidos", n), texto.Replace("\r\n", "\n").Replace("\n", "\r\n")); return n; }
-            throw new Exception("Hay demasiados pedidos en la carpeta.");
+            try { Directory.CreateDirectory(Path.Combine(Base, "pedidos")); } catch (IOException) { return ""; } catch (UnauthorizedAccessException) { return ""; }
+            for (int i = 1; i < 1000; i++) { string n = comienzo + "-" + i.ToString("000", CultureInfo.InvariantCulture) + ".txt"; if (File.Exists(En("pedidos", n)) || File.Exists(En("respuestas", n))) continue; return Escribir(En("pedidos", n), texto.Replace("\r\n", "\n").Replace("\n", "\r\n")) ? n : ""; }
+            return "";
         }
 
         public string Responder(string n, string texto) { string r = En("respuestas", n); Escribir(r, texto); try { File.Delete(r.Substring(0, r.Length - 4) + ".parcial"); } catch (IOException) { } catch (UnauthorizedAccessException) { } return r; }
@@ -711,12 +722,13 @@ namespace McKayCarScan
         BuzonPuente buzon;
         public const int MinutosSinPreguntas = 15;
 
-        // Deja un pedido para el puente que está abierto. Devuelve el nombre, o tira por qué no se puede
+        // Deja un pedido para el puente que está abierto. Devuelve "" o por qué no se puede. El nombre que le tocó queda en PuenteDejado
+        public string PuenteDejado = "";
         public string PuenteDejar(string comienzo, string texto)
         {
-            var g = GuionPuente.Leer(texto); if (g.Mal.Count > 0) throw new Exception(string.Join("\n", g.Mal.ToArray()));
-            if (buzon == null || !Puente.Prendido) throw new Exception("Primero tocá «Empezar».");
-            return buzon.Dejar(comienzo, texto);
+            var g = GuionPuente.Leer(texto); if (g.Mal.Count > 0) return string.Join("\n", g.Mal.ToArray());
+            if (buzon == null || !Puente.Prendido) return "Primero tocá «Empezar».";
+            PuenteDejado = buzon.Dejar(comienzo, texto); return PuenteDejado.Length > 0 ? "" : "No se pudo escribir en la carpeta.";
         }
 
         public List<GuionPreparado> GuionesPara(string carpeta) { return GuionPreparado.Todos(carpeta).FindAll(delegate(GuionPreparado g) { return Obd != null && g.Sirve(FamiliaDelAuto, Obd.Elm.EsCan); }); }

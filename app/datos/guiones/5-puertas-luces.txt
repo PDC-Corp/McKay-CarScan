@@ -3,6 +3,7 @@
 # para: can
 nota como estaba
 escuchar
+terminar si no se oye
 listo Prendé las luces de posición y tocá «Listo»
 escuchar
 listo Prendé las luces bajas y tocá «Listo»

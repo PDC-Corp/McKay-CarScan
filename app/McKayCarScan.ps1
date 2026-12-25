@@ -1360,8 +1360,12 @@ function Update-PuenteVivo {
     if ($script:PuAbierta) {
         $ui.txtPuCuenta.Text = "$($st.Hechas) $(if ($st.Hechas -eq 1) { 'pregunta' } else { 'preguntas' })$(if ($st.Tension) { " · batería $($st.Tension)" })$(if ($st.Minutos) { " · $($st.Minutos) de $([McKayCarScan.CorredorPuente]::MinutosApagado) minutos con el motor apagado" })"
         $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima
-        if ($script:PuPendiente -and $st.Prendido) { $q = $script:PuPendiente; $script:PuPendiente = $null; try { [void]$Ses.PuenteDejar($q.Comienzo, $q.Texto) } catch { $script:PuMal = "No se pudo: $($_.Exception.GetBaseException().Message)"; $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = 'Visible' } }
+        if ($script:PuPendiente -and $st.Prendido) { $q = $script:PuPendiente; $script:PuPendiente = $null; $m = $Ses.PuenteDejar($q.Comienzo, $q.Texto); if ($m) { $script:PuMal = $m; $ui.txtPuMal.Text = $m; $ui.txtPuMal.Visibility = 'Visible' } }
     }
+    $ui.txtPuVivo.Visibility = if ($ui.txtPuVivo.Text) { 'Visible' } else { 'Collapsed' }; $ui.txtPuVivoNada.Visibility = if ($ui.txtPuVivo.Text) { 'Collapsed' } else { 'Visible' }
+    # Con la charla empezada, lo primero es lo que se va preguntando
+    $h = $ui.spPuente.Children; $a = $h.IndexOf($ui.cdPuClaude); $b = $h.IndexOf($ui.cdPuVivo); $primero = $st.Hechas -gt 0
+    if ($primero -ne ($b -lt $a)) { $h.Remove($ui.cdPuVivo); $h.Insert($h.IndexOf($ui.cdPuClaude) + $(if ($primero) { 0 } else { 1 }), $ui.cdPuVivo) }
     $pide = $st.Pide; $dice = if ($pide) { $pide } else { $st.Dice }
     $ui.cdPuDice.Visibility = if ($dice -and $script:PuAbierta) { 'Visible' } else { 'Collapsed' }; $ui.btnPuListo.Visibility = if ($pide) { 'Visible' } else { 'Collapsed' }
     if ($ui.txtPuDice.Text -ne $dice) { $ui.txtPuDice.Text = $dice; $ui.txtPuDiceQue.Text = if ($pide) { 'Hacé esto y tocá «Listo»' } else { 'Dice Claude' }; if ($pide -and $ui.navPuente.IsChecked) { $ui.pgPuente.ScrollToHome() } }
@@ -1427,12 +1431,13 @@ $ui.btnPuRespuesta.Add_Click({
 })
 $ui.btnPuPegar.Add_Click({
     $ui.txtPuPegarMal.Visibility = 'Collapsed'
-    try { [void]$Ses.PuenteDejar('pegado', $ui.txtPuPegar.Text); $ui.txtPuPegar.Text = '' } catch { $ui.txtPuPegarMal.Text = $_.Exception.GetBaseException().Message; $ui.txtPuPegarMal.Visibility = 'Visible' }
+    $m = $Ses.PuenteDejar('pegado', $ui.txtPuPegar.Text)
+    if ($m) { $ui.txtPuPegarMal.Text = $m; $ui.txtPuPegarMal.Visibility = 'Visible' } else { $ui.txtPuPegar.Text = ''; $ui.pgPuente.ScrollToHome() }
 })
 $ui.cbPuLista.Add_SelectionChanged({ $g = $ui.cbPuLista.SelectedItem; $ui.txtPuLista.Text = if ($g) { $g.Detalle } else { '' } })
 $ui.btnPuLista.Add_Click({
     $g = $ui.cbPuLista.SelectedItem; if (-not $g) { return }
-    if ($script:PuAbierta) { try { [void]$Ses.PuenteDejar($g.Archivo, $g.Texto); $ui.pgPuente.ScrollToHome() } catch { $script:PuMal = $_.Exception.GetBaseException().Message; Show-Puente } } else { Start-Puente $g.Archivo $g.Texto }
+    if ($script:PuAbierta) { $script:PuMal = $Ses.PuenteDejar($g.Archivo, $g.Texto); $ui.pgPuente.ScrollToHome(); Show-Puente } else { Start-Puente $g.Archivo $g.Texto }
 })
 
 # --- Códigos de falla ---------------------------------------------------------------------------------------
@@ -2596,6 +2601,7 @@ function Invoke-Revision([string]$Patente, [string]$Km) {
 [McKayCarScan.Lecturas]::Carpeta = Join-Path $Capturas 'McKay CarScan\Lecturas'; $script:CarpetaRegistros = [McKayCarScan.Lecturas]::Carpeta; $script:EscritorioDe = Join-Path $Capturas 'escritorio'; $LecturasTraidas = Join-Path $Capturas 'lecturas-traidas.txt'
 Remove-Item (Join-Path $Capturas 'McKay CarScan'), $script:EscritorioDe, $LecturasTraidas -Recurse -Force -ErrorAction SilentlyContinue
 [McKayCarScan.Sesion]::CarpetaCopias = Join-Path $Capturas 'copias'
+$CarpetaPuente = Join-Path $Capturas 'McKay CarScan\Puente'
 [McKayCarScan.Historial]::Carpeta = Join-Path $Capturas 'historial'
 Remove-Item ([McKayCarScan.Historial]::Carpeta), ([McKayCarScan.Historial]::CarpetaPruebas) -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
@@ -3411,6 +3417,33 @@ try {
     Test-Que ($Ses.Aprende.Completo -and $Ses.Aprende.Acerto -and $Ses.Aprendido.Count -eq 1 -and $ui.spAprendio.Visibility -eq 'Visible') "Aprendió: $($ui.txtAprendioTitulo.Text) $($ui.txtAprendioDetalle.Text) · $($ui.txtAprendioCambios.Text -replace "`n", ' · ')"
     $ui.cdAprender.BringIntoView(); Save-Captura '33c-aprendio'
     Connect-Virtual 'cruze'; Test-Que (@($script:Revision.Kms | Where-Object { $_.Lugar -eq 'red' }).Count -eq 1 -and $script:Revision.Km.Titulo -like 'El auto manda sus km*') "Si los km pasan solos por la red, los toma de ahí al revisar: $($script:Revision.Km.Titulo)"
+    Write-Host '--- Aprender con Claude'
+    Remove-Item -LiteralPath $CarpetaPuente -Recurse -Force -ErrorAction SilentlyContinue
+    function Wait-Puente([scriptblock]$Que, [int]$Seg = 20) { $r = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $Que) -and $r.Elapsed.TotalSeconds -lt $Seg) { Wait-Ui 60 }; Wait-Ui 350 }
+    function Get-Respuesta([string]$N) { $f = Join-Path $CarpetaPuente "respuestas\$N"; Wait-Puente { Test-Path -LiteralPath $f }; if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { '' } }
+    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navPuente'; Test-Que ($ui.btnPuConectar.Visibility -eq 'Visible' -and $ui.btnPu.Visibility -eq 'Collapsed' -and $ui.cdPuListas.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Collapsed') 'Sin conectar solo ofrece ir a conectar'
+    Connect-Virtual 'fiesta'; Show-Pagina 'navPuente'; Test-Que ($ui.btnPu.Visibility -eq 'Visible' -and $ui.btnPuCortar.Visibility -eq 'Collapsed' -and $ui.cdPuClaude.Visibility -eq 'Collapsed' -and @($ui.cbPuLista.ItemsSource).Count -ge 4 -and $ui.txtPuLista.Text) "Conectado se puede empezar, y hay $(@($ui.cbPuLista.ItemsSource).Count) listas para este auto"
+    Save-Captura '35-aprender-con-claude'
+    Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }
+    Test-Que ($script:PuAbierta -and $ui.btnPuCortar.Visibility -eq 'Visible' -and $ui.cdPuClaude.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Visible' -and -not $ui.btnRevisar.IsEnabled -and (Test-Path (Join-Path $CarpetaPuente 'LEEME.txt')) -and (Test-Path (Join-Path $CarpetaPuente 'estado.txt'))) 'Al empezar abre la carpeta, con las instrucciones y el estado, y mientras tanto no se puede revisar'
+    $m = Get-MensajePuente; Test-Que ($m -like '*Ford Fiesta 2013*' -and $m -like "*$CarpetaPuente*" -and $m -like '*LEEME.txt*' -and $m -notmatch '3FADP4BJ2D') 'El mensaje para Claude dice qué auto es y dónde está la carpeta, sin el chasis'
+    Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -eq 'https://claude.ai' -or $script:PuAbrio -like 'claude://*') "Abre Claude: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"; Save-Captura '35b-abierto'
+    $habia = Get-Chat; Invoke-Clic $ui.btnPuCual; $ui.txtPuChat.Text = 'https://otra.pagina/chat/01a25ffd-0000-7192-91d2-000000000001'; Invoke-Clic $ui.btnPuChat; $x = $ui.txtPuCualAyuda.Text; $ui.txtPuChat.Text = 'https://claude.ai/project/01A25FFD-0000-7192-91d2-000000000001?algo=1'; Invoke-Clic $ui.btnPuChat; [void](Open-Claude)
+    Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^(https|claude)://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"
+    $ui.txtPuChat.Text = ''; Invoke-Clic $ui.btnPuChat; Test-Que (-not (Test-Path -LiteralPath $ArchivoChat)) 'Vacío, lo olvida'; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }; Invoke-Clic $ui.btnPuCual
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "direcciones`r`na 720 728`r`n? 22F190 22F187 1902FF`r`nrango 22F180 22F19F`r`nlisto Prendé las luces bajas`r`na motor`r`n? 010C 0105 03")
+    Wait-Puente { $ui.btnPuListo.Visibility -eq 'Visible' }; Test-Que ($ui.cdPuDice.Visibility -eq 'Visible' -and $ui.txtPuDice.Text -eq 'Prendé las luces bajas') "Si pide algo se ve grande, con el botón «Listo»: $($ui.txtPuDice.Text)"; Save-Captura '35c-pide-algo'
+    Invoke-Clic $ui.btnPuListo; $r = Get-Respuesta '001.txt'
+    Test-Que ($r -match '\? \| 22F190 \| si \| 728 \|' -and $r -match '\? \| 010C \| si' -and $r -notmatch '3FADP4BJ2D[0-9A-Z]*[1-9]' -and $ui.cdPuDice.Visibility -eq 'Collapsed') 'Las preguntas de la carpeta se le hacen al auto y la respuesta queda ahí, con el chasis tapado'
+    Test-Que ($ui.txtPuVivo.Text -match 'Le hablo a 720 \(Tablero\)' -and $ui.txtPuVivo.Text -match 'Vueltas del motor' -and $ui.txtPuCuenta.Text -match '^\d+ preguntas · batería') "Se va viendo todo: $($ui.txtPuCuenta.Text)"; $ui.pgPuente.ScrollToHome(); Save-Captura '35d-lo-que-contesto'
+    foreach ($x in '? 14FFFFFF', "a 720 728`n? 2EF190", '? 04', '', 'hola') { $ui.txtPuPegar.Text = $x; Invoke-Clic $ui.btnPuPegar; Test-Que ($ui.txtPuPegarMal.Visibility -eq 'Visible' -and $ui.txtPuPegar.Text -eq $x) "Lo que no es de lectura no pasa («$($x -replace "`n", ' / ')»): $($ui.txtPuPegarMal.Text)" }
+    $ui.cdPuPegar.BringIntoView(); Save-Captura '35e-no-pasa'
+    $ui.txtPuPegar.Text = "``````n? 0104`n``````"; Invoke-Clic $ui.btnPuPegar; $r = Get-Respuesta 'pegado-001.txt'; Test-Que ($r -match '\? \| 0104 \| si' -and $ui.txtPuPegar.Text -eq '' -and $ui.txtPuPegarMal.Visibility -eq 'Collapsed') 'Y las preguntas pegadas a mano también se hacen'
+    Invoke-Clic $ui.btnPuRespuesta; Test-Que ($ui.txtPuRespuesta.Visibility -eq 'Visible') "Copiar la respuesta: $($ui.txtPuRespuesta.Text)"
+    Show-Pagina 'navKm'; Show-Pagina 'navPuente'; Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; Test-Que (-not $script:PuAbierta -and $ui.btnPu.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Visible' -and $ui.btnRevisar.IsEnabled -and -not $script:PuMal) 'Se corta con un botón, y queda a la vista lo que se preguntó'
+    foreach ($g in $ui.cbPuLista.ItemsSource) { if ($g.Archivo -like '1-*') { $ui.cbPuLista.SelectedItem = $g } }; Invoke-Clic $ui.btnPuLista; $r = Get-Respuesta '1-conocer-001.txt'; Test-Que ($r -match 'D \| 720 \| 728 \| está' -and $r -match 'I \| Auto: Ford Fiesta 2013') 'Sin internet: la lista preparada se hace sola'
+    Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; $ui.cdPuListas.BringIntoView(); Save-Captura '35f-listas'; Test-Que ([bool]@(Get-ChildItem (Join-Path $CarpetaPuente 'hechos') -Recurse -File).Count) 'Lo de la vez anterior queda guardado aparte'
+    [void](Invoke-Revision '' ''); Test-Que ($script:Revision.Auto.Titulo -eq 'Ford Fiesta 2013' -and $script:Revision.Lectura.Corte -eq '') 'Después se puede revisar como siempre'
     # Un auto con el chasis en blanco: antes de leer todo pregunta qué es, y se puede escribir el de la cédula
     $Ses.SegundosEnVivo = 2; Connect-Virtual 'palio' -EnInicio; Invoke-Clic $ui.btnLeerCompleto
     Test-Que ($script:Revision.Lectura.Paso('chasis').Estado -eq 'noinforma' -and $script:Revision.Km.Titulo -eq 'Falta preguntarle los km') "Con el chasis en blanco lo dice: $($script:Revision.Lectura.Paso('chasis').Detalle)"
@@ -3430,7 +3463,7 @@ try {
     Test-Que ($ui.gaFondo.HayFondo -and $ui.gaFondo.HayCamioneta) 'Están el garage y la camioneta'
     Test-Que ([McKayCarScan.MedidasAuto]::Cantidad -ge 630) "Medidas de cada auto para pararlo en el piso ($([McKayCarScan.MedidasAuto]::Cantidad))"
     Connect-Virtual 'sano' -EnInicio; Wait-Garage; Test-Que ($ui.navInicio.IsChecked -and $script:Revision.Resultado -eq 'ok' -and $ui.txtIrRevisar.Text -eq 'Ver el resultado') 'Al conectar se queda en Inicio, con el auto en el garage y el resumen'; Save-Captura '26-garage-conectado'
-    foreach ($n in 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Visible' -and $ui.bdLiso.Visibility -eq 'Collapsed' -and $ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "El mismo garage y el mismo auto: $n" }
+    foreach ($n in 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Visible' -and $ui.bdLiso.Visibility -eq 'Collapsed' -and $ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "El mismo garage y el mismo auto: $n" }
     foreach ($n in 'navRevisar', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Hidden' -and $ui.bdLiso.Visibility -eq 'Visible') "Sobre fondo liso: $n" }
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.gaFondo.Muestra -eq 'camioneta' -and $ui.txtConPaso.Text -eq 'Desconectado.' -and $ui.btnLeerCompleto.Visibility -eq 'Collapsed') 'Al desconectar vuelve la camioneta, y no ofrece leer un auto que ya no está'
     foreach ($n in 'navKm', 'navErrores') { Show-Pagina $n; Wait-Ui 100; Test-Que ($ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "Y en $n sigue el auto que se leyó" }

@@ -1075,7 +1075,7 @@
 
       <!-- ============ APRENDER CON CLAUDE ============ -->
       <ScrollViewer x:Name="pgPuente" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-        <StackPanel Margin="34,26,34,26">
+        <StackPanel x:Name="spPuente" Margin="34,26,34,26">
           <Grid x:Name="gdPuCab" Margin="0,0,0,16">
             <StackPanel x:Name="spPuTexto" HorizontalAlignment="Left" MaxWidth="372">
               <TextBlock Text="Aprender con Claude" Style="{StaticResource H1}"/>
@@ -1095,7 +1095,7 @@
             <StackPanel>
               <TextBlock x:Name="txtPuDiceQue" Style="{StaticResource Mute}"/>
               <TextBlock x:Name="txtPuDice" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0"/>
-              <Button x:Name="btnPuListo" Style="{StaticResource BtnG}" Content="Listo" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+              <Button x:Name="btnPuListo" Style="{StaticResource BtnAcc}" Content="Listo" HorizontalAlignment="Left" Margin="0,12,0,0"/>
             </StackPanel>
           </ContentControl>
           <ContentControl x:Name="cdPuClaude" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
@@ -1120,6 +1120,7 @@
           <ContentControl x:Name="cdPuVivo" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
             <StackPanel>
               <TextBlock x:Name="txtPuVivoTitulo" Text="Lo que se le va preguntando" Style="{StaticResource H2}"/>
+              <TextBlock x:Name="txtPuVivoNada" Style="{StaticResource Mute}" Margin="0,3,0,0" Text="Todavía no llegó ninguna pregunta."/>
               <TextBox x:Name="txtPuVivo" Style="{StaticResource Campo}" Height="250" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" FontSize="14" AutomationProperties.Name="Lo que se le va preguntando al auto"/>
               <WrapPanel Margin="0,12,0,0">
                 <Button x:Name="btnPuRespuesta" Style="{StaticResource Btn}" Content="Copiar la última respuesta" Margin="0,0,10,8"/>

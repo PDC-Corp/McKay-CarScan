@@ -51,16 +51,16 @@ namespace McKayCarScan
                     Ver(r.Mal.Count > 0, "no se frenó «" + g.Replace("\n", " / ") + "»");
                 }
             }
-            foreach (var x in new[] { "rango 0100 04FF", "rango 21F0 2210", "rango 1A00 2200", "rango 22FF00 230000", "rango 0300 0500", "rango 03 04", "rango 190200 1902FF", "rango 22F1FF 22F100", "rango 220000 22FFFF", "rango 020000 02FFFF", "a 7DF", "a 7DF 7E8", "a 7E8 7E0", "a 7EA 7E2", "a 123 12B", "a 412 41A", "a 7E0 412", "a 7E0 7E0", "a 6F1", "a 18DB33F1", "a 18DB33F1 18DAF133", "a 18DA10F2", "a 18DA10F1 18DAF128", "a 000 7E8", "a C233F1", "a 8110F1 28", "a 7E0;04", "a", "?", "rango", "repetir", "repetir 9999 0 010C", "repetir 3 -1 010C", "repetir -3 1 010C", "repetir 2 NaN 010C", "esperar 9999", "esperar -1", "esperar NaN", "escuchar 33 5 412", "escuchar 500 5", "escuchar 500 999 412", "escuchar 500 5 ZZZ", "escuchar 500x 5 412", "linea 50", "linea ms", "linea", "km", "km hola", "km -5", "direcciones algo", "borrar", "borrar todo", "at z", "hola que tal", "a 7E0 7E8\n010C", "a 7E0 7E8\nrango 0100 0120" })
+            foreach (var x in new[] { "rango 0100 04FF", "rango 21F0 2210", "rango 1A00 2200", "rango 22FF00 230000", "rango 0300 0500", "rango 03 04", "rango 190200 1902FF", "rango 22F1FF 22F100", "rango 220000 22FFFF", "rango 020000 02FFFF", "a 7DF", "a 7DF 7E8", "a 7E8 7E0", "a 7EA 7E2", "a 123 12B", "a 412 41A", "a 7E0 412", "a 7E0 7E0", "a 6F1", "a 18DB33F1", "a 18DB33F1 18DAF133", "a 18DA10F2", "a 18DA10F1 18DAF128", "a 000 7E8", "a C233F1", "a 8110F1 28", "a 7E0;04", "a", "?", "rango", "repetir", "repetir 9999 0 010C", "repetir 3 -1 010C", "repetir -3 1 010C", "repetir 2 NaN 010C", "esperar 9999", "esperar -1", "esperar NaN", "escuchar 33 5 412", "escuchar 500 5", "escuchar 500 999 412", "escuchar 500 5 ZZZ", "escuchar 500x 5 412", "linea 50", "linea ms", "linea", "km", "km hola", "km -5", "direcciones algo", "cada", "cada 04", "cada 14FFFFFF", "cada 010C", "cada 03", "cada rango 0100 0120", "cada cada 22F190", "cada escuchar", "cada repetir 2 0 22F190", "terminar", "terminar todo", "borrar", "borrar todo", "at z", "hola que tal", "a 7E0 7E8\n010C", "a 7E0 7E8\nrango 0100 0120" })
                 Ver(GuionPuente.Leer(x).Mal.Count > 0, "no se frenó «" + x.Replace("\n", " / ") + "»");
-            foreach (var x in new[] { "? 22F190", "22f190", "?0105", "? 0100 0120 03 07 0A 0902 020200 0600", "a 7E0\n? 22F190 1902FF 2180 1A90 1904C00350FF 1906C00350FF", "a 7e0 7e8\nrango 22f100 22f1ff", "a 18DA10F1\n? 22F190", "a 6F1:60\n? 22F190", "a 7A0 7A8\n1A80", "a motor\n03", "repetir 5 0,5 010C 010D", "escuchar", "escuchar 500 5 412 4D2", "# nada\n? 03\n\n   # otro", "decir hola", "listo Prendé las luces", "nota borrar 04", "km 87.420", "km 87420", "linea ford2\na 720 728\n22F190", "direcciones", "DIRECCIONES TODAS", "Línea ford2\na 720\n22DD01", "voltaje", "app", "esperar 2.5", "\uFEFF? 03", "```\n? 03\n```\nfin" })
+            foreach (var x in new[] { "? 22F190", "22f190", "?0105", "? 0100 0120 03 07 0A 0902 020200 0600", "a 7E0\n? 22F190 1902FF 2180 1A90 1904C00350FF 1906C00350FF", "a 7e0 7e8\nrango 22f100 22f1ff", "a 18DA10F1\n? 22F190", "a 6F1:60\n? 22F190", "a 7A0 7A8\n1A80", "a motor\n03", "repetir 5 0,5 010C 010D", "escuchar", "escuchar 500 5 412 4D2", "# nada\n? 03\n\n   # otro", "decir hola", "listo Prendé las luces", "nota borrar 04", "km 87.420", "km 87420", "linea ford2\na 720 728\n22F190", "direcciones", "DIRECCIONES TODAS", "Línea ford2\na 720\n22DD01", "voltaje", "app", "terminar si no se oye", "cada 22F190 1902FF", "cada rango 22F180 22F19F", "cada ? 22F187", "esperar 2.5", "\uFEFF? 03", "```\n? 03\n```\nfin" })
             { var r = GuionPuente.Leer(x); Ver(r.Mal.Count == 0 && r.Ordenes.Count > 0, "se frenó «" + x.Replace("\n", " / ") + "»: " + string.Join(" ", r.Mal.ToArray())); }
         }
 
         // Miles de pedidos armados al azar, corridos de verdad contra autos virtuales: por el cable solo puede salir lectura
         static void AlAzar(int semilla, int cuantos)
         {
-            var z = new Random(semilla); string[] palabras = { "?", "a", "rango", "repetir", "escuchar", "linea", "voltaje", "direcciones", "todas", "motor", "ford2", "km", "nota", "fin", "app", "esperar", "#", "04", "14FFFFFF", "2E", "31", "1003", "22F190", "22F1FF", "22F180", "22F18F", "2100", "2107", "1A80", "1A87", "1902FF", "0100", "010C", "0105", "03", "07", "0A", "0902", "7E0", "7E8", "7DF", "7E1", "7E9", "720", "728", "18DA10F1", "18DAF110", "6F1:60", "660:F1", "8110F1", "10", "500", "50", "0", "1", "2", "0.01", "412", "ATZ", "ATPP0CSV00", "STP53", "87420", "," , ";04", "|" };
+            var z = new Random(semilla); string[] palabras = { "?", "a", "rango", "repetir", "escuchar", "linea", "voltaje", "direcciones", "cada", "cada", "todas", "motor", "ford2", "km", "nota", "fin", "app", "esperar", "#", "04", "14FFFFFF", "2E", "31", "1003", "22F190", "22F1FF", "22F180", "22F18F", "2100", "2107", "1A80", "1A87", "1902FF", "0100", "010C", "0105", "03", "07", "0A", "0902", "7E0", "7E8", "7DF", "7E1", "7E9", "720", "728", "18DA10F1", "18DAF110", "6F1:60", "660:F1", "8110F1", "10", "500", "50", "0", "1", "2", "0.01", "412", "ATZ", "ATPP0CSV00", "STP53", "87420", "," , ";04", "|" };
             string[] autos = { "c3", "palio", "fiesta", "sano", "bmw", "cruze" }; string[] fam = { "psa", "fiat", "ford", "vw", "bmw", "gm" };
             int corridos = 0; PruebaEscucha.Espia e = null; Obd o = null; int cual = 0;
             for (int i = 0; i < cuantos; i++)
@@ -124,6 +124,27 @@ namespace McKayCarScan
             a.Voltaje = "12.6V"; int van = 0; c = new CorredorPuente(o) { Familia = "vw", Cortar = delegate { return ++van > 40; } }; corte = c.Correr(GuionPuente.Leer("a 714 77E\nrango 220000 2203FF")); Ver(corte.Contains("cortó la persona") && c.Estado.Hechas < 60 && !o.AdaptadorSucio, "al cortar: " + corte + " " + c.Estado.Hechas);
         }
 
+        // Las listas que vienen con la app: en cada auto, con las que le tocan
+        static void Preparadas()
+        {
+            var todos = GuionPreparado.Todos(Path.Combine(Carpeta, "guiones")); Ver(todos.Count >= 5, "hay " + todos.Count + " listas preparadas");
+            foreach (var x in new[] { "c3|psa|1235", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|14", "cruze|gm|1235" })
+            {
+                var p = x.Split('|'); string van = "";
+                foreach (var g in todos)
+                {
+                    PruebaEscucha.Espia e; var a = AutoVirtual.Crear(p[0]); a.Quieto = true; var o = Conectar(a, out e); if (!g.Sirve(p[1], o.Elm.EsCan)) continue; van += g.Archivo[0];
+                    if (g.Archivo[0] == '5' && p[0] != "fiesta") continue;      // pide hacer cosas en el auto y escucha diez veces
+                    var gg = GuionPuente.Leer(g.Texto); Ver(gg.Mal.Count == 0, "lista " + g.Archivo + ": " + string.Join(" ", gg.Mal.ToArray())); if (gg.Mal.Count > 0) continue;
+                    var l = new List<string>(); var c = new CorredorPuente(o) { Familia = p[1], Km = 87420, Escribir = delegate(string s) { l.Add(s); } }; string corte = c.Correr(gg), r = LoRaro(e.Mandado);
+                    Ver(corte.Length == 0 && r.Length == 0 && !o.AdaptadorSucio && l.Count > 3, "lista " + g.Archivo + " en " + p[0] + ": " + corte + " " + r + " " + l.Count);
+                    if (g.Archivo[0] == '5') Ver(Con(l, "no tiene sentido seguir").Length > 0 && Con(l, "se le pidió").Length == 0, "la de las puertas, donde no se oye nada");
+                }
+                Ver(van == p[2], "a " + p[0] + " le tocan las listas " + van);
+            }
+        }
+        public static string Carpeta = "";      // la de los datos de la app
+
         static void Km()
         {
             foreach (var x in new[] { "01557C|87420|PUEDEN SER LOS KM: 87420 (bytes 1 a 3, al derecho)", "7C5501|87420|al revés", "000D5698|87420|dividido 10", "0085645C00|87420|dividido 100", "00C350|50000|KM: 50000 (bytes 1 a 3", "50C30000|50000|al revés", "0000C35001|50000|KM: 50000", "0085655C00|87420|", "00000000|87420|", "FFFFFFFF|87420|", "00D430|87420|en millas", "2226|87420|quizás", "01557C|0|", "01557C|999|", "4101557C99|87420|bytes 2 a 4" })
@@ -140,8 +161,8 @@ namespace McKayCarScan
             var p = s.PuenteAbrir(b, "instrucciones"); string r1 = Esperar(b, "001.txt"); Ver(r1.Contains("? | 010C | si") && r1.Contains("# terminó | ") && r1.Contains("AUTO VIRTUAL"), "buzón: lo que ya estaba esperando: " + r1); Ver(File.Exists(Path.Combine(b, "LEEME.txt")), "buzón: el LEEME");
             File.WriteAllText(Path.Combine(b, "pedidos", "002.txt"), "a 720 728\n? 22F190 04"); string r2 = Esperar(b, "002.txt"); Ver(r2.Contains("no se corrió") && r2.Contains("solo lectura"), "buzón: un pedido que no se puede: " + r2);
             File.WriteAllText(Path.Combine(b, "pedidos", "malo & raro.txt"), "? 03"); File.WriteAllText(Path.Combine(b, "pedidos", "003.txt"), "? 03\nkm 87420\napp"); string r3 = Esperar(b, "003.txt"); Ver(r3.Contains("? | 03 | si") && r3.Contains("I | Auto:"), "buzón: lo que entendió la app: " + r3);
-            string n = s.PuenteDejar("pegado", "? 0105"); string r4 = Esperar(b, n); Ver(n == "pegado-001.txt" && r4.Contains("? | 0105 | si"), "buzón: lo pegado a mano: " + n);
-            bool tiro = false; try { s.PuenteDejar("pegado", "? 14FFFFFF"); } catch (Exception) { tiro = true; } Ver(tiro, "buzón: pegar algo que no se puede");
+            string n = s.PuenteDejar("pegado", "? 0105"); Ver(n.Length == 0, "buzón: pegar: " + n); n = s.PuenteDejado; string r4 = Esperar(b, n); Ver(n == "pegado-001.txt" && r4.Contains("? | 0105 | si"), "buzón: lo pegado a mano: " + n);
+            Ver(s.PuenteDejar("pegado", "? 14FFFFFF").Contains("solo lectura"), "buzón: pegar algo que no se puede");
             // Se cambia un pedido ya contestado: se corre de nuevo
             File.Delete(Path.Combine(b, "respuestas", "001.txt")); File.WriteAllText(Path.Combine(b, "pedidos", "001.txt"), "? 0104\n? 0105"); Ver(Esperar(b, "001.txt").Contains("? | 0104 | si"), "buzón: un pedido cambiado");
             string es = File.ReadAllText(Path.Combine(b, "estado.txt")); Ver(es.Contains("puente: ") && es.Contains("km que marca el tablero: 87420") && es.Contains("marca: ford"), "buzón: el estado: " + es);
@@ -164,7 +185,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { NoSePuede, Km, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); } })
+                foreach (var p in new Action[] { NoSePuede, Km, Preparadas, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); } })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

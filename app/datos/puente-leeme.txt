@@ -32,6 +32,7 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   direcciones todas            llama a los 256 números de diagnóstico (motor apagado; antes escucha)
   escuchar                     escucha la línea entera: 15 a 40 segundos
   escuchar 500 10 412 4D2      línea, segundos y mensajes (hasta 16). Líneas: 500 500x 250 250x 125 50 50x
+  terminar si no se oye        no sigue con el resto si la última vez no se oyó nada
   linea ford2                  solo Ford: la segunda línea (contactos 3 y 11). Después «a 720 728». Se vuelve con «a motor»
   km 87420                     busca ese número en todo lo que conteste. Si la persona lo anotó, ya se busca solo
   app                          lo que entendió la app en la revisión: para comparar
