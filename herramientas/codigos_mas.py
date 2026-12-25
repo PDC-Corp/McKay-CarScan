@@ -4,7 +4,8 @@ Agrega filas a app/datos/detalle.tsv y app/datos/frases.tsv, para códigos que y
 Tres clases de filas, para no inventar:
  1. Gemelos: el mismo código en otro cilindro, otro banco u otro árbol de levas. Se usa el texto que ya estaba, cambiando solo eso.
  2. Eléctricos («bajo», «alto», «intermitente»): las causas salen de lo que dice la norma: ficha, cable, sensor, alimentación o computadora.
- 3. El resto: redactados acá y contrastados con obd-codes.com, transmissionrepaircostguide.com, identifix.com, professionaldieselrepair.com y otras (consultadas el 25/12/2026).
+ 3. El resto: redactados acá. Contrastados el 25/12/2026 con obd-codes.com, transmissionrepaircostguide.com, identifix.com, professionaldieselrepair.com y otras:
+    P0263 P0266 P0269 P0272 P0496 P0497 P0731 a P0736 P0744 P0776 P2111 P2112 P2119 P2176. Los demás de esta clase son conocimiento general de mecánica, sin una página buscada para cada uno.
 Uso: python3 herramientas/codigos_mas.py"""
 import os
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','app','datos')+os.sep
