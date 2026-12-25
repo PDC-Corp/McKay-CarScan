@@ -1,6 +1,6 @@
-0.16.0
-- Entrada nueva: al abrir, una camioneta llega al garage y aparece la app. Se saltea con un clic o una tecla, y se puede sacar en Ajustes.
-- Inicio, Códigos de falla, Kilómetros, Computadoras, Datos en vivo y Ficha: todas con el mismo fondo, un garage.
-- Cuando lee un auto, ese auto entra al garage. Los km, las computadoras y las fallas se marcan arriba de él.
-- Al conectar, la lectura se ve en Inicio y queda el resumen. El resultado completo se abre con «Ver el resultado».
-- En Códigos de falla primero se ve dónde está cada falla. Al tocar una, se abre la explicación.
+0.17.0
+- Lecturas para pasar: la lectura de cada auto queda guardada sola en una carpeta, en Documentos, McKay CarScan, Lecturas. Un archivo por auto, con su nombre y la fecha.
+- Se ven en Historial, «Lecturas para pasar». Dice cuáles están completas y a cuáles les faltan los km del tablero.
+- «Juntar todas en un archivo» arma uno solo con todas, para mandarlas de una vez.
+- «Leer todo y guardar» completa esa misma lectura. Las que habían quedado en el Escritorio se copian solas la primera vez.
+- Si la lectura se corta o el auto no contesta, también queda guardada, para ver qué pasó.

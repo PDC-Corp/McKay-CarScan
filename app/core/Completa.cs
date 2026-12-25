@@ -369,9 +369,9 @@ namespace McKayCarScan
                     t.Avisar("Guardando el archivo...", 99);
                     Completa = c;
                     Registrador.Resumen = ResumenDe(rv, c);
-                    CopiarRegistro();      // primero la copia de respaldo: si el Escritorio falla, igual queda
+                    CopiarRegistro();      // primero la copia de respaldo: si la carpeta falla, igual queda
                     try { c.Archivo = GuardarRegistro(carpeta); }
-                    catch (Exception ex) { c.Partes.Add(new ParteLeida { Nombre = "El archivo", Estado = "fallo", Detalle = "Se leyó, pero no se pudo guardar en el Escritorio: " + ex.Message + (Registrador.HayReal ? " Igual quedó una copia: está en Ajustes, «Copias automáticas»." : "") }); return c; }
+                    catch (Exception ex) { c.Partes.Add(new ParteLeida { Nombre = "El archivo", Estado = "fallo", Detalle = "Se leyó, pero no se pudo guardar en Documentos: " + ex.Message + (Registrador.HayReal ? " Igual quedó una copia: está en Ajustes, «Copias automáticas»." : "") }); return c; }
                     ComprobarArchivo(c); GuardarLectura(rv);
                     return c;
                 }

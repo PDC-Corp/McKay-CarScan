@@ -320,4 +320,8 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Dos camionetas:** la copia pública lleva una Hilux propia (`app/ui/garage/portada`, hecha con `herramientas/garage/camioneta.py`). La de Juan lleva una Raptor de una foto de Carimagery (`app/datos/autos-ci/portada`): **no subirla**.
   - **Cambió el recorrido:** al conectar, la lectura y el resumen quedan en Inicio; una lectura guardada o un error van a Revisar. En Códigos no se elige ninguno al principio.
   - **Windows simulado:** la app entera y toda la prueba de la ventana corren en Linux con wine (la receta está en el proyecto, `claude/McKay-CarScan-windows-simulado.md`). Ahorra casi todas las vueltas a GitHub, pero antes de entregar va igual la completa en Windows de verdad.
+- **0.17.0 — Lecturas para pasar (rama `diseno-2`):** pedido por Juan para leer varios autos y pasarlos juntos.
+  - **`app/core/Lecturas.cs`:** la carpeta (`Documentos\McKay CarScan\Lecturas`), los nombres, leer el principio de cada archivo, `Juntar` (un .zip con `LISTA.txt`), `Borrar` y `Traer` (la primera vez copia las del Escritorio y las del historial; marca en `lecturas-traidas.txt`).
+  - **Una sola por auto y por conexión:** `Sesion.GuardarEn` escribe siempre el mismo archivo. La de la revisión se guarda sola (`GuardarSola`, solo autos de verdad); «Leer todo y guardar», los km, el airbag, la batería y la vuelta la completan. También queda si la revisión se corta o el auto no contesta.
+  - **Pantalla:** pestaña en Historial (`tabHistLecturas`, `Update-Lecturas`, `Invoke-Lectura`). Las de autos virtuales se ven, pero no van en el archivo para mandar.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

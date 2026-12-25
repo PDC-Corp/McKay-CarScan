@@ -18,6 +18,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **El auto por dentro**: el modelo que estás revisando (si no está su imagen, una silueta de su forma, nunca otro auto), transparente y con las piezas en su lugar. Verde, el auto lo controló y dio bien; ámbar o rojo, avisó una falla; apagado, no se pudo leer. También va en el informe.
 - **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, con los km, las computadoras o las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
+- **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe de una hoja** con código QR.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
 - **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.

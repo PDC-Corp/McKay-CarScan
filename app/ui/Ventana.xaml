@@ -181,6 +181,38 @@
         </Grid>
       </Border>
     </DataTemplate>
+    <!-- Una lectura guardada, para pasar -->
+    <DataTemplate x:Key="TplLectura">
+      <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,8,0,8">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Border Grid.RowSpan="2" Width="124" Height="70" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+            <TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding FechaTexto}" Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
+          </StackPanel>
+          <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
+            <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Top" Margin="0,6,9,0"/>
+            <StackPanel><TextBlock Text="{Binding Estado}" Foreground="{Binding Tinta}" FontWeight="Medium" TextWrapping="Wrap"/><TextBlock Text="{Binding EstadoDetalle}" FontSize="14" Foreground="{{MUTE}}" TextWrapping="Wrap"/></StackPanel>
+          </DockPanel>
+          <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,14,0">
+            <TextBlock Text="{Binding Km}" FontSize="14" TextWrapping="Wrap" Foreground="{{INK2}}"/>
+            <TextBlock Text="{Binding Tam}" FontSize="14" TextWrapping="Wrap" Foreground="{{MUTE}}"/>
+          </StackPanel>
+          <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8,0,2" Visibility="{Binding VerBotones}">
+            <Button Style="{StaticResource BtnSm}" Content="Ver de nuevo" Tag="{Binding Ver}" IsEnabled="{Binding SePuedeVer}" ToolTip="Abre esta lectura en la app, sin el auto" Margin="0,0,8,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="Mostrar el archivo" Tag="{Binding Mostrar}" Margin="0,0,8,6"/>
+            <Button Style="{StaticResource BtnLink}" Content="Borrar" Foreground="{{MUTE}}" Tag="{Binding Borrar}" Margin="0,0,0,6"/>
+          </WrapPanel>
+          <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8,0,2" Visibility="{Binding VerBorrar}">
+            <TextBlock Text="¿Borrar esta lectura? No se puede deshacer." FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="Sí, borrar" Foreground="{{BAD}}" Tag="{Binding BorrarSi}" Margin="0,0,8,6"/>
+            <Button Style="{StaticResource BtnSm}" Content="No" Tag="lec|no|" Margin="0,0,0,6"/>
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
     <!-- En Inicio: los últimos, chicos -->
     <DataTemplate x:Key="TplUltimo">
       <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Abrir}" Cursor="Hand" Padding="6,8" ToolTip="Abrir el informe" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}">
@@ -467,6 +499,7 @@
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Ya está guardado" FontSize="20" FontWeight="SemiBold" Foreground="{{OK}}"/>
                     <TextBlock x:Name="txtGuardado" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <WrapPanel Margin="-6,4,0,-4"><Button x:Name="btnVerLecturas" Style="{StaticResource BtnLink}" Content="Ver todas las lecturas" Margin="0,0,10,0"/><Button x:Name="btnGuardadoKm" Style="{StaticResource BtnLink}" Content="Anotá los km del tablero: así se comprueba si los leyó bien" Foreground="{{WARN}}"/></WrapPanel>
                   </StackPanel>
                 </DockPanel>
               </Border>
@@ -1161,16 +1194,35 @@
         <c:Cabecera Minimo="200">
           <StackPanel>
             <TextBlock Text="Historial" Style="{StaticResource H1}"/>
+            <WrapPanel Margin="0,10,0,4">
+              <RadioButton x:Name="tabHistAutos" Style="{StaticResource Tab}" GroupName="hist" IsChecked="True" Content="Autos revisados"/>
+              <RadioButton x:Name="tabHistLecturas" Style="{StaticResource Tab}" GroupName="hist" Content="Lecturas para pasar" Margin="8,0,0,0"/>
+            </WrapPanel>
             <TextBlock x:Name="txtHistSub" Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap" Text="Los autos que revisaste. Quedan solo en esta compu, hasta que los borres."/>
             <TextBlock x:Name="txtHistAviso" Foreground="{{OK}}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
           </StackPanel>
-          <StackPanel x:Name="spHistBotones" VerticalAlignment="Top" Margin="0,2,0,0">
+          <StackPanel VerticalAlignment="Top" Margin="0,2,0,0">
+          <StackPanel x:Name="spHistBotones">
             <Button x:Name="btnHistCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta"/>
+          </StackPanel>
+          <WrapPanel x:Name="spLecBotones" Visibility="Collapsed">
+            <Button x:Name="btnLecCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta" Margin="0,0,8,8"/>
+            <Button x:Name="btnLecJuntar" Style="{StaticResource BtnAcc}" Content="Juntar todas en un archivo" Margin="0,0,0,8" ToolTip="Arma un solo archivo con todas, para adjuntarlo de una vez"/>
+          </WrapPanel>
           </StackPanel>
         </c:Cabecera>
         <ScrollViewer x:Name="cdHist" Grid.Row="1" Margin="0,18,-32,0" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False" Margin="0,0,32,26"/>
         </ScrollViewer>
+        <ScrollViewer x:Name="cdLec" Grid.Row="1" Margin="0,18,-32,0" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+          <ItemsControl x:Name="lstLecturas" ItemTemplate="{StaticResource TplLectura}" Focusable="False" Margin="0,0,32,26"/>
+        </ScrollViewer>
+        <ContentControl x:Name="spLecVacio" Grid.Row="1" Style="{StaticResource Vacio}" Tag="Todavía no hay lecturas" Margin="0,0,0,40" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Cuando revises un auto, su lectura queda guardada acá sola. Con «Leer todo y guardar», en Inicio, queda completa."/>
+            <Button x:Name="btnLecConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+          </StackPanel>
+        </ContentControl>
         <ContentControl x:Name="spHistVacio" Grid.Row="1" Style="{StaticResource Vacio}" Tag="Todavía no revisaste ningún auto" Margin="0,0,0,40">
           <StackPanel>
             <TextBlock x:Name="txtHistVacio" Style="{StaticResource Mute}" FontSize="14.5" TextAlignment="Center" Text="Cuando conectes el adaptador a un auto, la revisión queda guardada acá sola, con su imagen, el resultado y los km. Los autos virtuales no se guardan."/>

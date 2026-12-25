@@ -642,6 +642,7 @@ $ErrorActionPreference = 'Stop'
 $puerto = 35100
 [McKayCarScan.Sesion]::CarpetaCopias = Join-Path $env:TEMP 'carscan-copias'
 Remove-Item ([McKayCarScan.Sesion]::CarpetaCopias) -Recurse -Force -ErrorAction SilentlyContinue
+$lecRaiz = Join-Path $env:TEMP 'carscan-lec'; [McKayCarScan.Lecturas]::Carpeta = Join-Path $lecRaiz 'Lecturas'; Remove-Item $lecRaiz -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($esc in 'sano', 'fallas') {
     $puerto++
     $psi = New-Object System.Diagnostics.ProcessStartInfo('python', "`"$PSScriptRoot\auto_emulador.py`" $esc $puerto")
@@ -678,6 +679,15 @@ foreach ($esc in 'sano', 'fallas') {
         $cola = -join ($rv.Vin.Substring(12).ToCharArray() | ForEach-Object { '{0:X2}' -f [int]$_ })
         Test-Que ($copias.Count -ge 1 -and (Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -match 'Revisión terminada') "Después de revisar queda una copia automática ($($copias.Count))"
         Test-Que (-not ((Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -replace ' ', '').Contains($cola)) 'La copia también lleva el chasis tapado'
+        # La lectura queda sola en la carpeta, sin tocar nada; al leer todo y al anotar los km se escribe la misma
+        $lec = @([McKayCarScan.Lecturas]::Todas()); $suya = $ses.LecturaRuta; $x = [McKayCarScan.Lecturas]::Leer($suya)
+        Test-Que ($lec.Count -eq $(if ($esc -eq 'sano') { 1 } else { 2 }) -and $x -and $x.Revisada -and -not $x.EsVirtual -and -not $x.EsCompleta -and $x.Km -eq '' -and [IO.Path]::GetFileName($suya) -match '^\d{4}-\d\d-\d\d \d\d\.\d\d .+\.txt$') "La lectura de un auto de verdad queda sola en la carpeta: $([IO.Path]::GetFileName($suya))"
+        if ($esc -eq 'sano') {
+            $ses.SegundosEnVivo = 2; $tc = $ses.LeerCompletaYGuardar([McKayCarScan.Lecturas]::Carpeta); $tc.Esperar(240000)
+            $x = [McKayCarScan.Lecturas]::Leer($ses.LecturaRuta); Test-Que (-not $tc.Error -and $x.EsCompleta -and @([McKayCarScan.Lecturas]::Todas()).Count -eq 1) "Al leer todo queda la misma, completa: $($x.Completa) $($tc.Error)"
+            [void]$ses.Completar('AA111AA', '123.456', 'nota de prueba', 'Nafta y GNC'); $x = [McKayCarScan.Lecturas]::Leer($ses.LecturaRuta)
+            Test-Que ($x.Km -eq '123.456' -and $x.Usa -eq 'Nafta y GNC' -and $x.Nota -eq 'nota de prueba' -and $x.EsCompleta -and @([McKayCarScan.Lecturas]::Todas()).Count -eq 1 -and -not (Get-Content -LiteralPath $ses.LecturaRuta -Raw -Encoding UTF8).Contains('AA111AA')) 'Los km y la nota entran en la misma, sin la patente'
+        }
         $arch = $ses.GuardarRegistro($env:TEMP)
         # Datos en vivo de un adaptador que deja de contestar
         $ses.PidsEnVivo = New-Object 'System.Collections.Generic.List[int]'; $ses.PidsEnVivo.Add(0x0C); $tv = $ses.EnVivoIniciar(); Start-Sleep 2
@@ -701,6 +711,10 @@ foreach ($esc in 'sano', 'fallas') {
     }
     try { $emu.Kill() } catch {}
 }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$n = 0; $zip = [McKayCarScan.Lecturas]::Juntar($lecRaiz, [ref]$n); $za = [IO.Compression.ZipFile]::OpenRead($zip); $den = @($za.Entries | ForEach-Object FullName); $za.Dispose()
+Test-Que ($n -eq 2 -and $den.Count -eq 3 -and $den[0] -eq 'LISTA.txt') "Las lecturas, juntas en un archivo para pasar: $($den -join ' · ')"
+Remove-Item $lecRaiz -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 4. Lanzador .exe'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

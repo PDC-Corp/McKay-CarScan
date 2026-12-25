@@ -129,9 +129,11 @@ namespace McKayCarScan
         public static string ParaMandar(EntradaHistorial e, string carpeta)
         {
             if (!e.HayLectura) throw new Exception("De este auto no se guardó la lectura, solo el informe.");
-            string auto = e.Modelo.Length > 0 ? e.Modelo : (e.Marca + " " + e.Anio).Trim(); foreach (char x in Path.GetInvalidFileNameChars()) auto = auto.Replace(x, ' ');
-            string ruta = Path.Combine(carpeta, "McKay-CarScan lectura " + (auto.Trim().Length > 0 ? auto.Trim() + " " : "") + e.Fecha.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
-            File.Copy(e.Lectura, ruta, true); return ruta;
+            // Si ya está en la carpeta (la de ese auto a esa hora), es esa
+            if (Directory.Exists(carpeta)) foreach (var f in Directory.GetFiles(carpeta, "*.txt")) { var x = Lecturas.Leer(f); if (x != null && x.Fecha.ToString("yyyyMMddHHmm") == e.Fecha.ToString("yyyyMMddHHmm")) return f; }
+            Directory.CreateDirectory(carpeta);
+            string ruta = Lecturas.RutaPara(carpeta, Lecturas.NombrePara(e.Modelo.Length > 0 ? e.Modelo : (e.Marca + " " + e.Anio).Trim(), e.Fecha, e.EsVirtual), "");
+            File.Copy(e.Lectura, ruta, false); return ruta;
         }
 
         static void Cambiar(string nuevo, string destino)
@@ -526,16 +528,35 @@ namespace McKayCarScan
 
         public readonly Registrador Registrador = new Registrador();
 
-        // Guarda toda la conversación con el adaptador en la carpeta (el Escritorio) y devuelve el archivo
+        // Guarda toda la conversación con el adaptador en la carpeta de lecturas y devuelve el archivo.
+        // Hay uno solo por auto: el de la revisión se guarda solo, y cuando se lee todo o se anotan los km se escribe el mismo de nuevo
+        string lecturaRuta = "", lecturaVin = ""; DateTime lecturaInicio, lecturaFecha;
+        public string LecturaRuta { get { return lecturaRuta; } }
         public string GuardarRegistro(string carpeta)
         {
             if (Registrador.Vacio) throw new Exception("Todavía no hay nada para guardar: primero tocá Conectar.");
-            string auto = Ultima != null && Ultima.Auto.Reconocido ? Ultima.Auto.Titulo : "";
-            foreach (char x in Path.GetInvalidFileNameChars()) auto = auto.Replace(x, ' ');
-            string ruta = Path.Combine(carpeta, "McKay-CarScan lectura " + (auto.Trim().Length > 0 ? auto.Trim() + " " : "") + DateTime.Now.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture) + ".txt");
-            if (Ultima != null) Registrador.Resumen = ResumenDe(Ultima, Completa);
-            Registrador.Guardar(ruta);
+            return GuardarEn(carpeta, true);
+        }
+        string GuardarEn(string carpeta, bool porPedido)
+        {
+            var rv = Ultima; string vin = rv == null ? "" : rv.Vin;
+            bool misma = lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio && (lecturaVin.Length == 0 || vin.Length == 0 || lecturaVin == vin) && string.Equals(Path.GetDirectoryName(lecturaRuta), carpeta.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (!misma) { lecturaFecha = rv == null ? DateTime.Now : rv.Fecha; lecturaVin = ""; }
+            string auto = rv == null ? "" : rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim();
+            Directory.CreateDirectory(carpeta);
+            string ruta = Lecturas.RutaPara(carpeta, Lecturas.NombrePara(auto, lecturaFecha, rv != null ? rv.EsSimulado : !Registrador.HayReal), misma ? lecturaRuta : "");
+            if (rv != null) Registrador.Resumen = ResumenDe(rv, Completa);
+            if (porPedido) Registrador.Guardar(ruta); else Registrador.Copiar(ruta);
+            if (misma && !string.Equals(ruta, lecturaRuta, StringComparison.OrdinalIgnoreCase)) try { File.Delete(lecturaRuta); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            lecturaRuta = ruta; lecturaInicio = Registrador.Inicio; if (vin.Length > 0) lecturaVin = vin;
             return ruta;
+        }
+        // Sola, sin que la pidan: nada más que las de autos de verdad. Si no se puede, queda igual la copia de respaldo
+        void GuardarSola()
+        {
+            bool yaEsta = lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio;      // la de un auto virtual, solo si la guardaron a mano
+            if (Registrador.Vacio || !(Registrador.HayReal || yaEsta) || (Obd != null && Obd.EsRegistro)) return;
+            try { GuardarEn(yaEsta ? Path.GetDirectoryName(lecturaRuta) : Lecturas.Carpeta, false); } catch (Exception) { }
         }
 
         public Tarea Conectar(string modo, string destino)
@@ -596,7 +617,7 @@ namespace McKayCarScan
             }
             var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
             try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); }); }
-            catch { o.Dispose(); throw; }
+            catch { o.Dispose(); if (modo != "registro") GuardarSola(); throw; }      // el adaptador anda y el auto no contestó: también sirve para saber qué pasó
             if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
             if (puertoCom.Length > 0) AdaptadorRecordado.Guardar(puertoCom, velocidad);
             Obd = o;
@@ -614,7 +635,7 @@ namespace McKayCarScan
                     Ultima = null; UltimoInforme = "";
                     Revision rv;
                     try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
-                    catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); } throw; }
+                    catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); GuardarSola(); } throw; }
                     rv.Notas = notas ?? "";
                     var b = Obd.EsRegistro ? Biblioteca : null;
                     if (b != null)
@@ -623,6 +644,7 @@ namespace McKayCarScan
                         rv.DeBiblioteca = true; rv.EsVirtual = b.EsVirtual; rv.EsRegistro = b.EsRegistro; rv.Fecha = b.Fecha; rv.Usa = b.Usa;
                         if (b.Vin.Length == 17 && rv.Vin.Length == 17 && b.Vin.Substring(0, 10) == rv.Vin.Substring(0, 10)) { string tapado = rv.Vin; rv.Vin = b.Vin; foreach (var m in rv.Modulos) if (m.Vin == tapado) m.Vin = b.Vin; McKayCarScan.Obd.Reconocer(rv); Evaluador.Evaluar(rv); }
                     }
+                    else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     Ultima = rv;
                     var cods = new List<string>();
@@ -653,7 +675,7 @@ namespace McKayCarScan
             MemoriaKm.Buscar(rv);
             Evaluador.Evaluar(rv);
             MemoriaKm.Guardar(rv);
-            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); return ""; }
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); if (rv.EsSimulado) GuardarSola(); return ""; }
             catch (Exception ex) { return ex.Message; }
         }
 
@@ -672,7 +694,7 @@ namespace McKayCarScan
                 if (Obd != null && Obd.EsRegistro) { if (File.Exists(RutaRegistro)) File.Copy(RutaRegistro, ruta, true); return; }
                 if (Registrador.Vacio) return;
                 Registrador.Resumen = ResumenDe(rv, Completa);
-                Registrador.Copiar(ruta); lecturaEnBiblioteca = true;
+                Registrador.Copiar(ruta); lecturaEnBiblioteca = true; GuardarSola();
             }
             catch { }   // el informe ya quedó; la lectura es un agregado
         }
@@ -865,6 +887,7 @@ namespace McKayCarScan
             if (Obd != null)
             {
                 bool real = !Obd.EsVirtual;
+                if (real && !Obd.EsRegistro && lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio && Registrador.HayNuevo) GuardarSola();      // lo último que se le preguntó también queda
                 try { Obd.Dispose(); } catch { }
                 if (real) CopiarRegistro();
             }
