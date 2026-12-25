@@ -3027,10 +3027,11 @@ try {
     foreach ($n in 'navKm', 'navErrores') { Show-Pagina $n; Wait-Ui 100; Test-Que ($ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "Y en $n sigue el auto que se leyó" }
     Show-Pagina 'navInicio'; Test-Que (Set-Entrada) 'Arranca la entrada'
     Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0 -and $ui.bdBarra.Opacity -eq 0 -and $ui.bdSaltear.Visibility -eq 'Visible') 'Al principio está solo el garage'
+    $an = $Win.Width; $Win.Width = $an - 40; Update-Garage; Wait-Ui 200; Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0) 'Aunque la ventana se acomode al abrir, la entrada sigue'; $Win.Width = $an; Wait-Ui 200
     $script:SinEspera = $true; foreach ($t in 700, 1700, 2750, 3950, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "27-entrada-$t" }; $script:SinEspera = $false
     $ui.gaFondo.Saltear(); Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $ui.spMarca.Opacity -eq 1 -and $ui.bdBarra.Opacity -eq 1 -and $ui.bdSaltear.Visibility -eq 'Collapsed' -and $ui.pgInicio.VerticalScrollBarVisibility -eq 'Auto' -and @($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' -and $_.Opacity -ne 1 }).Count -eq 0) 'Al terminar queda la app entera'
     Save-Captura '27-entrada-fin'
-    [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $r.ElapsedMilliseconds -lt 7500) "La entrada termina sola ($($r.ElapsedMilliseconds) ms)"
+    [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $r.ElapsedMilliseconds -lt 7500) "La entrada termina sola ($($ui.gaFondo.ComoFue))"
     foreach ($q in 'clic', 'tecla') {
         [void](Set-Entrada); if ($q -eq 'clic') { $a = New-Object System.Windows.Input.MouseButtonEventArgs([System.Windows.Input.Mouse]::PrimaryDevice, 0, [System.Windows.Input.MouseButton]::Left); $a.RoutedEvent = [System.Windows.UIElement]::MouseLeftButtonDownEvent; $ui.bdSaltear.RaiseEvent($a) }
         else { $a = New-Object System.Windows.Input.KeyEventArgs([System.Windows.Input.Keyboard]::PrimaryDevice, [System.Windows.PresentationSource]::FromVisual($Win), 0, [System.Windows.Input.Key]::Space); $a.RoutedEvent = [System.Windows.UIElement]::PreviewKeyDownEvent; $Win.RaiseEvent($a) }

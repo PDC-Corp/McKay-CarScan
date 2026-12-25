@@ -320,7 +320,7 @@ namespace McKayCarScan
         public void Mostrar(string que, bool enInicio)
         {
             Armar(); if (!HayFondo) { Muestra = que; return; }
-            if (Entrando) Saltear();
+            if (Entrando) { if (que == "camioneta") return; Saltear(); }      // al abrir, la ventana se acomoda y pide de nuevo lo mismo: la entrada sigue
             if (que == "auto" && Auto == null) que = "vacio"; if (que == "camioneta" && !HayCamioneta) que = "vacio";
             bool seVa = que == "auto" && Muestra == "camioneta" && IsVisible; if (yendo != null && !seVa) NoSeVa();
             Muestra = que == "auto" ? Auto.Id : que; bool cam = que == "camioneta"; camara.Matrix = Matrix.Identity;
@@ -404,7 +404,7 @@ namespace McKayCarScan
         }
 
         // -------------------------------------------------- la entrada, una vez, al abrir la app
-        UIElement[] lado, arribas, textos, abajo; MarcaEntrada marca; Action alTerminar; EventHandler entrando; Stopwatch relojE; int cuadros;
+        UIElement[] lado, arribas, textos, abajo; MarcaEntrada marca; Action alTerminar; EventHandler entrando; Stopwatch relojE;
         // Falta andar, en metros: viene parejo a 25 km/h y frena siempre igual hasta parar. De ahí salen el tamaño, el lugar y las vueltas de las ruedas
         static double Falta(double t) { double a = Vel * 1000 / (Frena - TF); return t >= Frena ? 0 : t > TF ? a * Math.Pow((Frena - t) / 1000, 2) / 2 : a * Math.Pow((Frena - TF) / 1000, 2) / 2 + Vel * (TF - Math.Max(t, T0)) / 1000; }
         static double Tubo(double t) { return t < 0 ? 0 : t < 60 ? .85 * t / 60 : t < 120 ? .85 - .7 * (t - 60) / 60 : t < 170 ? .15 + .6 * (t - 120) / 50 : t < 215 ? .75 - .45 * (t - 170) / 45 : Cl(.3 + .7 * (t - 215) / 120); }
@@ -416,13 +416,16 @@ namespace McKayCarScan
             for (int i = 0; i < 5; i++) if (luces[i].Source == null) luces[i].Source = Dame("g" + i + ".jpg");
             Entrando = true; Cuadro(0, true); return true;
         }
+        public string ComoFue { get; private set; }      // cuánto tardó, y si se salteó por lenta
         public void Andar()
         {
-            if (!Entrando || entrando != null) return; relojE = Stopwatch.StartNew(); cuadros = 0;
+            if (!Entrando || entrando != null) return; relojE = Stopwatch.StartNew(); double t = 0, antes = 0; ComoFue = "";
             entrando = delegate
             {
-                double t = relojE.ElapsedMilliseconds; cuadros++;
-                if (t >= Dura || (t > 1300 && cuadros < 14)) { Saltear(); return; }      // si la compu no llega a moverla, se va directo a la app
+                // Al abrir la ventana los primeros cuadros tardan: en vez de saltar, la entrada los espera. Después va con el reloj
+                double real = relojE.ElapsedMilliseconds, paso = real - antes; if (paso < 1) return; antes = real; t += Math.Min(paso, t < 1300 ? 60 : 250);
+                bool lenta = real > 3000 && t < 1300; ComoFue = (int)real + " ms" + (lenta ? ", salteada: la compu no llega a moverla" : "");
+                if (t >= Dura || lenta) { Saltear(); return; }
                 Cuadro(t, true);
             };
             CompositionTarget.Rendering += entrando;
