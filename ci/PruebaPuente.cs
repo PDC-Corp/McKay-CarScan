@@ -183,6 +183,20 @@ namespace McKayCarScan
             p = s.PuenteAbrir(b, ""); for (int i = 0; i < 100 && !s.Puente.Prendido; i++) Thread.Sleep(50); Thread.Sleep(300); Ver(Directory.GetFiles(Path.Combine(b, "respuestas")).Length == 0 && Directory.GetFiles(Path.Combine(b, "hechos"), "*.txt", SearchOption.AllDirectories).Length >= 8, "buzón: guardar lo de antes"); p.Cancelada = true; p.Esperar(20000);
             t = s.Revisar("", "", ""); t.Esperar(120000); Ver(t.Error == null && s.Ultima != null, "buzón: revisar después: " + t.Error); s.Desconectar();
         }
+        // Una lectura con preguntas de Claude adentro se vuelve a abrir y dice lo mismo que ese día, y no se ve el chasis
+        static string Todo1(Revision r) { return r.Auto.Titulo + "|" + r.Resultado + "|" + r.Lectura.Titulo + "|" + r.Km.Titulo + "|" + r.Kms.Count + "|" + r.Modulos.Count + "|" + r.Codigos.Count; }
+        static void Reabrir(string raiz)
+        {
+            foreach (var x in new[] { "fiesta", "bmw", "palio" })
+            {
+                var s = new Sesion(); s.Conectar("virtual", x).Esperar(60000); s.Revisar("", "87420", "").Esperar(120000); string antes = Todo1(s.Ultima), vin = s.Ultima.Vin, b = Path.Combine(raiz, "Puente-" + x);
+                var p = s.PuenteAbrir(b, ""); for (int i = 0; i < 100 && !s.Puente.Prendido; i++) Thread.Sleep(50);
+                foreach (var g in s.GuionesPara(Path.Combine(Carpeta, "guiones"))) if (g.Archivo[0] == '1' || g.Archivo[0] == '3') { Ver(s.PuenteDejar(g.Archivo, g.Texto).Length == 0, "dejar " + g.Archivo); Ver(Esperar(b, s.PuenteDejado).Contains("# terminó"), x + ": " + g.Archivo); }
+                p.Cancelada = true; p.Esperar(20000); string f = s.GuardarRegistro(Path.Combine(raiz, "reabrir-" + x)); s.Desconectar();
+                string cola = vin.Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? vin.Substring(10) : ""; if (cola.Length > 0) Ver(!File.ReadAllText(f).Contains(cola) && !File.ReadAllText(f).Replace(" ", "").Contains(BitConverter.ToString(Encoding.ASCII.GetBytes(cola)).Replace("-", "")), x + ": se ve el chasis en la lectura");
+                var v = new Sesion(); v.Conectar("registro", f).Esperar(60000); var t = v.Revisar("", "87420", ""); t.Esperar(120000); Ver(t.Error == null && v.Ultima != null && Todo1(v.Ultima) == antes, x + ": al abrirla de nuevo dice otra cosa: " + t.Error + " " + antes + " / " + (v.Ultima == null ? "" : Todo1(v.Ultima))); v.Desconectar();
+            }
+        }
         static string Esperar(string b, string n) { string f = Path.Combine(b, "respuestas", n); for (int i = 0; i < 400; i++) { if (File.Exists(f)) { Thread.Sleep(40); try { return File.ReadAllText(f); } catch (IOException) { } } Thread.Sleep(50); } return "(no llegó " + n + ")"; }
 
         // carpeta: donde se pueden dejar archivos. Vacío = todo bien
@@ -192,7 +206,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { NoSePuede, Km, Preparadas, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); } })
+                foreach (var p in new Action[] { NoSePuede, Km, Preparadas, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); }, delegate { Reabrir(carpeta); } })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

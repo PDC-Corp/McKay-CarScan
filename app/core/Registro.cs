@@ -363,6 +363,7 @@ namespace McKayCarScan
         // Queda lo mismo que en el otro caso: los 10 primeros lugares, y solo si llegó entero y en orden. Lo demás se tapa.
         public static string TaparModulo(string texto, out bool completo)
         {
+            string bmw = TaparExtendido(texto, out completo); if (bmw != null) return bmw;
             var va = new Dictionary<string, int>();      // por computadora: 1 = sigue el segundo pedazo, 2 = el tercero, -1 = se perdió el orden
             var otros = new Dictionary<string, int[]>();
             bool raro = false; int enteros = 0;
@@ -399,6 +400,28 @@ namespace McKayCarScan
                 for (int i = 0; i < ls.Length; i++) { string s = Compacto(ls[i]); if (s.IndexOf("62F190", StringComparison.Ordinal) >= 0 || CanCualquiera.IsMatch(ls[i].ToUpperInvariant())) { var c = ls[i].ToCharArray(); int n = 0, quedan = s.StartsWith("18DA", StringComparison.Ordinal) ? 8 : 3; for (int k = 0; k < c.Length; k++) if (Uri.IsHexDigit(c[k]) && ++n > quedan) c[k] = '0'; ls[i] = new string(c); } }
             }
             return string.Join("\r", ls);
+        }
+
+        // En BMW cada pedazo empieza con F1. Si los mensajes llegaron enteros, se tapa el chasis o se dejan como están. null: no es de esos, o falta algo y hay que tapar todo
+        static readonly Regex DeBmw = new Regex("^ *(6[0-9A-F]{2}) F1((?: [0-9A-F]{2}){1,7}) *$");
+        static string TaparExtendido(string texto, out bool completo)
+        {
+            completo = false; var arma = new Dictionary<string, List<byte>>(); var largo = new Dictionary<string, int>(); bool hay = false;
+            foreach (var l in texto.ToUpperInvariant().Split('\r'))
+            {
+                if (l.Trim().Length == 0 || Inofensiva.IsMatch(l.Trim())) continue;
+                var m = DeBmw.Match(l); if (!m.Success) return null;
+                string ecu = m.Groups[1].Value; byte[] d = Elm.Hex(m.Groups[2].Value); int tipo = d[0] >> 4; hay = true; List<byte> x;
+                if (tipo == 0) { if (d[0] == 0 || d[0] > d.Length - 1 || arma.ContainsKey(ecu)) return null; arma[ecu] = new List<byte>(Elm.Sub(d, 1, d[0])); largo[ecu] = d[0]; }
+                else if (tipo == 1 && d.Length == 7 && !arma.ContainsKey(ecu)) { largo[ecu] = (d[0] & 15) * 256 + d[1]; arma[ecu] = new List<byte>(Elm.Sub(d, 2, 5)); }
+                else if (tipo == 2 && arma.TryGetValue(ecu, out x) && x.Count < largo[ecu] && (d[0] & 15) == ((x.Count - 5) / 6 + 1 & 15)) x.AddRange(Elm.Sub(d, 1, d.Length - 1));
+                else return null;
+            }
+            if (!hay) return null;
+            foreach (var x in arma) if (x.Value.Count < largo[x.Key]) return null;
+            string ya = TaparDatos(texto, new List<string>()); completo = ya != texto;
+            if (!completo) foreach (var x in arma.Values) if (x.Count > 3 && x[0] == 0x62 && x[1] == 0xF1 && x[2] == 0x90) return null;      // dijo el chasis y no tiene la forma de siempre
+            return ya;
         }
 
         // completo: llegó al menos un número de chasis entero y no quedó ninguno por la mitad
