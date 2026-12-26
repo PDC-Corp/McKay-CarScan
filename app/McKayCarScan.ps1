@@ -201,7 +201,7 @@ foreach ($n in $Navs) {
             'pgHistorial' { $script:BorrarDe = ''; $ui.txtHistAviso.Visibility = 'Collapsed'; Update-Historial }
             'pgPiezas' { if (-not $ui.icMuestra.ItemsSource) { Update-Muestra } }
             'pgFama' { if (-not $ui.icFama.ItemsSource) { Update-Fama } }
-            'pgAutos' { if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos } }
+            'pgAutos' { if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos }; if ($ui.svCopiar.Visibility -eq 'Visible') { Show-Copiar } elseif ($ui.svViAuto.Visibility -eq 'Visible') { $ui.btnViUsar.IsEnabled = -not $script:Tarea -and [bool]@($ui.icViCopias.ItemsSource).Count } elseif ($ui.tabVirtuales.IsChecked) { Update-Virtuales } }
             'pgVivo' { Update-ListaVivo; $ui.svVivo.ScrollToTop() }
             'pgAjustes' { $ui.pgAjustes.ScrollToHome(); if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
         }
@@ -1280,7 +1280,7 @@ function Start-Revision {
     $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)
-        $sigue = $script:LuegoTodo; $script:LuegoTodo = $false; $puente = $script:LuegoPuente; $script:LuegoPuente = $null; $copiar = $script:LuegoCopiar; $script:LuegoCopiar = $false
+        $sigue = $script:LuegoTodo; $script:LuegoTodo = $false; $puente = $script:LuegoPuente; $script:LuegoPuente = $null; $copiar = $script:LuegoCopiar -and ((Get-Date) - $script:LuegoCopiar).TotalMinutes -lt 10; $script:LuegoCopiar = $null
         if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
         if ($t.Error) { if ($ui.navInicio.IsChecked) { Show-Pagina 'navRevisar' }; $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; Clear-Auto; $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; Update-ErrVacio; return }
         $rv = $t.Resultado
@@ -2429,7 +2429,7 @@ $ui.btnArcaExcel.Add_Click({
 
 # --- Autos virtuales: los que se copiaron, y copiar uno nuevo (ver Copias.cs, Copiar.cs y Holograma.cs) ---------
 $VirtualesTraidos = Join-Path $Datos 'virtuales-traidos.txt'
-$script:ViAuto = ''; $script:CoAbierta = $false; $script:CoFin = $null; $script:CoAuto = ''; $script:CoMal = ''; $script:LuegoCopiar = $false; $script:ViTrayendo = $null; $script:CoVio = $null; $script:CoPidio = ''
+$script:ViAuto = ''; $script:CoAbierta = $false; $script:CoFin = $null; $script:CoAuto = ''; $script:CoMal = ''; $script:LuegoCopiar = $null; $script:ViTrayendo = $null; $script:CoVio = $null; $script:CoPidio = ''
 $script:CoDibujo = New-Object McKayCarScan.DibujoPaso; $ui.bdCoDibujo.Child = $script:CoDibujo; $script:CoDibujo.Margin = '8'
 foreach ($x in 'No la anoté', 'Lleno', 'Tres cuartos', 'Medio tanque', 'Un cuarto', 'En reserva') { [void]$ui.cbCoNafta.Items.Add($x) }; $ui.cbCoNafta.SelectedIndex = 0
 $TintaCopia = @{ copiada = $Pal.LEE; parte = $Pal.ACC; callada = $Pal.WARN; nollega = $Pal.SOFT; sinpreguntar = $Pal.SOFT }
@@ -2502,7 +2502,7 @@ function Show-Virtual([string]$Id) {
     # Sus copias, y en qué cambió la última
     $q = $a.ParaUsar; $c = @($a.Copias); $ui.txtViCompara.Text = ''; $ui.icViCambios.ItemsSource = $null
     if ($c.Count -ge 2) {
-        $m = [McKayCarScan.AutosCopiados]::Comparar($c[1], $c[0]); $ui.txtViCompara.Text = "Las dos últimas: $($m.Texto)$(if ($m.Anduvo -ge 1) { " Entre una y otra anduvo $($m.Anduvo.ToString('N0', $Es)) km." })"
+        $m = [McKayCarScan.AutosCopiados]::Comparar($c[1], $c[0]); $ui.txtViCompara.Text = "Las dos últimas: $($m.Texto)$(if ($m.Anduvo -ge 1) { " Entre una y otra anduvo $($m.Anduvo.ToString('N0', $Es)) km." })$(if ($a.ComprobadoTexto) { "`n$($a.ComprobadoTexto)" })"
         $ui.icViCambios.ItemsSource = @($m.Cambios | Select-Object -First 8 | ForEach-Object { [pscustomobject]@{ Titulo = "$($_.Compu), pregunta $($_.Pregunta)"; Que = $(if ($_.Que) { "  $($_.Que)" } else { '' }); Datos = "$(if ($_.Antes.Length -gt 60) { $_.Antes.Substring(0, 60) + '…' } else { $_.Antes })  →  $(if ($_.Despues.Length -gt 60) { $_.Despues.Substring(0, 60) + '…' } else { $_.Despues })" } })
     } elseif ($c.Count -eq 1) { $ui.txtViCompara.Text = 'Hay una sola. Con otra, de otro día, se puede ver qué cambia y comprobar que esta esté bien.' } else { $ui.txtViCompara.Text = 'Ninguna todavía.' }
     $ui.icViCopias.ItemsSource = @(foreach ($x in $c) { $ult = [object]::ReferenceEquals($x, $q); $sirve = @($x.Cintas | Where-Object { $_.Revisada }).Count -gt 0
@@ -2591,7 +2591,7 @@ function Open-Copiar([string]$Id) { $script:CoAuto = $Id; if (-not $script:CoAbi
 function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
     $script:CoMal = ''; if (-not $Ses.Obd -or $Ses.Obd.EsRegistro -or $script:Tarea -or $script:TareaManejo) { return }
     if (Test-Desenchufado) { $script:CoMal = [McKayCarScan.Obd]::Desenchufado; Show-Copiar; return }
-    if (-not $script:Revision) { $script:LuegoCopiar = $true; Show-Pagina 'navRevisar'; Start-Revision; return }
+    if (-not $script:Revision) { $script:LuegoCopiar = Get-Date; Show-Pagina 'navRevisar'; Start-Revision; return }
     if (-not $Sigue) {
         $k = $ui.txtCoKm.Text.Trim(); if ($k -and ($k -replace '\D', '').Length -lt 1) { $script:CoMal = 'Los km van con números.'; Show-Copiar; return }
         $cual = Get-CualCopia; if ($null -eq $cual) { $script:CoMal = 'Decime si es alguno de los que ya tenés, o si es otro.'; Show-Copiar; return }
@@ -2626,7 +2626,8 @@ function Update-CopiaViva {
 $script:CoBarra = New-Object System.Windows.Controls.ProgressBar      # la barra de siempre no se ve: acá está el holograma
 $RelojCopia = New-Object System.Windows.Threading.DispatcherTimer; $RelojCopia.Interval = [TimeSpan]::FromMilliseconds(250); $RelojCopia.Add_Tick({ if ($script:CoAbierta) { Update-CopiaViva } })
 $ui.btnViCopiar.Add_Click({ Open-Copiar '' }); $ui.btnViOtra.Add_Click({ Open-Copiar $script:ViAuto }); $ui.btnCoVolver.Add_Click({ $script:CoFin = $null; Hide-Virtual })
-$ui.btnCoEmpezar.Add_Click({ Start-Copiar }); $ui.btnCoSeguir.Add_Click({ if ($script:CoFin) { Start-Copiar $script:CoFin.Auto $true } }); $ui.btnCoVer.Add_Click({ if ($script:CoFin) { $x = $script:CoFin.Auto; $script:CoFin = $null; Show-Virtual $x } })
+$ui.btnCoEmpezar.Add_Click({ Start-Copiar }); $ui.btnCoConectar.Add_Click({ $script:LuegoCopiar = Get-Date })      # al conectar se revisa solo, y después vuelve acá
+$ui.btnCoSeguir.Add_Click({ if ($script:CoFin) { Start-Copiar $script:CoFin.Auto $true } }); $ui.btnCoVer.Add_Click({ if ($script:CoFin) { $x = $script:CoFin.Auto; $script:CoFin = $null; Show-Virtual $x } })
 $ui.btnCoSaltear.Add_Click({ $Ses.Copiando.Puente.Listo(); Update-CopiaViva })
 $ui.btnCoCortar.Add_Click({ if ($script:Tarea -and $script:CoAbierta) { $script:Tarea.T.Cancelada = $true; $ui.btnCoCortar.IsEnabled = $false } })
 
@@ -3794,7 +3795,7 @@ try {
     Invoke-Clic $ui.btnViAnotar; $ui.cbViMarca.SelectedItem = 'Citroën'; Wait-Ui 100; $ui.cbViModelo.SelectedItem = 'C3'; $ui.txtViAnio.Text = '16'; Invoke-Clic $ui.btnViGuardar; Test-Que ($ui.txtViAviso.Text -like '*cuatro números*') 'Un año mal escrito no pasa'
     $ui.txtViAnio.Text = '2016'; Invoke-Clic $ui.btnViGuardar; Wait-Ui 200; $l = @($ui.icVirt.ItemsSource); Test-Que ($l.Count -eq 1 -and $l[0].Titulo -eq 'Citroën C3 2016' -and $l[0].Pie -eq 'Sin copiar todavía' -and $l[0].PctTexto -eq '') "Anotar uno para después: $($l[0].Titulo), $($l[0].Pie)"
     Invoke-Clic $ui.btnViCopiar; Test-Que ($ui.svCopiar.Visibility -eq 'Visible' -and $ui.svVirt.IsVisible -eq $false -and $ui.btnCoConectar.Visibility -eq 'Visible' -and $ui.btnCoEmpezar.Visibility -eq 'Collapsed') 'Sin conectar, manda a conectar'
-    Connect-Virtual 'c3'; Show-Pagina 'navAutos'; Invoke-Clic $ui.btnCoVolver; Invoke-Clic $ui.btnViCopiar; Wait-Ui 300; $r = @($ui.spCoCual.Children | Where-Object { $_ -is [System.Windows.Controls.RadioButton] })
+    Invoke-Clic $ui.btnCoConectar; Connect-Virtual 'c3' -EnInicio; Wait-Tarea 60; Wait-Ui 300; Test-Que ($ui.navAutos.IsChecked -and $ui.svCopiar.IsVisible -and @($ui.icCoPasos.ItemsSource)[1].VerHecho -eq 'Visible' -and $ui.spCoDatos.IsVisible) 'Después de conectar vuelve sola a copiar, con los dos primeros pasos hechos'; $r = @($ui.spCoCual.Children | Where-Object { $_ -is [System.Windows.Controls.RadioButton] })
     Test-Que ($r.Count -eq 2 -and $r[0].Content -like 'Citro?n C3 2016*sin copiar*' -and -not $r[0].IsChecked -and $ui.spCoNombre.Visibility -eq 'Collapsed') "Pregunta si es alguno de los que ya están: $($r[0].Content)"
     Invoke-Clic $ui.btnCoEmpezar; Test-Que (-not $script:CoAbierta -and $ui.txtCoMal.Text -like 'Decime si es*') 'Sin elegir no arranca: así no se mezclan dos autos'; Save-Captura '35-copiar-antes'
     $r[0].IsChecked = $true; $ui.txtCoKm.Text = '84.200'; $ui.cbCoNafta.SelectedIndex = 3; $Ses.SegundosAlCopiar = 1; Invoke-Clic $ui.btnCoEmpezar; Wait-Ui 900

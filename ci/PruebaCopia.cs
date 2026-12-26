@@ -106,6 +106,7 @@ namespace McKayCarScan
             }
             // Tres copias: se comparan, y se puede cambiar el nombre
             Ver(a.Copias.Count == 3, "copias: " + a.Copias.Count); a.Copias[0].Km = "156700"; var m = AutosCopiados.Comparar(a.Copias[0], a.Copias[1]); Ver(m.Repetidas > 20 && m.Iguales == m.Repetidas && m.Anduvo == 65, "comparar: " + m.Texto + " " + m.Anduvo);
+            Ver(a.ComprobadoTexto == "Comprobado con otra copia: el motor, el tablero y la carrocería.", "comprobado: " + a.ComprobadoTexto);
             string id = AutosCopiados.Renombrar(a, "Palio: blanco/nuevo"); a = AutosCopiados.Buscar(id); Ver(id == "Palio blanco nuevo" && a != null && a.Nombre == "Palio: blanco/nuevo" && a.Copias.Count == 3, "cambiar el nombre: " + id); AutosCopiados.Borrar(id);
         }
 
@@ -128,7 +129,7 @@ namespace McKayCarScan
         static void Traer()
         {
             string antes = Lecturas.Carpeta; Lecturas.Carpeta = Path.Combine(dir, "lecturas"); Directory.CreateDirectory(Lecturas.Carpeta); foreach (var f in new[] { "peugeot-208-2016-red.txt", "fiat-palio-2017-red.txt" }) File.Copy(Path.Combine(PruebaEscucha.Datos, f), Path.Combine(Lecturas.Carpeta, f), true);
-            try { int n = AutosCopiados.Traer(null, null); var l = AutosCopiados.Todos(); Ver(n == 2 && l.Count == 2 && l.TrueForAll(delegate(AutoCopiado a) { return !a.Prueba && a.Copias.Count == 1 && a.Porcentaje > 1 && a.ParaUsar != null; }), "traer: " + n + " " + l.Count); Ver(AutosCopiados.Traer(null, null) == 0 && AutosCopiados.Todos().Count == 2, "traer dos veces"); Ver(Directory.GetFiles(Lecturas.Carpeta).Length == 2, "se tocaron los originales"); foreach (var a in l) AutosCopiados.Borrar(a.Id); }
+            try { int n = AutosCopiados.Traer(null, null); var l = AutosCopiados.Todos(); Ver(n == 2 && l.Count == 2 && l.TrueForAll(delegate(AutoCopiado a) { return !a.Prueba && a.Copias.Count == 1 && a.Porcentaje > 1 && a.ParaUsar != null && a.ComprobadoTexto.Length == 0; }), "traer: " + n + " " + l.Count); Ver(AutosCopiados.Traer(null, null) == 0 && AutosCopiados.Todos().Count == 2, "traer dos veces"); Ver(Directory.GetFiles(Lecturas.Carpeta).Length == 2, "se tocaron los originales"); foreach (var a in l) AutosCopiados.Borrar(a.Id); }
             finally { Lecturas.Carpeta = antes; }
         }
 

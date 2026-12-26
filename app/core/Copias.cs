@@ -232,6 +232,27 @@ namespace McKayCarScan
         public string FechasTexto { get { string t, n; AutosCopiados.MirarFechas(Compus, out t, out n); return t; } }
         public string FechasNivel { get { string t, n; AutosCopiados.MirarFechas(Compus, out t, out n); return n; } }
 
+        // Una copia se controla con otra: qué computadoras contestaron lo mismo en dos copias, y cuáles se copiaron una sola vez. Con menos de 3 preguntas repetidas no alcanza
+        public string ComprobadoTexto
+        {
+            get
+            {
+                if (Copias.Count < 2) return ""; var si = new List<string>(); var no = new List<string>(); var l = new List<Dictionary<string, Intercambio>>(); foreach (var c in Copias) l.Add(PlanCopia.Mejores(c.Cintas));
+                foreach (var c in Compus)
+                {
+                    if (c.Copiadas == 0) continue; int mas = 0;
+                    for (int i = 0; i < l.Count; i++) for (int j = i + 1; j < l.Count; j++)
+                    {
+                        int rep = 0, igual = 0; foreach (var k in l[i]) { Intercambio a = k.Value, b; if (AutosCopiados.NombreDe(a.Contesta) != c.Nombre || !AutosCopiados.Quieta(a) || !l[j].TryGetValue(k.Key, out b) || b.Caso != Caso.Contesto) continue; rep++; if (a.Hexa == b.Hexa) igual++; }
+                        if (rep >= 3 && igual * 10 >= rep * 8) mas = Math.Max(mas, igual);
+                    }
+                    (mas > 0 ? si : no).Add(Kilometros.Articulo(c.Tipo));
+                }
+                return (si.Count > 0 ? "Comprobado con otra copia: " + Y(si) + "." : "") + (no.Count > 0 ? (si.Count > 0 ? " " : "") + "Copiado una sola vez, sin comprobar: " + Y(no) + "." : "");
+            }
+        }
+        static string Y(List<string> l) { return l.Count < 2 ? string.Join("", l.ToArray()) : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]; }
+
         // Qué conviene probar la próxima vez que se enchufe
         public List<string> Pendientes
         {
@@ -246,6 +267,7 @@ namespace McKayCarScan
                 }
                 if (!Copias.Exists(delegate(CopiaAuto x) { return x.Momentos.IndexOf("en marcha", StringComparison.Ordinal) >= 0; })) r.Add("La parte con el motor prendido.");
                 if (Copias.Count == 1) r.Add("Otra copia, otro día: así se ve qué cambia y se comprueba esta.");
+                else { string t = ComprobadoTexto; int p = t.IndexOf("sin comprobar: ", StringComparison.Ordinal); if (p > 0) r.Add("Copiarlo otra vez, para comprobar " + t.Substring(p + 15)); }
                 return r;
             }
         }
@@ -448,13 +470,14 @@ namespace McKayCarScan
 
         // ---- Comparar dos copias del mismo auto ----------------------------------------------------------------------------------
         // Los datos que cambian todo el tiempo (01) y los resultados de los autochequeos (06) no se comparan: no dicen nada
+        internal static bool Quieta(Intercambio p) { return p.Caso == Caso.Contesto && p.Pedido.Length >= 4 && !p.Pedido.StartsWith("01", StringComparison.Ordinal) && !p.Pedido.StartsWith("02", StringComparison.Ordinal) && !p.Pedido.StartsWith("06", StringComparison.Ordinal) && p.Pedido != "1081" && p.Pedido != "saludo"; }
         public static Comparacion Comparar(CopiaAuto a, CopiaAuto b)
         {
             if (a.Fecha > b.Fecha) { var t = a; a = b; b = t; } var r = new Comparacion { A = a, B = b }; if (!double.IsNaN(a.KmNumero) && !double.IsNaN(b.KmNumero)) r.Anduvo = b.KmNumero - a.KmNumero;
             var x = PlanCopia.Mejores(a.Cintas); var y = PlanCopia.Mejores(b.Cintas);
             foreach (var k in x)
             {
-                Intercambio p = k.Value, q; if (p.Pedido.Length < 4 || p.Pedido.StartsWith("01", StringComparison.Ordinal) || p.Pedido.StartsWith("02", StringComparison.Ordinal) || p.Pedido.StartsWith("06", StringComparison.Ordinal) || p.Pedido == "1081" || !y.TryGetValue(k.Key, out q) || p.Caso != Caso.Contesto || q.Caso != Caso.Contesto) continue;
+                Intercambio p = k.Value, q; if (!Quieta(p) || !y.TryGetValue(k.Key, out q) || q.Caso != Caso.Contesto) continue;
                 r.Repetidas++; if (p.Hexa == q.Hexa) { r.Iguales++; continue; }
                 var c = new CambioCopia { Compu = NombreDe(p.Contesta), Pregunta = p.Pedido, Antes = Elm.Sub(p.Datos, p.Pedido.Length / 2, 24).Length == 0 ? "" : BitConverter.ToString(p.Dato).Replace("-", " "), Despues = BitConverter.ToString(q.Dato).Replace("-", " ") };
                 double sube = Sube(p.Dato, q.Dato, r.Anduvo); if (!double.IsNaN(sube)) { c.ComoLosKm = true; c.Que = "Subió " + sube.ToString("0.#", Es) + ", igual que los km del tablero. Pueden ser km guardados: a probar."; }
