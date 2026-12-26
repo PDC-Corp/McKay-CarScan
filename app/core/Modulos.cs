@@ -267,13 +267,14 @@ namespace McKayCarScan
             return elm.Es29Bits ? pide.Length == 8 : pide.Length == 3 || pide.IndexOf(':') == 3;
         }
 
-        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02) o el detalle de uno (19 04, 19 06).
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02, o 18 0x FF 00 en las más viejas) o el detalle de uno (19 04, 19 06).
         // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
         public static bool SoloLee(string pedido)
         {
             if (pedido == null) return false;
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
             return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && (pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("1A", StringComparison.Ordinal)))
+                || (pedido.Length == 8 && pedido.StartsWith("180", StringComparison.Ordinal) && pedido[3] <= '3' && pedido.EndsWith("FF00", StringComparison.Ordinal))
                 || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 

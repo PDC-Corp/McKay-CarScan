@@ -372,6 +372,8 @@ namespace McKayCarScan
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
+                    // En la red de 50 de los Fiat el segundo pedazo viene con el número 0, y no con el 1 como dice la norma (se ve en capturas de otros autos con la misma red)
+                    if (Extendida && sigue[t.Key] == 1 && (d[0] & 0x0F) == 0 && armando[t.Key].Count == lleno - 2) sigue[t.Key] = 0;
                     // Falta un pedazo en el medio: se corta ahí. Seguir correría los bytes e inventaría códigos que no existen
                     if ((d[0] & 0x0F) != sigue[t.Key]) { danada = true; sigue[t.Key] = -1; continue; }
                     sigue[t.Key] = d.Length == lleno ? ((d[0] & 0x0F) + 1) & 0x0F : -1;

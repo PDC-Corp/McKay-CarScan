@@ -19,6 +19,7 @@ namespace McKayCarScan
         public List<string> Permanentes = new List<string>();
         public string Vin = "";
         public string Calibracion = "";
+        public int Pedazo = 1;                              // con qué número empieza el segundo pedazo de lo largo
         public int Arranques;                               // 0: no informa cuántas veces arrancó
         public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
         public string CodigoFoto;
@@ -38,6 +39,7 @@ namespace McKayCarScan
         public Dictionary<string, byte[]> Datos = new Dictionary<string, byte[]>();     // "22DD01" -> lo que guarda
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
         public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
+        public bool DesdeCero;        // numera los pedazos de lo largo desde el 0, como los Fiat en la red de 50
         public bool Callada;          // a lo que no tiene, no contesta nada
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
@@ -410,8 +412,8 @@ namespace McKayCarScan
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x04] = B(0); m.Pids[0x05] = B(63); m.Pids[0x06] = B(0); m.Pids[0x07] = B(219); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(18); m.Pids[0x1C] = B(6);
                     a.Ecus.Add(m);
                     a.Modulo("8110F1", "10", "").Km("2103", 3, 1566205).Km("210B", 1, 1).Km("210C", 3, 0).Datos["1A80"] = Encoding.ASCII.GetBytes("55253000  IAW10GF.313BB15 ");
-                    m2 = a.Modulo("7B0:85", "7C3:F1", "").Km("2121", 3, 156635); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51959000  "); m2.Callada = true;
-                    m2 = a.Modulo("7B0:04", "7C0:F1", ""); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51960000  "); m2.Datos["2123"] = B(1, 2, 3, 4);
+                    m2 = a.Modulo("7B0:85", "7C3:F1", "").Km("2121", 3, 156635); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51959000  "); m2.Callada = m2.DesdeCero = true;
+                    m2 = a.Modulo("7B0:04", "7C0:F1", ""); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51960000  "); m2.Datos["2123"] = B(1, 2, 3, 4); m2.DesdeCero = true; m2.Datos["1800FF00"] = B(2, 0x15, 0x01, 0x60, 0x91, 0x23, 0x20);
                     a.Manda("50", "281", 50, delegate(string x, int n) { return x == "marcha" ? B(0x00, 0x01, 0x80, 0x45, 0x03, 0x07, 0x25, 0x00) : B(0x00, 0x81, 0x90, 0x44, 0, 0, 0, 0); });
                     a.Manda("50", "380", 250, delegate(string x, int n) { return B((x == "manofreno" ? 0x00 : 0x20) | (x == "luces" || x == "altas" ? 0x08 : 0), x == "puerta" ? 0x44 : 0x40, x == "marcha" ? 0x40 : 0x48, 0, 0, 0x1B, 0x0B, 0); });
                     a.Manda("50", "180", 250, delegate(string x, int n) { return B(x == "freno" || x == "manofreno" ? 0x80 : 0, x == "luces" ? 0x68 : x == "altas" ? 0x78 : 0, x == "giro" && n % 3 == 0 ? 0x40 : 0, 0, 0x08, 0); });
@@ -600,7 +602,7 @@ namespace McKayCarScan
                 v.AddRange(r); int suma = 0; foreach (var x in v) suma += x; v.Add((byte)suma);
                 return Hx(v) + "\r\r>";
             }
-            var tr = new List<string>(Tramas(new EcuVirtual { Id = m.Contesta.Split(':')[0] }, r, p[0]));
+            var tr = new List<string>(Tramas(new EcuVirtual { Id = m.Contesta.Split(':')[0], Pedazo = m.DesdeCero ? 0 : 1 }, r, p[0]));
             // Un mensaje largo solo sigue si el adaptador le avisa a ESA computadora que puede seguir
             bool avisa = cabecera.StartsWith("7E", StringComparison.Ordinal) && cabecera.Length == 3 ? true : flujoPropio && flujo == cabecera && flujoDatos.StartsWith(extendida + "30", StringComparison.Ordinal);
             if (tr.Count > 1 && !avisa) tr.RemoveRange(1, tr.Count - 1);
@@ -756,7 +758,7 @@ namespace McKayCarScan
                 var l = new List<byte> { (byte)(0x10 | (datos.Length >> 8 & 0x0F)), (byte)(datos.Length & 255) };
                 for (int i = 0; i < 6 - menos; i++) l.Add(datos[i]);
                 r.Add(cab + Hx(l));
-                int sec = 1;
+                int sec = e.Pedazo;
                 for (int i = 6 - menos; i < datos.Length; i += 7 - menos)
                 {
                     var f = new List<byte> { (byte)(0x20 | (sec & 0x0F)) };

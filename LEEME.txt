@@ -33,8 +33,9 @@ PARA SABER MÁS DEL AUTO
   app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
   también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
 - "Aprender con Claude": Claude le va preguntando cosas al auto y la app se las hace.
-  Tocá "Empezar", copiá el mensaje y pegáselo a Claude. Solo lee: nada que borre o
-  cambie algo puede pasar por ahí. Sin internet, usá las preguntas ya preparadas.
+  Tocá "Empezar", copiá el mensaje y pegáselo a Claude. Después mirá siempre la app:
+  ahí sale lo que hay que hacer, con un dibujo, y desde ahí le escribís. Solo lee: nada
+  que borre o cambie algo puede pasar. Sin internet, usá las preguntas ya preparadas.
 - Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
   cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
 - Lo que dice "a probar" todavía no se confirmó en un auto de verdad.

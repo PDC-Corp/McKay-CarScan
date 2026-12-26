@@ -23,7 +23,7 @@ La persona está en el auto, mirando LA APP, no el chat. Todo lo que tenga que s
 SOLO SE LEE
 La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
   A todas a la vez («a motor»): 01xx  02xxyy  03  07  0A  06xx  09xx, y también las de abajo
-  A una sola: 22xxxx  21xx  1Axx  1902xx  1904xxxxxxxx  1906xxxxxxxx
+  A una sola: 22xxxx  21xx  1Axx  1902xx  1904xxxxxxxx  1906xxxxxxxx, y en las más viejas (Fiat) los errores con 1800FF00 o 1802FF00
 Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor apagado, si pasan 30 minutos con el motor apagado o 15 sin preguntas.
 
 ÓRDENES PARA LA PERSONA
@@ -50,6 +50,8 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   rango 22F180 22F19F          todas las que hay en el medio (hasta 1024 por renglón)
   cada 22F190 1902FF           lo mismo a cada computadora que contestó en «direcciones»
   cada rango 222000 2220FF
+  comparar 10                  con el motor en marcha: mide 10 veces lo que da la norma y lo que pasa por la red, y dice qué mensajes se mueven igual que las vueltas, la
+                               temperatura, el acelerador... Mientras tanto, que la persona suba y baje las vueltas de a poco («decir»). Tarda de 1 a 2 minutos
   repetir 20 0.5 010C 010D     20 veces, con medio segundo entre una y otra: para ver qué cambia
   direcciones                  busca las computadoras conocidas de esta marca
   direcciones todas            llama a los 256 números de diagnóstico (motor apagado; antes escucha)
@@ -74,6 +76,7 @@ CÓMO VIENE LA RESPUESTA (separado por « | »)
   L | línea | mensaje | veces | bytes | primero | último | valores distintos | qué bits cambiaron | si aparecen los km
   = | línea | mensaje | qué es | cuánto da | confirmado o a probar
   B | qué se probó | mensaje | byte | antes | mientras lo hacía | qué bits         (de «probar»)
+  M | mensaje | qué bytes | a qué dato se parece | la cuenta | cuánto se parece        (de «comparar»: siempre a probar)
   C | lo mismo, traducido: antes → mientras → después | confirmado o a probar
   T | vuelta | hora        V | voltaje        K | km que se buscan        N | nota        I | lo que entendió la app        X | lo que no se pudo
 «PUEDEN SER LOS KM» quiere decir que adentro de la respuesta está el número del tablero. Es una pista: se confirma en otro auto, o en el mismo después de andar.

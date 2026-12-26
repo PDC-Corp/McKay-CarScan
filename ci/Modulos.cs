@@ -136,7 +136,7 @@ namespace McKayCarScan
             {
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal) || c.Length < 2 || c == "(espacio)") continue;
                 string s = c.Substring(0, 2);
-                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "19", "1A", "21", "22" }, s) < 0) r.Add(c);
+                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "18", "19", "1A", "21", "22" }, s) < 0) r.Add(c);
             }
             return string.Join(" ", r.ToArray());
         }

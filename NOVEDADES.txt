@@ -1,8 +1,9 @@
-0.20.0
-- Nuevo: «Aprender con Claude». Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien.
-- Se ve en pantalla cada pregunta y qué contestó el auto, y se corta con un botón.
-- Solo lee: la app controla cada pregunta antes de mandarla. Nada que borre, escriba o mueva algo puede pasar por ahí.
-- Cuida la batería: se corta sola a los 30 minutos con el motor apagado, o si la tensión baja de 11,7 V.
-- Si no hay internet, trae listas de preguntas ya preparadas: conocer al auto, buscar los km en todas las computadoras y otras tres.
-- Si anotaste los km del tablero, busca ese número en todo lo que conteste el auto.
-- El número de chasis ahora se tapa en los archivos aunque aparezca en cualquier dato, no solo en el del chasis.
+0.21.0
+- «Aprender con Claude» tiene pantalla nueva: todo pasa en la app, sin ir y venir al chat. Lo que hay que hacer sale con un dibujo grande, y abajo está la charla con Claude. También le podés escribir desde ahí.
+- Muestra en qué etapa va y cuántos minutos llevás. Si se corta el contacto al apagar el motor, la app se da cuenta, te lo explica y sigue sola cuando vuelve.
+- Fiat Palio: los km del tablero ahora se leen solos al revisar, por la otra línea del enchufe. También las puertas, las luces, la nafta y la batería. Puede andar en otros Fiat parecidos: falta probarlo.
+- En esos Fiat, «Aprender con Claude» puede preguntarles al tablero y a la carrocería. Falta confirmarlo en un auto.
+- Peugeot y Citroën: el motor, el ABS, la carrocería y la dirección avisan si tienen fallas guardadas, y la app lo muestra. A probar.
+- Corregido en el 208: mostraba 254 % de batería y avisaba por la luz de falla sin motivo.
+- Corregido: en algunos Fiat la mezcla de nafta daba números que no pueden ser. Ahora no los muestra ni opina.
+- Corregido: en los autos que hablan por la línea vieja, el adaptador podía quedar trabado.

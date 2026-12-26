@@ -8,6 +8,7 @@ paso 2 de 4 Ver quién contesta
 direcciones todas
 paso 3 de 4 Preguntarles quiénes son
 cada 1A80 1A87 1A88 1A89 1A90 1A91 1A92 1A93 1A94 1A95 1A97
+cada 1800FF00
 paso 4 de 4 Buscar los km
 cada 2121 2123
 cada rango 2100 21FF

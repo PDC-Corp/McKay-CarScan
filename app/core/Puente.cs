@@ -4,7 +4,7 @@
 // SOLO LEE. Las preguntas pueden venir de afuera (las escribe Claude, o una persona), así que acá no se confía en nadie:
 // se controla cada una contra la lista de lo que se puede preguntar, antes de tocar el auto. Lo que no está en la lista no se manda.
 //   A la norma (a todas a la vez): 01, 02, 03, 06, 07, 09, 0A.
-//   A una computadora: leer un dato (22, 21), sus datos de fábrica (1A), sus errores (19 02) y el detalle de uno (19 04, 19 06).
+//   A una computadora: leer un dato (22, 21), sus datos de fábrica (1A), sus errores (19 02; en las viejas, 18 0x FF 00) y el detalle de uno (19 04, 19 06).
 // No existe forma de pedir por acá que borre (04, 14), escriba (2E, 3B, 3D), mueva piezas (2F, 30, 31, 08), reinicie (11), abra sesiones (10, 27) ni mandarle comandos al adaptador.
 
 using System;
@@ -178,6 +178,9 @@ namespace McKayCarScan
                     if (p.Length == 2 && SinTildes(p[1]) == "ford2") { o.Tipo = "ford2"; deUna = true; return ""; }
                     return "solo se puede «linea ford2» (y se vuelve con «a motor»)";
                 case "voltaje": case "app": o.Tipo = cual; return "";
+                case "comparar":
+                    o.Tipo = cual; o.Veces = p.Length > 1 ? int.Parse(p[1], Inv) : 10; if (p.Length > 2 || o.Veces < 5 || o.Veces > 40) return "va así: comparar 10 (de 5 a 40 vueltas)";
+                    Pedidos += o.Veces * 16; return "";
                 case "terminar": if (SinTildes(resto) != "si no se oye") return "va así: terminar si no se oye"; o.Tipo = cual; return "";
                 case "direcciones":
                     o.Tipo = cual; o.Todas = p.Length > 1 && SinTildes(p[1]) == "todas"; Pedidos += o.Todas ? 256 : 20; return p.Length > 1 && !o.Todas ? "va «direcciones» o «direcciones todas»" : "";
@@ -299,6 +302,7 @@ namespace McKayCarScan
                 case "N": return c(1).Length == 0 ? "" : char.ToUpper(c(1)[0], new CultureInfo("es-AR")) + c(1).Substring(1);
                 case "P": return "";
                 case "C": return "   " + c(1) + (c(2) == "confirmado" ? "" : " (a probar)");
+                case "M": return "   el mensaje " + c(1) + ", " + c(2) + ", se mueve igual que: " + c(3) + " (a probar)";
                 case "B": return "   cambió el mensaje " + c(2) + ", byte " + c(3) + ": " + c(4) + " → " + c(5);
                 case "X": return "No se pudo: " + string.Join(", ", p, 1, p.Length - 1);
             }
@@ -457,7 +461,7 @@ namespace McKayCarScan
             foreach (var d in ModulosDb.Todas) if (d.Pide == p) { if (d.Familia == Familia) { esta = true; es |= d.Tipo == "airbag"; } else otra |= d.Tipo == "airbag"; }
             return esta ? es : otra;
         }
-        static bool Tranquila(string p) { return p.StartsWith("22F1", StringComparison.Ordinal) || p.StartsWith("1A", StringComparison.Ordinal) || p.StartsWith("19", StringComparison.Ordinal); }
+        static bool Tranquila(string p) { return p.StartsWith("22F1", StringComparison.Ordinal) || p.StartsWith("1A", StringComparison.Ordinal) || p.StartsWith("19", StringComparison.Ordinal) || p.StartsWith("18", StringComparison.Ordinal); }
 
         static string Motivo(int m)
         {
@@ -499,6 +503,11 @@ namespace McKayCarScan
             else if (s == "03" || s == "07" || s == "0A")
             {
                 var c = new List<string>(); for (int i = elm.EsCan ? 2 : 1; i + 1 < d.Length; i += 2) if (d[i] != 0 || d[i + 1] != 0) c.Add(Pids.Dtc(d[i], d[i + 1]));
+                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+            }
+            else if (s == "18" && d.Length >= 2)
+            {
+                var c = new List<string>(); for (int i = 2; i + 2 < d.Length; i += 3) c.Add(Pids.Dtc(d[i], d[i + 1]) + " (" + d[i + 2].ToString("X2") + ")");
                 l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
             }
             else if (pedido.StartsWith("1902", StringComparison.Ordinal) && d.Length >= 3)
@@ -653,6 +662,7 @@ namespace McKayCarScan
                 case "listo": Listo(o, va, de); return;
                 case "preguntar": Preguntar(o, va, de); return;
                 case "probar": Probar(o, va, de); return;
+                case "comparar": Comparar(o, va, de); return;
                 case "paso": Estado.Paso = o.Paso; Estado.De = o.De; Estado.Etapa = o.Texto; Estado.Vuelta++; R("N", "etapa " + o.Paso + " de " + o.De + ": " + o.Texto); return;
                 case "app": foreach (var l in Resumen.Replace("\r", "").Split('\n')) if (l.Length > 0) R("I", l.TrimStart('#', ' ', '|')); if (Resumen.Length == 0) R("I", "todavía no se hizo la revisión"); return;
                 case "direcciones": if (o.Todas) Todas(va, de); else Conocidas(va, de); return;
@@ -722,6 +732,66 @@ namespace McKayCarScan
             int van = 0; foreach (var c in ap.Cambios) { if (van++ == 12) { R("N", "y " + (ap.Cambios.Count - 12) + " más"); break; } R("B", p.Id, c.Id, c.Byte.ToString(Inv), c.Antes.ToString("X2"), c.Durante.ToString("X2"), "bits " + c.Cuales.ToString("X2")); }
             Cuidar(true);
         }
+
+        // Lee varias veces lo que da la norma y lo que pasa por la red, y busca qué mensajes se mueven igual: así aparecen solas las vueltas, la temperatura o el acelerador.
+        // La idea es de los programas que descifran redes comparando con lo ya conocido; las cuentas están hechas acá
+        static readonly int[] ParaComparar = { 0x0C, 0x0D, 0x05, 0x04, 0x11, 0x0B, 0x0F, 0x10 };
+        static readonly double[] CuantoMueve = { 400, 8, 5, 8, 4, 6, 4, 2 };      // con menos que esto no alcanza para comparar
+        void Comparar(OrdenPuente o, int va, int de)
+        {
+            Afuera(); if (Escucha == null || Escucha.Principal == null) Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de);
+            if (Escucha == null || Escucha.Principal == null) { R("X", "comparar", "por estos contactos no se oye nada"); return; }
+            var pids = new List<int>(); foreach (int x in ParaComparar) if (obd.Soporta(x)) pids.Add(x);
+            var norma = new List<double[]>(); var red = new List<CapturaRed>();
+            for (int v = 0; v < o.Veces; v++)
+            {
+                Cuidar(false); Ver("Comparando (" + (v + 1) + " de " + o.Veces + ")...", Avance(va, de, v, o.Veces));
+                double[] a = Medir(pids); var c = obd.EscucharPaso(Escucha.Principal, Cortar, null); VerCorte(); double[] b = Medir(pids);
+                for (int i = 0; i < a.Length; i++) a[i] = double.IsNaN(a[i]) ? b[i] : double.IsNaN(b[i]) ? a[i] : (a[i] + b[i]) / 2;      // se midió antes y después de escuchar
+                norma.Add(a); red.Add(c); Estado.Hechas += pids.Count * 2;
+            }
+            int hallo = 0;
+            for (int i = 0; i < pids.Count; i++)
+            {
+                var y = new double[norma.Count]; for (int v = 0; v < y.Length; v++) y[v] = norma[v][i]; string nombre = Pids.Tabla[pids[i]].Nombre;
+                double min = double.MaxValue, max = double.MinValue; foreach (double q in y) if (!double.IsNaN(q)) { min = Math.Min(min, q); max = Math.Max(max, q); }
+                if (!(max - min >= CuantoMueve[Array.IndexOf(ParaComparar, pids[i])])) { R("N", nombre + ": casi no cambió, no se puede comparar"); continue; }
+                var l = Parecidos(y, red); int van = 0; foreach (var x in l) { if (van++ == 4) break; hallo++; R("M", x[0], x[1], nombre, x[2], x[3], Escucha.Familia.Length > 0 && MensajesDb.De(Familia, Escucha.Principal.Red).Exists(delegate(SenalRed s) { return s.Id == x[0]; }) ? "ese mensaje ya se conoce" : ""); }
+                if (l.Count == 0) R("N", nombre + ": ningún mensaje se movió igual");
+            }
+            R("N", "se comparó " + o.Veces + " veces: " + hallo + " parecidos"); Cuidar(true);
+        }
+        double[] Medir(List<int> pids) { var r = new double[pids.Count]; for (int i = 0; i < r.Length; i++) { VerCorte(); var v = obd.LeerPidMotor(pids[i]); r[i] = v == null ? double.NaN : v.Valor; } return r; }
+
+        // Los lugares de los mensajes que siguen a esos valores: id, dónde, la cuenta y qué tan parecido. Del más parecido al menos
+        public static List<string[]> Parecidos(double[] y, List<CapturaRed> red)
+        {
+            var r = new List<KeyValuePair<double, string[]>>(); if (red.Count == 0) return new List<string[]>();
+            foreach (var id in new List<string>(red[0].Mensajes.Keys))
+            {
+                int largo = red[0].Mensajes[id].Largo; if (red.Exists(delegate(CapturaRed c) { var m = c.De(id); return m == null || m.Largo != largo; })) continue;
+                var mejor = new KeyValuePair<double, string[]>(0, null);
+                for (int n = 1; n <= 2; n++) for (int i = 0; i + n <= largo; i++) for (int alReves = 0; alReves < n; alReves++)
+                {
+                    var xs = new List<double>(); var ys = new List<double>(); var distintos = new HashSet<double>(); double suma = 0;
+                    for (int v = 0; v < y.Length; v++)
+                    {
+                        if (double.IsNaN(y[v])) continue; var m = red[v].De(id); double p = Numero(m.Primero, i, n, alReves), u = Numero(m.Ultimo, i, n, alReves); suma += Math.Abs(p - u);
+                        xs.Add((p + u) / 2); ys.Add(y[v]); distintos.Add((p + u) / 2);
+                    }
+                    if (xs.Count < 5 || distintos.Count < 4) continue;
+                    double mx = 0, my = 0; for (int k = 0; k < xs.Count; k++) { mx += xs[k] / xs.Count; my += ys[k] / xs.Count; }
+                    double sxy = 0, sxx = 0, syy = 0; for (int k = 0; k < xs.Count; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) * (xs[k] - mx); syy += (ys[k] - my) * (ys[k] - my); }
+                    if (sxx == 0 || syy == 0) continue; double pareja = sxy / Math.Sqrt(sxx * syy), por = sxy / sxx, mas = my - por * mx;
+                    if (Math.Abs(pareja) < 0.985 || (n == 2 && Math.Abs(pareja) <= mejor.Key + 0.0005)) continue;      // con dos bytes tiene que ser mejor que con uno solo
+                    if (Math.Abs(pareja) > mejor.Key) mejor = new KeyValuePair<double, string[]>(Math.Abs(pareja), new[] { id, n == 1 ? "byte " + (i + 1) : "bytes " + (i + 1) + " y " + (i + 2) + (alReves == 1 ? ", al revés" : ""), "×" + por.ToString("0.#####", Inv) + (mas < 0 ? " −" : " +") + Math.Abs(mas).ToString("0.##", Inv), "parecido " + (pareja * 100).ToString("0.0", Inv) + " %" });
+                }
+                if (mejor.Value != null) r.Add(mejor);
+            }
+            r.Sort(delegate(KeyValuePair<double, string[]> a, KeyValuePair<double, string[]> b) { return b.Key.CompareTo(a.Key); });
+            var s = new List<string[]>(); foreach (var x in r) s.Add(x.Value); return s;
+        }
+        static double Numero(byte[] d, int i, int n, int alReves) { return n == 1 ? d[i] : alReves == 1 ? d[i + 1] * 256 + d[i] : d[i] * 256 + d[i + 1]; }
 
         static bool EsVieja(string p) { return p.Length == 6 && p.StartsWith("81", StringComparison.Ordinal); }
         readonly HashSet<string> solas = new HashSet<string>();      // en la línea vieja, las que contestaron al empezar la charla con ellas

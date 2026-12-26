@@ -6,9 +6,10 @@ La app abre una carpeta y se queda esperando preguntas. Quien pregunta deja un a
 
 1. La persona toca «Empezar» en la app y pega el mensaje en el chat. El mensaje trae la ruta de la carpeta: `Documentos\McKay CarScan\Puente`.
 2. Leer `LEEME.txt` (están todas las órdenes y cómo vienen las respuestas) y `estado.txt` de esa carpeta. Hace falta que la carpeta `McKay CarScan` esté conectada al chat desde la app de escritorio.
-3. Dejar `pedidos\001.txt`, esperar `respuestas\001.txt`, pensar, y seguir con el 002. Pedidos cortos, de 1 a 3 minutos.
-4. **Si no se ve la carpeta:** escribir las preguntas en un bloque para que la persona las pegue en la app («Si Claude no ve la carpeta») y después pegue la respuesta en el chat.
-5. **Sin internet:** la app trae listas preparadas (`app/datos/guiones`). Las respuestas quedan en `respuestas\` y, la vez siguiente, en `hechos\`.
+3. **Hablarle por la app, no por el chat:** la persona está en el auto mirando la app. `decir`, `paso 1 de 5`, `pedir puerta`, `probar freno` y `preguntar` salen en la pantalla, con dibujo. Lo que ella escribe llega en `estado.txt` y en la respuesta siguiente (renglones `P`).
+4. Dejar `pedidos\001.txt`, esperar `respuestas\001.txt`, pensar, y seguir con el 002. Pedidos cortos, de 1 a 3 minutos.
+5. **Si no se ve la carpeta:** escribir las preguntas en un bloque para que la persona las pegue en la app («Claude no ve la carpeta») y después pegue la respuesta en el chat.
+6. **Sin internet:** la app trae listas preparadas (`app/datos/guiones`). Las respuestas quedan en `respuestas\` y, la vez siguiente, en `hechos\`.
 
 Ratos de 20 o 30 minutos: con el motor apagado la app corta sola a los 30, o si la batería baja de 11,7 V.
 
@@ -18,7 +19,8 @@ Ratos de 20 o 30 minutos: con el motor apagado la app corta sola a los 30, o si 
 2. `direcciones`, y con el motor apagado `direcciones todas`: ¿quién contesta?
 3. `cada 22F190 22F187 22F195 1902FF`: quién es cada una y qué errores guarda.
 4. Los km: la app ya busca el número del tablero en todo lo que conteste. Primero los rangos cortos; los de 1.024 llevan casi dos minutos cada uno.
-5. Lo que contestó y no se sabe qué es: `repetir`, o `listo` para que la persona cambie algo, y comparar.
+5. Lo que se oye y no se sabe qué es: `probar` (la persona hace algo y la app se queda con lo que cambió y volvió) y `comparar` (con el motor en marcha, qué mensajes se mueven igual que las vueltas o la temperatura).
+6. En los Fiat como el Palio: `a 8110F1 sola` para el motor, y la lista del tablero y la carrocería (`7B0:85` y `7B0:04`) por la red de 50.
 
 Si algo pide modo taller (7E, 7F) o clave (33), se anota y no se insiste: esta app no abre sesiones.
 

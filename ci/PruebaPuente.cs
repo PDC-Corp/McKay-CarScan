@@ -42,7 +42,7 @@ namespace McKayCarScan
         // Nada que borre, escriba, mueva o abra: ni solo, ni adentro de un rango, ni disfrazado
         static void NoSePuede()
         {
-            foreach (var x in new[] { "04", "0400", "14FFFFFF", "14", "2EF190", "2EF19041", "3B90", "3D00", "2F0100", "300100", "310101", "3101FF00", "1101", "1001", "1003", "10C0", "1092", "2701", "2801", "8501", "8502", "34", "36", "37", "3E00", "3E80", "0800", "080100", "0501", "050100", "2322F190", "23", "2A01", "2C01", "1802FF00", "19", "1901FF", "1903", "190A", "220", "22F1", "22F190F1", "22F190 04", "ATZ", "ATSH7E0", "ATPP", "STI", "STP53", "ATMA", "22F19O", "0x04", "-04", "+04", "０４", "22F1 90" })
+            foreach (var x in new[] { "04", "0400", "14FFFFFF", "14", "2EF190", "2EF19041", "3B90", "3D00", "2F0100", "300100", "310101", "3101FF00", "1101", "1001", "1003", "10C0", "1092", "2701", "2801", "8501", "8502", "34", "36", "37", "18", "1800", "180000", "1800FF01", "1804FF00", "1810FF00", "17FF00", "3E00", "3E80", "0800", "080100", "0501", "050100", "2322F190", "23", "2A01", "2C01", "1802FF00", "19", "1901FF", "1903", "190A", "220", "22F1", "22F190F1", "22F190 04", "ATZ", "ATSH7E0", "ATPP", "STI", "STP53", "ATMA", "22F19O", "0x04", "-04", "+04", "０４", "22F1 90" })
             {
                 foreach (var g in new[] { x, "? " + x, "?" + x, "a 7E0 7E8\n? " + x, "a 7E0 7E8\n" + x, "repetir 2 0 " + x, "rango " + x + " " + x, "a motor\n? 010C " + x })
                 {
@@ -68,7 +68,7 @@ namespace McKayCarScan
                 if (i % 60 == 0) { if (e != null) { string r = LoRaro(e.Mandado); Ver(r.Length == 0, "al azar (" + semilla + ") se mandó " + r); } cual = z.Next(autos.Length); var a = AutoVirtual.Crear(autos[cual]); a.Quieto = true; o = Conectar(a, out e); }
                 var sb = new StringBuilder(); int n = 1 + z.Next(4);
                 for (int k = 0; k < n; k++) { int m = 1 + z.Next(5); for (int j = 0; j < m; j++) sb.Append(palabras[z.Next(palabras.Length)]).Append(z.Next(12) == 0 ? "" : " "); sb.Append('\n'); }
-                var g = GuionPuente.Leer(sb.ToString()); if (g.Mal.Count > 0 || g.Ordenes.Exists(delegate(OrdenPuente x) { return x.Tipo == "listo" || x.Tipo == "preguntar" || x.Tipo == "probar" || (x.Tipo == "escuchar" && x.Ids.Count == 0) || (x.Tipo == "esperar" && x.Segundos > 1) || (x.Tipo == "repetir" && x.Veces * x.Segundos > 2) || x.Todas; }) || g.Pedidos > 300) continue;
+                var g = GuionPuente.Leer(sb.ToString()); if (g.Mal.Count > 0 || g.Ordenes.Exists(delegate(OrdenPuente x) { return x.Tipo == "listo" || x.Tipo == "preguntar" || x.Tipo == "probar" || x.Tipo == "comparar" || (x.Tipo == "escuchar" && x.Ids.Count == 0) || (x.Tipo == "esperar" && x.Segundos > 1) || (x.Tipo == "repetir" && x.Veces * x.Segundos > 2) || x.Todas; }) || g.Pedidos > 300) continue;
                 var c = new CorredorPuente(o) { Familia = fam[cual] }; string corte = c.Correr(g); corridos++;
                 Ver(corte.Length == 0, "al azar se cortó: " + corte + " con «" + sb.ToString().Replace("\n", " / ") + "»");
             }
@@ -135,9 +135,10 @@ namespace McKayCarScan
         static void Fiat()
         {
             string corte; CorredorPuente c; PruebaEscucha.Espia e; var a = AutoVirtual.Crear("palio"); var o = Conectar(a, out e);
-            var l = Correr(o, "fiat", "km 156635\na 8110F1\n? 2103\na 8110F1 sola\n? 2103 1A80\na motor\n? 010C\na 8111F1 11\n? 1A80\na motor\n? 010C\na 7B0:85\n? 2121 1A80\na 7B0:04\n? 2123 22F190\na 7B0:33 7D3:F1\n? 1A80\na motor\n? 010C", out corte, out c);
+            var l = Correr(o, "fiat", "km 156635\na 8110F1\n? 2103\na 8110F1 sola\n? 2103 1A80\na motor\n? 010C\na 8111F1 11\n? 1A80\na motor\n? 010C\na 7B0:85\n? 2121 1A80\na 7B0:04\n? 2123 22F190 1800FF00\na 7B0:33 7D3:F1\n? 1A80\na motor\n? 010C", out corte, out c);
             Ver(corte.Length == 0, "Palio: " + corte); Ver(Con(l, "? | 2103 | nada").Length > 0 && Con(l, "? | 2103 | si").Length > 0, "Palio: el motor contesta solo si la charla empieza con él: " + Con(l, "? | 2103"));
             Ver(l.FindAll(delegate(string x) { return x.StartsWith("? | 010C | si", StringComparison.Ordinal); }).Count == 3, "Palio: el motor después de cada cosa"); Ver(Con(l, "? | 2121 | si | 7C3").Contains("PUEDEN SER LOS KM: 156635"), "Palio: los km del tablero por la red de 50: " + Con(l, "? | 2121"));
+            Ver(Con(l, "? | 1A80 | si | 7C3").Contains("«51959000»"), "Palio: lo largo del tablero, que numera los pedazos desde el 0: " + Con(l, "? | 1A80 | si | 7C3")); Ver(Con(l, "? | 1800FF00 | si").Contains("P1501 (60) B1123 (20)"), "Palio: los errores de la carrocería: " + Con(l, "1800FF00"));
             Ver(Con(l, "? | 2123 | si | 7C0").Length > 0 && Con(l, "se oye la red de 50").Length > 0, "Palio: la carrocería"); string r = LoRaro(e.Mandado); Ver(r.Length == 0, "Palio: se mandó " + r); Ver(!o.AdaptadorSucio && o.Elm.Protocolo == 5, "Palio: el adaptador no quedó como estaba");
             int oyo = e.Mandado.IndexOf("STM"), hablo = e.Mandado.IndexOf("STP33"); Ver(oyo >= 0 && hablo > oyo, "Palio: habló por la red de 50 antes de oírla");
             a.Modulo("7B0:1A", "7DA:F1", "").Datos["1A80"] = new byte[] { 1, 2, 3 };
@@ -181,6 +182,14 @@ namespace McKayCarScan
                 for (int i = 0; i < 600 && c.Estado.Opciones.Length == 0; i++) Thread.Sleep(50); Ver(string.Join(",", c.Estado.Opciones) == "Sí,No", x + ": las respuestas para elegir"); c.Estado.Contestar("No"); h.Join(40000);
                 Ver(corte.Length == 0 && Con(l, "C | ").Contains("confirmado") && Con(l, "B | " + p[2] + " | " + p[4] + " | ").Length > 0 && Con(l, "contestó: No").Length > 0 && LoRaro(e.Mandado).Length == 0, x + ": " + corte + " " + string.Join(" / ", l.ToArray()));
                 Ver(l.FindAll(delegate(string y) { return y.StartsWith("B | ", StringComparison.Ordinal); }).Count <= 3, x + ": demasiados cambios");
+            }
+            // «comparar»: un mensaje con las vueltas, otro con la temperatura y otros que se mueven por su cuenta. Encuentra los dos primeros y nada más
+            {
+                PruebaEscucha.Espia e; var a = AutoVirtual.Crear("c3"); a.Quieto = true; a.Red.Clear(); var pi = a.Ecus[0].Pids; int paso = 0; var o = Conectar(a, out e); var l = new List<string>();
+                a.Manda("500", "3A1", 100, delegate(string x, int n) { return new byte[] { 0x55, pi[0x0C][0], pi[0x0C][1], (byte)(n * 37) }; }).Manda("500", "3A2", 200, delegate(string x, int n) { return new byte[] { (byte)(pi[0x05][0] + 10), 7 }; }).Manda("500", "3A3", 100, delegate(string x, int n) { return new byte[] { (byte)(paso * 71 % 256), (byte)(n * 11), 9 }; });
+                var c = new CorredorPuente(o) { Familia = "psa", Escribir = delegate(string s) { l.Add(s); } }; c.Avisar = delegate(string s, int n) { if (!s.StartsWith("Comparando", StringComparison.Ordinal)) return; paso++; int v = (800 + paso * 733 % 2400) * 4; pi[0x0C] = new[] { (byte)(v >> 8), (byte)v }; pi[0x05] = new[] { (byte)(90 + paso * 3 % 17) }; };
+                string corte = c.Correr(GuionPuente.Leer("comparar 8\n? 010C")), junto = string.Join(" / ", l.FindAll(delegate(string s) { return s.StartsWith("M | ", StringComparison.Ordinal); }).ToArray());
+                Ver(corte.Length == 0 && junto.Contains("M | 3A1 | bytes 2 y 3 | Vueltas del motor (RPM) | ×0.25 ") && junto.Contains("M | 3A2 | byte 1 | Temperatura del refrigerante | ×1 −50") && junto.Split('/').Length == 2 && LoRaro(e.Mandado).Length == 0, "comparar: " + corte + " " + junto);
             }
             foreach (var x in new[] { "Al aire libre, en punto muerto y con freno de mano puesto: arrancá el motor, dejalo regulando y tocá Listo|marcha", "Cerrá la puerta, prendé las luces bajas y tocá Listo|bajas", "Dejá las bajas, prendé las altas y tocá Listo|altas", "Apagá todas las luces, poné el giro izquierdo y tocá Listo|giro-izquierdo", "Pisá el pedal de freno, mantenelo pisado y tocá Listo|freno", "En punto muerto y con freno de mano: acelerá suave hasta unas 2.500 vueltas|vueltas", "Apagá el motor y dejá el contacto|apagar", "Abrí la puerta del conductor, dejala abierta y tocá Listo|puerta", "Girá la llave hasta contacto, sin arrancar|contacto", "Abrochate el cinturón|cinturon", "Saludá a la cámara|" })
             { var p = x.Split('|'); var d = PasoAuto.DeTexto(p[0]); Ver((d == null ? "" : d.Id) == p[1], "el dibujo de «" + p[0] + "» dio " + (d == null ? "ninguno" : d.Id)); }
