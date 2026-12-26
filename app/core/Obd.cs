@@ -127,6 +127,7 @@ namespace McKayCarScan
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido Airbag;                                // solo si se tocó el botón
         public readonly List<ErrorModulo> FallasMotor = new List<ErrorModulo>();      // las que el motor guardó con sus km (Volkswagen y Renault)
+        public string ModulosNota = "";                           // a quién no se llega en este auto, aunque lo demás se haya leído
         public string ModulosPorque = "";                         // por qué no se les preguntó
         // Cuando se leyó no se sabía qué auto era: que no haya km no quiere decir que no los informe
         public bool NoSeSabiaQueEra { get { return FamiliaPreguntada.Length == 0 && (ModulosPorque == Obd.NoSeSabeLaMarca || ModulosPorque == Obd.ConexionVieja) && (Auto.Marca.Length + Marca.Length == 0 || Familia.Length > 0); } }
@@ -754,9 +755,40 @@ namespace McKayCarScan
             // En varias marcas el tablero manda los km solo, sin que nadie se los pida: alcanza con escuchar unos segundos
             if (rv.RegistroIncompleto || rv.ModulosFallo || HayKmDelTablero(rv)) return;
             avisar("Escuchando si el auto manda sus km...", 98);
-            try { SumarKmDeLaRed(rv, EscucharKm(rv.Familia)); }
+            EscuchaLeida e = null;
+            try { e = EscucharKm(rv.Familia); SumarKmDeLaRed(rv, e); }
             catch (AdaptadorMudo) { throw; }
             catch { }      // es un agregado: si no se pudo, la revisión vale igual
+            Oyo50 = !elm.EsCan && e != null && e.Estado == "ok"; if (rv.Familia == "fiat" && Oyo50) LeerTablero50(rv, avisar);
+        }
+
+        internal bool Oyo50;      // en esta conexión se oyó la red de 50: recién ahí se puede hablar por ella
+        public const string ApagarloParaLeer = "El tablero y la carrocería se leen con el motor apagado y el contacto puesto: revisá de nuevo así.";
+        // Fiat con el motor en la línea vieja: se oyó la red de 50, así que por ahí están el tablero y la carrocería
+        void LeerTablero50(Revision rv, Action<string, int> avisar)
+        {
+            var reg = elm.Canal as CanalRepetido; if (reg != null && !reg.SeGrabo("ATCEA85")) return;      // las lecturas de antes no les preguntaban
+            if (!EstaApagado()) { rv.ModulosPorque = ApagarloParaLeer; return; }
+            var lector = new LectorModulos(this); var leidos = new HashSet<string>(); bool sigue = true;
+            try
+            {
+                foreach (var d in ModulosDb.Linea50)
+                {
+                    avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(d.Tipo).ToLowerInvariant() + "...", 98);
+                    // Entre una y otra se vuelve a mirar que el motor siga apagado
+                    if (!sigue) { if (!lector.Salir()) break; if (!EstaApagado()) { rv.ModulosPorque = ApagarloParaLeer; break; } }
+                    sigue = false; lector.MotorApagado = true; var m = lector.Leer50(d);
+                    if (lector.AdaptadorNoPuede) return;
+                    foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, "fiat50");
+                    rv.Modulos.Add(m); if (!m.Contesto) continue;
+                    foreach (var k in ModulosDb.KmDe(rv.Familia)) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+                }
+                // Lo que se oye por la red es ese mismo número: con el que dio el tablero alcanza
+                var t = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "tablero" && !k.Dudoso && !k.Descartado; });
+                if (t != null) rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar == "red" && Math.Abs(k.Km - t.Km) <= 2; });
+                if (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) { if (rv.ModulosPorque == ConexionVieja) rv.ModulosPorque = ""; rv.ModulosNota = "Los frenos, la dirección y el airbag de este auto no se leyeron: con esta conexión la app todavía no llega."; }
+            }
+            finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
         }
 
         static bool HayKmDelTablero(Revision rv) { return rv.Kms.Exists(delegate(KmLeido k) { return (k.Lugar == "tablero" || k.Lugar == "red") && !k.Dudoso && !k.Descartado; }); }
@@ -800,7 +832,7 @@ namespace McKayCarScan
 
             var lector = new LectorModulos(this);
             var dirs = ModulosDb.De(rv.Familia);
-            var kms = ModulosDb.KmDe(rv.Familia);
+            var kms = ModulosDb.KmDe(rv.Familia).FindAll(delegate(DatoKm k) { return !GuionPuente.Es50(k.Pide); });
             var leidos = new HashSet<string>();
             try
             {
@@ -901,7 +933,7 @@ namespace McKayCarScan
         {
             if (avisar == null) avisar = delegate { };
             AsegurarAdaptador();
-            rv.Modulos.Clear(); rv.KmSinLeer.Clear(); rv.ModulosPorque = ""; rv.ModulosFallo = false;
+            rv.Modulos.Clear(); rv.KmSinLeer.Clear(); rv.ModulosPorque = rv.ModulosNota = ""; rv.ModulosFallo = false;
             rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar != "red"; }); rv.CambiosKm = null;
             rv.Lectura.Poner("computadoras", "encurso", "");
             try { LeerModulos(rv, avisar); }
@@ -997,7 +1029,7 @@ namespace McKayCarScan
             int si = 0, raras = 0;
             foreach (var m in rv.Modulos) { if (m.Estado == "ok") si++; else if (m.Estado == "nosesabe") raras++; }
             if (si + raras == 0) q.Poner("computadoras", rv.ModulosFallo || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Fallo; }) ? "dudoso" : "noinforma", rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "No se pudo hablar con ninguna.");
-            else q.Poner("computadoras", rv.ModulosPorque.Length > 0 || rv.KmSinLeer.Count > 0 || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Fallo; }) ? "dudoso" : "ok", (si == 1 ? "Se leyó una" : "Se leyeron " + si) + (raras > 0 ? " y " + raras + (raras == 1 ? " contestó" : " contestaron") + " algo que no se pudo leer." : ".") + (rv.ModulosPorque.Length > 0 ? " " + rv.ModulosPorque : ""));
+            else q.Poner("computadoras", rv.ModulosPorque.Length > 0 || rv.KmSinLeer.Count > 0 || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Fallo; }) ? "dudoso" : "ok", (si == 1 ? "Se leyó una" : "Se leyeron " + si) + (raras > 0 ? " y " + raras + (raras == 1 ? " contestó" : " contestaron") + " algo que no se pudo leer." : ".") + (rv.ModulosPorque.Length > 0 ? " " + rv.ModulosPorque : rv.ModulosNota.Length > 0 ? " " + rv.ModulosNota : ""));
             var n = new List<string>();
             foreach (var k in rv.Kms) if (!k.Descartado && !k.Dudoso) n.Add(k.Nombre.ToLowerInvariant());
             if (n.Count > 0 && q.Paso("km").Estado != "ok") q.Poner("km", "ok", "Los guardan: " + string.Join(", ", n.ToArray()) + ".");
@@ -1320,7 +1352,7 @@ namespace McKayCarScan
             int cilLeidos = 0;
             foreach (var p6 in rv.Modo06) if (p6.Cilindro > cilLeidos) cilLeidos = p6.Cilindro;
             string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
-            try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos); } catch { }
+            try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos, rv.Calibraciones.Count > 0 ? rv.Calibraciones[0] : ""); } catch { }
         }
 
         static bool HayGuardados(Revision rv)

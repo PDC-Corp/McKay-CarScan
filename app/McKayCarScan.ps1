@@ -742,7 +742,7 @@ function Show-Compu($rv) {
     }
     $ui.icCompu.ItemsSource = $filas; $ui.spCompuLista.Visibility = if ($rv) { 'Visible' } else { 'Collapsed' }
     $ui.btnCompuConectar.Visibility = if ($rv -or $Ses.Obd) { 'Collapsed' } else { 'Visible' }; $ui.btnCompuAirbag.Visibility = if ($rv -and -not $rv.Airbag) { 'Visible' } else { 'Collapsed' }
-    $ui.txtCompuNo.Text = (@($(if ($rv -and $rv.ModulosPorque) { $rv.ModulosPorque }), $(if ($no.Count -eq 1) { "No contestó: $($no[0]). Puede que este auto no la tenga o que hable de otra forma: no es una falla." } elseif ($no.Count) { "No contestaron: $($no -join ', '). Puede que este auto no las tenga o que hablen de otra forma: no es una falla." })) | Where-Object { $_ }) -join ' '
+    $ui.txtCompuNo.Text = (@($(if ($rv -and $rv.ModulosPorque) { $rv.ModulosPorque } elseif ($rv) { $rv.ModulosNota }), $(if ($no.Count -eq 1) { "No contestó: $($no[0]). Puede que este auto no la tenga o que hable de otra forma: no es una falla." } elseif ($no.Count) { "No contestaron: $($no -join ', '). Puede que este auto no las tenga o que hablen de otra forma: no es una falla." })) | Where-Object { $_ }) -join ' '
     $ui.bxCompuNo.Visibility = if ($ui.txtCompuNo.Text) { 'Visible' } else { 'Collapsed' }
     $ui.btnAirbag.IsEnabled = [bool]($rv -and $Ses.Obd -and -not $script:Tarea -and -not $script:TareaManejo)
     $ui.btnAirbag.Content = if ($rv -and $rv.Airbag) { 'Leer de nuevo' } else { 'Leer el airbag' }
@@ -904,7 +904,7 @@ function Show-Modelo($rv) {
     $ui.txtModelo.Text = $a.Titulo
     $partes = @()
     if ($a.Reconocido) {
-        $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el número de chasis' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el número de chasis, pero no es seguro: si no es este, cambialo' } else { 'Modelo elegido por vos' })
+        $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el número de chasis' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el número de chasis, pero no es seguro: si no es este, cambialo' } elseif ($a.Como -like 'por el programa, como*') { 'El auto no da su chasis. Su computadora tiene el mismo programa que el que elegiste la otra vez: si no es este, cambialo' } elseif ($a.Como -like 'por el programa*') { 'El auto no da su chasis. Se reconoció por el programa de la computadora del motor: si no es este, cambialo' } else { 'Modelo elegido por vos' })
         if ($a.Cilindros -gt 0 -and -not $a.Motor -and $a.MotoresPosibles.Count -le 1) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
         $ui.btnElegirModelo.Content = 'Cambiar el modelo'
         $ui.btnElegirModelo.Style = $Win.FindResource('Btn')
@@ -1028,7 +1028,7 @@ function Save-Modelo([string]$Marca, [string]$Modelo, $Motor, [string]$Forma = '
     if (-not $carr) { $carr = 'sedan' }
     Save-Datos $false      # si la patente está escrita y sin agregar, el modelo se recuerda con ella
     if ($ui.spChasisEscrito.Visibility -eq 'Visible' -and $ui.txtChasis.Text -and $Ses.PonerChasis($ui.txtChasis.Text) -and $script:HuboRevision) { $script:VinDeLosDatos = [string]$rv.Vin }
-    [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr, $Forma)
+    [McKayCarScan.Modelos]::Elegir($rv.Vin, $rv.Patente, $Marca, $Modelo, $motorTxt, $carr, $Forma, $(if (-not $rv.EsRegistro -and $rv.Calibraciones.Count) { [string]$rv.Calibraciones[0] } else { '' }))
     $ui.bxElegir.Visibility = 'Collapsed'
     $mal = $Ses.Completar($rv.Patente, $rv.KmTablero, $rv.Notas)      # el informe también queda con el modelo
     Show-Revision $rv
@@ -1674,7 +1674,7 @@ function Find-Codigo([string]$Texto) {
     Show-Pagina 'navErrores'
     $res = @([McKayCarScan.Sesion]::Buscar($Texto, 80))
     if ($Texto -match '^[PCBUpcbu][0-9A-Fa-f]{4}$' -and -not ($res | Where-Object { $_.Codigo -eq $Texto.ToUpper() })) { $deMarca = @([McKayCarScan.CodigosDb]::DeMarcas | Where-Object { $_.Codigo -eq $Texto.ToUpper() }); $res = $(if ($deMarca.Count) { $deMarca } else { @([McKayCarScan.CodigosDb]::Buscar($Texto.ToUpper())) }) + $res }
-    $ui.lstCodigos.ItemsSource = @(foreach ($i in $res) { ConvertTo-FilaCodigo $i $(if ($i.Familia) { "Propio de la marca: $(@{ vw = 'Volkswagen, Audi, Seat'; ford = 'Ford'; toyota = 'Toyota'; gm = 'Chevrolet'; nissan = 'Nissan'; honda = 'Honda'; fiat = 'Fiat'; fca = 'Jeep, Dodge, Chrysler, Ram'; hyundai = 'Hyundai, Kia'; mercedes = 'Mercedes-Benz'; mitsubishi = 'Mitsubishi' }[$i.Familia])" } else { 'Resultado de la búsqueda' }) })
+    $ui.lstCodigos.ItemsSource = @(foreach ($i in $res) { ConvertTo-FilaCodigo $i $(if ($i.Familia) { "Propio de la marca: $(@{ vw = 'Volkswagen, Audi, Seat'; ford = 'Ford'; toyota = 'Toyota'; gm = 'Chevrolet'; nissan = 'Nissan'; honda = 'Honda'; fiat = 'Fiat'; fiat50 = 'Fiat Palio, Siena y parecidos'; fca = 'Jeep, Dodge, Chrysler, Ram'; hyundai = 'Hyundai, Kia'; mercedes = 'Mercedes-Benz'; mitsubishi = 'Mitsubishi' }[$i.Familia])" } else { 'Resultado de la búsqueda' }) })
     $ui.txtSinCodigos.Visibility = if ($res.Count) { 'Collapsed' } else { 'Visible' }
     $ui.txtSinCodigos.Text = "No encontré códigos con «$Texto»."
     $ui.txtErrSub.Text = "Búsqueda: «$Texto» ($(if ($res.Count -eq 1) { '1 resultado' } elseif ([McKayCarScan.Sesion]::Encontrados -gt $res.Count) { "los primeros $($res.Count) de $([McKayCarScan.Sesion]::Encontrados)" } else { "$($res.Count) resultados" }))."
@@ -3559,17 +3559,23 @@ try {
     Connect-Virtual 'c3'; Show-Pagina 'navCompu'; $x = @($script:Revision.Modulos | Where-Object { $_.Kwp -and $_.Estado -eq 'ok' }); Test-Que ($x.Count -eq 2) "Citroën: contestan $(@($x | ForEach-Object { $_.Nombre }) -join ' y ')"; Save-Captura '25d-citroen-computadoras'
     Show-Pagina 'navPuente'; Test-Que (@($ui.cbPuLista.ItemsSource | Where-Object { $_.Archivo -like '7-*' }).Count -eq 1) 'Y tiene su lista de preguntas'
     # Un auto con el chasis en blanco: antes de leer todo pregunta qué es, y se puede escribir el de la cédula
-    $Ses.SegundosEnVivo = 2; Connect-Virtual 'palio' -EnInicio; Invoke-Clic $ui.btnLeerCompleto
+    $Ses.SegundosEnVivo = 2; Connect-Virtual 'palio-km' -EnInicio; Invoke-Clic $ui.btnLeerCompleto
     Test-Que ($script:Revision.Lectura.Paso('chasis').Estado -eq 'noinforma' -and $script:Revision.Km.Titulo -eq 'Falta preguntarle los km') "Con el chasis en blanco lo dice: $($script:Revision.Lectura.Paso('chasis').Detalle)"
     Test-Que ($ui.bxAntes.Visibility -eq 'Visible' -and $ui.txtAntesTitulo.Text -like '*qué auto es*' -and -not $script:Tarea) "Y primero pregunta qué auto es: $($ui.txtAntesTexto.Text)"; Save-Captura '34-que-auto-es'
     Invoke-Clic $ui.btnAntesSi; Test-Que ($ui.navRevisar.IsChecked -and $ui.bxElegir.Visibility -eq 'Visible' -and $ui.spChasisEscrito.Visibility -eq 'Visible') 'Va a elegir el modelo, y ahí se puede escribir el chasis'
     $ui.txtChasis.Text = '9BD 196'; $x = $ui.txtChasisEs.Text; $ui.txtChasis.Text = '9BD196270HI123456'; Wait-Ui 200
     Test-Que ($x -eq 'Van 6 de 17.' -and $ui.cbMarca.SelectedItem -eq 'Fiat' -and $ui.cbModelo.SelectedItem -eq 'Palio' -and $ui.txtChasisEs.Text -like 'Es un Fiat Palio 2017*' -and $ui.btnGuardarModelo.IsEnabled) "Con el chasis de la cédula sabe cuál es: $($ui.txtChasisEs.Text)"; Save-Captura '34b-chasis-de-la-cedula'
     Invoke-Clic $ui.btnGuardarModelo; Wait-Ui 200; Wait-Tarea 40; Wait-Ui 200
-    Test-Que ($script:Revision.VinEscrito -and $script:Revision.Vin -eq '9BD196270H1123456' -and @($script:Revision.Kms | Where-Object { $_.Lugar -eq 'motor' -and [Math]::Floor($_.Km) -eq 156620 }).Count -eq 1 -and @($script:Revision.Kms | Where-Object { $_.Lugar -eq 'red' -and $_.Km -eq 156635 }).Count -eq 1) "Y ahí le pregunta los km al motor y escucha los del tablero: $($script:Revision.Km.Titulo)"
+    Test-Que ($script:Revision.VinEscrito -and $script:Revision.Vin -eq '9BD196270H1123456' -and @($script:Revision.Kms | Where-Object { $_.Lugar -eq 'motor' -and [Math]::Floor($_.Km) -eq 156620 }).Count -eq 1 -and @($script:Revision.Kms | Where-Object { $_.Lugar -eq 'tablero' -and $_.Km -eq 156635 }).Count -eq 1) "Y ahí le pregunta los km al motor y al tablero: $($script:Revision.Km.Titulo)"
     Invoke-Clic $ui.btnIrCompleto; Test-Que ($ui.bxAntes.Visibility -eq 'Visible' -and $ui.txtAntesKm.Visibility -eq 'Visible') 'Después pide los km del tablero'; Invoke-Clic $ui.btnAntesSi; Test-Que (-not $script:Tarea) 'Vacío no sigue'
     $ui.txtAntesKm.Text = '156.640'; Invoke-Clic $ui.btnAntesSi; Wait-Tarea 120; $txt = Get-Content $script:RegistroGuardado -Raw -Encoding UTF8
     Test-Que ($txt -match 'Km del tablero \(los anota la persona\): 156\.640' -and $txt -match 'Chasis: 9BD196270H0000000 \(lo escribió la persona' -and -not $txt.Contains('1123456') -and $script:Revision.Km.Resultado -eq 'coincide') "Y quedan en el archivo, con el chasis tapado: $($script:Revision.Km.Titulo)"
+    # Un Palio como el que se leyó: no da su chasis y se reconoce por el programa del motor. El tablero y la carrocería contestan cuando se les abre la charla
+    Connect-Virtual 'palio'; Test-Que ($script:Revision.Auto.Titulo -eq 'Fiat Palio' -and $ui.bxParece.Visibility -eq 'Visible' -and $ui.txtParece.Text -eq 'Parece un Fiat Palio, ¿es este?' -and $ui.txtModeloComo.Text -like 'El auto no da su chasis*') "Sin chasis lo reconoce por el programa del motor: $($ui.txtModeloComo.Text)"; Save-Captura '34c-palio-revisar'
+    Show-Pagina 'navCompu'; $x = @($ui.icCompu.ItemsSource); Test-Que ($x.Count -eq 3 -and @($x | Where-Object { $_.Nombre -eq 'Carrocería' -and $_.Detalle -like '*B1015 · Luz de la patente*' -and $_.Estado -like '3 errores · programada el*' }).Count -eq 1 -and $ui.txtCompuNo.Text -like 'Los frenos, la dirección y el airbag*') "Palio: contestan $(@($x | ForEach-Object { $_.Nombre }) -join ', ')"; Save-Captura '25e-palio-computadoras'
+    Show-Pagina 'navKm'; Test-Que ($script:Revision.Km.Titulo -eq 'Los km están guardados solo en el tablero') "Palio: $($script:Revision.Km.Detalle)"; Save-Captura '25f-palio-km'
+    Find-Codigo 'U1726'; Test-Que (@($ui.lstCodigos.ItemsSource | Where-Object { $_.Codigo -eq 'U1726' }).Count -eq 1) 'El código del airbag tiene explicación'; Save-Captura '25g-codigo-airbag'
+    Connect-Virtual 'palio-km'
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 2500; $me = @($script:Tiles.Keys | Where-Object { $_ -in 6, 7 }); Invoke-Clic $ui.btnVivo
     Test-Que ($me.Count -ge 1 -and @($me | Where-Object { $script:Tiles[$_].Valor.Text -ne '—' }).Count -eq 0) "Con el motor apagado no muestra números de la mezcla ($($me -join ', '))"
 

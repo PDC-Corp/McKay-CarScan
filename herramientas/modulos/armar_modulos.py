@@ -137,6 +137,8 @@ E={
 X=[
  # Fiat con el motor por la línea vieja. Dos motores Bosch contestaron así (fiatforum, hilo 127308); Multiecuscan le lee los km al de un Palio 1.4 2010
  (('fiat','motor','8110F1','10','2103',0,'3','normal',1,10,'km','','En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más'),'dudoso','Fiat con motor Bosch ME7','fiatforum multiecuscan'),
+ # El tablero de los Fiat con el motor en la línea vieja, por la red de 50 (contactos 6 y 14). Palio 2017 leído con la app: 156.666, igual que lo que mostraba. Es el mismo pedido que da PSA-RE para el Ducato (FIAT.full/CMB/CLUSTER_CAN_FIAT)
+ (('fiat','tablero','7B0:85','7C3:F1','2121',0,'3','normal',1,1,'km','',''),'probable','Palio:2017','lecturas psa-re'),
  # Fiat con números largos (Cronos, Argo, Strada, Toro, Mobi): OBDb lo tiene para probar, sin ninguna respuesta grabada
  (('fiat','motor','18DA10F1','18DAF110','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),
  (('fiat','tablero','18DA60F1','18DAF160','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),

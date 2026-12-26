@@ -78,13 +78,17 @@ fiat	50	180	6	luces_posicion	13|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable
 fiat	50	180	6	low_beam_state	11|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces bajas	
 fiat	50	180	6	high_beam_state	12|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces altas	
 fiat	50	180	6	left_indicator_request	22|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Giro izquierdo	
-fiat	50	180	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Ducato 2009	ducato-x250	Giro derecho	
+fiat	50	180	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Giro derecho	
 fiat	50	380	8	parking_brake_switch	5|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Freno de mano	
 fiat	50	380	8	driver_door	10|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Puerta del conductor	
+fiat	50	380	8	passenger_door	11|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Fiat Palio 2017	lecturas	Puerta del acompañante	
+fiat	50	380	8	rear_left_door	12|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Fiat Palio 2017	lecturas	Puerta trasera izquierda	
+fiat	50	380	8	rear_right_door	13|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188	punto-188-bcan	Puerta trasera derecha	
+fiat	50	380	8	trunk_state	14|1@0	1	0			0=Cerrado;1=Abierto	estado	probable	Fiat Palio 2017	lecturas	Baúl	
 fiat	50	380	8	reverse_gear_manual_gearbox	18|1@0	1	0			0=No;1=Puesta	estado	dudoso	Fiat Ducato 2009	ducato-x250	Marcha atrás	
 fiat	50	380	8	fuel_low	33|1@0	1	0			0=No;1=Sí	estado	dudoso	Fiat Ducato 2009	ducato-x250	Reserva de combustible	
-fiat	50	380	8	combustible	47|8@0	1	0	L	255,0		estado	dudoso	Fiat Ducato 2009	ducato-x250	Combustible en el tanque	
-fiat	50	39A	8	belt_buckle_driver	16|1@0	1	0			0=Abrochado;1=Desabrochado	estado	dudoso	Fiat Ducato 2009	ducato-x250	Cinturón del conductor	
+fiat	50	380	8	combustible	47|8@0	1	0		255,0		estado	dudoso	Fiat Ducato 2009	ducato-x250	Combustible en el tanque (falta saber si son litros o porcentaje)	
+fiat	50	39A	8	belt_buckle_driver	16|1@0	1	0			0=Abrochado;1=Desabrochado	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Cinturón del conductor	
 fiat	50	3E0	4	voltaje	15|8@0	0.16	0	V	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Batería, medida por la carrocería	
 fiat	50	281	8	refrigerante	31|8@0	1	-40	°C	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Temperatura del refrigerante	
 fiat	50	281	8	rpm	40|16@1	0.125	0	rpm	65535		vivo	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Vueltas del motor	

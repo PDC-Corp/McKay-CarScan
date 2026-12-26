@@ -676,6 +676,8 @@ namespace McKayCarScan
             var ids = linea.Length == 0 ? new List<string>() : MensajesDb.IdsKm(e.Familia, linea);
             if (ids.Count == 0) { e.Estado = "notiene"; return e; }
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
+            // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»
+            var rep = elm.Canal as CanalRepetido; if (rep != null && EsStn && !OirComoElm && !ids.Exists(delegate(string x) { return rep.SeGrabo("STFPA" + x + ",7FF"); })) { e.Estado = "notiene"; return e; }
             var o = new Oyente(this);
             try
             {

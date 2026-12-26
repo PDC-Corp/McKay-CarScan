@@ -169,20 +169,20 @@ namespace McKayCarScan
             string antes = Modelos.ArchivoElegidos, f = Path.GetTempFileName(); Modelos.ArchivoElegidos = f; Modelos.OlvidarElegidosDeRegistro();
             try
             {
-                var s = new Sesion(); s.Conectar("virtual", "palio").Esperar(60000); s.Revisar("", "", "").Esperar(60000);
+                var s = new Sesion(); s.Conectar("virtual", "palio-km").Esperar(60000); s.Revisar("", "", "").Esperar(60000);
                 Ver(s.Ultima.Vin == "" && s.Ultima.Familia == "" && s.Ultima.Kms.Count == 0 && !s.FaltaPreguntar, "Palio sin elegir: fam «" + s.Ultima.Familia + "»");
                 Modelos.Elegir("", "", "Fiat", "Palio", "", ""); s.Completar("", "156640", "");
                 Ver(s.FaltaPreguntar, "Palio: al elegirlo falta preguntarle"); var t = s.PreguntarAhora(); t.Esperar(60000);
                 var k = s.Ultima.Kms.Find(delegate(KmLeido x) { return x.Lugar == "motor"; });
                 Ver(t.Error == null && k != null && Math.Abs(k.Km - 156620.5) < 0.1 && k.Certeza == "dudoso" && !s.Ultima.ModulosFallo && !s.FaltaPreguntar, "Palio: km del motor " + (k == null ? "no " + t.Error + " " + s.Ultima.ModulosPorque : Num(k.Km)));
-                k = s.Ultima.Kms.Find(delegate(KmLeido x) { return x.Lugar == "red"; }); Ver(k != null && k.Km == 156635 && k.Certeza == "probable", "Palio: km del tablero por la red " + (k == null ? "no" : Num(k.Km) + " " + k.Certeza));
+                k = s.Ultima.Kms.Find(delegate(KmLeido x) { return x.Lugar == "tablero"; }); Ver(k != null && k.Km == 156635 && k.Certeza == "probable" && !s.Ultima.Kms.Exists(delegate(KmLeido x) { return x.Lugar == "red"; }), "Palio: km del tablero " + (k == null ? "no" : Num(k.Km) + " " + k.Certeza));
                 Ver(s.Ultima.Km.Resultado == "coincide", "Palio: " + s.Ultima.Km.Resultado + " " + s.Ultima.Km.Certeza);
                 s.Completar("", "40000", ""); Ver(s.Ultima.Km.Resultado == "nocoincide", "Palio con 40.000 en el tablero y 156.635 por la red: " + s.Ultima.Km.Resultado);
-                s.Ultima.Kms.RemoveAll(delegate(KmLeido x) { return x.Lugar == "red"; }); s.Completar("", "40001", ""); Ver(s.Ultima.Km.Resultado == "revisar" && s.Ultima.Km.Nivel == "atencion", "Palio con 40.001: un dato sin confirmar no alcanza para acusar (" + s.Ultima.Km.Resultado + ")");
+                s.Ultima.Kms.RemoveAll(delegate(KmLeido x) { return x.Lugar == "tablero"; }); s.Completar("", "40001", ""); Ver(s.Ultima.Km.Resultado == "revisar" && s.Ultima.Km.Nivel == "atencion", "Palio con 40.001: un dato sin confirmar no alcanza para acusar (" + s.Ultima.Km.Resultado + ")");
                 s.Escuchar().Esperar(60000); Ver(s.Escucha.Estado == "ok" && s.Escucha.Principal.Red == "50" && V(s.Escucha, "driver_door") == "Cerrada" && V(s.Escucha, "refrigerante") == "28 °C" && V(s.Escucha, "voltaje") == "12,3 V", "Palio: red de 50 " + s.Escucha.Titulo);
                 Ver(s.Obd.LeerPidMotor(5) != null, "Palio: después de escuchar el motor sigue contestando"); s.Desconectar();
                 // Si el motor no quiere hablar a solas, la revisión vale igual
-                var a = AutoVirtual.Crear("palio"); a.Modulos.Clear(); a.Red.Clear(); Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "87500");
+                var a = AutoVirtual.Crear("palio-km"); a.Modulos.Clear(); a.Red.Clear(); Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "87500");
                 Ver(rv.Kms.Count == 0 && !rv.ModulosFallo && o.LeerPidMotor(5) != null, "Palio que no da los km: " + rv.ModulosPorque);
                 Ver(PruebaModulos.NoEsLeer(e.Mandado) == "", "Palio: se mandó " + PruebaModulos.NoEsLeer(e.Mandado));
             }
@@ -313,7 +313,7 @@ namespace McKayCarScan
                 var s = new Sesion(); s.Conectar("registro", Path.Combine(Datos, "fiat-palio-2017.txt")).Esperar(60000); s.Revisar("", "", "").Esperar(60000); var rv = s.Ultima;
                 var c = rv.Lectura.Paso("chasis"); Ver(rv.Vin == "" && c.Estado == "noinforma" && c.Detalle.Contains("en blanco") && rv.Lectura.Nivel == "ok", "Palio real: chasis " + c.Estado + " " + c.Detalle);
                 Ver(!rv.Instantaneos.Exists(delegate(ValorPid v) { return v.Pid == 0x06 || v.Pid == 0x07; }) && rv.Instantaneos.Exists(delegate(ValorPid v) { return v.Pid == 0x05; }), "Palio real: muestra la mezcla con el motor apagado");
-                Ver(rv.Km.Titulo == "Falta preguntarle los km" && rv.Lectura.Paso("km").Detalle.StartsWith("Cuando se guardó no se sabía", StringComparison.Ordinal), "Palio real: " + rv.Km.Titulo + " · " + rv.Lectura.Paso("km").Detalle);
+                Ver(rv.Auto.Titulo == "Fiat Palio" && rv.Auto.Como == "por el programa (probable)" && rv.Modulos.Count == 0 && rv.ModulosPorque == Obd.ConexionVieja, "Palio real, por el programa del motor: " + rv.Auto.Titulo + " " + rv.Km.Titulo + " · " + rv.Lectura.Paso("km").Detalle);
                 Ver(s.PonerChasis("9bd 196-27OhI123456") && rv.Vin == "9BD196270H1123456" && rv.VinEscrito, "chasis de la cédula: " + rv.Vin); s.Completar("", "", "");
                 Ver(rv.Auto.Titulo == "Fiat Palio 2017" && rv.Familia == "fiat" && !s.FaltaPreguntar, "Palio por la cédula: " + rv.Auto.Titulo);
                 Ver(Sesion.ResumenDe(rv, null).Contains("Chasis: 9BD196270H0000000 (lo escribió la persona"), "el chasis escrito sale tapado en el archivo");
@@ -328,6 +328,48 @@ namespace McKayCarScan
             var off = new ContextoVivo { Rpm = 0, Temp = 38 }; var on = new ContextoVivo { Rpm = 800, Temp = 90 };
             Ver(Vivo.Juzgar(0x06, -100, null, off).Sin && Vivo.Juzgar(0x07, 71, null, off).Sin && Vivo.Juzgar(0x04, 100, null, off).Sin && !Vivo.Juzgar(0x06, 2, null, on).Sin && !Vivo.Juzgar(0x05, 38, null, off).Sin && !Vivo.Juzgar(0x06, 2, null, new ContextoVivo()).Sin, "datos en vivo con el motor apagado");
         }
+        // El Palio como contestó el 26/12: se reconoce por el programa del motor, y hay que abrirles la charla al tablero y a la carrocería
+        static void PalioCharla()
+        {
+            string antes = Modelos.ArchivoElegidos, f = Path.GetTempFileName(); Modelos.ArchivoElegidos = f; Modelos.OlvidarElegidosDeRegistro();
+            try
+            {
+                Espia e; var a = AutoVirtual.Crear("palio"); var o = Conectar(a, out e); var rv = o.Revisar(null, "", "156640");
+                Ver(rv.Auto.Titulo == "Fiat Palio" && rv.Auto.Como.EndsWith("(probable)", StringComparison.Ordinal) && !rv.NoSeSabiaQueEra, "Palio sin chasis: " + rv.Auto.Titulo + " " + rv.Auto.Como);
+                var t = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "tablero"; }); var c = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "carroceria"; });
+                Ver(t != null && t.Estado == "ok" && t.Errores.Count == 0 && t.Nota == "Programada el 05/04/2016", "Palio, tablero: " + (t == null ? "no" : t.Estado + " " + t.Detalle + " " + t.Nota));
+                Ver(c != null && c.Estado == "ok" && c.Errores.Count == 3 && c.Errores.TrueForAll(delegate(ErrorModulo x) { return x.Ahora && x.Info.Conocido; }) && c.Errores[0].Info.Titulo == "Luz de la patente", "Palio, carrocería: " + (c == null ? "no" : c.Estado + " " + c.Detalle));
+                Ver(rv.Kms.Count == 1 && rv.Kms[0].Lugar == "tablero" && rv.Kms[0].Km == 156635 && rv.Km.Resultado == "nosesabe" && rv.Km.Titulo == "Los km están guardados solo en el tablero", "Palio, km: " + rv.Kms.Count + " " + rv.Km.Titulo);
+                Ver(rv.Hallazgos.Exists(delegate(Hallazgo x) { return x.Titulo == "Mirá la luz del airbag"; }) && rv.Resultado != "problema" && rv.Lectura.Paso("computadoras").Estado == "ok", "Palio: " + rv.Resultado + " " + rv.Lectura.Paso("computadoras").Detalle);
+                foreach (var x in Resumen.Mapa(rv)) if (x.Nombre == "Carrocería") Ver(x.Nivel == "atencion", "Palio: una lamparita quemada en " + x.Nivel);
+                int ap = 0; foreach (var m in a.Modulos) ap += m.Aperturas; string raro = PruebaPuente.LoRaro(e.Mandado); Ver(ap >= 2 && ap <= 4 && raro == "", "Palio: abrió la charla " + ap + " veces, y se mandó «" + raro + "»");
+                Ver(e.Mandado.IndexOf("STM") >= 0 && e.Mandado.IndexOf("STP33") > e.Mandado.IndexOf("STM"), "Palio: habló por la red de 50 antes de oírla"); Ver(o.LeerPidMotor(5) != null && !o.AdaptadorSucio, "Palio: el motor sigue contestando");
+                // Todo lo que guardan, sin lo de las llaves
+                e.Mandado.Clear(); var l = o.LeerCompleta("Fiat", 0, null, null, null); var p = l.Partes.Find(delegate(ParteLeida x) { return x.Nombre == "Tablero"; }); var q = l.Partes.Find(delegate(ParteLeida x) { return x.Nombre == "Carrocería"; });
+                Ver(p != null && p.Estado == "ok" && p.Detalle.Contains("Sin errores") && q != null && q.Estado == "ok" && q.Detalle.Contains("Tiene 3 errores"), "Palio, leer todo: " + (p == null ? "no" : p.Estado + " " + p.Detalle) + " / " + (q == null ? "no" : q.Estado + " " + q.Detalle));
+                raro = PruebaPuente.LoRaro(e.Mandado); Ver(raro == "" && !e.Mandado.Exists(delegate(string x) { return x.Contains("21A3") || x.Contains("21A4"); }), "Palio, leer todo: se mandó " + raro);
+                // Con el motor en marcha no se les pregunta nada, y se dice cómo
+                a = AutoVirtual.Crear("palio"); a.Ecus[0].Pids[0x0C] = new byte[] { 0x0F, 0xA0 }; o = Conectar(a, out e); rv = o.Revisar(null, "", "");
+                Ver(rv.Modulos.Count == 0 && rv.ModulosPorque == Obd.ApagarloParaLeer && !e.Mandado.Contains("1081") && !e.Mandado.Contains("ATCEA85") && rv.Kms.Exists(delegate(KmLeido x) { return x.Lugar == "red"; }), "Palio en marcha: " + rv.Modulos.Count + " " + rv.ModulosPorque);
+                // Si no contestan ni así, la revisión vale igual
+                a = AutoVirtual.Crear("palio"); a.Modulos.RemoveAll(delegate(ModuloVirtual x) { return x.Pide.StartsWith("7B0", StringComparison.Ordinal); }); o = Conectar(a, out e); rv = o.Revisar(null, "", "");
+                Ver(!rv.ModulosFallo && rv.Modulos.Count == 2 && rv.Modulos.TrueForAll(delegate(ModuloLeido x) { return x.Estado == "nocontesta"; }) && rv.Km.Titulo.StartsWith("El auto manda sus km", StringComparison.Ordinal), "Palio mudo: " + rv.ModulosPorque + " " + rv.Km.Titulo);
+                // Lo que elige la persona vale más que la tabla, y se recuerda para la próxima vez que venga uno con ese programa
+                Modelos.Elegir("", "", "Fiat", "Siena", "", "", "", "313BB15"); Modelos.OlvidarElegidosDeRegistro(); a = AutoVirtual.Crear("palio"); o = Conectar(a, out e); rv = o.Revisar(null, "", "");
+                Ver(rv.Auto.Titulo.StartsWith("Fiat Siena", StringComparison.Ordinal) && rv.Auto.Como.StartsWith("por el programa, como la otra vez", StringComparison.Ordinal), "elegido por la persona: " + rv.Auto.Titulo + " " + rv.Auto.Como);
+                DateTime d; Ver(!LectorModulos.FechaBcd(new byte[] { 0x20, 0x16, 0x13, 0x05 }, out d) && !LectorModulos.FechaBcd(new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }, out d) && !LectorModulos.FechaBcd(null, out d), "fechas que no son");
+            }
+            finally { Modelos.ArchivoElegidos = antes; Modelos.OlvidarElegidosDeRegistro(); File.Delete(f); }
+        }
+        // El Palio guardado y abierto de nuevo dice lo mismo
+        static void PalioGuardado(string carpeta)
+        {
+            var s = new Sesion(); s.SegundosEnVivo = 0; s.Conectar("virtual", "palio").Esperar(60000); s.Revisar("", "156640", "").Esperar(60000); var t = s.LeerCompletaYGuardar(carpeta); t.Esperar(120000); var c = t.Resultado as LecturaCompleta; Ver(t.Error == null && c != null && c.Archivo.Length > 0, "Palio: guardar todo: " + t.Error); s.Desconectar(); if (c == null) return;
+            string txt = File.ReadAllText(c.Archivo); Ver(!txt.Contains("Las demás computadoras:"), "Palio: dice que no se les puede preguntar a las demás");
+            var r = new Sesion(); t = r.Conectar("registro", c.Archivo); t.Esperar(60000); r.Revisar("", "", "").Esperar(60000); var rv = r.Ultima;
+            Ver(t.Error == null && rv.Modulos.Count == 2 && rv.Modulos.TrueForAll(delegate(ModuloLeido x) { return x.Estado == "ok"; }) && rv.Modulos[1].Errores.Count == 3 && rv.Modulos[0].Nota.Length > 0 && rv.Kms.Exists(delegate(KmLeido x) { return x.Lugar == "tablero" && x.Km == 156635; }) && !rv.ModulosFallo, "Palio reabierto: " + rv.Modulos.Count + " " + rv.ModulosPorque); r.Desconectar();
+        }
+
         public static string Datos = "";      // la carpeta ci\datos
 
         // carpeta: donde se pueden dejar archivos. Vacío = todo bien
@@ -337,7 +379,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, LasReales, OtrasMarcas, KmDeFallas, SegundaLinea })
+                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, PalioCharla, delegate { PalioGuardado(carpeta); }, LasReales, OtrasMarcas, KmDeFallas, SegundaLinea })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

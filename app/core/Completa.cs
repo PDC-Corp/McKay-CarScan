@@ -261,6 +261,7 @@ namespace McKayCarScan
             if (elm.Protocolo == 0 || !elm.EsCan)
             {
                 CompletaMotorViejo(familia, avisar);
+                if (elm.Protocolo != 0 && familia == "fiat" && CompletaLinea50(avisar)) return;
                 var v = Parte("Las demás computadoras"); v.Estado = elm.Protocolo == 0 ? "fallo" : "notiene";
                 v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : Obd.ConexionVieja; return;
             }
@@ -288,6 +289,36 @@ namespace McKayCarScan
                     lector.MotorApagado = familia == "psa" && LectorModulos.EsKwp(a.Pide) && EstaApagado(); LeerUna(p, a, lector, familia);
                     if (lector.AdaptadorNoPuede) { p.Estado = "fallo"; p.Detalle = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos."; break; }
                 }
+            }
+            finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+        }
+
+        // El tablero y la carrocería de los Fiat, por la red de 50. Falso: no se les puede preguntar. Lo que se les pide es lo que contestaron en un Palio 2017; lo de las llaves (21A3 y 21A4), nunca
+        static readonly Dictionary<string, string> De50 = new Dictionary<string, string> {
+            { "7B0:85", "0B 0C 21 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 30 31 32 33 34 38 39 3B 3C 3D 82 83" },
+            { "7B0:04", "0B 23 26 27 2A 2B 2D 30 31 32 33 34 35 36 39 3A 3B 3C 3E 82 A1 A2 AA C0 C1 C2 C3 C7" } };
+        bool CompletaLinea50(Action<string, int> avisar)
+        {
+            var reg = elm.Canal as CanalRepetido; if (reg != null ? !reg.SeGrabo("ATCEA85") : !Oyo50) return false;
+            var lector = new LectorModulos(this); ParteLeida p = null; int n = 0;
+            try
+            {
+                foreach (var d in ModulosDb.Linea50)
+                {
+                    if (n++ > 0 && !lector.Salir()) throw new Exception("Después de preguntarle al tablero, el motor dejó de contestar. Desconectá, volvé a conectar y probá de nuevo.");
+                    p = Parte(ModulosDb.Nombre(d.Tipo)); avisar("Preguntándole a otra computadora: " + p.Nombre.ToLowerInvariant() + "...", 70 + n * 4);
+                    if (!EstaApagado()) { p.Estado = "notiene"; p.Detalle = ApagarloParaLeer; continue; }
+                    lector.MotorApagado = true;
+                    if (!lector.PasarALinea50() || !lector.Entrar(d.Pide, d.Contesta)) { p.Estado = "fallo"; p.Detalle = "No se le pudo preguntar: el adaptador no contestó bien."; continue; }
+                    if (!lector.AbrirCharla("1A80", d.Tipo == "tablero" ? "2121" : "2123")) { p.Estado = "nocontesta"; p.Detalle = "Puede que este auto hable de otra forma."; continue; }
+                    int errores = -1, datos = 0; foreach (var m in Preguntar(p, "1800FF00", "sus errores", false, lector, d.Contesta)) { var l = LectorModulos.ErroresKwp(m.Datos); if (l != null) errores = l.Count; }
+                    var q = new List<string>(); for (int i = 0x80; i <= 0x9F; i++) if (i != 0x90) q.Add("1A" + i.ToString("X2")); foreach (var x in De50[d.Pide].Split(' ')) q.Add("21" + x);
+                    foreach (var x in q) if (Preguntar(p, x, x == "2121" && d.Tipo == "tablero" ? "los km" : "el dato " + x, false, lector, d.Contesta).Count > 0) datos++;
+                    p.Falto.RemoveAll(delegate(string x) { return x.StartsWith("el dato ", StringComparison.Ordinal); });      // no se sabe cuáles tiene: que no los dé es normal
+                    Cerrar(p, "Dio " + datos + " datos." + (errores < 0 ? " Los errores no llegaron." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));
+                }
+                var v = Parte("Frenos, dirección y airbag"); v.Estado = "notiene"; v.Detalle = "En este auto, con esta conexión la app todavía no llega a ellos.";
+                return true;
             }
             finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
         }

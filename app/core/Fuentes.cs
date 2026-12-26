@@ -83,6 +83,13 @@ namespace McKayCarScan
                 f.Porque = "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
                 return f;
             }
+            if (i.Familia == "fiat50")
+            {
+                bool palio = i.Confirmado == "palio", patente = codigo == "B1015";
+                f.Id = "marca:fiat50:" + codigo; f.Certeza = patente ? "probable" : "dudoso";
+                f.Porque = patente ? "No está en ninguna lista que hayamos encontrado: lo dio un Fiat Palio 2017, y tenía quemada una lamparita de la patente." : "Es el significado que tiene en la carrocería del Ducato, que contesta en la misma dirección y de la misma forma." + (palio ? " Lo dio un Fiat Palio 2017 leído con la app, pero falta comprobar qué lo causó." : " Falta verlo en un auto de estos.");
+                Sumar(f, patente ? "" : "psa-re", palio ? "lecturas" : ""); return f;
+            }
             int n; origen.TryGetValue(codigo, out n);
             f.Id = "codigo:" + codigo;
             f.Certeza = n == 3 ? "seguro" : n == 2 ? "probable" : "dudoso";

@@ -140,7 +140,7 @@ namespace McKayCarScan
         // El Palio: el motor contesta si se empieza la charla con él, llamar a una que no está no traba nada, y al tablero y la carrocería se les pregunta por la red de 50
         static void Fiat()
         {
-            string corte; CorredorPuente c; PruebaEscucha.Espia e; var a = AutoVirtual.Crear("palio"); var o = Conectar(a, out e);
+            string corte; CorredorPuente c; PruebaEscucha.Espia e; var a = AutoVirtual.Crear("palio-km"); var o = Conectar(a, out e);
             var l = Correr(o, "fiat", "km 156635\na 8110F1\n? 2103\na 8110F1 sola\n? 2103 1A80\na motor\n? 010C\na 8111F1 11\n? 1A80\na motor\n? 010C\na 7B0:85\n? 2121 1A80\na 7B0:04\n? 2123 22F190 1800FF00\na 7B0:33 7D3:F1\n? 1A80\na motor\n? 010C", out corte, out c);
             Ver(corte.Length == 0, "Palio: " + corte); Ver(Con(l, "? | 2103 | nada").Length > 0 && Con(l, "? | 2103 | si").Length > 0, "Palio: el motor contesta solo si la charla empieza con él: " + Con(l, "? | 2103"));
             Ver(l.FindAll(delegate(string x) { return x.StartsWith("? | 010C | si", StringComparison.Ordinal); }).Count == 3, "Palio: el motor después de cada cosa"); Ver(Con(l, "? | 2121 | si | 7C3").Contains("PUEDEN SER LOS KM: 156635"), "Palio: los km del tablero por la red de 50: " + Con(l, "? | 2121"));
@@ -173,7 +173,7 @@ namespace McKayCarScan
             a.Ecus[0].Pids[0x0C] = new byte[] { 0, 0 }; a.Red.Clear(); l = Correr(o, "fiat", "a 7B0:85\n? 2121", out corte, out c); Ver(Con(l, "no se oyó").Length > 0 && !e.Mandado.Contains("STP33"), "Palio sin la red de 50: igual preguntó");
             Correr(Conectar(AutoVirtual.Crear("viejo"), out e), "vw", "a 7B0:85\n? 2121", out corte, out c); Ver(!e.Mandado.Contains("STP33") && !e.Mandado.Contains("ATPB810A"), "la red de 50 en uno que no es Fiat");
             // Con los comandos comunes, para el que no tiene el chip STN
-            a = AutoVirtual.Crear("palio"); a.Stn = false; o = Conectar(a, out e); l = Correr(o, "fiat", "a 7B0:85\n? 2121", out corte, out c); Ver(Con(l, "? | 2121 | si").Length > 0 && e.Mandado.Contains("ATPB810A") && LoRaro(e.Mandado).Length == 0, "Palio con un adaptador común: " + corte + " " + Con(l, "2121") + LoRaro(e.Mandado));
+            a = AutoVirtual.Crear("palio-km"); a.Stn = false; o = Conectar(a, out e); l = Correr(o, "fiat", "a 7B0:85\n? 2121", out corte, out c); Ver(Con(l, "? | 2121 | si").Length > 0 && e.Mandado.Contains("ATPB810A") && LoRaro(e.Mandado).Length == 0, "Palio con un adaptador común: " + corte + " " + Con(l, "2121") + LoRaro(e.Mandado));
         }
 
         // Peugeot y Citroën hasta cerca de 2017: el motor, los frenos y la dirección hablan otro idioma, y contestan después de saludarlos. Solo con el motor apagado

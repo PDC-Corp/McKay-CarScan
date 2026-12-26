@@ -41,11 +41,14 @@ namespace McKayCarScan
         static readonly List<Patron> patrones = new List<Patron>();
         static readonly List<MotorModelo> motores = new List<MotorModelo>();
         static readonly List<string[]> sinMotores = new List<string[]>();      // marca, modelo, carrocería: se reconocen o tienen imagen, pero no están cargados sus motores
+        static readonly Dictionary<string, string[]> programas = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);      // programa del motor: marca y modelo
         public static string ArchivoElegidos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "autos.tsv");
 
         public static void Cargar(string carpeta)
         {
-            patrones.Clear(); motores.Clear(); sinMotores.Clear();
+            patrones.Clear(); motores.Clear(); sinMotores.Clear(); programas.Clear();
+            string pr = Path.Combine(carpeta, "programas.tsv");
+            if (File.Exists(pr)) foreach (var l in File.ReadAllLines(pr, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 2 && !p[0].StartsWith("#", StringComparison.Ordinal)) programas[p[0]] = new[] { p[1], p[2] }; }
             string f = Path.Combine(carpeta, "modelos.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -131,7 +134,9 @@ namespace McKayCarScan
         }
 
         // Reconoce el auto. combustible: "nafta"/"diesel"/""; cilindrosLeidos: los que informó el motor (modo 06) o 0
-        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos)
+        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos) { return Reconocer(vin, patente, marcaVin, anioVin, combustible, cilindrosLeidos, ""); }
+        // programa: el de la computadora del motor. Cuando el auto no da su chasis es lo único que dice qué auto es
+        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos, string programa)
         {
             var a = new AutoReconocido { Marca = marcaVin ?? "", Anio = anioVin ?? "" };
             int anio; int.TryParse(a.Anio, out anio);
@@ -155,6 +160,13 @@ namespace McKayCarScan
                     a.Marca = p.Marca; a.Modelo = p.Modelo; a.Carroceria = p.Carroceria; a.Como = p.Probable ? "por el VIN (probable)" : "por el VIN";
                     break;
                 }
+            }
+            // 2b. Sin chasis: por el programa del motor. Primero lo que dijo la persona la vez anterior. Otro modelo parecido puede tener el mismo, así que se pregunta
+            else if (string.IsNullOrEmpty(vin) && Clave(programa).Length > 0)
+            {
+                var antes = SinElegidos ? null : BuscarEn("M:" + Clave(programa)); string[] x;
+                if (antes != null) { a.Marca = antes[0]; a.Modelo = antes[1]; a.Motor = antes[2]; a.Carroceria = antes[3]; a.Forma = antes[4]; a.Como = "por el programa, como la otra vez (probable)"; }
+                else if (programas.TryGetValue(programa.Trim(), out x)) { a.Marca = x[0]; a.Modelo = x[1]; a.Como = "por el programa (probable)"; }
             }
             // 3. Motor: de la tabla del modelo, filtrando por año, combustible y cilindros leídos
             if (a.Reconocido)
@@ -214,25 +226,36 @@ namespace McKayCarScan
             if (SinElegidos) return null;
             if (ChasisTapado(vin)) return elegidoDeRegistro;
             if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return elegidoSinClave;
-            if (!File.Exists(ArchivoElegidos)) return null;
             string kv = Clave(vin), kp = Clave(patente);
+            return kv.Length > 0 ? BuscarEn(kv) : BuscarEn("P:" + kp);
+        }
+        static string[] BuscarEn(string clave)
+        {
+            if (!File.Exists(ArchivoElegidos)) return null;
             string[] hallado = null;
             foreach (var l in File.ReadAllLines(ArchivoElegidos, Encoding.UTF8))
             {
                 var p = l.Split('\t');
                 if (p.Length < 5) continue;
-                if ((kv.Length > 0 && p[0] == kv) || (kv.Length == 0 && kp.Length > 0 && p[0] == "P:" + kp)) hallado = new[] { p[1], p[2], p[3], p[4], p.Length > 5 ? p[5] : "" };
+                if (p[0] == clave) hallado = new[] { p[1], p[2], p[3], p[4], p.Length > 5 ? p[5] : "" };
             }
             return hallado;
         }
 
         // La persona eligió el modelo a mano: se guarda para este VIN (o patente si el auto no informa VIN)
         public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria) { Elegir(vin, patente, marca, modelo, motor, carroceria, ""); }
-        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria, string forma)
+        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria, string forma) { Elegir(vin, patente, marca, modelo, motor, carroceria, forma, ""); }
+        // programa: el del motor, para reconocerlo la próxima vez aunque no dé su chasis. En una lectura guardada va vacío
+        public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria, string forma, string programa)
         {
             string k = Clave(vin).Length > 0 ? Clave(vin) : (Clave(patente).Length > 0 ? "P:" + Clave(patente) : "");
+            if (Clave(vin).Length == 0 && Clave(programa).Length > 0) Anotar("M:" + Clave(programa), marca, modelo, motor, carroceria, forma);
             if (k.Length == 0) { elegidoSinClave = new[] { marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }; return; }
             if (ChasisTapado(vin)) { elegidoDeRegistro = new[] { marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }; return; }
+            Anotar(k, marca, modelo, motor, carroceria, forma);
+        }
+        static void Anotar(string k, string marca, string modelo, string motor, string carroceria, string forma)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoElegidos));
             File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }) + Environment.NewLine, new UTF8Encoding(false));
         }

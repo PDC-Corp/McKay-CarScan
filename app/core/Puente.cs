@@ -924,7 +924,7 @@ namespace McKayCarScan
                 Cuidar(true); var l = lector.BuscarEn50(delegate { VerCorte(); return false; }, delegate(string x) { Ver("Buscando computadoras en la red de 50: " + x + "...", Avance(va, de, lector.Buscadas, 256)); });
                 Estado.Hechas += lector.Buscadas; obd.AsegurarAdaptador();
                 foreach (var x in l) { string que = ""; foreach (var y in GuionPuente.De50) if (y[1] == x[1]) que = y[2]; if (x[1] == "7DA:F1") que = "puede ser el airbag"; Esta(x[0], x[1], que); vivas[x[0]] = "1A80"; R("D", x[0], x[1], "está", que, x[2].StartsWith("7F", StringComparison.Ordinal) ? Motivo(Elm.Hex(x[2])[2]) : Tapado(Elm.Hex(x[2])) + " " + Letras(Chasis.TaparBytes(Elm.Hex(x[2]), Vins), 2)); }
-                R("R", "direcciones de la red de 50", "se preguntaron " + lector.Buscadas, l.Count + " contestó", "", "", lector.BuscarFallo); return;
+                R("R", "direcciones de la red de 50", "se preguntaron " + lector.Buscadas, l.Count + " contestó", "", "", lector.BuscarFallo.Length > 0 ? lector.BuscarFallo : "las que piden abrir la charla no aparecen acá: que no salga ninguna no quiere decir que no estén"); return;
             }
             if (enMarcha != false) { R("X", "direcciones todas", "solo con el motor apagado y el contacto puesto"); return; }
             if (!elm.Es29Bits && Escucha == null) { R("N", "primero se escucha, para saber qué números usa el auto"); Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de); }

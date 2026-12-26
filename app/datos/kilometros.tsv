@@ -46,6 +46,7 @@ gm	carroceria	14DA1AF1	142AF11A	22448F	0	4	normal	1	64	km	4194304	Camionetas y a
 ford	tablero	720	728	226180	0	3	normal	1	10	km			dudoso	2	Focus:2006,2011	obdb	
 renault	motor	7E0	7E8	222006	0	3	normal	1	1	km			probable	2	Sandero:2016;Clase B 180 CDI:2013	obdb ecudocs b180cdi	
 fiat	motor	8110F1	10	2103	0	3	normal	1	10	km		En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más	dudoso	0	Fiat con motor Bosch ME7	fiatforum multiecuscan	
+fiat	tablero	7B0:85	7C3:F1	2121	0	3	normal	1	1	km			probable	0	Palio:2017	lecturas psa-re	
 fiat	motor	18DA10F1	18DAF110	222001	0	3	normal	1	10	km			dudoso	0		obdb	
 fiat	tablero	18DA60F1	18DAF160	222001	0	3	normal	1	10	km			dudoso	0		obdb	
 renault	motor	18DA15F1	18DAF115	222006	0	3	normal	1	1	km			dudoso	0	Sandero:2025	ecudocs obdb	

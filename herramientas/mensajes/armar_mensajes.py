@@ -117,7 +117,7 @@ f(id='0CF',largo=6,dato='high_beam_state',bits='12|1@0',valores='0=Apagadas;1=Pr
 f(id='0CF',largo=6,dato='left_indicator_request',bits='22|1@0',valores='0=Apagado;1=Prendido',nombre='Giro izquierdo')
 f(id='0CF',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
 # ---- Fiat Palio 2017 (326), Ducato X250 y Stilo: el mismo mapa, por 6 y 14 (danderik88/fiat-ducato-x250-wican, MIT) ----------
-# «P»: se vio en un Palio leído con la app el 25/12/2026, y cambió al hacerlo o dio lo mismo que el tablero o que la norma. «D»: solo en el Ducato
+# «P»: se vio en un Palio leído con la app el 25/12/2026, y cambió al hacerlo o dio lo mismo que el tablero o que la norma (el giro derecho y el cinturón, el 26/12). «D»: solo en el Ducato
 P2='Fiat Palio 2017 y Ducato 2009'; D2='Fiat Ducato 2009'
 g=lambda c,**k:fila(familia='fiat',red='50',largo='8' if 'largo' not in k else k.pop('largo'),certeza='probable' if c=='P' else 'dudoso',visto=P2 if c=='P' else D2,fuente='ducato-x250',**k)
 g('P',id='603',dato='km',bits='11|20@0',unidad='km',nada='1048575,0',grupo='km',nombre='Km que manda el tablero')
@@ -127,13 +127,22 @@ g('P',id='180',largo=6,dato='luces_posicion',bits='13|1@0',valores='0=Apagadas;1
 g('P',id='180',largo=6,dato='low_beam_state',bits='11|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces bajas')
 g('P',id='180',largo=6,dato='high_beam_state',bits='12|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces altas')
 g('P',id='180',largo=6,dato='left_indicator_request',bits='22|1@0',valores='0=Apagado;1=Prendido',nombre='Giro izquierdo')
-g('D',id='180',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
+g('P',id='180',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
 g('P',id='380',dato='parking_brake_switch',bits='5|1@0',valores='0=Suelto;1=Puesto',nombre='Freno de mano')
 g('P',id='380',dato='driver_door',bits='10|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta del conductor')
+# Las otras puertas, el giro derecho y el cinturón: Palio 2017 con la app, abriendo y tocando cada cosa (26/12/2026)
+palio=lambda **k:fila(familia='fiat',red='50',largo='8' if 'largo' not in k else k.pop('largo'),certeza='probable',visto='Fiat Palio 2017',fuente='lecturas',**k)
+palio(id='380',dato='passenger_door',bits='11|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta del acompañante')
+palio(id='380',dato='rear_left_door',bits='12|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta trasera izquierda')
+# La derecha no se probó: el Punto 188 las tiene en el mismo orden
+fila(familia='fiat',red='50',largo='8',certeza='dudoso',visto='Fiat Punto 188',fuente='punto-188-bcan',id='380',dato='rear_right_door',bits='13|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta trasera derecha')
+palio(id='380',dato='trunk_state',bits='14|1@0',valores='0=Cerrado;1=Abierto',nombre='Baúl')
 g('D',id='380',dato='reverse_gear_manual_gearbox',bits='18|1@0',valores='0=No;1=Puesta',nombre='Marcha atrás')
 g('D',id='380',dato='fuel_low',bits='33|1@0',valores='0=No;1=Sí',nombre='Reserva de combustible')
-g('D',id='380',dato='combustible',bits='47|8@0',unidad='L',nada='255,0',nombre='Combustible en el tanque')
-g('D',id='39A',dato='belt_buckle_driver',bits='16|1@0',valores='0=Abrochado;1=Desabrochado',nombre='Cinturón del conductor')
+# En el Ducato son litros: con el tanque lleno, de 90, da 91 (danderik88). En el Palio no se sabe. A favor del porcentaje: dio 20 con la aguja en 1/4, y PSA-RE da en % el de la carrocería, que decía 21.
+# A favor de los litros: lo que dice que puede andar (181 km con 26 y 127 km con 20) da unos 15 litros cada 100, parecido a lo que muestra; si fuera % daría la mitad. Se sabe llenando el tanque: 48 o 100
+g('D',id='380',dato='combustible',bits='47|8@0',nada='255,0',nombre='Combustible en el tanque (falta saber si son litros o porcentaje)')
+g('P',id='39A',dato='belt_buckle_driver',bits='16|1@0',valores='0=Abrochado;1=Desabrochado',nombre='Cinturón del conductor')
 g('P',id='3E0',largo=4,dato='voltaje',bits='15|8@0',por=0.16,unidad='V',nada='255,0',nombre='Batería, medida por la carrocería')
 g('P',id='281',dato='refrigerante',bits='31|8@0',mas=-40,unidad='°C',nada='255,0',nombre='Temperatura del refrigerante')
 g('P',id='281',dato='rpm',bits='40|16@1',por=0.125,unidad='rpm',nada='65535',grupo='vivo',nombre='Vueltas del motor')

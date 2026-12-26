@@ -48,6 +48,10 @@ namespace McKayCarScan
         public bool Cerrada;          // no contesta nada hasta que le piden abrir la charla (10 81)
         public bool SeNiega;          // y si se lo piden, dice que no
         public int Aperturas;         // cuántas veces se lo pidieron
+        public bool SeDuerme;         // si pasan 5 segundos callados se cierra, y hay que pedírselo de nuevo
+        public int Niega;             // con qué motivo dice que no a lo que no tiene. 0: el de siempre
+        // "1A91=3532... 2121=0263FA": lo que contestó una de verdad
+        public void Cargar(string lista) { foreach (var x in lista.Split(' ')) { int i = x.IndexOf('='); if (i > 0) Datos[x.Substring(0, i)] = Elm.Hex(x.Substring(i + 1)); } }
         public int Saludos, Chaus;    // cuántas veces la saludaron y cuántas cerraron la charla
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
         {
@@ -418,15 +422,25 @@ namespace McKayCarScan
                     a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x59, 0x46, 0x5A, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
                     break;
                 case "palio":
-                    // Un Palio de verdad que se leyó con la app (25/12/2026): motor por la línea vieja, sin chasis, y los 27 mensajes de la red de 50 tal como se oyeron.
-                    // Es supuesto, y falta verlo en uno de verdad: que el motor dé los km si la charla empieza con él, y que el tablero (85) y la carrocería (04) contesten por la red de 50
+                case "palio-km":
+                    // Un Palio de verdad que se leyó con la app: motor por la línea vieja, sin chasis, los 27 mensajes de la red de 50 tal como se oyeron (25/12/2026) y lo que contestaron el motor,
+                    // el tablero y la carrocería cuando se les empezó la charla (26/12/2026). «palio-km» es inventado: uno parecido, de otro programa, que da los km en el motor y contesta sin abrirle la charla
                     a.Nombre = "Fiat Palio 2017 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true; a.SoloConSaludo = true; a.NecesitaSilencio = 40;
-                    m = new EcuVirtual { Id = "10" }; m.Vin = new string(' ', 17); m.Calibracion = "313BB15";
+                    m = new EcuVirtual { Id = "10" }; m.Vin = new string(' ', 17); m.Calibracion = id == "palio" ? "313BB15" : "313ZZ99";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x04] = B(0); m.Pids[0x05] = B(63); m.Pids[0x06] = B(0); m.Pids[0x07] = B(219); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(18); m.Pids[0x1C] = B(6);
                     a.Ecus.Add(m);
+                    if (id == "palio")
+                    {
+                        m2 = a.Modulo("8110F1", "10", ""); m2.Niega = 0x12; m2.Cargar("1800FF00=00 1A80=353532363033343520202049415737474648573230310033313342423135202020200000374746364420CD851F8C522020202020202020202020160318 1A82=FFFFFFFFFFFF 1A83=FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF 1A90=FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF 1A91=3535323630333435202020 1A92=4941573747464857323031 1A93=00 1A94=3331334242313520202020 1A95=0000 1A96=374746364420 1A97=CD851F8C52 1A98=20202020202020202020 1A99=20160318 1A9E=010132385F303620202014500002 2101=00 2108=00 2109=0000 210A=0000 210B=00 210C=00000A 2126=00000000 2130=0000 2131=03E7 2132=0062 2133=007F 2134=00A4 2145=001F 2146=001B 215D=7689 2192=4941573747464857323031 2194=3331334242313520202020 2196=374746364420");
+                        m2 = a.Modulo("7B0:85", "7C3:F1", ""); m2.Niega = 0x12; m2.DesdeCero = m2.Cerrada = m2.SeDuerme = true; m2.Cargar("1800FF00=00 1A80=3532303439333230202020353036313438333030303100303430303030323039343001403030303030303283D08A645345524945303030303020160405 1A91=3532303439333230202020 1A92=3530363134383330303031 1A93=00 1A94=3034303030303230393430 1A95=0140 1A96=303030303030 1A97=3283D08A64 1A98=5345524945303030303030 1A99=20160405 210B=00 210C=000000 2123=3334313936303030323738434B503A313120202020201604222B0000040900000485044006F400568000000006010A004082210011003000000000000000C205000504000000000010000000 2124=09 2125=000000 2126=20FFFFFF 2127=14 2128=49 2129=01 212A=000000000000000000 212B=01 212C=08 212D=20180120 212E=F62F 2130=0000 2131=0000 2132=0081 2133=0014 2134=0042 2138=00D8 2139=C316 213B=0006 213C=01 213D=0005 2182=202020202020 2183=00000000 2190=2020202020202020202020202020202020"); m2.Km("2121", 3, 156635);
+                        m2 = a.Modulo("7B0:04", "7C0:F1", ""); m2.Niega = 0x12; m2.DesdeCero = m2.Cerrada = m2.SeDuerme = true; m2.Cargar("1800FF00=03901561D72660900562 1A80=35323034393331332020204243333236472E3035303005303434343431363632303005223030303030303E07860DAD434B503A31312020202020160422 1A91=3532303439333133202020 1A92=4243333236472E30353030 1A93=05 1A94=3034343434313636323030 1A95=0522 1A96=303030303030 1A97=3E07860DAD 1A98=434B503A313120202020 1A99=20160422 210B=00 2123=3334313936303030323738434B503A313120202020201604222B0000040900000485044006F400568000000006010A004082210011003000000000000000C205000504000000000010000000 2126=1B 2127=00000000000000000000000000000000000000000000000000 212A=000000000000000000 212B=000000000000000000000000000000000000000000000000000000000000000000 212D=00 2130=21 2131=43 2132=18 2133=00 2134=00 2135=05 2136=00 2139=01 213A=4E 213B=15 213C=00 213E=00 2182=202020202020 2190=2020202020202020202020202020202020 21A1=0400002B0400002B000000010000000100000000 21A2=0400002B040000090400002B0400000904000009 21AA=0400002B04000009000000290000000900000009 21C0=00 21C1=0000 21C2=0000 21C3=0000 21C7=56");
+                    }
+                    else
+                    {
                     a.Modulo("8110F1", "10", "").Km("2103", 3, 1566205).Km("210B", 1, 1).Km("210C", 3, 0).Datos["1A80"] = Encoding.ASCII.GetBytes("55253000  IAW10GF.313BB15 ");
                     m2 = a.Modulo("7B0:85", "7C3:F1", "").Km("2121", 3, 156635); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51959000  "); m2.Callada = m2.DesdeCero = true;
                     m2 = a.Modulo("7B0:04", "7C0:F1", ""); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51960000  "); m2.Datos["2123"] = B(1, 2, 3, 4); m2.DesdeCero = true; m2.Datos["1800FF00"] = B(2, 0x15, 0x01, 0x60, 0x91, 0x23, 0x20);
+                    }
                     a.Manda("50", "281", 50, delegate(string x, int n) { return x == "marcha" ? B(0x00, 0x01, 0x80, 0x45, 0x03, 0x07, 0x25, 0x00) : B(0x00, 0x81, 0x90, 0x44, 0, 0, 0, 0); });
                     a.Manda("50", "380", 250, delegate(string x, int n) { return B((x == "manofreno" ? 0x00 : 0x20) | (x == "luces" || x == "altas" ? 0x08 : 0), x == "puerta" ? 0x44 : 0x40, x == "marcha" ? 0x40 : 0x48, 0, 0, 0x1B, 0x0B, 0); });
                     a.Manda("50", "180", 250, delegate(string x, int n) { return B(x == "freno" || x == "manofreno" ? 0x80 : 0, x == "luces" ? 0x68 : x == "altas" ? 0x78 : 0, x == "giro" && n % 3 == 0 ? 0x40 : 0, 0, 0x08, 0); });
@@ -588,6 +602,8 @@ namespace McKayCarScan
         bool Reciente() { return NecesitaSilencio > 0 && (DateTime.UtcNow - hablaron).TotalMilliseconds < NecesitaSilencio; }
         bool pb50;
 
+        static bool Dormida(ModuloVirtual m) { if ((DateTime.UtcNow - m.Hablo).TotalSeconds >= 5) m.Cerrada = true; return m.Cerrada; }
+
         string ContestarModulo(byte[] p)
         {
             string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
@@ -611,6 +627,7 @@ namespace McKayCarScan
                 else if (m.Datos.ContainsKey(c)) { r = Unir(Elm.Sub(p, 0, Math.Min(2, p.Length)), m.Datos[c]); r[0] += 0x40; }
                 else r = B(0x7F, p[0], p[0] == 0x21 ? 0x12 : 0x11);
             }
+            else if (m.SeDuerme && Dormida(m) && c != "1081") return solos + "NO DATA\r\r>";
             else if (c == "1081") { m.Aperturas++; if (m.SeNiega) r = B(0x7F, 0x10, 0x12); else { m.Cerrada = false; r = B(0x50, 0x81); } }
             else if (m.Cerrada) return solos + "NO DATA\r\r>";
             else if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
@@ -623,7 +640,8 @@ namespace McKayCarScan
                 r = l.ToArray();
             }
             else if (m.Callada) return solos + "NO DATA\r\r>";
-            else r = B(0x7F, p[0], p[0] == 0x19 ? 0x11 : 0x31);
+            else r = B(0x7F, p[0], p[0] == 0x19 ? 0x11 : m.Niega > 0 ? m.Niega : 0x31);
+            m.Hablo = DateTime.UtcNow;
             if (!EsCan)
             {
                 // Línea vieja, hablándole a ella sola: 80 más la cantidad, para quién, de quién, los datos y la suma. Si son muchos, la cantidad va aparte

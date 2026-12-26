@@ -16,7 +16,7 @@ namespace McKayCarScan
     {
         public string Familia, Tipo, Pide, Contesta, Certeza, Fuentes;
         public int Autos;            // modelos y años de autos reales que contestaron ahí
-        public string Id { get { return "computadora:" + Familia + ":" + Tipo; } }
+        public string Id { get { return "computadora:" + Familia + ":" + Tipo + (Pide.StartsWith("7B0:", StringComparison.Ordinal) ? ":50" : ""); } }
     }
 
     // Dónde guarda los km
@@ -99,9 +99,14 @@ namespace McKayCarScan
         static double Numero(string s) { double n; double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out n); return n; }
 
         public static List<DireccionModulo> De(string familia) { return direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia; }); }
+        // El tablero y la carrocería de los Fiat con el motor en la línea vieja (Palio, Siena, Punto): contestan por los contactos 6 y 14, a 50. Van aparte de las demás
+        // porque se les habla solo si esa red se oyó a esa velocidad. Contestaron en un Palio 2017 (26/12/2026), y son las mismas direcciones que da PSA-RE para el Ducato
+        public static readonly DireccionModulo[] Linea50 = {
+            new DireccionModulo { Familia = "fiat", Tipo = "tablero", Pide = "7B0:85", Contesta = "7C3:F1", Certeza = "probable", Fuentes = "lecturas psa-re", Autos = 1 },
+            new DireccionModulo { Familia = "fiat", Tipo = "carroceria", Pide = "7B0:04", Contesta = "7C0:F1", Certeza = "probable", Fuentes = "lecturas psa-re", Autos = 1 } };
         public static List<DatoKm> KmDe(string familia) { return kms.FindAll(delegate(DatoKm d) { return d.Familia == familia; }); }
         public static DatoKm KmPorId(string id) { return kms.Find(delegate(DatoKm d) { return d.Id == id; }); }
-        public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }); }
+        public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }) ?? Array.Find(Linea50, delegate(DireccionModulo d) { return d.Id == id; }); }
 
         // Peugeot y Citroën de los últimos años: el resto de las computadoras va por los contactos 3 y 8 del enchufe, y los adaptadores comunes usan el 6 y el 14
         // El motor, la caja, el ABS y la dirección, en cambio, están en la red que sale por el 6 y el 14 (ver LectorModulos.EsKwp)
@@ -225,6 +230,7 @@ namespace McKayCarScan
         public bool Fallo;           // no se pudo leer por un problema de la conexión (no porque el auto no la tenga)
         public bool Contesto { get { return Estado == "ok" || Estado == "nosesabe"; } }
         public bool Kwp;             // contestó en el idioma más viejo de Peugeot y Citroën
+        public string Nota = "";      // algo más que dijo de sí misma: cuándo la programaron
         public bool FaltoSaludo;     // no contestó, y no se la saludó porque el motor no estaba apagado
         public List<ErrorModulo> Errores = new List<ErrorModulo>();
     }
@@ -368,6 +374,22 @@ namespace McKayCarScan
             Abierta = r != null; if (r != null) Presentacion = BitConverter.ToString(r.Datos).Replace("-", " ");
             return Abierta || elm.UltimaNegada;
         }
+
+        // Lee una de esas dos: sus errores (18 00 FF 00) y cuándo la programaron (1A 99, año, mes y día). Se entra con el motor apagado, y después de haber oído la red de 50
+        public ModuloLeido Leer50(DireccionModulo d)
+        {
+            var r = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id };
+            if (!PasarALinea50() || !Entrar(d.Pide, d.Contesta)) { r.Fallo = !AdaptadorNoPuede; r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se le pudo preguntar: el adaptador no contestó bien."; return r; }
+            if (!AbrirCharla("1A80", d.Tipo == "tablero" ? "2121" : "2123")) { r.Estado = "nocontesta"; r.Detalle = "No contesta: puede que este auto hable de otra forma."; return r; }
+            r.Kwp = true; r.Estado = "nosesabe"; bool igual, negada, mal;
+            DateTime f; var x = Dato("1A99", d.Contesta, out igual); if (igual && FechaBcd(x, out f)) r.Nota = "Programada el " + f.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            var l = LeerErrores(d.Contesta, "1800FF00", out negada, out mal);
+            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
+            else { r.Fallo = mal && !negada; r.Detalle = r.Fallo ? "Contesta, pero los errores no llegaron bien." : "Contesta, pero la app todavía no sabe leerle los errores."; }
+            return r;
+        }
+        // 20 16 04 05: 5 de abril de 2016
+        public static bool FechaBcd(byte[] d, out DateTime f) { f = DateTime.MinValue; return d != null && d.Length == 4 && DateTime.TryParseExact(BitConverter.ToString(d).Replace("-", ""), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out f) && f.Year >= 1995 && f.Year <= DateTime.Now.Year; }
 
         void Recordar() { if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; } obd.AdaptadorSucio = true; }
 
@@ -637,7 +659,7 @@ namespace McKayCarScan
                 Dato("2180", d.Contesta, out igual);      // el número de pieza: queda en el archivo de la lectura
             }
             r.Kwp = true; r.Estado = "nosesabe"; if (!errores) return true;
-            var l = LeerErrores(d.Contesta, true, out negada, out mal);
+            var l = LeerErrores(d.Contesta, "17FF00", out negada, out mal);
             if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
             else { r.Fallo = !negada; r.Detalle = negada ? "Contesta, pero la app todavía no sabe leerle los errores." : "Contesta, pero los errores no llegaron bien."; }
             return true;
@@ -670,15 +692,16 @@ namespace McKayCarScan
         }
 
         // null: no se pudieron leer. Se leen dos veces y quedan los que salieron iguales
-        public List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal) { return LeerErrores(contesta, false, out negada, out mal); }
-        List<ErrorModulo> LeerErrores(string contesta, bool kwp, out bool negada, out bool mal)
+        public List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal) { return LeerErrores(contesta, "", out negada, out mal); }
+        // viejo: con qué se le piden en el idioma viejo (17 FF 00 en Peugeot y Citroën, 18 00 FF 00 en Fiat). Vacío: como dice la norma nueva
+        List<ErrorModulo> LeerErrores(string contesta, string viejo, out bool negada, out bool mal)
         {
             negada = false; mal = false;
             List<ErrorModulo> a = null;
             for (int i = 0; i < 4; i++)
             {
                 bool n, m;
-                var b = kwp ? ListaKwp(contesta, out n, out m) : Lista(contesta, out n, out m);
+                var b = viejo.Length > 0 ? ListaKwp(contesta, viejo, out n, out m) : Lista(contesta, out n, out m);
                 negada |= n; mal |= m;
                 if (b == null) { if (n) return null; if (!m && a == null && i >= 1) return null; continue; }
                 if (a != null && Mismos(a, b)) return b;
@@ -695,21 +718,23 @@ namespace McKayCarScan
             return true;
         }
 
-        // 57 <cuántos> y de a tres: código (2) y estado. Qué quiere decir cada estado no está publicado: se dice nada más que quedó guardado, y el número va en el archivo de la lectura
+        // 57 (o 58) <cuántos> y de a tres: código (2) y estado. En el 57, Qué quiere decir cada estado no está publicado: se dice nada más que quedó guardado, y el número va en el archivo de la lectura
         public static List<ErrorModulo> ErroresKwp(byte[] d)
         {
-            if (d.Length < 2 || d[0] != 0x57 || d.Length != 2 + 3 * d[1]) return null;
+            if (d.Length < 2 || (d[0] != 0x57 && d[0] != 0x58) || d.Length != 2 + 3 * d[1]) return null;
             var l = new List<ErrorModulo>();
             for (int i = 2; i + 2 < d.Length; i += 3)
             {
                 string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c == null) continue;
-                var e = new ErrorModulo { Codigo = c, Estado = 0x08 }; if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
+                // En el 18 (ISO 14230-3) los bits 5 y 6 dicen si está pasando (11), si quedó guardado (01) o si todavía no es seguro (10). En el Palio, la luz de patente quemada vino con 11
+                int cuando = d[0] == 0x58 ? d[i + 2] >> 5 & 3 : 1;
+                var e = new ErrorModulo { Codigo = c, Estado = cuando == 3 ? 0x09 : cuando == 2 ? 0x04 : 0x08 }; if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
             }
             return l;
         }
-        List<ErrorModulo> ListaKwp(string contesta, out bool negada, out bool mal)
+        List<ErrorModulo> ListaKwp(string contesta, string pedido, out bool negada, out bool mal)
         {
-            var ms = Pedir("17FF00", contesta); negada = ms.Count == 0 && elm.UltimaNegada; mal = elm.UltimaDanada || (ms.Count == 0 && elm.UltimaLectura == Lectura.Fallo);
+            var ms = Pedir(pedido, contesta); negada = ms.Count == 0 && elm.UltimaNegada; mal = elm.UltimaDanada || (ms.Count == 0 && elm.UltimaLectura == Lectura.Fallo);
             foreach (var m in ms) { var l = m.Danado || elm.UltimaDanada ? null : ErroresKwp(m.Datos); if (l == null) mal = true; else return l; }
             return null;
         }

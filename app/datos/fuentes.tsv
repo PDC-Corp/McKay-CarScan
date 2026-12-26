@@ -27,3 +27,4 @@ fiatforum	Fiat Forum, hilo 127308	https://www.fiatforum.com/threads/127308/		202
 multiecuscan	Multiecuscan	https://www.multiecuscan.net		2026-12-25		Programa para Fiat. En su foro se ve que al motor de un Palio 1.4 de 2010 se le pueden leer los km.
 ediabaslib	ediabaslib	https://github.com/uholeschak/ediabaslib	973116e	2026-12-25	GPL-3.0	Programa abierto para BMW y Volkswagen. Muestra cómo viene el detalle de cada falla y trae dos respuestas de una Touran de 2011.
 odis	ODIS project explorer	https://github.com/kartoffelpflanze/ODIS-project-explorer	1ae2465	2026-10-25		Explica cómo guardan cada falla las computadoras de Volkswagen. Se tomó solo el dato.
+lecturas	Lecturas hechas con esta app	https://github.com/PDC-Corp/McKay-CarScan/tree/main/aprendido		2026-12-26	CC0 1.0	Lo que contestaron autos de verdad, con alguien mirando el tablero al mismo tiempo.
