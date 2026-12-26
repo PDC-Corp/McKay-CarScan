@@ -420,5 +420,6 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **`Holograma.cs`:** la misma imagen del modelo, teñida en el momento. No se guarda ningún archivo nuevo de imagen.
   - **`herramientas/laboratorio`:** hacerle preguntas a una copia desde afuera de la app.
   - **Pruebas (`ci/PruebaCopia.cs`):** una grabación escrita a mano con los cinco casos, la lista de preguntas, copiar cuatro autos de prueba, cortar y seguir, batería baja, comparar, compartir y qué salió por el cable.
+  - **La prueba completa pasó en Windows** (`6395804`, 26/12). Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo con un auto de verdad:** la copia entera de un tirón. Las tres partes por separado ya anduvieron en el Palio.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
