@@ -248,8 +248,8 @@ namespace McKayCarScan
     {
         readonly List<string> nuevos = new List<string>(); int total;
         public volatile string Haciendo = "", Dice = "", Pide = "", Carpeta = "", Corte = "";      // Pide: algo que tiene que hacer la persona, y avisar con «Listo»
-        public volatile string Dibujo = "", Contesto = "", Etapa = "", Llave = "";                 // Dibujo: el del paso · Contesto: lo que eligió · Llave: apagada, contacto o marcha
-        public volatile bool Sola, Soltar;          // Sola: la app se da cuenta sin que toque «Listo» · Soltar: el dibujo de dejar de hacerlo
+        public volatile string Dicho = "", Dibujo = "", Contesto = "", Etapa = "", Llave = "";                 // Dicho: lo último que dijo Claude sin pedir nada · Dibujo: el del paso · Contesto: lo que eligió · Llave: apagada, contacto o marcha
+        public volatile bool Sola, Soltar, Libre;   // Sola: la app se da cuenta sin que toque «Listo» · Soltar: el dibujo de dejar de hacerlo · Libre: la respuesta se escribe
         public volatile int Paso, De;
         public string[] Opciones = new string[0];
         public DateTime Empezo = DateTime.UtcNow, Contestada = DateTime.MinValue;      // cuándo salió la última respuesta
@@ -272,7 +272,7 @@ namespace McKayCarScan
             var r = new List<MensajePuente>(); lock (charla) { for (int i = sinLeer; i < charla.Count; i++) if (charla[i].Quien == "Vos") r.Add(charla[i]); if (yaLoLee) sinLeer = charla.Count; }
             return r;
         }
-        public void Pedir(string texto, string dibujo, bool soltar, bool sola, string[] opciones) { Dibujo = dibujo ?? ""; Soltar = soltar; Sola = sola; Opciones = opciones ?? new string[0]; Contesto = ""; Pide = texto; Vuelta++; }
+        public void Pedir(string texto, string dibujo, bool soltar, bool sola, string[] opciones) { Dibujo = dibujo ?? ""; Soltar = soltar; Sola = sola; Opciones = opciones ?? new string[0]; Libre = opciones != null && opciones.Length == 0; Contesto = ""; Dicho = ""; Pide = texto; Vuelta++; }
         public void Contestar(string que) { Contesto = que; Pide = ""; Vuelta++; }
         public volatile int Hechas, Respuestas, Minutos;
         public volatile bool Trabajando, Prendido;
@@ -416,7 +416,7 @@ namespace McKayCarScan
         bool EsperarContacto()
         {
             if (Llave() >= 0) return true;
-            string p = Estado.Pide, d = Estado.Dibujo; bool s = Estado.Soltar, so = Estado.Sola; var o = Estado.Opciones;
+            string p = Estado.Pide, d = Estado.Dibujo; bool s = Estado.Soltar, so = Estado.Sola; var o = Estado.Libre || Estado.Opciones.Length > 0 ? Estado.Opciones : null;
             Estado.Hablar("App", "El auto dejó de contestar: parece que se cortó el contacto. Girá la llave hasta contacto, sin arrancar, y sigue solo.");
             Estado.Pedir("Girá la llave hasta contacto, sin arrancar. La app sigue sola.", "contacto", false, true, null); Ver("Esperando que vuelva el contacto...", 0);
             var hasta = DateTime.UtcNow.AddMinutes(5); bool volvio = false; int seguidas = 0;
@@ -649,7 +649,7 @@ namespace McKayCarScan
                 case "km": km = o.Km; R("K", km.ToString("0", Inv), "se busca ese número en todo lo que conteste"); return;
                 case "nota": R("N", o.Texto); return;
                 case "terminar": if (noSeOyo) { R("N", "por estos contactos no se oye nada: no tiene sentido seguir"); throw new Terminado(); } return;
-                case "decir": Estado.Dice = o.Texto; Estado.Hablar("Claude", o.Texto); R("N", "se le dijo a la persona: " + o.Texto); return;
+                case "decir": Estado.Dice = Estado.Dicho = o.Texto; Estado.Hablar("Claude", o.Texto); R("N", "se le dijo a la persona: " + o.Texto); return;
                 case "listo": Listo(o, va, de); return;
                 case "preguntar": Preguntar(o, va, de); return;
                 case "probar": Probar(o, va, de); return;
@@ -958,7 +958,7 @@ namespace McKayCarScan
         public void PuenteEscribir(string texto)
         {
             texto = (texto ?? "").Trim(); if (texto.Length == 0) return; if (texto.Length > 500) texto = texto.Substring(0, 500);
-            var st = Puente; if (st.Pide.Length > 0 && !st.Sola && st.Opciones.Length == 0 && st.Dibujo.Length == 0) { st.Contestar(texto); return; }
+            var st = Puente; if (st.Pide.Length > 0 && st.Libre) { st.Contestar(texto); return; }
             st.Hablar("Vos", texto); Registrador.Nota("PUENTE: escribió la persona");
         }
 
