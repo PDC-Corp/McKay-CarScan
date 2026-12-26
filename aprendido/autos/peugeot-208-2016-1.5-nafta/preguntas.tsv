@@ -1,27 +1,27 @@
 ﻿a_quien	contesta	pregunta	como	respuesta	que_es	estado	distintas	primera	ultima
-motor	7E8	0100	si	4100BE3EF811	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0101	si	410100076100	luz de falla, cuántos errores y autochequeos	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0103	si	41030200	cómo regula la mezcla	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0104	si	410453	Carga del motor	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0105	si	410550	Temperatura del refrigerante	confirmado (norma)	2	2026-12-24	2026-12-24
-motor	7E8	0106	si	410676	Ajuste de combustible corto (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-24
-motor	7E8	0107	si	41079D	Ajuste de combustible largo (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-24
-motor	7E8	010B	si	410B23	Presión del múltiple de admisión (MAP)	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	010C	si	410C0FF0	Vueltas del motor (RPM)	confirmado (norma)	2	2026-12-24	2026-12-24
-motor	7E8	010D	si	410D00	Velocidad	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	010E	si	410E92	Avance del encendido	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	010F	si	410F45	Temperatura del aire de admisión	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0111	si	411124	Posición de la mariposa	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0112	si	411204	aire secundario	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0113	si	411303	qué sondas lambda tiene	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0114	si	4114A077	sonda lambda 1	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0115	si	41155BFF	sonda lambda 2	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	011C	si	411C06	qué norma cumple	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0120	si	412080000000	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0121	si	41210000	Km recorridos con la luz de falla prendida	confirmado (norma)	1	2026-12-24	2026-12-24
-motor		01A6	nada		Odómetro (km del auto)	confirmado (norma)	0	2026-12-24	2026-12-24
+motor	7E8	0100	si	4100BE3EF811	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0101	si	410100076100	luz de falla, cuántos errores y autochequeos	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0103	si	41030100	cómo regula la mezcla	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0104	si	4104FF	Carga del motor	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0105	si	410554	Temperatura del refrigerante	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0106	si	410680	Ajuste de combustible corto (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0107	si	410700	Ajuste de combustible largo (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	010B	si	410B64	Presión del múltiple de admisión (MAP)	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	010C	si	410C0000	Vueltas del motor (RPM)	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	010D	si	410D00	Velocidad	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	010E	si	410E00	Avance del encendido	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	010F	si	410F46	Temperatura del aire de admisión	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0111	si	41111C	Posición de la mariposa	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0112	si	411204	aire secundario	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0113	si	411303	qué sondas lambda tiene	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0114	si	41145A80	sonda lambda 1	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0115	si	41155AFF	sonda lambda 2	confirmado (norma)	3	2026-12-24	2026-12-25
+motor	7E8	011C	si	411C06	qué norma cumple	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0120	si	412080000000	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0121	si	41210000	Km recorridos con la luz de falla prendida	confirmado (norma)	1	2026-12-24	2026-12-25
+motor		01A6	nada		Odómetro (km del auto)	confirmado (norma)	0	2026-12-24	2026-12-25
 motor	7E8	020000	si	4200007E380000	foto de la falla: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	020200	si	4202000000	foto de la falla: código que la provocó	confirmado (norma)	1	2026-12-24	2026-12-24
+motor	7E8	020200	si	4202000000	foto de la falla: código que la provocó	confirmado (norma)	1	2026-12-24	2026-12-25
 motor		020300	nada		foto de la falla: cómo regula la mezcla	confirmado (norma)	0	2026-12-24	2026-12-24
 motor		020400	nada		foto de la falla: Carga del motor	confirmado (norma)	0	2026-12-24	2026-12-24
 motor		020500	nada		foto de la falla: Temperatura del refrigerante	confirmado (norma)	0	2026-12-24	2026-12-24
@@ -30,46 +30,46 @@ motor		020700	nada		foto de la falla: Ajuste de combustible largo (banco 1)	conf
 motor		020B00	nada		foto de la falla: Presión del múltiple de admisión (MAP)	confirmado (norma)	0	2026-12-24	2026-12-24
 motor		020C00	nada		foto de la falla: Vueltas del motor (RPM)	confirmado (norma)	0	2026-12-24	2026-12-24
 motor		020D00	nada		foto de la falla: Velocidad	confirmado (norma)	0	2026-12-24	2026-12-24
-motor	7E8	03	si	4300	errores guardados	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0600	si	4600C0000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0601	si	4601010B02280000FFFF01020B01F20000FFFF01070B00270000FFFF01080B04070000FFFF01510C0007000001D601530C00000000000001540C000000000000	autochequeos: 01	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0602	si	4602010B02280000FFFF02020B01DF0000FFFF02070B00220000FFFF02080B03570000FFFF02520C004C000001D602530C00000000000002540C000000000000	autochequeos: 02	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0620	si	462080000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0621	si	462181036FFC00008FA0	autochequeos: 21	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0640	si	4640C0000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0641	si	4641A10B015A015F030D	autochequeos: 41	confirmado (norma)	2	2026-12-24	2026-12-24
-motor	7E8	0642	si	4642A10B0317015F0289	autochequeos: 42	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0660	si	466000000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0680	si	468080000000	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0681	si	4681AAB000000000000081BAAAF1C880007FFF	autochequeos: 81	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	07	si	4700	errores pendientes	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0900	si	490054000000	lista	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0902	si	490201393336434C59465A304730303030303030	chasis	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0904	si	49040139383033313430373939000000000000	programa del motor	confirmado (norma)	1	2026-12-24	2026-12-24
-motor	7E8	0906	si	49060138C90000	control del programa	confirmado (norma)	1	2026-12-24	2026-12-24
-motor		0A	nada		errores permanentes	confirmado (norma)	0	2026-12-24	2026-12-24
-6A8		22D49C	nada		km (motor), según la tabla de la app	a probar	0	2026-12-24	2026-12-24
-6A9		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6A9		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6A9		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-24
-6A9		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-24
-6A9		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-24
-6AD		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6AD		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6AD		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-24
-6AD		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-24
-6AD		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-24
-6B5		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6B5		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-6B5		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-24
-6B5		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-24
-6B5		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-24
-752		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-752		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-752		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-24
-752		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-24
-752		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-24
-7E0		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-24
-7E0		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-24
-7E0		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-24
-7E0		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-24
+motor	7E8	03	si	4300	errores guardados	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0600	si	4600C0000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0601	si	4601010B02280000FFFF01020B01F20000FFFF01070B002C0000FFFF01080B03E50000FFFF01510C0003000001D601530C00000000000001540C000000000000	autochequeos: 01	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0602	si	4602010B02280000FFFF02020B01DF0000FFFF02070B005C0000FFFF02080B03210000FFFF02520C004A000001D602530C00000000000002540C000000000000	autochequeos: 02	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0620	si	462080000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0621	si	462181036FFC00008FA0	autochequeos: 21	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0640	si	4640C0000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0641	si	4641A10B031B015F030D	autochequeos: 41	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0642	si	4642A10B0317015F0289	autochequeos: 42	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0660	si	466000000001	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0680	si	468080000000	autochequeos: lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0681	si	4681AAB000000000000081BAAAF1C880007FFF	autochequeos: 81	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	07	si	4700	errores pendientes	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0900	si	490054000000	lista	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0902	si	490201393336434C59465A304730303030303030	chasis	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0904	si	49040139383033313430373939000000000000	programa del motor	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0906	si	49060138C90000	control del programa	confirmado (norma)	1	2026-12-24	2026-12-25
+motor		0A	nada		errores permanentes	confirmado (norma)	0	2026-12-24	2026-12-25
+6A8		22D49C	nada		km (motor), según la tabla de la app	a probar	0	2026-12-24	2026-12-25
+6A9		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6A9		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6A9		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
+6A9		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
+6A9		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+6AD		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6AD		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6AD		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
+6AD		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
+6AD		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+6B5		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6B5		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+6B5		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
+6B5		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
+6B5		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+752		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+752		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+752		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
+752		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
+752		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+7E0		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
+7E0		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
+7E0		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
+7E0		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25

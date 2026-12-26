@@ -352,5 +352,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Lo aprendido (`aprendido/`, `herramientas/puente/aprender.py`):** una carpeta por auto con cada pregunta, su respuesta, qué es y qué tan seguro. Empieza con el 208 y el Palio. El programa no guarda nada si ve un chasis entero.
   - **El chasis en los archivos:** ahora se tapa también si aparece en un dato que no es el del chasis (`Registrador.TaparEnCualquierDato`, `Chasis.TaparDatos`).
   - **Pruebas (`ci/PruebaPuente.cs`):** lo prohibido escrito de muchas formas, miles de pedidos al azar corridos contra autos virtuales mirando qué sale por el cable, el auto andando, la batería baja, el airbag, las listas y la carpeta entera.
-  - **Falta:** probarlo con un auto de verdad, y ver si desde el chat se llega a la carpeta en la compu de Juan.
+  - **Desde el chat se llega a la carpeta de la compu de Juan** (25/12, 21:07): se puede leer y escribir. Falta usarlo con un auto de verdad.
+  - **Prueba completa en Windows:** todas pasaron (25/12, 21:03, commit `7134425`). Después cambió un renglón de `McKayCarScan.ps1`. Mergeado a `main` por orden de Juan (PR 3, `819ed21`). Sin publicar.
+  - **Errores que mostró la primera escucha de un 208 real (0.19.0), sin corregir todavía:** (1) el mensaje 592 trae `FE`, que es «no lo sé», y la app mostró 254 % de batería y 97 °C: en `mensajes.tsv` solo figura `FF` como vacío. (2) «El motor pide prender la luz de falla» (488) sale como aviso con el contacto puesto y el motor apagado, que es cuando se prenden todas las luces: no hay que avisar si el motor está apagado.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

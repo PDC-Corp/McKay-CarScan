@@ -97,10 +97,11 @@ def leer_lectura(texto):
     for l in texto.replace('\r\n','\n').split('\n'):
         m=re.match(r'# Guardado: (\d{4}-\d\d-\d\d)',l) or re.match(r'# \| Fecha: (\d{4}-\d\d-\d\d)',l)
         if m: fecha=m[1]
-        m=re.match(r'\s+[\d.]+\s+([<>])\s{1,3}(.*)$',l)
+        m=re.match(r'\s+[\d.]+\s+([<>])!?\s{1,3}(.*)$',l)
         if not m: continue
         x=m[2].replace('\\r','\r').replace('\\n','\n')
-        if m[1]=='>': cerrar(); cmd=x.strip()
+        if m[1]=='>':
+            if x.strip(): cerrar(); cmd=x.strip()      # un espacio solo frena la escucha: lo que sigue es de lo mismo
         else: buf.append(x)
     cerrar(); return fecha,preg,{k:resumir(v) for k,v in esc.items()},{}
 def resumir(v):
@@ -135,6 +136,14 @@ def tablas_km():
     for x in filas:
         if len(x)>5: r[(x[0],x[2],x[4])]=x[1]
     return r
+def tabla_red():
+    r={}
+    with open(os.path.join(RAIZ,'app','datos','mensajes.tsv'),encoding='utf-8-sig') as f:
+        for l in f:
+            x=l.rstrip('\n').split('\t')
+            if len(x)>15 and not l.startswith('#') and x[15] not in r.setdefault((x[0],x[1],x[2]),[]): r[(x[0],x[1],x[2])].append(x[15])
+    return r
+RED=tabla_red()
 PIDS=norma(); PIDS.update({'01':'luz de falla, cuántos errores y autochequeos','03':'cómo regula la mezcla','12':'aire secundario','13':'qué sondas lambda tiene','14':'sonda lambda 1','15':'sonda lambda 2','1C':'qué norma cumple','1D':'qué sondas lambda tiene','1F':PIDS.get('1F','tiempo desde que arrancó'),'41':'autochequeos de este viaje','51':'combustible'}); KMS=tablas_km()
 def que_es(familia,a,p):
     s=p[:2]
@@ -179,6 +188,7 @@ def juntar(dir_,familia,lecturas):
             x=E.get((red,i)) or dict(linea=red,mensaje=i,que_es='',estado='')
             if familia=='psa' and i=='4B2': v=v[:2]+['','']+v[4:]; x['que_es']='final del chasis (no se guarda)'; x['estado']='confirmado'
             x.update(veces=v[0],bytes=v[1],primero=tapar(v[2]),ultimo=tapar(v[3]),distintos=max(v[4],int(x.get('distintos') or 0)),bits_que_cambian=sumar(v[5],x.get('bits_que_cambian','')),visto=fecha); E[(red,i)]=x
+            if not x['que_es'] and (red,i) not in que and (familia,red,i) in RED: x['que_es']=', '.join(RED[(familia,red,i)]); x['estado']='a probar'
             if not x['que_es'] and (red,i) in que: x['que_es']=', '.join(sorted({q for q,_ in que[(red,i)]})); x['estado']='a probar' if any(c!='confirmado' for _,c in que[(red,i)]) else 'confirmado'
     orden=lambda x:(x['a_quien']!='motor',x['a_quien'],x['pregunta'],x['contesta'])
     guardar(rp,tsv(PREG,sorted(P.values(),key=orden)))
@@ -197,7 +207,9 @@ def resumen(dir_):
         s.append(f"| {'todas a la vez' if q=='motor' else q} | {', '.join(con) or 'nadie'} | {n('si')} | {n('no')+n('espera')} | {n('nada')+n('mal')} | {', '.join(x['pregunta'] for x in f if x['como']=='rango') or '-'} |")
     raro=[x for x in P if x['como']=='si' and not x['que_es']]; km=[x for x in P if x['como']=='si' and 'km' in x['que_es'].lower() and (x['pregunta']=='01A6' or x['pregunta'][:2] in('1A','21','22'))]
     s+=['',f"- **Contestó y todavía no se sabe qué es:** {len(raro)}"+(': '+', '.join(f"{x['a_quien']} {x['pregunta']}" for x in raro[:25])+(' y más' if len(raro)>25 else '') if raro else '')+'.']
-    s+=[f"- **Con km:** "+(', '.join(f"{x['a_quien']} {x['pregunta']} ({x['estado'] or 'a probar'})" for x in km) if km else 'todavía ninguna')+'.']
+    kr=[x for x in E if re.search(r'\bkm\b',x['que_es'],re.I)]
+    con=[f"{x['a_quien']} {x['pregunta']} ({x['estado'] or 'a probar'})" for x in km]+[f"mensaje {x['mensaje']} de la red ({x['estado'] or 'a probar'})" for x in kr]
+    s+=['- **Con km:** '+(', '.join(con) or 'todavía ninguna')+'.']
     if E: s+=[f"- **Mensajes que se oyen:** {len(E)}. Se sabe qué dicen {sum(bool(x['que_es']) for x in E)}."]
     r=os.path.join(dir_,'auto.md'); t=open(r,encoding='utf-8-sig').read().replace('\r\n','\n') if os.path.exists(r) else f"# {os.path.basename(dir_)}\n\n(Falta escribir qué auto es y qué se aprendió.)\n\n{MARCA[0]}\n{MARCA[1]}\n"
     if MARCA[0] not in t: t=t.rstrip()+f'\n\n{MARCA[0]}\n{MARCA[1]}\n'
