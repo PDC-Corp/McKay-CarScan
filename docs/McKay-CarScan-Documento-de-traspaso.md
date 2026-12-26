@@ -381,5 +381,6 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Adaptador desenchufado (`Obd.Enchufado`, `Sesion.ExigirAdaptador`, `Test-Desenchufado`):** en la lectura del Palio se lo desenchufó, como pedía la app, y después dejaba «Empezar» igual. Ahora se desconecta sola y lo dice.
   - **El archivo de la lectura** tapaba de más: después de pedir el chasis, ponía en cero lo que contestaban estas computadoras (`Chasis.TaparModulo`). Se habrían perdido justo las primeras respuestas.
   - **Rangos:** si las primeras 12 preguntas dan «no acepta esa clase» (11), no sigue.
+  - **La prueba completa pasó en Windows** (`cfe1a5b`, 26/12). Después solo cambió el texto que explica la lista 7. Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo en un auto**, todo. El Citroën C3 virtual contesta así por suposición.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
