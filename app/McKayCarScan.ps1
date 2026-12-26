@@ -1345,14 +1345,14 @@ function New-PasoPuente([int]$N, [string]$Nombre, [string]$Pie, [string]$Como) {
         Letra = $(if ($a) { $Pal.INK } elseif ($h) { $Pal.INK2 } else { $Pal.SOFT }); Peso = $(if ($a) { 'SemiBold' } else { 'Normal' })
     }
 }
-$script:PuFin = $null; $script:PuGuiones = 0; $script:PuLista = $false; $script:PuVio = -1; $script:PuPidio = ''; $script:PuVerVivo = $false; $script:PuVerPegar = $false; $script:PuVerMensaje = $false
+$script:PuFin = $null; $script:PuAMedias = $false; $script:PuGuiones = 0; $script:PuLista = $false; $script:PuVio = -1; $script:PuPidio = ''; $script:PuVerVivo = $false; $script:PuVerPegar = $false; $script:PuVerMensaje = $false
 $script:PuDibujo = New-Object McKayCarScan.DibujoPaso; $ui.bdPuDibujo.Child = $script:PuDibujo; $script:PuDibujo.Margin = '10'
 function Show-Puente {
     $st = $Ses.Puente; $ab = [bool]$script:PuAbierta; $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado); $guardada = $con -and $Ses.Obd.EsRegistro; $puede = $con -and -not $guardada
-    $rv = $script:Revision; $km = if ($rv) { [string]$rv.KmTablero } else { '' }; $fin = if (-not $ab) { $script:PuFin }
+    $rv = $script:Revision; $km = if ($rv) { [string]$rv.KmTablero } else { '' }; $fin = if (-not $ab -and -not $guardada -and $script:PuFin -and (-not $Ses.Obd -or [object]::ReferenceEquals($Ses.Obd, $script:PuFin.De))) { $script:PuFin }      # lo que se terminó vale para ese auto: con otro se empieza de cero
     $ui.txtPuSub.Text = if ($ab) { 'Mirá siempre esta pantalla: todo lo que haya que hacer sale acá. Dejá el auto quieto.' }
         elseif ($guardada) { 'Esto es una lectura guardada. Para preguntarle cosas hay que tener el auto enchufado.' }
-        elseif ($fin) { $fin }
+        elseif ($fin) { $fin.Texto }
         else { 'Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien.' }
     # Los pasos, en orden. El primero que falta queda marcado
     $l = @(
@@ -1361,14 +1361,20 @@ function Show-Puente {
         @($(if ($km) { "El tablero marca $km km" } else { 'Anotar los km del tablero' }), $(if ($km) { '' } else { 'Claude busca ese número en cada computadora.' }), [bool]($puede -and $rv -and $km)),
         @('Empezar y avisarle a Claude', 'Lo que te pida sale acá, con un dibujo.', $false),
         @('Terminar', 'Unos 30 minutos en total.', $false))
-    $ahora = -1; for ($i = 0; $i -lt 4 -and $ahora -lt 0; $i++) { if (-not $l[$i][2]) { $ahora = $i } }
+    # Ya se hizo: los pasos quedan tildados, aunque después se desenchufe. Si se cortó antes, se ve hasta dónde llegó
+    if ($fin) {
+        $l[0] = @('Adaptador conectado', '', $true); $l[1] = @("Auto revisado$(if ($fin.Auto) { ": $($fin.Auto)" })", '', $true)
+        if ($fin.Km) { $l[2] = @("El tablero marcaba $($fin.Km) km", '', $true) } elseif ($km) { $l[2] = @("El tablero marca $km km", '', $true) } else { $l[2] = @('Los km del tablero no se anotaron', '', $true) }
+        $l[3] = @($fin.Hizo, '', $true); $l[4] = if ($fin.Entero) { @("Terminado a las $($fin.Hora)", '', $true) } else { @('Quedó sin terminar', $fin.Falto, $false) }
+    }
+    $ahora = -1; for ($i = 0; $i -lt $(if ($fin) { 5 } else { 4 }) -and $ahora -lt 0; $i++) { if (-not $l[$i][2]) { $ahora = $i } }
     $n = 0; $pasos = @(foreach ($x in $l) { $como = if ($x[2]) { 'hecho' } elseif ($n -eq $ahora) { 'ahora' } else { 'falta' }; $n++; New-PasoPuente $n $x[0] $(if ($x[2]) { '' } else { $x[1] }) $como })
     $ui.icPuPasos.ItemsSource = $pasos[0..2]; $ui.icPuPasos2.ItemsSource = $pasos[3..4]
     $ui.icPuPasos.Visibility = $ui.icPuPasos2.Visibility = if ($ab -or $guardada) { 'Collapsed' } else { 'Visible' }
-    $ui.spPuKm.Visibility = if (-not $ab -and $puede -and $rv -and -not $km) { 'Visible' } else { 'Collapsed' }
+    $ui.spPuKm.Visibility = if (-not $ab -and -not $fin -and $puede -and $rv -and -not $km) { 'Visible' } else { 'Collapsed' }
     $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = if ($script:PuMal) { 'Visible' } else { 'Collapsed' }
     $ui.btnPuConectar.Visibility = if ($con) { 'Collapsed' } else { 'Visible' }
-    $ui.btnPu.Visibility = if ($puede -and -not $ab) { 'Visible' } else { 'Collapsed' }; $ui.btnPu.Content = if ($fin) { 'Empezar de nuevo' } elseif ($rv) { 'Empezar' } else { 'Revisar y empezar' }
+    $ui.btnPu.Visibility = if ($puede -and -not $ab) { 'Visible' } else { 'Collapsed' }; $ui.btnPu.Style = $Win.FindResource($(if ($fin -and $fin.Entero) { 'Btn' } else { 'BtnAcc' })); $ui.btnPu.Content = if ($fin) { if ($fin.Entero) { 'Hacer otra lectura' } else { 'Seguir' } } elseif ($rv) { 'Empezar' } else { 'Revisar y empezar' }
     $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
     $ui.cdPuDice.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }; $ui.gdPuEscribir.Visibility = $ui.txtPuEscribirPie.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
     $ui.txtPuVivoTitulo.Text = if ($ab) { 'Lo que se le va preguntando' } else { 'Lo que se le preguntó' }
@@ -1447,14 +1453,21 @@ function Start-Puente([string]$Comienzo, [string]$Texto) {
     if (-not $script:Revision) { $script:LuegoPuente = @{ Comienzo = $Comienzo; Texto = $Texto }; Show-Pagina 'navRevisar'; Start-Revision; return }
     Stop-Vivo; Save-Datos $false
     $script:PuAbierta = $true; $script:PuPendiente = if ($Texto) { @{ Comienzo = $Comienzo; Texto = $Texto } } else { $null }
-    $script:PuFin = $null; $script:PuLista = [bool]$Texto; $script:PuPidio = ''; $script:PuVerVivo = $script:PuVerPegar = $script:PuVerMensaje = $false; $ui.btnPuVerVivo.Content = 'Ver lo que se le pregunta al auto'; $ui.txtPuEscribir.Text = ''
+    $script:PuFin = $null; $script:PuAMedias = $false; $script:PuLista = [bool]$Texto; $script:PuPidio = ''; $script:PuVerVivo = $script:PuVerPegar = $script:PuVerMensaje = $false; $ui.btnPuVerVivo.Content = 'Ver lo que se le pregunta al auto'; $ui.txtPuEscribir.Text = ''
     $ui.txtPuVivo.Text = ''; $ui.txtPuCopiado.Visibility = 'Collapsed'; $ui.txtPuRespuesta.Visibility = 'Collapsed'; $ui.txtPuPegarMal.Visibility = 'Collapsed'; $ui.btnPuCortar.IsEnabled = $true
     $leeme = ''; try { $leeme = [IO.File]::ReadAllText((Join-Path $AppDir 'datos\puente-leeme.txt')) } catch { }
     Start-Tarea ($Ses.PuenteAbrir($CarpetaPuente, $leeme)) $ui.txtPuPaso $ui.pbPu {
         param($t)
-        $RelojPuente.Stop(); $script:PuAbierta = $false; $script:PuPendiente = $null
+        $RelojPuente.Stop(); $script:PuAbierta = $false; $script:PuPendiente = $null; $aMedias = $script:PuAMedias
         $script:PuMal = if ($t.Error) { $t.Error } else { $Ses.Puente.Corte }; $q = $Ses.Puente.Hechas
-        if ($q) { $script:PuFin = "Terminado: $q $(if ($q -eq 1) { 'pregunta' } else { 'preguntas' }). Quedó todo guardado en esta computadora.$(if (-not $script:PuLista) { ' Volvé al chat de Claude: te cuenta qué encontró.' })" }
+        if ($q) {
+            # Terminó de verdad: no se cortó solo, no quedó una pregunta a medias y, si Claude avisó cuántas etapas eran, se llegó a la última
+            $st = $Ses.Puente; $falta = $st.De -gt 0 -and $st.Paso -lt $st.De; $entero = -not $script:PuMal -and -not $aMedias -and -not $falta; $rv = $script:Revision
+            $script:PuFin = @{ De = $Ses.Obd; Entero = $entero; Hora = (Get-Date).ToString('HH:mm'); Km = $(if ($rv) { [string]$rv.KmTablero } else { '' }); Auto = $(if ($rv -and $rv.Auto.Reconocido) { [string]$rv.Auto.Titulo } else { '' })
+                Hizo = "$(if ($q -eq 1) { '1 pregunta hecha' } else { "$q preguntas hechas" })$(if ($st.De -gt 0 -and -not $falta) { ", las $($st.De) etapas" })"
+                Falto = $(if ($falta) { "Llegó a la etapa $($st.Paso) de $($st.De). Lo que se leyó hasta ahí quedó guardado." } else { 'Lo que se leyó hasta ahí quedó guardado.' })
+                Texto = $(if ($entero) { "Listo, ya está hecho. Quedó todo guardado en esta computadora.$(if (-not $script:PuLista) { ' Volvé al chat de Claude: te cuenta qué encontró.' })" } else { 'Se cortó antes del final. Podés seguir cuando quieras.' }) }
+        }
         Show-Puente
     }
     $RelojPuente.Start(); $ui.pgPuente.ScrollToHome(); Show-Puente
@@ -1468,7 +1481,7 @@ $ui.btnPuMandar.Add_Click({ Send-Escrito }); $ui.txtPuEscribir.Add_KeyDown({ par
 # Los km del tablero, sin tener que ir a «Revisar»
 function Save-KmPuente { $k = $ui.txtPuKm.Text.Trim(); if ($k -notmatch '\d') { [void]$ui.txtPuKm.Focus(); return }; $ui.txtKm.Text = $k; Save-Datos $true; $ui.txtPuKm.Text = ''; Show-Puente }
 $ui.btnPuKm.Add_Click({ Save-KmPuente }); $ui.txtPuKm.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { $e.Handled = $true; Save-KmPuente } })
-$ui.btnPuCortar.Add_Click({ if ($script:Tarea -and $script:PuAbierta) { $script:Tarea.T.Cancelada = $true; $ui.btnPuCortar.IsEnabled = $false } })
+$ui.btnPuCortar.Add_Click({ if ($script:Tarea -and $script:PuAbierta) { $script:PuAMedias = [bool]$Ses.Puente.Trabajando; $script:Tarea.T.Cancelada = $true; $ui.btnPuCortar.IsEnabled = $false } })
 $ui.btnPuListo.Add_Click({ $Ses.Puente.Listo(); Update-PuenteVivo })
 # Lo que hay que pegarle a Claude
 function Get-MensajePuente {
@@ -3532,8 +3545,12 @@ try {
     $ui.txtPuPegar.Text = "```````n? 0104`n``````"; Invoke-Clic $ui.btnPuPegar; $r = Get-Respuesta 'pegado-001.txt'; Test-Que ($r -match '\? \| 0104 \| si' -and $ui.txtPuPegar.Text -eq '' -and $ui.txtPuPegarMal.Visibility -eq 'Collapsed') 'Y las preguntas pegadas a mano también se hacen'
     Invoke-Clic $ui.btnPuRespuesta; Test-Que ($ui.txtPuRespuesta.Visibility -eq 'Visible') "Copiar la respuesta: $($ui.txtPuRespuesta.Text)"
     Show-Pagina 'navKm'; Show-Pagina 'navPuente'; Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; Test-Que (-not $script:PuAbierta -and $ui.btnPu.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Visible' -and $ui.btnRevisar.IsEnabled -and -not $script:PuMal) 'Se corta con un botón, y queda a la vista lo que se preguntó'
+    $x = @($ui.icPuPasos2.ItemsSource); $ui.pgPuente.ScrollToHome(); Save-Captura '35g-sin-terminar'
+    Test-Que ($x[0].VerHecho -eq 'Visible' -and $x[1].VerHecho -eq 'Collapsed' -and $x[1].Nombre -eq 'Quedó sin terminar' -and $x[1].Pie -like 'Llegó a la etapa 2 de 3*' -and $ui.btnPu.Content -eq 'Seguir') "Si se corta antes del final lo dice, y se puede seguir: $($x[1].Pie)"
     foreach ($g in $ui.cbPuLista.ItemsSource) { if ($g.Archivo -like '1-*') { $ui.cbPuLista.SelectedItem = $g } }; Invoke-Clic $ui.btnPuLista; $r = Get-Respuesta '1-conocer-001.txt'; Test-Que ($r -match 'D \| 720 \| 728 \| está' -and $r -match 'I \| Auto: Ford Fiesta 2013') 'Sin internet: la lista preparada se hace sola'
-    Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; $ui.cdPuListas.BringIntoView(); Save-Captura '35f-listas'; Test-Que ([bool]@(Get-ChildItem (Join-Path $CarpetaPuente 'hechos') -Recurse -File).Count) 'Lo de la vez anterior queda guardado aparte'
+    Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; $ui.cdPuListas.BringIntoView(); Save-Captura '35f-listas'; $ui.pgPuente.ScrollToHome(); Wait-Ui 200; Save-Captura '35h-terminado'
+    $x = @($ui.icPuPasos.ItemsSource) + @($ui.icPuPasos2.ItemsSource); Test-Que ($x.Count -eq 5 -and @($x | Where-Object { $_.VerHecho -ne 'Visible' -or $_.VerPie -eq 'Visible' }).Count -eq 0 -and $x[4].Nombre -like 'Terminado a las *' -and $ui.btnPu.Content -eq 'Hacer otra lectura' -and $ui.txtPuSub.Text -like 'Listo, ya está hecho*') "Al terminar quedan los cinco pasos tildados: $(@($x | ForEach-Object { $_.Nombre }) -join ' / ')"
+     Test-Que ([bool]@(Get-ChildItem (Join-Path $CarpetaPuente 'hechos') -Recurse -File).Count) 'Lo de la vez anterior queda guardado aparte'
     [void](Invoke-Revision '' ''); Test-Que ($script:Revision.Auto.Titulo -eq 'Ford Fiesta 2013' -and $script:Revision.Lectura.Corte -eq '') 'Después se puede revisar como siempre'
     # Desenchufaron el adaptador: no deja empezar, lo dice y ofrece conectar
     $Ses.Desconectar(); $Ses.Obd = New-Object McKayCarScan.Obd (New-Object McKayCarScan.CanalSerie 'COM99', 115200); $Ses.Obd.Conectado = $true; Show-Pagina 'navPuente'; $x = $ui.btnPu.Visibility; Invoke-Clic $ui.btnPu; Wait-Ui 200
