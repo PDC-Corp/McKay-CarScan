@@ -1351,7 +1351,7 @@ function Show-Puente {
         @('Revisar el auto', 'Así Claude sabe qué auto es.', [bool]($puede -and $rv)),
         @($(if ($km) { "El tablero marca $km km" } else { 'Anotar los km del tablero' }), $(if ($km) { '' } else { 'Claude busca ese número en cada computadora.' }), [bool]($puede -and $rv -and $km)),
         @('Empezar y avisarle a Claude', 'Lo que te pida sale acá, con un dibujo.', $false),
-        @('Terminar', 'Son unos 30 minutos en total.', $false))
+        @('Terminar', 'Unos 30 minutos en total.', $false))
     $ahora = -1; for ($i = 0; $i -lt 4 -and $ahora -lt 0; $i++) { if (-not $l[$i][2]) { $ahora = $i } }
     $n = 0; $pasos = @(foreach ($x in $l) { $como = if ($x[2]) { 'hecho' } elseif ($n -eq $ahora) { 'ahora' } else { 'falta' }; $n++; New-PasoPuente $n $x[0] $(if ($x[2]) { '' } else { $x[1] }) $como })
     $ui.icPuPasos.ItemsSource = $pasos[0..2]; $ui.icPuPasos2.ItemsSource = $pasos[3..4]

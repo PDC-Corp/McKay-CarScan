@@ -783,7 +783,7 @@ namespace McKayCarScan
                     double mx = 0, my = 0; for (int k = 0; k < xs.Count; k++) { mx += xs[k] / xs.Count; my += ys[k] / xs.Count; }
                     double sxy = 0, sxx = 0, syy = 0; for (int k = 0; k < xs.Count; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) * (xs[k] - mx); syy += (ys[k] - my) * (ys[k] - my); }
                     if (sxx == 0 || syy == 0) continue; double pareja = sxy / Math.Sqrt(sxx * syy), por = sxy / sxx, mas = my - por * mx;
-                    if (Math.Abs(pareja) < 0.985 || (n == 2 && Math.Abs(pareja) <= mejor.Key + 0.0005)) continue;      // con dos bytes tiene que ser mejor que con uno solo
+                    if (Math.Abs(pareja) < 0.985 || (n == 2 && Math.Abs(pareja) <= mejor.Key + 0.0005 && 1 - pareja * pareja >= 0.2 * (1 - mejor.Key * mejor.Key))) continue;      // con dos bytes tiene que ser mejor que con uno solo: errar bastante menos
                     if (Math.Abs(pareja) > mejor.Key) mejor = new KeyValuePair<double, string[]>(Math.Abs(pareja), new[] { id, n == 1 ? "byte " + (i + 1) : "bytes " + (i + 1) + " y " + (i + 2) + (alReves == 1 ? ", al revés" : ""), "×" + por.ToString("0.#####", Inv) + (mas < 0 ? " −" : " +") + Math.Abs(mas).ToString("0.##", Inv), "parecido " + (pareja * 100).ToString("0.0", Inv) + " %" });
                 }
                 if (mejor.Value != null) r.Add(mejor);
