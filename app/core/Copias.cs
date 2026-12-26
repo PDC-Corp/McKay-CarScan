@@ -18,6 +18,7 @@ namespace McKayCarScan
     public class PlanCompu
     {
         public string Tipo = "", AQuien = "", Contesta = "", PorQueNo = "";
+        public bool Vivas;               // se le pregunta solo si ya contestó algo: en esta marca puede estar en varios números
         public bool Puede;               // hay autos que no la tienen: si no contesta, no se cuenta
         public readonly List<string> Pedidos = new List<string>();
         public bool Norma { get { return AQuien == "motor"; } }
@@ -52,7 +53,7 @@ namespace McKayCarScan
                 foreach (var d in ModulosDb.De(familia))
                 {
                     if (d.Tipo == "motor" || d.Pide.IndexOf(':') > 0 && familia != "bmw" && familia != "mini") continue;
-                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Puede = Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
+                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
                     if (d.Tipo != "airbag") foreach (var k in ModulosDb.KmDe(familia)) if (k.Pide == d.Pide && k.Contesta == d.Contesta && k.Pedido.StartsWith("22", StringComparison.Ordinal) && !x.Pedidos.Contains(k.Pedido)) x.Pedidos.Add(k.Pedido);
                     r.Add(x);
                 }
@@ -114,6 +115,7 @@ namespace McKayCarScan
             foreach (var p in plan)
             {
                 if (p.AQuien.Length == 0 || p.Norma != norma) continue;
+                if (p.Vivas) { bool viva = false; foreach (var x in ya.Values) viva |= x.Contesta == p.Contesta && (x.Caso == Caso.Contesto || x.Caso == Caso.DijoQueNo); if (!viva) continue; }
                 var f = p.Pedidos.FindAll(delegate(string q) { Intercambio x; return !ya.TryGetValue(p.Contesta + "|" + q, out x) || !x.Copiada; }); if (f.Count == 0) continue;
                 s.Append("a ").Append(p.AQuien).Append('\n'); var sueltas = new List<string>();
                 for (int i = 0; i < f.Count; )

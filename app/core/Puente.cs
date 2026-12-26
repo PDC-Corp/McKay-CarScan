@@ -588,10 +588,12 @@ namespace McKayCarScan
             return como;
         }
 
+        public bool UnaVez; string noHay = "";      // al copiar: a la que no contestó al saludo no se la saluda de nuevo por cada tanda de preguntas
         bool Lista()
         {
             if (pide.Length == 0) { obd.AsegurarAdaptador(); return true; }
-            sinSaludo = ""; if (Adentro()) return true;
+            if (UnaVez && noHay == pide) return false;
+            sinSaludo = ""; if (Adentro()) return true; if (sinSaludo.Length > 0) noHay = pide;
             R("X", pide, sinSaludo.Length > 0 ? sinSaludo : lector.AdaptadorNoPuede ? "este adaptador no puede hablarle a una computadora sola" : !LectorModulos.MismaForma(elm, pide) ? "este auto no usa números de esa forma" : ford2 ? "no se pudo pasar a la segunda línea de Ford" : "el adaptador no contestó bien");
             return false;
         }
@@ -665,7 +667,7 @@ namespace McKayCarScan
             {
                 case "motor": Afuera(); ford2 = sola = false; pide = contesta = ""; R("A", "motor"); return;
                 case "a":
-                    Afuera(); pide = o.Pide; contesta = o.Contesta; sola = o.Sola; string tipo = "";
+                    Afuera(); if (pide != o.Pide) noHay = ""; pide = o.Pide; contesta = o.Contesta; sola = o.Sola; string tipo = "";
                     foreach (var d in GuionPuente.De50) if (d[0] == pide && d[1] == contesta) tipo = d[2] + ", por la red de 50 (a probar)";
                     foreach (var d in ModulosDb.Todas) if (d.Pide == pide && d.Familia == Familia && tipo.Length == 0) tipo = ModulosDb.Nombre(d.Tipo);
                     R("A", pide, contesta, tipo.Length > 0 ? tipo : pide == "7E0" || pide == "18DA10F1" ? "Motor, según la norma" : "no está en la lista de esta marca", sola ? "se empieza la charla con ella" : ""); return;
@@ -1100,11 +1102,7 @@ namespace McKayCarScan
                 {
                     var rv = Ultima; var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null;
                     bool quieto = virt != null && virt.Auto.Quieto; if (virt != null) virt.Auto.Quieto = true;      // el auto virtual no arranca solo en el medio
-                    var c = new CorredorPuente(Obd) { Estado = st, Rv = rv, Familia = FamiliaDelAuto, Escucha = Escucha, Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido) };
-                    double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
-                    if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
-                    if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);
-                    c.Vins.RemoveAll(delegate(string v) { return v == null || v.Length != 17 || v.EndsWith("0000000", StringComparison.Ordinal); }); foreach (var v in c.Vins) Registrador.Conocer(v);
+                    var c = NuevoCorredor(st, rv);
                     var latido = DateTime.MinValue; string ahora = "", ultimo = ""; StringBuilder sb = null; int pct = 0;
                     Action<bool> latir = delegate(bool ya)
                     {
