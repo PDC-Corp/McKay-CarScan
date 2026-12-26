@@ -621,6 +621,7 @@ namespace McKayCarScan
             R("R", "direcciones", "se preguntaron " + buscadas, hay.Count + " contestó", "", "", fallo);
         }
 
+        static int AnioDe(Revision rv) { int n = 0; if (rv != null) int.TryParse(rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo, out n); return n; }
         void Escuchar(OrdenPuente o, int va, int de)
         {
             Afuera(); var caps = new List<CapturaRed>(); string mal = "";
@@ -645,7 +646,7 @@ namespace McKayCarScan
                     bool chasis = Familia == "psa" && m.Id == "4B2"; string a = chasis ? "(parte del chasis)" : Tapado(m.Primero), b = chasis ? "(parte del chasis)" : Tapado(m.Ultimo);
                     R("L", c.Red, m.Id, m.Veces.ToString(Inv), m.Largo.ToString(Inv), a, b, (m.HayMas ? "más de " : "") + m.Valores.Count, Hx(bits), chasis ? "" : string.Join(" · ", BuscaKm.En(m.Ultimo, 0, km).ToArray()));
                 }
-                foreach (var d in MensajesDb.Traducir(c, Familia)) R("=", c.Red, d.Id, d.Nombre, d.Texto, d.Confirmada ? "confirmado" : "a probar");
+                foreach (var d in MensajesDb.Traducir(c, Familia, Rv == null ? "" : Rv.Auto.Modelo, AnioDe(Rv))) R("=", c.Red, d.Id, d.Nombre, d.Texto, d.Confirmada ? "confirmado" : "a probar");
             }
             noSeOyo = !caps.Exists(delegate(CapturaRed c) { return c.Mensajes.Count > 0; });
             if (mal.Length > 0) R("X", "escuchar", mal);

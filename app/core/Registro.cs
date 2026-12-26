@@ -402,8 +402,8 @@ namespace McKayCarScan
             return string.Join("\r", ls);
         }
 
-        // En BMW cada pedazo empieza con F1. Si los mensajes llegaron enteros, se tapa el chasis o se dejan como están. null: no es de esos, o falta algo y hay que tapar todo
-        static readonly Regex DeBmw = new Regex("^ *(6[0-9A-F]{2}) F1((?: [0-9A-F]{2}){1,7}) *$");
+        // En BMW, y en la red de 50 de los Fiat, cada pedazo empieza con F1. Si los mensajes llegaron enteros, se tapa el chasis o se dejan como están. null: no es de esos, o falta algo y hay que tapar todo
+        static readonly Regex DeBmw = new Regex("^ *((?:6[0-9A-F]|7[CD])[0-9A-F]) F1((?: [0-9A-F]{2}){1,7}) *$");
         static string TaparExtendido(string texto, out bool completo)
         {
             completo = false; var arma = new Dictionary<string, List<byte>>(); var largo = new Dictionary<string, int>(); bool hay = false;

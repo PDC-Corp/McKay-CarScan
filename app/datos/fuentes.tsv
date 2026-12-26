@@ -18,6 +18,7 @@ psa-re	PSA-RE	https://github.com/prototux/PSA-RE	b4f092c	2026-12-10	Apache 2.0	Q
 arduino207	Foro de Arduino, captura de un Peugeot 207 de 2008	https://forum.arduino.cc/t/387242		2026-12-25		Lo que mandaba un auto real por el enchufe. Se usó para controlar la traducción.
 ovms	Open Vehicle Monitoring System	https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3	52c5dd8	2026-12-25	MIT	Programa abierto para autos eléctricos. Dice en qué mensaje viajan los km en varias marcas.
 punto-188-bcan	punto-188-bcan	https://github.com/toufik97/punto-188-bcan	252cccc	2026-12-24	MIT	Lo que se mandan las computadoras de un Fiat Punto real, controlado contra el escáner.
+ducato-x250	fiat-ducato-x250-wican	https://github.com/danderik88/fiat-ducato-x250-wican	f46673d	2026-09-30	MIT	Lo que se mandan las computadoras de un Fiat Ducato real. En el Palio que se leyó con la app salen los mismos mensajes, en el mismo lugar.
 car-reminder	car-reminder	https://github.com/spanceac/car-reminder	a5d2ab5	2019-06-28		En qué mensaje manda los km un Renault Mégane III real. Se tomó solo el dato.
 leaf-obd	Leaf OBD y carhack	https://leaf-obd.readthedocs.io		2026-12-25		En qué mensaje mandan los km un Nissan Leaf y un 370Z reales. Se tomó solo el dato.
 ecudocs	Base de computadoras de Renault (ecudocs)	https://github.com/laravelcompany/ecudocs.com	dcbca07	2026-12-25	GPL-3.0	Qué contesta cada computadora de Renault. Es una base de datos: no trae autos reales grabados.

@@ -88,6 +88,12 @@ namespace McKayCarScan
         public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
         public string StnFalla = "";         // para las pruebas: «filtros» o «stm» no conoce ese comando; «mudo» lo acepta y no muestra nada
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
+        public bool SinContacto;             // giraron la llave para atrás: se apagó todo menos el adaptador
+        public bool SoloConSaludo;           // la línea vieja: a una computadora sola se le puede hablar nada más que si la charla empezó con ella
+        bool charla, cerrada;                // la línea vieja: si el adaptador cree que la charla sigue, y si el auto ya la cortó
+        string saludo = "";                  // con quién empezó
+        bool en50;                           // el adaptador habla (no solo escucha) por la red de 50
+        void Cortar() { charla = cerrada = false; saludo = ""; }
         public bool Oyendo { get; private set; }
         bool porStn;                            // está mostrando la red con el comando propio del chip
         bool segunda;                           // está hablando por la segunda línea de los Ford
@@ -95,6 +101,7 @@ namespace McKayCarScan
         readonly List<int[]> filtros = new List<int[]>();
         int filtroElm, mascaraElm;
         bool espacios = true;
+        bool tp33;
         public AutoVirtual Manda(string red, string id, int cada, Func<string, int, byte[]> datos) { Red.Add(new MensajeVirtual { Red = red, Id = id, Cada = cada, Datos = datos }); return this; }
         public AutoVirtual Manda(string red, string id, int cada, params int[] datos) { var d = B(datos); return Manda(red, id, cada, delegate { return d; }); }
 
@@ -105,7 +112,7 @@ namespace McKayCarScan
             var l = new List<KeyValuePair<double, string>>();
             foreach (var m in Red)
             {
-                if (m.Red != linea) continue;
+                if (m.Red != linea || SinContacto) continue;
                 int n = int.Parse(m.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
                 bool pasa = porStn ? StnFalla != "mudo" && filtros.Exists(delegate(int[] f) { return (n & f[1]) == (f[0] & f[1]); }) : (n & mascaraElm) == (filtroElm & mascaraElm);
                 if (!pasa) continue;
@@ -132,8 +139,11 @@ namespace McKayCarScan
                 if (!Stn) return "?\r\r>";
                 if (c == "STI") return "STN1170 v4.3.2\r\r>";
                 if (c == "STP53") { segunda = true; return ok; }
+                Cortar(); en50 = false;
+                if (c == "STP33") { linea = "500"; tp33 = true; return ok; }
+                if (c.StartsWith("STP3", StringComparison.Ordinal)) tp33 = false;
                 if (c == "STP31" || c == "STP32" || c == "STP51") { linea = (c == "STP51" ? "ms125" : "500") + (c == "STP32" ? "x" : ""); return ok; }
-                if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); return ok; }
+                if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); en50 = tp33 && bps == 50; return ok; }
                 if (c == "STCMM0") return ok;
                 if (c == "STFAC") { filtros.Clear(); return ok; }
                 if ((StnFalla == "filtros" && c.StartsWith("STFPA", StringComparison.Ordinal)) || (StnFalla == "stm" && c == "STM")) return "?\r\r>";
@@ -141,7 +151,7 @@ namespace McKayCarScan
                 if (c == "STM") { Oyendo = porStn = true; return ""; }
                 return "?\r\r>";
             }
-            if (c.StartsWith("ATTP", StringComparison.Ordinal)) { int i = "6789BC".IndexOf(c[4]); if (i < 0) return "?\r\r>"; linea = new[] { "500", "500x", "250", "250x", "125", "50" }[i]; filtroElm = mascaraElm = 0; return ok; }
+            if (c.StartsWith("ATTP", StringComparison.Ordinal)) { Cortar(); en50 = false; int i = "6789BC".IndexOf(c[4]); if (i < 0) return "?\r\r>"; linea = new[] { "500", "500x", "250", "250x", "125", "50" }[i]; filtroElm = mascaraElm = 0; return ok; }
             if (c.StartsWith("ATCFC", StringComparison.Ordinal)) return Clon ? "?\r\r>" : ok;
             if (c.StartsWith("ATCF", StringComparison.Ordinal)) { filtroElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
             if (c.StartsWith("ATCM", StringComparison.Ordinal)) { mascaraElm = int.Parse(c.Substring(4), NumberStyles.HexNumber, CultureInfo.InvariantCulture); return Clon ? "?\r\r>" : ok; }
@@ -176,7 +186,8 @@ namespace McKayCarScan
             new[] { "galaxy", "Ford Galaxy 2016 (diésel) · tablero en millas (caso real)" },
             new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con errores de airbag" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
-            new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, con km en el motor y la red de 50" },
+            new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, y la red de 50 de un auto real" },
+            new[] { "punto", "Fiat Punto 2008 (nafta) · K-line y la red de 50 de los Punto de antes" },
             new[] { "cruze", "Chevrolet Cruze 2014 (nafta) · manda los km por la red, adaptador común" },
             new[] { "bmw", "BMW 118i 2014 (nafta) · direcciones de BMW" },
             new[] { "tahoe", "Chevrolet Tahoe 2022 (nafta) · números largos" },
@@ -204,7 +215,7 @@ namespace McKayCarScan
         public static AutoVirtual Crear(string id)
         {
             var a = new AutoVirtual { Id = id };
-            EcuVirtual m;
+            EcuVirtual m; ModuloVirtual m2;
             switch (id)
             {
                 case "fallas":
@@ -392,12 +403,32 @@ namespace McKayCarScan
                     a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x59, 0x46, 0x5A, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
                     break;
                 case "palio":
-                    // Como un Palio de verdad que se leyó con la app (25/12/2026): motor por la línea vieja y sin chasis. Los km del motor y la red de 50 son supuestos: falta verlos en uno de verdad
-                    a.Nombre = "Fiat Palio 2017 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true;
+                    // Un Palio de verdad que se leyó con la app (25/12/2026): motor por la línea vieja, sin chasis, y los 27 mensajes de la red de 50 tal como se oyeron.
+                    // Es supuesto, y falta verlo en uno de verdad: que el motor dé los km si la charla empieza con él, y que el tablero (85) y la carrocería (04) contesten por la red de 50
+                    a.Nombre = "Fiat Palio 2017 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true; a.SoloConSaludo = true;
                     m = new EcuVirtual { Id = "10" }; m.Vin = new string(' ', 17); m.Calibracion = "313BB15";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x04] = B(0); m.Pids[0x05] = B(63); m.Pids[0x06] = B(0); m.Pids[0x07] = B(219); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(18); m.Pids[0x1C] = B(6);
                     a.Ecus.Add(m);
-                    a.Modulo("8110F1", "10", "").Km("2103", 3, 874205).Km("210B", 1, 1).Km("210C", 3, 0);
+                    a.Modulo("8110F1", "10", "").Km("2103", 3, 1566205).Km("210B", 1, 1).Km("210C", 3, 0).Datos["1A80"] = Encoding.ASCII.GetBytes("55253000  IAW10GF.313BB15 ");
+                    m2 = a.Modulo("7B0:85", "7C3:F1", "").Km("2121", 3, 156635); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51959000  "); m2.Callada = true;
+                    m2 = a.Modulo("7B0:04", "7C0:F1", ""); m2.Datos["1A80"] = Encoding.ASCII.GetBytes("51960000  "); m2.Datos["2123"] = B(1, 2, 3, 4);
+                    a.Manda("50", "281", 50, delegate(string x, int n) { return x == "marcha" ? B(0x00, 0x01, 0x80, 0x45, 0x03, 0x07, 0x25, 0x00) : B(0x00, 0x81, 0x90, 0x44, 0, 0, 0, 0); });
+                    a.Manda("50", "380", 250, delegate(string x, int n) { return B((x == "manofreno" ? 0x00 : 0x20) | (x == "luces" || x == "altas" ? 0x08 : 0), x == "puerta" ? 0x44 : 0x40, x == "marcha" ? 0x40 : 0x48, 0, 0, 0x1B, 0x0B, 0); });
+                    a.Manda("50", "180", 250, delegate(string x, int n) { return B(x == "freno" || x == "manofreno" ? 0x80 : 0, x == "luces" ? 0x68 : x == "altas" ? 0x78 : 0, x == "giro" && n % 3 == 0 ? 0x40 : 0, 0, 0x08, 0); });
+                    a.Manda("50", "3C3", 500, delegate(string x, int n) { return B(x == "manofreno" ? 0x00 : 0x20, 0x10, 0x50, 0, 0x02, 0, 0, 0); }).Manda("50", "39A", 250, 0, 1, 1, 0, 0x80, 0, 0, 0);
+                    a.Manda("50", "3E0", 500, delegate(string x, int n) { return B(0, x == "marcha" ? 0x58 : 0x4D, 0, 0); }).Manda("50", "603", 1000, 0x14, 0x22, 0x63, 0xDB, 0x80, 0xB5, 0, 0);
+                    a.Manda("50", "2C1", 50, 0, 0xC8, 0x41, 0, 0, 0, 0, 0).Manda("50", "286", 100, 0, 0, 0, 0, 0, 0, 0, 0).Manda("50", "2A0", 100, 0, 0, 0, 0xA2).Manda("50", "1A0", 1000, 0, 0, 0, 0, 0, 0, 0, 0).Manda("50", "3A0", 500, 0, 0);
+                    a.Manda("50", "3C0", 250, 0, 0, 0, 0, 0, 0, 0, 0).Manda("50", "3C5", 250, new[] { 0 }).Manda("50", "623", 250, new[] { 0 }).Manda("50", "545", 1000, 0x56, 3, 0x8E, 1, 2, 0).Manda("50", "565", 1000, 0xA2, 0x8A, 0x28, 0xA2, 0x8A, 0x28, 0x80);
+                    a.Manda("50", "643", 500, 0x10, 0x10, 0x15, 0x41, 0x07, 0x02, 0x2A, 0x90).Manda("50", "663", 500, 0x10, 0x10, 0x15, 0x41, 0x07, 0x02, 0x2A, 0x90).Manda("50", "683", 1000, 0x22, 0, 0x25, 0x12, 0x20, 0x26);
+                    a.Manda("50", "6B3", 500, 0, 0, 1, 0x6E, 0, 0, 0, 0).Manda("50", "6E3", 1000, 0x18, 0, 0, 0, 0x42, 0, 0x60, 0).Manda("50", "700", 1000, 0, 0x1E, 4, 0, 0, 0x2B);
+                    a.Manda("50", "703", 1000, 0, 0x0E).Manda("50", "705", 1000, 0, 6).Manda("50", "708", 1000, 0, 2).Manda("50", "71A", 1000, 0, 0x0E);
+                    break;
+                case "punto":
+                    // La red de 50 de los Punto de antes (captura pública): otros números que en el Palio
+                    a.Nombre = "Fiat Punto 2008 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true;
+                    m = new EcuVirtual { Id = "10" }; m.Vin = "9BD118181B1000000"; m.Calibracion = "51860000";
+                    m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x04] = B(0); m.Pids[0x05] = B(63); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(18);
+                    a.Ecus.Add(m); a.Modulo("8110F1", "10", "");
                     a.Manda("50", "0DD", 50, 0x80, 0x10, 0x3F, 0, 0, 0, 0).Manda("50", "0E5", 100, delegate(string x, int n) { return B(0, 0, 0x40, 0x5D); }).Manda("50", "0F3", 500, 0xA0, 0, 0);
                     a.Manda("50", "0F0", 250, delegate(string x, int n) { return B(x == "manofreno" ? 0x08 : 0x28, x == "puerta" ? 0x04 : 0x80, 0x48, 0, 0, 0x2A, 0x0D, 0); });
                     a.Manda("50", "0CF", 250, delegate(string x, int n) { return B(x == "freno" ? 0x80 : 0, x == "luces" ? 0x68 : 0, 0, 0, 0, 0); });
@@ -460,7 +491,7 @@ namespace McKayCarScan
             return a;
         }
 
-        bool EsCan { get { return Protocolo >= 6; } }
+        bool EsCan { get { return en50 || Protocolo >= 6; } }
 
         public string Responder(string cmd)
         {
@@ -473,6 +504,13 @@ namespace McKayCarScan
             if (c.StartsWith("AT"))
             {
                 if (c == "ATZ" || c == "ATWS" || c == "ATD" || c.StartsWith("ATSP", StringComparison.Ordinal)) segunda = false;
+                if (c == "ATZ" || c == "ATWS" || c == "ATPC") { Cortar(); en50 = false; }
+                if (c == "ATPB810A") { pb50 = !Clon; return Clon ? "?\r\r>" : "OK\r\r>"; }
+                if (c == "ATSPB") { Cortar(); en50 = pb50; linea = "50"; return "OK\r\r>"; }
+                // Elegir la misma línea que ya estaba no corta la charla. Si venía de otra, sí
+                if (c.StartsWith("ATSP", StringComparison.Ordinal)) { if (en50) Cortar(); en50 = false; }
+                if (c == "ATFI" || c == "ATSI") { if (Protocolo != (c == "ATFI" ? 5 : 4) || protocoloElegido != Protocolo) return "?\r\r>"; bool esta = !SinContacto && (cabecera.Length == 0 || Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })); Cortar(); if (!esta) return "BUS INIT: ERROR\r\r>"; charla = true; saludo = cabecera; return "BUS INIT: OK\r\r>"; }
+                if (c == "ATKW") return charla ? "1:EF 2:8F\r\r>" : "1:FF 2:FF\r\r>";
                 if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
                 if (c == "ATI") return (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>";
@@ -501,6 +539,9 @@ namespace McKayCarScan
             byte[] pedido = Elm.Hex(c);
             if (pedido == null || pedido.Length == 0) return "?\r\r>";
             if (Ecus.Count == 0) return "SEARCHING...\rUNABLE TO CONNECT\r\r>";
+            if (!en50 && Protocolo >= 3 && Protocolo <= 5) { string mal = LineaVieja(); if (mal != null) return mal; }
+            else if (SinContacto) return "NO DATA\r\r>";
+            if (en50) return ContestarModulo(pedido);
             if (SoloProtocoloFijo && protocoloElegido != Protocolo) return (protocoloElegido == 0 ? "SEARCHING...\r" : "BUS INIT: ...") + "UNABLE TO CONNECT\r\r>";
             if (protocoloElegido != 0 && protocoloElegido != Protocolo) return "UNABLE TO CONNECT\r\r>";
             var sb = new StringBuilder();
@@ -517,12 +558,24 @@ namespace McKayCarScan
             return sb.ToString() + "\r>";
         }
 
+        // La línea vieja empieza con un saludo. null: la charla sigue
+        string LineaVieja()
+        {
+            if (SinContacto) { bool estaba = charla; Cortar(); cerrada = true; charla = estaba; return estaba ? "NO DATA\r\r>" : "BUS INIT: ...ERROR\r\r>"; }
+            if (!charla) { charla = true; cerrada = false; saludo = cabecera; }
+            // Llamar a una que no está corta la charla, y el adaptador no se entera: así pasó en el Palio
+            if (SoloConSaludo && cabecera.Length > 0 && !Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })) cerrada = true;
+            if (cerrada || (SoloConSaludo && cabecera.Length > 0 && saludo != cabecera)) return "NO DATA\r\r>";
+            return null;
+        }
+        bool pb50;
+
         string ContestarModulo(byte[] p)
         {
             string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
             var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; });
             // Con el filtro abierto también entra lo que el auto manda solo
-            string solos = ""; if (EsCan && filtro.Length == 0 && mascaraElm != 0) foreach (var x in Red) if (x.Red == "500" && x.Cada <= 200) { int n = int.Parse(x.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if ((n & mascaraElm) == (filtroElm & mascaraElm)) solos += x.Id + " " + Hx(x.Datos("", 0)) + "\r"; }
+            string solos = ""; if (EsCan && filtro.Length == 0 && mascaraElm != 0) foreach (var x in Red) if (x.Red == (en50 ? "50" : "500") && x.Cada <= 200) { int n = int.Parse(x.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if ((n & mascaraElm) == (filtroElm & mascaraElm)) solos += x.Id + " " + Hx(x.Datos("", 0)) + "\r"; }
             if (solos.Length > 0 && m == null) return solos + "\r>";
             if (m == null || (filtro.Length > 0 && filtro != m.Contesta.Split(':')[0])) return "NO DATA\r\r>";
             // Sin decirle a quién escuchar, el adaptador muestra nada más que las de la norma (7E8 a 7EF, o las largas)

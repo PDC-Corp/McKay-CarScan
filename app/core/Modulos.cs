@@ -304,7 +304,7 @@ namespace McKayCarScan
             else { cab.Add("ATSH" + pide); cab.Add("ATCRA" + contesta); cab.Add("ATFCSH" + pide); }
             if (elm.EsCan && dos < 0) { cab.Add("ATFCSD300000"); cab.Add("ATFCSM1"); }
             // Si el adaptador se reinicia en el medio, se le vuelve a mandar todo, también a quién se le está hablando
-            var todo = new List<string>(antes); if (segunda) todo.Add("STP53"); todo.AddRange(cab);
+            var todo = new List<string>(antes); todo.AddRange(comoLinea); todo.AddRange(cab);
             elm.Configuracion = null;
             foreach (var c in cab)
             {
@@ -320,15 +320,78 @@ namespace McKayCarScan
 
         string quien = "";      // con qué número contesta la computadora a la que se le está hablando
 
+        void Recordar() { if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; } obd.AdaptadorSucio = true; }
+
         // Los Ford tienen otra línea en los contactos 3 y 11, a 125: en varios está ahí el tablero o la carrocería. Pocos adaptadores llegan: el vLinker FS es uno
-        bool segunda;
+        static readonly string[] Nada = new string[0], Ford2 = { "STP53" };
+        string[] comoLinea = Nada; int eraProtocolo;       // qué se le mandó al adaptador para cambiar de línea · con qué hablaba el motor
         public bool PasarASegundaLinea()
         {
-            if (!elm.EsCan || elm.Es29Bits || AdaptadorNoPuede || obd.Chip.IndexOf("STN", StringComparison.OrdinalIgnoreCase) < 0) return false;
-            if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
-            obd.AdaptadorSucio = true; elm.Configuracion = null; int no = 0;
-            segunda = Ok("STP53", ref no) || (no == 0 && Ok("STP53", ref no));
-            return segunda;
+            if (!elm.EsCan || elm.Es29Bits || AdaptadorNoPuede || !obd.EsStn) return false;
+            Recordar(); elm.Configuracion = null; int no = 0;
+            if (!Ok("STP53", ref no) && (no > 0 || !Ok("STP53", ref no))) return false;
+            comoLinea = Ford2; return true;
+        }
+
+        // Los Fiat con el motor en la línea vieja (Palio, Siena) tienen el tablero y la carrocería por 6 y 14, a 50. Se les pregunta por ahí solo si antes se los oyó a esa velocidad:
+        // hablar a otra velocidad molestaría a las computadoras. Eso lo controla el que llama
+        public bool PasarALinea50()
+        {
+            if (elm.EsCan) return comoLinea.Length > 0 && comoLinea != Ford2;
+            if (AdaptadorNoPuede) return false;
+            Recordar(); elm.Configuracion = null; int no = 0;
+            var como = obd.EsStn && !obd.OirComoElm ? new[] { "STP33", "STPBR50000" } : new[] { "ATPB810A", "ATSPB" };
+            foreach (var c in como) if (!Ok(c, ref no) && !Ok(c, ref no)) return false;
+            eraProtocolo = elm.Protocolo; elm.Protocolo = 6; comoLinea = como; cortada = true; return true;
+        }
+
+        // En la línea vieja hay motores que solo le contestan todo al que empieza la charla hablándole a él, y no a todos. Se corta la charla y se empieza de nuevo así.
+        // Es el mismo saludo que el adaptador hace solo al conectar, con otra dirección: no cambia nada en el auto
+        bool cortada;                      // se cortó la charla de siempre: al salir hay que empezarla de nuevo
+        public string Claves = "";         // con qué se presentó la computadora
+        public bool EntrarSola(string pide, string contesta)
+        {
+            if (AdaptadorNoPuede || elm.EsCan || !MismaForma(pide)) return false;
+            Recordar(); elm.Extendida = false; elm.Configuracion = null; cortada = true; quien = contesta; Claves = ""; int no = 0; string a = pide.Substring(2, 2);
+            elm.Comando("ATPC", 1000);
+            var cab = new List<string> { "ATSP" + elm.Protocolo, "ATSH" + pide }; if (elm.Protocolo == 4) cab.Add("ATIIA" + a);
+            foreach (var c in cab) if (!Ok(c, ref no) && !Ok(c, ref no)) return false;
+            foreach (var x in elm.Comando(elm.Protocolo == 4 ? "ATSI" : "ATFI", 5000)) if (Elm.EsError(x) || x.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            Ok("ATWM" + pide + "3E", ref no);      // el «sigo acá» que el adaptador manda solo cada 3 segundos, también para ella
+            Claves = elm.ComandoTexto("ATKW", 1000); return true;
+        }
+
+        // Llama a cada número posible en la línea de 50 y anota quién contesta. Solo pregunta quién es (1A 80), y no le avisa a nadie que siga
+        public List<string[]> BuscarEn50(Func<bool> cortar, Action<string> avance)
+        {
+            var r = new List<string[]>(); Buscadas = 0; BuscarFallo = "";
+            if (!PasarALinea50()) { BuscarFallo = "este adaptador no puede"; return r; }
+            int nc = 0; elm.Extendida = true; elm.Configuracion = null;
+            foreach (var c in new[] { "ATCFC0", "ATAT0", "ATST14", "ATCF7C0", "ATCM7E0", "ATSH7B0" }) if (!Ok(c, ref nc) && !Ok(c, ref nc)) { BuscarFallo = "este adaptador no puede"; Salir(); return r; }
+            var hay = new List<string[]>(); buscando = true;
+            for (int i = 0; i < 256; i++)
+            {
+                if (i == 0xF1) continue;
+                if (cortar != null && cortar()) { Salir(); return r; }
+                string x = i.ToString("X2"); if (avance != null && i % 4 == 0) avance("7B0:" + x);
+                if (!Ok("ATCEA" + x, ref nc) && !Ok("ATCEA" + x, ref nc)) { BuscarFallo = "el adaptador no contestó bien"; break; }
+                Buscadas++;
+                foreach (var m in elm.ArmarMensajes(elm.Comando("1A80", 700), "1A80"))
+                {
+                    bool si = m.Datos.Length >= 2 && m.Datos[0] == 0x5A && m.Datos[1] == 0x80, dijoNo = m.Datos.Length >= 3 && m.Datos[0] == 0x7F && m.Datos[1] == 0x1A;
+                    if ((si || dijoNo) && !hay.Exists(delegate(string[] y) { return y[1] == m.Ecu + ":F1"; })) hay.Add(new[] { "7B0:" + x, m.Ecu + ":F1" });
+                }
+            }
+            if (!Salir()) { BuscarFallo = "el motor dejó de contestar en el medio"; return r; }
+            // De nuevo y de a una, para saber que contestó esa y no otra que venía atrasada
+            foreach (var h in hay)
+            {
+                if (cortar != null && cortar()) break;
+                if (!PasarALinea50() || !Entrar(h[0], h[1])) continue;
+                var ms = Pedir("1A80", h[1]); if (ms.Count == 0 && !elm.UltimaNegada && elm.EcusPendientes.Count == 0) continue;
+                r.Add(new[] { h[0], h[1], ms.Count > 0 ? BitConverter.ToString(ms[0].Datos).Replace("-", "") : "7F1A" + elm.UltimoMotivo.ToString("X2"), "" });
+            }
+            Salir(); return r;
         }
 
         public List<Mensaje> Pedir(string pedido, string contesta)
@@ -404,14 +467,21 @@ namespace McKayCarScan
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
             if (buscando) { buscando = false; elm.Configuracion = null; foreach (var c in new[] { "ATCFC1", "ATAT1", obd.Espera }) elm.Comando(c, 1000); elm.Configuracion = antes; }
-            if (segunda) { segunda = false; elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }      // vuelve a la línea de siempre
+            if (comoLinea.Length > 0)      // vuelve a la línea de siempre
+            {
+                bool ford = comoLinea == Ford2; comoLinea = Nada;
+                if (ford) { elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }
+                else elm.Protocolo = eraProtocolo;
+            }
+            bool deCero = cortada; cortada = false;
             for (int i = 0; i < 3; i++)
             {
                 if (!elm.EsCan)
                 {
-                    // Primero se vuelve a hablarle a todas, sin cortar la charla. Si no, se empieza de nuevo
-                    if (i == 0) elm.Comando("ATSHC233F1", 1000);
-                    else { elm.Configuracion = null; elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
+                    // Primero se vuelve a hablarle a todas, sin cortar la charla. Si no, se empieza de nuevo: hay que cerrarla (ATPC). Si no se la cierra, el adaptador
+                    // cree que la charla sigue y no vuelve a saludar: así se trabó en el Palio
+                    if (i == 0 && !deCero) elm.Comando("ATSHC233F1", 1000);
+                    else { elm.Configuracion = null; elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
                     if (elm.Pedir("0100", 9000).Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
                     continue;
                 }

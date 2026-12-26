@@ -93,6 +93,7 @@ namespace McKayCarScan
                 case 0x0F: case 0x46: return v <= -40 || v > 120;
                 case 0x5C: return v <= -40 || v > 180;
                 case 0x0C: return v > 10000;
+                case 0x06: case 0x07: case 0x08: case 0x09: return Math.Abs(v) > 50;      // ningún motor corrige tanto. En el Palio 2017 la computadora lo da en otra escala: decía 74 %
                 case 0x42: return v < 6 || v > 18;
                 default: return false;
             }

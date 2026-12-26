@@ -49,12 +49,12 @@ namespace McKayCarScan
             foreach (var x in new[] { "renault|5D7|00000186A000A000|", "nissan|5C5|44004C9C0000000C|19612", "nissan|5C5|44FFFFFF0000000C|", "gm|120|0064D3C1|103247.02", "hyundai|4F0|0000000000D20400|123.4", "psa|552|001B4C0010|", "psa|552|001B4C0001869F00|99999", "psa|54E|000F1200B3FD0000|4607.7", "psa|54E|000F12FFFFFF0000|" })
             {
                 var p = x.Split('|'); var c = new CapturaRed(); for (int i = 0; i < 3; i++) c.Sumar(p[1] + p[2] + "\r", false);
-                var l = MensajesDb.Km(c, p[0]); string dio = l.Count == 1 ? l[0].Valor.ToString("0.##", CultureInfo.InvariantCulture) : l.Count == 0 ? "" : "varios";
+                var l = MensajesDb.Km(c, p[0], "", 0); string dio = l.Count == 1 ? l[0].Valor.ToString("0.##", CultureInfo.InvariantCulture) : l.Count == 0 ? "" : "varios";
                 if (p[0] == "renault") Ver(l.Count == 1 && l[0].Valor > 1, "km de Renault: " + dio); else Ver(dio == p[3], "km por la red " + x + " dio " + dio);
             }
             // En Ford hay dos formas de leer el mismo mensaje: si las dos dan un número creíble, no se elige ninguna
             var f = new CapturaRed(); for (int i = 0; i < 3; i++) f.Sumar("4300001F2440186A01\r", false);
-            Ver(MensajesDb.Km(f, "ford").Count == 0, "km de Ford que se pueden leer de dos formas");
+            Ver(MensajesDb.Km(f, "ford", "", 0).Count == 0, "km de Ford que se pueden leer de dos formas");
             // Los renglones raros y el que queda por la mitad al frenar
             var r = new CapturaRed(); bool lleno = r.Sumar("412 18 00 00 00 00 3C 02 00\r4121800000000003C\r\rBUFFER FULL\r4121800000000\rSTOPPED\r", false);
             Ver(lleno && r.Llenos == 1 && r.De("412").Veces == 1, "renglones cortados (" + r.De("412").Veces + " veces, llenos " + r.Llenos + ")");
@@ -67,8 +67,8 @@ namespace McKayCarScan
             var e = o.Escuchar(rv.Familia, null, null);
             Ver(rv.Auto.Titulo == "Citroën C3 2016" && rv.Familia == "psa", "C3 reconocido: " + rv.Auto.Titulo);
             Ver(e.Estado == "ok" && e.Capturas.Count == 1 && e.Principal.Red == "500" && e.Distintos == a.Red.Count, "C3: " + e.Titulo);
-            string v = V(e, "engine_coolant_temperature") + " " + V(e, "engine_oil_temperature") + " " + V(e, "fuel_level") + " " + V(e, "parking_brake_switch") + " " + V(e, "driver_door") + " " + V(e, "low_beam_state") + " " + V(e, "mil_lamp_request") + " " + V(e, "battery_state_of_charge");
-            Ver(v == "21 °C 20 °C 27,0 L Puesto Cerrada Apagadas Apagada -", "C3 traducido: " + v);
+            string v = V(e, "engine_coolant_temperature") + " " + V(e, "powertrain_state_cabin_side") + " " + V(e, "fuel_level") + " " + V(e, "parking_brake_switch") + " " + V(e, "driver_door") + " " + V(e, "low_beam_state") + " " + V(e, "mil_lamp_steady_request") + " " + V(e, "battery_state_of_charge");
+            Ver(v == "21 °C - 27,0 L Puesto Cerrada Apagadas Apagada -", "C3 traducido: " + v);
             Ver(e.Km.Count == 0 && V(e, "odometer") == "-", "C3: el reloj no son km");
             Ver(e.Chasis == a.Ecus[0].Vin, "C3: chasis de la red «" + e.Chasis + "»");
             // Mientras escucha no sale nada para el auto: solo comandos del adaptador
@@ -134,7 +134,7 @@ namespace McKayCarScan
         // Se guarda, se abre de nuevo y tiene que dar lo mismo. Y el chasis, que también pasa por la red, tiene que quedar tapado
         static void Guardar(string carpeta)
         {
-            foreach (var id in new[] { "c3", "cruze", "palio" })
+            foreach (var id in new[] { "c3", "cruze", "palio", "punto" })
             {
                 var s = new Sesion { SegundosEnVivo = 1 }; s.Conectar("virtual", id).Esperar(60000); s.Revisar("", "", "").Esperar(60000);
                 var t = s.LeerCompletaYGuardar(carpeta); t.Esperar(120000); var c = t.Resultado as LecturaCompleta;
@@ -170,16 +170,18 @@ namespace McKayCarScan
             {
                 var s = new Sesion(); s.Conectar("virtual", "palio").Esperar(60000); s.Revisar("", "", "").Esperar(60000);
                 Ver(s.Ultima.Vin == "" && s.Ultima.Familia == "" && s.Ultima.Kms.Count == 0 && !s.FaltaPreguntar, "Palio sin elegir: fam «" + s.Ultima.Familia + "»");
-                Modelos.Elegir("", "", "Fiat", "Palio", "", ""); s.Completar("", "87500", "");
+                Modelos.Elegir("", "", "Fiat", "Palio", "", ""); s.Completar("", "156640", "");
                 Ver(s.FaltaPreguntar, "Palio: al elegirlo falta preguntarle"); var t = s.PreguntarAhora(); t.Esperar(60000);
                 var k = s.Ultima.Kms.Find(delegate(KmLeido x) { return x.Lugar == "motor"; });
-                Ver(t.Error == null && k != null && Math.Abs(k.Km - 87420.5) < 0.1 && k.Certeza == "dudoso" && !s.Ultima.ModulosFallo && !s.FaltaPreguntar, "Palio: km del motor " + (k == null ? "no " + t.Error + " " + s.Ultima.ModulosPorque : Num(k.Km)));
-                Ver(s.Ultima.Km.Resultado == "coincide" && s.Ultima.Km.Certeza == "dudoso", "Palio: " + s.Ultima.Km.Resultado + " " + s.Ultima.Km.Certeza);
-                s.Completar("", "40000", ""); Ver(s.Ultima.Km.Resultado == "revisar" && s.Ultima.Km.Nivel == "atencion", "Palio con 40.000 en el tablero: un dato sin confirmar no alcanza para acusar (" + s.Ultima.Km.Resultado + ")");
-                s.Escuchar().Esperar(60000); Ver(s.Escucha.Estado == "ok" && s.Escucha.Principal.Red == "50" && V(s.Escucha, "driver_door") == "Cerrada" && V(s.Escucha, "refrigerante") == "23 °C", "Palio: red de 50 " + s.Escucha.Titulo);
+                Ver(t.Error == null && k != null && Math.Abs(k.Km - 156620.5) < 0.1 && k.Certeza == "dudoso" && !s.Ultima.ModulosFallo && !s.FaltaPreguntar, "Palio: km del motor " + (k == null ? "no " + t.Error + " " + s.Ultima.ModulosPorque : Num(k.Km)));
+                k = s.Ultima.Kms.Find(delegate(KmLeido x) { return x.Lugar == "red"; }); Ver(k != null && k.Km == 156635 && k.Certeza == "probable", "Palio: km del tablero por la red " + (k == null ? "no" : Num(k.Km) + " " + k.Certeza));
+                Ver(s.Ultima.Km.Resultado == "coincide", "Palio: " + s.Ultima.Km.Resultado + " " + s.Ultima.Km.Certeza);
+                s.Completar("", "40000", ""); Ver(s.Ultima.Km.Resultado == "nocoincide", "Palio con 40.000 en el tablero y 156.635 por la red: " + s.Ultima.Km.Resultado);
+                s.Ultima.Kms.RemoveAll(delegate(KmLeido x) { return x.Lugar == "red"; }); s.Completar("", "40001", ""); Ver(s.Ultima.Km.Resultado == "revisar" && s.Ultima.Km.Nivel == "atencion", "Palio con 40.001: un dato sin confirmar no alcanza para acusar (" + s.Ultima.Km.Resultado + ")");
+                s.Escuchar().Esperar(60000); Ver(s.Escucha.Estado == "ok" && s.Escucha.Principal.Red == "50" && V(s.Escucha, "driver_door") == "Cerrada" && V(s.Escucha, "refrigerante") == "28 °C" && V(s.Escucha, "voltaje") == "12,3 V", "Palio: red de 50 " + s.Escucha.Titulo);
                 Ver(s.Obd.LeerPidMotor(5) != null, "Palio: después de escuchar el motor sigue contestando"); s.Desconectar();
                 // Si el motor no quiere hablar a solas, la revisión vale igual
-                var a = AutoVirtual.Crear("palio"); a.Modulos.Clear(); Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "87500");
+                var a = AutoVirtual.Crear("palio"); a.Modulos.Clear(); a.Red.Clear(); Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "87500");
                 Ver(rv.Kms.Count == 0 && !rv.ModulosFallo && o.LeerPidMotor(5) != null, "Palio que no da los km: " + rv.ModulosPorque);
                 Ver(PruebaModulos.NoEsLeer(e.Mandado) == "", "Palio: se mandó " + PruebaModulos.NoEsLeer(e.Mandado));
             }
@@ -266,12 +268,12 @@ namespace McKayCarScan
                 var paso = o.EscucharPaso(es.Principal, null, null); Ver(paso.Mensajes.Count > 5, "enseñarle con el chip que falla en «" + x + "»: " + paso.Mensajes.Count);
                 a = AutoVirtual.Crear("cruze"); a.Stn = true; a.StnFalla = x; o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); Ver(rv.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "red"; }) == (x != "mudo"), "km por la red con el chip que falla en «" + x + "»: " + rv.Km.Titulo);
             }
-            // En los Peugeot y Citroën de la otra generación, nada de lo que se oye está confirmado todavía
+            // En los Peugeot y Citroën cada dato vale como confirmado solo en los de la generación donde se vio
             foreach (var x in new[] { "C3|2016|si", "208|2016|no", "2008|2016|no", "207|2012|no", "408|2015|si", "C4 Lounge|2016|no", "|0|no" }) { var p = x.Split('|'); Ver(RedPsa.EsPrimera(p[0], int.Parse(p[1])) == (p[2] == "si"), "generación de " + x); }
-            foreach (var x in new[] { "936CLYFZ0GB012345|208|0", "|C3|11" })
+            foreach (var x in new[] { "936CLYFZ0GB012345|208|4|14", "|C3|11|40" })
             {
                 var p = x.Split('|'); var a = AutoVirtual.Crear("c3"); if (p[0].Length > 0) a.Ecus[0].Vin = p[0]; Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); var es = o.Escuchar("psa", null, null); es.Es(rv);
-                int si = es.Datos.FindAll(delegate(DatoRed d) { return d.Confirmada; }).Count; Ver(rv.Auto.Modelo == p[1] && (p[2] == "0" ? si == 0 : si > int.Parse(p[2])) && es.Datos.Count > 20, "lo que se oye en un " + p[1] + ": " + rv.Auto.Titulo + ", " + si + " de " + es.Datos.Count + " sin «a probar»");
+                int si = es.Datos.FindAll(delegate(DatoRed d) { return d.Confirmada; }).Count; Ver(rv.Auto.Modelo == p[1] && si > int.Parse(p[2]) && si < int.Parse(p[3]) && es.Datos.Count > 20, "lo que se oye en un " + p[1] + ": " + rv.Auto.Titulo + ", " + si + " de " + es.Datos.Count + " sin «a probar»");
             }
             // Lo guardado se vuelve a abrir igual
             var v = AutoVirtual.Crear("fiesta"); v.Stn = true; v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }).Segunda = true;

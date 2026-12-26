@@ -89,6 +89,7 @@ namespace McKayCarScan
             }
         }
         public double MezclaFria = double.NaN;                         // la corrección aprendida, si el motor estaba frío: orienta, no alcanza para juzgar
+        public bool MezclaRara;                                         // dio un número que no puede ser
         public string MezclaPorque = "";                                // por qué no se pudo
         public EstadoMonitores Monitores;
         public List<CodigoLeido> Codigos = new List<CodigoLeido>();
@@ -404,7 +405,7 @@ namespace McKayCarScan
             for (int i = 0; i < 2; i++)
             {
                 var conf = elm.Configuracion; elm.Configuracion = null;      // ATD vuelve a prender el eco: no es que se haya reiniciado
-                try { elm.Comando("ATD", 1500); if (conf != null) foreach (var c in conf) elm.Comando(c, 1000); } finally { elm.Configuracion = conf; }
+                try { if (!elm.EsCan) elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); if (conf != null) foreach (var c in conf) elm.Comando(c, 1000); } finally { elm.Configuracion = conf; }
                 if (elm.EsCan) elm.Comando("ATCRA", 1000);
                 elm.Comando("ATAR", 1000);
                 if (elm.EsCan) { if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000); }
@@ -763,7 +764,7 @@ namespace McKayCarScan
             if (e.Estado != "ok" || HayKmDelTablero(rv)) return false;
             foreach (var d in e.Km)
             {
-                rv.Kms.Add(new KmLeido { Lugar = "red", Ecu = d.Id, Km = d.Valor, Certeza = d.Senal.Certeza, Ficha = d.Senal.Ficha, Nota = d.Senal.Nombre + (d.Confirmada ? "" : ": falta confirmarlo con otro auto") });
+                rv.Kms.Add(new KmLeido { Lugar = "red", Ecu = d.Id, Km = d.Valor, Certeza = d.Confirmada ? d.Senal.Certeza : "dudoso", Ficha = d.Senal.Ficha, Nota = d.Senal.Nombre + (d.Confirmada ? "" : ": falta confirmarlo con otro auto") });
                 return true;
             }
             return false;
@@ -872,15 +873,16 @@ namespace McKayCarScan
             var kms = ModulosDb.KmDe(rv.Familia).FindAll(delegate(DatoKm k) { return LectorModulos.MismaForma(elm, k.Pide) && k.Contesta == EcuMotor; });
             if (kms.Count == 0 || (reg != null && !reg.TieneModulos)) return;
             avisar("Preguntándole al motor si tiene guardados los km...", 94);
-            var lector = new LectorModulos(this); var leidos = new HashSet<string>();
+            var lector = new LectorModulos(this); var leidos = new HashSet<string>(); bool sola = false;
             try
             {
                 foreach (var k in kms)
                 {
                     LeerKm(rv, lector, k, leidos);
                     if (leidos.Contains(k.Lugar) || lector.DijoQueNo || rv.Kms.Exists(delegate(KmLeido x) { return x.Ficha == k.Id; })) continue;
-                    // No dijo nada: hay computadoras que solo contestan si la charla empieza hablándoles a ellas
-                    elm.Comando("ATPC", 1000);
+                    // No dijo nada: hay computadoras que solo contestan si la charla empieza hablándoles a ellas. Alcanza con probarlo una vez
+                    if (reg != null && !reg.SeGrabo("ATFI") && !reg.SeGrabo("ATSI")) continue;      // las lecturas de antes no lo probaban
+                    if (!sola && !(sola = lector.EntrarSola(k.Pide, k.Contesta))) break;
                     LeerKm(rv, lector, k, leidos);
                 }
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
@@ -1186,6 +1188,7 @@ namespace McKayCarScan
                 if (pid >= 0x06 && pid <= 0x09 && rv.Instantaneos.Exists(delegate(ValorPid x) { return x.Pid == 0x0C && x.Valor < 300; })) continue;      // con el motor apagado, la mezcla da cualquier cosa
                 var v = LeerPidMotor(pid);
                 if (v == null) continue;
+                if (pid >= 0x06 && pid <= 0x09 && Pids.Imposible(pid, v.Valor)) { rv.MezclaRara = true; continue; }      // hay autos que la dan en otra escala: no se muestra ni se juzga
                 // Un motor recalentado es grave: se pregunta de nuevo antes de decirlo
                 if (pid == 0x05 && v.Valor > 105) { var otra = LeerPidMotor(pid); if (otra != null && Math.Abs(otra.Valor - v.Valor) > 5) { var tercera = LeerPidMotor(pid); v = tercera ?? otra; } }
                 rv.Instantaneos.Add(v);
@@ -1224,6 +1227,7 @@ namespace McKayCarScan
             if (rv.Combustible == "Diésel") { rv.MezclaPorque = "En los diésel no se aplica"; return; }
             if (!Soporta(0x06) && !Soporta(0x07)) { rv.MezclaPorque = "El auto no informa la corrección de mezcla"; return; }
             if (double.IsNaN(rpm) || rpm < 300) { rv.MezclaPorque = "Se mide con el motor en marcha"; return; }
+            if (rv.MezclaRara) { rv.MezclaPorque = OtraEscala; return; }
             bool frio = double.IsNaN(temp) ? !(seg > 300) : temp < 70;
             if (frio) rv.MezclaPorque = "El motor todavía está frío: revisá de nuevo cuando caliente";
             if (Soporta(0x03))
@@ -1235,9 +1239,11 @@ namespace McKayCarScan
             if (frio) return;
             rv.MezclaB1 = PromedioMezcla(0x06, 0x07);
             rv.MezclaB2 = PromedioMezcla(0x08, 0x09);
+            if (Math.Abs(rv.MezclaB1) > 60 || Math.Abs(rv.MezclaB2) > 60) { rv.MezclaB1 = rv.MezclaB2 = double.NaN; rv.MezclaPorque = OtraEscala; return; }
             if (double.IsNaN(rv.MezclaB1)) rv.MezclaPorque = "No llegó la corrección de mezcla";
         }
 
+        const string OtraEscala = "Este auto la da de una forma que la app todavía no entiende";
         double PromedioMezcla(int corto, int largo)
         {
             double c = Promedio(corto, 6), l = Promedio(largo, 3);

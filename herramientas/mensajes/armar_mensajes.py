@@ -19,7 +19,11 @@ def motorola(b):                       # "1.7-3.4" (byte.bit, desde 1) -> "7|20@
 def alcanza(bits):                     # hasta qué byte llega el dato
     p,n=map(int,bits.split('@')[0].split('|')); return p//8+1+max(0,-(-(n-(p%8+1))//8))
 VISTO='Peugeot 207 2008'               # captura pública de un auto real por 6 y 14: foro de Arduino, tema 387242
+VISTO2='Peugeot 208 2016'              # leído con la app el 25/12/2026: cada uno de EN208 se vio cambiar al hacerlo, o dio lo mismo que el tablero o que la norma. Ver aprendido/
 EN207={'2F5','488','612','38D','432','348','412','072','208','30D','592'}
+EN208={('412','FUEL_LOW'),('412','BRAKE_PEDAL_SWITCH'),('412','DRIVER_DOOR'),('612','LOW_BEAM_STATE'),('612','HIGH_BEAM_STATE'),('612','LEFT_INDICATOR_REQUEST'),('208','ENGINE_SPEED'),('488','ENGINE_COOLANT_TEMPERATURE'),
+       ('348','MIL_LAMP_STEADY_REQUEST'),('50D','BATTERY_VOLTAGE_UC_BRAKE'),('552','ODOMETER'),('572','BELT_BUCKLE_DRIVER'),('572','POWERTRAIN_STATE_CABIN_SIDE')}
+vistos=lambda i,s:' y '.join(([VISTO] if i in EN207 else [])+([VISTO2] if (i,s) in EN208 else []))
 # id, señal, nombre, grupo, valores ("!" = para avisar), qué valores no dicen nada
 S=[
  ('50D','WORN_BRAKE_PADS_INDICATOR','Pastillas de freno','aviso','0=El sensor no avisa desgaste;1=!El sensor dice que están gastadas',''),
@@ -28,21 +32,22 @@ S=[
  ('50D','REAR_LEFT_WHEEL_SPEED_SENSOR_FAULT','Sensor de la rueda trasera izquierda','aviso','0=Bien;1=!Con falla',''),
  ('50D','REAR_RIGHT_WHEEL_SPEED_SENSOR_FAULT','Sensor de la rueda trasera derecha','aviso','0=Bien;1=!Con falla',''),
  ('34D','ASR_ESP_FAULT_LAMP_REQUEST','Luz del control de estabilidad','aviso','0=Apagada;1=!Pide prenderla',''),
- ('488','MIL_LAMP_REQUEST','Luz de falla del motor','aviso','0=Apagada;1=!El motor pide prenderla',''),
+ # La luz de falla va en el 348: el bit del 488 dijo «prendida» todo el tiempo en el 208, sin ninguna falla. Y el aire que entra del 488 quedó clavado en 20 °C con 36 °C de verdad
+ ('348','MIL_LAMP_STEADY_REQUEST','Luz de falla del motor','estado','0=Apagada;1=Prendida (antes de arrancar es normal)',''),
  ('488','COOLANT_TEMPERATURE_ALERT','Aviso de temperatura del motor','aviso','0=Sin aviso;1=!Temperatura alta',''),
  ('588','OIL_PRESSURE_ALERT_LAMP','Aviso de presión de aceite','aviso','0=Sin aviso;1=!Presión baja (con el motor apagado es normal)',''),
  ('412','FUEL_GAUGE_DIAGNOSTIC','Medidor de nafta','aviso','0=Bien;1=!Da un valor que no sirve;2=!En corto;3=!Cable cortado',''),
  ('4C8','CRASH_DETECTED_SINCE_LAST_POWER_UP','Choque desde que se puso el contacto','aviso','0=No;1=!Sí',''),
  ('612','FUEL_LEVEL','Combustible en el tanque','estado','','255'),
  ('412','FUEL_LOW','Reserva de combustible','estado','0=No;1=Sí',''),
- ('592','BATTERY_STATE_OF_CHARGE','Carga de la batería','estado','','255,0'),
- ('592','BATTERY_TEMPERATURE','Temperatura de la batería','estado','','255,0'),
+ ('592','BATTERY_STATE_OF_CHARGE','Carga de la batería','estado','','255,254,0'),
+ ('592','BATTERY_TEMPERATURE','Temperatura de la batería','estado','','255,254,0'),
  ('488','ENGINE_COOLANT_TEMPERATURE','Temperatura del refrigerante','estado','','255,0'),
  ('488','ENGINE_OIL_TEMPERATURE','Temperatura del aceite','estado','','255,0'),
- ('488','INTAKE_AIR_TEMPERATURE','Temperatura del aire que entra','estado','','255,0'),
  ('489','GEARBOX_OIL_TEMPERATURE','Temperatura del aceite de la caja automática','estado','','255,0'),
  ('412','PARKING_BRAKE_SWITCH','Freno de mano','estado','0=Suelto;1=Puesto',''),
  ('412','BRAKE_PEDAL_SWITCH','Pedal de freno','estado','0=Suelto;1=Pisado',''),
+ ('348','CMM_CLUTCH_PEDAL_SWITCH','Pedal de embrague','estado','0=Suelto;1=Pisado',''),
  ('412','REVERSE_GEAR_MANUAL_GEARBOX','Marcha atrás','estado','0=No;1=Puesta',''),
  ('412','7.3','Puerta del conductor','estado','0=Cerrada;1=Abierta',''),
  ('412','7.4','Puerta del acompañante','estado','0=Cerrada;1=Abierta',''),
@@ -53,6 +58,7 @@ S=[
  ('612','HIGH_BEAM_STATE','Luces altas','estado','0=Apagadas;1=Prendidas',''),
  ('612','LEFT_INDICATOR_REQUEST','Giro izquierdo','estado','0=Apagado;1=Prendido',''),
  ('612','RIGHT_INDICATOR_REQUEST','Giro derecho','estado','0=Apagado;1=Prendido',''),
+ ('50D','BATTERY_VOLTAGE_UC_BRAKE','Batería, medida por el ABS','estado','','255,0'),
  ('208','ENGINE_SPEED','Vueltas del motor','vivo','','65535'),
  ('38D','VEHICLE_SPEED_WHEEL_SENSORS','Velocidad (la del ABS)','vivo','','65535'),
  ('30D','FRONT_LEFT_WHEEL_SPEED_UNFILTERED','Rueda delantera izquierda','vivo','','65535'),
@@ -61,7 +67,7 @@ S=[
  ('30D','REAR_RIGHT_WHEEL_SPEED_UNFILTERED','Rueda trasera derecha','vivo','','65535'),
  ('305','STEERING_WHEEL_ANGLE','Giro del volante','vivo','','32767'),
 ]
-UN={'°C':'°C','L':'L','%':'%','rpm':'rpm','km/h':'km/h','°':'°',None:''}
+UN={'V':'V','°C':'°C','L':'L','%':'%','rpm':'rpm','km/h':'km/h','°':'°',None:''}
 PUERTAS={'7.3':'DRIVER_DOOR','7.4':'PASSENGER_DOOR','7.5':'REAR_LEFT_DOOR','7.6':'REAR_RIGHT_DOOR','7.7':'TRUNK_STATE'}
 for i,s,nom,gr,val,nada in S:
     a=psa('AEE2004.ev',i) or psa('AEE2004.full',i); b=psa('AEE2010.full',i); assert a and b,(i,s)
@@ -74,11 +80,17 @@ for i,s,nom,gr,val,nada in S:
         g=lambda z:(str(z['bits']),z.get('type'),z.get('factor'),z.get('offset'),z.get('units')); assert g(x)==g(y),(i,s,g(x),g(y))
     bits=motorola(str(x['bits'])); assert x.get('type')!='sint' or bits.endswith('@0')
     fila(familia='psa',id=i,largo='%d:8'%alcanza(bits),dato=clave.lower(),bits=bits+('-' if x.get('type')=='sint' else ''),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad=UN[x.get('units')],nada=nada,valores=val,grupo=gr,
-         certeza='probable' if i in EN207 else 'dudoso',visto=VISTO if i in EN207 else '',fuente='psa-re',nombre=nom)
+         certeza='probable' if vistos(i,clave) else 'dudoso',visto=vistos(i,clave),fuente='psa-re',nombre=nom)
 # Los que solo están en una de las dos generaciones. El 552 de la 2004 (5 bytes) es un reloj: el de los km tiene 8
 def una(v,i,s,nom,gr,val='',nada='',largo='8',cert='dudoso'):
-    x=psa(v,i)['signals'][s]; fila(familia='psa',id=i,largo=largo,dato=s.lower(),bits=motorola(str(x['bits'])),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad={'km':'km'}.get(x.get('units'),UN.get(x.get('units'),'')),nada=nada,valores=val,grupo=gr,certeza=cert,fuente='psa-re',nombre=nom)
+    x=psa(v,i)['signals'][s]; fila(familia='psa',id=i,largo=largo,dato=s.lower(),bits=motorola(str(x['bits'])),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad={'km':'km'}.get(x.get('units'),UN.get(x.get('units'),'')),nada=nada,valores=val,grupo=gr,certeza='probable' if (i,s) in EN208 else cert,visto=VISTO2 if (i,s) in EN208 else '',fuente='psa-re',nombre=nom)
 una('AEE2010.full','552','ODOMETER','Km que manda la computadora de carrocería','km',nada='16777215,16777214')
+una('AEE2010.full','572','BELT_BUCKLE_DRIVER','Cinturón del conductor','estado','1=Desabrochado;2=Abrochado','','1:8')
+una('AEE2010.full','572','POWERTRAIN_STATE_CABIN_SIDE','Motor','estado','0=Apagado;1=Arrancando;2=En marcha;3=Parado por el Start-Stop','','1:8')
+una('AEE2010.full','5B2','OUTSIDE_AIR_TEMPERATURE','Temperatura de afuera','estado',nada='255,0',largo='2:8')
+# Cada computadora avisa sola si tiene fallas guardadas: 0 es que no. En el 208 las cuatro dijeron 0. Falta verlo en un auto con una falla
+for i,q,l in (('788','el motor','8'),('78D','el ABS','8'),('792','la carrocería','8'),('795','la dirección','6'),('789','la caja automática','8')):
+    una('AEE2010.full',i,'DIAGNOSTIC_MEMORY_STATE','Fallas guardadas en '+q,'estado','0=Dice que no tiene;*=Dice que tiene alguna',largo=l)
 una('AEE2010.full','54E','TOTAL_MILEAGE','Km que manda la computadora de carrocería','km',nada='16777215')
 una('AEE2004.ev','5B2','SERVICE_DUE','Service','aviso','0=No está vencido;1=!Vencido')
 
@@ -103,6 +115,30 @@ f(id='0CF',largo=6,dato='low_beam_state',bits='11|1@0',valores='0=Apagadas;1=Pre
 f(id='0CF',largo=6,dato='high_beam_state',bits='12|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces altas')
 f(id='0CF',largo=6,dato='left_indicator_request',bits='22|1@0',valores='0=Apagado;1=Prendido',nombre='Giro izquierdo')
 f(id='0CF',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
+# ---- Fiat Palio 2017 (326), Ducato X250 y Stilo: el mismo mapa, por 6 y 14 (danderik88/fiat-ducato-x250-wican, MIT) ----------
+# «P»: se vio en un Palio leído con la app el 25/12/2026, y cambió al hacerlo o dio lo mismo que el tablero o que la norma. «D»: solo en el Ducato
+P2='Fiat Palio 2017 y Ducato 2009'; D2='Fiat Ducato 2009'
+g=lambda c,**k:fila(familia='fiat',red='50',largo='8' if 'largo' not in k else k.pop('largo'),certeza='probable' if c=='P' else 'dudoso',visto=P2 if c=='P' else D2,fuente='ducato-x250',**k)
+g('P',id='603',dato='km',bits='11|20@0',unidad='km',nada='1048575,0',grupo='km',nombre='Km que manda el tablero')
+g('D',id='603',dato='autonomia',bits='34|11@0',unidad='km',nada='2047',nombre='Cuánto más puede andar, según el tablero')
+g('P',id='180',largo=6,dato='brake_pedal_switch',bits='7|1@0',valores='0=Suelto;1=Pisado',nombre='Pedal de freno')
+g('P',id='180',largo=6,dato='luces_posicion',bits='13|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces de posición')
+g('P',id='180',largo=6,dato='low_beam_state',bits='11|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces bajas')
+g('P',id='180',largo=6,dato='high_beam_state',bits='12|1@0',valores='0=Apagadas;1=Prendidas',nombre='Luces altas')
+g('P',id='180',largo=6,dato='left_indicator_request',bits='22|1@0',valores='0=Apagado;1=Prendido',nombre='Giro izquierdo')
+g('D',id='180',largo=6,dato='right_indicator_request',bits='21|1@0',valores='0=Apagado;1=Prendido',nombre='Giro derecho')
+g('P',id='380',dato='parking_brake_switch',bits='5|1@0',valores='0=Suelto;1=Puesto',nombre='Freno de mano')
+g('P',id='380',dato='driver_door',bits='10|1@0',valores='0=Cerrada;1=Abierta',nombre='Puerta del conductor')
+g('D',id='380',dato='reverse_gear_manual_gearbox',bits='18|1@0',valores='0=No;1=Puesta',nombre='Marcha atrás')
+g('D',id='380',dato='fuel_low',bits='33|1@0',valores='0=No;1=Sí',nombre='Reserva de combustible')
+g('D',id='380',dato='combustible',bits='47|8@0',unidad='L',nada='255,0',nombre='Combustible en el tanque')
+g('D',id='39A',dato='belt_buckle_driver',bits='16|1@0',valores='0=Abrochado;1=Desabrochado',nombre='Cinturón del conductor')
+g('P',id='3E0',largo=4,dato='voltaje',bits='15|8@0',por=0.16,unidad='V',nada='255,0',nombre='Batería, medida por la carrocería')
+g('P',id='281',dato='refrigerante',bits='31|8@0',mas=-40,unidad='°C',nada='255,0',nombre='Temperatura del refrigerante')
+g('P',id='281',dato='rpm',bits='40|16@1',por=0.125,unidad='rpm',nada='65535',grupo='vivo',nombre='Vueltas del motor')
+g('D',id='286',dato='velocidad',bits='23|16@0',por=0.0625,unidad='km/h',nada='65535',grupo='vivo',nombre='Velocidad')
+g('D',id='643',dato='viaje_km',bits='47|20@0',por=0.1,unidad='km',nada='1048575',nombre='Computadora de viaje: km')
+g('D',id='643',dato='viaje_velocidad',bits='23|8@0',unidad='km/h',nada='255',nombre='Computadora de viaje: velocidad promedio')
 # El 500 eléctrico y los Fiat con números largos mandan los km en la línea de 50 kbps (OVMS, MIT)
 fila(familia='fiat',red='50x',id='0C014003',largo='4:8',dato='km',bits='11|20@0',unidad='km',nada='1048575',grupo='km',visto='Fiat 500 eléctrico',fuente='ovms',nombre='Km que manda el tablero')
 
@@ -134,7 +170,7 @@ b,x,l=dbc('vw_pq.dbc',0x520,'Kilometerstand'); km('vw',0x520,b,x,'','opendbc','d
 b,x,l=dbc('vw_mqb.dbc',0x6B7,'KBI_Kilometerstand'); km('vw',0x6B7,b,x,'','opendbc','dudoso','1048575,1048574',l)
 T='''# McKay CarScan - lo que las computadoras del auto se mandan solas por la red, y qué quiere decir. Armado con herramientas/mensajes/armar_mensajes.py (no editar a mano).
 # red: velocidad en kbps (x = números largos, de 29 bits) · largo: cuántos bytes tiene que tener · bits: lugar|cantidad@orden (0 Motorola, 1 Intel; - con signo)
-# nada: valores que no dicen nada · valores: «!» es para avisar · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
-# Fuentes: psa-re (Apache 2.0), opendbc (MIT), ovms (MIT), punto-188-bcan (MIT), car-reminder y leaf-obd (solo el dato). Ver fuentes.tsv.
+# nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
+# Fuentes: psa-re (Apache 2.0), opendbc (MIT), ovms (MIT), punto-188-bcan (MIT), ducato-x250 (MIT), car-reminder y leaf-obd (solo el dato). Ver fuentes.tsv.
 # '''+'\t'.join(CAB)+'\n'+'\n'.join(F)+'\n'
 open(os.path.join(R,'app/datos/mensajes.tsv'),'wb').write(T.encode('utf-8-sig')); print(len(F),'datos')

@@ -54,6 +54,8 @@ Las demás marcas:
   (MIT, Copyright (c) 2011-2017 Open Vehicles)
   punto-188-bcan: https://github.com/toufik97/punto-188-bcan
   (MIT, Copyright (c) 2026 toufik97)
+  fiat-ducato-x250-wican: https://github.com/danderik88/fiat-ducato-x250-wican
+  (MIT, Copyright (c) 2026 danderik88)
 El texto de la licencia MIT está más arriba, en «Nissan Versa 2012».
 
 CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)

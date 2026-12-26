@@ -130,6 +130,8 @@ namespace McKayCarScan
         public double Por = 1, Mas;
         public readonly HashSet<double> Nada = new HashSet<double>();
         public readonly Dictionary<int, string> Valores = new Dictionary<int, string>();
+        public const int Otro = int.MinValue;              // qué dice cualquier valor que no está en la lista
+        public string Que(double v) { string t; return Valores.TryGetValue((int)Math.Round(v), out t) || Valores.TryGetValue(Otro, out t) ? t : ""; }
         public string Ficha { get { return "red:" + Familia + ":" + Id + ":" + Dato + ":" + Inicio; } }
 
         public static bool Bits(byte[] d, int inicio, int cuantos, bool intel, out ulong v)
@@ -171,11 +173,24 @@ namespace McKayCarScan
         public bool Confirmada { get { return Senal.Certeza == "probable" && !OtraRed; } }
     }
 
-    // Peugeot y Citroën tienen dos generaciones de red. Los mensajes se vieron en un auto de la primera (un 207 de 2008). En los de la segunda, como el 208, los datos
-    // tendrían que estar en el mismo lugar, pero falta verlo. Cuál tiene cada modelo lo anota PSA-RE; de los que no se sabe seguro, se dice «a probar»
+    // Peugeot y Citroën tienen dos generaciones de red. Unos mensajes se vieron en un auto de la primera (un 207 de 2008) y otros en uno de la segunda (un 208 de 2016): cada dato
+    // vale como confirmado solo en los autos de la generación donde se vio. Cuál tiene cada modelo lo anota PSA-RE; de los que no se sabe seguro, se dice «a probar»
     public static class RedPsa
     {
         static readonly string[] Primera = { "307|2006|2011", "407|2004|2011", "308|2008|2014", "408|2010|2022", "3008|2009|2016", "5008|2009|2016", "C3|2012|2021", "C3 Picasso|2009|2017", "C3 Aircross|2010|2019", "C4|2005|2012", "C4 Picasso|2006|2013", "3|2010|2015" };
+        // De la segunda, los que usan la misma versión que el 208 que se leyó (AEE2010.eco)
+        static readonly string[] Como208 = { "208|2012|2023", "2008|2013|2023", "301|2012|2022", "C-Elysée|2012|2022", "C4 Cactus|2014|2018" };
+        public static bool EsComo208(string modelo, int anio)
+        {
+            foreach (var x in Como208) { var p = x.Split('|'); if (p[0] == modelo) return anio >= int.Parse(p[1], CultureInfo.InvariantCulture) && anio <= int.Parse(p[2], CultureInfo.InvariantCulture); }
+            return false;
+        }
+        // Si el dato se vio en un auto con la misma red que este. De los que no se sabe cuál usan, tiene que haberse visto en las dos
+        public static bool Visto(SenalRed s, string modelo, int anio)
+        {
+            bool en1 = s.Visto.IndexOf("Peugeot 207", StringComparison.Ordinal) >= 0, en2 = s.Visto.IndexOf("Peugeot 208", StringComparison.Ordinal) >= 0;
+            return EsPrimera(modelo, anio) ? en1 : EsComo208(modelo, anio) ? en2 : en1 && en2;
+        }
         public static bool EsPrimera(string modelo, int anio)
         {
             foreach (var x in Primera) { var p = x.Split('|'); if (p[0] == modelo) return anio >= int.Parse(p[1], CultureInfo.InvariantCulture) && anio <= int.Parse(p[2], CultureInfo.InvariantCulture); }
@@ -206,7 +221,7 @@ namespace McKayCarScan
                 s.Inicio = Entero(p[5].Substring(0, barra)); s.Cuantos = Entero(p[5].Substring(barra + 1, arroba - barra - 1));
                 s.Intel = p[5][arroba + 1] == '1'; s.ConSigno = p[5].EndsWith("-", StringComparison.Ordinal);
                 foreach (var x in p[9].Split(',')) if (x.Trim().Length > 0) s.Nada.Add(Numero(x));
-                foreach (var x in p[10].Split(';')) { int e = x.IndexOf('='); if (e > 0) s.Valores[Entero(x.Substring(0, e))] = x.Substring(e + 1); }
+                foreach (var x in p[10].Split(';')) { int e = x.IndexOf('='); if (e > 0) s.Valores[x[0] == '*' ? SenalRed.Otro : Entero(x.Substring(0, e))] = x.Substring(e + 1); }
                 todas.Add(s);
             }
         }
@@ -225,9 +240,8 @@ namespace McKayCarScan
 
         public static string Decir(SenalRed s, double v)
         {
-            string t;
-            if (s.Valores.Count > 0) return s.Valores.TryGetValue((int)Math.Round(v), out t) ? t.TrimStart('!') : "";
-            int dec = s.Grupo == "km" || s.Por >= 1 || Math.Abs(v) >= 100 ? 0 : 1;
+            if (s.Valores.Count > 0) return s.Que(v).TrimStart('!');
+            int dec = s.Grupo == "km" || s.Unidad == "rpm" || s.Por >= 1 || Math.Abs(v) >= 100 ? 0 : 1;
             return v.ToString("N" + dec, ci) + (s.Unidad.Length > 0 ? (s.Unidad == "%" || s.Unidad == "°" ? "" : " ") + s.Unidad : "");
         }
 
@@ -245,17 +259,24 @@ namespace McKayCarScan
                 string t = Decir(s, v); if (t.Length == 0) continue;
                 bool cambio = false;
                 foreach (var x in m.Valores) { double o = s.Leer(Elm.Hex(x)); if (!double.IsNaN(o) && Math.Abs(o - v) > s.Por * 0.5) { cambio = true; break; } }
-                string crudo; bool avisa = s.Valores.TryGetValue((int)Math.Round(v), out crudo) && crudo.StartsWith("!", StringComparison.Ordinal);
+                bool avisa = s.Que(v).StartsWith("!", StringComparison.Ordinal);
                 // Para avisar algo tiene que haberlo dicho siempre, y más de una vez
                 l.Add(new DatoRed { Senal = s, Valor = v, Texto = t, Cambio = cambio, Avisa = avisa && !cambio && m.Veces >= 2, Veces = m.Veces });
             }
             return l;
         }
 
-        // Los km: tienen que ser siempre los mismos y ser un número que pueda ser. Si el mismo mensaje se puede leer de dos formas, no se elige ninguna
-        public static List<DatoRed> Km(CapturaRed c, string familia)
+        // Lo mismo, sabiendo qué auto es: marca lo que se vio solo en autos con otra red
+        public static List<DatoRed> Traducir(CapturaRed c, string familia, string modelo, int anio)
         {
-            var l = Traducir(c, familia).FindAll(delegate(DatoRed d) { return d.Senal.Grupo == "km" && !d.Cambio && d.Valor >= 1 && d.Valor <= 1500000; });
+            var l = Traducir(c, familia); if (familia == "psa") foreach (var d in l) d.OtraRed = !RedPsa.Visto(d.Senal, modelo, anio);
+            return l;
+        }
+
+        // Los km: tienen que ser siempre los mismos y ser un número que pueda ser. Si el mismo mensaje se puede leer de dos formas, no se elige ninguna
+        public static List<DatoRed> Km(CapturaRed c, string familia, string modelo, int anio)
+        {
+            var l = Traducir(c, familia, modelo, anio).FindAll(delegate(DatoRed d) { return d.Senal.Grupo == "km" && !d.Cambio && d.Valor >= 1 && d.Valor <= 1500000; });
             l.RemoveAll(delegate(DatoRed d) { return l.Exists(delegate(DatoRed o) { return o != d && o.Id == d.Id && Math.Abs(o.Valor - d.Valor) > 1; }); });
             return l;
         }
@@ -278,8 +299,8 @@ namespace McKayCarScan
         public readonly List<CapturaRed> Capturas = new List<CapturaRed>();      // una por cada línea donde se oyó algo
         public CapturaRed Principal { get { CapturaRed m = null; foreach (var c in Capturas) if (m == null || c.Mensajes.Count > m.Mensajes.Count) m = c; return m; } }
 
-        public List<DatoRed> Datos { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Traducir(c, Familia)); if (Familia == "psa" && !RedPsa.EsPrimera(Modelo, Anio)) foreach (var d in l) d.OtraRed = true; return l; } }
-        public List<DatoRed> Km { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Km(c, Familia)); return l; } }
+        public List<DatoRed> Datos { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Traducir(c, Familia, Modelo, Anio)); return l; } }
+        public List<DatoRed> Km { get { var l = new List<DatoRed>(); foreach (var c in Capturas) l.AddRange(MensajesDb.Km(c, Familia, Modelo, Anio)); return l; } }
         public string Chasis { get { foreach (var c in Capturas) { string v = c.Chasis(Familia); if (v.Length > 0) return v; } return ""; } }
         public int Distintos { get { int n = 0; foreach (var c in Capturas) n += c.Mensajes.Count; return n; } }
         public int Total { get { int n = 0; foreach (var c in Capturas) n += c.Total; return n; } }
@@ -533,10 +554,10 @@ namespace McKayCarScan
             {
                 if (!Ok("STFAC")) { c.NoConoce = true; return c; }
                 foreach (var id in ids) if (!Ok("STFPA" + id + "," + todos)) { c.NoConoce = true; return c; }
-                c.Sumar(elm.Oir("STM", ms), red.Largos);
+                var reloj = System.Diagnostics.Stopwatch.StartNew(); c.Sumar(elm.Oir("STM", ms), red.Largos); c.Segundos = reloj.Elapsed.TotalSeconds;
                 return c;
             }
-            foreach (var id in ids) { if (!Filtrar(id, todos)) { c.NoConoce = true; return c; } c.Sumar(elm.Oir("ATMA", ms), red.Largos); }
+            foreach (var id in ids) { if (!Filtrar(id, todos)) { c.NoConoce = true; return c; } var reloj = System.Diagnostics.Stopwatch.StartNew(); c.Sumar(elm.Oir("ATMA", ms), red.Largos); c.Segundos += reloj.Elapsed.TotalSeconds; }
             return c;
         }
 
@@ -625,13 +646,15 @@ namespace McKayCarScan
         EscuchaLeida OirKm(string familia)
         {
             var e = new EscuchaLeida { Familia = familia ?? "" };
-            var ids = MensajesDb.IdsKm(e.Familia, "500");
-            if (ids.Count == 0 || (elm.Protocolo != 6 && elm.Protocolo != 7)) { e.Estado = "notiene"; return e; }
+            // Los Fiat con el motor en la línea vieja (Palio, Siena) tienen por 6 y 14 la línea del tablero, a 50
+            string linea = !elm.EsCan ? "50" : elm.Protocolo == 6 || elm.Protocolo == 7 ? "500" : "";
+            var ids = linea.Length == 0 ? new List<string>() : MensajesDb.IdsKm(e.Familia, linea);
+            if (ids.Count == 0) { e.Estado = "notiene"; return e; }
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
             var o = new Oyente(this);
             try
             {
-                if (!o.Entrar(RedAuto.Por("500"))) { e.Estado = "nopuede"; return e; }
+                if (!o.Entrar(RedAuto.Por(linea))) { e.Estado = "nopuede"; return e; }
                 var c = o.Estos(ids, 2300);
                 e.Estado = c.Mensajes.Count > 0 ? "ok" : c.NoConoce ? "nopuede" : "silencio";
                 if (c.Mensajes.Count > 0) e.Capturas.Add(c);
