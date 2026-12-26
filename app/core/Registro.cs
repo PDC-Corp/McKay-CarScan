@@ -754,7 +754,7 @@ namespace McKayCarScan
                     r = null;
                     if (c == "ATZ") { empezo = true; prot = ""; }
                     if (!empezo) continue;
-                    if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53") prot = c;
+                    if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53" || c == "STP33") prot = c;
                     cab = Cabecera(c, cab); oye = Oido(c, oye);
                     TieneModulos |= cab.Length > 0; TieneEscucha |= Chasis.EsEscucha(c);
                     c = Clave(c, cab, oye);
@@ -775,7 +775,7 @@ namespace McKayCarScan
             cabecera = Cabecera(c, cabecera); oido = Oido(c, oido);
             c = Clave(c, cabecera, oido);
             if (c == "ATZ") { van.Clear(); protocolo = ""; }   // conexión nueva: se repite desde el principio
-            if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53") protocolo = c;
+            if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53" || c == "STP33") protocolo = c;
             string k = protocolo + "|" + c;
             List<Respuesta> l;
             if (!porEstado.TryGetValue(k, out l) && !porPedido.TryGetValue(c, out l)) { FaltoDeModulo |= c.IndexOf('>') > 0; pendiente = SinGrabar(c); return; }

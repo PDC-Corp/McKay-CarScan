@@ -536,6 +536,29 @@ namespace McKayCarScan
             return c;
         }
 
+        // Los mismos mensajes que ya se oyeron, juntados de a varios para que el adaptador dé abasto. En el 208 baja de diez segundos a tres o cuatro
+        public CapturaRed Rapido(CapturaRed como, int ms, Action<int, int> avance)
+        {
+            if (!stn || red.Largos || como == null || como.Mensajes.Count == 0) return Todo(ms, como, avance);
+            var ids = new List<MensajeRed>(como.Mensajes.Values); ids.Sort(delegate(MensajeRed a, MensajeRed b) { int r = b.Veces.CompareTo(a.Veces); return r != 0 ? r : string.CompareOrdinal(a.Id, b.Id); });
+            var grupos = new List<List<string>>(); var cuanto = new List<int>(); int tope = 330 * PorTanda / 1000;
+            foreach (var m in ids)
+            {
+                int g = 0; while (g < grupos.Count && (cuanto[g] + m.Veces > tope || grupos[g].Count >= 16)) g++;
+                if (g == grupos.Count) { grupos.Add(new List<string>()); cuanto.Add(0); }
+                grupos[g].Add(m.Id); cuanto[g] += m.Veces;
+            }
+            var c = new CapturaRed { Red = red.Id };
+            for (int g = 0; g < grupos.Count; g++)
+            {
+                if (Cortar != null && Cortar()) return c;
+                if (avance != null) avance(g, grupos.Count);
+                var x = Estos(grupos[g], ms); if (x.NoConoce || x.Llenos > 0 || x.Mensajes.Count == 0) return Todo(ms, como, avance);
+                foreach (var m in x.Mensajes) c.Mensajes[m.Key] = m.Value; c.Total += x.Total; c.Raras += x.Raras; c.Segundos += x.Segundos;
+            }
+            return c;
+        }
+
         // Un vistazo corto, sin separar por tandas: ¿pasa algo por esta línea?
         public bool Pasa(int ms)
         {
@@ -672,7 +695,7 @@ namespace McKayCarScan
             try
             {
                 if (!o.Entrar(r)) throw new Exception("Este adaptador no puede escuchar.");
-                return o.Todo(Oyente.PorTanda, como, delegate(int i, int n) { if (avisar != null) avisar("Escuchando... no cambies nada", 5 + i * 90 / n); });
+                return o.Rapido(como, Oyente.PorTanda, delegate(int i, int n) { if (avisar != null) avisar("Escuchando... no cambies nada", 5 + i * 90 / n); });
             }
             finally { string mal = o.Salir(); if (mal.Length > 0 && avisar != null) avisar(mal, 100); }
         }
