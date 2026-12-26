@@ -202,6 +202,7 @@ namespace McKayCarScan
             new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con errores de airbag" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, y la red de 50 de un auto real" },
+            new[] { "palio-km", "Fiat Palio inventado (nafta) · K-line, sin chasis ni programa conocido, y con km en el motor" },
             new[] { "punto", "Fiat Punto 2008 (nafta) · K-line y la red de 50 de los Punto de antes" },
             new[] { "cruze", "Chevrolet Cruze 2014 (nafta) · manda los km por la red, adaptador común" },
             new[] { "bmw", "BMW 118i 2014 (nafta) · direcciones de BMW" },
