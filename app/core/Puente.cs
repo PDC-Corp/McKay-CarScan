@@ -582,6 +582,7 @@ namespace McKayCarScan
             string como = ms.Count > 0 ? (elm.UltimaDanada ? "mal" : "si") : elm.UltimaNegada ? "no" : elm.EcusPendientes.Count > 0 ? "espera" : elm.UltimaLectura == Lectura.Nada ? "nada" : "mal";
             if ((como == "si" || como == "no") && pide.Length > 0 && !vivas.ContainsKey(pide)) vivas[pide] = p;
             if (ms.Count > 0) return como;
+            if (elm.NoSeSabe) { if (!callada) R("?", p, "no se sabe", "", "", "al copiar el auto no se le preguntó"); return "nose"; }
             motivo = como == "no" || como == "espera" ? elm.UltimoMotivo : 0;
             if (!callada) R("?", p, como + (motivo > 0 ? " " + motivo.ToString("X2") : ""), "", "", como == "nada" ? "no contestó" : como == "mal" ? "no llegó bien" : Motivo(motivo));
             return como;
@@ -598,14 +599,14 @@ namespace McKayCarScan
         // De un rango, lo que no tiene va todo junto: si no, no se puede leer
         void Rango(OrdenPuente o, int va, int de)
         {
-            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0, llaves = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
+            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0, llaves = 0, nose = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
             // Con qué saber si sigue ahí cuando se queda callada. Vacío: todavía no contestó nada
             string viva = pide.Length == 0 ? "0100" : vivas.ContainsKey(pide) ? vivas[pide] : "";
             for (; k < o.Pedidos.Count; k++)
             {
                 Cuidar(false); string p = o.Pedidos[k]; int motivo;
                 if (k % 8 == 0) Ver("Preguntando " + p + " (" + (k + 1) + " de " + o.Pedidos.Count + ")...", Avance(va, de, k, o.Pedidos.Count));
-                string c = Uno(p, true, out motivo); if (c == "llaves") { llaves++; continue; }
+                string c = Uno(p, true, out motivo); if (c == "llaves") { llaves++; continue; } if (c == "nose") { nose++; continue; }
                 if (c == "si") { si++; seguidas = 0; if (viva.Length == 0) viva = p; continue; }
                 if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; if (motivo == 0x11 && no == 12 && k == 11) { porMotivo[motivo] = 12; corte = Motivo(motivo); k++; break; } porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
                 if (c == "mal") { mal++; if (malas.Count < 40) malas.Add(p); } else nada++;
@@ -615,7 +616,7 @@ namespace McKayCarScan
                 corte = viva.Length == 0 ? "no contesta" : "dejó de contestar"; k++; break;
             }
             var t = new List<string>(); foreach (var x in porMotivo) t.Add(x.Value + " " + Motivo(x.Key) + " (" + x.Key.ToString("X2") + ")");
-            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + (k - llaves), si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : "") + (llaves > 0 ? " · 21A3 y 21A4 no se preguntan: son las llaves" : ""), corte);
+            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + (k - llaves - nose), si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : "") + (llaves > 0 ? " · 21A3 y 21A4 no se preguntan: son las llaves" : "") + (nose > 0 ? " · de " + nose + " no se sabe: al copiar el auto no se preguntaron" : ""), corte);
         }
 
         static int Avance(int va, int de, int k, int n) { return Math.Min(99, (int)((va + (n == 0 ? 0 : (double)k / n)) * 100 / Math.Max(1, de))); }

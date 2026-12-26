@@ -676,9 +676,28 @@ namespace McKayCarScan
         static string Clave(string c, string cab, string oido) { return Chasis.EsEscucha(c) ? oido + "~" + c : A(c, cab); }
         string oido = "";
 
+        // Lo que se pidió y no está en la grabación, en orden: de eso no se sabe qué habría contestado el auto
+        public readonly List<string> SinEvidencia = new List<string>();
+        public bool FaltoRecien { get; private set; }      // lo último que se pidió no estaba
+        // Una copia puede tener más de una lectura (si se cortó y se siguió). Manda la más nueva con la revisión entera; de las otras sale solo lo que esa no preguntó
+        static string Principal(string ruta, List<string> otras)
+        {
+            if (!Directory.Exists(ruta)) return ruta; var l = new List<string>(Directory.GetFiles(ruta, "lectura*.txt")); if (l.Count == 0) throw new Exception("Esa copia no tiene ninguna lectura.");
+            l.Sort(delegate(string a, string b) { return a.Length != b.Length ? b.Length.CompareTo(a.Length) : string.CompareOrdinal(b, a); });
+            string cual = l.Find(delegate(string f) { return File.ReadAllText(f, Encoding.UTF8).Contains("\n# Revisión terminada"); }) ?? l[0]; l.Remove(cual); otras.AddRange(l); return cual;
+        }
         public CanalRepetido(string ruta)
         {
-            nombre = Path.GetFileNameWithoutExtension(ruta);
+            var otras = new List<string>(); string carpeta = Directory.Exists(ruta) ? Path.GetFileName(Path.GetDirectoryName(ruta)) + ", copia del " + Path.GetFileName(ruta) : ""; ruta = Principal(ruta, otras);
+            nombre = carpeta.Length > 0 ? carpeta : Path.GetFileNameWithoutExtension(ruta); Abrir(ruta);
+            foreach (var o in otras)
+            {
+                CanalRepetido x; try { x = new CanalRepetido(o); } catch (Exception) { continue; }
+                foreach (var k in x.porPedido) if (!porPedido.ContainsKey(k.Key) && k.Key.IndexOf('~') < 0 && !k.Key.StartsWith("AT", StringComparison.Ordinal) && !k.Key.StartsWith("ST", StringComparison.Ordinal)) porPedido[k.Key] = k.Value;
+            }
+        }
+        void Abrir(string ruta)
+        {
             string[] ls = File.ReadAllLines(ruta, Encoding.UTF8);
             if (ls.Length == 0 || !ls[0].StartsWith("# McKay CarScan - registro del adaptador", StringComparison.Ordinal))
                 throw new Exception("Ese archivo no es una lectura de McKay CarScan.");
@@ -713,7 +732,7 @@ namespace McKayCarScan
             return mejor ?? new List<string>();
         }
 
-        static bool Partir(string l, out double seg, out string signo, out string texto)
+        internal static bool Partir(string l, out double seg, out string signo, out string texto)
         {
             signo = ""; texto = ""; seg = 0;
             if (l.Length == 0 || l[0] == '#') return false;
@@ -773,7 +792,7 @@ namespace McKayCarScan
 
         public void Escribir(string texto)
         {
-            string c = Limpio(texto);
+            string c = Limpio(texto); FaltoRecien = false;
             Thread.Sleep(8);
             cabecera = Cabecera(c, cabecera); oido = Oido(c, oido);
             c = Clave(c, cabecera, oido);
@@ -799,6 +818,7 @@ namespace McKayCarScan
         {
             int marca = c.IndexOf('~'); if (marca >= 0) c = c.Substring(marca + 1);
             if (TieneEscucha && Oyente.SoloEscucha(c)) return new Respuesta { Texto = Chasis.EsEscucha(c) ? "STOPPED\r\r" : "OK\r\r", Termino = true };
+            string q = c.Substring(c.IndexOf('>') + 1); if (!q.StartsWith("AT", StringComparison.Ordinal) && !q.StartsWith("ST", StringComparison.Ordinal)) { FaltoRecien = true; if (!SinEvidencia.Contains(c)) SinEvidencia.Add(c); }
             string t = c == "ATRV" || c == "ATDPN" || c == "ATDP" ? "\r\r" : c == "ATI" ? "?\r\r" : c.StartsWith("AT", StringComparison.Ordinal) ? "OK\r\r" : c.StartsWith("ST", StringComparison.Ordinal) ? "?\r\r" : "NO DATA\r\r";
             return new Respuesta { Texto = t, Termino = true };
         }

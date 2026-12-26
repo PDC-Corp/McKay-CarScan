@@ -1,0 +1,179 @@
+﻿// MCKAY CARSCAN - Cinta: separa una lectura guardada en preguntas, y dice cómo salió cada una
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+//
+// De cada pregunta se sabe a quién se le hizo, por qué línea, a qué hora, en qué renglón del archivo está y qué pasó:
+//   contestó · dijo que no · se quedó callada · falló el adaptador. Lo que no está en el archivo no se preguntó: eso no se inventa nunca.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace McKayCarScan
+{
+    // De peor a mejor: cuando se preguntó varias veces vale la mejor
+    public enum Caso { NoSePregunto = 0, Adaptador = 1, Callo = 2, DijoQueNo = 3, Contesto = 4 }
+
+    public class Intercambio
+    {
+        public string Archivo = "", Linea = "", Pide = "", Contesta = "", Pedido = "", Crudo = "";      // Pide: a quién. "": a todas a la vez
+        public int Renglon, Motivo; public double Seg, Tardo; public DateTime Hora;
+        public Caso Caso; public byte[] Datos = new byte[0]; public bool Danada;
+        public string Motor = "";        // apagado · marcha · "": todavía no se sabía
+        public bool Despierta;           // se quedó callada, pero antes y después contestó otras cosas: es así como dice que eso no lo tiene
+        public string Clave { get { return Contesta + "|" + Pedido; } }
+        // ¿Se sabe qué contesta a esto? Es lo que hace falta para poder repetirlo
+        public bool Copiada { get { return Caso == Caso.Contesto || Caso == Caso.DijoQueNo || (Caso == Caso.Callo && Despierta); } }
+        public string Hexa { get { return BitConverter.ToString(Datos).Replace("-", ""); } }
+        // Lo que dijo, sin repetir la pregunta
+        public byte[] Dato { get { int s = Math.Min(Datos.Length, Pedido.Length / 2); return Elm.Sub(Datos, s, Datos.Length - s); } }
+        public static string Nombre(Caso c, bool despierta)
+        {
+            switch (c) { case Caso.Contesto: return "contestó"; case Caso.DijoQueNo: return "dijo que no"; case Caso.Callo: return despierta ? "se quedó callada, estando despierta" : "se quedó callada"; case Caso.Adaptador: return "falló el adaptador"; }
+            return "no se le preguntó";
+        }
+    }
+
+    public class Cinta
+    {
+        public readonly List<Intercambio> Todo = new List<Intercambio>();
+        public readonly List<double> Tensiones = new List<double>();
+        public string Archivo = "", Version = ""; public bool Simulada; public DateTime Empezo = DateTime.MinValue, Termino = DateTime.MinValue;
+        public bool Revisada;            // tiene la revisión entera
+
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        public static Cinta Leer(string ruta)
+        {
+            string t; using (var f = new StreamReader(new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), Encoding.UTF8)) t = f.ReadToEnd();
+            if (!t.StartsWith(Registrador.Encabezado, StringComparison.Ordinal)) throw new Exception("Ese archivo no es una lectura de McKay CarScan.");
+            return DeTexto(t, Path.GetFileName(ruta));
+        }
+
+        // Cómo está puesto el adaptador en cada momento: de eso depende a quién va la pregunta
+        class Estado
+        {
+            public int Prot; public string Cab = "", Ext = "", Cp = "", Cra = "", Linea = ""; public bool Sola;
+            public void DeCero() { Cab = Ext = Cp = Cra = ""; Sola = false; }
+            public string Pide { get { return Cab.Length == 0 ? "" : Ext.Length > 0 ? Cab + ":" + Ext : Cab; } }
+            public string Espera { get { if (Cab.Length == 0) return ""; if (Cra.Length > 0) return Cra + (Ext.Length > 0 ? ":F1" : ""); return GuionPuente.ConQueContesta(Pide); } }
+        }
+
+        static string NombreLinea(int p) { return p >= 1 && p <= 2 ? "J1850" : p >= 3 && p <= 5 ? "K" : p == 6 || p == 7 ? "500" : p == 8 || p == 9 ? "250" : ""; }
+        static bool Hexa(string s) { if (s.Length < 2 || s.Length % 2 == 1) return false; foreach (char c in s) if (!Uri.IsHexDigit(c)) return false; return true; }
+
+        public static Cinta DeTexto(string texto, string archivo)
+        {
+            var g = new Cinta { Archivo = archivo }; var e = new Estado(); bool real = false; DateTime hora = DateTime.MinValue; double base0 = double.NaN; string motor = "", principal = "";
+            Intercambio va = null; var crudo = new StringBuilder(); bool termino = false; string cmd = ""; double desde = 0, fin = 0; int renglon = 0;
+            var elm = new Elm(null); var antes = new List<Intercambio>();
+            Action cerrar = delegate
+            {
+                string r = crudo.ToString(); crudo.Length = 0; if (cmd.Length == 0) return; string c = cmd; cmd = "";
+                if (va == null) { g.DelAdaptador(c, r, e); return; }
+                va.Tardo = Math.Max(0, fin - desde); va.Crudo = r.Trim('\r', '\n', ' ').Replace("\r", " / ");
+                if (e.Prot == 0) return;      // no se sabía ni por qué línea iba
+                g.Separar(va, r, termino, elm, e, ref principal, ref motor); va = null;
+            };
+            foreach (var l in texto.Replace("\r\n", "\n").Split('\n'))
+            {
+                renglon++;
+                if (l.Length > 0 && l[0] == '#')
+                {
+                    if (l.StartsWith("# Versión de la app:", StringComparison.Ordinal)) g.Version = l.Substring(20).Trim().Split(' ')[0];
+                    if (l.StartsWith("# Revisión terminada", StringComparison.Ordinal)) g.Revisada = true;
+                    if (!l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) continue;
+                    cerrar(); va = null; e = new Estado(); real |= l.Contains("=== REAL"); g.Simulada |= l.Contains("=== SIMULADA"); motor = ""; base0 = double.NaN;
+                    var p = l.Split(new[] { " · " }, StringSplitOptions.None); DateTime d; if (p.Length > 1 && DateTime.TryParseExact(p[1].Trim(), "yyyy-MM-dd HH:mm:ss", Inv, DateTimeStyles.None, out d)) { hora = d; if (g.Empezo == DateTime.MinValue) g.Empezo = d; }
+                    continue;
+                }
+                double seg; string signo, tx; if (!CanalRepetido.Partir(l, out seg, out signo, out tx)) continue;
+                if (double.IsNaN(base0)) base0 = seg;
+                if (signo[0] == '<') { crudo.Append(tx); termino = signo == "<"; fin = seg; continue; }
+                if (signo != ">") continue;
+                string cual = tx.Replace(" ", "").Replace("\r", "").Replace("\n", "").ToUpperInvariant();
+                if (cual.Length == 0) { continue; }      // el espacio con el que se frena una escucha
+                cerrar(); va = null; cmd = cual; termino = false; desde = fin = seg;
+                DateTime ahora = hora == DateTime.MinValue ? hora : hora.AddSeconds(Math.Max(0, seg - base0)); if (ahora > g.Termino) g.Termino = ahora;
+                bool saludo = cual == "ATFI" || cual == "ATSI";
+                if (saludo ? e.Cab.Length > 0 : Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal))
+                    va = new Intercambio { Archivo = archivo, Renglon = renglon, Seg = seg, Hora = ahora, Linea = e.Linea.Length > 0 ? e.Linea : NombreLinea(e.Prot), Pide = e.Pide, Contesta = e.Espera, Pedido = saludo ? "saludo" : cual, Motor = motor };
+                else Orden(cual, e);
+            }
+            cerrar(); g.Despiertas(); if (real) g.Simulada = false;
+            return g;
+        }
+
+        // Lo que cambia a quién se le habla
+        static void Orden(string c, Estado e)
+        {
+            if (c == "ATZ" || c == "ATWS") { e.DeCero(); e.Prot = 0; e.Linea = ""; }
+            else if (c == "ATD") e.DeCero();
+            else if (c.StartsWith("ATSP", StringComparison.Ordinal) || c.StartsWith("ATTP", StringComparison.Ordinal))
+            {
+                e.Linea = ""; e.Ext = ""; e.Cra = ""; string x = c.Substring(4).TrimStart('A'); if (c == "ATSPB" || c == "ATSPA" || c == "ATSPC") { e.Prot = 6; e.Linea = "50"; }
+                else { int n; e.Prot = x.Length == 1 && int.TryParse(x, out n) ? n : 0; }
+            }
+            else if (c == "STP53") { e.Prot = 6; e.Linea = "3/11"; }
+            else if (c.StartsWith("STP3", StringComparison.Ordinal)) { e.Prot = 6; e.Linea = "500"; e.Cab = e.Ext = e.Cra = ""; }
+            else if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int n; if (int.TryParse(c.Substring(5), out n)) e.Linea = (n / 1000).ToString(Inv); }
+            else if (c.StartsWith("ATSH", StringComparison.Ordinal))
+            {
+                string h = c.Substring(4); bool largo = (e.Prot == 7 || e.Prot == 9) && h.Length == 6;
+                e.Cab = h == "7DF" || h == "DB33F1" || h == "C233F1" || h == "6833F1" || h == "686AF1" || h == "616AF1" ? "" : largo ? (e.Cp.Length > 0 ? e.Cp : "18") + h : h;
+            }
+            else if (c.StartsWith("ATCEA", StringComparison.Ordinal)) e.Ext = c.Substring(5);
+            else if (c.StartsWith("ATCP", StringComparison.Ordinal)) e.Cp = c.Substring(4);
+            else if (c.StartsWith("ATCRA", StringComparison.Ordinal)) e.Cra = c.Substring(5);
+            else if (c == "ATAR" || c.StartsWith("ATCF7", StringComparison.Ordinal) || c.StartsWith("ATCF6", StringComparison.Ordinal) || c.StartsWith("ATCF1", StringComparison.Ordinal)) e.Cra = "";
+        }
+
+        void DelAdaptador(string c, string r, Estado e)
+        {
+            r = r.Trim('\r', '\n', ' ');
+            if (c == "ATDPN") { int n; string x = r.TrimStart('A'); if (e.Linea.Length == 0 && x.Length == 1 && int.TryParse(x, out n)) e.Prot = n; }
+            else if (c == "ATRV") { double v; if (double.TryParse(r.TrimEnd('V', 'v'), NumberStyles.Float, Inv, out v) && v > 5 && v < 20) Tensiones.Add(v); }
+        }
+
+        static readonly string[] NoContesta = { "NO DATA", "UNABLE TO CONNECT", "BUS INIT", "ERROR", "BUS ERROR", "FB ERROR" };
+        void Separar(Intercambio x, string r, bool termino, Elm elm, Estado e, ref string principal, ref string motor)
+        {
+            bool eco; var ls = Elm.Renglones(r, x.Pedido, out eco); elm.Protocolo = e.Prot; elm.Extendida = e.Ext.Length > 0; elm.Danada = false;
+            if (x.Pedido == "saludo") { x.Caso = ls.TrueForAll(delegate(string s) { return !Elm.EsError(s) && s.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) < 0; }) && termino ? Caso.Contesto : Caso.Callo; Todo.Add(x); return; }
+            byte servicio = Convert.ToByte(x.Pedido.Substring(0, 2), 16); bool hubo = false, rara = false;
+            foreach (var m in elm.ArmarMensajes(ls, x.Pedido))
+            {
+                bool si = Elm.Corresponde(m, x.Pedido), no = !si && m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == servicio; if (!si && !no) { rara = true; continue; }
+                var y = (Intercambio)Copia(x); y.Contesta = m.Ecu + (e.Ext.Length > 0 ? ":F1" : ""); y.Datos = m.Datos; y.Danada = m.Danado;
+                if (no) { y.Motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10; y.Caso = y.Motivo == 0x21 || y.Motivo == 0x23 || y.Motivo == 0x78 ? Caso.Callo : Caso.DijoQueNo; }      // ocupada, o «esperá»: no llegó a contestar
+                else y.Caso = m.Danado ? Caso.Adaptador : Caso.Contesto;
+                if (x.Pide.Length == 0 && (principal.Length == 0 || y.Contesta == "7E8") && (servicio == 1 || servicio == 9)) principal = y.Contesta;
+                if (x.Pedido == "010C" && y.Caso == Caso.Contesto && m.Datos.Length >= 4) { motor = (m.Datos[2] * 256 + m.Datos[3]) / 4 > 300 ? "marcha" : "apagado"; y.Motor = motor; }
+                Todo.Add(y); hubo = true;
+            }
+            if (hubo) return;
+            if (x.Contesta.Length == 0 && x.Pide.Length == 0) x.Contesta = principal;
+            bool callo = termino && !rara && ls.Count > 0; foreach (var s in ls) callo &= Array.Exists(NoContesta, delegate(string n) { return s.StartsWith(n, StringComparison.OrdinalIgnoreCase); });
+            x.Caso = callo ? Caso.Callo : Caso.Adaptador; Todo.Add(x);
+        }
+        static object Copia(Intercambio x) { return new Intercambio { Archivo = x.Archivo, Renglon = x.Renglon, Seg = x.Seg, Hora = x.Hora, Tardo = x.Tardo, Linea = x.Linea, Pide = x.Pide, Pedido = x.Pedido, Crudo = x.Crudo, Motor = x.Motor }; }
+
+        // Hay computadoras que a lo que no tienen no contestan nada. Si justo antes y justo después contestaron otra cosa, estaban ahí
+        const int Cerca = 14;
+        void Despiertas()
+        {
+            var ultima = new Dictionary<string, int>(); var calladas = new Dictionary<string, List<Intercambio>>();
+            for (int i = 0; i < Todo.Count; i++)
+            {
+                var x = Todo[i]; if (x.Contesta.Length == 0 || x.Pedido == "saludo" || x.Pedido == "81" || x.Pedido == "82") continue;
+                string k = x.Pide + ">" + x.Contesta; List<Intercambio> l; if (!calladas.TryGetValue(k, out l)) calladas[k] = l = new List<Intercambio>();
+                if (x.Caso == Caso.Contesto || x.Caso == Caso.DijoQueNo)
+                {
+                    if (ultima.ContainsKey(k) && l.Count <= Cerca) foreach (var y in l) if (y.Caso == Caso.Callo && y.Motivo == 0) y.Despierta = true;
+                    l.Clear(); ultima[k] = i;
+                }
+                else l.Add(x);
+            }
+        }
+    }
+}
