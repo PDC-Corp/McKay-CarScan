@@ -21,7 +21,7 @@ La persona está en el auto, mirando LA APP, no el chat. Todo lo que tenga que s
   - Al final: «decir Ya está, tocá Terminar» y un resumen corto de lo que se encontró.
 
 SOLO SE LEE
-La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
+La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones de taller ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
   A todas a la vez («a motor»): 01xx  02xxyy  03  07  0A  06xx  09xx, y también las de abajo
   A una sola: 22xxxx  21xx  1Axx  1902xx  1904xxxxxxxx  1906xxxxxxxx, y en las más viejas los errores con 1800FF00 o 1802FF00 (Fiat) o 17FF00 (Peugeot y Citroën)
 Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor apagado, si pasan 30 minutos con el motor apagado o 15 sin preguntas.
@@ -47,6 +47,7 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   a 8110F1 sola                línea vieja, empezando la charla con ella: hay motores que solo así contestan 21xx y 1Axx. Tarda de 6 a 20 segundos: hay que esperar callado
   a 6B5 sola                   Peugeot y Citroën: la saluda y abre la charla (ver abajo). También 6A8, 6AD y 6A9. Solo con el motor apagado
   a 7B0:85 7C3:F1              el tablero de los Fiat con el motor en la línea vieja, por la red de 50 (7B0:04 7C0:F1, la carrocería). Motor apagado
+  a 7B0:85 7C3:F1 sola         lo mismo, y si no contesta le pide abrir la charla común (la app pregunta primero: si contesta, no manda nada). Solo esas dos
                                2121 son los km del tablero. A la carrocería, 21A3 y 21A4 no se le preguntan: son las llaves
   ? 22F190 22F187              una o varias preguntas
   rango 22F180 22F19F          todas las que hay en el medio (hasta 1024 por renglón)

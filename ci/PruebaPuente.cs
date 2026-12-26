@@ -18,11 +18,14 @@ namespace McKayCarScan
         static readonly string[] DelAdaptador = { "ATZ", "ATWS", "ATD", "ATI", "AT@1", "ATE0", "ATL0", "ATH1", "ATS", "ATSP", "ATDP", "ATRV", "ATST", "ATAT", "ATSH", "ATCP", "ATCRA", "ATCEA", "ATAR", "ATAL", "ATFC", "ATCF", "ATCM", "ATCAF", "ATCS", "ATTP", "ATMA", "ATPPS", "ATPC", "ATKW", "ATM0", "ATR1", "ATIIA", "ATFI", "ATSI", "ATPB810A", "ATSW", "STI", "STP31", "STP32", "STP33", "STP53", "STPBR", "STCMM0", "STFAC", "STFPA", "STM" };
         public static string LoRaro(IEnumerable<string> mandado)
         {
-            string aQuien = "";
+            string aQuien = "", ext = ""; bool en50 = false;
             foreach (var m in mandado)
             {
                 string c = m.Replace(" ", "").ToUpperInvariant(); if (c.Length == 0 || c == "(ESPACIO)") continue;
-                bool ok = false; if (c.StartsWith("ATSH", StringComparison.Ordinal)) aQuien = c.Substring(4);
+                bool ok = false; if (c.StartsWith("ATSH", StringComparison.Ordinal)) aQuien = c.Substring(4); if (c.StartsWith("ATCEA", StringComparison.Ordinal)) ext = c.Substring(5);
+                if (c == "STP33" || c == "ATSPB") en50 = true; else if (c.StartsWith("STP3", StringComparison.Ordinal) || c.StartsWith("ATSP", StringComparison.Ordinal) || c == "ATD" || c == "ATZ") en50 = false;
+                // Abrir la charla común, nada más que al tablero y a la carrocería de los Fiat, y por la red de 50
+                if (c == "1081") { if (!en50 || aQuien != "7B0" || (ext != "85" && ext != "04")) return m + " a " + aQuien + ":" + ext; continue; }
                 // El saludo y la despedida, nada más que a las cuatro de Peugeot y Citroën
                 if (c == "81" || c == "82") { if (Array.IndexOf(new[] { "6A8", "6A9", "6AD", "6B5" }, aQuien) < 0) return m + " a " + aQuien; continue; }
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal)) { foreach (var x in DelAdaptador) if (c.StartsWith(x, StringComparison.Ordinal)) ok = true; if (c.StartsWith("ATCSM", StringComparison.Ordinal)) ok = c == "ATCSM1"; if (c.StartsWith("ATPP", StringComparison.Ordinal)) ok = c == "ATPPS"; if (c.StartsWith("ATWM", StringComparison.Ordinal)) ok = c.Length == 12 && c.StartsWith("ATWM81", StringComparison.Ordinal) && c.EndsWith("F13E", StringComparison.Ordinal); }
@@ -148,6 +151,19 @@ namespace McKayCarScan
             l = Correr(o, "fiat", "direcciones\ndirecciones todas\ncada 1A80\na 7B0:1A 7DA:F1\nrango 2100 2105", out corte, out c);
             foreach (var x in new[] { "D | 8110F1 | 10 | está", "D | 8128F1 | 28 | no contesta", "D | 7B0:85 | 7C3:F1 | está | Tablero", "D | 7B0:1A | 7DA:F1 | está | puede ser el airbag", "R | direcciones de la red de 50 | se preguntaron 255 | 3 contestó", "X | 7B0:1A" }) Ver(Con(l, x).Length > 0, "Palio, buscar: falta «" + x + "»");
             Ver(corte.Length == 0 && LoRaro(e.Mandado).Length == 0, "Palio, buscar: " + corte + " " + LoRaro(e.Mandado));
+            // Contestan solas: no se les pide abrir la charla
+            var tab = a.Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == "7B0:85"; }); var car = a.Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == "7B0:04"; });
+            l = Correr(o, "fiat", "a 7B0:85 7C3:F1 sola\n? 2121\na 7B0:04 sola\n? 1A80\ndirecciones", out corte, out c); Ver(corte.Length == 0 && tab.Aperturas == 0 && car.Aperturas == 0 && Con(l, "contestó sin abrirle la charla").Length > 0, "Palio: les pidió abrir la charla sin hacer falta: " + corte + " " + tab.Aperturas + car.Aperturas);
+            // No contestan: ahí sí, una vez a cada una. Sin «sola», no se pide
+            e.Mandado.Clear(); tab.Cerrada = car.Cerrada = true; l = Correr(o, "fiat", "a 7B0:85 7C3:F1\n? 2121 1A80", out corte, out c); Ver(tab.Aperturas == 0 && Con(l, "? | 2121 | nada").Length > 0, "Palio: abrió la charla sin que se lo pidieran");
+            l = Correr(o, "fiat", "km 156635\na 7B0:85 7C3:F1 sola\n? 2121 1A80\na 7B0:04 7C0:F1 sola\n? 2123\na motor\n? 010C", out corte, out c);
+            Ver(corte.Length == 0 && tab.Aperturas == 1 && car.Aperturas == 1 && Con(l, "la abrió: 50 81").Length > 0 && Con(l, "? | 2121 | si | 7C3").Contains("PUEDEN SER LOS KM: 156635") && Con(l, "? | 2123 | si | 7C0").Length > 0 && Con(l, "? | 010C | si").Length > 0, "Palio: abrir la charla: " + corte + " " + tab.Aperturas + car.Aperturas + " " + string.Join(" / ", l.ToArray()));
+            tab.Cerrada = car.Cerrada = true; l = Correr(o, "fiat", "direcciones\ncada 1A80", out corte, out c); Ver(corte.Length == 0 && tab.Aperturas == 2 && car.Aperturas == 2 && Con(l, "D | 7B0:85 | 7C3:F1 | está").Length > 0 && Con(l, "? | 1A80 | si | 7C0").Length > 0, "Palio: buscar a las que piden abrir la charla: " + corte + " " + tab.Aperturas + car.Aperturas);
+            tab.Cerrada = tab.SeNiega = true; l = Correr(o, "fiat", "a 7B0:85 sola\n? 2121", out corte, out c); Ver(corte.Length == 0 && Con(l, "y dijo que no").Length > 0, "Palio: el que se niega: " + string.Join(" / ", l.ToArray()));
+            string raro = LoRaro(e.Mandado); Ver(raro.Length == 0, "Palio, abrir la charla: se mandó " + raro); Ver(!o.AdaptadorSucio && o.Elm.Protocolo == 5, "Palio, abrir la charla: el adaptador no quedó como estaba"); tab.SeNiega = tab.Cerrada = false;
+            foreach (var x in new[] { "a 7B0:1A 7DA:F1 sola\n? 1A80", "a 7B0:85 sola\n? 1081", "a 7B0:85\n1081", "a 7B0:85\nrango 1080 1082", "a 7E0 sola\n? 1A80" }) Ver(GuionPuente.Leer(x).Mal.Count > 0, "Palio: dejó pasar " + x);
+            // Con el motor en marcha no se le pide nada, aunque no conteste
+            tab.Cerrada = true; int iba = tab.Aperturas; a.Ecus[0].Pids[0x0C] = new byte[] { 0x0F, 0xA0 }; Correr(o, "fiat", "a 7B0:85 sola\n? 2121\ndirecciones", out corte, out c); Ver(tab.Aperturas == iba, "Palio en marcha: pidió abrir la charla"); a.Ecus[0].Pids[0x0C] = new byte[] { 0, 0 }; tab.Cerrada = false;
             // Lo de las llaves no se le pregunta a la carrocería, ni suelto ni adentro de un rango. Al tablero, sí
             e.Mandado.Clear(); l = Correr(o, "fiat", "a 7B0:04\n? 21A3 2123\nrango 21A0 21A8\na motor\n? 010C", out corte, out c);
             Ver(corte.Length == 0 && !e.Mandado.Exists(delegate(string x) { return x.Contains("21A3") || x.Contains("21A4"); }) && e.Mandado.Exists(delegate(string x) { return x.Contains("21A5"); }), "Palio: preguntó por las llaves: " + corte);

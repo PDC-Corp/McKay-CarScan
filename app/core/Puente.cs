@@ -5,7 +5,7 @@
 // se controla cada una contra la lista de lo que se puede preguntar, antes de tocar el auto. Lo que no está en la lista no se manda.
 //   A la norma (a todas a la vez): 01, 02, 03, 06, 07, 09, 0A.
 //   A una computadora: leer un dato (22, 21), sus datos de fábrica (1A), sus errores (19 02; en las viejas, 18 0x FF 00) y el detalle de uno (19 04, 19 06).
-// No existe forma de pedir por acá que borre (04, 14), escriba (2E, 3B, 3D), mueva piezas (2F, 30, 31, 08), reinicie (11), abra sesiones (10, 27) ni mandarle comandos al adaptador.
+// No existe forma de pedir por acá que borre (04, 14), escriba (2E, 3B, 3D), mueva piezas (2F, 30, 31, 08), reinicie (11), abra sesiones de taller (10, 27) ni mandarle comandos al adaptador.
 
 using System;
 using System.Collections.Generic;
@@ -150,7 +150,7 @@ namespace McKayCarScan
                     if (hay > 2 && SinTildes(p[hay - 1]) == "sola") { o.Sola = true; hay--; }
                     o.Contesta = hay > 2 ? p[2].ToUpperInvariant() : ConQueContesta(o.Pide);
                     if (o.Contesta.Length == 0) return "falta con qué número contesta";
-                    if (o.Sola && !Vieja.IsMatch(o.Pide) && !LectorModulos.EsKwp(o.Pide)) return "«sola» es para la línea vieja (a 8110F1 sola) y para el motor, la caja, los frenos y la dirección de Peugeot y Citroën (a 6B5 sola)";
+                    if (o.Sola && !Vieja.IsMatch(o.Pide) && !LectorModulos.EsKwp(o.Pide) && !LectorModulos.SeAbre(o.Pide)) return "«sola» es para la línea vieja (a 8110F1 sola), para el motor, la caja, los frenos y la dirección de Peugeot y Citroën (a 6B5 sola), y para el tablero y la carrocería de los Fiat (a 7B0:85 sola)";
                     deUna = true; return PorQueNo(o.Pide, o.Contesta);
                 case "rango":
                     if (p.Length != 3) return "va así: rango 22F100 22F1FF";
@@ -447,9 +447,16 @@ namespace McKayCarScan
             if (adentro) return true;
             if (ford2 && !lector.PasarASegundaLinea()) return false;
             if (GuionPuente.Es50(pide) && !lector.PasarALinea50()) { lector.Salir(); return false; }
-            if (sola && !elm.EsCan) Ver("Saludando solo a esa computadora: hay que esperar callado unos segundos...", iba);
-            if (sola && !elm.EsCan ? !lector.EntrarSola(pide, contesta) : !lector.Entrar(pide, contesta)) { lector.Salir(); return false; }
-            if (sola && elm.EsCan)
+            bool abrir = sola && GuionPuente.Es50(pide);      // está en la red de 50, aunque el motor vaya por la línea vieja
+            if (sola && !abrir && !elm.EsCan) Ver("Saludando solo a esa computadora: hay que esperar callado unos segundos...", iba);
+            if (sola && !abrir && !elm.EsCan ? !lector.EntrarSola(pide, contesta) : !lector.Entrar(pide, contesta)) { lector.Salir(); return false; }
+            if (abrir)
+            {
+                lector.MotorApagado = Familia == "fiat" && enMarcha == false;
+                if (!(vivas.ContainsKey(pide) ? lector.AbrirCharla(vivas[pide]) : lector.AbrirCharla("1A80", "2121"))) { sinSaludo = lector.MotorApagado ? "no contestó, tampoco pidiéndole abrir la charla" : "se le pide abrir la charla solo con el motor apagado y el contacto puesto"; lector.Salir(); return false; }
+                if (dichas.Add(pide)) R("N", ComoAbrio());
+            }
+            else if (sola && elm.EsCan)
             {
                 lector.MotorApagado = Familia == "psa" && enMarcha == false;
                 if (!lector.Saludar() && !elm.UltimaNegada) { sinSaludo = lector.MotorApagado ? "no contestó al saludo" : Familia != "psa" ? "ese saludo es para Peugeot y Citroën" : "se la saluda solo con el motor apagado y el contacto puesto"; lector.Salir(); return false; }
@@ -457,6 +464,7 @@ namespace McKayCarScan
             }
             adentro = true; return true;
         }
+        string ComoAbrio() { return !lector.Pidio ? "contestó sin abrirle la charla" : "no contestaba: se le pidió abrir la charla, y " + (lector.Abierta ? "la abrió: " + lector.Presentacion : "dijo que no: " + Motivo(elm.UltimoMotivo)); }
         void Afuera()
         {
             if (!adentro) return;
@@ -888,9 +896,15 @@ namespace McKayCarScan
                 if (Puede50()) foreach (var x in GuionPuente.De50)
                 {
                     Cuidar(false); pide = x[0]; contesta = x[1]; sola = false; Ver("Buscando el tablero y la carrocería...", Avance(va, de, i, Viejas.Length + 2)); if (!Lista()) continue;
-                    Estado.Hechas++; var ms = lector.Pedir("1A80", contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0;
-                    R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", x[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 2) : esta ? Motivo(elm.UltimoMotivo) : "");
-                    if (esta) { Esta(pide, contesta, x[2]); vivas[pide] = "1A80"; } Afuera();
+                    Estado.Hechas++; var ms = lector.Pedir("1A80", contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0; string como = "1A80";
+                    lector.MotorApagado = enMarcha == false;
+                    if (!esta && lector.AbrirCharla("2121"))
+                    {
+                        esta = true; if (lector.Pidio) { solas.Add(pide); if (dichas.Add(pide)) R("N", pide + ": " + ComoAbrio()); }
+                        ms = lector.Pedir("1A80", contesta); if (ms.Count == 0 && !elm.UltimaNegada) como = "2121";
+                    }
+                    R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", x[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 2) : !esta ? "" : como == "1A80" ? Motivo(elm.UltimoMotivo) : "a 1A80 no contestó");
+                    if (esta) { Esta(pide, contesta, x[2]); vivas[pide] = como; } Afuera();
                 }
             }
             Afuera(); pide = p0; contesta = c0; sola = s0;

@@ -45,6 +45,9 @@ namespace McKayCarScan
         public bool Kwp;              // habla el idioma más viejo de Peugeot y Citroën: 81 y 82, 21 y 17
         public bool Saludo;           // y sin saludarla no contesta nada. Si pasan 5 segundos callados, hay que saludarla de nuevo
         public bool Hablando; public DateTime Hablo;
+        public bool Cerrada;          // no contesta nada hasta que le piden abrir la charla (10 81)
+        public bool SeNiega;          // y si se lo piden, dice que no
+        public int Aperturas;         // cuántas veces se lo pidieron
         public int Saludos, Chaus;    // cuántas veces la saludaron y cuántas cerraron la charla
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
         {
@@ -608,6 +611,8 @@ namespace McKayCarScan
                 else if (m.Datos.ContainsKey(c)) { r = Unir(Elm.Sub(p, 0, Math.Min(2, p.Length)), m.Datos[c]); r[0] += 0x40; }
                 else r = B(0x7F, p[0], p[0] == 0x21 ? 0x12 : 0x11);
             }
+            else if (c == "1081") { m.Aperturas++; if (m.SeNiega) r = B(0x7F, 0x10, 0x12); else { m.Cerrada = false; r = B(0x50, 0x81); } }
+            else if (m.Cerrada) return solos + "NO DATA\r\r>";
             else if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
             else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18) no repiten lo que se les pidió: 58, cuántos, y de a tres
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad

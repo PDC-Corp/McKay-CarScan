@@ -19,7 +19,7 @@
 ## Qué falta
 
 - Preguntarle al motor empezando la charla con él (`a 8110F1 sola`): 1A80 a 1A9F y 2100 a 21FF.
-- Preguntarles al tablero (`7B0:85`) y a la carrocería (`7B0:04`) por la red de 50. Sale de programas de otros autos con la misma red: puede que contesten o puede que pidan otra cosa. La lista «El tablero y la carrocería» lo hace sola.
+- Preguntarles al tablero (`7B0:85`) y a la carrocería (`7B0:04`) por la red de 50. Sale de programas de otros autos con la misma red: puede que contesten o puede que pidan abrir antes la charla (`sola`, desde la 0.22.2). La lista «El tablero y la carrocería» lo hace sola.
 - Ver que el 603 suba después de andar unos km.
 - Giro derecho, las otras puertas, el cinturón, la marcha atrás y la nafta.
 

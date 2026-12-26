@@ -273,7 +273,7 @@ namespace McKayCarScan
 
         // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02; 18 0x FF 00 o 17 FF 00 en las más viejas)
         // o el detalle de uno (19 04, 19 06; 21 87 con su número de orden en Peugeot y Citroën).
-        // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
+        // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27). Las dos excepciones, que no pasan por acá: Saludar y AbrirCharla.
         public static bool SoloLee(string pedido)
         {
             if (pedido == null) return false;
@@ -351,6 +351,23 @@ namespace McKayCarScan
         }
         // «Terminar la charla» (82; contesta C2). Si no llega, no pasa nada: se cierra sola
         void Despedir() { if (!saludada) return; saludada = false; elm.Pedir("82", 800); }
+
+        // --- El tablero y la carrocería de los Fiat, por la red de 50 ----------------------------------------------------
+        // «Abrir la charla común» (10 81; contesta 50 81). Es la charla en la que ya está al poner el contacto (sesión 81: «Default session / end of diagnostic», PSA-RE): no lee ni cambia nada.
+        // Autorizado por el dueño del proyecto (26/12) solo para estas dos, con el motor apagado y si no contestan sin eso. No se puede pedir desde afuera: SoloLee no deja pasar ningún 10
+        static readonly string[] SeAbren = { "7B0:85", "7B0:04" };
+        public static bool SeAbre(string pide) { return Array.IndexOf(SeAbren, pide) >= 0; }
+        public bool Pidio, Abierta;           // hizo falta pedírselo · dijo que sí
+        // prueba: qué preguntarle antes. Si a algo contesta, aunque sea que no, no hace falta abrir nada
+        public bool AbrirCharla(params string[] prueba)
+        {
+            Pidio = Abierta = false; Presentacion = "";
+            if (!MotorApagado || comoLinea.Length == 0 || comoLinea == Ford2 || !elm.Extendida || !SeAbre(aQuien)) return false;
+            foreach (var p in prueba) if (Pedir(p, quien).Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0) return true;
+            Pidio = true; string yo = quien; var r = elm.Pedir("1081", 1500).Find(delegate(Mensaje m) { return m.Ecu == yo && !m.Danado; });
+            Abierta = r != null; if (r != null) Presentacion = BitConverter.ToString(r.Datos).Replace("-", " ");
+            return Abierta || elm.UltimaNegada;
+        }
 
         void Recordar() { if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; } obd.AdaptadorSucio = true; }
 

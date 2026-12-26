@@ -1,3 +1,6 @@
+0.22.2
+- Fiat Palio y parecidos: si el tablero o la carrocería no contestan, la app les pide abrir la charla y prueba de nuevo. Solo con el motor apagado, y solo si hace falta. No borra ni cambia nada. Falta verlo en un auto.
+
 0.22.1
 - «Aprender con Claude»: el mensaje que se copia ahora le dice a Claude que busque el plan ya armado para cada auto.
 - Fiat: la lista «El tablero y la carrocería» les pregunta primero los km al tablero, y recién después busca a las demás.
