@@ -388,4 +388,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Lista 6 (Fiat):** primero `2121` y `1A80` al tablero (`7B0:85`) y a la carrocería (`7B0:04`), directo, y después el resto. Así lo que más importa sale en el primer minuto.
   - **Las llaves (`CorredorPuente.DeLasLlaves`):** en la carrocería de los Fiat, `21A3` y `21A4` son el inmovilizador y los controles remotos (PSA-RE, `FIAT.full/BSI/NBC`). Leían, pero no sirven para los km y las respuestas se guardan. No se preguntan, ni sueltos ni en un rango.
   - **El Palio virtual** repetía el pedido adentro de la respuesta de los errores (`18`). Los de verdad no: `58`, cuántos, y de a tres. La app ya lo leía bien.
+  - **La prueba completa pasó en Windows** (`eb5ec23`, 26/12). Entregada en `.zip`; sin mergear ni publicar.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
