@@ -298,7 +298,7 @@ namespace McKayCarScan
                 case "K": return "Busco " + c(1) + " km en todo lo que conteste";
                 case "N": return c(1).Length == 0 ? "" : char.ToUpper(c(1)[0], new CultureInfo("es-AR")) + c(1).Substring(1);
                 case "P": return "";
-                case "T": return "   " + c(1) + (c(2) == "confirmado" ? "" : " (a probar)");
+                case "C": return "   " + c(1) + (c(2) == "confirmado" ? "" : " (a probar)");
                 case "B": return "   cambió el mensaje " + c(2) + ", byte " + c(3) + ": " + c(4) + " → " + c(5);
                 case "X": return "No se pudo: " + string.Join(", ", p, 1, p.Length - 1);
             }
@@ -718,7 +718,7 @@ namespace McKayCarScan
                 Ver(que, Avance(va, de, i, 3)); ap.Pasos[i] = obd.EscucharPaso(Escucha.Principal, Cortar, delegate(string s, int n) { Ver(que, Avance(va, de, i * 100 + n, 300)); }); VerCorte();
             }
             Estado.Hechas++; ap.Comparar(); R("N", "se probó: " + nombre + " · " + (ap.Cambios.Count == 0 ? "no cambió nada que después volviera" : ap.Cambios.Count + " cambios"));
-            foreach (var t in ap.Traducidos) R("T", t, ap.Acerto ? "confirmado" : "a probar");
+            foreach (var t in ap.Traducidos) R("C", t, ap.Acerto ? "confirmado" : "a probar");
             int van = 0; foreach (var c in ap.Cambios) { if (van++ == 12) { R("N", "y " + (ap.Cambios.Count - 12) + " más"); break; } R("B", p.Id, c.Id, c.Byte.ToString(Inv), c.Antes.ToString("X2"), c.Durante.ToString("X2"), "bits " + c.Cuales.ToString("X2")); }
             Cuidar(true);
         }

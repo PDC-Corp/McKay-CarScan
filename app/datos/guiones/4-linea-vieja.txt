@@ -1,7 +1,9 @@
-﻿# nombre: Todo lo que sabe la computadora del motor (unos 8 minutos)
-# detalle: Para los autos que hablan por la línea vieja, como el Palio. Le pregunta por todos los datos de fábrica y todos los de taller que tenga, y avisa si en alguno aparecen los km del tablero.
-# para: fiat vieja
-a 8110F1 10
-rango 1A80 1A9F
+﻿# nombre: Todo lo que sabe la computadora del motor (unos 5 minutos)
+# detalle: Para los autos que hablan por la línea vieja, como el Palio. Empieza la charla con el motor solo, porque así algunos contestan más, y le pregunta por todos los datos de fábrica y de taller. Avisa si en alguno aparecen los km del tablero.
+# para: vieja
+a 8110F1 sola
+? 1A80 1A90
+rango 1A81 1A9F
 rango 2100 21FF
-? 22F190
+a motor
+? 010C

@@ -2,10 +2,10 @@
 # Uso: python3 armar_mensajes.py <PSA-RE> <opendbc>   (ver LEEME.md). Lee los lugares exactos de esas bases: acá solo se elige y se traduce.
 import sys,os,re,yaml
 P,D=sys.argv[1:3]; R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
-CAB='familia red id largo dato bits por mas unidad nada valores grupo certeza visto fuente nombre'.split()
+CAB='familia red id largo dato bits por mas unidad nada valores grupo certeza visto fuente nombre solo'.split()
 F=[]
 def fila(**k):
-    k=dict({'red':'500','largo':'','por':'1','mas':'0','unidad':'','nada':'','valores':'','grupo':'estado','certeza':'dudoso','visto':''},**k)
+    k=dict({'red':'500','largo':'','por':'1','mas':'0','unidad':'','nada':'','valores':'','grupo':'estado','certeza':'dudoso','visto':'','solo':''},**k)
     F.append('\t'.join(str(k[c]) for c in CAB))
 
 # ---- Peugeot y Citroën (PSA-RE, Apache 2.0) -------------------------------------------------------------
@@ -83,7 +83,8 @@ for i,s,nom,gr,val,nada in S:
          certeza='probable' if vistos(i,clave) else 'dudoso',visto=vistos(i,clave),fuente='psa-re',nombre=nom)
 # Los que solo están en una de las dos generaciones. El 552 de la 2004 (5 bytes) es un reloj: el de los km tiene 8
 def una(v,i,s,nom,gr,val='',nada='',largo='8',cert='dudoso'):
-    x=psa(v,i)['signals'][s]; fila(familia='psa',id=i,largo=largo,dato=s.lower(),bits=motorola(str(x['bits'])),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad={'km':'km'}.get(x.get('units'),UN.get(x.get('units'),'')),nada=nada,valores=val,grupo=gr,certeza='probable' if (i,s) in EN208 else cert,visto=VISTO2 if (i,s) in EN208 else '',fuente='psa-re',nombre=nom)
+    otra=psa('AEE2010.full' if '2004' in v else 'AEE2004.full',i); solo='' if otra and s in otra['signals'] else v[3:7]
+    x=psa(v,i)['signals'][s]; fila(familia='psa',id=i,largo=largo,dato=s.lower(),bits=motorola(str(x['bits'])),por=x.get('factor') or 1,mas=x.get('offset') or 0,unidad={'km':'km'}.get(x.get('units'),UN.get(x.get('units'),'')),nada=nada,valores=val,grupo=gr,certeza='probable' if (i,s) in EN208 else cert,visto=VISTO2 if (i,s) in EN208 else '',fuente='psa-re',nombre=nom,solo=solo)
 una('AEE2010.full','552','ODOMETER','Km que manda la computadora de carrocería','km',nada='16777215,16777214')
 una('AEE2010.full','572','BELT_BUCKLE_DRIVER','Cinturón del conductor','estado','1=Desabrochado;2=Abrochado','','1:8')
 una('AEE2010.full','572','POWERTRAIN_STATE_CABIN_SIDE','Motor','estado','0=Apagado;1=Arrancando;2=En marcha;3=Parado por el Start-Stop','','1:8')
@@ -170,7 +171,7 @@ b,x,l=dbc('vw_pq.dbc',0x520,'Kilometerstand'); km('vw',0x520,b,x,'','opendbc','d
 b,x,l=dbc('vw_mqb.dbc',0x6B7,'KBI_Kilometerstand'); km('vw',0x6B7,b,x,'','opendbc','dudoso','1048575,1048574',l)
 T='''# McKay CarScan - lo que las computadoras del auto se mandan solas por la red, y qué quiere decir. Armado con herramientas/mensajes/armar_mensajes.py (no editar a mano).
 # red: velocidad en kbps (x = números largos, de 29 bits) · largo: cuántos bytes tiene que tener · bits: lugar|cantidad@orden (0 Motorola, 1 Intel; - con signo)
-# nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
+# nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · solo: en Peugeot y Citroën, si el mensaje es de una sola de las dos generaciones · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
 # Fuentes: psa-re (Apache 2.0), opendbc (MIT), ovms (MIT), punto-188-bcan (MIT), ducato-x250 (MIT), car-reminder y leaf-obd (solo el dato). Ver fuentes.tsv.
 # '''+'\t'.join(CAB)+'\n'+'\n'.join(F)+'\n'
 open(os.path.join(R,'app/datos/mensajes.tsv'),'wb').write(T.encode('utf-8-sig')); print(len(F),'datos')

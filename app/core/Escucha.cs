@@ -124,7 +124,7 @@ namespace McKayCarScan
     // Dónde está cada dato adentro de un mensaje y qué quiere decir
     public class SenalRed
     {
-        public string Familia, Red, Id, Dato, Unidad, Grupo, Certeza, Visto, Fuentes, Nombre;
+        public string Familia, Red, Id, Dato, Unidad, Grupo, Certeza, Visto, Fuentes, Nombre, Solo = "";
         public int Desde, Hasta, Inicio, Cuantos;          // cuántos bytes tiene que tener el mensaje, y qué bits
         public bool Intel, ConSigno;
         public double Por = 1, Mas;
@@ -214,7 +214,7 @@ namespace McKayCarScan
             {
                 var p = l.Split('\t');
                 if (p.Length < 16 || l.StartsWith("#", StringComparison.Ordinal)) continue;
-                var s = new SenalRed { Familia = p[0], Red = p[1], Id = p[2], Dato = p[4], Por = Numero(p[6]), Mas = Numero(p[7]), Unidad = p[8], Grupo = p[11], Certeza = p[12], Visto = p[13], Fuentes = p[14], Nombre = p[15] };
+                var s = new SenalRed { Familia = p[0], Red = p[1], Id = p[2], Dato = p[4], Por = Numero(p[6]), Mas = Numero(p[7]), Unidad = p[8], Grupo = p[11], Certeza = p[12], Visto = p[13], Fuentes = p[14], Nombre = p[15], Solo = p.Length > 16 ? p[16] : "" };
                 var g = p[3].Split(':');
                 if (p[3].Length > 0) { s.Desde = Entero(g[0]); s.Hasta = Entero(g[g.Length - 1]); }
                 int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@');
@@ -269,7 +269,9 @@ namespace McKayCarScan
         // Lo mismo, sabiendo qué auto es: marca lo que se vio solo en autos con otra red
         public static List<DatoRed> Traducir(CapturaRed c, string familia, string modelo, int anio)
         {
-            var l = Traducir(c, familia); if (familia == "psa") foreach (var d in l) d.OtraRed = !RedPsa.Visto(d.Senal, modelo, anio);
+            var l = Traducir(c, familia); if (familia != "psa") return l;
+            if (RedPsa.EsPrimera(modelo, anio)) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2010"; }); else if (modelo.Length > 0) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2004"; });
+            foreach (var d in l) d.OtraRed = !RedPsa.Visto(d.Senal, modelo, anio);
             return l;
         }
 

@@ -262,7 +262,7 @@ namespace McKayCarScan
             {
                 CompletaMotorViejo(familia, avisar);
                 var v = Parte("Las demás computadoras"); v.Estado = elm.Protocolo == 0 ? "fallo" : "notiene";
-                v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : "Este auto usa una conexión vieja, que solo deja hablar con el motor."; return;
+                v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : Obd.ConexionVieja; return;
             }
             var l = new List<AQuien>();
             foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
@@ -307,13 +307,15 @@ namespace McKayCarScan
                 for (int i = 0; i < q.Count; i++)
                 {
                     avisar("Preguntándole al motor qué tiene guardado (" + (i + 1) + " de " + q.Count + ")...", 52 + i * 26 / q.Count);
-                    if (i == 1 && !hablo) elm.Comando("ATPC", 1000);      // si no dijo nada, se empieza la charla de nuevo hablándole a ella sola
+                    // Si no dijo nada, se empieza la charla de nuevo hablándole a ella sola. Las lecturas de antes no lo probaban
+                    if (i == 1 && !hablo) { var reg = elm.Canal as CanalRepetido; if (reg != null && !reg.SeGrabo("ATFI") && !reg.SeGrabo("ATSI")) break; if (!lector.EntrarSola(kms[0].Pide, kms[0].Contesta)) break; i = 0; }
+                    if (i == 0 && lector.Claves.Length > 0) p.Falto.Clear();
                     if (Preguntar(p, q[i], i < kms.Count ? "los km" : "el dato " + q[i], false, lector, kms[0].Contesta).Count > 0) datos++;
                     hablo |= datos > 0 || elm.UltimaNegada;
                     if (i == 3 && !hablo) break;
                 }
                 p.Falto.RemoveAll(delegate(string x) { return x.StartsWith("el dato ", StringComparison.Ordinal); });      // de esos no se sabe cuáles tiene: que no los dé es normal
-                if (!hablo) { p.Estado = "notiene"; p.Detalle = "No contesta cuando se le habla a ella sola."; }
+                if (!hablo) { p.Estado = "notiene"; p.Detalle = "Contesta lo que pide la norma, pero no lo que le preguntaría un taller."; }
                 else if (datos == 0) { p.Estado = "notiene"; p.Detalle = "Contesta, pero no da ninguno de esos datos."; }
                 else Cerrar(p, datos == 1 ? "Dio un dato." : "Dio " + datos + " datos.");
             }

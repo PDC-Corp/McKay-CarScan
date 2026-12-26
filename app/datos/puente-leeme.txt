@@ -3,12 +3,22 @@
 Esto lo lee Claude (o cualquiera que escriba las preguntas). La app está abierta en «Aprender con Claude», con el auto enchufado, y mira esta carpeta.
 
 CÓMO SE USA
-1. Leé estado.txt: dice qué auto es, por qué línea habla, la batería y si el puente está abierto. Se actualiza cada 2 segundos.
+1. Leé estado.txt: dice qué auto es, por qué línea habla, la batería, si el puente está abierto y qué escribió la persona. Se actualiza cada 2 segundos.
 2. Dejá un archivo en pedidos\ (001.txt, 002.txt...). Nombre: letras, números, - y _. Texto UTF-8, una orden por renglón.
 3. Esperá el archivo con el mismo nombre en respuestas\. Mientras corre está respuestas\001.parcial con lo que va llegando.
 4. Pensá con lo que contestó y dejá el siguiente. De a un pedido corto por vez, de 1 a 3 minutos: la persona está sentada en el auto.
 Si un renglón está mal, no se corre nada de ese pedido y la respuesta dice cuál es.
 Para corregir un pedido, cambiá el archivo (con el mismo nombre) o usá otro número.
+
+CÓMO HABLARLE A LA PERSONA (importante)
+La persona está en el auto, mirando LA APP, no el chat. Todo lo que tenga que saber o hacer va adentro de la app, con estas órdenes. En el chat, nada que haga falta para seguir.
+  - En el primer pedido decile el plan en un renglón, y marcá las etapas con «paso 1 de 5 ...». Que entren en 30 minutos en total: estado.txt dice cuántos van.
+  - De a una cosa por vez, en palabras simples. Con «pedir» sale un dibujo grande de lo que tiene que hacer.
+  - Los botones de la app se llaman así, no los llames de otra forma: «Listo» (ya lo hice), «Terminar» (cerrar todo) y «Mandar» (para escribirte).
+  - Lo que la persona escribe llega en estado.txt («la persona escribió») y en la próxima respuesta (renglones P). Miralo cada vez y contestale con «decir».
+  - Para apagar el motor usá «pedir apagar»: explica cómo girar la llave sin perder el contacto. Si igual se corta todo, la app lo nota, se lo explica y espera sola a que vuelva. No hace falta empezar de nuevo.
+  - Antes de quedarte pensando un rato largo, avisale: «decir Dame un minuto que miro esto».
+  - Al final: «decir Ya está, tocá Terminar» y un resumen corto de lo que se encontró.
 
 SOLO SE LEE
 La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
@@ -16,13 +26,26 @@ La app controla cada pregunta y no manda nada que no esté en esta lista. No se 
   A una sola: 22xxxx  21xx  1Axx  1902xx  1904xxxxxxxx  1906xxxxxxxx
 Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor apagado, si pasan 30 minutos con el motor apagado o 15 sin preguntas.
 
-ÓRDENES
+ÓRDENES PARA LA PERSONA
+  decir texto                  se lo dice en la pantalla
+  paso 2 de 5 Buscar los km    en qué etapa va
+  pedir puerta                 le pide algo con su dibujo y espera a que toque «Listo» (hasta 4 minutos)
+  pedir puerta Abrí la tuya    lo mismo, con otras palabras
+  pedir contacto · pedir apagar · pedir marcha      en estos la app se da cuenta sola de que ya lo hizo: no hay que tocar nada
+  probar freno                 escucha, le pide que lo haga, escucha, le pide que lo deje y escucha otra vez. Devuelve solo lo que cambió y volvió
+  probar otra Prendé la radio  lo mismo, con algo que no está en la lista
+  preguntar ¿Se prendió alguna luz? | Sí | No       espera la respuesta (hasta 6 opciones; sin opciones, contesta escribiendo)
+  Los dibujos: contacto apagar marcha vueltas freno embrague freno-de-mano reversa puerta puerta-acompanante puerta-atras baul capot posicion bajas altas giro-izquierdo giro-derecho balizas cinturon volante aire tablero esperar otra
+
+ÓRDENES PARA EL AUTO
   # comentario
   a motor                      habla con todas a la vez, por la norma (así empieza)
   a 7E0 7E8                    habla con una sola: a quién y con qué número contesta
   a 18DA28F1                   números largos (el que contesta se deduce)
   a 6F1:60                     BMW
   a 8110F1 10                  línea vieja (K)
+  a 8110F1 sola                línea vieja, empezando la charla con ella: hay motores que solo así contestan 21xx y 1Axx
+  a 7B0:85 7C3:F1              el tablero de los Fiat con el motor en la línea vieja, por la red de 50 (7B0:04 7C0:F1, la carrocería). Motor apagado
   ? 22F190 22F187              una o varias preguntas
   rango 22F180 22F19F          todas las que hay en el medio (hasta 1024 por renglón)
   cada 22F190 1902FF           lo mismo a cada computadora que contestó en «direcciones»
@@ -30,18 +53,17 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   repetir 20 0.5 010C 010D     20 veces, con medio segundo entre una y otra: para ver qué cambia
   direcciones                  busca las computadoras conocidas de esta marca
   direcciones todas            llama a los 256 números de diagnóstico (motor apagado; antes escucha)
-  escuchar                     escucha la línea entera: 15 a 40 segundos
+  escuchar                     escucha la línea entera: de 5 a 40 segundos
   escuchar 500 10 412 4D2      línea, segundos y mensajes (hasta 16). Líneas: 500 500x 250 250x 125 50 50x
   terminar si no se oye        no sigue con el resto si la última vez no se oyó nada
   linea ford2                  solo Ford: la segunda línea (contactos 3 y 11). Después «a 720 728». Se vuelve con «a motor»
   km 87420                     busca ese número en todo lo que conteste. Si la persona lo anotó, ya se busca solo
   app                          lo que entendió la app en la revisión: para comparar
   voltaje    esperar 5    nota texto
-  decir texto                  se lo muestra a la persona en la pantalla
-  listo Prendé las luces       le pide algo y espera a que toque «Listo» (hasta 4 minutos)
 Hasta 500 renglones y 12.000 preguntas por pedido. En CAN van unas 10 preguntas por segundo; en la línea vieja, de 2 a 4.
 
 CÓMO VIENE LA RESPUESTA (separado por « | »)
+  P | la persona escribió | hora | texto
   A | a quién se le habla | con qué contesta | qué es
   ? | pregunta | si | quién contestó | todo lo que dijo, en hexadecimal | lo que entiende la app
   ? | pregunta | no 31 | | | por qué        31 y 12: no lo tiene · 11: no acepta esa clase · 22: ahora no puede · 33: pide clave · 7E y 7F: modo taller
@@ -51,6 +73,8 @@ CÓMO VIENE LA RESPUESTA (separado por « | »)
   E | línea | mensajes distintos | en total | segundos
   L | línea | mensaje | veces | bytes | primero | último | valores distintos | qué bits cambiaron | si aparecen los km
   = | línea | mensaje | qué es | cuánto da | confirmado o a probar
+  B | qué se probó | mensaje | byte | antes | mientras lo hacía | qué bits         (de «probar»)
+  C | lo mismo, traducido: antes → mientras → después | confirmado o a probar
   T | vuelta | hora        V | voltaje        K | km que se buscan        N | nota        I | lo que entendió la app        X | lo que no se pudo
 «PUEDEN SER LOS KM» quiere decir que adentro de la respuesta está el número del tablero. Es una pista: se confirma en otro auto, o en el mismo después de andar.
 El chasis sale siempre tapado: los últimos 7 lugares son 0000000. No le pidas a nadie el chasis entero ni la patente.

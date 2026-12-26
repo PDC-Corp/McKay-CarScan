@@ -179,7 +179,7 @@ namespace McKayCarScan
                 var h = new Thread(delegate() { corte = c.Correr(GuionPuente.Leer("paso 2 de 5 Probar " + p[2] + "\nprobar " + p[2] + "\npreguntar ¿Se prendió algo? | Sí | No\n? 010C")); }); h.Start();
                 foreach (var ac in new[] { p[2], "" }) { for (int i = 0; i < 600 && c.Estado.Pide.Length == 0; i++) Thread.Sleep(50); Ver(c.Estado.Dibujo == p[2] && c.Estado.Soltar == (ac.Length == 0) && c.Estado.Paso == 2 && c.Estado.De == 5, x + ": el paso " + c.Estado.Dibujo + " " + c.Estado.Soltar); a.Accion = ac; c.Estado.Listo(); Thread.Sleep(150); }
                 for (int i = 0; i < 600 && c.Estado.Opciones.Length == 0; i++) Thread.Sleep(50); Ver(string.Join(",", c.Estado.Opciones) == "Sí,No", x + ": las respuestas para elegir"); c.Estado.Contestar("No"); h.Join(40000);
-                Ver(corte.Length == 0 && Con(l, "T | ").Contains("confirmado") && Con(l, "B | " + p[2] + " | " + p[4] + " | ").Length > 0 && Con(l, "contestó: No").Length > 0 && LoRaro(e.Mandado).Length == 0, x + ": " + corte + " " + string.Join(" / ", l.ToArray()));
+                Ver(corte.Length == 0 && Con(l, "C | ").Contains("confirmado") && Con(l, "B | " + p[2] + " | " + p[4] + " | ").Length > 0 && Con(l, "contestó: No").Length > 0 && LoRaro(e.Mandado).Length == 0, x + ": " + corte + " " + string.Join(" / ", l.ToArray()));
                 Ver(l.FindAll(delegate(string y) { return y.StartsWith("B | ", StringComparison.Ordinal); }).Count <= 3, x + ": demasiados cambios");
             }
             foreach (var x in new[] { "Al aire libre, en punto muerto y con freno de mano puesto: arrancá el motor, dejalo regulando y tocá Listo|marcha", "Cerrá la puerta, prendé las luces bajas y tocá Listo|bajas", "Dejá las bajas, prendé las altas y tocá Listo|altas", "Apagá todas las luces, poné el giro izquierdo y tocá Listo|giro-izquierdo", "Pisá el pedal de freno, mantenelo pisado y tocá Listo|freno", "En punto muerto y con freno de mano: acelerá suave hasta unas 2.500 vueltas|vueltas", "Apagá el motor y dejá el contacto|apagar", "Abrí la puerta del conductor, dejala abierta y tocá Listo|puerta", "Girá la llave hasta contacto, sin arrancar|contacto", "Abrochate el cinturón|cinturon", "Saludá a la cámara|" })
@@ -190,13 +190,13 @@ namespace McKayCarScan
         static void Preparadas()
         {
             var todos = GuionPreparado.Todos(Path.Combine(Carpeta, "guiones")); Ver(todos.Count >= 5, "hay " + todos.Count + " listas preparadas");
-            foreach (var x in new[] { "c3|psa|1235", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|14", "cruze|gm|1235" })
+            foreach (var x in new[] { "c3|psa|1235", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|1456", "punto|fiat|1456", "cruze|gm|1235" })
             {
                 var p = x.Split('|'); string van = "";
                 foreach (var g in todos)
                 {
                     PruebaEscucha.Espia e; var a = AutoVirtual.Crear(p[0]); a.Quieto = true; var o = Conectar(a, out e); if (!g.Sirve(p[1], o.Elm.EsCan)) continue; van += g.Archivo[0];
-                    if (g.Archivo[0] == '5' && p[0] != "fiesta") continue;      // pide hacer cosas en el auto y escucha diez veces
+                    if (g.Archivo[0] == '5' && p[0] != "fiesta") continue;      // pide hacer cosas en el auto
                     var gg = GuionPuente.Leer(g.Texto); Ver(gg.Mal.Count == 0, "lista " + g.Archivo + ": " + string.Join(" ", gg.Mal.ToArray())); if (gg.Mal.Count > 0) continue;
                     var l = new List<string>(); var c = new CorredorPuente(o) { Familia = p[1], Km = 87420, Escribir = delegate(string s) { l.Add(s); } }; string corte = c.Correr(gg), r = LoRaro(e.Mandado);
                     Ver(corte.Length == 0 && r.Length == 0 && !o.AdaptadorSucio && l.Count > 3, "lista " + g.Archivo + " en " + p[0] + ": " + corte + " " + r + " " + l.Count);

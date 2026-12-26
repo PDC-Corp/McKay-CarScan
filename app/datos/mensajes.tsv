@@ -1,107 +1,107 @@
 ﻿# McKay CarScan - lo que las computadoras del auto se mandan solas por la red, y qué quiere decir. Armado con herramientas/mensajes/armar_mensajes.py (no editar a mano).
 # red: velocidad en kbps (x = números largos, de 29 bits) · largo: cuántos bytes tiene que tener · bits: lugar|cantidad@orden (0 Motorola, 1 Intel; - con signo)
-# nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
+# nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · solo: en Peugeot y Citroën, si el mensaje es de una sola de las dos generaciones · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.
 # Fuentes: psa-re (Apache 2.0), opendbc (MIT), ovms (MIT), punto-188-bcan (MIT), ducato-x250 (MIT), car-reminder y leaf-obd (solo el dato). Ver fuentes.tsv.
-# familia	red	id	largo	dato	bits	por	mas	unidad	nada	valores	grupo	certeza	visto	fuente	nombre
-psa	500	50D	1:8	worn_brake_pads_indicator	2|1@0	1	0			0=El sensor no avisa desgaste;1=!El sensor dice que están gastadas	aviso	dudoso		psa-re	Pastillas de freno
-psa	500	50D	1:8	brake_fluid_level_alert	1|1@0	1	0			0=Nivel bien;1=!Nivel bajo	aviso	dudoso		psa-re	Líquido de freno
-psa	500	50D	1:8	abs_fault_lamp_request	0|1@0	1	0			0=Apagada;1=!El ABS pide prenderla	aviso	dudoso		psa-re	Luz del ABS
-psa	500	50D	2:8	rear_left_wheel_speed_sensor_fault	15|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera izquierda
-psa	500	50D	4:8	rear_right_wheel_speed_sensor_fault	31|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera derecha
-psa	500	34D	1:8	asr_esp_fault_lamp_request	4|1@0	1	0			0=Apagada;1=!Pide prenderla	aviso	dudoso		psa-re	Luz del control de estabilidad
-psa	500	348	7:8	mil_lamp_steady_request	50|1@0	1	0			0=Apagada;1=Prendida (antes de arrancar es normal)	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luz de falla del motor
-psa	500	488	4:8	coolant_temperature_alert	27|1@0	1	0			0=Sin aviso;1=!Temperatura alta	aviso	probable	Peugeot 207 2008	psa-re	Aviso de temperatura del motor
-psa	500	588	3:8	oil_pressure_alert_lamp	16|1@0	1	0			0=Sin aviso;1=!Presión baja (con el motor apagado es normal)	aviso	dudoso		psa-re	Aviso de presión de aceite
-psa	500	412	4:8	fuel_gauge_diagnostic	26|2@0	1	0			0=Bien;1=!Da un valor que no sirve;2=!En corto;3=!Cable cortado	aviso	probable	Peugeot 207 2008	psa-re	Medidor de nafta
-psa	500	4C8	2:8	crash_detected_since_last_power_up	8|1@0	1	0			0=No;1=!Sí	aviso	dudoso		psa-re	Choque desde que se puso el contacto
-psa	500	612	4:8	fuel_level	31|8@0	0.5	0	L	255		estado	probable	Peugeot 207 2008	psa-re	Combustible en el tanque
-psa	500	412	4:8	fuel_low	24|1@0	1	0			0=No;1=Sí	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Reserva de combustible
-psa	500	592	1:8	battery_state_of_charge	7|8@0	1	0	%	255,254,0		estado	probable	Peugeot 207 2008	psa-re	Carga de la batería
-psa	500	592	2:8	battery_temperature	15|8@0	0.5	-30	°C	255,254,0		estado	probable	Peugeot 207 2008	psa-re	Temperatura de la batería
-psa	500	488	1:8	engine_coolant_temperature	7|8@0	1	-40	°C	255,0		estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Temperatura del refrigerante
-psa	500	488	6:8	engine_oil_temperature	47|8@0	1	-40	°C	255,0		estado	probable	Peugeot 207 2008	psa-re	Temperatura del aceite
-psa	500	489	4:8	gearbox_oil_temperature	31|8@0	1	-40	°C	255,0		estado	dudoso		psa-re	Temperatura del aceite de la caja automática
-psa	500	412	1:8	parking_brake_switch	3|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Peugeot 207 2008	psa-re	Freno de mano
-psa	500	412	1:8	brake_pedal_switch	5|1@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Pedal de freno
-psa	500	348	5:8	cmm_clutch_pedal_switch	36|2@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008	psa-re	Pedal de embrague
-psa	500	412	1:8	reverse_gear_manual_gearbox	2|1@0	1	0			0=No;1=Puesta	estado	probable	Peugeot 207 2008	psa-re	Marcha atrás
-psa	500	412	7:8	driver_door	51|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Puerta del conductor
-psa	500	412	7:8	passenger_door	52|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta del acompañante
-psa	500	412	7:8	rear_left_door	53|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta trasera izquierda
-psa	500	412	7:8	rear_right_door	54|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta trasera derecha
-psa	500	412	7:8	trunk_state	55|1@0	1	0			0=Cerrado;1=Abierto	estado	probable	Peugeot 207 2008	psa-re	Baúl
-psa	500	612	2:8	low_beam_state	9|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luces bajas
-psa	500	612	2:8	high_beam_state	10|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luces altas
-psa	500	612	2:8	left_indicator_request	15|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Giro izquierdo
-psa	500	612	2:8	right_indicator_request	14|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Peugeot 207 2008	psa-re	Giro derecho
-psa	500	50D	6:8	battery_voltage_uc_brake	47|8@0	0.05	7	V	255,0		estado	probable	Peugeot 208 2016	psa-re	Batería, medida por el ABS
-psa	500	208	2:8	engine_speed	7|16@0	0.125	0	rpm	65535		vivo	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Vueltas del motor
-psa	500	38D	2:8	vehicle_speed_wheel_sensors	7|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Velocidad (la del ABS)
-psa	500	30D	2:8	front_left_wheel_speed_unfiltered	7|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda delantera izquierda
-psa	500	30D	4:8	front_right_wheel_speed_unfiltered	23|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda delantera derecha
-psa	500	30D	6:8	rear_left_wheel_speed_unfiltered	39|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda trasera izquierda
-psa	500	30D	8:8	rear_right_wheel_speed_unfiltered	55|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda trasera derecha
-psa	500	305	2:8	steering_wheel_angle	7|16@0-	0.1	0	°	32767		vivo	dudoso		psa-re	Giro del volante
-psa	500	552	8	odometer	39|24@0	1	0	km	16777215,16777214		km	probable	Peugeot 208 2016	psa-re	Km que manda la computadora de carrocería
-psa	500	572	1:8	belt_buckle_driver	7|2@0	1	0			1=Desabrochado;2=Abrochado	estado	probable	Peugeot 208 2016	psa-re	Cinturón del conductor
-psa	500	572	1:8	powertrain_state_cabin_side	3|2@0	1	0			0=Apagado;1=Arrancando;2=En marcha;3=Parado por el Start-Stop	estado	probable	Peugeot 208 2016	psa-re	Motor
-psa	500	5B2	2:8	outside_air_temperature	23|8@0	0.5	-40	°C	255,0		estado	dudoso		psa-re	Temperatura de afuera
-psa	500	788	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en el motor
-psa	500	78D	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en el ABS
-psa	500	792	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la carrocería
-psa	500	795	6	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la dirección
-psa	500	789	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la caja automática
-psa	500	54E	8	total_mileage	31|24@0	0.1	0	km	16777215		km	dudoso		psa-re	Km que manda la computadora de carrocería
-psa	500	5B2	8	service_due	40|1@0	1	0			0=No está vencido;1=!Vencido	aviso	dudoso		psa-re	Service
-fiat	50	0DD	7	rpm	55|8@0	32	0	rpm			vivo	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Vueltas del motor
-fiat	50	0DD	7	refrigerante	23|8@0	1	-40	°C	255,0		estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Temperatura del refrigerante
-fiat	50	0DD	7	luz_bateria	7|1@0	1	0			0=Apagada;1=Prendida (con el motor apagado es normal)	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luz de la batería
-fiat	50	0DD	7	luz_aceite	12|1@0	1	0			0=Apagada;1=Prendida (con el motor apagado es normal)	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luz de presión de aceite
-fiat	50	0E5	4	velocidad	7|16@0	0.1	0	km/h	65535		vivo	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Velocidad
-fiat	50	0F0	8	driver_door	10|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta del conductor
-fiat	50	0F0	8	passenger_door	11|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta del acompañante
-fiat	50	0F0	8	rear_left_door	12|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta trasera izquierda
-fiat	50	0F0	8	rear_right_door	13|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta trasera derecha
-fiat	50	0F0	8	trunk_state	14|1@0	1	0			0=Cerrado;1=Abierto	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Baúl
-fiat	50	0F0	8	parking_brake_switch	5|1@0	1	0			0=Suelto;1=Puesto	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Freno de mano
-fiat	50	0F0	8	combustible	47|8@0	1	0	%	255,0		estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Combustible en el tanque (aproximado)
-fiat	50	0F0	8	llave	49|1@0	1	0			0=Reconoce la llave;1=!No reconoce la llave	aviso	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Inmovilizador
-fiat	50	0CF	6	brake_pedal_switch	7|1@0	1	0			0=Suelto;1=Pisado	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Pedal de freno
-fiat	50	0CF	6	low_beam_state	11|1@0	1	0			0=Apagadas;1=Prendidas	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luces bajas
-fiat	50	0CF	6	high_beam_state	12|1@0	1	0			0=Apagadas;1=Prendidas	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luces altas
-fiat	50	0CF	6	left_indicator_request	22|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Giro izquierdo
-fiat	50	0CF	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Giro derecho
-fiat	50	603	8	km	11|20@0	1	0	km	1048575,0		km	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Km que manda el tablero
-fiat	50	603	8	autonomia	34|11@0	1	0	km	2047		estado	dudoso	Fiat Ducato 2009	ducato-x250	Cuánto más puede andar, según el tablero
-fiat	50	180	6	brake_pedal_switch	7|1@0	1	0			0=Suelto;1=Pisado	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Pedal de freno
-fiat	50	180	6	luces_posicion	13|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces de posición
-fiat	50	180	6	low_beam_state	11|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces bajas
-fiat	50	180	6	high_beam_state	12|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces altas
-fiat	50	180	6	left_indicator_request	22|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Giro izquierdo
-fiat	50	180	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Ducato 2009	ducato-x250	Giro derecho
-fiat	50	380	8	parking_brake_switch	5|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Freno de mano
-fiat	50	380	8	driver_door	10|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Puerta del conductor
-fiat	50	380	8	reverse_gear_manual_gearbox	18|1@0	1	0			0=No;1=Puesta	estado	dudoso	Fiat Ducato 2009	ducato-x250	Marcha atrás
-fiat	50	380	8	fuel_low	33|1@0	1	0			0=No;1=Sí	estado	dudoso	Fiat Ducato 2009	ducato-x250	Reserva de combustible
-fiat	50	380	8	combustible	47|8@0	1	0	L	255,0		estado	dudoso	Fiat Ducato 2009	ducato-x250	Combustible en el tanque
-fiat	50	39A	8	belt_buckle_driver	16|1@0	1	0			0=Abrochado;1=Desabrochado	estado	dudoso	Fiat Ducato 2009	ducato-x250	Cinturón del conductor
-fiat	50	3E0	4	voltaje	15|8@0	0.16	0	V	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Batería, medida por la carrocería
-fiat	50	281	8	refrigerante	31|8@0	1	-40	°C	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Temperatura del refrigerante
-fiat	50	281	8	rpm	40|16@1	0.125	0	rpm	65535		vivo	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Vueltas del motor
-fiat	50	286	8	velocidad	23|16@0	0.0625	0	km/h	65535		vivo	dudoso	Fiat Ducato 2009	ducato-x250	Velocidad
-fiat	50	643	8	viaje_km	47|20@0	0.1	0	km	1048575		estado	dudoso	Fiat Ducato 2009	ducato-x250	Computadora de viaje: km
-fiat	50	643	8	viaje_velocidad	23|8@0	1	0	km/h	255		estado	dudoso	Fiat Ducato 2009	ducato-x250	Computadora de viaje: velocidad promedio
-fiat	50x	0C014003	4:8	km	11|20@0	1	0	km	1048575		km	dudoso	Fiat 500 eléctrico	ovms	Km que manda el tablero
-renault	500	5D7	8	km	23|28@0	0.01	0	km	268435455		km	probable	Mégane III 2010, Fluence eléctrico, Zoe	car-reminder ovms	Km que manda el tablero
-renault	500	5C5	8	km	15|24@0	1	0	km	16777215		km	dudoso	Kangoo eléctrica	ovms	Km que manda el tablero
-nissan	500	5C5	8	km	15|24@0	1	0	km	16777215		km	probable	Leaf, 370Z 2010	leaf-obd ovms	Km que manda el tablero
-toyota	500	611	8	km	39|32@0	1	0	km	4294967295		km	probable	Camry 2010 y otro Toyota, por el enchufe	opendbc	Km que manda el tablero
-gm	500	120	4:8	km	7|32@0	0.015625	0	km	4294967295		km	dudoso	Chevrolet Volt, Bolt y Opel Ampera	ovms	Km que manda la computadora de carrocería
-honda	500	516	8	km	7|24@0	1	0	km	16777215		km	dudoso		opendbc	Km que manda el tablero
-hyundai	500	5B0	4:8	km	0|24@1	0.1	0	km	16777215		km	dudoso		opendbc	Km que manda el tablero
-hyundai	500	4F0	8	km	40|24@1	0.1	0	km	16777215		km	dudoso	Hyundai i30 2014, Kia Soul eléctrico	opendbc ovms	Km que manda el tablero
-mitsubishi	500	412	8	km	23|24@0	1	0	km	16777215		km	dudoso	Mitsubishi i-MiEV	ovms	Km que manda el tablero
-ford	500	430	8	km	31|24@0	1	0	km	16777215,16777214		km	dudoso		opendbc	Km que manda el tablero
-ford	500	430	8	km	15|24@0	1	0	km	16777215,16777214		km	dudoso		opendbc	Km que manda el tablero
-vw	500	520	8	km	40|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero
-vw	500	6B7	8	km	0|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero
+# familia	red	id	largo	dato	bits	por	mas	unidad	nada	valores	grupo	certeza	visto	fuente	nombre	solo
+psa	500	50D	1:8	worn_brake_pads_indicator	2|1@0	1	0			0=El sensor no avisa desgaste;1=!El sensor dice que están gastadas	aviso	dudoso		psa-re	Pastillas de freno	
+psa	500	50D	1:8	brake_fluid_level_alert	1|1@0	1	0			0=Nivel bien;1=!Nivel bajo	aviso	dudoso		psa-re	Líquido de freno	
+psa	500	50D	1:8	abs_fault_lamp_request	0|1@0	1	0			0=Apagada;1=!El ABS pide prenderla	aviso	dudoso		psa-re	Luz del ABS	
+psa	500	50D	2:8	rear_left_wheel_speed_sensor_fault	15|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera izquierda	
+psa	500	50D	4:8	rear_right_wheel_speed_sensor_fault	31|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera derecha	
+psa	500	34D	1:8	asr_esp_fault_lamp_request	4|1@0	1	0			0=Apagada;1=!Pide prenderla	aviso	dudoso		psa-re	Luz del control de estabilidad	
+psa	500	348	7:8	mil_lamp_steady_request	50|1@0	1	0			0=Apagada;1=Prendida (antes de arrancar es normal)	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luz de falla del motor	
+psa	500	488	4:8	coolant_temperature_alert	27|1@0	1	0			0=Sin aviso;1=!Temperatura alta	aviso	probable	Peugeot 207 2008	psa-re	Aviso de temperatura del motor	
+psa	500	588	3:8	oil_pressure_alert_lamp	16|1@0	1	0			0=Sin aviso;1=!Presión baja (con el motor apagado es normal)	aviso	dudoso		psa-re	Aviso de presión de aceite	
+psa	500	412	4:8	fuel_gauge_diagnostic	26|2@0	1	0			0=Bien;1=!Da un valor que no sirve;2=!En corto;3=!Cable cortado	aviso	probable	Peugeot 207 2008	psa-re	Medidor de nafta	
+psa	500	4C8	2:8	crash_detected_since_last_power_up	8|1@0	1	0			0=No;1=!Sí	aviso	dudoso		psa-re	Choque desde que se puso el contacto	
+psa	500	612	4:8	fuel_level	31|8@0	0.5	0	L	255		estado	probable	Peugeot 207 2008	psa-re	Combustible en el tanque	
+psa	500	412	4:8	fuel_low	24|1@0	1	0			0=No;1=Sí	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Reserva de combustible	
+psa	500	592	1:8	battery_state_of_charge	7|8@0	1	0	%	255,254,0		estado	probable	Peugeot 207 2008	psa-re	Carga de la batería	
+psa	500	592	2:8	battery_temperature	15|8@0	0.5	-30	°C	255,254,0		estado	probable	Peugeot 207 2008	psa-re	Temperatura de la batería	
+psa	500	488	1:8	engine_coolant_temperature	7|8@0	1	-40	°C	255,0		estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Temperatura del refrigerante	
+psa	500	488	6:8	engine_oil_temperature	47|8@0	1	-40	°C	255,0		estado	probable	Peugeot 207 2008	psa-re	Temperatura del aceite	
+psa	500	489	4:8	gearbox_oil_temperature	31|8@0	1	-40	°C	255,0		estado	dudoso		psa-re	Temperatura del aceite de la caja automática	
+psa	500	412	1:8	parking_brake_switch	3|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Peugeot 207 2008	psa-re	Freno de mano	
+psa	500	412	1:8	brake_pedal_switch	5|1@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Pedal de freno	
+psa	500	348	5:8	cmm_clutch_pedal_switch	36|2@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008	psa-re	Pedal de embrague	
+psa	500	412	1:8	reverse_gear_manual_gearbox	2|1@0	1	0			0=No;1=Puesta	estado	probable	Peugeot 207 2008	psa-re	Marcha atrás	
+psa	500	412	7:8	driver_door	51|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Puerta del conductor	
+psa	500	412	7:8	passenger_door	52|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta del acompañante	
+psa	500	412	7:8	rear_left_door	53|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta trasera izquierda	
+psa	500	412	7:8	rear_right_door	54|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta trasera derecha	
+psa	500	412	7:8	trunk_state	55|1@0	1	0			0=Cerrado;1=Abierto	estado	probable	Peugeot 207 2008	psa-re	Baúl	
+psa	500	612	2:8	low_beam_state	9|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luces bajas	
+psa	500	612	2:8	high_beam_state	10|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luces altas	
+psa	500	612	2:8	left_indicator_request	15|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Giro izquierdo	
+psa	500	612	2:8	right_indicator_request	14|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Peugeot 207 2008	psa-re	Giro derecho	
+psa	500	50D	6:8	battery_voltage_uc_brake	47|8@0	0.05	7	V	255,0		estado	probable	Peugeot 208 2016	psa-re	Batería, medida por el ABS	
+psa	500	208	2:8	engine_speed	7|16@0	0.125	0	rpm	65535		vivo	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Vueltas del motor	
+psa	500	38D	2:8	vehicle_speed_wheel_sensors	7|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Velocidad (la del ABS)	
+psa	500	30D	2:8	front_left_wheel_speed_unfiltered	7|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda delantera izquierda	
+psa	500	30D	4:8	front_right_wheel_speed_unfiltered	23|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda delantera derecha	
+psa	500	30D	6:8	rear_left_wheel_speed_unfiltered	39|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda trasera izquierda	
+psa	500	30D	8:8	rear_right_wheel_speed_unfiltered	55|16@0	0.01	0	km/h	65535		vivo	probable	Peugeot 207 2008	psa-re	Rueda trasera derecha	
+psa	500	305	2:8	steering_wheel_angle	7|16@0-	0.1	0	°	32767		vivo	dudoso		psa-re	Giro del volante	
+psa	500	552	8	odometer	39|24@0	1	0	km	16777215,16777214		km	probable	Peugeot 208 2016	psa-re	Km que manda la computadora de carrocería	2010
+psa	500	572	1:8	belt_buckle_driver	7|2@0	1	0			1=Desabrochado;2=Abrochado	estado	probable	Peugeot 208 2016	psa-re	Cinturón del conductor	2010
+psa	500	572	1:8	powertrain_state_cabin_side	3|2@0	1	0			0=Apagado;1=Arrancando;2=En marcha;3=Parado por el Start-Stop	estado	probable	Peugeot 208 2016	psa-re	Motor	2010
+psa	500	5B2	2:8	outside_air_temperature	23|8@0	0.5	-40	°C	255,0		estado	dudoso		psa-re	Temperatura de afuera	2010
+psa	500	788	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en el motor	
+psa	500	78D	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en el ABS	
+psa	500	792	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la carrocería	
+psa	500	795	6	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la dirección	
+psa	500	789	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la caja automática	
+psa	500	54E	8	total_mileage	31|24@0	0.1	0	km	16777215		km	dudoso		psa-re	Km que manda la computadora de carrocería	2010
+psa	500	5B2	8	service_due	40|1@0	1	0			0=No está vencido;1=!Vencido	aviso	dudoso		psa-re	Service	2004
+fiat	50	0DD	7	rpm	55|8@0	32	0	rpm			vivo	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Vueltas del motor	
+fiat	50	0DD	7	refrigerante	23|8@0	1	-40	°C	255,0		estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Temperatura del refrigerante	
+fiat	50	0DD	7	luz_bateria	7|1@0	1	0			0=Apagada;1=Prendida (con el motor apagado es normal)	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luz de la batería	
+fiat	50	0DD	7	luz_aceite	12|1@0	1	0			0=Apagada;1=Prendida (con el motor apagado es normal)	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luz de presión de aceite	
+fiat	50	0E5	4	velocidad	7|16@0	0.1	0	km/h	65535		vivo	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Velocidad	
+fiat	50	0F0	8	driver_door	10|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta del conductor	
+fiat	50	0F0	8	passenger_door	11|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta del acompañante	
+fiat	50	0F0	8	rear_left_door	12|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta trasera izquierda	
+fiat	50	0F0	8	rear_right_door	13|1@0	1	0			0=Cerrada;1=Abierta	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Puerta trasera derecha	
+fiat	50	0F0	8	trunk_state	14|1@0	1	0			0=Cerrado;1=Abierto	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Baúl	
+fiat	50	0F0	8	parking_brake_switch	5|1@0	1	0			0=Suelto;1=Puesto	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Freno de mano	
+fiat	50	0F0	8	combustible	47|8@0	1	0	%	255,0		estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Combustible en el tanque (aproximado)	
+fiat	50	0F0	8	llave	49|1@0	1	0			0=Reconoce la llave;1=!No reconoce la llave	aviso	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Inmovilizador	
+fiat	50	0CF	6	brake_pedal_switch	7|1@0	1	0			0=Suelto;1=Pisado	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Pedal de freno	
+fiat	50	0CF	6	low_beam_state	11|1@0	1	0			0=Apagadas;1=Prendidas	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luces bajas	
+fiat	50	0CF	6	high_beam_state	12|1@0	1	0			0=Apagadas;1=Prendidas	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Luces altas	
+fiat	50	0CF	6	left_indicator_request	22|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Giro izquierdo	
+fiat	50	0CF	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Giro derecho	
+fiat	50	603	8	km	11|20@0	1	0	km	1048575,0		km	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Km que manda el tablero	
+fiat	50	603	8	autonomia	34|11@0	1	0	km	2047		estado	dudoso	Fiat Ducato 2009	ducato-x250	Cuánto más puede andar, según el tablero	
+fiat	50	180	6	brake_pedal_switch	7|1@0	1	0			0=Suelto;1=Pisado	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Pedal de freno	
+fiat	50	180	6	luces_posicion	13|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces de posición	
+fiat	50	180	6	low_beam_state	11|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces bajas	
+fiat	50	180	6	high_beam_state	12|1@0	1	0			0=Apagadas;1=Prendidas	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Luces altas	
+fiat	50	180	6	left_indicator_request	22|1@0	1	0			0=Apagado;1=Prendido	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Giro izquierdo	
+fiat	50	180	6	right_indicator_request	21|1@0	1	0			0=Apagado;1=Prendido	estado	dudoso	Fiat Ducato 2009	ducato-x250	Giro derecho	
+fiat	50	380	8	parking_brake_switch	5|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Freno de mano	
+fiat	50	380	8	driver_door	10|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Puerta del conductor	
+fiat	50	380	8	reverse_gear_manual_gearbox	18|1@0	1	0			0=No;1=Puesta	estado	dudoso	Fiat Ducato 2009	ducato-x250	Marcha atrás	
+fiat	50	380	8	fuel_low	33|1@0	1	0			0=No;1=Sí	estado	dudoso	Fiat Ducato 2009	ducato-x250	Reserva de combustible	
+fiat	50	380	8	combustible	47|8@0	1	0	L	255,0		estado	dudoso	Fiat Ducato 2009	ducato-x250	Combustible en el tanque	
+fiat	50	39A	8	belt_buckle_driver	16|1@0	1	0			0=Abrochado;1=Desabrochado	estado	dudoso	Fiat Ducato 2009	ducato-x250	Cinturón del conductor	
+fiat	50	3E0	4	voltaje	15|8@0	0.16	0	V	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Batería, medida por la carrocería	
+fiat	50	281	8	refrigerante	31|8@0	1	-40	°C	255,0		estado	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Temperatura del refrigerante	
+fiat	50	281	8	rpm	40|16@1	0.125	0	rpm	65535		vivo	probable	Fiat Palio 2017 y Ducato 2009	ducato-x250	Vueltas del motor	
+fiat	50	286	8	velocidad	23|16@0	0.0625	0	km/h	65535		vivo	dudoso	Fiat Ducato 2009	ducato-x250	Velocidad	
+fiat	50	643	8	viaje_km	47|20@0	0.1	0	km	1048575		estado	dudoso	Fiat Ducato 2009	ducato-x250	Computadora de viaje: km	
+fiat	50	643	8	viaje_velocidad	23|8@0	1	0	km/h	255		estado	dudoso	Fiat Ducato 2009	ducato-x250	Computadora de viaje: velocidad promedio	
+fiat	50x	0C014003	4:8	km	11|20@0	1	0	km	1048575		km	dudoso	Fiat 500 eléctrico	ovms	Km que manda el tablero	
+renault	500	5D7	8	km	23|28@0	0.01	0	km	268435455		km	probable	Mégane III 2010, Fluence eléctrico, Zoe	car-reminder ovms	Km que manda el tablero	
+renault	500	5C5	8	km	15|24@0	1	0	km	16777215		km	dudoso	Kangoo eléctrica	ovms	Km que manda el tablero	
+nissan	500	5C5	8	km	15|24@0	1	0	km	16777215		km	probable	Leaf, 370Z 2010	leaf-obd ovms	Km que manda el tablero	
+toyota	500	611	8	km	39|32@0	1	0	km	4294967295		km	probable	Camry 2010 y otro Toyota, por el enchufe	opendbc	Km que manda el tablero	
+gm	500	120	4:8	km	7|32@0	0.015625	0	km	4294967295		km	dudoso	Chevrolet Volt, Bolt y Opel Ampera	ovms	Km que manda la computadora de carrocería	
+honda	500	516	8	km	7|24@0	1	0	km	16777215		km	dudoso		opendbc	Km que manda el tablero	
+hyundai	500	5B0	4:8	km	0|24@1	0.1	0	km	16777215		km	dudoso		opendbc	Km que manda el tablero	
+hyundai	500	4F0	8	km	40|24@1	0.1	0	km	16777215		km	dudoso	Hyundai i30 2014, Kia Soul eléctrico	opendbc ovms	Km que manda el tablero	
+mitsubishi	500	412	8	km	23|24@0	1	0	km	16777215		km	dudoso	Mitsubishi i-MiEV	ovms	Km que manda el tablero	
+ford	500	430	8	km	31|24@0	1	0	km	16777215,16777214		km	dudoso		opendbc	Km que manda el tablero	
+ford	500	430	8	km	15|24@0	1	0	km	16777215,16777214		km	dudoso		opendbc	Km que manda el tablero	
+vw	500	520	8	km	40|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero	
+vw	500	6B7	8	km	0|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero	

@@ -762,6 +762,7 @@ namespace McKayCarScan
         public static bool SumarKmDeLaRed(Revision rv, EscuchaLeida e)
         {
             if (e.Estado != "ok" || HayKmDelTablero(rv)) return false;
+            e.Es(rv);      // de qué auto es: define qué tan confirmado está
             foreach (var d in e.Km)
             {
                 rv.Kms.Add(new KmLeido { Lugar = "red", Ecu = d.Id, Km = d.Valor, Certeza = d.Confirmada ? d.Senal.Certeza : "dudoso", Ficha = d.Senal.Ficha, Nota = d.Senal.Nombre + (d.Confirmada ? "" : ": falta confirmarlo con otro auto") });
@@ -961,7 +962,7 @@ namespace McKayCarScan
             bool seSabe, anda = SeMueve(out seSabe);
             return anda ? SeMovia : seSabe ? "" : NoSeSabeSiEstaParado;
         }
-        public const string ConexionVieja = "Este auto usa una conexión vieja, que solo deja hablar con el motor.";
+        public const string ConexionVieja = "El motor de este auto usa una conexión vieja: por ahí solo se le puede preguntar a él.";
         public const string NoSeSabeLaMarca = "Falta saber qué auto es: elegí el modelo y la app le pregunta.";
         const string SeMovia = "El auto se estaba moviendo, y se les pregunta solo con el auto parado.";
         const string NoSeSabeSiEstaParado = "No se pudo saber si el auto estaba parado, y andando no se les pregunta.";
