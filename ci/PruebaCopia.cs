@@ -121,6 +121,9 @@ namespace McKayCarScan
         static void Raros()
         {
             Revision rv; var s = Abrir("sano", out rv); var virt = ((CanalRegistrado)s.Obd.Elm.Canal).Dentro as CanalVirtual; virt.Auto.Voltaje = "11.2V"; var t = s.CopiarAuto("", "", ""); t.Esperar(120000); var a = AutosCopiados.Buscar(s.Copiando.Auto); Ver(!s.Copiando.Termino && s.Copiando.Corte.Contains("batería") && a != null && !a.Ultima.Termino, "batería baja: " + s.Copiando.Corte + t.Error); s.Desconectar(); if (a != null) AutosCopiados.Borrar(a.Id);
+            // Si no quiere prender el motor, la copia vale igual y queda anotado qué faltó
+            s = Abrir("palio", out rv); t = s.CopiarAuto("", "", ""); for (int i = 0; i < 6000 && !t.Terminada && s.Copiando.Puente.Pide.Length == 0; i++) Thread.Sleep(10); Ver(s.Copiando.Puente.Dibujo == "marcha", "no pidió arrancar"); s.Copiando.Puente.Listo(); t.Esperar(60000); s.Desconectar(); a = AutosCopiados.Buscar(s.Copiando.Auto);
+            Ver(s.Copiando.Termino && a.Ultima.Momentos == "en contacto" && a.Porcentaje > 59 && a.Pendientes.Contains("La parte con el motor prendido."), "sin prenderlo: " + a.Ultima.Momentos + " " + s.Copiando.Corte + t.Error); AutosCopiados.Borrar(a.Id);
             var c = AutosCopiados.Crear("", "Citroën", "C3", "2016"); c = AutosCopiados.Buscar(c.Id); Ver(c != null && c.Familia == "psa" && c.Porcentaje == 0 && c.Copias.Count == 0 && c.ParaUsar == null && c.Pendientes.Count == 1, "uno para después"); bool tiro = false; try { AutosCopiados.ArmarParaClaude(c); } catch (Exception) { tiro = true; } Ver(tiro, "compartir uno sin copiar"); AutosCopiados.Borrar(c.Id);
             Ver(AutosCopiados.Buscar("..\\..") == null && AutosCopiados.Buscar("") == null, "buscar fuera de la carpeta");
         }

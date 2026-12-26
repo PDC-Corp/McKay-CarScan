@@ -595,7 +595,7 @@ namespace McKayCarScan
         public const double HorasJuntas = 2;
         public static int Traer(Func<bool> cortar, Action<string, int> avisar)
         {
-            var ls = Lecturas.Todas(); ls.Reverse(); int hechas = 0, i = 0; var ya = new HashSet<string>();
+            Modelos.SinRecientes = true; var ls = Lecturas.Todas(); ls.Reverse(); int hechas = 0, i = 0; var ya = new HashSet<string>();
             foreach (var a in Todos()) foreach (var c in a.Copias) foreach (var g in c.Cintas) ya.Add(g.Empezo.ToString("yyyyMMddHHmmss", Inv));
             foreach (var x in ls)
             {
@@ -615,6 +615,7 @@ namespace McKayCarScan
                     foreach (var y in g.Todo) c.Momentos = SumarMomento(c.Momentos, y.Motor);
                     c.Guardar(); int n = c.Lecturas.Count; File.Copy(x.Ruta, Path.Combine(c.Carpeta, n == 0 ? "lectura.txt" : "lectura " + (n + 1) + ".txt"), false); hechas++;
                 }
+                catch (UnauthorizedAccessException) { throw new Exception("Windows no deja guardar en Documentos."); }
                 catch (Exception) { }      // una lectura que no se puede abrir no frena a las demás
             }
             foreach (var a in Todos()) if (hechas > 0 && a.Copias.Count > 0) try { EscribirResumen(a); } catch (IOException) { } catch (UnauthorizedAccessException) { }
