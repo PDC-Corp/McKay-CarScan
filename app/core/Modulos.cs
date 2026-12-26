@@ -386,9 +386,11 @@ namespace McKayCarScan
             if (AdaptadorNoPuede || elm.EsCan || !MismaForma(pide)) return false;
             Recordar(); elm.Extendida = false; elm.Configuracion = null; cortada = true; quien = contesta; Claves = ""; int no = 0; string a = pide.Substring(2, 2); bool dio = false;
             var cab = new List<string> { "ATSP" + elm.Protocolo, "ATSH" + pide }; if (elm.Protocolo == 4) cab.Add("ATIIA" + a);
-            for (int vez = 0; vez < 2 && !dio; vez++)
+            // La espera hace falta con la que ya estaba hablando, que es el motor. A las otras se las saluda una vez y ya
+            bool hablaba = contesta == obd.EcuMotor;
+            for (int vez = 0; vez < (hablaba ? 2 : 1) && !dio; vez++)
             {
-                Callar();
+                if (hablaba) Callar(); else elm.Comando("ATPC", 1000);
                 foreach (var c in cab) if (!Ok(c, ref no) && !Ok(c, ref no)) return false;
                 if (vez > 0) Ok("ATKW0", ref no);      // la segunda vez no se fija en cómo se presenta: hay motores que no usan las claves de la norma. Al salir, ATD lo deja como estaba
                 dio = elm.Comando(elm.Protocolo == 4 ? "ATSI" : "ATFI", 5000).TrueForAll(delegate(string x) { return !Elm.EsError(x) && x.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) < 0; });
@@ -611,7 +613,7 @@ namespace McKayCarScan
             if (!hablo)
             {
                 if (!MotorApagado) { r.FaltoSaludo = rep == null; return false; }
-                if (rep != null && !rep.SeGrabo("81")) return false;
+                if (rep != null && !rep.Tiene("81")) return false;
                 if (!Saludar() && !elm.UltimaNegada) return false;
                 Dato("2180", d.Contesta, out igual);      // el número de pieza: queda en el archivo de la lectura
             }

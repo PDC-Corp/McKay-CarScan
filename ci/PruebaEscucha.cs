@@ -152,6 +152,7 @@ namespace McKayCarScan
             // Una lectura de antes, que no tiene la escucha: lo dice, y no inventa
             var v = new Sesion(); v.Conectar("virtual", "c3").Esperar(60000); v.Revisar("", "", "").Esperar(60000); string f = v.GuardarRegistro(carpeta); v.Desconectar();
             v = new Sesion(); v.Conectar("registro", f).Esperar(60000); v.Revisar("", "", "").Esperar(60000); var q = v.Escuchar(); q.Esperar(60000);
+            foreach (var x in new[] { "frenos", "direccion" }) Ver(v.Ultima.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == x && m.Kwp && m.Estado == "ok" && m.Detalle == "Sin errores"; }), "C3 guardado y abierto de nuevo: " + x);
             Ver(v.Escucha != null && v.Escucha.Estado == "notiene", "lectura sin escucha: " + (v.Escucha == null ? q.Error : v.Escucha.Estado)); v.Desconectar();
         }
         static string Como(Sesion s)

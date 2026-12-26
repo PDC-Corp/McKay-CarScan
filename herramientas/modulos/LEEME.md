@@ -25,6 +25,7 @@ Cuando un auto real confirme o desmienta algo, se anota acá y se corrige la tab
 
 - **VW `22295A` con 4 lugares** (autos desde 2020): OBDb lee solo los 3 primeros y da 523 km en un A4 2022. El mismo auto da 133.931,8 km por la norma (`01A6`), igual que los 4 lugares juntos.
 - **Renault `220207` con 4 lugares:** los números tienen sentido, pero ningún otro dato del mismo auto lo confirma.
+- **Peugeot y Citroën hasta cerca de 2017:** el motor (`6A8`), la caja (`6A9`), el ABS (`6AD`) y la dirección (`6B5`) están en la red que sale por 6 y 14 y hablan KWP: `81` para saludar, `21xx`, `17FF00` y `82` para cerrar. No entienden `22xxxx`. Lo dicen PSA-RE (`diag/protocols/KWP-PSA2000.yml` y las fichas del 208, código A9), arduino-psa-diag y PyPSADiag (`kwp_is`), y ElmAllOBD anota haberlas leído en un 208 con un ELM327. **Falta verlo con esta app en un auto.** La carrocería (`752`), el tablero (`75F`) y el airbag (`744`) van por 3 y 8.
 - **BMW y MINI:** se les habla con dirección extendida (`6F1:60` quiere decir: por la 6F1, a la computadora 60). `22D10D` y `221700` dan los km; `22558E` puede ser el de la bomba de combustible.
 - **Toyota `2128`:** en los de antes de 2010 no son los km.
 - **Jeep, RAM y Dodge `22043B`:** la cuenta viene en millas y de a 8,2: por eso el multiplicador es 13,18.

@@ -372,7 +372,7 @@ namespace McKayCarScan
             bool hablo = false; int errores = -1;
             for (int vuelta = 0; vuelta < 2 && !hablo; vuelta++)
             {
-                if (vuelta == 1 && !((rep == null || rep.SeGrabo("81")) && lector.Saludar()) && !elm.UltimaNegada) return false;
+                if (vuelta == 1 && !((rep == null || rep.Tiene("81")) && lector.Saludar()) && !elm.UltimaNegada) return false;
                 foreach (var pedido in new[] { "2180", "21FE" }) { hablo |= Preguntar(p, pedido, "su identificación " + pedido.Substring(2), false, lector, a.Contesta).Count > 0 || elm.UltimaNegada; if (!hablo) break; }
             }
             if (!hablo) return false;

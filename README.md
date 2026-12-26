@@ -9,7 +9,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
-- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. En Peugeot y Citroën hasta cerca de 2017, al motor, los frenos y la dirección se les habla en un idioma más viejo, con el motor apagado. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.

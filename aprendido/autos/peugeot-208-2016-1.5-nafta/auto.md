@@ -15,11 +15,15 @@
 - **La luz de falla no es la del 488** (queda siempre prendida): es la del 348, que se apaga al arrancar. El aire que entra tampoco es el del 488: queda clavado en 20 °C. Corregido en la 0.21.
 - El motor contesta todo lo de la norma: 20 datos en vivo, los errores y 6 autochequeos.
 - **La nafta está muy corregida:** con el motor caliente (80 a 85 °C) agrega de 22 a 24 % de más, sin ninguna falla guardada. Lo normal es hasta 10. Puede entrar aire de más, faltar presión o haber un inyector sucio.
-- **Las otras computadoras no contestan por 6 y 14:** se llamó a todos los números y no apareció ninguna. En estos autos el diagnóstico va por los contactos **3 y 8** del enchufe, y este cable no llega a esos dos juntos.
+- **Las otras computadoras no contestaron, pero se les preguntó en un idioma que no hablan.** Se llamó a los números 7xx y a las conocidas (6A8, 6A9, 6AD, 6B5) con 22xxxx y 19xx, que son las preguntas modernas. Según PSA-RE, en este auto:
+  - **Motor (6A8), ABS (6AD) y dirección (6B5): están en la red que sale por 6 y 14.** Los 33 mensajes que se oyeron son de esa red, y muchos los mandan ellas. Hablan un idioma más viejo (KWP): se saludan con 81, se leen con 21xx y los errores con 17FF00. La dirección del 208 hecho en Brasil está en esa base (DAE_A515).
+  - **Carrocería (752), tablero (75F) y airbag (744): van por los contactos 3 y 8**, y este cable no llega a esos dos juntos.
+- Hasta la 0.21 esta página decía que ninguna se alcanzaba. Estaba mal para las tres primeras.
 
 ## Qué falta
 
-- Con un adaptador que lleve los contactos 3 y 8 a los 6 y 14, preguntarles los km al tablero, al ABS y a la carrocería.
+- **Lo primero:** la lista «Motor, frenos y dirección» (0.22), con el motor apagado. Ver si contestan sin saludo, o con el saludo.
+- Con un adaptador que lleve los contactos 3 y 8 a los 6 y 14, preguntarles los km al tablero y a la carrocería.
 - Las otras puertas, el giro derecho, la marcha atrás y la nafta.
 - Medir de nuevo la mezcla con el motor caliente, después de limpiar o revisar la admisión.
 

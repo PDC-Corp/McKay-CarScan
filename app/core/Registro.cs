@@ -360,6 +360,7 @@ namespace McKayCarScan
         static readonly Regex CanCualquiera = new Regex("^ *([0-9A-F]{3}|18 ?DA ?F1 ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
         public static bool DeModulo(string cmd, string texto) { return cmd.StartsWith("22F190", StringComparison.Ordinal) || Compacto(texto).IndexOf("62F190", StringComparison.Ordinal) >= 0; }
 
+        static readonly int[] DePsa = { 0x80, 0xFE, 0xCF, 0xA0, 0x87 };
         // Queda lo mismo que en el otro caso: los 10 primeros lugares, y solo si llegó entero y en orden. Lo demás se tapa.
         public static string TaparModulo(string texto, out bool completo)
         {
@@ -377,10 +378,12 @@ namespace McKayCarScan
                 int nb = d.Length / 2, desde = m.Success ? m.Groups[2].Index : 0;
                 string ecu = m.Success ? Compacto(m.Groups[1].Value) : "";
                 int sigue; va.TryGetValue(ecu, out sigue);
-                if (nb >= 2 && d[0] == '0' && Byte(d, 0) >= 1 && Byte(d, 0) <= 7 && Byte(d, 0) < nb && (Byte(d, 2) == 0x7F || (Byte(d, 2) >= 0x41 && Byte(d, 2) <= 0x4A) || Byte(d, 2) == 0x59 || Byte(d, 2) == 0x61)) continue;   // corto: no puede traer un chasis
+                if (nb >= 2 && d[0] == '0' && Byte(d, 0) >= 1 && Byte(d, 0) <= 7 && Byte(d, 0) < nb && (Byte(d, 2) == 0x7F || (Byte(d, 2) >= 0x41 && Byte(d, 2) <= 0x4A) || Byte(d, 2) == 0x59 || Byte(d, 2) == 0x61 || Byte(d, 2) == 0x57 || Byte(d, 2) == 0xC1 || Byte(d, 2) == 0xC2)) continue;   // corto: no puede traer un chasis
                 // La lista de errores (59 02) también es larga: si el largo cierra, se deja, y también lo que le sigue en orden
                 int largo = nb == 8 && d[0] == '1' ? (Byte(d, 0) & 15) * 256 + Byte(d, 2) : 0;
                 if (largo > 7 && !raro && sigue == 0 && Byte(d, 4) == 0x59 && Byte(d, 6) == 0x02 && (largo - 3) % 4 == 0) { otros[ecu] = new[] { 1, largo - 6 }; continue; }
+                // Los Peugeot y Citroën de antes: los errores (57) y los datos que no traen el chasis (61: pieza, programa, última programación, momento de un error)
+                if (largo > 7 && !raro && sigue == 0 && (Byte(d, 4) == 0x57 ? (largo - 2) % 3 == 0 : Byte(d, 4) == 0x61 && Array.IndexOf(DePsa, Byte(d, 6)) >= 0)) { otros[ecu] = new[] { 1, largo - 6 }; continue; }
                 int[] o;
                 if (nb >= 2 && !raro && d[0] == '2' && otros.TryGetValue(ecu, out o) && o[1] > 0 && (Byte(d, 0) & 15) == (o[0] & 15)) { o[0]++; o[1] -= 7; continue; }
                 if (nb == 8 && !raro && sigue == 0 && d.StartsWith("101462F190", StringComparison.Ordinal)) { va[ecu] = 1; continue; }

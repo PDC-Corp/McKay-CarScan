@@ -41,6 +41,11 @@ En Renault, qué pedido da los km y los contadores sale además de la base de ec
 https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Para
 comparar se usó w246-b180cdi-obd: https://github.com/vicoMaz/w246-b180cdi-obd
 (MIT, Copyright (c) 2026 w246-b180cdi-obd contributors).
+En Peugeot y Citroën, cómo se les habla al motor, los frenos y la dirección sale de
+PSA-RE (Apache 2.0, más abajo) y de arduino-psa-diag:
+https://github.com/ludwig-v/arduino-psa-diag (GPL-3.0). Cuánto hay que esperar callado
+en la línea vieja lo midió 407canim: https://github.com/torzilla0/407canim. Se tomó
+solo ese dato.
 
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE

@@ -13,7 +13,7 @@
 - **No da los km por la norma** (01A6: dice que no lo tiene).
 - El programa del motor es **313BB15** (0904).
 - **La mezcla la da en otra escala:** 0107 dice de 55 a 74 % con el motor andando bien, y 0106 parece un número con signo (00 es cero). No se sabe leer: la app no la muestra ni opina.
-- **Al motor solo (8110F1) no contestó**, y a todas a la vez dice que esa clase de pregunta no la acepta (11). Lo más probable es que haya que empezar la charla hablándole a él: hasta la 0.20 la app no lo hacía bien.
+- **Al motor solo (8110F1) no contestó**, y a todas a la vez dice que esa clase de pregunta no la acepta (11). Lo más probable es que haya que empezar la charla hablándole a él: en un Peugeot 407 por la línea vieja pasó lo mismo, con el mismo rechazo, y se arregló cerrando la charla, esperando 6 segundos callado y saludando solo al motor (torzilla0/407canim). La app lo hace así desde la 0.22.
 - **Se trabó una vez** después de llamar a una computadora que no está (8111F1): hacía falta cerrar la línea (ATPC). Corregido en la 0.21.
 
 ## Qué falta

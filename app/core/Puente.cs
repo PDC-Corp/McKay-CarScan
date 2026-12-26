@@ -593,7 +593,7 @@ namespace McKayCarScan
                 if (k % 8 == 0) Ver("Preguntando " + p + " (" + (k + 1) + " de " + o.Pedidos.Count + ")...", Avance(va, de, k, o.Pedidos.Count));
                 string c = Uno(p, true, out motivo);
                 if (c == "si") { si++; seguidas = 0; if (viva.Length == 0) viva = p; continue; }
-                if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
+                if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; if (motivo == 0x11 && no == 12 && k == 11) { porMotivo[motivo] = 12; corte = Motivo(motivo); k++; break; } porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
                 if (c == "mal") { mal++; if (malas.Count < 40) malas.Add(p); } else nada++;
                 if (++seguidas < (viva.Length == 0 ? 4 : 10)) continue;
                 // Se quedó callada: ¿sigue ahí? Hay computadoras que, a lo que no tienen, no contestan nada
@@ -870,12 +870,12 @@ namespace McKayCarScan
             string p0 = pide, c0 = contesta; bool s0 = sola; buscadas = true; int i = 0;
             if (elm.Protocolo == 4 || elm.Protocolo == 5) foreach (var x in Viejas)
             {
-                Cuidar(false); string p = "81" + x[0] + "F1"; Ver("Saludando a cada computadora (" + ++i + " de " + Viejas.Length + ")...", Avance(va, de, i, Viejas.Length + 2)); Estado.Hechas++;
+                VerCorte(); string p = "81" + x[0] + "F1"; Ver("Saludando a cada computadora (" + ++i + " de " + Viejas.Length + ")...", Avance(va, de, i, Viejas.Length + 2)); Estado.Hechas++;
                 bool esta = lector.EntrarSola(p, x[0]); string dio = "";
                 if (esta) { var ms = lector.Pedir("1A80", x[0]); dio = ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 2) : elm.UltimaNegada ? Motivo(elm.UltimoMotivo) : "saludó, pero a 1A80 no contestó"; if (lector.Claves.Length > 0) dio += " · se presentó con " + lector.Claves; }
-                if (!lector.Salir()) obd.AsegurarAdaptador();
                 R("D", p, x[0], esta ? "está" : "no contesta", x[1], dio); if (esta) { solas.Add(p); Esta(p, x[0], x[1]); vivas[p] = "1A80"; }
             }
+            if (!lector.Salir()) obd.AsegurarAdaptador(); Cuidar(false);      // recién al final se vuelve con el motor: cada vuelta lleva varios segundos callados
             if (Familia == "fiat")
             {
                 pide = GuionPuente.De50[0][0];

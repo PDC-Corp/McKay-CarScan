@@ -20,7 +20,8 @@ Ratos de 20 o 30 minutos: con el motor apagado la app corta sola a los 30, o si 
 3. `cada 22F190 22F187 22F195 1902FF`: quién es cada una y qué errores guarda.
 4. Los km: la app ya busca el número del tablero en todo lo que conteste. Primero los rangos cortos; los de 1.024 llevan casi dos minutos cada uno.
 5. Lo que se oye y no se sabe qué es: `probar` (la persona hace algo y la app se queda con lo que cambió y volvió) y `comparar` (con el motor en marcha, qué mensajes se mueven igual que las vueltas o la temperatura).
-6. En los Fiat como el Palio: `a 8110F1 sola` para el motor, y la lista del tablero y la carrocería (`7B0:85` y `7B0:04`) por la red de 50.
+6. En Peugeot y Citroën hasta cerca de 2017: `a 6B5 sola`, `a 6AD sola` y `a 6A8 sola`, o la lista «Motor, frenos y dirección». La carrocería, el tablero y el airbag no se alcanzan con este cable.
+7. En los Fiat como el Palio: `a 8110F1 sola` para el motor, y la lista del tablero y la carrocería (`7B0:85` y `7B0:04`) por la red de 50.
 
 Si algo pide modo taller (7E, 7F) o clave (33), se anota y no se insiste: esta app no abre sesiones.
 

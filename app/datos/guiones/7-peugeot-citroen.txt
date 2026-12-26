@@ -1,0 +1,21 @@
+﻿# nombre: Motor, frenos y dirección (unos 2 minutos, con el motor apagado)
+# detalle: Para Peugeot y Citroën hasta cerca de 2017. Estas tres hablan un idioma más viejo: se las saluda y se les pregunta quiénes son, qué errores guardan y con cuántos km apareció cada uno.
+# para: psa
+pedir contacto Dejá el contacto puesto y el motor apagado.
+paso 1 de 3 La dirección
+a 6B5 695
+? 2180
+a 6B5 695 sola
+? 2180 21FE 17FF00 2187 218701
+rango 2180 21FF
+paso 2 de 3 Los frenos
+a 6AD 68D sola
+? 2180 21FE 17FF00 2187 218701 218702
+rango 2180 21FF
+paso 3 de 3 El motor
+a 6A8 688 sola
+? 2180 21FE 17FF00 21CF 2187 218701
+rango 2180 21FF
+a motor
+? 010C
+decir Listo, eso era todo. Gracias.
