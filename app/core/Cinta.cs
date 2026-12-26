@@ -60,6 +60,15 @@ namespace McKayCarScan
         }
 
         static string NombreLinea(int p) { return p >= 1 && p <= 2 ? "J1850" : p >= 3 && p <= 5 ? "K" : p == 6 || p == 7 ? "500" : p == 8 || p == 9 ? "250" : ""; }
+        static int PorLaForma(string r)
+        {
+            foreach (var l0 in r.Split('\r', '\n'))
+            {
+                var p = l0.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (p.Length < 4 || Elm.Hex(l0) == null) continue; if (p[0].Length == 3) return 6; if (p[0] == "18" && p[1] == "DA") return 7;
+                if (p[0] == "48" && p[1] == "6B") return 3; if (p[1] == "F1" && string.CompareOrdinal(p[0], "80") >= 0) return 5;
+            }
+            return 0;
+        }
         static bool Hexa(string s) { if (s.Length < 2 || s.Length % 2 == 1) return false; foreach (char c in s) if (!Uri.IsHexDigit(c)) return false; return true; }
 
         public static Cinta DeTexto(string texto, string archivo)
@@ -72,8 +81,8 @@ namespace McKayCarScan
                 string r = crudo.ToString(); crudo.Length = 0; if (cmd.Length == 0) return; string c = cmd; cmd = "";
                 if (va == null) { g.DelAdaptador(c, r, e); return; }
                 va.Tardo = Math.Max(0, fin - desde); va.Crudo = r.Trim('\r', '\n', ' ').Replace("\r", " / ");
-                if (e.Prot == 0) return;      // no se sabía ni por qué línea iba
-                g.Separar(va, r, termino, elm, e, ref principal, ref motor); va = null;
+                bool sinSaber = e.Prot == 0; if (sinSaber) { e.Prot = PorLaForma(r); if (e.Prot == 0) { va = null; return; } if (va.Linea.Length == 0) va.Linea = NombreLinea(e.Prot); }      // mientras el adaptador busca la línea, se la conoce por cómo viene la respuesta
+                g.Separar(va, r, termino, elm, e, ref principal, ref motor); va = null; if (sinSaber) e.Prot = 0;
             };
             foreach (var l in texto.Replace("\r\n", "\n").Split('\n'))
             {

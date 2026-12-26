@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -41,7 +41,7 @@ catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
 $iconos = 0; $sinIcono = [McKayCarScan.PruebaLetra]::Faltan($app, [ref]$iconos); Test-Que ($iconos -ge 38 -and -not $sinIcono) "Todos los íconos que usa la app están en su letra ($iconos) $sinIcono"
 
-[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MensajesDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
+[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MensajesDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.PlanCopia]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
 
 Write-Host '== 2b. Reconocer el modelo'
 [McKayCarScan.Modelos]::Cargar((Join-Path $app 'datos'))
@@ -323,6 +323,9 @@ Remove-Item (Join-Path $env:TEMP 'carscan-escucha') -Recurse -Force -ErrorAction
 Write-Host '== 2d3. Aprender con Claude: solo pasan preguntas de lectura, y lo que contesta está bien'
 [McKayCarScan.PruebaPuente]::Carpeta = Join-Path $app 'datos'; $pue = [McKayCarScan.PruebaPuente]::Todo((Join-Path $env:TEMP 'carscan-puente')); Test-Que ($pue -eq '') "Nada que borre, escriba o mueva puede pasar por ahí (lo prohibido, miles de pedidos al azar, el airbag, la batería y el auto andando), y las listas preparadas andan $pue"
 Remove-Item (Join-Path $env:TEMP 'carscan-puente') -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host '== 2d4. Autos virtuales: la copia solo lee, no inventa nada y las cuentas están bien'
+$cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
 $sinF = @([McKayCarScan.CodigosDb]::Todos | Where-Object { [McKayCarScan.Fichas]::DeCodigo($_.Codigo, '').Fuentes.Count -eq 0 }).Count

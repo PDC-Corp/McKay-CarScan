@@ -1,3 +1,13 @@
+0.24.0
+- Nuevo, en Autos: «Autos virtuales». Copiás un auto con el adaptador y queda guardado en tu computadora con todo lo que contestó. Después lo abrís sin tenerlo enchufado.
+- El auto se ve como un holograma que se llena hasta donde se pudo copiar, con una barra por computadora: copiado, no contestó, o no se llega.
+- La copia dice la fecha, los km, la nafta y la batería, y mira los errores antes y después. Solo lee. Si se corta, después sigue donde quedó.
+- Avisa si la fecha de una computadora no coincide con las demás: puede ser una pieza cambiada, o que la hayan reprogramado.
+- Con dos copias del mismo auto muestra qué cambió, y si algo subió igual que los km.
+- «Dejárselo a Claude» prepara un archivo para estudiar el auto, sin el chasis ni los números de serie que la app conoce.
+- Lo que no se preguntó al copiar figura como «no se sabe». Antes, una lectura guardada contestaba igual que si el auto se hubiera quedado callado.
+- La primera vez arma los autos virtuales con las lecturas que ya tenías. Los originales no se tocan.
+
 0.23.0
 - Fiat Palio y parecidos: «Revisar» ahora lee solo el tablero y la carrocería, con sus km y sus errores. Hace falta el motor apagado y el contacto puesto. Visto en un Palio 2017.
 - Los errores de la carrocería de esos Fiat tienen nombre y explicación. Si dice que no puede hablar con el airbag, la app te pide que mires la luz.
