@@ -394,4 +394,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Qué es:** la sesión común, en la que la computadora ya está al poner el contacto («Default session / end of diagnostic», PSA-RE). No lee ni cambia nada, y no hace falta cerrarla.
   - **Cómo está hecho (`LectorModulos.AbrirCharla`):** se pide con `a 7B0:85 sola`. Primero pregunta `1A80` y `2121`, o lo último que esa computadora haya contestado. Si dice algo, aunque sea que no, no se manda. `direcciones` hace lo mismo con esas dos. La búsqueda de los 256 números no abre nada.
   - **No se puede pedir desde afuera:** `SoloLee` no deja pasar ningún `10`. `PruebaPuente.LoRaro` controla a quién salió y por qué red.
+  - **La prueba completa pasó en Windows** (`02bbf87`, 26/12). Entregada en `.zip`; sin mergear ni publicar. Falta verlo en un auto.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
