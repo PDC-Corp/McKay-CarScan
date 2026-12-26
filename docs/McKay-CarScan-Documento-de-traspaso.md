@@ -405,4 +405,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **`direcciones todas` en la red de 50** no ve a las que tienen la charla cerrada: contestó 0 de 255 con dos ahí. Lo aclara en la respuesta. Para buscar el airbag habría que mandarle `10 81` también a él: no está autorizado.
   - **El Palio virtual** ahora contesta lo que contestó el de verdad. El inventado de antes quedó como `palio-km`.
   - **«Aprender con Claude»:** al terminar quedan los cinco pasos tildados; si se cortó, dice en qué etapa.
+  - **La prueba completa pasó en Windows** (`aa1ae40`, 26/12). La lectura real del Palio, abierta con esta versión, muestra tablero, carrocería, los 3 errores y los 156.666 km. Entregada en `.zip`; sin mergear ni publicar.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
