@@ -118,6 +118,7 @@ namespace McKayCarScan
         public CalidadLectura Lectura = new CalidadLectura();   // qué tan confiable fue la lectura
         public bool EsSimulado;
         public bool EsRegistro;   // se leyó de una lectura guardada, no del auto enchufado
+        public bool EsCopia; public int SinCopiar;      // es un auto virtual de los copiados · cuántas cosas se le pidieron que al copiarlo no se habían preguntado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
         // Las demás computadoras del auto y los km que guarda cada una
@@ -194,6 +195,7 @@ namespace McKayCarScan
         public bool EsVirtual { get { return elm.Canal.EsVirtual; } }
         public bool EsRegistro { get { return elm.Canal.EsRegistro; } }
         public bool EsSimulado { get { return elm.Canal.EsSimulado; } }
+        public bool EsCopia { get { var c = elm.Canal as CanalRepetido; return c != null && c.EsCopia; } }
         // Una lectura guardada que no tiene ese pedido: no se sabe qué hubiera contestado el auto
         public bool NoSeGrabo(string pedido) { var c = elm.Canal as CanalRepetido; return c != null && !c.SeGrabo(pedido); }
 

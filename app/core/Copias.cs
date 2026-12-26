@@ -144,6 +144,7 @@ namespace McKayCarScan
         public bool Cuenta = true;
         public DateTime? Fecha;          // cuándo dice que la programaron o la hicieron
         public int Errores = -1;         // -1: no se sabe
+        public readonly List<string> Codigos = new List<string>();
         public string Titulo { get { switch (Estado) { case "copiada": return "Copiada"; case "parte": return "Copiada en parte"; case "callada": return "No contestó"; case "nollega": return "No se llega"; } return "Sin preguntar"; } }
         public double ParteCopiada { get { return Total == 0 ? 0 : (double)Copiadas / Total; } }
         public double ParteCallada { get { return Total == 0 ? 0 : (double)Calladas / Total; } }
@@ -410,16 +411,15 @@ namespace McKayCarScan
                 if ((x.Pedido == "1A99" || x.Pedido == "22F199" || x.Pedido == "22F18B") && Dia(d, out f) && (c.Fecha == null || x.Pedido != "22F18B")) c.Fecha = f;
                 if ((x.Pedido == "1A91" || x.Pedido == "1A87" || x.Pedido == "22F187") && t.Length >= 5 && c.Pieza.Length == 0) c.Pieza = t;
                 if ((x.Pedido == "1A94" || x.Pedido == "22F195" || x.Pedido == "22F189") && t.Length >= 3 && c.Programa.Length == 0) c.Programa = t;
-                int n = ContarErrores(x); if (n >= 0) c.Errores = Math.Max(c.Errores, 0) + (x.Pedido == "07" || x.Pedido == "0A" ? 0 : n);
+                var l = CodigosDe(x); if (l == null) continue; foreach (var k in l) if (!c.Codigos.Contains(k)) c.Codigos.Add(k); c.Errores = c.Codigos.Count;
             }
         }
         static bool EsDe(Intercambio x, CompuCopiada c) { return c.Tipo == "motor" ? x.Contesta == "7E8" || x.Contesta == "10" || x.Contesta == "688" || x.Contesta == "18DAF110" : c.Contesta.Length > 0 && x.Contesta == c.Contesta; }
-        // Cuántos errores hay en una respuesta de errores. -1: no es de errores
-        static int ContarErrores(Intercambio x)
+        // Los errores que hay en una respuesta de errores. null: no es de errores
+        static List<string> CodigosDe(Intercambio x)
         {
-            byte[] d = x.Datos; int n = 0; string p = x.Pedido;
-            if (p == "03" || p == "07" || p == "0A") { bool can = x.Linea != "K" && x.Linea != "J1850"; for (int i = can ? 2 : 1; i + 1 < d.Length; i += 2) if (d[i] != 0 || d[i + 1] != 0) n++; return n; }
-            if ((p == "1800FF00" || p == "17FF00") && d.Length >= 2) return d[1]; if (p == "1902FF" && d.Length >= 3) return (d.Length - 3) / 4; return -1;
+            byte[] d = x.Datos; string p = x.Pedido; int desde, paso; if (p == "03" || p == "07" || p == "0A") { desde = x.Linea == "K" || x.Linea == "J1850" ? 1 : 2; paso = 2; } else if (p == "1800FF00" || p == "17FF00") { desde = 2; paso = 3; } else if (p == "1902FF") { desde = 3; paso = 4; } else return null;
+            var r = new List<string>(); for (int i = desde; i + paso <= d.Length; i += paso) if (d[i] != 0 || d[i + 1] != 0) { string k = Pids.Dtc(d[i], d[i + 1]); if (!r.Contains(k)) r.Add(k); } return r;
         }
         // 20 16 04 05, o 16 04 05
         static bool Dia(byte[] d, out DateTime f)
@@ -517,7 +517,7 @@ namespace McKayCarScan
         public static void EscribirResumen(AutoCopiado a)
         {
             var s = new StringBuilder(); s.Append("McKay CarScan · auto virtual\r\n").Append(a.Nombre.Length > 0 ? a.Nombre + " · " : "").Append(a.Titulo).Append("\r\n"); if (a.Prueba) s.Append("AUTO INVENTADO, para probar la app.\r\n");
-            s.Append("\r\nCopiado: ").Append(a.PorcentajeTexto).Append(" de lo que la app sabe preguntarle. Cada computadora vale lo mismo.\r\n");
+            s.Append("\r\nCopiado: ").Append(a.PorcentajeTexto).Append(". Cada computadora del auto vale lo mismo, y las que no se llega cuentan como cero.\r\n");
             foreach (var c in a.Compus) s.Append("- ").Append(c.Nombre).Append(": ").Append(c.Titulo).Append(c.Copiadas > 0 ? ", " + Entero(c.Porcentaje) + " %" : "").Append(". ").Append(c.Detalle).Append("\r\n");
             s.Append("\r\n").Append(a.FechasTexto).Append("\r\n\r\nPara la próxima vez:\r\n"); foreach (var p in a.Pendientes) s.Append("- ").Append(p).Append("\r\n");
             s.Append("\r\nCada copia está en su carpeta: la lectura entera, el acta (cómo estaba el auto) y datos.tsv, con cada pregunta, qué contestó y en qué renglón de la lectura está. Lo que no está ahí no se preguntó: no se sabe.\r\n");

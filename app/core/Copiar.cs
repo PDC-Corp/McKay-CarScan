@@ -141,6 +141,10 @@ namespace McKayCarScan
             });
         }
 
+        // Arma los primeros autos con las lecturas que ya estaban, en segundo plano. Devuelve cuántas usó
+        public static readonly object TrabaTraer = new object();
+        public Tarea TraerVirtuales() { return Tarea.Iniciar(delegate(Tarea t) { lock (TrabaTraer) return AutosCopiados.Traer(delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); }); }); }
+
         const string Lacorto = "La cortaste vos.";
         static string Correr(CorredorPuente co, string que)
         {

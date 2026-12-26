@@ -636,7 +636,7 @@ namespace McKayCarScan
         string protocolo = "";
         Respuesta pendiente;
 
-        public string Descripcion { get { return "Lectura guardada: " + nombre; } }
+        public string Descripcion { get { return (EsCopia ? "Auto virtual: " : "Lectura guardada: ") + nombre; } }
         public bool EsVirtual { get { return true; } }
         public bool EsRegistro { get { return true; } }
         public bool Termino { get; private set; }
@@ -678,6 +678,8 @@ namespace McKayCarScan
 
         // Lo que se pidió y no está en la grabación, en orden: de eso no se sabe qué habría contestado el auto
         public readonly List<string> SinEvidencia = new List<string>();
+        public bool EsCopia { get; private set; }          // es un auto virtual: la copia de uno que se copió entero, y no una lectura suelta
+        public string Copia { get; private set; }
         public bool FaltoRecien { get; private set; }      // lo último que se pidió no estaba
         // Una copia puede tener más de una lectura (si se cortó y se siguió). Manda la más nueva con la revisión entera; de las otras sale solo lo que esa no preguntó
         static string Principal(string ruta, List<string> otras)
@@ -688,7 +690,7 @@ namespace McKayCarScan
         }
         public CanalRepetido(string ruta)
         {
-            var otras = new List<string>(); string carpeta = Directory.Exists(ruta) ? Path.GetFileName(Path.GetDirectoryName(ruta)) + ", copia del " + Path.GetFileName(ruta) : ""; ruta = Principal(ruta, otras);
+            EsCopia = Directory.Exists(ruta); Copia = EsCopia ? ruta : ""; var otras = new List<string>(); string carpeta = Directory.Exists(ruta) ? Path.GetFileName(Path.GetDirectoryName(ruta)) + ", copia del " + Path.GetFileName(ruta) : ""; ruta = Principal(ruta, otras);
             nombre = carpeta.Length > 0 ? carpeta : Path.GetFileNameWithoutExtension(ruta); Abrir(ruta);
             foreach (var o in otras)
             {

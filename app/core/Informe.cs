@@ -652,6 +652,8 @@ namespace McKayCarScan
                         if (b.Vin.Length == 17 && rv.Vin.Length == 17 && b.Vin.Substring(0, 10) == rv.Vin.Substring(0, 10)) { string tapado = rv.Vin; rv.Vin = b.Vin; foreach (var m in rv.Modulos) if (m.Vin == tapado) m.Vin = b.Vin; McKayCarScan.Obd.Reconocer(rv); Evaluador.Evaluar(rv); }
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
+                    var copia = Obd.EsCopia ? (CanalRepetido)Obd.Elm.Canal : null;      // un auto virtual: es de cuando se copió, y no va al Historial
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
@@ -663,6 +665,7 @@ namespace McKayCarScan
                     Completa = null;
                     if (!Obd.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null, Escucha, Aprendido); CopiarRegistro(); }
                     if (b != null) { UltimoInforme = b.Archivo; return rv; }
+                    if (copia != null) return rv;
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
@@ -684,7 +687,7 @@ namespace McKayCarScan
             McKayCarScan.Obd.Reconocer(rv);
             MemoriaKm.Buscar(rv);
             Evaluador.Evaluar(rv);
-            MemoriaKm.Guardar(rv);
+            MemoriaKm.Guardar(rv); if (rv.EsCopia) return "";
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); if (rv.EsSimulado) GuardarSola(); return ""; }
             catch (Exception ex) { return ex.Message; }
         }
