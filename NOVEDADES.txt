@@ -1,3 +1,11 @@
+0.23.0
+- Fiat Palio y parecidos: «Revisar» ahora lee solo el tablero y la carrocería, con sus km y sus errores. Hace falta el motor apagado y el contacto puesto. Visto en un Palio 2017.
+- Los errores de la carrocería de esos Fiat tienen nombre y explicación. Si dice que no puede hablar con el airbag, la app te pide que mires la luz.
+- En esos autos los km están guardados solo en el tablero: la app lo dice, y aclara que por eso no prueban que sean los reales.
+- Un auto que no da su chasis se puede reconocer por el programa de su motor, y la app pregunta si es ese. Lo que elegís queda guardado para la próxima vez.
+- La nafta de esos Fiat ya no dice «litros»: todavía no se sabe si es litros o porcentaje.
+- «Aprender con Claude»: al terminar quedan los cinco pasos tildados. Si se cortó antes, dice hasta dónde llegó.
+
 0.22.2
 - Fiat Palio y parecidos: si el tablero o la carrocería no contestan, la app les pide abrir la charla y prueba de nuevo. Solo con el motor apagado, y solo si hace falta. No borra ni cambia nada. Falta verlo en un auto.
 

@@ -395,4 +395,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Cómo está hecho (`LectorModulos.AbrirCharla`):** se pide con `a 7B0:85 sola`. Primero pregunta `1A80` y `2121`, o lo último que esa computadora haya contestado. Si dice algo, aunque sea que no, no se manda. `direcciones` hace lo mismo con esas dos. La búsqueda de los 256 números no abre nada.
   - **No se puede pedir desde afuera:** `SoloLee` no deja pasar ningún `10`. `PruebaPuente.LoRaro` controla a quién salió y por qué red.
   - **La prueba completa pasó en Windows** (`02bbf87`, 26/12). Entregada en `.zip`; sin mergear ni publicar. Falta verlo en un auto.
+- **0.23.0 — Lo que enseñó el Palio (rama `diseno-2`):**
+  - **Sesión del 26/12 con la 0.22.2:** contestaron el motor, el tablero y la carrocería. Se revisaron las 3.188 órdenes grabadas: ninguna prohibida, y el `10 81` salió solo a `7B0:85` y `7B0:04`. Resumen en `aprendido/autos/fiat-palio-2017-1.4-nafta/auto.md`.
+  - **La revisión (`Obd.LeerTablero50`, `LectorModulos.Leer50`)** les pregunta a los dos si se oyó la red de 50 y el motor está apagado: errores (`1800FF00`), fecha de programación (`1A99`) y km del tablero (`2121`). «Leer todo» guarda además lo que se sabe que contestan (`Completa.CompletaLinea50`), sin `21A3` ni `21A4`.
+  - **Los km:** en el Palio el total está solo en el tablero (se buscó en 247 datos). El `603` de la red es ese mismo número y no se suma aparte. La app lo dice: que coincidan no prueba nada.
+  - **Errores de esa carrocería:** `app/datos/codigos-fiat50.tsv`, familia `fiat50`, armado con `herramientas/modulos/armar_fiat50.py` desde PSA-RE (`FIAT.full/BSI/NBC`). `B1015` no está ahí: sale del Palio. Los estados 60, 61 y 62 se leen como dice la ISO 14230-3 (bits 5 y 6: 11, pasando ahora).
+  - **Sin chasis:** `app/datos/programas.tsv` dice de qué auto es cada programa del motor (`313BB15`, Palio), y lo que elige la persona queda guardado por programa. Siempre como probable: la app pregunta «¿es este?».
+  - **Nafta (`380`, byte 6):** en el Ducato son litros; en el Palio no se sabe. Se sacó la unidad.
+  - **`direcciones todas` en la red de 50** no ve a las que tienen la charla cerrada: contestó 0 de 255 con dos ahí. Lo aclara en la respuesta. Para buscar el airbag habría que mandarle `10 81` también a él: no está autorizado.
+  - **El Palio virtual** ahora contesta lo que contestó el de verdad. El inventado de antes quedó como `palio-km`.
+  - **«Aprender con Claude»:** al terminar quedan los cinco pasos tildados; si se cortó, dice en qué etapa.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

@@ -46,6 +46,8 @@ PSA-RE (Apache 2.0, más abajo) y de arduino-psa-diag:
 https://github.com/ludwig-v/arduino-psa-diag (GPL-3.0). Cuánto hay que esperar callado
 en la línea vieja lo midió 407canim: https://github.com/torzilla0/407canim. Se tomó
 solo ese dato.
+Los errores de la carrocería de los Fiat Palio y parecidos
+(app\datos\codigos-fiat50.tsv) salen de PSA-RE, con los textos escritos de nuevo.
 
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE
