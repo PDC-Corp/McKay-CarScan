@@ -1,23 +1,26 @@
 ﻿a_quien	contesta	pregunta	como	respuesta	que_es	estado	distintas	primera	ultima
 motor	10	0100	si	4100BE3EB811	lista de datos que ofrece	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0101	si	410100476100	luz de falla, cuántos errores y autochequeos	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0103	si	41030000	cómo regula la mezcla	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0103	si	41030200	cómo regula la mezcla	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0104	si	410400	Carga del motor	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0105	si	41054E	Temperatura del refrigerante	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0106	si	410600	Ajuste de combustible corto (banco 1)	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0107	si	4107DB	Ajuste de combustible largo (banco 1)	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	010B	si	410B63	Presión del múltiple de admisión (MAP)	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	010C	si	410C1078	Vueltas del motor (RPM)	confirmado (norma)	2	2026-12-25	2026-12-25
+motor	10	0105	si	41057B	Temperatura del refrigerante	confirmado (norma)	14	2026-12-25	2026-12-25
+motor	10	0106	si	4106EF	Ajuste de combustible corto (banco 1)	confirmado (norma)	10	2026-12-25	2026-12-25
+motor	10	0107	si	4107CF	Ajuste de combustible largo (banco 1)	confirmado (norma)	5	2026-12-25	2026-12-25
+motor	10	010B	si	410B1C	Presión del múltiple de admisión (MAP)	confirmado (norma)	6	2026-12-25	2026-12-25
+motor	10	010C	si	410C0D1C	Vueltas del motor (RPM)	confirmado (norma)	13	2026-12-25	2026-12-25
 motor	10	010D	si	410D00	Velocidad	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	010E	si	410E00	Avance del encendido	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	010F	si	410F49	Temperatura del aire de admisión	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0111	si	411133	Posición de la mariposa	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010E	si	410E7F	Avance del encendido	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010F	si	410F45	Temperatura del aire de admisión	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0111	si	411130	Posición de la mariposa	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0113	si	411303	qué sondas lambda tiene	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0114	si	41141100	sonda lambda 1	confirmado (norma)	1	2026-12-25	2026-12-25
-motor	10	0115	si	41150400	sonda lambda 2	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0114	si	4114FFF2	sonda lambda 1	confirmado (norma)	11	2026-12-25	2026-12-25
+motor	10	0115	si	41151300	sonda lambda 2	confirmado (norma)	5	2026-12-25	2026-12-25
 motor	10	011C	si	411C06	qué norma cumple	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0120	si	412080000000	lista de datos que ofrece	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0121	si	41210000	Km recorridos con la luz de falla prendida	confirmado (norma)	1	2026-12-25	2026-12-25
+motor		0131	no 12		Km desde el último borrado de errores	confirmado (norma)	0	2026-12-25	2026-12-25
+motor	10	0131	no 12		Km desde el último borrado de errores	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		01A6	no 12		Odómetro (km del auto)	confirmado (norma)	0	2026-12-25	2026-12-25
 motor	10	01A6	no 12		Odómetro (km del auto)	confirmado (norma)	0	2026-12-25	2026-12-25
 motor	10	020200	si	4202000000	foto de la falla: código que la provocó	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	03	si	43000000000000	errores guardados	confirmado (norma)	1	2026-12-25	2026-12-25
@@ -35,3 +38,40 @@ motor	10	0902	si	4902000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF	chasis	confirmado 
 motor	10	0903	si	490304	cuántos mensajes trae el programa	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0904	si	4904003331334242313520202020FFFFFFFF	programa del motor	confirmado (norma)	1	2026-12-25	2026-12-25
 motor	10	0A	no 11		errores permanentes	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		1A80	no 11				0	2026-12-25	2026-12-25
+motor	10	1A80	no 11				0	2026-12-25	2026-12-25
+motor		1A87	no 11				0	2026-12-25	2026-12-25
+motor	10	1A87	no 11				0	2026-12-25	2026-12-25
+motor		1A90	no 11				0	2026-12-25	2026-12-25
+motor	10	1A90	no 11				0	2026-12-25	2026-12-25
+motor		1A94	no 11				0	2026-12-25	2026-12-25
+motor	10	1A94	no 11				0	2026-12-25	2026-12-25
+motor		2101	no 11				0	2026-12-25	2026-12-25
+motor	10	2101	no 11				0	2026-12-25	2026-12-25
+motor		2103	no 11		km (motor), según la tabla de la app	a probar	0	2026-12-25	2026-12-25
+motor	10	2103	no 11		km (motor), según la tabla de la app	a probar	0	2026-12-25	2026-12-25
+motor		210B	no 11				0	2026-12-25	2026-12-25
+motor	10	210B	no 11				0	2026-12-25	2026-12-25
+motor		210C	no 11				0	2026-12-25	2026-12-25
+motor	10	210C	no 11				0	2026-12-25	2026-12-25
+motor		2180	no 11				0	2026-12-25	2026-12-25
+motor	10	2180	no 11				0	2026-12-25	2026-12-25
+8110F1		1A80	nada				0	2026-12-25	2026-12-25
+8110F1		1A80-1A9F	rango	se preguntaron 4; 0 contestó; 4 sin respuesta, 0 no llegaron bien; no contesta			0	2026-12-25	2026-12-25
+8110F1		1A81	nada				0	2026-12-25	2026-12-25
+8110F1		1A82	nada				0	2026-12-25	2026-12-25
+8110F1		1A83	nada				0	2026-12-25	2026-12-25
+8110F1		1A87	nada				0	2026-12-25	2026-12-25
+8110F1		1A90	nada				0	2026-12-25	2026-12-25
+8110F1		1A91	nada				0	2026-12-25	2026-12-25
+8110F1		1A92	nada				0	2026-12-25	2026-12-25
+8110F1		1A94	nada				0	2026-12-25	2026-12-25
+8110F1		2100	nada				0	2026-12-25	2026-12-25
+8110F1		2100-21FF	rango	se preguntaron 4; 0 contestó; 4 sin respuesta, 0 no llegaron bien; no contesta			0	2026-12-25	2026-12-25
+8110F1		2101	nada				0	2026-12-25	2026-12-25
+8110F1		2102	nada				0	2026-12-25	2026-12-25
+8110F1		2103	nada		km (motor), según la tabla de la app	a probar	0	2026-12-25	2026-12-25
+8110F1		210B	nada				0	2026-12-25	2026-12-25
+8110F1		210C	nada				0	2026-12-25	2026-12-25
+8111F1		1A80	nada				0	2026-12-25	2026-12-25
+8111F1		2103	nada				0	2026-12-25	2026-12-25

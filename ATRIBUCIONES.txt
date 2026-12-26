@@ -242,7 +242,7 @@ Son propias: los modelos 3D están hechos para esta app con los programas de
 herramientas/piezas y se dibujaron con Blender. Llevan la misma licencia GPL-3.0.
 Son de ejemplo: no copian la pieza de ninguna marca.
 
-IMÁGENES DE CARIMAGERY (solo en la copia de Juan; no están en el repositorio)
+IMÁGENES DE CARIMAGERY (solo en una copia personal; no están en el repositorio)
 Imágenes por modelo y año de https://carimageryapi.com (MULTIFACTUUM S.R.L.).
 Son ilustraciones hechas por computadora, no fotos. Sus términos dejan mostrarlas
 en apps y guardar copias, pero no repartirlas ni ofrecerlas como colección:

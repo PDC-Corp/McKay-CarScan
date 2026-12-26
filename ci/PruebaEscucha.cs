@@ -282,6 +282,27 @@ namespace McKayCarScan
             Ver(rv2.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "tablero" && k.Km == 45377; }) && !rv2.ModulosFallo, "Ford, segunda línea guardada: " + rv2.Kms.Count + " " + rv2.ModulosPorque);
         }
 
+        // Las lecturas de los dos autos donde se escuchó la red de verdad (25/12/2026): lo que la app entiende tiene que ser lo que se comprobó ese día
+        static void LasReales()
+        {
+            string antes = Modelos.ArchivoElegidos, f = Path.GetTempFileName(); Modelos.ArchivoElegidos = f; Modelos.OlvidarElegidosDeRegistro();
+            try
+            {
+                foreach (var x in new[] { "peugeot-208-2016-red.txt|120911", "fiat-palio-2017-red.txt|156635" })
+                {
+                    var p = x.Split('|'); bool es208 = p[0].StartsWith("peugeot", StringComparison.Ordinal); var s = new Sesion(); var t = s.Conectar("registro", Path.Combine(Datos, p[0])); t.Esperar(60000); if (t.Error != null) { mal.Add(p[0] + ": no abre: " + t.Error); continue; } s.Revisar("", "", "").Esperar(120000);
+                    if (!es208) { Modelos.Elegir("", "", "Fiat", "Palio", "", ""); s.Completar("", "", ""); }
+                    t = s.Escuchar(); t.Esperar(60000); var e = s.EscuchaDelAuto; Ver(t.Error == null && e != null && e.Estado == "ok" && e.Distintos == (es208 ? 33 : 27), p[0] + ": " + t.Error + " " + (e == null ? "" : e.Titulo)); if (e == null) continue;
+                    var k = s.Ultima.Kms.Find(delegate(KmLeido y) { return y.Lugar == "red"; }); Ver(k != null && Num(k.Km) == p[1] && k.Certeza == "probable", p[0] + ": km " + (k == null ? "no" : Num(k.Km) + " " + k.Certeza));
+                    string v = es208 ? V(e, "battery_state_of_charge") + "|" + V(e, "driver_door") + "|" + V(e, "powertrain_state_cabin_side") + "|" + V(e, "mil_lamp_steady_request").Split(' ')[0] + "|" + V(e, "battery_voltage_uc_brake") + "|" + V(e, "diagnostic_memory_state") + "|" + V(e, "service_due")
+                        : V(e, "driver_door") + "|" + V(e, "parking_brake_switch") + "|" + V(e, "refrigerante") + "|" + V(e, "rpm") + "|" + V(e, "voltaje") + "|" + V(e, "autonomia") + "|" + V(e, "viaje_km") + "|" + V(e, "viaje_velocidad");
+                    Ver(v == (es208 ? "-|Abierta|Apagado|Prendida|12,4 V|Dice que no tiene|-" : "Cerrada|Puesto|28 °C|0 rpm|12,3 V|181 km|887 km|21 km/h"), p[0] + ": " + v);
+                    Ver(!e.Datos.Exists(delegate(DatoRed d) { return d.Avisa; }) && double.IsNaN(s.Ultima.MezclaB1), p[0] + ": avisa de algo que no era"); s.Desconectar();
+                }
+            }
+            finally { Modelos.ArchivoElegidos = antes; Modelos.OlvidarElegidosDeRegistro(); File.Delete(f); }
+        }
+
         // El Palio de 2017 que se leyó con la 0.17: motor apagado, chasis en blanco y la mezcla dando cualquier cosa
         static void PalioReal()
         {
@@ -315,7 +336,7 @@ namespace McKayCarScan
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, OtrasMarcas, KmDeFallas, SegundaLinea })
+                foreach (var p in new Action[] { Lugares, C3, MuchoTrafico, OtrosAdaptadores, Aprender, delegate { Guardar(carpeta); }, Palio, PalioReal, LasReales, OtrasMarcas, KmDeFallas, SegundaLinea })
                     try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

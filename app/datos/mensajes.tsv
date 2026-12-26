@@ -23,7 +23,7 @@ psa	500	488	6:8	engine_oil_temperature	47|8@0	1	-40	°C	255,0		estado	probable	P
 psa	500	489	4:8	gearbox_oil_temperature	31|8@0	1	-40	°C	255,0		estado	dudoso		psa-re	Temperatura del aceite de la caja automática	
 psa	500	412	1:8	parking_brake_switch	3|1@0	1	0			0=Suelto;1=Puesto	estado	probable	Peugeot 207 2008	psa-re	Freno de mano	
 psa	500	412	1:8	brake_pedal_switch	5|1@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Pedal de freno	
-psa	500	348	5:8	cmm_clutch_pedal_switch	36|2@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008	psa-re	Pedal de embrague	
+psa	500	348	5:8	cmm_clutch_pedal_switch	36|2@0	1	0			0=Suelto;1=Pisado	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Pedal de embrague	
 psa	500	412	1:8	reverse_gear_manual_gearbox	2|1@0	1	0			0=No;1=Puesta	estado	probable	Peugeot 207 2008	psa-re	Marcha atrás	
 psa	500	412	7:8	driver_door	51|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Puerta del conductor	
 psa	500	412	7:8	passenger_door	52|1@0	1	0			0=Cerrada;1=Abierta	estado	probable	Peugeot 207 2008	psa-re	Puerta del acompañante	

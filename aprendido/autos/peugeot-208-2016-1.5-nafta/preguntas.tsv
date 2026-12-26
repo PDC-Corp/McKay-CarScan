@@ -1,24 +1,31 @@
 ﻿a_quien	contesta	pregunta	como	respuesta	que_es	estado	distintas	primera	ultima
 motor	7E8	0100	si	4100BE3EF811	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0101	si	410100076100	luz de falla, cuántos errores y autochequeos	confirmado (norma)	1	2026-12-24	2026-12-25
-motor	7E8	0103	si	41030100	cómo regula la mezcla	confirmado (norma)	1	2026-12-24	2026-12-25
-motor	7E8	0104	si	4104FF	Carga del motor	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	0105	si	410554	Temperatura del refrigerante	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	0106	si	410680	Ajuste de combustible corto (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	0107	si	410700	Ajuste de combustible largo (banco 1)	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	010B	si	410B64	Presión del múltiple de admisión (MAP)	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	010C	si	410C0000	Vueltas del motor (RPM)	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0103	si	41030200	cómo regula la mezcla	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0104	si	41045F	Carga del motor	confirmado (norma)	2	2026-12-24	2026-12-25
+motor	7E8	0105	si	41057D	Temperatura del refrigerante	confirmado (norma)	13	2026-12-24	2026-12-25
+motor	7E8	0106	si	41067C	Ajuste de combustible corto (banco 1)	confirmado (norma)	13	2026-12-24	2026-12-25
+motor	7E8	0107	si	41079D	Ajuste de combustible largo (banco 1)	confirmado (norma)	3	2026-12-24	2026-12-25
+motor	7E8	010B	si	410B28	Presión del múltiple de admisión (MAP)	confirmado (norma)	7	2026-12-24	2026-12-25
+motor	7E8	010C	si	410C0BB0	Vueltas del motor (RPM)	confirmado (norma)	40	2026-12-24	2026-12-25
 motor	7E8	010D	si	410D00	Velocidad	confirmado (norma)	1	2026-12-24	2026-12-25
-motor	7E8	010E	si	410E00	Avance del encendido	confirmado (norma)	1	2026-12-24	2026-12-25
-motor	7E8	010F	si	410F46	Temperatura del aire de admisión	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	0111	si	41111C	Posición de la mariposa	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	010E	si	410E8C	Avance del encendido	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	010F	si	410F4C	Temperatura del aire de admisión	confirmado (norma)	1	2026-12-24	2026-12-25
+motor	7E8	0111	si	411125	Posición de la mariposa	confirmado (norma)	2	2026-12-24	2026-12-25
 motor	7E8	0112	si	411204	aire secundario	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0113	si	411303	qué sondas lambda tiene	confirmado (norma)	1	2026-12-24	2026-12-25
-motor	7E8	0114	si	41145A80	sonda lambda 1	confirmado (norma)	2	2026-12-24	2026-12-25
-motor	7E8	0115	si	41155AFF	sonda lambda 2	confirmado (norma)	3	2026-12-24	2026-12-25
+motor	7E8	0114	si	4114107C	sonda lambda 1	confirmado (norma)	31	2026-12-24	2026-12-25
+motor	7E8	0115	si	411591FF	sonda lambda 2	confirmado (norma)	2	2026-12-24	2026-12-25
 motor	7E8	011C	si	411C06	qué norma cumple	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0120	si	412080000000	lista de datos que ofrece	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0121	si	41210000	Km recorridos con la luz de falla prendida	confirmado (norma)	1	2026-12-24	2026-12-25
+motor		0131	nada		Km desde el último borrado de errores	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		0140	nada		lista de datos que ofrece	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		014D	nada		Minutos con la luz de falla prendida	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		014E	nada		Minutos desde el último borrado de errores	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		0160	nada		lista de datos que ofrece	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		0180	nada		lista de datos que ofrece	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		01A0	nada		lista de datos que ofrece	confirmado (norma)	0	2026-12-25	2026-12-25
 motor		01A6	nada		Odómetro (km del auto)	confirmado (norma)	0	2026-12-24	2026-12-25
 motor	7E8	020000	si	4200007E380000	foto de la falla: lista	confirmado (norma)	1	2026-12-24	2026-12-24
 motor	7E8	020200	si	4202000000	foto de la falla: código que la provocó	confirmado (norma)	1	2026-12-24	2026-12-25
@@ -47,8 +54,19 @@ motor	7E8	0900	si	490054000000	lista	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0902	si	490201393336434C59465A304730303030303030	chasis	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0904	si	49040139383033313430373939000000000000	programa del motor	confirmado (norma)	1	2026-12-24	2026-12-25
 motor	7E8	0906	si	49060138C90000	control del programa	confirmado (norma)	1	2026-12-24	2026-12-25
+motor		090A	nada		nombre de la computadora	confirmado (norma)	0	2026-12-25	2026-12-25
 motor		0A	nada		errores permanentes	confirmado (norma)	0	2026-12-24	2026-12-25
+motor		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		1A80	nada				0	2026-12-25	2026-12-25
+motor		2180	nada				0	2026-12-25	2026-12-25
+motor		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		22F18C	nada		número de serie	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+motor		22F195	nada		versión de programa del fabricante	confirmado (norma)	0	2026-12-25	2026-12-25
+6A8		2180	nada				0	2026-12-25	2026-12-25
 6A8		22D49C	nada		km (motor), según la tabla de la app	a probar	0	2026-12-24	2026-12-25
+6A8		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-25	2026-12-25
+6A8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
 6A9		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
 6A9		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
 6A9		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
@@ -64,12 +82,250 @@ motor		0A	nada		errores permanentes	confirmado (norma)	0	2026-12-24	2026-12-25
 6B5		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
 6B5		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
 6B5		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+700		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+701		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+702		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+703		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+704		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+705		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+706		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+707		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+708		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+709		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+70F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+710		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+711		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+712		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+713		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+714		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+716		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+717		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+718		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+719		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+71F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+720		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+721		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+722		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+723		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+724		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+725		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+726		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+727		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+728		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+729		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+72F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+730		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+731		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+732		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+733		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+734		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+735		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+736		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+738		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+739		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+73F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+740		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+741		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+742		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+743		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+744		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+745		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+746		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+747		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+748		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+749		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+74F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+750		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+751		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
 752		19020D	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
 752		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
 752		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
 752		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
 752		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+753		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+754		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+755		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+756		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+757		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+758		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+759		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+75F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+760		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+761		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+762		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+763		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+764		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+765		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+766		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+767		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+768		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+769		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+76F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+770		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+771		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+772		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+773		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+774		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+775		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+776		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+777		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+778		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+779		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+77F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+781		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+782		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+783		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+784		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+785		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+786		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+787		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+789		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+78A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+78B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+78C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+78E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+78F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+790		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+791		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+793		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+794		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+796		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+797		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+798		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+799		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79A		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79B		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79C		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79D		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79E		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+79F		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A0		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7A9		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AA		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AB		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AC		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AD		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AE		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7AF		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B0		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7B9		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BA		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BB		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BC		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BD		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BE		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7BF		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C0		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7C9		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CA		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CB		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CC		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CD		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CE		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7CF		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D0		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7D9		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7DA		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7DB		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7DC		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7DD		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7DE		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
 7E0		1902FF	nada		sus errores	confirmado (norma)	0	2026-12-24	2026-12-25
 7E0		22F187	nada		número de pieza	confirmado (norma)	0	2026-12-24	2026-12-25
 7E0		22F188	nada		número de programa	confirmado (norma)	0	2026-12-24	2026-12-25
 7E0		22F190	nada		chasis	confirmado (norma)	0	2026-12-24	2026-12-25
+7E1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7E7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F0		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F1		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F2		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F3		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F4		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F5		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F6		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F7		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F8		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7F9		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FA		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FB		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FC		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FD		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FE		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25
+7FF		22F190	nada		chasis	confirmado (norma)	0	2026-12-25	2026-12-25

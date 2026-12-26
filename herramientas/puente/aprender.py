@@ -65,13 +65,16 @@ def mensajes(texto,p):
         d=sorted(d for _,d in sal); return [(sal[0][0],d[0][:2]+b''.join(x[3:] for x in d))]
     return sal
 def leer_lectura(texto):
-    preg=[]; esc={}; fecha=''; est={'cab':'','pri':'18','cea':'','red':'','forma':'corto'}; cmd=None; buf=[]
+    preg=[]; esc={}; fecha=''; est={'cab':'','pri':'18','cea':'','red':'','forma':'corto','era':''}; cmd=None; buf=[]
     def cerrar():
         nonlocal cmd,buf
         if cmd is None: return
         c=cmd.replace(' ','').upper(); t=''.join(buf); cmd=None; buf=[]
         if c.startswith('ATDPN'):
             m=re.search(r'A?([0-9A-C])\r',t); n=int(m[1],16) if m else 6; est['forma']='vieja' if n<6 else 'largo' if n in(7,9) else 'corto'; return
+        # Los Fiat con el motor en la línea vieja: por la red de 50 se habla como en las nuevas. Al volver, vuelve la forma de antes
+        if c in('STP33','ATSPB'): est.update(era=est['era'] or est['forma'],forma='corto'); return
+        if est['era'] and (c=='ATPC' or c.startswith('ATSP')): est.update(forma=est['era'],era='')
         if c in('ATZ','ATD','ATWS'): est.update(cab='',pri='18',cea='',red=''); return
         if c.startswith('ATSH'):
             x=c[4:]; est['cab']='' if x in('7DF','DB33F1','C233F1') else (est['pri']+x if len(x)==6 and est['forma']=='largo' else x); est['cab'] or est.update(cea=''); return
@@ -112,7 +115,7 @@ def resumir(v):
 
 # ---------- Respuestas de «Aprender con Claude» ----------
 def leer_puente(texto):
-    a='motor'; preg=[]; esc={}; que={}; fecha=''
+    a='motor'; preg=[]; esc={}; que={}; fecha=''; red=''; probo={}
     for l in texto.replace('\r\n','\n').split('\n'):
         m=re.match(r'# empezó \| (\d{4}-\d\d-\d\d)',l)
         if m: fecha=m[1]
@@ -123,6 +126,9 @@ def leer_puente(texto):
         elif p[0]=='D' and p[3]=='está': preg.append((p[1],p[2],'22F190','si' if p[5].startswith('62') else 'no',tapar(p[5].split(' ')[0]) if p[5].startswith('62') else '',''))
         elif p[0]=='L' and re.fullmatch('[0-9A-F]*',p[5]): esc[(p[1],p[2])]=[int(p[3]),int(p[4]),p[5],p[6],int(re.sub(r'\D','',p[7]) or 0),p[8]]
         elif p[0]=='=': que.setdefault((p[1],p[2]),[]).append((p[3],p[5]))
+        elif p[0]=='B' and red: probo.setdefault((red,p[2]),set()).add(f'cambia con «{p[1]}» (byte {p[3]}: {p[4]} → {p[5]})')
+        if p[0]=='E': red=p[1]
+    for k,v in probo.items(): que.setdefault(k,[]) or que[k].extend((x,'a probar') for x in sorted(v))      # solo si no se sabe qué es
     return fecha,preg,esc,que
 
 # ---------- Qué es cada cosa, si ya se sabe ----------
@@ -141,7 +147,7 @@ def tabla_red():
     with open(os.path.join(RAIZ,'app','datos','mensajes.tsv'),encoding='utf-8-sig') as f:
         for l in f:
             x=l.rstrip('\n').split('\t')
-            if len(x)>15 and not l.startswith('#') and x[15] not in r.setdefault((x[0],x[1],x[2]),[]): r[(x[0],x[1],x[2])].append(x[15])
+            if len(x)>15 and not l.startswith('#') and x[15] not in [n[0] for n in r.setdefault((x[0],x[1],x[2]),[])]: r[(x[0],x[1],x[2])].append((x[15],x[13],x[16] if len(x)>16 else ''))
     return r
 RED=tabla_red()
 PIDS=norma(); PIDS.update({'01':'luz de falla, cuántos errores y autochequeos','03':'cómo regula la mezcla','12':'aire secundario','13':'qué sondas lambda tiene','14':'sonda lambda 1','15':'sonda lambda 2','1C':'qué norma cumple','1D':'qué sondas lambda tiene','1F':PIDS.get('1F','tiempo desde que arrancó'),'41':'autochequeos de este viaje','51':'combustible'}); KMS=tablas_km()
@@ -188,8 +194,11 @@ def juntar(dir_,familia,lecturas):
             x=E.get((red,i)) or dict(linea=red,mensaje=i,que_es='',estado='')
             if familia=='psa' and i=='4B2': v=v[:2]+['','']+v[4:]; x['que_es']='final del chasis (no se guarda)'; x['estado']='confirmado'
             x.update(veces=v[0],bytes=v[1],primero=tapar(v[2]),ultimo=tapar(v[3]),distintos=max(v[4],int(x.get('distintos') or 0)),bits_que_cambian=sumar(v[5],x.get('bits_que_cambian','')),visto=fecha); E[(red,i)]=x
-            if not x['que_es'] and (red,i) not in que and (familia,red,i) in RED: x['que_es']=', '.join(RED[(familia,red,i)]); x['estado']='a probar'
-            if not x['que_es'] and (red,i) in que: x['que_es']=', '.join(sorted({q for q,_ in que[(red,i)]})); x['estado']='a probar' if any(c!='confirmado' for _,c in que[(red,i)]) else 'confirmado'
+            if not x['que_es'] and (familia,red,i) in RED: 
+                # Confirmado solo lo que se vio en ESTE auto
+                este=os.path.basename(dir_); l=[(q,v) for q,v,solo in RED[(familia,red,i)] if solo!='2004' or not re.search(r'-(208|2008|301|c4-cactus)-',este)]; n=sum(any(v.strip().lower().replace(' ','-') in este for v in visto.split(' y ') if v.strip()) for _,visto in l)
+                x['que_es']=', '.join(q for q,_ in l); x['estado']='confirmado' if n and n==len(l) else 'confirmado en parte' if n else 'a probar' if l else ''
+            if not x['que_es'] and que.get((red,i)): x['que_es']=', '.join(sorted({q for q,_ in que[(red,i)]})); n=sum(c=='confirmado' for _,c in que[(red,i)]); x['estado']='confirmado' if n==len(que[(red,i)]) else 'confirmado en parte' if n else 'a probar'
     orden=lambda x:(x['a_quien']!='motor',x['a_quien'],x['pregunta'],x['contesta'])
     guardar(rp,tsv(PREG,sorted(P.values(),key=orden)))
     if E: guardar(re_,tsv(ESCU,sorted(E.values(),key=lambda x:(x['linea'],x['mensaje']))))
@@ -202,12 +211,15 @@ def resumen(dir_):
     for x in P:
         if x['a_quien'] not in quienes: quienes.append(x['a_quien'])
     s+=['## Qué se le preguntó','','| A quién | Contestó | Preguntas que contestó | Dijo que no | No contestó | Rangos |','|---|---|---|---|---|---|']
-    for q in quienes:
+    # Las que se llamaron una sola vez buscando quién hay, todas en un renglón
+    solas=[q for q in quienes if [bool(x['contesta']) or x['como'][0]=='r' for x in P if x['a_quien']==q]==[False]]; solas=solas if len(solas)>5 else []
+    for q in [q for q in quienes if q not in solas]:
         f=[x for x in P if x['a_quien']==q]; n=lambda c:sum(x['como'].split()[0]==c for x in f); con=sorted({x['contesta'] for x in f if x['contesta']})
         s.append(f"| {'todas a la vez' if q=='motor' else q} | {', '.join(con) or 'nadie'} | {n('si')} | {n('no')+n('espera')} | {n('nada')+n('mal')} | {', '.join(x['pregunta'] for x in f if x['como']=='rango') or '-'} |")
+    if solas: s.append(f"| otros {len(solas)} números, buscando quién hay | nadie | 0 | 0 | {len(solas)} | - |")
     raro=[x for x in P if x['como']=='si' and not x['que_es']]; km=[x for x in P if x['como']=='si' and 'km' in x['que_es'].lower() and (x['pregunta']=='01A6' or x['pregunta'][:2] in('1A','21','22'))]
     s+=['',f"- **Contestó y todavía no se sabe qué es:** {len(raro)}"+(': '+', '.join(f"{x['a_quien']} {x['pregunta']}" for x in raro[:25])+(' y más' if len(raro)>25 else '') if raro else '')+'.']
-    kr=[x for x in E if re.search(r'\bkm\b',x['que_es'],re.I)]
+    kr=[x for x in E if re.search(r'\bkm\b(?! del viaje)',x['que_es'].replace('viaje: km','viaje'),re.I)]
     con=[f"{x['a_quien']} {x['pregunta']} ({x['estado'] or 'a probar'})" for x in km]+[f"mensaje {x['mensaje']} de la red ({x['estado'] or 'a probar'})" for x in kr]
     s+=['- **Con km:** '+(', '.join(con) or 'todavía ninguna')+'.']
     if E: s+=[f"- **Mensajes que se oyen:** {len(E)}. Se sabe qué dicen {sum(bool(x['que_es']) for x in E)}."]
@@ -245,7 +257,7 @@ def probar():
     controlar('x','936CLYFZ0G0000000\t62F190'+''.join('%02X'%ord(c) for c in '936CLYFZ0G0000000'))
     t='# McKay CarScan 0.20.0 · respuestas a 001.txt\n# empezó | 2026-12-26 10:00:00\nA | motor\n? | 010C | si | 7E8 | 410C0BB8 | Vueltas\nA | 7A0 | 7A8 | x\n? | 22D301 | si | 7A8 | 62D30101557C | PUEDEN SER LOS KM: 87420 (bytes 1 a 3, al derecho)\n? | 22D302 | no 31 |  |  | no tiene\nR | 22D300-22D3FF | se preguntaron 256 | 1 contestó | 255 no tiene ese dato (31) | 0 sin respuesta | \nL | 500 | 412 | 40 | 8 | 1800000000000000 | 1800000000000001 | 2 | 0000000000000001 | \n= | 500 | 412 | Freno de mano | Puesto | confirmado\n'
     a=os.path.join(d,'r.txt'); open(a,'w',encoding='utf-8-sig').write(t); dd=os.path.join(d,'autos','prueba'); juntar(dd,'psa',[leer(a)]); juntar(dd,'psa',[leer(a)])
-    P=leer_tsv(os.path.join(dd,'preguntas.tsv'),PREG); E=leer_tsv(os.path.join(dd,'escucha.tsv'),ESCU); ver(len(P)==4,'cuatro renglones: %d'%len(P)); ver(any('KM' in x['que_es'] and x['estado']=='a probar' for x in P),'los km'); ver(len(E)==1 and E[0]['que_es']=='Freno de mano','lo que se oye')
+    P=leer_tsv(os.path.join(dd,'preguntas.tsv'),PREG); E=leer_tsv(os.path.join(dd,'escucha.tsv'),ESCU); ver(len(P)==4,'cuatro renglones: %d'%len(P)); ver(any('KM' in x['que_es'] and x['estado']=='a probar' for x in P),'los km'); ver(len(E)==1 and 'Freno de mano' in E[0]['que_es'],'lo que se oye')
     # Lo escrito a mano no se pisa
     s=open(os.path.join(dd,'preguntas.tsv'),encoding='utf-8-sig').read(); x=next(x for x in P if x['pregunta']=='22D301'); guardar(os.path.join(dd,'preguntas.tsv'),s.replace(x['que_es']+'\ta probar','km totales\tconfirmado')); juntar(dd,'psa',[leer(a)]); ver('km totales\tconfirmado' in open(os.path.join(dd,'preguntas.tsv'),encoding='utf-8-sig').read(),'lo escrito a mano')
     ver(todo(d)==1 and 'km totales' in open(os.path.join(dd,'auto.md'),encoding='utf-8-sig').read() or '22D301' in open(os.path.join(dd,'auto.md'),encoding='utf-8-sig').read(),'el resumen')

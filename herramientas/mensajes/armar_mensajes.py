@@ -22,7 +22,7 @@ VISTO='Peugeot 207 2008'               # captura pública de un auto real por 6 
 VISTO2='Peugeot 208 2016'              # leído con la app el 25/12/2026: cada uno de EN208 se vio cambiar al hacerlo, o dio lo mismo que el tablero o que la norma. Ver aprendido/
 EN207={'2F5','488','612','38D','432','348','412','072','208','30D','592'}
 EN208={('412','FUEL_LOW'),('412','BRAKE_PEDAL_SWITCH'),('412','DRIVER_DOOR'),('612','LOW_BEAM_STATE'),('612','HIGH_BEAM_STATE'),('612','LEFT_INDICATOR_REQUEST'),('208','ENGINE_SPEED'),('488','ENGINE_COOLANT_TEMPERATURE'),
-       ('348','MIL_LAMP_STEADY_REQUEST'),('50D','BATTERY_VOLTAGE_UC_BRAKE'),('552','ODOMETER'),('572','BELT_BUCKLE_DRIVER'),('572','POWERTRAIN_STATE_CABIN_SIDE')}
+       ('348','MIL_LAMP_STEADY_REQUEST'),('348','CMM_CLUTCH_PEDAL_SWITCH'),('50D','BATTERY_VOLTAGE_UC_BRAKE'),('552','ODOMETER'),('572','BELT_BUCKLE_DRIVER'),('572','POWERTRAIN_STATE_CABIN_SIDE')}
 vistos=lambda i,s:' y '.join(([VISTO] if i in EN207 else [])+([VISTO2] if (i,s) in EN208 else []))
 # id, señal, nombre, grupo, valores ("!" = para avisar), qué valores no dicen nada
 S=[

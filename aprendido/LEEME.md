@@ -16,6 +16,7 @@ Acá queda lo que contestó cada auto de verdad que leímos: qué se le pregunt�
 
 - **confirmado (norma):** lo dice la norma, igual en todos los autos.
 - **confirmado:** se comparó con algo que se ve (el tablero, una puerta, una luz) y dio igual, en más de una lectura o en más de un auto.
+- **confirmado en parte:** ese mensaje lleva varios datos, y algunos ya se comprobaron en ese auto.
 - **a probar:** tiene sentido, pero se vio una sola vez o sale de una base de datos.
 - vacío: contestó y todavía no se sabe qué es.
 
