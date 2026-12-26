@@ -86,7 +86,7 @@ namespace McKayCarScan
             {
                 var p = l.Split('\t'); if (p.Length < 5 || p[0].StartsWith("#", StringComparison.Ordinal)) continue;
                 marcas["fiat50|" + p[0]] = new InfoCodigo { Codigo = p[0], Titulo = p[1], Gravedad = p[2], Frase = p[3], Conocido = true, Familia = "fiat50", Confirmado = p[4],
-                    QueEs = (p[3].Length > 0 ? p[3] + " " : "") + (p[4] == "palio" ? "Se vio en un Fiat Palio leído con esta app." : "El significado sale de la carrocería de otro Fiat (el Ducato) que contesta igual: falta confirmarlo en este modelo.") };
+                    QueEs = (p[4] == "palio" ? "Se vio en un Fiat Palio leído con esta app." : "El significado sale de la carrocería de otro Fiat (el Ducato) que contesta igual: falta confirmarlo en este modelo.") };
             }
         }
 

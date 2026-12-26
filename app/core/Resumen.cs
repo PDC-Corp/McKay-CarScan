@@ -115,7 +115,7 @@ namespace McKayCarScan
             }
             if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
             z["frenos"].Detalle = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : rv.ModulosNota.Length > 0 ? rv.ModulosNota : "La computadora de los frenos no contestó";
-            z["airbag"].Detalle = "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
+            z["airbag"].Detalle = rv.AirbagNoLlega ? "No se pudo leer: mirá su luz al poner el contacto. Tiene que prender unos segundos y apagarse" : "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
             z["airbag"].SinChequear = true;
             // Las demás computadoras, si se les pudo preguntar. La dirección va con los frenos: son lo que hace falta para doblar y parar
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);

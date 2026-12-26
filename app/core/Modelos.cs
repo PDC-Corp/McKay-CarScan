@@ -22,6 +22,7 @@ namespace McKayCarScan
     public class AutoReconocido
     {
         public string Marca = "", Modelo = "", Carroceria = "", Anio = "", Forma = "";   // Forma: imagen elegida a mano
+        public int AnioImagen;               // el año no se sabe, pero sí de qué época es: sirve nada más que para la imagen
         public string Motor = "";            // texto del motor si se pudo saber cuál es
         public List<string> MotoresPosibles = new List<string>();
         public int Cilindros;                // 0 = no se sabe
@@ -48,7 +49,7 @@ namespace McKayCarScan
         {
             patrones.Clear(); motores.Clear(); sinMotores.Clear(); programas.Clear();
             string pr = Path.Combine(carpeta, "programas.tsv");
-            if (File.Exists(pr)) foreach (var l in File.ReadAllLines(pr, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 2 && !p[0].StartsWith("#", StringComparison.Ordinal)) programas[p[0]] = new[] { p[1], p[2] }; }
+            if (File.Exists(pr)) foreach (var l in File.ReadAllLines(pr, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 2 && !p[0].StartsWith("#", StringComparison.Ordinal)) programas[p[0]] = new[] { p[1], p[2], p.Length > 3 ? p[3] : "" }; }
             string f = Path.Combine(carpeta, "modelos.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -167,6 +168,7 @@ namespace McKayCarScan
                 var antes = SinElegidos ? null : BuscarEn("M:" + Clave(programa)); string[] x;
                 if (antes != null) { a.Marca = antes[0]; a.Modelo = antes[1]; a.Motor = antes[2]; a.Carroceria = antes[3]; a.Forma = antes[4]; a.Como = "por el programa, como la otra vez (probable)"; }
                 else if (programas.TryGetValue(programa.Trim(), out x)) { a.Marca = x[0]; a.Modelo = x[1]; a.Como = "por el programa (probable)"; }
+                if (a.Reconocido && programas.TryGetValue(programa.Trim(), out x) && x[1] == a.Modelo) int.TryParse(x[2], out a.AnioImagen);
             }
             // 3. Motor: de la tabla del modelo, filtrando por año, combustible y cilindros leídos
             if (a.Reconocido)

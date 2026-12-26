@@ -741,7 +741,7 @@ function Show-Compu($rv) {
         $no = @($rv.Modulos | Where-Object { $_.Estado -eq 'nocontesta' -and $_.Nombre -notin $si } | ForEach-Object { $_.Nombre.ToLower() -replace 'abs', 'ABS' })
     }
     $ui.icCompu.ItemsSource = $filas; $ui.spCompuLista.Visibility = if ($rv) { 'Visible' } else { 'Collapsed' }
-    $ui.btnCompuConectar.Visibility = if ($rv -or $Ses.Obd) { 'Collapsed' } else { 'Visible' }; $ui.btnCompuAirbag.Visibility = if ($rv -and -not $rv.Airbag) { 'Visible' } else { 'Collapsed' }
+    $ui.btnCompuConectar.Visibility = if ($rv -or $Ses.Obd) { 'Collapsed' } else { 'Visible' }; $ui.btnCompuAirbag.Visibility = if ($rv -and -not $rv.Airbag -and -not $rv.AirbagNoLlega) { 'Visible' } else { 'Collapsed' }
     $ui.txtCompuNo.Text = (@($(if ($rv -and $rv.ModulosPorque) { $rv.ModulosPorque } elseif ($rv) { $rv.ModulosNota }), $(if ($no.Count -eq 1) { "No contestó: $($no[0]). Puede que este auto no la tenga o que hable de otra forma: no es una falla." } elseif ($no.Count) { "No contestaron: $($no -join ', '). Puede que este auto no las tenga o que hablen de otra forma: no es una falla." })) | Where-Object { $_ }) -join ' '
     $ui.bxCompuNo.Visibility = if ($ui.txtCompuNo.Text) { 'Visible' } else { 'Collapsed' }
     $ui.btnAirbag.IsEnabled = [bool]($rv -and $Ses.Obd -and -not $script:Tarea -and -not $script:TareaManejo)
@@ -891,7 +891,7 @@ function Show-Forma($rv) {
     if (-not $v) { $v = [McKayCarScan.Dibujos]::Auto($id, [McKayCarScan.Resumen]::Zonas($rv)) }      # sin la imagen: queda el plano
     $ui.ccAuto.Content = $v; Set-Diseno
     $im = [McKayCarScan.Imagenes]::Buscar($id)
-    $anio = 0; [void][int]::TryParse([string]$rv.Auto.Anio, [ref]$anio)
+    $anio = 0; if (-not [int]::TryParse([string]$rv.Auto.Anio, [ref]$anio)) { $anio = $rv.Auto.AnioImagen }
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q -and $q.Nivel -ne 'ok') { 'Visible' } else { 'Collapsed' }      # si es ese modelo, no hace falta decirlo otra vez
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.txtCualEsIco.Foreground = New-Pincel $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
@@ -1673,7 +1673,7 @@ function Find-Codigo([string]$Texto) {
     if ($Texto.Length -lt 2) { return }
     Show-Pagina 'navErrores'
     $res = @([McKayCarScan.Sesion]::Buscar($Texto, 80))
-    if ($Texto -match '^[PCBUpcbu][0-9A-Fa-f]{4}$' -and -not ($res | Where-Object { $_.Codigo -eq $Texto.ToUpper() })) { $deMarca = @([McKayCarScan.CodigosDb]::DeMarcas | Where-Object { $_.Codigo -eq $Texto.ToUpper() }); $res = $(if ($deMarca.Count) { $deMarca } else { @([McKayCarScan.CodigosDb]::Buscar($Texto.ToUpper())) }) + $res }
+    if ($Texto -match '^[PCBUpcbu][0-9A-Fa-f]{4}$' -and -not ($res | Where-Object { $_.Codigo -eq $Texto.ToUpper() })) { $deMarca = @([McKayCarScan.CodigosDb]::DeMarcas | Where-Object { $_.Codigo -eq $Texto.ToUpper() }); $res = @(if ($deMarca.Count) { $deMarca } else { @([McKayCarScan.CodigosDb]::Buscar($Texto.ToUpper())) }) + $res }
     $ui.lstCodigos.ItemsSource = @(foreach ($i in $res) { ConvertTo-FilaCodigo $i $(if ($i.Familia) { "Propio de la marca: $(@{ vw = 'Volkswagen, Audi, Seat'; ford = 'Ford'; toyota = 'Toyota'; gm = 'Chevrolet'; nissan = 'Nissan'; honda = 'Honda'; fiat = 'Fiat'; fiat50 = 'Fiat Palio, Siena y parecidos'; fca = 'Jeep, Dodge, Chrysler, Ram'; hyundai = 'Hyundai, Kia'; mercedes = 'Mercedes-Benz'; mitsubishi = 'Mitsubishi' }[$i.Familia])" } else { 'Resultado de la búsqueda' }) })
     $ui.txtSinCodigos.Visibility = if ($res.Count) { 'Collapsed' } else { 'Visible' }
     $ui.txtSinCodigos.Text = "No encontré códigos con «$Texto»."

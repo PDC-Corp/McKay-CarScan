@@ -75,17 +75,19 @@ namespace McKayCarScan
                 var l = new List<string>();
                 if (!Kms.Exists(delegate(KmLeido k) { return !k.Descartado && !k.Dudoso; })) l.Add("km");
                 if (!Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == "frenos" && m.Estado == "ok"; })) l.Add("frenos");
-                if (Airbag != null && Airbag.Estado != "ok") l.Add("airbag");
+                if (AirbagNoLlega || (Airbag != null && Airbag.Estado != "ok")) l.Add("airbag");
                 return l;
             }
         }
+        // En este auto no se le puede preguntar: no tiene sentido mandar a leerlo aparte
+        public bool AirbagNoLlega { get { return Airbag == null && ModulosNota.Length > 0; } }
         public string SinRevisarTexto
         {
             get
             {
                 var l = SinRevisar; int n = l.Count;
                 string t = n == 0 ? "" : "No se pudo revisar: " + (n == 1 ? l[0] : string.Join(", ", l.GetRange(0, n - 1).ToArray()) + " y " + l[n - 1]) + ".";
-                return Airbag != null ? t : (t.Length > 0 ? t + " " : "") + "Falta el airbag: se lee aparte, en «Computadoras».";
+                return Airbag != null || AirbagNoLlega ? t : (t.Length > 0 ? t + " " : "") + "Falta el airbag: se lee aparte, en «Computadoras».";
             }
         }
         public double MezclaFria = double.NaN;                         // la corrección aprendida, si el motor estaba frío: orienta, no alcanza para juzgar

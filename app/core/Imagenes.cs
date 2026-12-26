@@ -215,7 +215,7 @@ namespace McKayCarScan
             if (a != null && a.Reconocido)
             {
                 if (a.Forma.Length > 0 && Buscar(a.Forma) != null) return a.Forma;
-                int anio; int.TryParse(a.Anio, out anio);
+                int anio; if (!int.TryParse(a.Anio, out anio)) anio = a.AnioImagen;
                 string id = DelModelo(a.Marca, a.Modelo, anio, a.Carroceria);
                 if (id.Length > 0) return id;
                 id = Silueta(carroceria);
