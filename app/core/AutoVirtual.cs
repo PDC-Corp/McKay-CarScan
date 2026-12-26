@@ -42,6 +42,10 @@ namespace McKayCarScan
         public bool DesdeCero;        // numera los pedazos de lo largo desde el 0, como los Fiat en la red de 50
         public bool Callada;          // a lo que no tiene, no contesta nada
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
+        public bool Kwp;              // habla el idioma más viejo de Peugeot y Citroën: 81 y 82, 21 y 17
+        public bool Saludo;           // y sin saludarla no contesta nada. Si pasan 5 segundos callados, hay que saludarla de nuevo
+        public bool Hablando; public DateTime Hablo;
+        public int Saludos, Chaus;    // cuántas veces la saludaron y cuántas cerraron la charla
         public ModuloVirtual Km(string pedido, int bytes, long v, params int[] antes)
         {
             var l = new List<byte>(); foreach (int a in antes) l.Add((byte)a);
@@ -91,6 +95,8 @@ namespace McKayCarScan
         public string StnFalla = "";         // para las pruebas: «filtros» o «stm» no conoce ese comando; «mudo» lo acepta y no muestra nada
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
         public bool SinContacto;             // giraron la llave para atrás: se apagó todo menos el adaptador
+        public int NecesitaSilencio;         // la línea vieja: milésimas calladas antes de aceptar otro saludo (en un auto son 5 segundos)
+        DateTime hablaron;
         public bool SoloConSaludo;           // la línea vieja: a una computadora sola se le puede hablar nada más que si la charla empezó con ella
         bool charla, cerrada;                // la línea vieja: si el adaptador cree que la charla sigue, y si el auto ya la cortó
         string saludo = "";                  // con quién empezó
@@ -402,12 +408,16 @@ namespace McKayCarScan
                     a.Manda("500", "305", 10, delegate(string x, int n) { int g = x == "volante" ? 1800 : 3; return B(g >> 8, g & 255, 0, 0, 0, (n % 16) << 4, 0); });
                     a.Manda("500", "072", 10, delegate(string x, int n) { return B(0x02, 0x00, n & 255, 0x00, 0xFF - (n & 255)); });
                     a.Manda("500", "552", 1000, delegate(string x, int n) { return B(0x00, 0x1B, 0x4C, n >> 8 & 255, n & 255); });      // un reloj, no los km
+                    // Es supuesto, y falta verlo en uno de verdad: que por esta red contesten el motor, los frenos y la dirección, en su idioma y después de saludarlos (PSA-RE)
+                    m2 = a.Modulo("6A8", "688", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98070000800003FFFFFFFFFF"); m2.Datos["21FE"] = Elm.Hex("0000000003011A0000014B0304141215FD00000101070001"); m2.Datos["21CF"] = Elm.Hex("0100000014121500000A01FF");
+                    m2 = a.Modulo("6AD", "68D", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98123456800009FFFFFFFFFF0102030400"); m2.Datos["21FE"] = Elm.Hex("0000000009010B0000010A0102141115FD00000101925263");
+                    m2 = a.Modulo("6B5", "695", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98224478800012FFFFFFFFFF0102000000"); m2.Datos["21FE"] = Elm.Hex("0000000012010C0000010A0102140915FD00000101224478");
                     a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x59, 0x46, 0x5A, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
                     break;
                 case "palio":
                     // Un Palio de verdad que se leyó con la app (25/12/2026): motor por la línea vieja, sin chasis, y los 27 mensajes de la red de 50 tal como se oyeron.
                     // Es supuesto, y falta verlo en uno de verdad: que el motor dé los km si la charla empieza con él, y que el tablero (85) y la carrocería (04) contesten por la red de 50
-                    a.Nombre = "Fiat Palio 2017 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true; a.SoloConSaludo = true;
+                    a.Nombre = "Fiat Palio 2017 (nafta)"; a.Stn = true; a.Protocolo = 5; a.Voltaje = "12.4V"; a.Quieto = true; a.SoloConSaludo = true; a.NecesitaSilencio = 40;
                     m = new EcuVirtual { Id = "10" }; m.Vin = new string(' ', 17); m.Calibracion = "313BB15";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x04] = B(0); m.Pids[0x05] = B(63); m.Pids[0x06] = B(0); m.Pids[0x07] = B(219); m.Pids[0x0C] = W(0); m.Pids[0x0D] = B(0); m.Pids[0x0F] = B(62); m.Pids[0x11] = B(18); m.Pids[0x1C] = B(6);
                     a.Ecus.Add(m);
@@ -511,7 +521,7 @@ namespace McKayCarScan
                 if (c == "ATSPB") { Cortar(); en50 = pb50; linea = "50"; return "OK\r\r>"; }
                 // Elegir la misma línea que ya estaba no corta la charla. Si venía de otra, sí
                 if (c.StartsWith("ATSP", StringComparison.Ordinal)) { if (en50) Cortar(); en50 = false; }
-                if (c == "ATFI" || c == "ATSI") { if (Protocolo != (c == "ATFI" ? 5 : 4) || protocoloElegido != Protocolo) return "?\r\r>"; bool esta = !SinContacto && (cabecera.Length == 0 || Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })); Cortar(); if (!esta) return "BUS INIT: ERROR\r\r>"; charla = true; saludo = cabecera; return "BUS INIT: OK\r\r>"; }
+                if (c == "ATFI" || c == "ATSI") { if (Protocolo != (c == "ATFI" ? 5 : 4) || protocoloElegido != Protocolo) return "?\r\r>"; bool esta = !SinContacto && (cabecera.Length == 0 || Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })); Cortar(); if (!esta || Reciente()) return "BUS INIT: ERROR\r\r>"; hablaron = DateTime.UtcNow; charla = true; saludo = cabecera; return "BUS INIT: OK\r\r>"; }
                 if (c == "ATKW") return charla ? "1:EF 2:8F\r\r>" : "1:FF 2:FF\r\r>";
                 if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
@@ -564,12 +574,15 @@ namespace McKayCarScan
         string LineaVieja()
         {
             if (SinContacto) { bool estaba = charla; Cortar(); cerrada = true; charla = estaba; return estaba ? "NO DATA\r\r>" : "BUS INIT: ...ERROR\r\r>"; }
-            if (!charla) { charla = true; cerrada = false; saludo = cabecera; }
+            if (!charla) { if (Reciente()) { hablaron = DateTime.UtcNow; return "BUS INIT: ...ERROR\r\r>"; } charla = true; cerrada = false; saludo = cabecera; }
+            hablaron = DateTime.UtcNow;
             // Llamar a una que no está corta la charla, y el adaptador no se entera: así pasó en el Palio
             if (SoloConSaludo && cabecera.Length > 0 && !Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })) cerrada = true;
             if (cerrada || (SoloConSaludo && cabecera.Length > 0 && saludo != cabecera)) return "NO DATA\r\r>";
             return null;
         }
+        // La computadora todavía cree que la charla anterior sigue abierta
+        bool Reciente() { return NecesitaSilencio > 0 && (DateTime.UtcNow - hablaron).TotalMilliseconds < NecesitaSilencio; }
         bool pb50;
 
         string ContestarModulo(byte[] p)
@@ -584,7 +597,18 @@ namespace McKayCarScan
             if (EsCan && filtro.Length == 0) { string id = m.Contesta.Split(':')[0]; int n = int.Parse(id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if (mascaraElm != 0 ? (n & mascaraElm) != (filtroElm & mascaraElm) : id.Length == 3 && (n < 0x7E8 || n > 0x7EF)) return "NO DATA\r\r>"; }
             byte[] r;
             string c = BitConverter.ToString(p).Replace("-", "");
-            if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
+            if (m.Kwp)
+            {
+                bool abierta = !m.Saludo || (m.Hablando && (DateTime.UtcNow - m.Hablo).TotalSeconds < 5);
+                if (c != "81" && !abierta) return solos + "NO DATA\r\r>";
+                m.Hablo = DateTime.UtcNow; m.Hablando = c != "82";
+                if (c == "81") { m.Saludos++; r = B(0xC1, 0xD0, 0x8F); }
+                else if (c == "82") { m.Chaus++; r = B(0xC2); }
+                else if (c == "17FF00") { var l = new List<byte> { 0x57, (byte)m.Errores.Count }; foreach (var e in m.Errores) { var g = e.Split('-'); l.AddRange(DtcBytes(g[0])); l.Add(Convert.ToByte(g[1], 16)); } r = l.ToArray(); }
+                else if (m.Datos.ContainsKey(c)) { r = Unir(Elm.Sub(p, 0, Math.Min(2, p.Length)), m.Datos[c]); r[0] += 0x40; }
+                else r = B(0x7F, p[0], p[0] == 0x21 ? 0x12 : 0x11);
+            }
+            else if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
             else if (m.Datos.ContainsKey(c)) { r = Unir(p, m.Datos[c]); r[0] += 0x40; }
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad
             else if (p[0] == 0x19 && !m.SinErrores)

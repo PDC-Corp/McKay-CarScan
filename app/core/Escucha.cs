@@ -728,7 +728,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 Energia.NoSuspender();
                 lock (this)
                 {
@@ -762,7 +762,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para aprender hace falta el auto enchufado.");
                 Energia.NoSuspender();
                 lock (this)

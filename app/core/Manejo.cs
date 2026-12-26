@@ -165,7 +165,7 @@ namespace McKayCarScan
         // Graba los datos del motor una y otra vez hasta que se cancele (también actualiza los datos en vivo)
         public Tarea ManejoIniciar(string patente)
         {
-            if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+            ExigirAdaptador();
             var g = new Grabacion { EsVirtual = Obd.EsVirtual, EsRegistro = Obd.EsRegistro, EsSimulado = Obd.EsSimulado, Patente = patente ?? "", Auto = Ultima != null ? Ultima.Auto.Reconocido ? Ultima.Auto.Titulo : (Ultima.Marca + " " + Ultima.AnioModelo).Trim() : "" };
             Manejo = g;
             var pids = new List<int>();

@@ -104,7 +104,9 @@ namespace McKayCarScan
         public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }); }
 
         // Peugeot y Citroën de los últimos años: el resto de las computadoras va por los contactos 3 y 8 del enchufe, y los adaptadores comunes usan el 6 y el 14
-        public const string OtrosContactos = "En muchos Peugeot y Citroën van por otros contactos del enchufe, y los adaptadores comunes no llegan ahí. No es una falla del auto.";
+        // El motor, la caja, el ABS y la dirección, en cambio, están en la red que sale por el 6 y el 14 (ver LectorModulos.EsKwp)
+        public const string OtrosContactos = "En muchos Peugeot y Citroën varias van por otros contactos del enchufe, y los adaptadores comunes no llegan ahí. No es una falla del auto.";
+        public const string NoLlega = "En los Peugeot y Citroën suele ir por otros contactos del enchufe, y los adaptadores comunes no llegan ahí. No es una falla del auto.";
 
         // La Alaskan es una Nissan Frontier con otra marca
         public static string FamiliaDe(AutoReconocido a, string marcaDelChasis) { return a != null && a.Modelo == "Alaskan" ? "nissan" : Familia(a != null && a.Marca.Length > 0 ? a.Marca : marcaDelChasis); }
@@ -222,6 +224,8 @@ namespace McKayCarScan
         public bool VinDudoso;
         public bool Fallo;           // no se pudo leer por un problema de la conexión (no porque el auto no la tenga)
         public bool Contesto { get { return Estado == "ok" || Estado == "nosesabe"; } }
+        public bool Kwp;             // contestó en el idioma más viejo de Peugeot y Citroën
+        public bool FaltoSaludo;     // no contestó, y no se la saludó porque el motor no estaba apagado
         public List<ErrorModulo> Errores = new List<ErrorModulo>();
     }
 
@@ -267,7 +271,8 @@ namespace McKayCarScan
             return elm.Es29Bits ? pide.Length == 8 : pide.Length == 3 || pide.IndexOf(':') == 3;
         }
 
-        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02, o 18 0x FF 00 en las más viejas) o el detalle de uno (19 04, 19 06).
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02; 18 0x FF 00 o 17 FF 00 en las más viejas)
+        // o el detalle de uno (19 04, 19 06; 21 87 con su número de orden en Peugeot y Citroën).
         // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27).
         public static bool SoloLee(string pedido)
         {
@@ -275,6 +280,7 @@ namespace McKayCarScan
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
             return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && (pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("1A", StringComparison.Ordinal)))
                 || (pedido.Length == 8 && pedido.StartsWith("180", StringComparison.Ordinal) && pedido[3] <= '3' && pedido.EndsWith("FF00", StringComparison.Ordinal))
+                || pedido == "17FF00" || (pedido.Length == 6 && pedido.StartsWith("2187", StringComparison.Ordinal))
                 || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 
@@ -289,8 +295,9 @@ namespace McKayCarScan
 
         public bool Entrar(string pide, string contesta)
         {
+            Despedir();
             if (AdaptadorNoPuede || !MismaForma(pide)) return false;
-            obd.AdaptadorSucio = true;
+            obd.AdaptadorSucio = true; aQuien = "";
             if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
             var cab = new List<string>(); int dos = pide.IndexOf(':'); quien = contesta.Split(':')[0];
             elm.Extendida = dos > 0;
@@ -315,11 +322,35 @@ namespace McKayCarScan
                 AdaptadorNoPuede = noLoConoce == 3 && !entroUnaVez;
                 return false;
             }
-            elm.Configuracion = todo; entroUnaVez = true;
+            elm.Configuracion = todo; entroUnaVez = true; aQuien = pide;
             return true;
         }
 
-        string quien = "";      // con qué número contesta la computadora a la que se le está hablando
+        string quien = "", aQuien = "";      // con qué número contesta la computadora a la que se le está hablando · a cuál se le habla
+
+        // --- El idioma más viejo de Peugeot y Citroën (KWP, ISO 14230, por CAN) -----------------------------------------
+        // Hasta cerca de 2017, el motor, la caja, el ABS y la dirección no entienden las preguntas modernas (22, 19): se les lee con 21 y los errores con 17, y antes hay que saludarlas (81).
+        // Están en la red que sale por los contactos 6 y 14. Lo dicen por separado PSA-RE (que tiene la dirección del 208 hecho en Brasil), arduino-psa-diag y PyPSADiag,
+        // y ElmAllOBD anota haberlas leído en un 208 con un ELM327. Falta verlo con esta app en un auto
+        static readonly string[] Kwp = { "6A8", "6A9", "6AD", "6B5" };
+        public static bool EsKwp(string pide) { return Array.IndexOf(Kwp, pide) >= 0; }
+
+        // El que llama tiene que haber comprobado que el motor está apagado, además de que el auto esté quieto. Sin eso no se saluda
+        public bool MotorApagado;
+        public string Presentacion = "";      // lo que contestó al saludo
+        bool saludada; DateTime charlo;       // si la charla está abierta · la última vez que se dijeron algo: a los 5 segundos la computadora la cierra sola
+
+        // «Empezar la charla» (81; contesta C1). No lee ni cambia nada en el auto: es el mismo saludo que el adaptador manda solo en la línea vieja.
+        // Es el único pedido que no es de lectura, junto con el de cerrarla (82). Va solo a esas cuatro, y no se puede pedir desde afuera: SoloLee no lo deja pasar
+        public bool Saludar()
+        {
+            if (!MotorApagado || !elm.EsCan || elm.Es29Bits || elm.Extendida || comoLinea.Length > 0 || !EsKwp(aQuien)) return false;
+            string yo = quien; var r = elm.Pedir("81", 1500).Find(delegate(Mensaje m) { return m.Ecu == yo && !m.Danado; });
+            saludada = r != null; charlo = DateTime.UtcNow; Presentacion = r == null ? "" : BitConverter.ToString(r.Datos).Replace("-", " ");
+            return saludada;
+        }
+        // «Terminar la charla» (82; contesta C2). Si no llega, no pasa nada: se cierra sola
+        void Despedir() { if (!saludada) return; saludada = false; elm.Pedir("82", 800); }
 
         void Recordar() { if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; } obd.AdaptadorSucio = true; }
 
@@ -353,14 +384,24 @@ namespace McKayCarScan
         public bool EntrarSola(string pide, string contesta)
         {
             if (AdaptadorNoPuede || elm.EsCan || !MismaForma(pide)) return false;
-            Recordar(); elm.Extendida = false; elm.Configuracion = null; cortada = true; quien = contesta; Claves = ""; int no = 0; string a = pide.Substring(2, 2);
-            elm.Comando("ATPC", 1000);
+            Recordar(); elm.Extendida = false; elm.Configuracion = null; cortada = true; quien = contesta; Claves = ""; int no = 0; string a = pide.Substring(2, 2); bool dio = false;
             var cab = new List<string> { "ATSP" + elm.Protocolo, "ATSH" + pide }; if (elm.Protocolo == 4) cab.Add("ATIIA" + a);
-            foreach (var c in cab) if (!Ok(c, ref no) && !Ok(c, ref no)) return false;
-            foreach (var x in elm.Comando(elm.Protocolo == 4 ? "ATSI" : "ATFI", 5000)) if (Elm.EsError(x) || x.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            for (int vez = 0; vez < 2 && !dio; vez++)
+            {
+                Callar();
+                foreach (var c in cab) if (!Ok(c, ref no) && !Ok(c, ref no)) return false;
+                if (vez > 0) Ok("ATKW0", ref no);      // la segunda vez no se fija en cómo se presenta: hay motores que no usan las claves de la norma. Al salir, ATD lo deja como estaba
+                dio = elm.Comando(elm.Protocolo == 4 ? "ATSI" : "ATFI", 5000).TrueForAll(delegate(string x) { return !Elm.EsError(x) && x.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) < 0; });
+            }
+            if (!dio) return false;
             Ok("ATWM" + pide + "3E", ref no);      // el «sigo acá» que el adaptador manda solo cada 3 segundos, también para ella
             Claves = elm.ComandoTexto("ATKW", 1000); return true;
         }
+
+        // Cierra la charla y espera callado. La computadora sigue creyendo que la charla está abierta hasta que pasan 5 segundos sin que nadie hable (P3, ISO 14230-2), y mientras tanto
+        // no contesta otro saludo. Medido en un Peugeot 407 por la línea vieja (torzilla0/407canim): sin la espera da «BUS INIT: ERROR», y con 6 segundos anda
+        public static int Silencio = 6000;
+        void Callar() { elm.Comando("ATPC", 1000); if (!elm.Canal.EsRegistro) System.Threading.Thread.Sleep(elm.Canal.EsSimulado ? Math.Min(Silencio, 60) : Silencio); }
 
         // Llama a cada número posible en la línea de 50 y anota quién contesta. Solo pregunta quién es (1A 80), y no le avisa a nadie que siga
         public List<string[]> BuscarEn50(Func<bool> cortar, Action<string> avance)
@@ -399,7 +440,8 @@ namespace McKayCarScan
         {
             if (!SoloLee(pedido)) throw new InvalidOperationException("La app solo lee: no manda " + pedido);
             contesta = quien;
-            var r = elm.Pedir(pedido, elm.EsCan ? 2500 : 4000);
+            if (saludada && (DateTime.UtcNow - charlo).TotalSeconds > 4) Saludar();      // la charla se está por cerrar sola
+            var r = elm.Pedir(pedido, elm.EsCan ? 2500 : 4000); charlo = DateTime.UtcNow;
             if (r.Count == 0 && elm.EcusPendientes.Count > 0)
             {
                 // Pidió que la esperen: se le da el tiempo más largo que permite el adaptador
@@ -463,6 +505,7 @@ namespace McKayCarScan
         // Deja todo como estaba y comprueba que el motor siga contestando
         public bool Salir()
         {
+            Despedir(); aQuien = "";
             if (!adentro) return true;
             adentro = false;
             elm.Configuracion = antes;
@@ -482,7 +525,7 @@ namespace McKayCarScan
                     // Primero se vuelve a hablarle a todas, sin cortar la charla. Si no, se empieza de nuevo: hay que cerrarla (ATPC). Si no se la cierra, el adaptador
                     // cree que la charla sigue y no vuelve a saludar: así se trabó en el Palio
                     if (i == 0 && !deCero) elm.Comando("ATSHC233F1", 1000);
-                    else { elm.Configuracion = null; elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
+                    else { elm.Configuracion = null; if (i > 0) Callar(); else elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
                     if (elm.Pedir("0100", 9000).Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
                     continue;
                 }
@@ -552,10 +595,31 @@ namespace McKayCarScan
                 if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; return r; }
                 if (negada) { r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle los errores."; return r; }
             }
+            if (!hablo && EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r;
             if (!errores) r.Estado = hablo ? "nosesabe" : "nocontesta";
             else if (hablo || mal) { r.Estado = "nosesabe"; r.Fallo = true; r.Detalle = hablo ? "Contesta, pero los errores no llegaron bien." : "No se entendió lo que contestó."; }
-            else { r.Estado = "nocontesta"; r.Detalle = "No contesta: puede que este auto no la tenga o que hable de otra forma."; }
+            else { r.Estado = "nocontesta"; r.Detalle = r.FaltoSaludo ? "No contestó. " + ApagarElMotor : "No contesta: puede que este auto no la tenga o que hable de otra forma."; }
             return r;
+        }
+        public const string ApagarElMotor = "Con el motor apagado y el contacto puesto se le puede preguntar de otra forma: revisá de nuevo así.";
+
+        // Peugeot y Citroën hasta cerca de 2017. Primero sin saludarla, y si no dice nada, con el saludo. Falso: tampoco habla así
+        bool LeerKwp(DireccionModulo d, bool errores, ModuloLeido r)
+        {
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("2180")) return false;      // las lecturas de antes no lo preguntaban
+            bool igual, negada, mal; bool hablo = Dato("2180", d.Contesta, out igual) != null || elm.UltimaNegada;
+            if (!hablo)
+            {
+                if (!MotorApagado) { r.FaltoSaludo = rep == null; return false; }
+                if (rep != null && !rep.SeGrabo("81")) return false;
+                if (!Saludar() && !elm.UltimaNegada) return false;
+                Dato("2180", d.Contesta, out igual);      // el número de pieza: queda en el archivo de la lectura
+            }
+            r.Kwp = true; r.Estado = "nosesabe"; if (!errores) return true;
+            var l = LeerErrores(d.Contesta, true, out negada, out mal);
+            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
+            else { r.Fallo = !negada; r.Detalle = negada ? "Contesta, pero la app todavía no sabe leerle los errores." : "Contesta, pero los errores no llegaron bien."; }
+            return true;
         }
 
         // De cada falla, con cuántos km y cuándo quedó guardada. Si la primera no lo dice, no se insiste
@@ -585,14 +649,15 @@ namespace McKayCarScan
         }
 
         // null: no se pudieron leer. Se leen dos veces y quedan los que salieron iguales
-        public List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal)
+        public List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal) { return LeerErrores(contesta, false, out negada, out mal); }
+        List<ErrorModulo> LeerErrores(string contesta, bool kwp, out bool negada, out bool mal)
         {
             negada = false; mal = false;
             List<ErrorModulo> a = null;
             for (int i = 0; i < 4; i++)
             {
                 bool n, m;
-                var b = Lista(contesta, out n, out m);
+                var b = kwp ? ListaKwp(contesta, out n, out m) : Lista(contesta, out n, out m);
                 negada |= n; mal |= m;
                 if (b == null) { if (n) return null; if (!m && a == null && i >= 1) return null; continue; }
                 if (a != null && Mismos(a, b)) return b;
@@ -607,6 +672,25 @@ namespace McKayCarScan
             if (a.Count != b.Count) return false;
             foreach (var x in a) if (!b.Exists(delegate(ErrorModulo y) { return y.Clave == x.Clave; })) return false;
             return true;
+        }
+
+        // 57 <cuántos> y de a tres: código (2) y estado. Qué quiere decir cada estado no está publicado: se dice nada más que quedó guardado, y el número va en el archivo de la lectura
+        public static List<ErrorModulo> ErroresKwp(byte[] d)
+        {
+            if (d.Length < 2 || d[0] != 0x57 || d.Length != 2 + 3 * d[1]) return null;
+            var l = new List<ErrorModulo>();
+            for (int i = 2; i + 2 < d.Length; i += 3)
+            {
+                string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c == null) continue;
+                var e = new ErrorModulo { Codigo = c, Estado = 0x08 }; if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
+            }
+            return l;
+        }
+        List<ErrorModulo> ListaKwp(string contesta, out bool negada, out bool mal)
+        {
+            var ms = Pedir("17FF00", contesta); negada = ms.Count == 0 && elm.UltimaNegada; mal = elm.UltimaDanada || (ms.Count == 0 && elm.UltimaLectura == Lectura.Fallo);
+            foreach (var m in ms) { var l = m.Danado || elm.UltimaDanada ? null : ErroresKwp(m.Datos); if (l == null) mal = true; else return l; }
+            return null;
         }
 
         List<ErrorModulo> Lista(string contesta, out bool negada, out bool mal)

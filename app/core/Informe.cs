@@ -528,6 +528,12 @@ namespace McKayCarScan
 
         public readonly Registrador Registrador = new Registrador();
 
+        void ExigirAdaptador()
+        {
+            if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+            if (!Obd.Enchufado) throw new Exception(McKayCarScan.Obd.Desenchufado);
+        }
+
         // Guarda toda la conversación con el adaptador en la carpeta de lecturas y devuelve el archivo.
         // Hay uno solo por auto: el de la revisión se guarda solo, y cuando se lee todo o se anotan los km se escribe el mismo de nuevo
         string lecturaRuta = "", lecturaVin = ""; DateTime lecturaInicio, lecturaFecha;
@@ -628,7 +634,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 Energia.NoSuspender();
                 lock (this)
                 {
@@ -707,7 +713,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 var rv = Ultima; if (rv == null) throw new Exception("Primero hacé la revisión.");
                 Energia.NoSuspender();
                 lock (this)
@@ -759,7 +765,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 var rv = Ultima;
                 if (rv == null) throw new Exception("Primero hacé la revisión.");
                 lock (this)
@@ -782,7 +788,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 lock (this)
                 {
                     if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene los errores: cuando se grabó no se le preguntó al auto.");
@@ -852,7 +858,7 @@ namespace McKayCarScan
             EmpezarVivo();
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 Energia.NoSuspender();
                 while (!t.Cancelada)
                 {

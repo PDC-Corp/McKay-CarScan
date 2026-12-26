@@ -50,7 +50,7 @@ C=[
  ('vw','frenos','713','77D',''),('vw','direccion','712','77C',''),('vw','tablero','714','77E',''),('vw','caja','7E1','7E9','iso15765'),('vw','carroceria','70E','778',''),('vw','airbag','715','77F',''),
  ('nissan','frenos','740','760',''),('nissan','direccion','742','762',''),('nissan','tablero','743','763',''),('nissan','caja','7E1','7E9','iso15765'),('nissan','airbag','752','772','obd2-reader caruspex'),
  ('renault','frenos','740','760',''),('renault','direccion','742','762',''),('renault','tablero','743','763',''),('renault','carroceria','745','765',''),('renault','airbag','752','772','caruspex'),
- ('psa','frenos','6AD','68D','psa-diag'),('psa','direccion','6B5','695','psa-diag'),('psa','caja','6A9','689','psa-diag'),('psa','carroceria','752','652','psa-diag'),('psa','airbag','744','644','psa-diag'),
+ ('psa','frenos','6AD','68D','psa-diag'),('psa','motor','6A8','688','psa-diag'),('psa','direccion','6B5','695','psa-diag'),('psa','caja','6A9','689','psa-diag'),('psa','carroceria','752','652','psa-diag'),('psa','airbag','744','644','psa-diag'),
  ('honda','frenos','18DA28F1','18DAF128',''),('honda','direccion','18DA30F1','18DAF130',''),('honda','tablero','18DA60F1','18DAF160',''),('honda','caja','18DA1EF1','18DAF11E',''),('honda','airbag','18DA53F1','18DAF153',''),
  ('fiat','direccion','18DA30F1','18DAF130',''),('fiat','carroceria','18DA40F1','18DAF140',''),('fiat','caja','18DA18F1','18DAF118','iso15765'),('fiat','frenos','18DA28F1','18DAF128',''),
  ('gm','caja','7E2','7EA',''),
