@@ -1,0 +1,37 @@
+﻿a_quien	contesta	pregunta	como	respuesta	que_es	estado	distintas	primera	ultima
+motor	10	0100	si	4100BE3EB811	lista de datos que ofrece	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0101	si	410100476100	luz de falla, cuántos errores y autochequeos	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0103	si	41030000	cómo regula la mezcla	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0104	si	410400	Carga del motor	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0105	si	41054E	Temperatura del refrigerante	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0106	si	410600	Ajuste de combustible corto (banco 1)	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0107	si	4107DB	Ajuste de combustible largo (banco 1)	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010B	si	410B63	Presión del múltiple de admisión (MAP)	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010C	si	410C1078	Vueltas del motor (RPM)	confirmado (norma)	2	2026-12-25	2026-12-25
+motor	10	010D	si	410D00	Velocidad	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010E	si	410E00	Avance del encendido	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	010F	si	410F49	Temperatura del aire de admisión	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0111	si	411133	Posición de la mariposa	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0113	si	411303	qué sondas lambda tiene	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0114	si	41141100	sonda lambda 1	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0115	si	41150400	sonda lambda 2	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	011C	si	411C06	qué norma cumple	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0120	si	412080000000	lista de datos que ofrece	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0121	si	41210000	Km recorridos con la luz de falla prendida	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	01A6	no 12		Odómetro (km del auto)	confirmado (norma)	0	2026-12-25	2026-12-25
+motor	10	020200	si	4202000000	foto de la falla: código que la provocó	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	03	si	43000000000000	errores guardados	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0600	si	4600FF00000001	autochequeos: lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0620	si	4620FF00000001	autochequeos: lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0640	si	4640FF00000001	autochequeos: lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0660	si	4660FF00000001	autochequeos: lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0680	si	4680FFC0000000	autochequeos: lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0681	si	46810100641700	autochequeos: 81	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0682	si	46822127100017	autochequeos: 82	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	07	si	47000000000000	errores pendientes	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0900	si	490001F0000000	lista	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0901	si	490105	cuántos mensajes trae el chasis	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0902	si	4902000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF	chasis	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0903	si	490304	cuántos mensajes trae el programa	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0904	si	4904003331334242313520202020FFFFFFFF	programa del motor	confirmado (norma)	1	2026-12-25	2026-12-25
+motor	10	0A	no 11		errores permanentes	confirmado (norma)	0	2026-12-25	2026-12-25

@@ -29,6 +29,15 @@ PARA SABER MÁS DEL AUTO
 - "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
   el auto parado.
 - El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
+- "Escuchar al auto": las computadoras del auto se pasan datos todo el tiempo. La
+  app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
+  también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
+- "Aprender con Claude": Claude le va preguntando cosas al auto y la app se las hace.
+  Tocá "Empezar", copiá el mensaje y pegáselo a Claude. Solo lee: nada que borre o
+  cambie algo puede pasar por ahí. Sin internet, usá las preguntas ya preparadas.
+- Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
+  cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
+- Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
 
 PARA PROBAR LA BATERÍA
@@ -84,13 +93,17 @@ uno con fallas, uno con los errores recién borrados, uno con los km tocados y
 un Nissan Versa con los datos
 que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas. No se guardan en el historial.
 
+LAS LECTURAS DE CADA AUTO
+Quedan solas en Documentos, McKay CarScan, Lecturas: un archivo por auto. Se ven
+en "Historial", "Lecturas para pasar". Con "Leer todo y guardar" quedan completas,
+y con "Juntar todas en un archivo" se mandan de una vez.
+No llevan la patente, y el final del número de chasis va tapado.
+
 SI ALGO NO ANDA
-En "Inicio y conexión" tocá "Guardar registro para revisar". Deja un archivo de
-texto en el Escritorio con todo lo que se habló con el adaptador, aunque no haya
-conectado. No lleva la patente, y el final del número de chasis va tapado.
-Si te olvidaste de guardarlo, buscalo en "Ajustes y créditos", abajo de todo:
-"Mostrar" y después "Copias automáticas".
-Para volver a verlo, elegí "Abrir un registro guardado".
+La lectura también queda guardada ahí, aunque se haya cortado o el auto no haya
+contestado. Si el adaptador ni siquiera apareció, tocá "Guardar el archivo" en
+"Inicio y conexión".
+Para volver a ver una, tocá "Ver de nuevo".
 
 La app solo lee: no borra errores ni cambia nada en el auto.
 Lo que muestra es lo que las computadoras del auto informan por OBD-II.

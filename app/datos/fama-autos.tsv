@@ -25,6 +25,7 @@ caja-4	Renault	Mégane	2.0 automático	2003	2011	sedan	^2\.0 16v	no
 cvt-fluence	Renault	Fluence	2.0 automático (CVT)	2010	2019	sedan	^2\.0 16v$	no
 cvt-sentra	Nissan	Sentra	automático (CVT)	2010	2020	sedan	.	no
 imotion	Volkswagen	Suran	1.6 I-Motion	2010	2019	hatchback	1\.6	no
+imotion	Volkswagen	Voyage	1.6 I-Motion	2010	2014	sedan	1\.6	no
 imotion	Volkswagen	Fox	1.6 I-Motion	2015	2018	hatchback	1\.6	no
 imotion	Volkswagen	Gol Trend	1.6 I-Motion	2016	2018	hatchback	1\.6	no
 imotion	Volkswagen	up!	1.0 I-Motion	2014	2019	hatchback	MPI	no
@@ -35,6 +36,7 @@ dualogic	Fiat	Siena	1.6 Dualogic, también Grand Siena	2010	2018	sedan	1\.6	no
 easytronic	Chevrolet	Corsa	1.8 Easytronic	2006	2012	hatchback	^1\.8	no
 easytronic	Chevrolet	Meriva	1.8 Easytronic	2007	2011	hatchback	^1\.8	no
 kuga	Ford	Kuga	2.0 turbo	2015	2020	suv	^2\.0 EcoBoost	si
+kuga	Ford	Mondeo	2.0 turbo	2015	2021	sedan	^2\.0 EcoBoost \(desde 2015\)	si
 thp	Peugeot	208	GT 1.6 turbo (THP)	2016	2020	hatchback	1\.6 THP	si
 thp	Peugeot	308	1.6 turbo (THP)	2009	2022	hatchback	1\.6 THP	si
 thp	Peugeot	408	1.6 turbo (THP)	2011	2021	sedan	1\.6 THP	si
@@ -63,6 +65,8 @@ ranger-22	Ford	Ranger	2.2 y 3.2 diésel	2012	2023	pickup	^(2\.2|3\.2)	si
 hdi	Citroën	Berlingo	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 hdi	Peugeot	Partner	1.6 diésel (HDi)	2009	2025	utilitario	^1\.6 HDi	si
 stilo	Fiat	Stilo	Todos	2002	2012	hatchback	.	si
+direccion	Peugeot	307	Todos	2001	2012	hatchback	.	si
+direccion	Citroën	C4	Todos	2004	2015	hatchback	.	si
 eje-206	Peugeot	206	Todos	2001	2013	hatchback	.	si
 eje-206	Peugeot	207	Compact, todos	2006	2017	hatchback	.	no
 bmw	BMW	Serie 1	116d, 118d y 120d	2007	2014	hatchback	118d	si
@@ -82,3 +86,14 @@ tsi	Volkswagen	Scirocco	2.0 turbo (TSI)	2012	2013	hatchback	^2\.0 TSI	si
 tsi	Seat	León	1.8 y 2.0 turbo	2008	2011	hatchback	TSI	si
 tsi	Seat	Altea	2.0 turbo	2008	2011	hatchback	^2\.0 TFSI	si
 captiva	Chevrolet	Captiva	2.4 nafta	2011	2018	suv	^2\.4	si
+correa-ds	DS	3	1.2 turbo (PureTech 110)	2017	2020	hatchback	1\.2	si
+mini	Mini	Cooper S	1.6 turbo	2007	2010	hatchback	N14	si
+correa-seca-208	Peugeot	208	1.5 y 1.6, la forma anterior	2013	2019	hatchback	^1\.5 8v|^1\.6 VTi	si
+caja-4-208	Peugeot	208	1.6 automático de 4 marchas	2015	2017	hatchback	^1\.6 VTi	no
+dpf-toyota	Toyota	Hilux	2.4 y 2.8 diésel	2018	2025	pickup	^2\.[48] GD	si
+dpf-toyota	Toyota	SW4	2.8 diésel	2018	2025	suv	^2\.8 GD	si
+dpf-s10	Chevrolet	S10	2.8 diésel	2018	2025	pickup	^2\.8 Duramax	si
+firefly	Fiat	Cronos	1.3	2018	2025	sedan	^1\.3 Firefly	si
+firefly	Fiat	Argo	1.3	2017	2025	hatchback	^1\.3 Firefly	si
+firefly	Fiat	Strada	1.3	2020	2025	pickupchica	^1\.3 Firefly	si
+amarok-iny	Volkswagen	Amarok	2.0 diésel	2010	2016	pickup	^2\.0	si

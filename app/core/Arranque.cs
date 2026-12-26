@@ -42,7 +42,7 @@ namespace McKayCarScan
             var j = new JuicioArranques { Estado = rv.ArranquesComo, Veces = rv.Arranques };
             if (j.Estado != "leido")
             {
-                j.Titulo = j.Estado == "noinforma" ? "Este auto no informa cuántas veces arrancó" : j.Estado == "cero" ? "Este auto no lleva bien la cuenta" : j.Estado == "nosegrabo" ? "Este registro no tiene ese dato" : j.Estado == "" ? "Todavía no se leyó" : "No llegó bien";
+                j.Titulo = j.Estado == "noinforma" ? "Este auto no informa cuántas veces arrancó" : j.Estado == "cero" ? "Este auto no lleva bien la cuenta" : j.Estado == "nosegrabo" ? "Esta lectura no tiene ese dato" : j.Estado == "" ? "Todavía no se leyó" : "No llegó bien";
                 j.Detalle = j.Estado == "noinforma" ? "Es común, sobre todo en autos de más de 10 años. No quiere decir nada malo." : j.Estado == "cero" ? "Tiene el contador, pero está en cero o lleno: no sirve para comparar." : j.Estado == "nosegrabo" ? "Cuando se grabó, la app todavía no lo preguntaba." : j.Estado == "" ? "" : "Cada vez que se preguntó contestó distinto, o la respuesta llegó cortada. Repetí la revisión.";
                 return j;
             }
@@ -56,7 +56,7 @@ namespace McKayCarScan
             string por = "Con " + km.ToString("N0", ci) + " km, da " + (j.KmPor < 10 ? j.KmPor.ToString("N1", ci) : j.KmPor.ToString("N0", ci)) + " km por cada arranque. ";
             if (rv.Arranques < Minimo) { j.Zona = j.KmPor > Muchos ? "muchos" : "comun"; j.Detalle = por + (km > 20000 ? "Son muy pocos arranques para esos km: ese contador volvió a empezar, o le cambiaron la computadora." : "Todavía son pocos arranques para sacar una conclusión.") + nota; return j; }
             j.Zona = j.KmPor < Pocos ? "pocos" : j.KmPor < Justo ? "justo" : j.KmPor > Muchos ? "muchos" : "comun";
-            if (j.Zona == "pocos") { j.Nivel = "atencion"; j.Detalle = por + "Es muy poco. Puede ser un auto que hizo solo viajes muy cortos, o que tenga más km que los que muestra: preguntalo y pedí las facturas de service."; }
+            if (j.Zona == "pocos") { j.Nivel = "atencion"; j.Detalle = por + "Es muy poco. Puede ser un auto que hizo solo viajes muy cortos, o que tenga más km que los que muestra: preguntalo."; }
             else if (j.Zona == "justo") j.Detalle = por + "Es poco, pero pasa en autos que hacen solo viajes cortos en la ciudad.";
             else if (j.Zona == "muchos") j.Detalle = por + "Es mucho. Puede ser un auto de ruta, o que ese contador haya vuelto a empezar." + nota;
             else j.Detalle = por + "Es un número común: no llama la atención. No prueba que los km sean ciertos.";
@@ -208,7 +208,7 @@ namespace McKayCarScan
         // Mide la tensión seguido mientras la persona le da arranque. No le pide nada al auto: la mide el adaptador
         public PruebaBateria ProbarBateria(Action<string, int> avisar, Func<bool> cancelada, Action<PruebaBateria> alMedir)
         {
-            if (EsRegistro) throw new Exception("Esta prueba se hace con el auto enchufado: un registro guardado no la tiene.");
+            if (EsRegistro) throw new Exception("Esta prueba se hace con el auto enchufado: una lectura guardada no la tiene.");
             AsegurarAdaptador();
             var p = new PruebaBateria { EsVirtual = EsVirtual };
             if (Virtual != null) Virtual.EmpezarArranque();
@@ -274,9 +274,9 @@ namespace McKayCarScan
                         Registrador.Nota("Batería al arrancar: " + p.Titulo + " · " + p.Detalle);
                         if (Ultima != null)
                         {
-                            Ultima.Bateria = p;
+                            Ultima.Bateria = p; if (!Ultima.Pruebas.Contains("batería al arrancar")) Ultima.Pruebas.Add("batería al arrancar");
                             Evaluador.Evaluar(Ultima);
-                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); } catch { }
+                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); GuardarLectura(Ultima); } catch { }
                         }
                         CopiarRegistro();
                         return p;

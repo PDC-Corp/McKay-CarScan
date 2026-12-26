@@ -23,6 +23,7 @@ namespace McKayCarScan
         public string Nivel = "info";       // ok / atencion / problema / info (no se opina)
         public string Palabra = "";         // Normal / Raro / Mal / Frío...
         public string Motivo = "";
+        public bool Sin;                    // en este momento el número no quiere decir nada: no se muestra
         public double Desde = double.NaN, Hasta = double.NaN;      // la franja normal
     }
 
@@ -110,14 +111,16 @@ namespace McKayCarScan
                     if (v > 1150) return E("atencion", "Raro", "Gira rápido para estar parado y caliente. Con el aire prendido sube un poco; si no, puede entrar aire de más.", 600, 1000);
                     return E("ok", "Normal", "Parado y caliente, lo normal es entre 600 y 1.000 vueltas, y que no suba y baje.", 600, 1000);
                 case 0x06: case 0x07: case 0x08: case 0x09:
+                    double hasta = pid == 0x06 || pid == 0x08 ? 20 : 10;      // la del momento va y viene más que la aprendida
                     if (c.Diesel) return E("info", "", "En los diésel no se usa para juzgar.", no, no);
-                    if (!c.EnMarcha) return E("info", "", "Se mide con el motor en marcha.", -10, 10);
-                    if (!c.Caliente) return E("info", "Frío", "Todavía no se puede juzgar: el motor está frío.", -10, 10);
-                    if (pid == 0x06 || pid == 0x08) return Math.Abs(v) > 20 ? E("atencion", "Raro", "Va y viene todo el tiempo; que quede tan lejos de cero mucho rato no es normal.", -10, 10) : E("ok", "Normal", "Va y viene todo el tiempo alrededor de cero.", -10, 10);
-                    if (Math.Abs(v) > 25) return E("problema", "Mal", v > 0 ? "Agrega mucha nafta: entra aire de más, falta presión o hay un inyector tapado." : "Saca mucha nafta: un inyector que gotea, presión alta o un sensor que mide mal.", -10, 10);
-                    if (Math.Abs(v) > 15) return E("atencion", "Raro", (v > 0 ? "Agrega nafta de más para compensar. Puede ser una entrada de aire o un sensor sucio." : "Saca nafta para compensar. Puede ser presión alta o un sensor que mide mal.") + " Si tiene GNC, medilo en nafta.", -10, 10);
-                    if (Math.Abs(v) > 10) return E("info", "Algo corrida", "Un poco más de lo común. Con GNC es normal que se corra: medilo en nafta.", -10, 10);
-                    return E("ok", "Normal", "Lo normal es que quede entre -10 y +10 %.", -10, 10);
+                    if (!c.EnMarcha) { var s = E("info", "", "Se mide con el motor en marcha.", -hasta, hasta); s.Sin = c.Rpm < 300; return s; }
+                    if (!c.Caliente) return E("info", "Frío", "Todavía no se puede juzgar: el motor está frío.", -hasta, hasta);
+                    if (pid == 0x06 || pid == 0x08) return Math.Abs(v) > 20 ? E("atencion", "Raro", "Va y viene todo el tiempo; que quede tan lejos de cero mucho rato no es normal.", -hasta, hasta) : E("ok", "Normal", "Va y viene todo el tiempo alrededor de cero.", -hasta, hasta);
+                    if (Math.Abs(v) > 25) return E("problema", "Mal", v > 0 ? "Agrega mucha nafta: entra aire de más, falta presión o hay un inyector tapado." : "Saca mucha nafta: un inyector que gotea, presión alta o un sensor que mide mal.", -hasta, hasta);
+                    if (Math.Abs(v) > 15) return E("atencion", "Raro", (v > 0 ? "Agrega nafta de más para compensar. Puede ser una entrada de aire o un sensor sucio." : "Saca nafta para compensar. Puede ser presión alta o un sensor que mide mal.") + " Si tiene GNC, medilo en nafta.", -hasta, hasta);
+                    if (Math.Abs(v) > 10) return E("info", "Algo corrida", "Un poco más de lo común. Con GNC es normal que se corra: medilo en nafta.", -hasta, hasta);
+                    return E("ok", "Normal", "Lo normal es que quede entre -10 y +10 %.", -hasta, hasta);
+                case 0x04: return c.Rpm < 300 ? new EstadoVivo { Sin = true, Motivo = "Se mide con el motor en marcha." } : new EstadoVivo();
                 case 0x0B:
                     if (c.Diesel || !c.Ralenti || !c.Caliente) return E("info", "", c.Diesel ? "En los diésel no se usa para juzgar." : "Se juzga con el motor caliente, parado y regulando.", no, no);
                     return v <= 50 ? E("ok", "Normal", "Regulando, lo común es entre 20 y 50.", 20, 50) : E("info", "Alto", "Poco vacío para estar regulando. En motores que manejan el aire con las válvulas (Peugeot y Citroën VTi, Fiat MultiAir) es normal; en los demás puede entrar aire de más o faltar compresión.", 20, 50);

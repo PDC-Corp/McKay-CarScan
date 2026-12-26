@@ -32,15 +32,16 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
 catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
+$iconos = 0; $sinIcono = [McKayCarScan.PruebaLetra]::Faltan($app, [ref]$iconos); Test-Que ($iconos -ge 38 -and -not $sinIcono) "Todos los íconos que usa la app están en su letra ($iconos) $sinIcono"
 
-[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
+[McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MensajesDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
 
 Write-Host '== 2b. Reconocer el modelo'
 [McKayCarScan.Modelos]::Cargar((Join-Path $app 'datos'))
@@ -53,8 +54,8 @@ foreach ($m in 'Ranger', 'Hilux', 'Amarok', 'Gol', 'C3', 'Corolla', 'Etios', '20
 }
 $malDibujo = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
     $falta = ''; $im = [McKayCarScan.Piezas]::ImagenDeMotor($x.Cilindros, $x.Disposicion, $x.Combustible -like 'di*', $ma, [ref]$falta)
-    if (-not $im -or $im -ne "motor-$(if ($x.Disposicion -eq 'V') { 'v' } else { 'l' })$($x.Cilindros)$(if ($x.Combustible -like 'di*') { '-diesel' })") { "$ma $mo $($x.Nombre): $falta" } } } })
-Test-Que ($malDibujo.Count -eq 0) "Cada motor de la lista tiene la imagen de ese motor $($malDibujo -join ', ')"
+    if (-not $im) { if ($falta -notlike 'Todavía falta la imagen de un motor*') { "$ma $mo $($x.Nombre): $falta" } } elseif ($im -ne "motor-$(if ($x.Disposicion -eq 'V') { 'v' } else { 'l' })$($x.Cilindros)$(if ($x.Combustible -like 'di*') { '-diesel' })") { "$ma $mo $($x.Nombre): $falta" } } } })
+Test-Que ($malDibujo.Count -eq 0) "Cada motor de la lista tiene la imagen de ese motor, o dice que falta: nunca otra $($malDibujo -join ', ')"
 Write-Host '== 2b1. Qué falla, pieza por pieza'
 $dp = Join-Path $app 'datos\piezas'; $malasP = @(); $capasP = 0
 foreach ($f in Get-ChildItem $dp -Filter '*.txt') {
@@ -79,7 +80,7 @@ foreach ($c in @(@('9BRBD48E2C2512345', 'Corolla', 'sedan'), @('8AJHA8CD8K260012
     $a = [McKayCarScan.Modelos]::Reconocer($c[0], '', '', '', '', 0)
     Test-Que ($a.Modelo -eq $c[1] -and $a.Carroceria -eq $c[2] -and $a.Como -eq 'por el VIN') "VIN $($c[0]) -> $($a.Titulo) ($($a.Carroceria))"
 }
-$a = [McKayCarScan.Modelos]::Reconocer('9BD17140T95301234', '', 'Fiat', '2009', 'nafta', 0)
+$a = [McKayCarScan.Modelos]::Reconocer('9BD99940T95301234', '', 'Fiat', '2009', 'nafta', 0)
 Test-Que (-not $a.Reconocido) 'Un VIN que no conoce no inventa el modelo'
 $a = [McKayCarScan.Modelos]::Reconocer('8AJHA8CD8K2600123', '', 'Toyota', '2019', 'diesel', 4)
 Test-Que ($a.MotoresPosibles.Count -eq 2 -and $a.Cilindros -eq 4) "Hilux 2019 diésel: $(@($a.MotoresPosibles) -join ' / ')"
@@ -126,23 +127,35 @@ function New-Relleno($Datos) {
     Add-Type -AssemblyName System.Drawing
     $d = Join-Path $Datos 'autos-ci'; New-Item -ItemType Directory $d -Force | Out-Null
     $b = New-Object System.Drawing.Bitmap 320, 180; $g = [System.Drawing.Graphics]::FromImage($b); $g.Clear([System.Drawing.Color]::FromArgb(255, 0, 255)); $g.Dispose()
-    foreach ($l in [IO.File]::ReadAllLines((Join-Path $Datos 'autos-ci.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $b.Save((Join-Path $d ($l.Split("`t")[0] + '.jpg')), [System.Drawing.Imaging.ImageFormat]::Jpeg) } }
-    $b.Dispose()
+    $m = New-Object System.Drawing.Bitmap 320, 180; $g = [System.Drawing.Graphics]::FromImage($m); $g.Clear([System.Drawing.Color]::Black); $g.FillRectangle([System.Drawing.Brushes]::White, 32, 40, 256, 100); $g.Dispose(); $rec = Join-Path $d 'recorte.png'; $m.Save($rec, [System.Drawing.Imaging.ImageFormat]::Png); $m.Dispose()
+    foreach ($l in [IO.File]::ReadAllLines((Join-Path $Datos 'autos-ci.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $n = Join-Path $d $l.Split("`t")[0]; $b.Save("$n.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); Copy-Item $rec "$n-m.png" } }
+    $b.Dispose(); Remove-Item $rec
 }
 Test-Que (-not (Test-Path (Join-Path $app 'datos\autos-ci'))) 'Las imágenes de Carimagery no están en el repositorio'
 Test-Que (@($ims | Where-Object { $_.Aparte }).Count -eq 0) 'Sin esas imágenes, la app usa las propias'
+# El garage: de cada auto se sabe dónde están las ruedas y dónde pisa, y los propios se arman enteros
+[McKayCarScan.MedidasAuto]::Cargar((Join-Path $app 'datos')); $medidas = @{}; foreach ($l in [IO.File]::ReadAllLines((Join-Path $app 'datos\garage.tsv'))) { if (-not $l.StartsWith('#') -and $l.Contains("`t")) { $medidas[$l.Split("`t")[0]] = 1 } }
+$propias = @($ims) + @([McKayCarScan.Imagenes]::Siluetas); $sinMedir = @($propias | Where-Object { -not [McKayCarScan.MedidasAuto]::De($_) } | ForEach-Object { $_.Id }) + @([IO.File]::ReadAllLines((Join-Path $app 'datos\autos-ci.tsv')) | Where-Object { -not $_.StartsWith('#') -and $_.Contains("`t") -and -not $medidas.ContainsKey($_.Split("`t")[0]) } | ForEach-Object { $_.Split("`t")[0] })
+Test-Que ($sinMedir.Count -eq 0 -and [McKayCarScan.MedidasAuto]::Cantidad -eq 630) "Están las medidas de los $([McKayCarScan.MedidasAuto]::Cantidad) autos para el garage $($sinMedir -join ', ')"
+$mal = @(foreach ($i in $propias) { $m = [McKayCarScan.MedidasAuto]::De($i); if ($m.Ruedas[0][1] -ge $m.Apoyos[1].Y -or $m.Ruedas[1][1] -ge $m.Apoyos[2].Y -or $m.Ruedas[1][0] -le $m.Ruedas[0][0] -or $m.Hasta -le $m.Desde -or $m.Metros -lt 2.5 -or $m.Metros -gt 9) { "$($i.Id): medidas" }; $x = [McKayCarScan.AutoEnGarage]::Armar($i); if ($null -eq $x -or $x.Ruedas.Count -ne 2) { "$($i.Id): no se arma" } })
+Test-Que ($mal.Count -eq 0) "Los $($propias.Count) propios se arman en el garage $($mal -join ', ')"
+foreach ($f in 'ga.jpg', 'g0.jpg', 'g1.jpg', 'g2.jpg', 'g3.jpg', 'g4.jpg', 'gn.png', 'pa.png', 'hu.png', 'portada\ca.png', 'portada\ru.png', 'portada\pi.png', 'portada\lu.png', 'portada\ll0.png', 'portada\ll1.png', 'portada\ruedas.txt') { if (-not (Test-Path (Join-Path $app "ui\garage\$f"))) { Test-Que $false "Falta $f del garage" } }
 $conCi = Join-Path $env:TEMP 'carscan-datos-ci'; Remove-Item $conCi -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item (Join-Path $app 'datos') $conCi -Recurse; New-Relleno $conCi
 [McKayCarScan.Imagenes]::Cargar($conCi)
 $cis = @([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte })
-Test-Que ($cis.Count -eq 92 -and [McKayCarScan.Imagenes]::Todas.Count -eq 129) "Con ellas hay $($cis.Count) autos más"
+Test-Que ($cis.Count -eq 587 -and [McKayCarScan.Imagenes]::Todas.Count -eq 624) "Con ellas hay $($cis.Count) autos más"
+$visibles = @([McKayCarScan.Imagenes]::Visibles); $deAntes = @([McKayCarScan.Imagenes]::Todas | Where-Object { -not $_.Aparte })
+Test-Que ($visibles.Count -eq 587 -and -not @($visibles | Where-Object { -not $_.Aparte }).Count -and $deAntes.Count -eq 37 -and -not @($deAntes | Where-Object { -not $_.Oculta -or $_.Archivo -notlike '*\autos-ci\ci-*' -or $_.Autor -ne 'Carimagery' }).Count) "Las 37 de antes no se ven más: en su lugar va una de Carimagery"
+Test-Que ([McKayCarScan.Imagenes]::Buscar('sin-modelo').Puntos['motor'] -ne [McKayCarScan.Imagenes]::Buscar('sedan-mediano').Puntos['motor'] -and @([McKayCarScan.Imagenes]::Siluetas).Count -eq 6) 'Y las siluetas siguen con sus puntos'
+Test-Que (([McKayCarScan.Imagenes]::Buscar('ci-renault-scenic-2008')).AniosTexto -eq 'Alrededor de 2008') "Si no se comprobaron los años de esa forma, lo dice: Scénic, $(([McKayCarScan.Imagenes]::Buscar('ci-renault-scenic-2008')).AniosTexto)"
 $malas = @(foreach ($i in $cis) { foreach ($z in $zonasTodas) { if (-not $i.Puntos.ContainsKey($z) -or $i.Puntos[$z].X -lt 0.05 -or $i.Puntos[$z].X -gt 0.95 -or $i.Puntos[$z].Y -lt 0.1 -or $i.Puntos[$z].Y -gt 0.9) { "$($i.Id): $z" } } })
 Test-Que ($malas.Count -eq 0) "Todas tienen los puntos de cada zona dentro de la imagen $($malas -join ', ')"
 $raras = @(foreach ($i in [McKayCarScan.Imagenes]::Todas) { if (-not $i.EsMarca -or -not $i.EsModelo -or $i.EsHasta -lt $i.EsDesde) { $i.Id } })
 Test-Que ($raras.Count -eq 0) "De cada imagen se sabe qué auto es $($raras -join ', ')"
-foreach ($c in @(@('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 2014, 'hatchback', 'exacto'), @('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 0, 'hatchback', 'exacto'), @('ci-ford-ranger-2014', 'Ford', 'Ranger', 2008, 'pickup', 'version'), @('ci-ford-focus-2017', 'Ford', 'Focus', 2017, 'sedan', 'version'), @('auto5-chico', 'Volkswagen', 'Gol Trend', 2015, 'hatchback', 'parecido'), @('utilitario-chico', 'Renault', 'Kangoo', 2012, 'utilitario', 'version'), @('auto5-chico', '', '', 0, '', ''))) {
+foreach ($c in @(@('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 2014, 'hatchback', 'exacto'), @('ci-volkswagen-gol-trend-2015', 'Volkswagen', 'Gol Trend', 0, 'hatchback', 'exacto'), @('ci-ford-ranger-2014', 'Ford', 'Ranger', 2008, 'pickup', 'version'), @('ci-ford-focus-2017', 'Ford', 'Focus', 2017, 'sedan', 'version'), @('auto5-chico', 'Volkswagen', 'Gol Trend', 2015, 'hatchback', 'parecido'), @('utilitario-chico', 'Renault', 'Kangoo', 2012, 'utilitario', 'exacto'), @('utilitario-chico', 'Renault', 'Kangoo', 2020, 'utilitario', 'version'), @('auto5-chico', '', '', 0, '', ''))) {
     $q = [McKayCarScan.Imagenes]::Parecido($c[0], $c[1], $c[2], $c[3], $c[4]); Test-Que ($q -eq $c[5]) "$($c[0]) para $($c[1]) $($c[2]) $($c[3]): «$q»"
 }
-$g = @([McKayCarScan.Catalogo]::Grupos('golf', '')); Test-Que ($g.Count -eq 1 -and $g[0].Autos.Count -eq 2) "Golf: $($g[0].Cuenta)"
+$g = @([McKayCarScan.Catalogo]::Grupos('golf', '')); Test-Que ($g.Count -eq 1 -and $g[0].Autos.Count -eq 4) "Golf: $($g[0].Cuenta)"
 Test-Que (@([McKayCarScan.Catalogo]::Grupos('CITROEN', '')).Count -ge 2) 'Busca sin importar tildes ni mayúsculas'
 $cuales = @{ exacto = 0; version = 0; parecido = 0; silueta = 0 }; $detalle = New-Object System.Collections.Generic.List[string]
 foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) {
@@ -155,14 +168,23 @@ foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarSca
 } }
 Write-Host "   Modelo por modelo y año: $($cuales.exacto) con su imagen, $($cuales.version) con otra versión, $($cuales.silueta) con una silueta y $($cuales.parecido) con otro auto"
 $detalle | ForEach-Object { Write-Host "   DETALLE $_" }
-Test-Que ($cuales.exacto -gt 700 -and $cuales.parecido -eq 0) 'La mayoría muestra su propia imagen, y ninguno la de otro auto'
-$usadas = @{}; $sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
-    foreach ($an in @(0) + 2005..2026) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if ($id) { $usadas[$id] = 1 }; if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
+Test-Que ($cuales.exacto -gt 1500 -and $cuales.silueta -lt 20 -and $cuales.parecido -eq 0) 'La mayoría muestra su propia imagen, y ninguno la de otro auto'
+$usadas = @{}; $sinImagen = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in @([McKayCarScan.Modelos]::MotoresDe($ma, $mo)) + @([pscustomobject]@{ Carroceria = [McKayCarScan.Modelos]::CarroceriaDe($ma, $mo) })) {
+    foreach ($an in @(0) + 2001..2026) { $id = [McKayCarScan.Imagenes]::DelModelo($ma, $mo, $an, $x.Carroceria); if ($id) { $usadas[$id] = 1 }; if (-not $id -or -not [McKayCarScan.Imagenes]::Buscar($id)) { "$ma $mo $an" } } } } })
 Test-Que ($sinImagen.Count -eq 0) "Todos los modelos siguen teniendo imagen $(@($sinImagen | Select-Object -Unique) -join ', ')"
-$sinUsar = @($cis | Where-Object { $_.EsDesde -ge 1900 -and -not $usadas.ContainsKey($_.Id) } | ForEach-Object { $_.Id })
+$otraForma = 'rural', 'Weekend', 'SW', 'con baúl', '3 puertas', 'cabina simple', 'cabina doble', 'paquete M', 'híbrida', 'otra generación'      # se ven en «Autos»: el año no alcanza para saber que es una de esas
+$sinUsar = @($cis | Where-Object { $_.EsDesde -ge 1900 -and $_.EsNota -notin $otraForma -and $_.EsAnios -notlike '~*' -and -not $usadas.ContainsKey($_.Id) } | ForEach-Object { $_.Id })
 Test-Que ($sinUsar.Count -eq 0) "Todas las nuevas se usan en algún modelo $($sinUsar -join ', ')"
-foreach ($c in @(@('Volkswagen', 'Gol Trend', 2011, 'hatchback', 'ci-volkswagen-gol-trend-2010'), @('Volkswagen', 'Gol Trend', 2019, 'hatchback', 'ci-volkswagen-gol-trend-2020'), @('Volkswagen', 'Gol', 2009, 'hatchback', 'ci-volkswagen-gol-2007'), @('Toyota', 'Hilux', 2013, 'pickup', 'ci-toyota-hilux-2010'), @('Toyota', 'Hilux', 0, 'pickup', 'ci-toyota-hilux-2018'), @('Ford', 'EcoSport', 2009, 'suv', 'ci-ford-ecosport-2008'), @('Chevrolet', 'Onix Plus', 2022, 'sedan', 'ci-chevrolet-onix-2021'), @('Fiat', 'Siena', 2015, 'sedan', 'ci-fiat-grand-siena-2014'), @('Renault', 'Kangoo', 2020, 'utilitario', 'ci-renault-kangoo-2018'), @('Volkswagen', 'Vento', 2021, 'sedan', 'sedan-vento'), @('Ford', 'Ka', 2010, 'hatchback', 'ci-ford-ka-2005'), @('Ford', 'Ranger', 2008, 'pickup', 'ci-ford-ranger-2014'), @('Volkswagen', 'Golf', 2016, 'hatchback', 'ci-volkswagen-golf-2017'), @('BMW', 'Serie 3', 2015, 'sedan', 'ci-bmw-serie-3-2014'), @('Fiat', 'Argo', 2020, 'hatchback', 'auto5-argo'), @('Citroën', 'C3', 2015, 'hatchback', 'auto5-c3'))) {
+$soloGaleria = @($cis | Where-Object { $_.EsAnios -like '~*' }); $noEstan = @($cis | Where-Object { [McKayCarScan.Modelos]::ModelosDe($_.EsMarca) -notcontains $_.EsModelo } | ForEach-Object { $_.Id })
+Test-Que ($soloGaleria.Count -eq 17 -and $noEstan.Count -eq 0) "De $($soloGaleria.Count) no se pueden asegurar los años, y todos los modelos que tienen imagen se pueden elegir a mano $($noEstan -join ', ')"
+foreach ($c in @(@('Volkswagen', 'Gol Trend', 2011, 'hatchback', 'ci-volkswagen-gol-trend-2010'), @('Volkswagen', 'Gol Trend', 2019, 'hatchback', 'ci-volkswagen-gol-trend-2020'), @('Volkswagen', 'Gol', 2009, 'hatchback', 'ci-volkswagen-gol-2007'), @('Volkswagen', 'Gol', 2006, 'hatchback', 'ci-volkswagen-gol-2003'), @('Toyota', 'Hilux', 2007, 'pickup', 'ci-toyota-hilux-2003'), @('Fiat', 'Pulse', 2025, 'suv', 'ci-fiat-pulse-2025'), @('Fiat', 'Fastback', 2025, 'suv', 'ci-fiat-fastback-2025'), @('Chevrolet', 'Onix Plus', 2024, 'sedan', 'ci-chevrolet-onix-plus-2025'), @('Toyota', 'Hilux', 2013, 'pickup', 'ci-toyota-hilux-2010'), @('Toyota', 'Hilux', 0, 'pickup', 'ci-toyota-hilux-2018'), @('Ford', 'EcoSport', 2009, 'suv', 'ci-ford-ecosport-2008'), @('Chevrolet', 'Onix Plus', 2022, 'sedan', 'ci-chevrolet-onix-2021'), @('Fiat', 'Siena', 2015, 'sedan', 'ci-fiat-grand-siena-2014'), @('Renault', 'Kangoo', 2020, 'utilitario', 'ci-renault-kangoo-2019'), @('Volkswagen', 'Vento', 2021, 'sedan', 'ci-volkswagen-vento-2020'), @('Ford', 'Ka', 2010, 'hatchback', 'ci-ford-ka-2010'), @('Ford', 'Ranger', 2008, 'pickup', 'ci-ford-ranger-argentina-2010'), @('Volkswagen', 'Golf', 2016, 'hatchback', 'ci-volkswagen-golf-2014'), @('Volkswagen', 'Golf', 2019, 'hatchback', 'ci-volkswagen-golf-2017'), @('Volkswagen', 'Golf', 2006, 'hatchback', 'ci-volkswagen-golf-2002'), @('BMW', 'Serie 3', 2015, 'sedan', 'ci-bmw-serie-3-2012'), @('BMW', 'Serie 3', 2017, 'sedan', 'ci-bmw-serie-3-2014'), @('Fiat', 'Argo', 2020, 'hatchback', 'ci-fiat-argo-2019'), @('Citroën', 'C3', 2015, 'hatchback', 'ci-citroen-c3-2013'), @('Peugeot', '208', 2025, 'hatchback', 'ci-peugeot-208-2025'), @('Honda', 'Civic', 2014, 'sedan', 'ci-honda-civic-2014'), @('Chevrolet', 'S10', 2018, 'pickup', 'ci-chevrolet-s10-2019'), @('Ford', 'Ka sedán', 2017, 'sedan', 'ci-ford-ka-5-puertas-2016'), @('Peugeot', '207', 2011, 'hatchback', 'ci-peugeot-207-sedan-2010'), @('Volkswagen', 'Polo', 2008, 'sedan', 'sin-modelo'), @('Volkswagen', 'Nivus', 2022, 'suv', 'ci-volkswagen-nivus-2022'), @('Nissan', 'Kicks', 2026, 'suv', 'ci-nissan-kicks-2025'), @('Volkswagen', 'Suran', 2012, 'hatchback', 'ci-volkswagen-suran-2012'), @('Volkswagen', 'Voyage', 2014, 'sedan', 'ci-volkswagen-voyage-2015'), @('Chevrolet', 'Tracker', 2024, 'suv', 'ci-chevrolet-tracker-2021'), @('Chevrolet', 'Tracker', 2026, 'suv', 'ci-chevrolet-tracker-2025'), @('Renault', 'Oroch', 2024, 'pickupchica', 'ci-renault-oroch-2023'))) {
     $id = [McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]); Test-Que ($id -eq $c[4]) "Con Carimagery: $($c[1]) $($c[2]) -> $id"
+}
+foreach ($c in @(@('Renault', 'Sandero', 2017, 'hatchback'), @('Renault', 'Stepway', 2017, 'hatchback'), @('Jeep', 'Renegade', 2023, 'suv'), @('Ford', 'Territory', 2021, 'suv'), @('Ford', 'Ka', 2017, 'hatchback'), @('Volkswagen', 'up!', 2015, 'hatchback'), @('Renault', 'Duster', 2025, 'suv'), @('Toyota', 'Corolla', 2021, 'sedan'), @('Toyota', 'Hilux', 2019, 'pickup'), @('Peugeot', '207', 2011, 'sedan'), @('Citroën', 'Berlingo', 2026, 'utilitario'))) {
+    $id = [McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]); Test-Que ([McKayCarScan.Imagenes]::Parecido($id, $c[0], $c[1], $c[2], $c[3]) -eq 'exacto') "Ahora tiene la foto de esa forma: $($c[1]) $($c[2]) ($id)"
+}
+foreach ($c in @(@('Citroën', 'Berlingo', 2008, 'utilitario'), @('Peugeot', 'Partner', 2008, 'utilitario'), @('Peugeot', '308', 2018, 'hatchback'), @('Toyota', 'Corolla', 2015, 'sedan'), @('Toyota', 'Corolla', 2025, 'sedan'), @('Ford', 'Ranger', 2010, 'pickup'), @('Volkswagen', 'Amarok', 2025, 'pickup'), @('Volkswagen', 'Golf', 2010, 'hatchback'), @('Fiat', 'Toro', 2026, 'pickup'))) {
+    $id = [McKayCarScan.Imagenes]::DelModelo($c[0], $c[1], $c[2], $c[3]); Test-Que ([McKayCarScan.Imagenes]::Parecido($id, $c[0], $c[1], $c[2], $c[3]) -eq 'version') "Si la foto no es de esa forma, lo dice: $($c[1]) $($c[2])"
 }
 Remove-Item (Join-Path $conCi 'autos-ci\ci-toyota-hilux-2018.jpg'); [McKayCarScan.Imagenes]::Cargar($conCi)
 Test-Que ([McKayCarScan.Imagenes]::DelModelo('Toyota', 'Hilux', 2018, 'pickup') -eq 'pickup-mediana-doble') 'Si falta una imagen nueva, usa la propia'
@@ -177,7 +199,7 @@ Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
-Test-Que ($camp.Count -eq 69 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 46) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
+Test-Que ($camp.Count -eq 122 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 89) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
@@ -258,12 +280,12 @@ Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 Write-Host '== 2d. Kilómetros y las demás computadoras'
 Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 40 -and [McKayCarScan.ModulosDb]::DatosKm -ge 25 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
 $k = [McKayCarScan.PruebaModulos]::KmReales((Join-Path $PSScriptRoot 'datos\obdb-km.tsv'))
-Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 3700) "Km que contestaron autos reales: $k"
+Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 6600) "Km que contestaron autos reales: $k"
 $malo = @('14FFFFFF', '2EF190', '310101', '1003', '1101', '2701', '3E00', '190203', '04', '22F19', 'ATZ', '', '2F0101', '19020D00') | Where-Object { [McKayCarScan.LectorModulos]::SoloLee($_) -and $_ -ne '190203' }
-Test-Que ($malo.Count -eq 0 -and [McKayCarScan.LectorModulos]::SoloLee('22F190') -and [McKayCarScan.LectorModulos]::SoloLee('19020D') -and [McKayCarScan.LectorModulos]::SoloLee('2128')) "Solo deja pasar pedidos de lectura $malo"
+Test-Que ($malo.Count -eq 0 -and [McKayCarScan.LectorModulos]::SoloLee('22F190') -and [McKayCarScan.LectorModulos]::SoloLee('19020D') -and [McKayCarScan.LectorModulos]::SoloLee('2128') -and [McKayCarScan.LectorModulos]::SoloLee('1906C04409FF') -and -not [McKayCarScan.LectorModulos]::SoloLee('2F0101000000') -and -not [McKayCarScan.LectorModulos]::SoloLee('14C0440900FF')) "Solo deja pasar pedidos de lectura $malo"
 function Read-Auto([string]$Id, [string]$Km = '') { $c = New-Object McKayCarScan.PruebaModulos+CanalEspia $Id; $o = New-Object McKayCarScan.Obd $c; $o.Conectar($null); $rv = $o.Revisar($null, '', $Km); [pscustomobject]@{ C = $c; O = $o; R = $rv } }
 foreach ($id in 'sano', 'fiesta', 'usada', 'focus', 'viejo', 'fallas') {
-    $x = Read-Auto $id; if ($id -eq 'usada') { [void]$x.O.LeerAirbag('Volkswagen', $null) }
+    $x = Read-Auto $id; if ($id -eq 'usada') { [void]$x.O.LeerAirbag('Volkswagen', $null) }; $lc = $x.O.LeerCompleta($x.R.Marca, 1, $null, $null, $null); Test-Que ($lc.Corte -eq '' -and $lc.Mal.Count -eq 0 -and $lc.Pedidos -gt 40) "$($id): lectura completa, $($lc.Titulo) ($($lc.Bien) de $($lc.Pedidos)). $($lc.Texto)";
     Test-Que ([McKayCarScan.PruebaModulos]::NoEsLeer($x.C.Mandado) -eq '' -and $x.R.Lectura.Paso('conexion').Estado -eq 'ok' -and $null -ne $x.O.LeerPidMotor(5)) "$($id): solo se mandan pedidos de lectura ($($x.C.Mandado.Count)), y después el motor sigue contestando"
 }
 foreach ($c in @('fiesta', '', 'nocoincide', 'problema'), @('fiesta', '45.377', 'nocoincide', 'problema'), @('fiesta', '92000', 'revisar', 'atencion'), @('focus', '235804', 'coincide', 'ok'), @('focus', '120000', 'nocoincide', 'problema'), @('galaxy', '22768', 'revisar', 'atencion'), @('galaxy', '36640', 'coincide', 'ok'), @('sano', '', 'coincide', 'ok'), @('sano', '40.000', 'nocoincide', 'problema'), @('usada', '98150', 'revisar', 'problema'), @('borrado', '98000', 'nocoincide', 'problema'), @('viejo', '100000', 'nosesabe', 'problema'), @('versa', '', 'nosesabe', 'problema')) {
@@ -293,6 +315,14 @@ $s2 = New-Object McKayCarScan.Sesion; $s2.Conectar('registro', $a1).Esperar(6000
 $fm = { param($r) (@($r.Kms | ForEach-Object { "$($_.Lugar)=$($_.Km)" }) + @($r.Modulos | ForEach-Object { "$($_.Tipo):$($_.Estado):$($_.Errores.Count)" }) + $r.Km.Resultado) -join ' ' }
 Test-Que ((& $fm $r1.Resultado) -eq (& $fm $r2.Resultado)) "Repetir el registro da lo mismo: $(& $fm $r2.Resultado)"
 Remove-Item $a1 -ErrorAction SilentlyContinue
+
+Write-Host '== 2d2. Escuchar al auto, aprender, Fiat viejos y las marcas que se hablan distinto'
+[McKayCarScan.PruebaEscucha]::Datos = Join-Path $PSScriptRoot 'datos'; $esc = [McKayCarScan.PruebaEscucha]::Todo((Join-Path $env:TEMP 'carscan-escucha')); Test-Que ($esc -eq '' -and [McKayCarScan.MensajesDb]::Cantidad -ge 70) "Escucha y traduce sin mandarle nada al auto, aprende, guarda con el chasis tapado, y el adaptador queda como estaba ($([McKayCarScan.MensajesDb]::Cantidad) datos) $esc"
+Remove-Item (Join-Path $env:TEMP 'carscan-escucha') -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host '== 2d3. Aprender con Claude: solo pasan preguntas de lectura, y lo que contesta está bien'
+[McKayCarScan.PruebaPuente]::Carpeta = Join-Path $app 'datos'; $pue = [McKayCarScan.PruebaPuente]::Todo((Join-Path $env:TEMP 'carscan-puente')); Test-Que ($pue -eq '') "Nada que borre, escriba o mueva puede pasar por ahí (lo prohibido, miles de pedidos al azar, el airbag, la batería y el auto andando), y las listas preparadas andan $pue"
+Remove-Item (Join-Path $env:TEMP 'carscan-puente') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
 $sinF = @([McKayCarScan.CodigosDb]::Todos | Where-Object { [McKayCarScan.Fichas]::DeCodigo($_.Codigo, '').Fuentes.Count -eq 0 }).Count
@@ -621,6 +651,7 @@ $ErrorActionPreference = 'Stop'
 $puerto = 35100
 [McKayCarScan.Sesion]::CarpetaCopias = Join-Path $env:TEMP 'carscan-copias'
 Remove-Item ([McKayCarScan.Sesion]::CarpetaCopias) -Recurse -Force -ErrorAction SilentlyContinue
+$lecRaiz = Join-Path $env:TEMP 'carscan-lec'; [McKayCarScan.Lecturas]::Carpeta = Join-Path $lecRaiz 'Lecturas'; Remove-Item $lecRaiz -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($esc in 'sano', 'fallas') {
     $puerto++
     $psi = New-Object System.Diagnostics.ProcessStartInfo('python', "`"$PSScriptRoot\auto_emulador.py`" $esc $puerto")
@@ -657,6 +688,15 @@ foreach ($esc in 'sano', 'fallas') {
         $cola = -join ($rv.Vin.Substring(12).ToCharArray() | ForEach-Object { '{0:X2}' -f [int]$_ })
         Test-Que ($copias.Count -ge 1 -and (Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -match 'Revisión terminada') "Después de revisar queda una copia automática ($($copias.Count))"
         Test-Que (-not ((Get-Content $copias[-1].FullName -Raw -Encoding UTF8) -replace ' ', '').Contains($cola)) 'La copia también lleva el chasis tapado'
+        # La lectura queda sola en la carpeta, sin tocar nada; al leer todo y al anotar los km se escribe la misma
+        $lec = @([McKayCarScan.Lecturas]::Todas()); $suya = $ses.LecturaRuta; $x = [McKayCarScan.Lecturas]::Leer($suya)
+        Test-Que ($lec.Count -eq $(if ($esc -eq 'sano') { 1 } else { 2 }) -and $x -and $x.Revisada -and -not $x.EsVirtual -and -not $x.EsCompleta -and $x.Km -eq '' -and [IO.Path]::GetFileName($suya) -match '^\d{4}-\d\d-\d\d \d\d\.\d\d .+\.txt$') "La lectura de un auto de verdad queda sola en la carpeta: $([IO.Path]::GetFileName($suya))"
+        if ($esc -eq 'sano') {
+            $ses.SegundosEnVivo = 2; $tc = $ses.LeerCompletaYGuardar([McKayCarScan.Lecturas]::Carpeta); $tc.Esperar(240000)
+            $x = [McKayCarScan.Lecturas]::Leer($ses.LecturaRuta); Test-Que (-not $tc.Error -and $x.EsCompleta -and @([McKayCarScan.Lecturas]::Todas()).Count -eq 1) "Al leer todo queda la misma, completa: $($x.Completa) $($tc.Error)"
+            [void]$ses.Completar('AA111AA', '123.456', 'nota de prueba', 'Nafta y GNC'); $x = [McKayCarScan.Lecturas]::Leer($ses.LecturaRuta)
+            Test-Que ($x.Km -eq '123.456' -and $x.Usa -eq 'Nafta y GNC' -and $x.Nota -eq 'nota de prueba' -and $x.EsCompleta -and @([McKayCarScan.Lecturas]::Todas()).Count -eq 1 -and -not (Get-Content -LiteralPath $ses.LecturaRuta -Raw -Encoding UTF8).Contains('AA111AA')) 'Los km y la nota entran en la misma, sin la patente'
+        }
         $arch = $ses.GuardarRegistro($env:TEMP)
         # Datos en vivo de un adaptador que deja de contestar
         $ses.PidsEnVivo = New-Object 'System.Collections.Generic.List[int]'; $ses.PidsEnVivo.Add(0x0C); $tv = $ses.EnVivoIniciar(); Start-Sleep 2
@@ -680,6 +720,10 @@ foreach ($esc in 'sano', 'fallas') {
     }
     try { $emu.Kill() } catch {}
 }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$n = 0; $zip = [McKayCarScan.Lecturas]::Juntar($lecRaiz, [ref]$n); $za = [IO.Compression.ZipFile]::OpenRead($zip); $den = @($za.Entries | ForEach-Object FullName); $za.Dispose()
+Test-Que ($n -eq 2 -and $den.Count -eq 3 -and $den[0] -eq 'LISTA.txt') "Las lecturas, juntas en un archivo para pasar: $($den -join ' · ')"
+Remove-Item $lecRaiz -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 4. Lanzador .exe'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -688,7 +732,7 @@ Copy-Item $app $paquete -Recurse
 Copy-Item (Join-Path $raiz 'LICENSE') $paquete
 Copy-Item (Join-Path $raiz 'LEEME.txt') $paquete
 Copy-Item (Join-Path $raiz 'ATRIBUCIONES.txt') $paquete
-$salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
+$salida = & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs" 2>&1
 Test-Que ($LASTEXITCODE -eq 0 -and (Test-Path "$paquete\McKay CarScan.exe")) "Compila el lanzador $salida"
 
 Write-Host '== 4b. Actualizar la app'
@@ -719,6 +763,27 @@ $rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*frío*') "A 40 °C no: $($rv.MezclaPorque)"
 $rv = Test-Lento 'fallas' $true $null @{ '010C' = '7E8 04 41 0C 00 00' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*en marcha*') "Con el motor apagado tampoco: $($rv.MezclaPorque)"
+# El primer auto real leído con el adaptador de Juan: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
+$o = New-Object McKayCarScan.Obd(New-Object McKayCarScan.CanalRepetido((Join-Path $PSScriptRoot 'datos\peugeot-208-2016.txt'))); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
+Test-Que ($rv.Auto.Modelo -eq '208' -and $rv.Auto.Como -eq 'por el VIN' -and $rv.AnioModelo -eq '2016') "Peugeot real: reconoce $($rv.Auto.Marca) $($rv.Auto.Modelo) $($rv.AnioModelo) ($($rv.Auto.Como))"
+Test-Que ($rv.MezclaFria -gt 19 -and $rv.MezclaFria -lt 23 -and (& $mezcla $rv) -eq 0 -and $rv.Resultado -eq 'ok' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Combustible: sin medir*' -and $_.Nivel -eq 'info' -and $_.Detalle -like '*prueba de manejo*' }).Count -eq 1) 'Peugeot real: en frío dice que la mezcla quedó sin medir, sin alarma'
+Test-Que ($rv.ModulosPorque -like '*otros contactos del enchufe*' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Este auto no informa los km*' -and $_.Detalle -like '*otros contactos*' }).Count -eq 1) 'Peugeot real: explica por qué no salen los km'
+$lc = $o.LeerCompleta('Peugeot', 0, $null, $null, $null); $pf = @($lc.Partes | Where-Object { $_.Nombre -like 'Foto*' })[0]
+Test-Que ($pf.Estado -eq 'notiene' -and $pf.Detalle -like 'No tiene ninguna guardada*') "Peugeot real: sin fallas no hay foto ($($pf.Detalle))"
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like '*calentador*' -or $_.Titulo -like '*no pasa*' }).Count -eq 0 -and @($rv.Modo06 | Where-Object { [McKayCarScan.Evaluador]::SoloFicha($_, $rv.Codigos) }).Count -gt 0) 'Peugeot real: el calentador de la sonda queda solo en la ficha técnica'
+Test-Que (($rv.SinRevisar -join ' ') -eq 'km frenos' -and $rv.SinRevisarTexto -like 'No se pudo revisar: km y frenos.*airbag*') "Peugeot real: $($rv.SinRevisarTexto)"
+$rv.Usa = 'Nafta'; $rv.Notas = 'es el AA 123 BB del vecino'; $rv.Patente = 'AA123BB'; $res = [McKayCarScan.Sesion]::ResumenDe($rv, $null)
+Test-Que ($res -match 'Modelo y motor: Peugeot 208' -and $res -match 'Usa \(lo dice la persona\): Nafta' -and $res -match 'Motor al leer: en marcha, frío' -and $res -match 'es el \(patente\) del vecino' -and $res -notmatch 'AUTO VIRTUAL') 'El archivo lleva el modelo, qué usa, cómo estaba el motor y la nota, sin la patente'
+# Cada código con explicación tiene su frase sencilla
+$sinFrase = @([McKayCarScan.CodigosDb]::Todos | Where-Object { $_.QueEs -and $_.Conocido -and -not $_.Frase } | ForEach-Object { $_.Codigo }); Test-Que ($sinFrase.Count -eq 0) "Todos los que tienen explicación llevan una frase sencilla $($sinFrase -join ' ')"
+# El modelo por el principio del chasis: de avisos oficiales. Las siete últimas son inventadas
+foreach ($x in @('9BWDB45U0FT000001', '2015', 'Voyage', 'por el VIN'), @('9BWLB45U0EP000001', '2014', 'Saveiro', 'por el VIN'), @('8AWPB45Z0DA000001', '2013', 'Suran', 'por el VIN'), @('3VWCP6AU0HM000001', '2017', 'Golf', 'por el VIN'), @('93YHSRA95LJ000001', '2020', 'Duster', 'por el VIN'), @('93Y9SR5A3LJ000001', '2020', 'Oroch', 'por el VIN'), @('93YRBB000NJ000001', '2022', 'Kwid', 'por el VIN'), @('8A15SRYE5LL000001', '2020', 'Sandero', 'por el VIN'), @('8A15SRYEGLL000001', '2020', 'Stepway', 'por el VIN'), @('8A14SRYE5LL000001', '2020', 'Logan', 'por el VIN'), @('8A14SRYE5GL000001', '2016', 'Logan', 'por el VIN (probable)'), @('936CLNFN0FB000001', '2015', '208', 'por el VIN (probable)')) {
+    $a = [McKayCarScan.Modelos]::Reconocer($x[0], '', '', $x[1], '', 0); Test-Que ($a.Modelo -eq $x[2] -and $a.Como -eq $x[3]) "Chasis $($x[0].Substring(0, 9)): $($a.Modelo) $($x[1]) ($($a.Como))"
+}
+# Los que se reconocen por el principio del chasis (herramientas/autos/chasis.py). Acá solo va el principio: lo demás son ceros
+$mal = @(foreach ($x in '8AGSB19N000000000,2005,Corsa;8AGSC195000000000,2012,Classic;9BGRG485000000000,2012,Celta;9BGKS48T000000000,2015,Onix;9BGKL69T000000000,2015,Prisma;9BGJB696000000000,,Cobalt;9BGJB756000000000,,Spin;KL1PJ5D5000000000,,Cruze;3GNCJ8CE000000000,2015,Tracker;3G1TA5AF000000000,,Aveo;9BGAH690000000000,2008,Vectra;9BGTT480000000000,2008,Astra;9BG13800000000000,,S10;9BG11600000000000,2008,Blazer;9BGRS08Z000000000,2006,Fun;9BGEA48A000000000,2021,Onix;9BGEB69H000000000,2021,Onix Plus;9BGEP76B000000000,2021,Tracker;8AGCN48X000000000,,Agile;9BGXH750000000000,2008,Meriva;9BGXL800000000000,,Montana;9BD17100000000000,,Palio;9BD17200000000000,,Siena;9BD15800000000000,,Uno;9BD11800000000000,,Punto;9BD13500000000000,,Idea;9BD27800000000000,,Strada;9BD11000000000000,,Linea;93W24400000000000,,Ducato;98867500000000000,,Compass;98822600000000000,,Toro;98861100000000000,,Renegade;8AFAR200000000000,2010,Ranger;9BFZE100000000000,,EcoSport;8AFAZZFH000000000,,Focus;9BFZF160000000000,,Fiesta;9BFBSZGDA00000000,,Ka;WF0APXGBB00000000,2010,Mondeo;WF0LXXBDV00000000,2010,Transit;8AFETNL2000000000,2008,F-100;8AD2A000000000000,2008,206;9362NN6A000000000,,207;936CL000000000000,,208;8AD3C000000000000,2008,307;8AD4C000000000000,,308;8AD4D000000000000,,408;VF38D000000000000,,508;VF30U000000000000,,3008;8AE5B000000000000,,Partner;93623200000000000,2008,Boxer;VF3XS000000000000,,Expert;935FL000000000000,,C3;935SU000000000000,,C3 Aircross;8BCLC000000000000,,C4;8BCMF000000000000,,Berlingo;935CH000000000000,2008,Xsara Picasso;VF7SA000000000000,,3;8A1CB200000000000,2010,Clio;8A1FC000000000000,,Kangoo;93YLSR00000000000,,Logan;93YBSR00000000000,,Sandero;93YHSR00000000000,,Duster;8A1BA100000000000,2008,Mégane;8A1LZB00000000000,,Fluence;93YRHA00000000000,,Captur;8C3GM253000000000,,City;93HFA163000000000,,Civic;93HGE684000000000,,Fit;94DFCUK1300000000,,March;3N1BC11A000000000,2010,Tiida;MNTVCUD4000000000,2010,Frontier;KNAFW412000000000,,Cerato;KMHDC51C000000000,2010,i30;3D4PG6FD000000000,2010,Journey;94DFCAP1500000000,2020,Kicks;94DBCAN1700000000,,Versa;93HRV183000000000,2024,HR-V;9BHGA811000000000,2022,Creta;9BWCB05W000000000,,Gol;9BWAB45U000000000,,Gol Trend;9BWDB45U000000000,,Voyage;9BWLB45U000000000,,Saveiro;9BWAB05Z000000000,,Fox;8AWPB05Z000000000,,Suran;3VWSB49M000000000,2010,Bora;9BWCA41J000000000,,Golf;9BWAG412000000000,,up!;8AWDB42H000000000,,Amarok;WVGSB65N000000000,,Tiguan;3VWCB21C000000000,2008,New Beetle;WVWJD83C000000000,,Passat;9BWAB09N000000000,,Polo;9BRBA42E000000000,,Corolla;8AC90600000000000,,Sprinter;WDDFH330000000000,,Clase B;93XJNKB8T00000000,,L200;WBAVL300000000000,,X1;WBAUA000000000000,2008,Serie 1;WAUAXA8X000000000,,A1;WAUBFC8K000000000,,A4;WAUHA28P000000000,,A3'.Split(';')) {
+    $q = $x.Split(','); $a = [McKayCarScan.Modelos]::Reconocer($q[0], '', '', $q[1], '', 0); if ($a.Modelo -ne $q[2] -or $a.Como -notlike 'por el VIN*') { "$($q[0].TrimEnd('0')) -> $($a.Titulo)" } })
+Test-Que ($mal.Count -eq 0) "Reconoce los modelos más vistos por el principio del chasis $($mal -join ', ')"
 # Batería con el contacto puesto y el motor apagado
 foreach ($x in @('12.4V', 'ok'), @('12.1V', 'info'), @('11.7V', 'info'), @('11.3V', 'atencion')) {
     $rv = Test-Lento 'sano' $true $null @{ 'ATRV' = $x[0]; '0142' = 'NO DATA'; '010C' = '7E8 04 41 0C 00 00' } ''
@@ -770,6 +835,7 @@ function Save-Pantalla([string]$Nombre) {
 $UA = [System.Windows.Automation.AutomationElement]
 $exe = Start-Process -FilePath (Join-Path $suya 'McKay CarScan.exe') -PassThru
 $reloj = [Diagnostics.Stopwatch]::StartNew(); $v = $null
+Start-Sleep -Milliseconds 1800; Save-Pantalla '23-0-cargando'
 while (-not $v -and $reloj.Elapsed.TotalSeconds -lt 120) {
     Start-Sleep -Milliseconds 500
     $v = $UA::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition $UA::NameProperty, 'McKay CarScan'))
@@ -779,12 +845,12 @@ if ($v) {
     $quien = [McKayCarScan.BarraDeTareas]::Leer([IntPtr]$v.Current.NativeWindowHandle, 5); Write-Host "      La ventana dice que es: $quien"; Test-Que ($quien -eq 'PDC.McKayCarScan') 'La barra de tareas la ve como McKay CarScan y no como PowerShell'
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
     Start-Sleep -Seconds 3; $visto = @()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navAjustes') {
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
         $e = Get-Pieza $n
         if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos', 'navPiezas') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
-    Test-Que ($visto.Count -eq 11 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 11)"
+    Test-Que ($visto.Count -eq 14 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 14)"
     try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'

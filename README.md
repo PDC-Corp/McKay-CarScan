@@ -4,23 +4,29 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 
 - **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
+- **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot y Citroën.
+- **Aprender con Claude**: Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
+- **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
-- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda y Fiat, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
-- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 200 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
+- **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
 - **Ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
 - **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Resumen visual**: imagen de referencia del auto (la de ese modelo; si no está, una silueta de su forma, nunca otro auto) con un punto de color por zona según lo que informó el auto, tablero con la luz del motor real (las que no se pueden leer quedan en gris), motor con barras por cilindro, indicador de mezcla y mapa de computadoras. También va como imagen en el informe.
+- **El auto por dentro**: el modelo que estás revisando (si no está su imagen, una silueta de su forma, nunca otro auto), transparente y con las piezas en su lugar. Verde, el auto lo controló y dio bien; ámbar o rojo, avisó una falla; apagado, no se pudo leer. También va en el informe.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, con los km, las computadoras o las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
+- **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe de una hoja** con código QR.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
 - **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
-- **Mala fama**: 70 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
+- **Mala fama**: 77 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
 - **Campañas de la marca**: compara el chasis con 69 llamados a revisión de Argentina (46 con números de chasis) y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Tampoco cambia el semáforo.
 - **Se actualiza con un botón** (en Ajustes): busca la versión nueva en las publicadas de este repositorio, comprueba que llegó entera y la instala. Si algo falla, vuelve a la anterior. Solo entra a internet cuando se toca el botón.
 - **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
@@ -51,6 +57,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Km de cada computadora y pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). Conservan esa licencia `app/datos/kilometros.tsv`, `ci/datos/obdb-km.tsv` y `ci/datos/obdb-lecturas.tsv`.
 - Direcciones de las computadoras: OBDb y [opendbc](https://github.com/commaai/opendbc) (MIT).
+- Lo que las computadoras del auto se mandan solas: [PSA-RE](https://github.com/prototux/PSA-RE) (Apache 2.0) para Peugeot y Citroën; opendbc, [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) y [punto-188-bcan](https://github.com/toufik97/punto-188-bcan) (MIT) para otras marcas. Ver `ATRIBUCIONES.txt`.
 - Códigos de marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) (MIT), comparados con [dtc-database](https://github.com/Wal33D/dtc-database) (MIT). Ver `ATRIBUCIONES.txt`.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
 - Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.

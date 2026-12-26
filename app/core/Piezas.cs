@@ -26,6 +26,7 @@ namespace McKayCarScan
         public List<string> Dice = new List<string>();        // lo que dijo el auto, tal cual
         public List<string> Codigos = new List<string>();
         public string EnPantalla = "";                         // solo el tablero: los km
+        public bool Ejemplo;                                    // no salió de un auto
         public bool HayImagen { get { return Imagen.Length > 0; } }
         public string Donde
         {
@@ -86,15 +87,23 @@ namespace McKayCarScan
             return c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
         }
 
-        static Cuenta Juntar(Revision rv)
+        // El color de cada código en toda la app (la lista, las piezas y el informe): el peor de los lugares donde apareció, con el mismo criterio que las zonas del auto
+        public static Dictionary<string, string> Niveles(Revision rv) { return Niveles(rv, rv.Codigos); }
+        public static Dictionary<string, string> Niveles(Revision rv, List<CodigoLeido> delMotor)
         {
-            var r = new Cuenta();
-            // 1. Códigos: cada uno una vez, con el peor nivel de los lugares donde apareció (el mismo criterio que las zonas del auto)
             var nivel = new Dictionary<string, string>();
-            foreach (var c in rv.Codigos) Peor(nivel, c.Codigo, NivelDe(c));
+            foreach (var c in delMotor) Peor(nivel, c.Codigo, NivelDe(c));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
                 Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");
+            return nivel;
+        }
+
+        static Cuenta Juntar(Revision rv)
+        {
+            // 1. Códigos: cada uno una vez
+            var r = new Cuenta(); var nivel = Niveles(rv);
+            var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var j in rv.Juntos())
             {
                 var p = DeCodigo(j.Codigo, rv.Familia);
@@ -105,7 +114,7 @@ namespace McKayCarScan
             // 2. Autochequeos del modo 06: los que no pasan y los que sí
             foreach (var p in rv.Modo06)
             {
-                if (p.SinHacer || p.EsConteoFallas) continue;
+                if (p.SinHacer || p.EsConteoFallas || Evaluador.SoloFicha(p, rv.Codigos)) continue;
                 var q = DeAutochequeo(p.Mid);
                 if (q == null) { if (!p.Pasa) Suelto(r, "Autochequeo que no pasa: " + p.Nombre); continue; }
                 r.Avisos.Add(new Aviso { Pieza = q[0], Parte = q[1], Nivel = p.Pasa ? "ok" : "atencion", Texto = p.Pasa ? "Autochequeo bien: " + p.Nombre : "Autochequeo que no pasa: " + p.Nombre });
@@ -355,6 +364,10 @@ namespace McKayCarScan
         }
         static string DesdeDonde(Revision rv) { return DesdeDonde(Marca(rv), rv.Auto.Motor, rv.Auto.MotoresPosibles); }
         static string NotaCuenta(string cuenta) { return cuenta == "caja" ? "En este motor el cilindro 1 es el del lado de la caja." : "El cilindro 1 es el del lado contrario a la caja (casi siempre, el de la correa o la cadena)."; }
+
+        // El dibujo del motor y del escape de este auto, aunque no haya nada que avisar; "" si no se sabe cuál es
+        public static string MotorDe(Revision rv) { string f; return rv.Combustible.Length == 0 ? "" : ImagenDeMotor(Cilindros(rv), rv.Auto.Disposicion, Diesel(rv), Marca(rv), out f); }
+        public static string EscapeDe(Revision rv) { string[] p; string e = Escape(rv, out p); return e.Length > 0 && Hay(e) ? e : "catalizador"; }
 
         static void Motor(Revision rv, List<Aviso> l, List<PiezaVista> r)
         {

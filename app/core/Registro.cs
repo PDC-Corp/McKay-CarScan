@@ -29,6 +29,7 @@ namespace McKayCarScan
         int limite = Maximo;
 
         public static string Version = "";
+        public string Resumen = "";      // lo que la app entendió, para el principio del archivo. Cada renglón empieza con «# |»
         readonly object traba = new object();
         readonly List<Linea> lineas = new List<Linea>();
         readonly Stopwatch reloj = new Stopwatch();
@@ -79,14 +80,18 @@ namespace McKayCarScan
         {
             lock (traba)
             {
-                if (guardado && !hayNuevo) { lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
+                if (guardado && !hayNuevo) { chasis.Clear(); lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; }
                 if (conexiones == 0) inicio = DateTime.Now;
                 if (!simulada) hayReal = true;
                 conexiones++;
+                Resumen = "";      // era del auto de antes
                 hayNuevo = true;
                 Agregar("#", MarcaConexion + conexiones + " === " + (simulada ? "SIMULADA" : "REAL") + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " · " + UnaLinea(como));
             }
         }
+
+        // El auto de antes ya quedó guardado con su informe: se empieza de cero
+        public void Limpiar() { lock (traba) { chasis.Clear(); lineas.Clear(); conexiones = 0; reloj.Reset(); hayReal = false; hayNuevo = false; guardado = false; Resumen = ""; } }
 
         public void Conectado(string detalle) { Agregar("#", MarcaConectado + UnaLinea(detalle)); }
         public void Nota(string texto) { Agregar("#", "# " + UnaLinea(texto)); }
@@ -96,6 +101,28 @@ namespace McKayCarScan
         }
         public void Recibido(string texto, bool termino) { Agregar(termino ? "<" : "<!", texto); }
         public void Descartado(string texto) { if (!string.IsNullOrEmpty(texto)) Agregar("~", texto); }
+
+        // Los chasis que se saben de este auto: se tapan aunque vengan en un dato que no es el del chasis
+        readonly HashSet<string> chasis = new HashSet<string>();
+        public void Conocer(string vin) { if (vin != null && vin.Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal)) lock (traba) chasis.Add(vin.ToUpperInvariant()); }
+
+        // Al preguntar de todo, el chasis puede aparecer en cualquier dato (en un Fiat viejo, en el 1A 90). Lo que contestó cada pedido se junta, se tapa y se vuelve a separar igual
+        void TaparEnCualquierDato(List<Linea> l)
+        {
+            string cmd = ""; var junta = new List<int>(); List<string> vins; lock (traba) vins = new List<string>(chasis);
+            for (int i = 0; i <= l.Count; i++)
+            {
+                if (i < l.Count && l[i].Signo[0] == '<') { junta.Add(i); continue; }
+                if (junta.Count > 0 && cmd.Length >= 4 && !cmd.StartsWith("AT", StringComparison.Ordinal) && !cmd.StartsWith("ST", StringComparison.Ordinal) && !cmd.StartsWith("0902", StringComparison.Ordinal) && !cmd.StartsWith("22F190", StringComparison.Ordinal))
+                {
+                    var sb = new StringBuilder(); foreach (int j in junta) sb.Append(l[j].Texto);
+                    string antes = sb.ToString(), ya = Chasis.TaparDatos(antes, vins);
+                    if (ya != antes) { int p = 0; foreach (int j in junta) { int n = l[j].Texto.Length; l[j] = new Linea { Seg = l[j].Seg, Signo = l[j].Signo, Texto = ya.Substring(p, n) }; p += n; } }
+                }
+                junta.Clear();
+                if (i < l.Count && l[i].Signo == ">") cmd = l[i].Texto.Replace(" ", "").Trim().ToUpperInvariant();
+            }
+        }
 
         static string UnaLinea(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); }
 
@@ -107,8 +134,9 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             int desde = ultimas > 0 ? Math.Max(0, copia.Count - ultimas) : 0;
             if (desde > 200) { copia.RemoveRange(0, desde - 200); desde = 200; }   // unas líneas de más, para saber en qué venía
+            TaparEnCualquierDato(copia);
             string cmd = "";
-            bool deModulo = false;
+            bool deModulo = false, escucha = false, cortado = false;      // escucha: son mensajes crudos de la red, con otra forma
             int sospecha = 0;   // el chasis no llegó entero: puede terminar de llegar en los pedidos siguientes
             for (int i = 0; i < copia.Count; i++)
             {
@@ -118,7 +146,16 @@ namespace McKayCarScan
                 if (l.Signo == ">")
                 {
                     cmd = t.Replace(" ", "").Trim().ToUpperInvariant();
+                    if (cmd.Length > 0) { escucha = Chasis.EsEscucha(cmd); cortado = false; }
                     if (sospecha > 0) sospecha--;
+                }
+                else if (escucha)
+                {
+                    // Un renglón partido justo al frenar queda en dos pedazos, y así no se puede ver si trae el chasis: ese no se guarda
+                    if (cortado) { int f = t.IndexOf('\r'); t = f < 0 ? "" : t.Substring(f); }
+                    cortado = l.Signo == "<!" && t.Length > 0 && !t.EndsWith("\r", StringComparison.Ordinal);
+                    if (cortado) t = t.Substring(0, t.LastIndexOf('\r') + 1) + "(cortado)";
+                    t = Chasis.TaparRed(t);
                 }
                 else
                 {
@@ -156,6 +193,7 @@ namespace McKayCarScan
             sb.Append("# Versión de la app: ").Append(Version).Append(" · ").Append(Environment.OSVersion.VersionString).Append("\r\n");
             sb.Append("# Guardado: ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)).Append("\r\n");
             sb.Append("# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.\r\n");
+            sb.Append(Resumen);
             sb.Append(Texto(0));
             File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(true));
         }
@@ -228,6 +266,96 @@ namespace McKayCarScan
 
         public static string Tapar(string texto) { bool c; return Tapar(texto, out c); }
 
+        // Lo que se oye en la red: ahí el chasis puede ir en pedazos, como letras, adentro de un mensaje cualquiera (en Peugeot, el 4B2).
+        // Donde haya cuatro números escritos como letras, uno al lado del otro, se tapan. Si son ocho lugares, el primero es el año y queda.
+        public static bool EsEscucha(string cmd) { return cmd == "STM" || cmd == "STMA" || cmd == "ATMA"; }
+        public static string TaparRed(string texto)
+        {
+            var ls = texto.Split('\r');
+            for (int i = 0; i < ls.Length; i++)
+            {
+                var c = ls[i].ToCharArray(); var pos = new List<int>(); bool otra = false;
+                for (int k = 0; k < c.Length; k++) if (Uri.IsHexDigit(c[k])) pos.Add(k); else if (c[k] != ' ') otra = true;
+                int cab = pos.Count % 2 == 1 ? 3 : 8;      // número corto (3 cifras) o largo (8)
+                if (otra || pos.Count <= cab) continue;
+                for (int k = cab; k + 1 < pos.Count; )
+                {
+                    int n = 0, cifras = 0;
+                    while (k + n * 2 + 1 < pos.Count) { int b = Uri.FromHex(c[pos[k + n * 2]]) * 16 + Uri.FromHex(c[pos[k + n * 2 + 1]]); bool cifra = b >= 0x30 && b <= 0x39; if (!cifra && !(b >= 0x41 && b <= 0x5A)) break; if (cifra) cifras++; n++; }
+                    if (cifras >= 4) for (int j = n == 8 ? 1 : 0; j < n; j++) { c[pos[k + j * 2]] = '3'; c[pos[k + j * 2 + 1]] = '0'; }
+                    k += Math.Max(1, n) * 2;
+                }
+                ls[i] = new string(c);
+            }
+            return string.Join("\r", ls);
+        }
+
+        // Un chasis en el medio de cualquier respuesta. Se arma lo que dijo cada computadora, se busca y se tapan los últimos 7 lugares donde estén. El texto queda del mismo largo
+        static readonly Regex EnRed = new Regex("^ *([0-9A-F]{3}|1[0-9A-F] ?[0-9A-F]{2} ?[0-9A-F]{2} ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
+        static readonly Regex SoloBytes = new Regex("^ *[0-9A-F]{2}(?: ?[0-9A-F]{2})+ *$");
+        class Hilo { public readonly List<byte> D = new List<byte>(); public readonly List<int[]> Donde = new List<int[]>(); }
+        public static string TaparDatos(string texto, List<string> vins)
+        {
+            var ls = texto.Split('\r'); var c = new char[ls.Length][]; var hilos = new List<Hilo>(); var de = new Dictionary<string, Hilo>(); var viejos = new List<int>();
+            for (int i = 0; i < ls.Length; i++)
+            {
+                c[i] = ls[i].ToCharArray(); string may = ls[i].ToUpperInvariant(); var m = EnRed.Match(may);
+                if (!m.Success && !SoloBytes.IsMatch(may)) continue;
+                var pos = new List<int>(); for (int k = m.Success ? m.Groups[2].Index : 0; k < may.Length; k++) if (Uri.IsHexDigit(may[k])) pos.Add(k);
+                var b = new byte[pos.Count / 2]; for (int k = 0; k < b.Length; k++) b[k] = (byte)(Uri.FromHex(may[pos[k * 2]]) * 16 + Uri.FromHex(may[pos[k * 2 + 1]]));
+                int desde = 0; Hilo h;
+                if (m.Success)
+                {
+                    if (b.Length > 2 && b[0] == 0xF1 && b[1] >> 4 <= 2) desde = 1;      // el primer byte dice para quién es
+                    string ecu = Compacto(m.Groups[1].Value); int tipo = b[desde] >> 4;
+                    if (tipo == 2 && de.TryGetValue(ecu, out h)) desde++;
+                    else { h = new Hilo(); de[ecu] = h; hilos.Add(h); desde += tipo == 1 ? 2 : 1; }
+                }
+                else { h = new Hilo(); hilos.Add(h); viejos.Add(i); }
+                for (int k = desde; k < b.Length; k++) { h.D.Add(b[k]); h.Donde.Add(new[] { i, pos[k * 2], pos[k * 2 + 1] }); }
+            }
+            bool algo = false;
+            foreach (var h in hilos) foreach (int k in Lugares(h.D.ToArray(), vins)) { var p = h.Donde[k]; c[p[0]][p[1]] = '3'; c[p[0]][p[2]] = '0'; algo = true; }
+            if (!algo) return texto;
+            for (int i = 0; i < ls.Length; i++)
+            {
+                string antes = ls[i]; ls[i] = new string(c[i]);
+                if (ls[i] != antes && viejos.Contains(i)) ls[i] = ConSuma(antes, ls[i]);
+            }
+            return string.Join("\r", ls);
+        }
+        // En la línea vieja el último número es la suma de los demás: si cerraba, tiene que seguir cerrando
+        static string ConSuma(string antes, string ya)
+        {
+            string a = Compacto(antes), b = Compacto(ya); int sa = 0, sb = 0; for (int k = 0; k + 3 < a.Length; k += 2) { sa += Byte(a, k); sb += Byte(b, k); }
+            if ((sa & 255) != Byte(a, a.Length - 2)) return ya;
+            var c = ya.ToCharArray(); string s = (sb & 255).ToString("X2"); int q = 1; for (int k = c.Length - 1; k >= 0 && q >= 0; k--) if (Uri.IsHexDigit(c[k])) c[k] = s[q--];
+            return new string(c);
+        }
+        // Qué lugares hay que tapar: los últimos 7 de algo con forma de chasis, y cualquier pedazo del final de uno conocido
+        public static List<int> Lugares(byte[] d, List<string> vins)
+        {
+            var r = new List<int>();
+            for (int i = 0; i + 17 <= d.Length; i++)
+            {
+                int letras = 0; bool ok = true;
+                for (int k = 0; k < 17 && ok; k++) { byte x = d[i + k]; bool cifra = x >= '0' && x <= '9', letra = x >= 'A' && x <= 'Z' && x != 'I' && x != 'O' && x != 'Q'; if (letra) letras++; ok = cifra || (letra && k < 13); }
+                if (!ok || letras < 2) continue;
+                string v = Encoding.ASCII.GetString(d, i, 17); bool sola = (i == 0 || !Alfanumerico(d[i - 1])) && (i + 17 == d.Length || !Alfanumerico(d[i + 17]));
+                if (sola || Vin.Fabricante(v).Length > 0) for (int k = 10; k < 17; k++) if (!r.Contains(i + k)) r.Add(i + k);
+            }
+            foreach (var v in vins)
+                for (int i = 0; i + 5 <= d.Length; i++)
+                    for (int s = 10; s + 5 <= 17; s++)
+                    {
+                        int n = 0; while (s + n < 17 && i + n < d.Length && d[i + n] == v[s + n]) n++;
+                        if (n >= 5) for (int k = 0; k < n; k++) if (!r.Contains(i + k)) r.Add(i + k);
+                    }
+            return r;
+        }
+        static bool Alfanumerico(byte b) { return (b >= '0' && b <= '9') || (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z'); }
+        public static byte[] TaparBytes(byte[] d, List<string> vins) { var r = (byte[])d.Clone(); foreach (int i in Lugares(d, vins)) r[i] = 0x30; return r; }
+
         // Las demás computadoras dan el chasis con otro pedido (22 F1 90) y desde cualquier dirección.
         static readonly Regex CanCualquiera = new Regex("^ *([0-9A-F]{3}|18 ?DA ?F1 ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
         public static bool DeModulo(string cmd, string texto) { return cmd.StartsWith("22F190", StringComparison.Ordinal) || Compacto(texto).IndexOf("62F190", StringComparison.Ordinal) >= 0; }
@@ -235,6 +363,7 @@ namespace McKayCarScan
         // Queda lo mismo que en el otro caso: los 10 primeros lugares, y solo si llegó entero y en orden. Lo demás se tapa.
         public static string TaparModulo(string texto, out bool completo)
         {
+            string bmw = TaparExtendido(texto, out completo); if (bmw != null) return bmw;
             var va = new Dictionary<string, int>();      // por computadora: 1 = sigue el segundo pedazo, 2 = el tercero, -1 = se perdió el orden
             var otros = new Dictionary<string, int[]>();
             bool raro = false; int enteros = 0;
@@ -271,6 +400,28 @@ namespace McKayCarScan
                 for (int i = 0; i < ls.Length; i++) { string s = Compacto(ls[i]); if (s.IndexOf("62F190", StringComparison.Ordinal) >= 0 || CanCualquiera.IsMatch(ls[i].ToUpperInvariant())) { var c = ls[i].ToCharArray(); int n = 0, quedan = s.StartsWith("18DA", StringComparison.Ordinal) ? 8 : 3; for (int k = 0; k < c.Length; k++) if (Uri.IsHexDigit(c[k]) && ++n > quedan) c[k] = '0'; ls[i] = new string(c); } }
             }
             return string.Join("\r", ls);
+        }
+
+        // En BMW cada pedazo empieza con F1. Si los mensajes llegaron enteros, se tapa el chasis o se dejan como están. null: no es de esos, o falta algo y hay que tapar todo
+        static readonly Regex DeBmw = new Regex("^ *(6[0-9A-F]{2}) F1((?: [0-9A-F]{2}){1,7}) *$");
+        static string TaparExtendido(string texto, out bool completo)
+        {
+            completo = false; var arma = new Dictionary<string, List<byte>>(); var largo = new Dictionary<string, int>(); bool hay = false;
+            foreach (var l in texto.ToUpperInvariant().Split('\r'))
+            {
+                if (l.Trim().Length == 0 || Inofensiva.IsMatch(l.Trim())) continue;
+                var m = DeBmw.Match(l); if (!m.Success) return null;
+                string ecu = m.Groups[1].Value; byte[] d = Elm.Hex(m.Groups[2].Value); int tipo = d[0] >> 4; hay = true; List<byte> x;
+                if (tipo == 0) { if (d[0] == 0 || d[0] > d.Length - 1 || arma.ContainsKey(ecu)) return null; arma[ecu] = new List<byte>(Elm.Sub(d, 1, d[0])); largo[ecu] = d[0]; }
+                else if (tipo == 1 && d.Length == 7 && !arma.ContainsKey(ecu)) { largo[ecu] = (d[0] & 15) * 256 + d[1]; arma[ecu] = new List<byte>(Elm.Sub(d, 2, 5)); }
+                else if (tipo == 2 && arma.TryGetValue(ecu, out x) && x.Count < largo[ecu] && (d[0] & 15) == ((x.Count - 5) / 6 + 1 & 15)) x.AddRange(Elm.Sub(d, 1, d.Length - 1));
+                else return null;
+            }
+            if (!hay) return null;
+            foreach (var x in arma) if (x.Value.Count < largo[x.Key]) return null;
+            string ya = TaparDatos(texto, new List<string>()); completo = ya != texto;
+            if (!completo) foreach (var x in arma.Values) if (x.Count > 3 && x[0] == 0x62 && x[1] == 0xF1 && x[2] == 0x90) return null;      // dijo el chasis y no tiene la forma de siempre
+            return ya;
         }
 
         // completo: llegó al menos un número de chasis entero y no quedó ninguno por la mitad
@@ -470,7 +621,7 @@ namespace McKayCarScan
         public void Dispose() { canal.Dispose(); }
     }
 
-    // Un registro guardado, listo para repetirse como si el auto estuviera enchufado
+    // Una lectura guardada, lista para repetirse como si el auto estuviera enchufado
     public class CanalRepetido : ICanal
     {
         class Respuesta { public string Texto = ""; public bool Termino; }
@@ -482,7 +633,7 @@ namespace McKayCarScan
         string protocolo = "";
         Respuesta pendiente;
 
-        public string Descripcion { get { return "Registro guardado: " + nombre; } }
+        public string Descripcion { get { return "Lectura guardada: " + nombre; } }
         public bool EsVirtual { get { return true; } }
         public bool EsRegistro { get { return true; } }
         public bool Termino { get; private set; }
@@ -490,9 +641,13 @@ namespace McKayCarScan
 
         // ¿Se le preguntó esto al auto cuando se grabó? Si no, que no conteste no quiere decir que esté bien
         public bool SeGrabo(string pedido) { return porPedido.ContainsKey(pedido); }
+        // Lo mismo, a la computadora con la que se está hablando ahora
+        public bool Tiene(string pedido) { return porPedido.ContainsKey(Clave(pedido, cabecera, oido)); }
         public bool Completo { get; private set; }         // llega hasta el final de la revisión
         public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
+        public bool TieneEscucha { get; private set; }     // se escuchó la red
+        public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
         // El mismo pedido vale distinto según a qué computadora se le esté hablando
         static string A(string c, string cabecera) { return cabecera.Length == 0 || c.StartsWith("AT", StringComparison.Ordinal) ? c : cabecera + ">" + c; }
@@ -504,16 +659,29 @@ namespace McKayCarScan
             return h == "7DF" || h == "DB33F1" ? "" : h;
         }
         string cabecera = "";
+        // Al escuchar, lo que se oye depende de la línea elegida y del filtro puesto
+        static string Oido(string c, string actual)
+        {
+            if (c == "ATZ" || c == "ATD" || c == "ATWS" || c.StartsWith("ATSP", StringComparison.Ordinal)) return "";
+            if (c.StartsWith("STP3", StringComparison.Ordinal) || c.StartsWith("STP5", StringComparison.Ordinal) || c.StartsWith("ATTP", StringComparison.Ordinal)) return c + "/";
+            if (c.StartsWith("STPBR", StringComparison.Ordinal)) return actual.Split('/')[0] + "," + c + "/";
+            if (c == "STFAC" || c == "ATAR") return actual.Split('/')[0] + "/";
+            if (c.StartsWith("ATCFC", StringComparison.Ordinal)) return actual;
+            if (c.StartsWith("ATCF", StringComparison.Ordinal)) return actual.Split('/')[0] + "/" + c;
+            return c.StartsWith("STFPA", StringComparison.Ordinal) || c.StartsWith("ATCM", StringComparison.Ordinal) ? actual + c : actual;
+        }
+        static string Clave(string c, string cab, string oido) { return Chasis.EsEscucha(c) ? oido + "~" + c : A(c, cab); }
+        string oido = "";
 
         public CanalRepetido(string ruta)
         {
             nombre = Path.GetFileNameWithoutExtension(ruta);
             string[] ls = File.ReadAllLines(ruta, Encoding.UTF8);
             if (ls.Length == 0 || !ls[0].StartsWith("# McKay CarScan - registro del adaptador", StringComparison.Ordinal))
-                throw new Exception("Ese archivo no es un registro de McKay CarScan.");
-            if (!ls[0].Contains("(formato 1)")) throw new Exception("Ese registro es de una versión más nueva de la app. Actualizala para poder abrirlo.");
+                throw new Exception("Ese archivo no es una lectura de McKay CarScan.");
+            if (!ls[0].Contains("(formato 1)")) throw new Exception("Esa lectura es de una versión más nueva de la app. Actualizala para poder abrirla.");
             Cargar(ElegirConexion(ls));
-            if (porPedido.Count == 0) throw new Exception("Ese registro no tiene ninguna conversación con el adaptador para repetir.");
+            if (porPedido.Count == 0) throw new Exception("Esa lectura no tiene ninguna conversación con el adaptador para repetir.");
         }
 
         // Un archivo puede tener varios intentos. Primero van los de adaptadores reales (aunque el auto no haya contestado);
@@ -573,12 +741,12 @@ namespace McKayCarScan
         void Cargar(List<string> ls)
         {
             bool empezo = false;   // lo anterior al ATZ es la búsqueda del adaptador
-            string prot = "", cab = "";
+            string prot = "", cab = "", oye = "";
             Respuesta r = null;
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
-                Completo |= l.Contains("# Revisión terminada");
+                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza");
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {
@@ -586,10 +754,10 @@ namespace McKayCarScan
                     r = null;
                     if (c == "ATZ") { empezo = true; prot = ""; }
                     if (!empezo) continue;
-                    if (c.StartsWith("ATSP", StringComparison.Ordinal)) prot = c;
-                    cab = Cabecera(c, cab);
-                    TieneModulos |= cab.Length > 0;
-                    c = A(c, cab);
+                    if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53") prot = c;
+                    cab = Cabecera(c, cab); oye = Oido(c, oye);
+                    TieneModulos |= cab.Length > 0; TieneEscucha |= Chasis.EsEscucha(c);
+                    c = Clave(c, cab, oye);
                     r = new Respuesta();
                     Sumar(porEstado, prot + "|" + c, r);
                     Sumar(porPedido, c, r);
@@ -604,10 +772,10 @@ namespace McKayCarScan
         {
             string c = Limpio(texto);
             Thread.Sleep(8);
-            cabecera = Cabecera(c, cabecera);
-            c = A(c, cabecera);
+            cabecera = Cabecera(c, cabecera); oido = Oido(c, oido);
+            c = Clave(c, cabecera, oido);
             if (c == "ATZ") { van.Clear(); protocolo = ""; }   // conexión nueva: se repite desde el principio
-            if (c.StartsWith("ATSP", StringComparison.Ordinal)) protocolo = c;
+            if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53") protocolo = c;
             string k = protocolo + "|" + c;
             List<Respuesta> l;
             if (!porEstado.TryGetValue(k, out l) && !porPedido.TryGetValue(c, out l)) { FaltoDeModulo |= c.IndexOf('>') > 0; pendiente = SinGrabar(c); return; }
@@ -624,8 +792,10 @@ namespace McKayCarScan
         }
 
         // Algo que no se preguntó cuando se grabó: no se inventa ningún dato
-        static Respuesta SinGrabar(string c)
+        Respuesta SinGrabar(string c)
         {
+            int marca = c.IndexOf('~'); if (marca >= 0) c = c.Substring(marca + 1);
+            if (TieneEscucha && Oyente.SoloEscucha(c)) return new Respuesta { Texto = Chasis.EsEscucha(c) ? "STOPPED\r\r" : "OK\r\r", Termino = true };
             string t = c == "ATRV" || c == "ATDPN" || c == "ATDP" ? "\r\r" : c == "ATI" ? "?\r\r" : c.StartsWith("AT", StringComparison.Ordinal) ? "OK\r\r" : c.StartsWith("ST", StringComparison.Ordinal) ? "?\r\r" : "NO DATA\r\r";
             return new Respuesta { Texto = t, Termino = true };
         }

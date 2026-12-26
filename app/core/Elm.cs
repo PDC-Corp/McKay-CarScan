@@ -39,6 +39,7 @@ namespace McKayCarScan
 
         public bool EsCan { get { return Protocolo >= 6 && Protocolo <= 9; } }
         public bool Es29Bits { get { return Protocolo == 7 || Protocolo == 9; } }
+        public bool Extendida;         // BMW: el primer byte de cada mensaje dice para quién es (F1, nosotros)
 
         public static string NombreProtocolo(int p)
         {
@@ -145,6 +146,24 @@ namespace McKayCarScan
             try { canal.Vaciar(); canal.Escribir("ATPC\r"); canal.LeerHastaPrompt(500); } catch { }
         }
 
+        // El adaptador muestra todo lo que pasa por la línea hasta que se le manda una letra.
+        // Se frena con un espacio y no con Enter: si justo había terminado solo, un Enter repite el último comando
+        public string Oir(string cmd, int ms)
+        {
+            string r;
+            try
+            {
+                if (atrasado) PonerseAlDia();
+                canal.Vaciar();
+                canal.Escribir(cmd + "\r");
+                r = canal.LeerHastaPrompt(ms);
+                if (!canal.Termino) { canal.Escribir(" "); r += canal.LeerHastaPrompt(2500); atrasado = !canal.Termino; }
+            }
+            catch (AdaptadorMudo) { throw; }
+            catch (Exception) { throw new AdaptadorMudo(); }
+            return r;
+        }
+
         public bool VioEco { get { return vioEco; } }
 
         public string ComandoTexto(string cmd, int msEspera)
@@ -171,7 +190,7 @@ namespace McKayCarScan
             var juntados = new List<Mensaje>();      // lo bueno de los intentos anteriores: un intento peor no lo borra
             byte servicio = Convert.ToByte(pedido.Substring(0, 2), 16);
             EcusPendientes.Clear();
-            UltimaNegada = false; HuboDano = false;
+            UltimaNegada = false; HuboDano = false; UltimoMotivo = 0;
             for (int intento = 0; ; intento++)
             {
                 var lineas = Comando(pedido, msEspera);
@@ -187,6 +206,7 @@ namespace McKayCarScan
                     {
                         // 7F: "no". Pero 21 (ocupada), 22 (ahora no puede) y 78 (esperá, estoy en eso) no quieren decir que no tenga el dato
                         int motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10;
+                        UltimoMotivo = motivo;
                         if (motivo != 0x21 && motivo != 0x22 && motivo != 0x23 && motivo != 0x78) UltimaNegada = true;
                         if (motivo == 0x21 || motivo == 0x22 || motivo == 0x23 || motivo == 0x78) EcusPendientes.Add(m.Ecu); else negado = true;
                     }
@@ -231,6 +251,7 @@ namespace McKayCarScan
         // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
         public bool HuboDano;        // en algún intento del último Pedir llegó algo dañado, aunque después haya llegado bien
         public bool UltimaDanada;
+        public int UltimoMotivo;      // el número con el que dijo que no
         public bool UltimaNegada;     // alguna dijo claramente que no tiene ese dato (distinto de no contestar)
         public readonly HashSet<string> EcusPendientes = new HashSet<string>();
 
@@ -250,7 +271,7 @@ namespace McKayCarScan
         {
             byte[] p = Hex(pedido);
             if (p == null || m.Datos.Length < 1 || m.Datos[0] != p[0] + 0x40) return false;
-            bool conPid = p.Length > 1 && (p[0] == 1 || p[0] == 2 || p[0] == 6 || p[0] == 9 || p[0] == 0x19 || p[0] == 0x21 || p[0] == 0x22);
+            bool conPid = p.Length > 1 && (p[0] == 1 || p[0] == 2 || p[0] == 6 || p[0] == 9 || p[0] == 0x19 || p[0] == 0x1A || p[0] == 0x21 || p[0] == 0x22);
             if (conPid && (m.Datos.Length < 2 || m.Datos[1] != p[1])) return false;
             return p[0] != 0x22 || (p.Length == 3 && m.Datos.Length > 2 && m.Datos[2] == p[2]);   // el dato tiene dos bytes
         }
@@ -288,6 +309,7 @@ namespace McKayCarScan
                         resto = Sub(b, 4, b.Length - 4);
                     }
                     if (resto == null || resto.Length < 1) continue;
+                    if (Extendida) { if (resto[0] != 0xF1 || resto.Length < 2) continue; resto = Sub(resto, 1, resto.Length - 1); }
                     tramas.Add(new KeyValuePair<string, byte[]>(ecu, resto));
                 }
                 else
@@ -302,7 +324,8 @@ namespace McKayCarScan
                         if ((suma & 255) != b[b.Length - 1]) { danada = true; continue; }
                     }
                     string ecu = b[2].ToString("X2");
-                    tramas.Add(new KeyValuePair<string, byte[]>(ecu, Sub(b, 3, b.Length - 4)));
+                    int cab = (Protocolo == 4 || Protocolo == 5) && (b[0] & 0x80) != 0 && (b[0] & 0x3F) == 0 && b.Length > 5 ? 4 : 3;      // los largos traen la cantidad aparte
+                    tramas.Add(new KeyValuePair<string, byte[]>(ecu, Sub(b, cab, b.Length - cab - 1)));
                 }
             }
             return EsCan ? UnirIsoTp(tramas) : UnirViejo(tramas, pedido);
@@ -324,6 +347,7 @@ namespace McKayCarScan
             var armando = new Dictionary<string, List<byte>>();
             var sigue = new Dictionary<string, int>();
             var orden = new List<string>();
+            int lleno = Extendida ? 7 : 8;
             foreach (var t in tramas)
             {
                 byte[] d = t.Value;
@@ -343,14 +367,14 @@ namespace McKayCarScan
                     var l = new List<byte>();
                     for (int i = 2; i < d.Length; i++) l.Add(d[i]);
                     armando[t.Key] = l;
-                    sigue[t.Key] = d.Length == 8 ? 1 : -1;     // si este pedazo vino corto, lo que sigue quedaría corrido
+                    sigue[t.Key] = d.Length == lleno ? 1 : -1;     // si este pedazo vino corto, lo que sigue quedaría corrido
                     if (!orden.Contains(t.Key)) orden.Add(t.Key);
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
                     // Falta un pedazo en el medio: se corta ahí. Seguir correría los bytes e inventaría códigos que no existen
                     if ((d[0] & 0x0F) != sigue[t.Key]) { danada = true; sigue[t.Key] = -1; continue; }
-                    sigue[t.Key] = d.Length == 8 ? ((d[0] & 0x0F) + 1) & 0x0F : -1;
+                    sigue[t.Key] = d.Length == lleno ? ((d[0] & 0x0F) + 1) & 0x0F : -1;
                     for (int i = 1; i < d.Length; i++) armando[t.Key].Add(d[i]);
                 }
                 else danada = true;      // un pedazo suelto, o un tipo de trama que acá no puede venir

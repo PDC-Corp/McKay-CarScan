@@ -14,3 +14,15 @@ psa-diag	arduino-psa-diag	https://github.com/ludwig-v/arduino-psa-diag	c1409e6	2
 obd2-reader	obd2-reader	https://github.com/CalmAussie/obd2-reader	cd2284a	2026-12-23	MIT	Otro programa abierto. Se usa solo para comparar direcciones.
 carb	Norma de California sobre OBD-II (13 CCR 1968.2)	https://www.law.cornell.edu/regulations/california/13-CCR-1968.2		2026-12-23	Texto legal público	Dice qué tiene que contar la computadora del motor y cuándo puede volver a cero.
 taller	Brake & Front End (revista de talleres)	https://www.brakeandfrontend.com/?p=40466		2026-12-23		Nota sobre cómo se prueba una batería: cargada, no tiene que bajar de 9,6 V.
+psa-re	PSA-RE	https://github.com/prototux/PSA-RE	b4f092c	2026-12-10	Apache 2.0	Qué quiere decir cada mensaje que se mandan las computadoras de Peugeot y Citroën.
+arduino207	Foro de Arduino, captura de un Peugeot 207 de 2008	https://forum.arduino.cc/t/387242		2026-12-25		Lo que mandaba un auto real por el enchufe. Se usó para controlar la traducción.
+ovms	Open Vehicle Monitoring System	https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3	52c5dd8	2026-12-25	MIT	Programa abierto para autos eléctricos. Dice en qué mensaje viajan los km en varias marcas.
+punto-188-bcan	punto-188-bcan	https://github.com/toufik97/punto-188-bcan	252cccc	2026-12-24	MIT	Lo que se mandan las computadoras de un Fiat Punto real, controlado contra el escáner.
+car-reminder	car-reminder	https://github.com/spanceac/car-reminder	a5d2ab5	2019-06-28		En qué mensaje manda los km un Renault Mégane III real. Se tomó solo el dato.
+leaf-obd	Leaf OBD y carhack	https://leaf-obd.readthedocs.io		2026-12-25		En qué mensaje mandan los km un Nissan Leaf y un 370Z reales. Se tomó solo el dato.
+ecudocs	Base de computadoras de Renault (ecudocs)	https://github.com/laravelcompany/ecudocs.com	dcbca07	2026-12-25	GPL-3.0	Qué contesta cada computadora de Renault. Es una base de datos: no trae autos reales grabados.
+b180cdi	w246-b180cdi-obd	https://github.com/vicoMaz/w246-b180cdi-obd		2026-12-25	MIT	Los km que contestó un Mercedes B 180 CDI real, que tiene motor Renault.
+fiatforum	Fiat Forum, hilo 127308	https://www.fiatforum.com/threads/127308/		2026-12-25		Dos dueños de Fiat y Alfa mostraron lo que contestó el motor de su auto cuando le preguntaron los km.
+multiecuscan	Multiecuscan	https://www.multiecuscan.net		2026-12-25		Programa para Fiat. En su foro se ve que al motor de un Palio 1.4 de 2010 se le pueden leer los km.
+ediabaslib	ediabaslib	https://github.com/uholeschak/ediabaslib	973116e	2026-12-25	GPL-3.0	Programa abierto para BMW y Volkswagen. Muestra cómo viene el detalle de cada falla y trae dos respuestas de una Touran de 2011.
+odis	ODIS project explorer	https://github.com/kartoffelpflanze/ODIS-project-explorer	1ae2465	2026-10-25		Explica cómo guardan cada falla las computadoras de Volkswagen. Se tomó solo el dato.

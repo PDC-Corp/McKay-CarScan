@@ -314,6 +314,15 @@ Ford	Kuga	2009-2013	2.5 Turbo	nafta	5	linea	si	suv	ARCA, Bienes Personales 2025 
 Ford	Kuga	2013-2015	1.6 EcoBoost	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	Kuga	2015-2020	2.0 EcoBoost	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Ford	Kuga	2020-2025	2.5 híbrida	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2007-2014	2.0 16v (Duratec)	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2007-2014	2.3 16v (Duratec)	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2007-2011	2.5 Turbo	nafta	5	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2010-2014	2.0 EcoBoost	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2007-2011	1.8 TDCi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2009-2014	2.0 TDCi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2015-2016	2.5 16v (Duratec)	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2015-2021	2.0 EcoBoost (desde 2015)	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mondeo	2019-2022	2.0 híbrido	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Renault	Fluence	2010-2019	1.6 16v	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Renault	Fluence	2010-2019	2.0 16v	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Renault	Fluence	2012-2019	2.0 16v turbo (GT)	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
@@ -406,3 +415,277 @@ Seat	Altea	2008-2011	2.0 TFSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales
 Seat	Altea	2005-2010	1.6 8v	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Seat	Altea	2005-2010	1.9 TDI	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
 Seat	Altea	2005-2010	2.0 TDI	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mini	Cooper S	2003-2006	1.6 con compresor (W11)	nafta	4	linea	no	hatchback	https://en.wikipedia.org/wiki/Mini_Hatch
+Mini	Cooper S	2007-2010	1.6 turbo (N14)	nafta	4	linea	si	hatchback	https://usecarscout.com/blog/used-mini-cooper-r56-buying-guide
+Mini	Cooper S	2011-2013	1.6 turbo (N18)	nafta	4	linea	si	hatchback	https://usecarscout.com/blog/used-mini-cooper-r56-buying-guide
+Mini	Cooper S	2014-2025	2.0 turbo (B48)	nafta	4	linea	si	hatchback	https://en.wikipedia.org/wiki/Mini_Hatch
+# --- De acá para abajo: herramientas/autos/motores_arca.py
+Audi	A1	2011-2015	1.2 TFSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	A1	2011-2018	1.4 TFSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	A1	2015-2019	1.0 TFSI	nafta	3	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	A1	2019-2025	1.0 TFSI (30 TFSI)	nafta	3	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	A1	2019-2024	1.5 TFSI (35 TFSI)	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q3	2012-2015	2.0 TDI	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q3	2012-2019	2.0 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q3	2015-2019	1.4 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q3	2020-2025	35 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q3	2020-2025	40 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q2	2017-2019	1.4 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q2	2018-2019	2.0 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q2	2019-2021	30 TFSI	nafta	3	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q2	2019-2025	35 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Audi	Q2	2022-2025	40 TFSI	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo	2008-2016	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo	2008-2016	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 2	2018-2024	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 3	2015-2022	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 4	2020-2023	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 4	2021-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 4	2022-2025	1.5 turbo	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chery	Tiggo 8	2023-2024	1.6 turbo	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Astra	2001-2012	2.0 8V y 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Astra	2005-2009	2.4 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Astra	2001-2007	2.0 DTI	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Aveo	2008-2014	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Aveo	2008-2014	1.4 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Aveo	2009-2017	1.2 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Blazer	2001-2010	2.4 8V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Blazer	2001-2010	2.8 turbodiésel	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Celta	2011-2016	1.4 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Cobalt	2012-2020	1.8 8V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Cobalt	2013-2015	1.3 turbodiésel	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Equinox	2018-2024	1.5 turbo	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Sonic	2012-2017	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Sonic	2012-2017	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Trailblazer	2012-2025	2.8 CTDI	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Vectra	2001-2006	2.2 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Vectra	2006-2012	2.0 8V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Vectra	2006-2011	2.4 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Chevrolet	Zafira	2001-2011	2.0 8V y 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Basalt	2024-2025	1.6 VTi	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Basalt	2024-2025	1.0 turbo (T200)	nafta	3	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	C-Elysée	2016-2019	1.6 VTi	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	C-Elysée	2017-2019	1.6 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	C3 Picasso	2011-2016	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	C3 Picasso	2013-2015	1.5 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumper	2005-2010	2.8 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumper	2010-2017	2.3 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumper	2017-2025	2.2 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumpy	2005-2007	2.0 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumpy	2017-2024	1.6 HDi 115	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Jumpy	2023-2025	HDi 120	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Xsara	2001-2005	1.4 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Xsara	2001-2005	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Xsara	2001-2005	2.0 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Xsara	2001-2005	1.9 D	diesel	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Citroën	Xsara	2001-2005	2.0 HDi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Dodge	Journey	2008-2019	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Dodge	Journey	2008-2012	2.7 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Dodge	Journey	2008-2014	3.5 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Dodge	Journey	2012-2018	3.6 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500	2008-2019	1.4 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500	2011-2017	1.4 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500	2011-2017	1.2 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500	2008-2011	1.3 JTD	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500	2018-2021	1.4 turbo (Abarth 595)	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	500X	2017-2019	1.4 turbo	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Ducato	2003-2010	2.8 JTD	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Ducato	2010-2025	2.3 Multijet	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2001-2006	1.7 D	diesel	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2001-2006	1.7 TD	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2004-2014	1.3 8V	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2004-2014	1.3 Multijet	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2014-2024	1.4 8V	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Fiorino	2025-2025	1.3 8V Firefly	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Idea	2005-2017	1.4 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Idea	2005-2011	1.8 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Idea	2010-2017	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Qubo	2011-2016	1.4 8V	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Fiat	Tipo	2018-2019	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	F-150	2020-2025	5.0 V8	nafta	8	V	no	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	F-150	2020-2025	3.5 V6 híbrida	nafta	6	V	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Mustang	2016-2025	5.0 V8	nafta	8	V	no	coupe	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	S-Max	2008-2011	2.0 TDCi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	S-Max	2008-2011	1.8 TDCi	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	S-Max	2008-2014	2.3 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	S-Max	2010-2015	2.0 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Transit	2010-2014	2.4 TDCi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ford	Transit	2010-2022	2.2 TDCi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Elantra	2013-2015	1.8 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Elantra	2001-2007	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	H-1	2005-2021	2.5 CRDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2006-2019	2.2 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2001-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2001-2010	2.7 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Santa Fe	2010-2013	3.5 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Tucson	2005-2025	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Tucson	2004-2022	2.0 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Tucson	2006-2010	2.7 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	Tucson	2017-2022	1.6 T-GDi	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	i30	2008-2013	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	i30	2008-2013	1.4 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	i30	2008-2013	2.0 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Hyundai	i30	2013-2017	1.8 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+JAC	S2	2018-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Gladiator	2021-2025	3.6 V6	nafta	6	V	no	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2001-2009	4.7 V8	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2006-2011	5.7 V8 Hemi	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2006-2022	6.1 y 6.4 V8 (SRT8)	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2011-2025	3.6 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Grand Cherokee	2005-2023	3.0 CRD V6	diesel	6	V	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Wrangler	2007-2012	3.8 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Jeep	Wrangler	2012-2019	3.6 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Carnival	2001-2012	2.9 TDi y CRDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Carnival	2001-2012	V6 nafta	nafta	6	V	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Carnival	2016-2021	2.2 CRDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Cerato	2005-2019	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Cerato	2010-2025	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Cerato	2007-2009	1.6 CRDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Cerato	2005-2009	2.0 CRDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Cerato	2024-2024	1.6 T-GDi	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Picanto	2006-2021	1.2 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Picanto	2013-2018	1.0 12V	nafta	3	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Rio	2007-2020	1.4 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Rio	2018-2024	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Seltos	2020-2024	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Seltos	2024-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2002-2010	2.5 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2010-2023	2.2 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2002-2021	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sorento	2002-2014	V6 nafta	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Soul	2009-2021	1.6 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sportage	2005-2022	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sportage	2005-2021	2.0 CRDi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Kia	Sportage	2023-2025	1.6 T-GDi	nafta	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mercedes-Benz	Sprinter	2001-2025	CDI (turbodiésel)	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mercedes-Benz	Vito	2015-2025	CDI (turbodiésel)	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mercedes-Benz	Vito	2015-2025	2.0 turbo (119 y 121)	nafta	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	L200	2001-2010	2.5 turbodiésel	diesel	4	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	L200	2008-2018	3.2 DI-D	diesel	4	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	L200	2019-2025	2.4 DI-D	diesel	4	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	Lancer	2001-2009	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	Lancer	2008-2017	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Mitsubishi	Lancer	2001-2011	2.0 turbo (Evolution)	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	Tiida	2007-2015	1.8 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	Tiida	2007-2015	1.8 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	X-Trail	2002-2025	2.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	X-Trail	2005-2009	2.2 dCi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	X-Trail	2011-2014	2.0 dCi	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Nissan	X-Trail	2023-2025	1.5 turbo e-Power	nafta	3	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	301	2017-2019	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	301	2017-2019	1.6 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2005-2011	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2005-2010	2.2 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2005-2011	3.0 V6	nafta	6	V	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2004-2011	2.0 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2005-2007	1.6 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	407	2007-2011	2.2 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	508	2012-2018	1.6 THP	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	508	2012-2019	2.0 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	508	2012-2015	2.2 HDi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Boxer	2001-2010	2.8 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Boxer	2009-2017	2.3 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Boxer	2017-2025	2.2 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Expert	2001-2006	1.9 D	diesel	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Expert	2001-2006	1.9 TD	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Expert	2006-2016	2.0 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Peugeot	Expert	2008-2024	1.6 HDi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ram	1500	2013-2025	5.7 V8 Hemi	nafta	8	V	no	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ram	1500	2025-2025	3.0 L6 biturbo	nafta	6	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ram	2500	2014-2025	6.7 L6 turbodiésel	diesel	6	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Ram	Rampage	2024-2025	2.0 turbo	nafta	4	linea	si	pickup	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Captur	2016-2024	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Captur	2016-2024	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Koleos	2009-2025	2.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Laguna	2002-2008	2.0 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Laguna	2006-2009	2.0 turbo	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Laguna	2001-2008	3.0 V6	nafta	6	V	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Laguna	2002-2008	1.9 dCi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Master	2001-2013	2.8 dTi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Master	2001-2013	2.5 dCi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Master	2013-2025	2.3 dCi	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Symbol	2008-2015	1.6 16V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Symbol	2009-2011	1.6 8V	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Symbol	2009-2013	1.5 dCi	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Renault	Trafic	2001-2013	dCi 100 y 115	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Córdoba	2001-2009	1.6	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Córdoba	2003-2005	2.0	nafta	4	linea	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Córdoba	2001-2009	1.9 TDI	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Ibiza	2001-2011	1.4	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Ibiza	2001-2011	1.6	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Ibiza	2004-2005	2.0	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Ibiza	2001-2010	1.9 TDI	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Seat	Ibiza	2001-2011	1.4 TDI	diesel	3	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Forester	2003-2024	2.0 16V	nafta	4	boxer	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Forester	2008-2025	2.5 16V	nafta	4	boxer	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Forester	2006-2012	2.5 turbo (XT)	nafta	4	boxer	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Forester	2013-2019	2.0 turbo (XT)	nafta	4	boxer	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Impreza	2006-2019	2.0 16V	nafta	4	boxer	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Impreza	2008-2012	1.5 16V	nafta	4	boxer	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	Impreza	2006-2012	2.5 turbo (WRX)	nafta	4	boxer	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Subaru	XV	2012-2024	2.0 16V	nafta	4	boxer	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Fun	2002-2008	1.0 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Fun	2003-2012	1.4 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Grand Vitara	2001-2009	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Grand Vitara	2001-2018	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Grand Vitara	2010-2018	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Grand Vitara	2002-2008	2.5 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Grand Vitara	2001-2007	turbodiésel	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Jimny	2019-2025	1.5 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Swift	2005-2011	1.5 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Swift	2015-2017	1.4 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Swift	2018-2020	1.2 16V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Swift	2005-2011	1.3 DDiS	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Suzuki	Vitara	2016-2019	1.6 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	C-HR	2020-2024	1.8 híbrido	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	Hiace	2019-2025	2.8 turbodiésel	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	Innova	2017-2020	2.7 16V	nafta	4	linea	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	Prius	2008-2010	1.5 híbrido	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	Prius	2010-2021	1.8 híbrido	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2001-2019	2.0 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2004-2013	2.4 16V	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2006-2008	3.5 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2001-2014	2.0 D-4D	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2006-2008	2.2 D-CAT	diesel	4	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Toyota	RAV4	2019-2025	2.5 híbrido	nafta	4	linea	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	CrossFox	2005-2015	1.6 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	CrossFox	2010-2018	1.6 16V MSI	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	New Beetle	2001-2012	2.0 8V	nafta	4	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	New Beetle	2001-2012	1.8 turbo	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	New Beetle	2001-2012	1.9 TDI	diesel	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	New Beetle	2007-2010	2.5 20V	nafta	5	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Passat CC	2009-2014	2.0 TSI	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Passat CC	2009-2014	1.8 TSI	nafta	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Passat CC	2008-2014	3.6 V6 FSI	nafta	6	V	no	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Passat CC	2010-2014	2.0 TDI	diesel	4	linea	si	sedan	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Sharan	2001-2010	1.8 turbo	nafta	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Sharan	2001-2010	2.8 VR6	nafta	6	V	no	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Sharan	2001-2011	TDI	diesel	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Sharan	2011-2014	1.4 TSI	nafta	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Sharan	2012-2014	2.0 TSI	nafta	4	linea	si	utilitario	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	The Beetle	2014-2019	1.4 TSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	The Beetle	2014-2019	2.0 TSI	nafta	4	linea	si	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	The Beetle	2014-2015	2.5 20V	nafta	5	linea	no	hatchback	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2004-2007	3.2 V6	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2007-2017	3.6 V6 FSI	nafta	6	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2004-2017	4.2 V8	nafta	8	V	no	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2004-2010	2.5 TDI	diesel	5	linea	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2011-2021	3.0 V6 TDI	diesel	6	V	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Volkswagen	Touareg	2004-2007	5.0 V10 TDI	diesel	10	V	si	suv	ARCA, Bienes Personales 2025 (versión y años); cilindros y turbo: dato general del motor
+Honda	CR-V	2002-2022	2.4 16V i-VTEC	nafta	4	linea	no	suv	https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
+Honda	CR-V	2018-2026	1.5 turbo	nafta	4	linea	si	suv	https://www.autocosmos.com.ar y https://vpic.nhtsa.dot.gov (cilindros)
+Ford	Mustang	2015-2023	2.3 EcoBoost	nafta	4	linea	si	coupe	https://vpic.nhtsa.dot.gov
+Jeep	Grand Cherokee	2005-2010	3.7 V6	nafta	6	V	no	suv	https://vpic.nhtsa.dot.gov
+Jeep	Grand Cherokee	2001-2004	4.0 L6	nafta	6	linea	no	suv	https://vpic.nhtsa.dot.gov
+Jeep	Wrangler	2018-2024	2.0 turbo	nafta	4	linea	si	suv	https://vpic.nhtsa.dot.gov
+Kia	Sportage	2005-2010	2.7 V6	nafta	6	V	no	suv	https://vpic.nhtsa.dot.gov
+Honda	City	2009-2026	1.5 16V i-VTEC	nafta	4	linea	no	sedan	https://es.wikipedia.org/wiki/Honda_City
+Hyundai	Creta	2016-2022	1.6 16V	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Hyundai_Creta
+Hyundai	Creta	2022-2026	1.5 16V	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Hyundai_Creta
+Nissan	Note	2015-2020	1.6 16V	nafta	4	linea	no	hatchback	https://vpic.nhtsa.dot.gov
+Nissan	Murano	2005-2020	3.5 V6	nafta	6	V	no	suv	https://vpic.nhtsa.dot.gov
+Renault	Kardian	2024-2026	1.6 (Evolution 156)	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Renault_Kardian
+Renault	Kardian	2024-2026	1.0 turbo (200 EDC)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Renault_Kardian
+Toyota	RAV4	2013-2019	2.5 16V	nafta	4	linea	no	suv	https://vpic.nhtsa.dot.gov
+Volkswagen	Tera	2025-2026	1.6 MSI	nafta	4	linea	no	suv	https://en.wikipedia.org/wiki/Volkswagen_Tera
+Volkswagen	Tera	2025-2026	1.0 TSI (170 TSI)	nafta	3	linea	si	suv	https://en.wikipedia.org/wiki/Volkswagen_Tera

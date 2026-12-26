@@ -1,0 +1,7 @@
+﻿# nombre: Buscar computadoras que no conocemos (2 minutos, con el motor apagado)
+# detalle: Llama a todos los números que la norma deja para diagnóstico y anota cuáles contestan, aunque no estén en la lista de esta marca. Primero escucha, para no llamar a un número que el auto usa para otra cosa.
+# para: can
+escuchar
+direcciones todas
+cada 22F190 22F187 22F18A 22F18C 22F191 22F195
+cada 1902FF

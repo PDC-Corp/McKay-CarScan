@@ -114,8 +114,33 @@ namespace McKayCarScan
                 var d = ModulosDb.KmPorId(id);
                 if (d == null) return f;
                 f.Titulo = "Km guardados en " + ModulosDb.Nombre(d.Lugar).ToLowerInvariant() + " (" + d.Pedido + ")"; f.Certeza = d.Certeza;
-                f.Porque = "Lo contestaron así " + d.Autos + " modelos y años de autos reales de la marca." + (d.Nota.Length > 0 ? " " + d.Nota + "." : "");
+                f.Porque = (d.Autos > 0 ? "Lo contestaron así " + d.Autos + " modelos y años de autos reales de la marca." : d.Confirmados.Length > 0 ? "Lo contestó así algún auto real de la marca (" + d.Confirmados.Replace(":", " ").Replace(";", ", ") + "), pero falta verlo en más." : "Sale de una base de datos: todavía no vimos a ningún auto contestarlo.") + (d.Nota.Length > 0 ? " " + d.Nota + "." : "");
                 Sumar(f, d.Fuentes.Split(' ')); Sumar(f, "uds");
+                return f;
+            }
+            if (p[0] == "red")
+            {
+                // Lo que el auto manda solo, sin que se le pregunte
+                var s = MensajesDb.PorFicha(id);
+                if (s == null) return f;
+                f.Titulo = s.Nombre + " (mensaje " + s.Id + " de la red del auto)"; f.Certeza = s.Certeza;
+                f.Porque = "No se le preguntó a nadie: es un mensaje que las computadoras se mandan entre ellas y la app escuchó. " + (s.Visto.Length > 0 ? "Se vio así en: " + s.Visto + "." : "Sale de una base de datos: todavía no lo vimos en un auto.");
+                Sumar(f, s.Fuentes.Split(' '));
+                return f;
+            }
+            if (p[0] == "cambioskm")
+            {
+                f.Titulo = "Veces que le cambiaron los km al tablero (220208)"; f.Certeza = "dudoso";
+                f.Porque = "Lo dice la base de computadoras de Renault para Logan, Sandero, Duster, Kangoo, Kwid y Captur. Todavía no lo vimos en un auto. Que no sea cero no prueba una trampa: también cuenta si cambiaron el tablero.";
+                Sumar(f, "ecudocs", "uds");
+                return f;
+            }
+            if (p[0] == "kmfalla")
+            {
+                bool vw = p.Length > 1 && p[1] == "vw";
+                f.Titulo = "Km con los que quedó guardada una falla (19 06)"; f.Certeza = vw ? "probable" : "dudoso";
+                f.Porque = (vw ? "Las computadoras de Volkswagen, Audi, Seat y Skoda anotan los km y la fecha junto con cada falla. Lo dicen dos programas abiertos, y uno trae dos respuestas de una Touran de 2011 que tienen sentido. " : "La base de computadoras de Renault dice que anotan los km junto con cada falla. Todavía no lo vimos en un auto. ") + "La fecha sale del reloj del auto, que puede estar mal. Si la computadora vino de otro auto, puede traer fallas de ese otro.";
+                if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");
                 return f;
             }
             if (p[0] == "norma")

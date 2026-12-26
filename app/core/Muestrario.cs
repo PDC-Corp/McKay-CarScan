@@ -34,7 +34,7 @@ namespace McKayCarScan
                 foreach (var r in File.ReadAllLines(Path.Combine(Piezas.Carpeta, p[1] + ".txt")))
                 {
                     var q = r.Split(' ');
-                    if (q.Length == 8 && !x.Partes.Exists(delegate(ParteVista v) { return v.Id == q[0]; })) x.Partes.Add(new ParteVista { Id = q[0], Nombre = Nombre(x, q[0]) });
+                    if (q.Length >= 8 && !x.Partes.Exists(delegate(ParteVista v) { return v.Id == q[0]; })) x.Partes.Add(new ParteVista { Id = q[0], Nombre = Nombre(x, q[0]) });
                 }
                 lista.Add(x);
             }
@@ -51,7 +51,7 @@ namespace McKayCarScan
                 string c = Llano(b.ToString()); foreach (var p in pal) if (c.IndexOf(p, StringComparison.Ordinal) < 0) return false; return true;
             });
         }
-        static string Llano(string t)
+        public static string Llano(string t)
         {
             var b = new StringBuilder();
             foreach (char c in (t ?? "").Normalize(NormalizationForm.FormD)) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c));

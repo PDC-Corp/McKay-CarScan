@@ -16,7 +16,10 @@ namespace McKayCarScan
         public string Id { get; set; }
         public string Titulo { get; set; }
         public string Pie { get; set; }
+        public string Nota { get; set; }
+        public string Etiqueta { get { return "auto|" + Id; } }
         public ImageSource Foto { get { return Imagenes.Miniatura(Id); } }
+        public ImageSource Dentro { get { return AutoPorDentro.Chica(Id, "", "g"); } }      // al pasar el mouse
     }
 
     public class GrupoAutos
@@ -64,7 +67,7 @@ namespace McKayCarScan
         public static List<string> MarcasConImagen()
         {
             var h = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
-            foreach (var a in Imagenes.Todas) if (a.EsMarca.Length > 0) h.Add(a.EsMarca);
+            foreach (var a in Imagenes.Visibles) if (a.EsMarca.Length > 0) h.Add(a.EsMarca);
             return new List<string>(h);
         }
 
@@ -72,7 +75,7 @@ namespace McKayCarScan
         {
             var pal = Palabras(texto);
             var l = new List<AutoImagen>();
-            foreach (var a in Imagenes.Todas)
+            foreach (var a in Imagenes.Visibles)
                 if (a.EsMarca.Length > 0 && (string.IsNullOrEmpty(marca) || a.EsMarca == marca) && Tiene(Llano(a.EsMarca + " " + a.EsModelo + " " + a.EsAnios + " " + a.Modelo), pal)) l.Add(a);
             l.Sort(delegate(AutoImagen a, AutoImagen b)
             {
@@ -91,14 +94,22 @@ namespace McKayCarScan
             return r;
         }
 
-        // Modelos de la lista de la app que todavía no tienen ninguna imagen propia: muestran una silueta
+        // Todas seguidas, para la grilla: el nombre del auto y sus años
+        public static List<CartaAuto> Cartas(string texto, string marca)
+        {
+            var r = new List<CartaAuto>();
+            foreach (var g in Grupos(texto, marca)) foreach (var x in g.Autos) { var a = Imagenes.Buscar(x.Id); r.Add(new CartaAuto { Id = x.Id, Titulo = g.Titulo, Pie = a.EsDesde < 1900 ? "" : a.AniosTexto, Nota = a.EsNota.Length > 0 && a.EsDesde >= 1900 ? " · " + a.EsNota : a.EsNota }); }
+            return r;
+        }
+
+        // Modelos de la lista de la app que todavía no tienen ninguna imagen: muestran una silueta. Una versión de otro país cuenta: se muestra y se dice
         public static List<string> SinImagenPropia()
         {
             var r = new List<string>();
             foreach (var ma in Modelos.Marcas()) foreach (var mo in Modelos.ModelosDe(ma))
             {
                 bool hay = false;
-                foreach (var a in Imagenes.Todas) if (a.EsDesde >= 1900 && a.EsMarca == ma && a.EsModelo == mo) { hay = true; break; }
+                foreach (var a in Imagenes.Todas) if (a.EsMarca == ma && a.EsModelo == mo) { hay = true; break; }
                 if (!hay) r.Add(ma + " " + mo);
             }
             return r;

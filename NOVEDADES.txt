@@ -1,6 +1,8 @@
-0.14.0
-- Botón para actualizar la app, en Ajustes y créditos.
-- Al revisar un auto avisa si puede estar en una campaña de revisión de la marca.
-- Avisa si el modelo tiene mala fama, y hay una pantalla con toda la lista.
-- Cuenta los arranques del motor y prueba la batería al arrancar.
-- Muestra qué pieza falla, con su imagen.
+0.20.0
+- Nuevo: «Aprender con Claude». Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien.
+- Se ve en pantalla cada pregunta y qué contestó el auto, y se corta con un botón.
+- Solo lee: la app controla cada pregunta antes de mandarla. Nada que borre, escriba o mueva algo puede pasar por ahí.
+- Cuida la batería: se corta sola a los 30 minutos con el motor apagado, o si la tensión baja de 11,7 V.
+- Si no hay internet, trae listas de preguntas ya preparadas: conocer al auto, buscar los km en todas las computadoras y otras tres.
+- Si anotaste los km del tablero, busca ese número en todo lo que conteste el auto.
+- El número de chasis ahora se tapa en los archivos aunque aparezca en cualquier dato, no solo en el del chasis.

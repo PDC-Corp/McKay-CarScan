@@ -49,7 +49,7 @@ namespace McKayCarScan
             Ver("Virtus 2026 fuera",R("9BWDA6BZ8TX020000","","","","Nafta",""),"");
             Ver("Amarok 2017 sin combustible",R("8AWDB42H5HA000500","","","","Diésel",""),"vw-amarok-asientos vw-amarok-v6?2 amarok?");
             Ver("Amarok V6 elegida",R("8AWDB42H5HA000500","Volkswagen","Amarok","","Diésel","3.0 V6 TDI"),"vw-amarok-asientos vw-amarok-v6?2");
-            Ver("Ka 2019 sin modelo",R("9BFZH55L3K8211900","","","","Nafta",""),"ford-19c07-ka?1 ford-19s21?1");
+            Ver("Ka 2019 sin modelo",R("9BFZH55L3K8211900","","","","Nafta",""),"ford-19c07-ka?1 ford-19s21?1 correa-ka?");
             Ver("Ka 2019 elegido",R("9BFZH55L3K8211900","Ford","Ka","","Nafta","1.5 Dragon"),"ford-19c07-ka ford-19s21 correa-ka");
             Ver("Ka 2018 4 cil",R("9BFZH55L3J8000000","Ford","Ka","","Nafta","1.5 Sigma"),"");
             Ver("208 2021 1.6",R("8AD3CEC5XMG500000","Peugeot","208","2021","Nafta","1.6 VTi 16v (EC5)"),"");
@@ -63,14 +63,37 @@ namespace McKayCarScan
             Ver("Hilux 2016 sensores",R("8AJBA3CD5G1560100","","","","Diésel",""),"toyota-sensores");
             Ver("Hilux 2.5",R("8AJFZ29G506012345","Toyota","Hilux","2010","Diésel","2.5 D-4D (2KD-FTV)"),"takata-modelo-hilux?2");
             Ver("Focus nafta 2015",R("","Ford","Focus","2015","Nafta",""),"powershift?");
-            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"");
-            Ver("307 nafta",R("","Peugeot","307","2008","Nafta",""),"caja-4?");
+            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"direccion");
+            Ver("307 nafta",R("","Peugeot","307","2008","Nafta",""),"direccion caja-4?");
+            Ver("C4 1.6",R("","Citroën","C4","2010","Nafta","1.6 16v (TU5)"),"direccion");
+            Ver("C4 Lounge",R("","Citroën","C4 Lounge","2015","Nafta","1.6 VTi (EC5)"),"takata-modelo-citroenc4lounge?2");
+            Ver("DS 3 1.2",R("","DS","3","2018","Nafta","1.2 PureTech turbo (EB2DT)"),"takata-modelo-ds3?2 correa-ds");
+            Ver("DS 3 1.6",R("","DS","3","2018","Nafta","1.6 VTi (Prince)"),"takata-modelo-ds3?2");
+            Ver("DS 3 no sabe",R("","DS","3","2018","Nafta",""),"takata-modelo-ds3?2 correa-ds? thp?");
+            Ver("Mini 2008",R("","Mini","Cooper S","2008","Nafta",""),"mini");
+            Ver("Mini 2010 no sabe",R("","Mini","Cooper S","2010","Nafta",""),"mini?");
+            Ver("Mini 2012",R("","Mini","Cooper S","2012","Nafta",""),"");
             Ver("206",R("","Peugeot","206","2008","Nafta","1.4 8v (TU3)"),"eje-206");
             Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"caja-4? eje-206?");
             Ver("Berlingo diesel",R("","Citroën","Berlingo","2015","Diésel",""),"hdi");
             Ver("Ranger 2017 sin chasis",R("","Ford","Ranger","2017","Diésel","3.2 TDCi (Duratorq Puma)"),"ford-19s12?3 ranger-22");
-            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 correa-chevrolet?");
+            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-tracker-brazo-1518?2 gm-tracker-brazo-2020?2 gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 correa-chevrolet?");
             Ver("Corolla 2015",R("9BRBD3HE5F0250300","","","","Nafta",""),"takata-modelo-corolla?2");
+            Ver("Spin 2014",R("9BGJC7520EB150000","Chevrolet","Spin","","Nafta",""),"gm-agua-spin gm-bomba-spin");
+            Ver("Onix 2017",R("9BGKS48L0HG200000","Chevrolet","Onix","","Nafta",""),"gm-rele-onix");
+            Ver("Onix 2016 nada",R("9BGKS48L0GG200000","Chevrolet","Onix","","Nafta",""),"");
+            Ver("Stepway 2021 llave",R("8A15SRYEGML430000","Renault","Stepway","","Nafta",""),"renault-arranque-stepway");
+            Ver("Sandero 2021 fuera",R("8A15SRYE5ML470000","Renault","Sandero","","Nafta",""),"");
+            Ver("Duster 2018",R("93YHSR09EJJ200000","Renault","Duster","","Nafta",""),"renault-servofreno-duster");
+            Ver("Oroch 2019",R("93Y9SR5A3KJ700000","Renault","Oroch","","Nafta",""),"renault-airbag-oroch");
+            Ver("Captur 2017",R("93YRHAAA2HJ400000","","","","Nafta",""),"renault-capo-captur");
+            Ver("Kwid 2022",R("93YRBB003NJ500000","Renault","Kwid","","Nafta",""),"renault-kwid");
+            Ver("Golf 2016 resortes",R("3VWCP6AU5GM012345","Volkswagen","Golf","","Nafta",""),"vw-resortes-golf vw-16v?");
+            Ver("Tiida 2009",R("3N1BC1CD59K400000","","","","Nafta",""),"nissan-airbag-tiida");
+            Ver("Mondeo 2017 turbo",R("","Ford","Mondeo","2017","Nafta","2.0 EcoBoost (desde 2015)"),"ford-mondeo-mangueras?2 kuga");
+            Ver("Mondeo 2012 turbo",R("","Ford","Mondeo","2012","Nafta","2.0 EcoBoost"),"");
+            Ver("Voyage 2012",R("","Volkswagen","Voyage","2012","Nafta",""),"vw-takata-voyage?3 imotion?");
+            Ver("Versa 2021",R("","Nissan","Versa","2021","Nafta",""),"nissan-direccion-versa?2");
             Ver("Clio 2010 nada",R("","Renault","Clio","2010","Nafta",""),"");
             Ver("Nada",new Revision(),"");
             // Los dos límites de cada rango entran, y el número de al lado no
@@ -98,7 +121,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 35;
+            cuantos = 58;
             return mal;
         }
     }

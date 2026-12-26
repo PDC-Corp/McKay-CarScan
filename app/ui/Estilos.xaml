@@ -1,42 +1,63 @@
-﻿    <!-- Estilos tomados de McKay System (PDC): textos, tarjetas, botones, menú lateral, casillas, barras y listas -->
+﻿    <!-- Estilos: textos, secciones, botones, menú lateral, casillas, barras y listas. Todos los botones miden lo mismo: 36 de alto; los chicos llevan la letra más chica -->
     <Style x:Key="Ico" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="FontFamily" Value="{{ICONOS}}"/>
       <Setter Property="FontSize" Value="17"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="H1" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-      <Setter Property="FontSize" Value="27"/>
+      <Setter Property="FontFamily" Value="{{LETRAT}}"/>
+      <Setter Property="FontSize" Value="31"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LineHeight" Value="36"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Num" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{{LETRAT}}"/>
+      <Setter Property="FontSize" Value="24"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="15.5"/>
+      <Setter Property="FontSize" Value="17"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="Mute" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Etq" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- Tarjeta blanca con sombra suave (la sombra va aparte para que el texto quede nítido) -->
-    <SolidColorBrush x:Key="ChkOn" Color="{{ACC}}"/>
+    <SolidColorBrush x:Key="ChkOn" Color="{{BTN}}"/>
+    <!-- Cada parte de una pantalla va abierta, con una línea fina arriba -->
     <Style x:Key="Card" TargetType="ContentControl">
-      <Setter Property="Padding" Value="20,18"/>
+      <Setter Property="Padding" Value="0,18,0,0"/>
+      <Setter Property="Focusable" Value="False"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ContentControl">
-            <Grid>
-              <Border CornerRadius="16" Background="{{SRF}}" Padding="{TemplateBinding Padding}">
-                <ContentPresenter/>
-              </Border>
-            </Grid>
+            <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Los globitos que aparecen al pasar el mouse -->
+    <Style TargetType="ToolTip">
+      <Setter Property="FontFamily" Value="{{LETRA}}"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Foreground" Value="{{INK}}"/>
+      <Setter Property="MaxWidth" Value="380"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToolTip">
+            <Border Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="6" Padding="11,7">
+              <ContentPresenter><ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></ContentPresenter.Resources></ContentPresenter>
+            </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -44,54 +65,60 @@
 
     <!-- Botones -->
     <Style x:Key="Btn" TargetType="Button">
-      <Setter Property="Background" Value="{{SRF}}"/>
+      <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="BorderBrush" Value="{{BORD}}"/>
       <Setter Property="FontSize" Value="14.5"/>
       <Setter Property="FontWeight" Value="Medium"/>
-      <Setter Property="Height" Value="34"/>
-      <Setter Property="Padding" Value="14,0"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="t_bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{BTNH}}"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{TRACK}}"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="t_bd" Property="Opacity" Value="0.5"/></Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-    <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Height" Value="30"/>
-      <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Padding" Value="12,0"/>
-    </Style>
-    <Style x:Key="BtnAcc" TargetType="Button">
-      <Setter Property="Background" Value="{{ACC}}"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
-      <Setter Property="FontSize" Value="14.5"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Height" Value="34"/>
+      <Setter Property="Height" Value="36"/>
       <Setter Property="Padding" Value="16,0"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="t_bd" Background="{TemplateBinding Background}" BorderBrush="{{ACCH}}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+            <Border x:Name="t_bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{ACCH}}"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{ACCP}}"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="t_bd" Property="Opacity" Value="0.45"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{BTNH}}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{TRACK}}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="t_bd" Property="Opacity" Value="0.42"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- El mismo, para apoyar sobre el garage: con un fondo oscuro atrás -->
+    <Style x:Key="BtnG" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="Background" Value="#D90A1116"/>
+    </Style>
+    <Style x:Key="BtnSm" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Padding" Value="13,0"/>
+    </Style>
+    <Style x:Key="BtnAcc" TargetType="Button">
+      <Setter Property="Background" Value="{{BTN}}"/>
+      <Setter Property="Foreground" Value="{{BTNI}}"/>
+      <Setter Property="BorderBrush" Value="{{BTN}}"/>
+      <Setter Property="FontSize" Value="14.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="t_bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="#FFFFFF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{BTNP}}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bd" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="t_bd" Property="Opacity" Value="0.42"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -123,11 +150,12 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="t_bd" Background="Transparent">
+            <Grid Background="Transparent">
+              <Border x:Name="t_bd" Margin="-10,-7" CornerRadius="7" Background="Transparent"/>
               <ContentPresenter/>
-            </Border>
+            </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Opacity" Value="0.88"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{ROWH}}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -181,19 +209,14 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Grid Margin="0,0,0,1">
-              <Border x:Name="t_sh" CornerRadius="7" Background="{{SRF}}" Visibility="Collapsed">
-                <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="1" Direction="270" Opacity="0.10" Color="{{SHD}}"/></Border.Effect>
-              </Border>
-              <Border x:Name="t_bd" Background="Transparent" CornerRadius="7" Height="27" Padding="10,0">
-                <ContentPresenter VerticalAlignment="Center"/>
-              </Border>
-            </Grid>
+            <Border x:Name="t_bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" Height="32" Padding="10.5,0,8.5,0" Margin="0,0,0,1">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bd" Property="Background" Value="{{HOV}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_bd" Property="Background" Value="{{SRF}}"/>
-                <Setter TargetName="t_sh" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="t_bd" Property="Background" Value="{{NAVP}}"/>
+                <Setter TargetName="t_bd" Property="BorderBrush" Value="{{BTN}}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="Foreground" Value="{{INK}}"/>
               </Trigger>
@@ -214,7 +237,7 @@
             <StackPanel Orientation="Horizontal" Background="Transparent">
               <Grid Width="18" Height="18" VerticalAlignment="Center">
                 <Border x:Name="t_box" CornerRadius="5" Background="{{SRF}}" BorderBrush="{{CHK}}" BorderThickness="1"/>
-                <Path x:Name="t_mark" Data="M4.2,9.2 L7.5,12.3 L13.8,5.6" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
+                <Path x:Name="t_mark" Data="M4.2,9.2 L7.5,12.3 L13.8,5.6" Stroke="{{BTNI}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
               </Grid>
               <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
@@ -242,15 +265,15 @@
             <StackPanel Orientation="Horizontal" Background="Transparent">
               <Grid Width="18" Height="18" VerticalAlignment="Center">
                 <Ellipse x:Name="t_ring" Fill="{{SRF}}" Stroke="{{CHK}}" StrokeThickness="1"/>
-                <Ellipse x:Name="t_dot" Width="8" Height="8" Fill="#FFFFFF" Visibility="Collapsed"/>
+                <Ellipse x:Name="t_dot" Width="8" Height="8" Fill="{{BTNI}}" Visibility="Collapsed"/>
               </Grid>
               <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_ring" Property="Stroke" Value="{{ACC}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_ring" Property="Fill" Value="{{ACC}}"/>
-                <Setter TargetName="t_ring" Property="Stroke" Value="{{ACC}}"/>
+                <Setter TargetName="t_ring" Property="Fill" Value="{{BTN}}"/>
+                <Setter TargetName="t_ring" Property="Stroke" Value="{{BTN}}"/>
                 <Setter TargetName="t_dot" Property="Visibility" Value="Visible"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
@@ -261,16 +284,16 @@
     </Style>
 
     <Style TargetType="ProgressBar">
-      <Setter Property="Height" Value="6"/>
-      <Setter Property="Foreground" Value="{{ACC}}"/>
+      <Setter Property="Height" Value="4"/>
+      <Setter Property="Foreground" Value="{{LEE}}"/>
       <Setter Property="Background" Value="{{TRACK}}"/>
       <Setter Property="Maximum" Value="100"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ProgressBar">
             <Grid>
-              <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3"/>
-              <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left"/>
+              <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2"/>
+              <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2" HorizontalAlignment="Left"/>
             </Grid>
           </ControlTemplate>
         </Setter.Value>
@@ -278,6 +301,20 @@
     </Style>
 
     <!-- Barras de desplazamiento finas -->
+    <!-- La barra va encima del borde: al aparecer no corre lo que está escrito -->
+    <Style TargetType="ScrollViewer">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollViewer">
+            <Grid Background="{TemplateBinding Background}">
+              <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" CanHorizontallyScroll="False" CanVerticallyScroll="False"/>
+              <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Cursor="Arrow" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+              <ScrollBar x:Name="PART_HorizontalScrollBar" Orientation="Horizontal" VerticalAlignment="Bottom" Cursor="Arrow" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}" Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="10"/>
       <Setter Property="MinWidth" Value="10"/>
@@ -285,6 +322,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="ScrollBar">
             <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="2">
+              <Track.Resources><s:Double xmlns:s="clr-namespace:System;assembly=mscorlib" x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">80</s:Double></Track.Resources>
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
@@ -329,7 +367,45 @@
     </Style>
 
     <!-- Listas con filas redondeadas -->
-    <!-- Pestañas (Imágenes / Listado de ARCA) -->
+    <!-- Dos opciones juntas en una sola cajita (Foto / Por dentro) -->
+    <Style x:Key="Seg" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{{MUTE}}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="4" Height="28" Padding="12,0"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{{INK}}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/><Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{INK}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Una opción de una lista al costado (los grupos de piezas) -->
+    <Style x:Key="Grupo" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{{INK2}}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" MinHeight="34" Padding="11,4" Margin="0,0,0,2"><ContentPresenter VerticalAlignment="Center"/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{HOV}}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/><Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/><Setter Property="Foreground" Value="{{INK}}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Pestañas: miden lo mismo que los botones -->
     <Style x:Key="Tab" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{{INK2}}"/>
       <Setter Property="FontSize" Value="14"/>
@@ -337,17 +413,18 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="t_bg" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="9" Padding="14,7">
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="6" Height="36" Padding="15,0">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{ROWH}}"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{BTNH}}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_bg" Property="Background" Value="{{ACCT}}"/>
-                <Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACC}}"/>
+                <Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/>
+                <Setter TargetName="t_bg" Property="BorderBrush" Value="{{BTN}}"/>
                 <Setter Property="Foreground" Value="{{INK}}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACCH}}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -364,10 +441,10 @@
         <Setter.Value>
           <ControlTemplate TargetType="DataGridColumnHeader">
             <Grid>
-              <Border x:Name="t_h" Background="{{CHIP}}" BorderBrush="{{LINE}}" BorderThickness="0,0,1,1" Padding="10,8">
+              <Border x:Name="t_h" Background="{{SUR}}" BorderBrush="{{LINE}}" BorderThickness="0,1,0,1" Padding="12,9">
                 <StackPanel Orientation="Horizontal">
                   <ContentPresenter VerticalAlignment="Center"/>
-                  <TextBlock x:Name="t_f" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{{ACCH}}"/>
+                  <TextBlock x:Name="t_f" FontFamily="{{ICONOS}}" FontSize="9" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{{ACCH}}"/>
                 </StackPanel>
               </Border>
               <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE">
@@ -391,7 +468,7 @@
       <Setter Property="HeadersVisibility" Value="Column"/>
       <Setter Property="SelectionMode" Value="Extended"/>
       <Setter Property="SelectionUnit" Value="FullRow"/>
-      <Setter Property="GridLinesVisibility" Value="All"/>
+      <Setter Property="GridLinesVisibility" Value="Horizontal"/>
       <Setter Property="HorizontalGridLinesBrush" Value="{{LINE}}"/>
       <Setter Property="VerticalGridLinesBrush" Value="{{LINE}}"/>
       <Setter Property="Background" Value="Transparent"/>
@@ -399,7 +476,7 @@
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="FontSize" Value="13.5"/>
-      <Setter Property="RowHeight" Value="30"/>
+      <Setter Property="RowHeight" Value="32"/>
       <Setter Property="EnableRowVirtualization" Value="True"/>
       <Setter Property="ColumnHeaderStyle" Value="{StaticResource PlanillaTitulo}"/>
       <Setter Property="CellStyle">
@@ -428,6 +505,41 @@
       </Setter>
     </Style>
 
+    <!-- Pantalla sin nada para mostrar: el auto, qué pasa (Tag) y qué se puede hacer (lo de adentro) -->
+    <Style x:Key="Vacio" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="MaxWidth" Value="470"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel>
+              <Image Source="{DynamicResource LogoVacio}" Width="210" Stretch="Uniform" Opacity="0.9" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,18,0,0"/>
+              <ContentPresenter Margin="0,6,0,0"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Lo mismo sobre el garage: a la izquierda y sin dibujo, que ya está el fondo -->
+    <Style x:Key="VacioGarage" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="MaxWidth" Value="340"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel>
+              <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <ContentPresenter Margin="0,5,0,0"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Lista" TargetType="ListBox">
       <Setter Property="Foreground" Value="{{INK}}"/>
       <Setter Property="Background" Value="Transparent"/>
@@ -445,14 +557,13 @@
             <Setter Property="Template">
               <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                  <Border x:Name="t_row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Margin="6,1" Padding="10,6">
+                  <Border x:Name="t_row" Background="Transparent" BorderThickness="0" CornerRadius="6" Margin="0,1" Padding="10,7">
                     <ContentPresenter/>
                   </Border>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_row" Property="Background" Value="{{ROWH}}"/></Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                      <Setter TargetName="t_row" Property="Background" Value="{{ACCT}}"/>
-                      <Setter TargetName="t_row" Property="BorderBrush" Value="{{ACCB}}"/>
+                      <Setter TargetName="t_row" Property="Background" Value="{{SEL}}"/>
                     </Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>

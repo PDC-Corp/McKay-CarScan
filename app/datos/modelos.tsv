@@ -1,4 +1,5 @@
 # McKay CarScan - cómo leer el modelo en el VIN. Se evalúa en orden: las filas más específicas van primero.
+# Las de «recall» y las de las marcas salen de avisos oficiales: el principio del chasis alcanza para saber el modelo, y los años confirmados son los del aviso.
 # Fuentes: VINs reales de catálogos (partsouq), recalls (argentina.gob.ar, autoo.com.br), clubvw.org.au. "probable" = a confirmar.
 # wmi	posiciones	valor	marca	modelo	carroceria	anios	confianza	fuente_url
 8AJ	6-8	59G	Toyota	SW4	suv	2005-2015	confirmado	https://partsouq.com/en/catalog/toyota/search/8AJYZ59G803067934
@@ -18,14 +19,655 @@ AHT	7-8	CC	Toyota	Hilux	pickup	2016-2026	probable	https://partsouq.com/catalog/t
 9BR	4,5-8	K,B3F3	Toyota	Yaris	hatchback	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRKB3F32N8158617
 9BR	4,5-8	B,B3F3	Toyota	Yaris	sedan	2018-2026	confirmado	https://partsouq.com/en/catalog/toyota/search/9BRBB3F34S8310719
 8AF	4-5	BR	Ford	Ranger	pickup	2024-2027	confirmado	https://www.autoo.com.br/ford-faz-recall-da-ranger-2027-por-possivel-falha-nos-freios-veja-unidades-envolvidas/
+9BW	4-8	DB45U	Volkswagen	Voyage	sedan	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	LB45U	Volkswagen	Saveiro	pickupchica	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	AB45U	Volkswagen	Gol Trend	hatchback	2012-2016	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,7-8	D,5U	Volkswagen	Voyage	sedan	2009-2023	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,7-8	L,5U	Volkswagen	Saveiro	pickupchica	2010-2026	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4-8	AB45Z	Volkswagen	Fox	hatchback	2012-2016	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4-8	PB45Z	Volkswagen	Suran		2012-2015	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4,7-8	P,5Z	Volkswagen	Suran		2006-2019	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+9BW	4,6-8	A,5BZ	Volkswagen	Polo	hatchback	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
+9BW	4-8	CH6CH	Volkswagen	Nivus	suv	2026-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,7-8	C,CH	Volkswagen	Nivus	suv	2020-2026	probable	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4-8	BH6BF	Volkswagen	T-Cross	suv	2026-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,7-8	B,BF	Volkswagen	T-Cross	suv	2019-2026	probable	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+9BW	4,6-8	D,6BZ	Volkswagen	Virtus	sedan	2023-2026	confirmado	https://www.infobae.com/economia/2026/12/02/volkswagen-argentina-llama-a-revision-a-mas-de-27-mil-vehiculos-por-una-falla-que-modelos-estan-involucrados/
+8AW	4,7-8	D,2H	Volkswagen	Amarok	pickup	2016-2024	confirmado	https://www.argentina.gob.ar/noticias/alerta-propietarios-de-autos-volkswagen-amarok-y-mercedes-benz-clase
+3VW	6-8	6AU	Volkswagen	Golf	hatchback	2015-2019	confirmado	https://www.argentina.gob.ar/node/161621
+3VV	6-8	65N	Volkswagen	Tiguan	suv	2018-2019	confirmado	https://www.argentina.gob.ar/node/161621
+3VW	6-8	6BU	Volkswagen	Vento	sedan	2018-2019	confirmado	https://www.argentina.gob.ar/node/161621
+8AW	4-8	BJ6B2	Volkswagen	Taos	suv	2024-2024	confirmado	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+8AW	4,7-8	B,B2	Volkswagen	Taos	suv	2021-2026	probable	https://www.volkswagen.com.ar/es/postventa/informacion-cliente/volkswagen-recall.html
+93Y	4-6	HSR	Renault	Duster	suv	2017-2020	confirmado	https://www.renault.com.ar/recall.html
+9FB	4-6	HSR	Renault	Duster	suv	2017-2020	confirmado	https://www.renault.com.ar/recall.html
+9FB	4-6	HJD	Renault	Duster	suv	2024-2024	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	9SR	Renault	Oroch	pickupchica	2017-2023	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	RBB	Renault	Kwid	hatchback	2021-2022	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	4SR	Renault	Logan	sedan	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-6	4SR	Renault	Logan	sedan	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	4SR	Renault	Logan	sedan	2014-2026	probable	https://www.renault.com.ar/recall.html
+93Y	4-6	4SR	Renault	Logan	sedan	2014-2026	probable	https://www.renault.com.ar/recall.html
+8A1	4-9	5SRYE5	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRXDY	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRYE5	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRHA7	Renault	Sandero	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-9	5SRYEG	Renault	Stepway	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+93Y	4-9	5SRXDX	Renault	Stepway	hatchback	2020-2021	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	8SR	Renault	Kangoo	utilitario	2020-2020	confirmado	https://www.renault.com.ar/recall.html
+8A1	4-6	0SR	Renault	Kangoo	utilitario	2020-2020	confirmado	https://www.renault.com.ar/recall.html
+936	4-8	CLYFZ	Peugeot	208	hatchback	2014-2018	confirmado	auto real leído con la app el 24/12/2026: 208 de 2016, 1.5 nafta
 9BW	4-8	AL5BZ	Volkswagen	Polo	hatchback	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
 9BW	4-8	DL5BZ	Volkswagen	Virtus	sedan	2018-2026	confirmado	https://www.argentina.gob.ar/node/146366
 WV1	7-8	2H	Volkswagen	Amarok	pickup	2010-2022	confirmado	https://carsbat.com/en/detail/wv1zzz2hzkh008000-5cl7iu/
 8AW	7-8	2H	Volkswagen	Amarok	pickup	2010-2026	probable	https://clubvw.org.au/vwvin
 9BW	7-8	5Z	Volkswagen	Fox	hatchback	2004-2021	probable	https://clubvw.org.au/vwvin
-9BW	7-8	5U	Volkswagen	Gol Trend	hatchback	2008-2023	probable	sin fuente verificada (conocimiento previo)
+9BW	4,7-8	A,5U	Volkswagen	Gol Trend	hatchback	2008-2023	probable	sin fuente verificada (conocimiento previo)
 8AW	7-8	6K	Volkswagen	Polo Classic	sedan	1996-2009	probable	https://clubvw.org.au/vwvin
 3VW	7-8	1K	Volkswagen	Vento	sedan	2006-2010	probable	https://clubvw.org.au/vwvin
 3VW	7-8	16	Volkswagen	Vento	sedan	2011-2018	probable	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/Volkswagen/VIN_Codes
 9BW	7-8	C1	Volkswagen	T-Cross	suv	2019-2026	probable	https://clubvw.org.au/vwvin
 8AW	7-8	CL	Volkswagen	Taos	suv	2021-2026	probable	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/Volkswagen/VIN_Codes
+936	4-5	CL	Peugeot	208	hatchback	2013-2020	probable	https://produto.mercadolivre.com.br/MLB-2623809197-caixa-filtro-ar-peugeot-208-15-16-16v-2013-a-2018-_JM
+# --- De acá para abajo: herramientas/autos/chasis.py. Todo probable: la app pregunta «¿es este?»
+8A1	4-5	BB	Renault	Clio	hatchback	2001-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	CB	Renault	Clio	hatchback	2001-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	LB	Renault	Clio	hatchback	2001-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	FC	Renault	Kangoo	utilitario	1999-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	KC	Renault	Kangoo	utilitario	1999-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	LZ	Renault	Fluence	sedan	2010-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	BA	Renault	Mégane	hatchback	1997-2009	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-5	LA	Renault	Mégane	hatchback	1997-2009	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-5	LM	Renault	Mégane	sedan	2006-2011	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-6	LSR	Renault	Logan	sedan	2007-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-6	BSR	Renault	Sandero	hatchback	2008-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-6	5SR	Renault	Sandero	hatchback	2014-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8A1	4-6	5SR	Renault	Sandero	hatchback	2014-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-6	HSR	Renault	Duster	suv	2011-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9FB	4-6	HSR	Renault	Duster	suv	2011-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93Y	4-6	9SR	Renault	Oroch	pickupchica	2015-2026	probable	https://www.renault.com.ar/recall.html
+93Y	4-6	RBB	Renault	Kwid	hatchback	2017-2026	probable	https://www.renault.com.ar/recall.html
+93Y	4-6	MAF	Renault	Master	utilitario	2013-2026	probable	https://www.stj.jus.br
+93Y	4-6	HJD	Renault	Duster	suv	2021-2026	probable	https://www.stj.jus.br
+8A1	4-5	JA	Renault	Scénic	hatchback	1999-2011	probable	https://www.stj.jus.br
+93Y	4-5	JA	Renault	Scénic	hatchback	1999-2011	probable	https://www.stj.jus.br
+93Y	4-6	RHA	Renault	Captur	suv	2017-2024	probable	https://www.renault.com.ar/recall.html
+8A1	4-6	8SR	Renault	Kangoo	utilitario	2018-2026	probable	https://www.renault.com.ar/recall.html
+8A1	4-6	0SR	Renault	Kangoo	utilitario	2018-2026	probable	https://www.renault.com.ar/recall.html
+8AD	4-5	2A	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2A	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	2C	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2C	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	2E	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2E	Peugeot	206	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	2C	Peugeot	206	hatchback	1999-2006	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	2L	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2L	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	2M	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2M	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	2N	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	2N	Peugeot	207	hatchback	2008-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4	3	Peugeot	307	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	3C	Peugeot	307	hatchback	2001-2008	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	4C	Peugeot	308	hatchback	2012-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	4C	Peugeot	308	hatchback	2008-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	4D	Peugeot	408	sedan	2010-2022	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AE	4	5	Peugeot	Partner	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AE	4	G	Peugeot	Partner	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AD	4-5	GJ	Peugeot	Partner	utilitario	2003-2026	probable	https://www.argentina.gob.ar/bienesdelestado/ventas-bienes-muebles/subasta-publica-392-0022-spu25
+8AD	4-5	5F	Peugeot	Partner	utilitario	2003-2026	probable	https://www.argentina.gob.ar/bienesdelestado/ventas-bienes-muebles/subasta-publica-392-0022-spu25
+936	4-6	232	Peugeot	Boxer	utilitario	2001-2010	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	8D	Peugeot	508	sedan	2011-2019	probable	https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-DIS-MEFGC-DGGFA-23-18-ANX.pdf
+VF3	4-5	0U	Peugeot	3008	suv	2010-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	XS	Peugeot	Expert	utilitario	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF3	4-5	XD	Peugeot	Expert	utilitario	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+936	4-5	CM	Peugeot	2008	suv	2015-2024	probable	https://www.stj.jus.br
+8AD	4-5	UW	Peugeot	208	hatchback	2020-2026	probable	https://www.stj.jus.br
+8BC	4-5	LC	Citroën	C4	hatchback	2007-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8BC	4-5	LD	Citroën	C4	hatchback	2007-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+935	4-5	SL	Citroën	C3	hatchback	2003-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+935	4-5	FL	Citroën	C3	hatchback	2003-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+935	4-5	FC	Citroën	C3	hatchback	2003-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+935	4-5	SU	Citroën	C3 Aircross	suv	2010-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+935	4-5	CH	Citroën	Xsara Picasso	hatchback	2001-2013	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8BC	4-5	MB	Citroën	Berlingo	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8BC	4-5	MF	Citroën	Berlingo	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8BC	4-5	GC	Citroën	Berlingo	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8BC	4-5	GJ	Citroën	Berlingo	utilitario	1999-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+VF7	4-5	SA	DS	3	hatchback	2010-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	372	Fiat	Siena	sedan	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	372	Fiat	Siena	sedan	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	197	Fiat	Siena	sedan	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	197	Fiat	Siena	sedan	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	172	Fiat	Siena	sedan	2000-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	172	Fiat	Siena	sedan	2000-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-9	178678	Fiat	Siena	sedan	2000-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	171	Fiat	Palio	hatchback	1997-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	171	Fiat	Palio	hatchback	1997-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	178	Fiat	Palio	hatchback	1997-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	178	Fiat	Palio	hatchback	1997-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AP	4-6	196	Fiat	Palio	hatchback	2011-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	196	Fiat	Palio	hatchback	2011-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	173	Fiat	Palio	rural	1998-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	135	Fiat	Idea	hatchback	2005-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	195	Fiat	Uno	hatchback	1993-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	158	Fiat	Uno	hatchback	1993-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	278	Fiat	Strada	pickupchica	1999-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	578	Fiat	Strada	pickupchica	1999-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	255	Fiat	Fiorino	utilitario	1996-2026	probable	https://www.stj.jus.br
+9BD	4-6	265	Fiat	Fiorino	utilitario	1996-2026	probable	https://www.stj.jus.br
+9BD	4-6	192	Fiat	Stilo	hatchback	2002-2012	probable	https://www.stj.jus.br
+9BD	4-6	198	Fiat	Bravo	hatchback	2010-2017	probable	https://www.stj.jus.br
+9BD	4-6	110	Fiat	Linea	sedan	2008-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	118	Fiat	Punto	hatchback	2007-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93W	4-6	244	Fiat	Ducato	utilitario	2000-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93W	4-6	245	Fiat	Ducato	utilitario	2000-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93W	4-6	231	Fiat	Ducato	utilitario	2000-2017	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+ZFA	4-6	230	Fiat	Ducato	utilitario	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+ZFA	4-6	244	Fiat	Ducato	utilitario	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+ZFA	4-6	250	Fiat	Ducato	utilitario	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BD	4-6	341	Fiat	Mobi	hatchback	2016-2026	probable	https://www.stj.jus.br
+9BD	4-6	358	Fiat	Argo	hatchback	2017-2026	probable	https://www.stj.jus.br
+8AP	4-5	35	Fiat	Cronos	sedan	2018-2026	probable	https://www.stj.jus.br
+9BD	4-6	363	Fiat	Pulse	suv	2021-2026	probable	https://www.stj.jus.br
+9BD	4-6	376	Fiat	Fastback	suv	2022-2026	probable	https://www.stj.jus.br
+9BD	4-6	281	Fiat	Strada	pickupchica	2020-2026	probable	https://www.stj.jus.br
+988	4-6	226	Fiat	Toro	pickup	2016-2026	probable	https://www.stj.jus.br
+3C3	5-6	FF	Fiat	500	hatchback	2011-2019	probable	https://vpic.nhtsa.dot.gov/
+ZFB	5-6	FX	Fiat	500X	suv	2016-2023	probable	https://vpic.nhtsa.dot.gov/
+ZFB	5-6	FY	Fiat	500X	suv	2016-2023	probable	https://vpic.nhtsa.dot.gov/
+ZFB	5-6	F3	Fiat	500X	suv	2016-2023	probable	https://vpic.nhtsa.dot.gov/
+988	4-6	611	Jeep	Renegade	suv	2015-2026	probable	https://www.stj.jus.br
+988	4-6	675	Jeep	Compass	suv	2016-2026	probable	https://www.stj.jus.br
+1C4	5-6	JE	Jeep	Grand Cherokee	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+1C4	5-6	JF	Jeep	Grand Cherokee	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+1C4	5-6	JW	Jeep	Wrangler	suv	2012-2026	probable	https://vpic.nhtsa.dot.gov/
+1C4	5-6	JX	Jeep	Wrangler	suv	2012-2026	probable	https://vpic.nhtsa.dot.gov/
+1C4	5-6	JL	Jeep	Cherokee	suv	2014-2023	probable	https://vpic.nhtsa.dot.gov/
+1C4	5-6	JM	Jeep	Cherokee	suv	2014-2023	probable	https://vpic.nhtsa.dot.gov/
+1C6	5-6	JT	Jeep	Gladiator	pickup	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+3D4	5	G	Dodge	Journey	suv	2009-2011	probable	https://vpic.nhtsa.dot.gov/
+3D4	5	H	Dodge	Journey	suv	2009-2011	probable	https://vpic.nhtsa.dot.gov/
+3D4	5	5	Dodge	Journey	suv	2009-2011	probable	https://vpic.nhtsa.dot.gov/
+3C4	5-6	DC	Dodge	Journey	suv	2012-2020	probable	https://vpic.nhtsa.dot.gov/
+3C4	5-6	DD	Dodge	Journey	suv	2012-2020	probable	https://vpic.nhtsa.dot.gov/
+1C6	5-6	R7	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3C6	5-6	R7	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+1C6	5-6	RE	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3C6	5-6	RE	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+1C6	5-6	RF	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3C6	5-6	RF	Ram	1500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3C6	5-6	R4	Ram	2500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3C6	5-6	R5	Ram	2500	pickup	2013-2026	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4A	Ford	Fiesta	sedan	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4B	Ford	Fiesta	sedan	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4C	Ford	Fiesta	sedan	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4D	Ford	Fiesta	sedan	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4E	Ford	Fiesta	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4F	Ford	Fiesta	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4G	Ford	Fiesta	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+3FA	5-7	P4T	Ford	Fiesta	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+9BF	4-5	ZF	Ford	Fiesta	hatchback	1999-2019	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-5	ZD	Ford	Fiesta	hatchback	1999-2019	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-5	ZE	Ford	EcoSport	suv	2003-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-5	ZB	Ford	EcoSport	suv	2003-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-5	ZC	Ford	Courier	pickupchica	1998-2013	probable	https://www.stj.jus.br
+9BF	4-5	ZK	Ford	Ka	hatchback	2008-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-5	ZH	Ford	Ka	hatchback	2008-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-6	BSZ	Ford	Ka	hatchback	1997-2007	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-6	NEZ	Ford	Ka	hatchback	1997-2007	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-6	BLZ	Ford	Ka	hatchback	1997-2007	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AF	5-7	ZZF	Ford	Focus	hatchback	1999-2019	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AF	5	R	Ford	Ranger	pickup	1998-2023	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AF	4-6	ETN	Ford	F-100	pickup	1998-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-6	ETN	Ford	F-100	pickup	1998-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AF	4-6	E2U	Ford	F-100	pickup	1998-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BF	4-6	E2U	Ford	F-100	pickup	1998-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WF0	5-8	PXGB	Ford	Mondeo	sedan	2007-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WF0	5-8	XXBD	Ford	Transit	utilitario	2007-2014	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+3FM	4-6	CR9	Ford	Bronco Sport	suv	2021-2026	probable	https://vpic.nhtsa.dot.gov/
+3FT	4-6	TW8	Ford	Maverick	pickup	2022-2026	probable	https://vpic.nhtsa.dot.gov/
+1FT	5-6	W1	Ford	F-150	pickup	2009-2026	probable	https://vpic.nhtsa.dot.gov/
+1FT	5-6	X1	Ford	F-150	pickup	2009-2026	probable	https://vpic.nhtsa.dot.gov/
+1FT	5-6	F1	Ford	F-150	pickup	2009-2026	probable	https://vpic.nhtsa.dot.gov/
+1FA	5-6	P8	Ford	Mustang	coupe	2010-2026	probable	https://vpic.nhtsa.dot.gov/
+1ZV	5-6	P8	Ford	Mustang	coupe	2010-2026	probable	https://vpic.nhtsa.dot.gov/
+9BG	4,6-7	K,48	Chevrolet	Onix	hatchback	2013-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	K,69	Chevrolet	Prisma	sedan	2013-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	E,48	Chevrolet	Onix	hatchback	2020-2026	probable	https://www.stj.jus.br
+9BG	4,6-7	E,69	Chevrolet	Onix Plus	sedan	2020-2026	probable	https://www.stj.jus.br
+9BG	4,6-7	E,76	Chevrolet	Tracker	suv	2020-2026	probable	https://www.stj.jus.br
+9BG	4,6-7	J,75	Chevrolet	Spin	suv	2012-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	J,69	Chevrolet	Cobalt	sedan	2012-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	C,48	Chevrolet	Agile	hatchback	2009-2017	probable	https://www.stj.jus.br
+9BG	4,6-7	C,80	Chevrolet	Montana	pickupchica	2010-2021	probable	https://www.stj.jus.br
+9BG	4,6-7	X,75	Chevrolet	Meriva	hatchback	2002-2013	probable	https://www.stj.jus.br
+8AG	4,6-7	X,75	Chevrolet	Meriva	hatchback	2002-2013	probable	https://www.stj.jus.br
+9BG	4,6-7	X,80	Chevrolet	Montana	pickupchica	2003-2010	probable	https://www.stj.jus.br
+8AG	4,6-7	X,68	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	X,68	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	X,19	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	X,19	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	X,69	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	X,69	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	X,08	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	X,08	Chevrolet	Corsa	hatchback	2002-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	S,19	Chevrolet	Classic	sedan	2010-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	S,19	Chevrolet	Classic	sedan	2010-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4	S	Chevrolet	Corsa	hatchback	1996-2010	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4	S	Chevrolet	Corsa	hatchback	1996-2010	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	R,48	Chevrolet	Celta	hatchback	2010-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	R,08	Suzuki	Fun	hatchback	2002-2010	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	T,48	Chevrolet	Astra	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	T,69	Chevrolet	Astra	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	T,08	Chevrolet	Astra	hatchback	1999-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	A,69	Chevrolet	Vectra	sedan	2006-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4,6-7	A,48	Chevrolet	Vectra	hatchback	2007-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4-6	148	Chevrolet	S10	pickup	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4-6	138	Chevrolet	S10	pickup	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4-6	124	Chevrolet	S10	pickup	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4-6	144	Chevrolet	S10	pickup	1996-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BG	4-6	116	Chevrolet	Blazer	suv	1996-2011	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+KL1	4	P	Chevrolet	Cruze	sedan	2010-2016	probable	https://vpic.nhtsa.dot.gov/
+8AG	4,6-7	B,68	Chevrolet	Cruze	hatchback	2016-2023	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AG	4,6-7	B,69	Chevrolet	Cruze	sedan	2016-2023	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+3GN	5-6	J8	Chevrolet	Tracker	suv	2013-2020	probable	https://vpic.nhtsa.dot.gov/
+KL7	5-6	J8	Chevrolet	Tracker	suv	2013-2020	probable	https://vpic.nhtsa.dot.gov/
+3G1	4	T	Chevrolet	Aveo	sedan	2005-2017	probable	https://vpic.nhtsa.dot.gov/
+KL1	4	T	Chevrolet	Aveo	sedan	2005-2017	probable	https://vpic.nhtsa.dot.gov/
+3G1	4	J	Chevrolet	Sonic	hatchback	2012-2017	probable	https://vpic.nhtsa.dot.gov/
+KL1	4	J	Chevrolet	Sonic	hatchback	2012-2017	probable	https://vpic.nhtsa.dot.gov/
+KL1	4	M	Chevrolet	Spark	hatchback	2006-2018	probable	https://vpic.nhtsa.dot.gov/
+KL8	4	C	Chevrolet	Spark	hatchback	2013-2022	probable	https://vpic.nhtsa.dot.gov/
+3GN	5	L	Chevrolet	Captiva	suv	2010-2018	probable	https://vpic.nhtsa.dot.gov/
+3GN	5	X	Chevrolet	Equinox	suv	2018-2024	probable	https://vpic.nhtsa.dot.gov/
+2GN	5	X	Chevrolet	Equinox	suv	2018-2024	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	GM	Honda	City	sedan	2009-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8C3	4-5	GM	Honda	City	sedan	2009-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+MRH	4-5	GM	Honda	City	sedan	2009-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+93H	4-5	GD	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+3HG	4-5	GD	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+JHM	4-5	GD	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+8C3	4-5	GD	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	GE	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+3HG	4-5	GE	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+JHM	4-5	GE	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+8C3	4-5	GE	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	GK	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+3HG	4-5	GK	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+JHM	4-5	GK	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+8C3	4-5	GK	Honda	Fit	hatchback	2003-2021	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	ES	Honda	Civic	sedan	2001-2006	probable	https://www.stj.jus.br
+93H	4-5	FA	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+3HG	4-5	FA	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+JHM	4-5	FA	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+19X	4-5	FA	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+2HG	4-5	FA	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+93H	4-5	FB	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+3HG	4-5	FB	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+JHM	4-5	FB	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+19X	4-5	FB	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+2HG	4-5	FB	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+93H	4-5	FC	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+3HG	4-5	FC	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+JHM	4-5	FC	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+19X	4-5	FC	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+2HG	4-5	FC	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+93H	4-5	FE	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+3HG	4-5	FE	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+JHM	4-5	FE	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+19X	4-5	FE	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+2HG	4-5	FE	Honda	Civic	sedan	2006-2026	probable	https://www.stj.jus.br
+93H	4-5	RU	Honda	HR-V	suv	2015-2022	probable	https://vpic.nhtsa.dot.gov/
+8C3	4-5	RU	Honda	HR-V	suv	2015-2022	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RU	Honda	HR-V	suv	2015-2022	probable	https://vpic.nhtsa.dot.gov/
+3HG	4-5	RU	Honda	HR-V	suv	2015-2022	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RV	Honda	HR-V	suv	2022-2026	probable	https://www.stj.jus.br
+93H	4-5	GN	Honda	City	sedan	2021-2026	probable	https://www.stj.jus.br
+3CZ	4-5	RZ	Honda	ZR-V	suv	2023-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RD	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RE	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RM	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RW	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RT	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+3CZ	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+JHL	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+2HK	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5J6	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+7FA	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+5FN	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+93H	4-5	RS	Honda	CR-V	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+1HG	4	C	Honda	Accord	sedan	2001-2020	probable	https://vpic.nhtsa.dot.gov/
+JHM	4	C	Honda	Accord	sedan	2001-2020	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	N7	Nissan	Versa	sedan	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	N8	Nissan	Versa	sedan	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	C1	Nissan	Tiida	hatchback	2007-2015	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	P5	Nissan	Kicks	suv	2017-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	B6	Nissan	Sentra	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	B7	Nissan	Sentra	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	B8	Nissan	Sentra	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	E2	Nissan	Note	hatchback	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+3N1	5-6	K3	Nissan	March	hatchback	2011-2021	probable	https://vpic.nhtsa.dot.gov/
+94D	7-9	K13	Nissan	March	hatchback	2011-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+94D	7-9	N17	Nissan	Versa	sedan	2015-2021	probable	https://www.stj.jus.br
+94D	7-9	P15	Nissan	Kicks	suv	2017-2026	probable	https://www.stj.jus.br
+MNT	7-9	D40	Nissan	Frontier	pickup	2005-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+94D	7-9	D40	Nissan	Frontier	pickup	2005-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+3N6	7-9	D40	Nissan	Frontier	pickup	2005-2016	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AN	5-6	D3	Nissan	Frontier	pickup	2016-2026	probable	https://vpic.nhtsa.dot.gov/
+3N6	5-6	D3	Nissan	Frontier	pickup	2016-2026	probable	https://vpic.nhtsa.dot.gov/
+JN1	7-9	T30	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN8	7-9	T30	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN1	7-9	T31	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN8	7-9	T31	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN1	7-9	T32	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN8	7-9	T32	Nissan	X-Trail	suv	2001-2022	probable	https://vpic.nhtsa.dot.gov/
+JN8	4-6	BT0	Nissan	X-Trail	suv	2002-2007	probable	https://vpic.nhtsa.dot.gov/
+JTM	8	V	Toyota	RAV4	suv	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+JTE	8	V	Toyota	RAV4	suv	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+2T3	8	V	Toyota	RAV4	suv	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+JTE	8	J	Toyota	Land Cruiser Prado	suv	2004-2024	probable	https://vpic.nhtsa.dot.gov/
+JTM	8	J	Toyota	Land Cruiser Prado	suv	2004-2024	probable	https://vpic.nhtsa.dot.gov/
+NMT	8	X	Toyota	C-HR	suv	2018-2024	probable	https://vpic.nhtsa.dot.gov/
+JTN	8	X	Toyota	C-HR	suv	2018-2024	probable	https://vpic.nhtsa.dot.gov/
+JTD	8	U	Toyota	Prius	hatchback	2006-2022	probable	https://vpic.nhtsa.dot.gov/
+3VW	7-8	9M	Volkswagen	Bora	sedan	2005-2015	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BW	4,7-8	C,5W	Volkswagen	Gol	hatchback	1999-2014	probable	https://www.stj.jus.br
+9BW	4,7-8	C,5X	Volkswagen	Gol	hatchback	1999-2014	probable	https://www.stj.jus.br
+9BW	4,7-8	A,5W	Volkswagen	Gol	hatchback	1999-2014	probable	https://www.stj.jus.br
+9BW	4,7-8	E,5W	Volkswagen	Saveiro	pickupchica	1999-2010	probable	https://www.stj.jus.br
+9BW	4,7-8	E,5X	Volkswagen	Saveiro	pickupchica	1999-2010	probable	https://www.stj.jus.br
+9BW	7-9	377	Volkswagen	Gol	hatchback	1995-2005	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BW	7-8	1J	Volkswagen	Golf	hatchback	1998-2015	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	1J	Volkswagen	Golf	hatchback	1998-2015	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	1K	Volkswagen	Golf	hatchback	2004-2021	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	5K	Volkswagen	Golf	hatchback	2004-2021	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	AU	Volkswagen	Golf	hatchback	2004-2021	probable	https://vpic.nhtsa.dot.gov/
+3VW	7-8	1C	Volkswagen	New Beetle	hatchback	1998-2011	probable	https://vpic.nhtsa.dot.gov/
+3VW	7-8	1Y	Volkswagen	New Beetle	hatchback	1998-2011	probable	https://vpic.nhtsa.dot.gov/
+3VW	7-8	AT	Volkswagen	The Beetle	hatchback	2012-2019	probable	https://vpic.nhtsa.dot.gov/
+9BW	4,7-8	A,9N	Volkswagen	Polo	hatchback	2002-2015	probable	https://www.stj.jus.br
+9BW	4,7-8	H,9N	Volkswagen	Polo	hatchback	2002-2015	probable	https://www.stj.jus.br
+8AW	4,7-8	K,5Z	Volkswagen	Fox	hatchback	2004-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BW	7-8	12	Volkswagen	up!	hatchback	2014-2021	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WVG	7-8	5N	Volkswagen	Tiguan	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+3VV	7-8	5N	Volkswagen	Tiguan	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WVG	7-8	AX	Volkswagen	Tiguan	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+3VV	7-8	AX	Volkswagen	Tiguan	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WVG	7-8	7L	Volkswagen	Touareg	suv	2003-2018	probable	https://vpic.nhtsa.dot.gov/
+WVG	7-8	7P	Volkswagen	Touareg	suv	2003-2018	probable	https://vpic.nhtsa.dot.gov/
+WVG	7-8	BP	Volkswagen	Touareg	suv	2003-2018	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	3B	Volkswagen	Passat	sedan	1997-2019	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	3C	Volkswagen	Passat	sedan	1997-2019	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	AN	Volkswagen	Passat CC	sedan	2012-2017	probable	https://vpic.nhtsa.dot.gov/
+WVW	7-8	13	Volkswagen	Scirocco	hatchback	2009-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WAU	7-8	8X	Audi	A1	hatchback	2010-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WUA	7-8	8X	Audi	A1	hatchback	2010-2018	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WAU	7-8	8P	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	8P	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8P	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	8P	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8V	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	8V	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8V	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	8V	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FF	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	FF	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FF	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	FF	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FM	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	FM	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FM	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	FM	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	GY	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	GY	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	GY	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	GY	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8Y	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	8Y	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8Y	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	8Y	Audi	A3	hatchback	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8E	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8E	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8K	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8K	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FL	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FL	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	F4	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	F4	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8W	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8W	Audi	A4	sedan	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8T	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8T	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8F	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8F	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FH	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FH	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FR	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FR	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	F5	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	F5	Audi	A5	sedan	2007-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	4F	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	4F	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	4G	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	4G	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FB	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FB	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FC	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FC	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	F2	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	F2	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	4A	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	4A	Audi	A6	sedan	2004-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	4L	Audi	Q7	suv	2006-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	4L	Audi	Q7	suv	2006-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	4M	Audi	Q7	suv	2006-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	4M	Audi	Q7	suv	2006-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8U	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	8U	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	8U	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FS	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	FS	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	FS	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	F3	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	F3	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WUA	7-8	F3	Audi	Q3	suv	2011-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	8R	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	8R	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FP	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	FP	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	FY	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	FY	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	80	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WA1	7-8	80	Audi	Q5	suv	2008-2026	probable	https://vpic.nhtsa.dot.gov/
+WAU	7-8	GA	Audi	Q2	suv	2016-2026	probable	https://vpic.nhtsa.dot.gov/
+TRU	7-8	8N	Audi	TT	hatchback	1998-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+TRU	7-8	8J	Audi	TT	hatchback	1998-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+TRU	7-8	FK	Audi	TT	hatchback	1998-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+TRU	7-8	FV	Audi	TT	hatchback	1998-2020	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AC	4-6	903	Mercedes-Benz	Sprinter	utilitario	1997-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AC	4-6	904	Mercedes-Benz	Sprinter	utilitario	1997-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AC	4-6	906	Mercedes-Benz	Sprinter	utilitario	1997-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AC	4-6	907	Mercedes-Benz	Sprinter	utilitario	1997-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+8AC	4-6	910	Mercedes-Benz	Sprinter	utilitario	1997-2026	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WDC	4-7	2049	Mercedes-Benz	GLK	suv	2008-2015	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-7	2049	Mercedes-Benz	GLK	suv	2008-2015	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-7	2049	Mercedes-Benz	GLK	suv	2008-2015	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-7	2477	Mercedes-Benz	GLA	suv	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-7	2477	Mercedes-Benz	GLA	suv	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-7	2477	Mercedes-Benz	GLA	suv	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	203	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	203	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	203	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	204	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	204	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	204	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	205	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	205	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	205	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	206	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	206	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	206	Mercedes-Benz	Clase C	sedan	2000-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	168	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	168	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	169	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	169	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	176	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	176	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	177	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	177	Mercedes-Benz	Clase A	hatchback	1997-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	245	Mercedes-Benz	Clase B	hatchback	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	245	Mercedes-Benz	Clase B	hatchback	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	246	Mercedes-Benz	Clase B	hatchback	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	246	Mercedes-Benz	Clase B	hatchback	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	210	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	210	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	210	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	211	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	211	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	211	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	212	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	212	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	212	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	213	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-6	213	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-6	213	Mercedes-Benz	Clase E	sedan	1996-2023	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-6	156	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-6	156	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-6	253	Mercedes-Benz	GLC	suv	2015-2026	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-6	253	Mercedes-Benz	GLC	suv	2015-2026	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-6	254	Mercedes-Benz	GLC	suv	2015-2026	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-6	254	Mercedes-Benz	GLC	suv	2015-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	FH	Mercedes-Benz	Clase B	hatchback	2006-2018	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	MH	Mercedes-Benz	Clase B	hatchback	2006-2018	probable	https://vpic.nhtsa.dot.gov/
+WDB	4	R	Mercedes-Benz	Clase C	sedan	2001-2007	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	GF	Mercedes-Benz	Clase C	sedan	2007-2021	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-5	GF	Mercedes-Benz	Clase C	sedan	2007-2021	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	WF	Mercedes-Benz	Clase C	sedan	2007-2021	probable	https://vpic.nhtsa.dot.gov/
+WDB	4-5	WF	Mercedes-Benz	Clase C	sedan	2007-2021	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-5	AF	Mercedes-Benz	Clase C	sedan	2022-2026	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	HF	Mercedes-Benz	Clase E	sedan	2010-2020	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	ZF	Mercedes-Benz	Clase E	sedan	2010-2020	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	3F	Mercedes-Benz	Clase A	hatchback	2019-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-5	3F	Mercedes-Benz	Clase A	hatchback	2019-2023	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	3G	Mercedes-Benz	Clase A	hatchback	2019-2023	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-5	3G	Mercedes-Benz	Clase A	hatchback	2019-2023	probable	https://vpic.nhtsa.dot.gov/
+WDD	4-5	TG	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-5	TG	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+W1K	4-5	TG	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-5	TG	Mercedes-Benz	GLA	suv	2014-2020	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-5	4N	Mercedes-Benz	GLA	suv	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-5	GG	Mercedes-Benz	GLK	suv	2008-2015	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-5	GG	Mercedes-Benz	GLK	suv	2008-2015	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-5	0G	Mercedes-Benz	GLC	suv	2016-2022	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-5	0G	Mercedes-Benz	GLC	suv	2016-2022	probable	https://vpic.nhtsa.dot.gov/
+WDC	4-5	0J	Mercedes-Benz	GLC	suv	2016-2022	probable	https://vpic.nhtsa.dot.gov/
+W1N	4-5	0J	Mercedes-Benz	GLC	suv	2016-2022	probable	https://vpic.nhtsa.dot.gov/
+WBA	4-5	VL	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBX	4-5	VL	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBA	4-5	VM	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBX	4-5	VM	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBA	4-5	VN	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBX	4-5	VN	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBA	4-5	VP	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBX	4-5	VP	BMW	X1	suv	2009-2015	probable	https://vpic.nhtsa.dot.gov/
+WBA	4-5	UA	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WBA	4-5	UB	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WBA	4-5	UC	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WBA	4-5	UD	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WBA	4-5	UF	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+WBA	4-5	UG	BMW	Serie 1	hatchback	2004-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+9BH	4-5	GA	Hyundai	Creta	suv	2016-2026	probable	https://www.stj.jus.br
+9BH	4-5	PB	Hyundai	Creta	suv	2016-2026	probable	https://www.stj.jus.br
+KMH	4-6	DC5	Hyundai	i30	hatchback	2008-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+KMH	4-6	DB5	Hyundai	i30	hatchback	2008-2012	probable	https://servicios.infoleg.gob.ar/infolegInternet/anexos/345000-349999/349082/disp2-3.pdf
+KMH	4	J	Hyundai	Tucson	suv	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+KM8	4	J	Hyundai	Tucson	suv	2005-2026	probable	https://vpic.nhtsa.dot.gov/
+KMH	4	S	Hyundai	Santa Fe	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+KM8	4	S	Hyundai	Santa Fe	suv	2001-2026	probable	https://vpic.nhtsa.dot.gov/
+KMH	4	T	Hyundai	Veloster	hatchback	2012-2021	probable	https://vpic.nhtsa.dot.gov/
+KMH	4	C	Hyundai	Accent	sedan	2000-2018	probable	https://vpic.nhtsa.dot.gov/
+KMH	4	D	Hyundai	Elantra	sedan	2001-2020	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JA	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JA	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JB	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JB	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JE	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JE	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JF	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JF	Kia	Sportage	suv	2005-2010	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PA	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PA	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PB	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PB	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PC	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PC	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PD	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PD	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PE	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PE	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	PM	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	PM	Kia	Sportage	suv	2011-2022	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JC	Kia	Sorento	suv	2003-2009	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JC	Kia	Sorento	suv	2003-2009	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JD	Kia	Sorento	suv	2003-2009	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JD	Kia	Sorento	suv	2003-2009	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JN	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JN	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JP	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JP	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JS	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JS	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JT	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JT	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	JU	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	JU	Kia	Soul	hatchback	2010-2019	probable	https://vpic.nhtsa.dot.gov/
+KNA	4	F	Kia	Cerato	sedan	2009-2026	probable	https://vpic.nhtsa.dot.gov/
+3KP	4	F	Kia	Cerato	sedan	2009-2026	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	UP	Kia	Carnival	utilitario	2001-2014	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	UP	Kia	Carnival	utilitario	2001-2014	probable	https://vpic.nhtsa.dot.gov/
+KNA	4-5	MB	Kia	Carnival	utilitario	2001-2014	probable	https://vpic.nhtsa.dot.gov/
+KND	4-5	MB	Kia	Carnival	utilitario	2001-2014	probable	https://vpic.nhtsa.dot.gov/
+KND	4	E	Kia	Seltos	suv	2020-2026	probable	https://vpic.nhtsa.dot.gov/
+JF1	4	S	Subaru	Forester	suv	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+JF2	4	S	Subaru	Forester	suv	2003-2026	probable	https://vpic.nhtsa.dot.gov/
+JF1	4	G	Subaru	Impreza	hatchback	2001-2020	probable	https://vpic.nhtsa.dot.gov/
+JF2	4	G	Subaru	XV	suv	2012-2023	probable	https://vpic.nhtsa.dot.gov/
+JS3	4	T	Suzuki	Grand Vitara	suv	1999-2018	probable	https://vpic.nhtsa.dot.gov/
+93X	5-6	NK	Mitsubishi	L200	pickup	2000-2018	probable	https://www.stj.jus.br

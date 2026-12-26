@@ -14,32 +14,48 @@ toyota	caja	701	709	probable	32	0	obdb
 toyota	airbag	780	788	probable	24	0	obdb
 vw	frenos	713	77D	probable	99	0	obdb
 vw	direccion	712	77C	probable	73	26	obdb opendbc
-vw	tablero	714	77E	probable	136	0	obdb
-vw	caja	7E1	7E9	probable	101	25	obdb opendbc iso15765
+vw	tablero	714	77E	probable	139	0	obdb
+vw	caja	7E1	7E9	probable	107	25	obdb opendbc iso15765
 vw	carroceria	70E	778	probable	64	0	obdb
 vw	airbag	715	77F	probable	28	31	obdb opendbc
-nissan	frenos	740	760	probable	13	3	obdb opendbc
+nissan	frenos	740	760	probable	24	3	obdb opendbc
 nissan	direccion	742	762	probable	0	4	opendbc
-nissan	tablero	743	763	probable	46	1	obdb opendbc
-nissan	caja	7E1	7E9	probable	5	0	obdb iso15765
+nissan	tablero	743	763	probable	49	1	obdb opendbc
+nissan	caja	7E1	7E9	probable	8	0	obdb iso15765
 nissan	airbag	752	772	dudoso	0	0	obd2-reader caruspex
 renault	frenos	740	760	probable	5	0	obdb
 renault	direccion	742	762	dudoso	1	0	obdb
 renault	tablero	743	763	probable	10	0	obdb
 renault	carroceria	745	765	probable	6	0	obdb
 renault	airbag	752	772	dudoso	1	0	obdb caruspex
-psa	frenos	6AD	68D	dudoso	0	0	psa-diag
+psa	frenos	6AD	68D	dudoso	0	2	opendbc psa-diag
 psa	direccion	6B5	695	dudoso	2	0	obdb psa-diag
 psa	caja	6A9	689	probable	7	0	obdb psa-diag
 psa	carroceria	752	652	dudoso	2	0	obdb psa-diag
 psa	airbag	744	644	dudoso	0	0	psa-diag
-honda	frenos	18DA28F1	18DAF128	probable	35	25	obdb opendbc
+honda	frenos	18DA28F1	18DAF128	probable	45	25	obdb opendbc
 honda	direccion	18DA30F1	18DAF130	probable	0	24	opendbc
-honda	tablero	18DA60F1	18DAF160	probable	52	0	obdb
-honda	caja	18DA1EF1	18DAF11E	probable	13	16	obdb opendbc
-honda	airbag	18DA53F1	18DAF153	probable	22	27	obdb opendbc
-fiat	direccion	18DA30F1	18DAF130	probable	18	1	obdb opendbc
-fiat	carroceria	18DA40F1	18DAF140	probable	28	0	obdb
-fiat	caja	18DA18F1	18DAF118	probable	28	1	obdb opendbc iso15765
+honda	tablero	18DA60F1	18DAF160	probable	62	0	obdb
+honda	caja	18DA1EF1	18DAF11E	probable	19	16	obdb opendbc
+honda	airbag	18DA53F1	18DAF153	probable	28	27	obdb opendbc
+fiat	direccion	18DA30F1	18DAF130	probable	20	1	obdb opendbc
+fiat	carroceria	18DA40F1	18DAF140	probable	34	0	obdb
+fiat	caja	18DA18F1	18DAF118	probable	33	1	obdb opendbc iso15765
 fiat	frenos	18DA28F1	18DAF128	dudoso	0	1	opendbc
-gm	caja	7E2	7EA	probable	21	0	obdb
+gm	caja	7E2	7EA	probable	68	0	obdb
+hyundai	frenos	7D1	7D9	probable	112	19	obdb opendbc
+hyundai	direccion	7D4	7DC	probable	93	40	obdb opendbc
+hyundai	tablero	7C6	7CE	probable	111	0	obdb
+hyundai	caja	7E1	7E9	probable	94	1	obdb opendbc iso15765
+hyundai	carroceria	7A0	7A8	probable	84	0	obdb
+bmw	frenos	6F1:29	629:F1	probable	125	0	obdb
+bmw	direccion	6F1:30	630:F1	probable	57	0	obdb
+bmw	tablero	6F1:60	660:F1	probable	116	0	obdb
+bmw	caja	6F1:18	618:F1	probable	122	0	obdb
+bmw	carroceria	6F1:40	640:F1	probable	89	0	obdb
+subaru	frenos	7B0	7B8	probable	35	15	obdb opendbc
+subaru	direccion	746	74E	probable	0	15	opendbc
+mg	tablero	760	768	probable	5	0	obdb
+fiat	frenos	747	4C7	probable	0	7	opendbc
+fiat	direccion	75A	4DA	probable	0	8	opendbc
+fiat	tablero	742	4C2	probable	7	9	obdb opendbc

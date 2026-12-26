@@ -18,6 +18,7 @@ namespace McKayCarScan
         public string Dificultad = "";          // fácil / media / difícil
         public bool ModoEmergencia;
         public string QueEs = "";
+        public string Frase = "";               // lo mismo, en una frase sencilla
         public List<string> Causas = new List<string>();
         public List<string> Sintomas = new List<string>();
         public string Mecanico = "";
@@ -67,6 +68,13 @@ namespace McKayCarScan
                     ConDetalle++;
                 }
             }
+            string fr = Path.Combine(carpeta, "frases.tsv");
+            if (File.Exists(fr))
+                foreach (var l in File.ReadAllLines(fr, Encoding.UTF8))
+                {
+                    var p = l.Split('\t'); InfoCodigo i;
+                    if (p.Length > 1 && !p[0].StartsWith("#", StringComparison.Ordinal) && tabla.TryGetValue(p[0], out i)) i.Frase = p[1];
+                }
             CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv"));
         }
 
@@ -133,7 +141,7 @@ namespace McKayCarScan
 
             // 1. Errores
             int guardados = 0, pendientes = 0, permanentes = 0, graves = 0;
-            if (rv.Familia.Length == 0) rv.Familia = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);
+            if (rv.Familia.Length == 0) rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
             foreach (var c in rv.Codigos)
             {
                 if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.Familia);
@@ -143,7 +151,7 @@ namespace McKayCarScan
                 if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente") graves++;
             }
             if (rv.FaltaLeer.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Este registro no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Esta lectura no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
             if (rv.Codigos.Count == 0)
             {
                 if (rv.FaltaLeer.Count == 0)
@@ -202,6 +210,8 @@ namespace McKayCarScan
             foreach (var k in rv.Kms) if (!k.Descartado && k.Lugar != "tablero") { fichaKm = k.Ficha; break; }
             h.Add(new Hallazgo { Nivel = rv.Km.Nivel, Titulo = rv.Km.Titulo, Detalle = rv.Km.Detalle + (rv.Km.Avisos.Count > 0 ? " " + string.Join(" ", rv.Km.Avisos.ToArray()) : ""), Certeza = rv.Km.Certeza, Porque = rv.Km.Porque, Ficha = fichaKm });
 
+            if (rv.CambiosKm != null) { var cambios = rv.CambiosKm.Decir(); if (cambios != null) h.Add(cambios); }
+
             // 4b. Las demás computadoras: errores y chasis
             AgregarModulos(rv, h);
 
@@ -229,7 +239,7 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Es más que lo común, aunque algunos motores llegan cerca. Dejalo regulando y mirá la temperatura en vivo: tiene que bajar cuando prende el electroventilador." });
 
             // 6. Autochequeos detallados (modo 06): fallas que todavía no son un código
-            AgregarModo06(rv.Modo06, h, ci);
+            AgregarModo06(rv.Modo06, h, ci, rv.Codigos, temp < 70);
 
             // 7. Lo que dicen los datos: mezcla, termostato
             double rpmM = Valor(rv, 0x0C);
@@ -238,6 +248,9 @@ namespace McKayCarScan
             {
                 AgregarMezcla(h, rv.MezclaB1, "banco 1", ci);      // NaN si no se podía juzgar (motor frío, por ejemplo)
                 AgregarMezcla(h, rv.MezclaB2, "banco 2", ci);
+                // En frío no alcanza para juzgar: se dice que falta medirlo, y no cambia el resultado
+                if (Math.Abs(rv.MezclaFria) > 15)
+                    h.Add(new Hallazgo { Nivel = "info", Titulo = "Combustible: sin medir, el motor está frío", Detalle = string.Format(ci, "En frío la computadora {0} {1:0} % de más. Así no alcanza para saber si está bien: se mide en la prueba de manejo, con el motor caliente. Si tiene GNC, hacela en nafta.", rv.MezclaFria > 0 ? "agrega" : "saca", Math.Abs(rv.MezclaFria)) });
                 double seg = Valor(rv, 0x1F);
                 if (!double.IsNaN(temp) && !double.IsNaN(seg) && seg > 900 && temp < 70)
                     h.Add(new Hallazgo { Nivel = temp < 55 ? "atencion" : "info", Titulo = string.Format(ci, temp < 55 ? "El motor no llega a temperatura ({0:N0} °C)" : "El motor todavía no calentó ({0:N0} °C)", temp), Detalle = temp >= 55 ? "Regulando y con frío puede tardar, más en un diésel. Andá 15 minutos y medí de nuevo: tendría que pasar los 80 °C. Si no, suele ser el termostato." : string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });
@@ -249,7 +262,7 @@ namespace McKayCarScan
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
             rv.Resultado = peor;
-            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: el registro está incompleto" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
+            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: la lectura está incompleta" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
             // A igual gravedad queda el orden en que se miraron: List.Sort no lo respeta
             var orden = new List<Hallazgo>();
             for (int p = 3; p >= 0; p--) foreach (var x in h) if (Peso(x.Nivel) == p) orden.Add(x);
@@ -303,12 +316,31 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = total < -25 ? "problema" : "atencion", Titulo = string.Format(ci, "La computadora saca mucho combustible ({0:+0;-0} %, {1})", total, banco), Detalle = "La mezcla le da rica y la corrige. Causas comunes: inyectores que gotean, presión de combustible alta, sonda lambda o caudalímetro con lectura errónea, filtro de aire tapado. Si tiene GNC, pasalo a nafta, andá unos 15 minutos y medí de nuevo." });
         }
 
-        public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci)
+        // Si el chequeo que no pasa ya tiene su código guardado, cuál es («P0420»); vacío si todavía no lo marcó
+        // El calentador de una sonda que dio fuera de límite, pero que el auto no tomó como error
+        public static bool SoloFicha(Prueba06 p, List<CodigoLeido> codigos) { return !p.Pasa && !p.EsConteoFallas && p.Mid >= 0x41 && p.Mid <= 0x50 && YaMarcado(p.Mid, codigos).Length == 0; }
+        static string YaMarcado(int mid, List<CodigoLeido> codigos)
+        {
+            string desde, hasta;
+            if (mid >= 0x41 && mid <= 0x50)
+            {
+                if (codigos != null) foreach (var c in codigos) if (Array.IndexOf(new[] { "P0135", "P0141", "P0147", "P0155", "P0161", "P0167" }, c.Codigo) >= 0 || (string.CompareOrdinal(c.Codigo, "P0030") >= 0 && string.CompareOrdinal(c.Codigo, "P0064") <= 0)) return c.Codigo;
+                return "";
+            }
+            if (mid == 0x21) { desde = "P0420"; hasta = "P0424"; } else if (mid == 0x22) { desde = "P0430"; hasta = "P0434"; }
+            else if (mid >= 0x01 && mid <= 0x04) { desde = "P0130"; hasta = "P0149"; } else if (mid >= 0x05 && mid <= 0x08) { desde = "P0150"; hasta = "P0169"; }
+            else if (mid == 0x31 || mid == 0x32) { desde = "P0400"; hasta = "P0409"; } else if (mid >= 0x39 && mid <= 0x3D) { desde = "P0440"; hasta = "P0459"; }
+            else return "";
+            if (codigos != null) foreach (var c in codigos) if (string.CompareOrdinal(c.Codigo, desde) >= 0 && string.CompareOrdinal(c.Codigo, hasta) <= 0) return c.Codigo;
+            return "";
+        }
+        public static void AgregarModo06(List<Prueba06> lista, List<Hallazgo> h, CultureInfo ci, List<CodigoLeido> codigos, bool frio = false)
         {
             if (lista == null || lista.Count == 0) return;
+            var calienta = new List<int>();
             var cilindros = new SortedDictionary<int, double>();
             string peorCil = "ok";
-            var noPasan = new List<string>();
+            var noPasan = new List<string>(); var marcados = new List<string>(); int sinMarcar = 0;
             int sinHacer = 0;
             foreach (var p in lista)
             {
@@ -323,7 +355,8 @@ namespace McKayCarScan
                     }
                     continue;
                 }
-                if (!p.Pasa && !noPasan.Contains(p.Nombre)) noPasan.Add(p.Nombre);
+                if (SoloFicha(p, codigos)) { if (!calienta.Contains(p.Mid)) calienta.Add(p.Mid); continue; }
+                if (!p.Pasa && !noPasan.Contains(p.Nombre)) { noPasan.Add(p.Nombre); string ya = YaMarcado(p.Mid, codigos); if (ya.Length == 0) sinMarcar++; else if (!marcados.Contains(ya)) marcados.Add(ya); }
             }
             string cuentas = "";
             foreach (var kv in cilindros) cuentas += (cuentas.Length > 0 ? ", " : "") + string.Format(ci, "cilindro {0}: {1:N0}", kv.Key, kv.Value);
@@ -334,11 +367,15 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = peorCil, Titulo = "Hay fallas de encendido en " + (muchos == 1 ? "un cilindro" : muchos + " cilindros"), Detalle = "Lo cuenta la computadora aunque no haya un código guardado (" + cuentas + "). Suele ser bujía, bobina o inyector de ese cilindro; si son muchas, puede ser compresión." });
             }
             if (noPasan.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite, aunque todavía no lo marcó como error: " + string.Join(", ", noPasan.ToArray()) + ". Si sigue así, el error va a aparecer después de algunos días de uso." });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite: " + string.Join(", ", noPasan.ToArray()) + "."
+                    + (marcados.Count > 0 ? " Coincide con " + (marcados.Count == 1 ? "el código " : "los códigos ") + string.Join(", ", marcados.ToArray()) + "." : "")
+                    + (sinMarcar == 0 ? "" : marcados.Count > 0 ? " Lo demás todavía no lo marcó como error." : " Todavía no lo marcó como error, pero si sigue así va a aparecer después de algunos días de uso.") });
+            // El calentador de la sonda, si el auto no lo marcó como error, no es un hallazgo: queda anotado en la ficha técnica
+            int calentadores = calienta.Count;
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)
                 h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: hay que usarlo unos días y volver a revisar." });
-            else if (peorCil == "ok" && noPasan.Count == 0)
+            else if (peorCil == "ok" && noPasan.Count == 0 && calentadores == 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") + (cuentas.Length > 0 ? " Contó algunas fallas de encendido sueltas (" + cuentas + "): tan pocas son normales." : "") });
         }
 
@@ -353,7 +390,7 @@ namespace McKayCarScan
                 if (x.Porque.Length > 0) continue;
                 string t = x.Titulo, paso = "", ficha = "norma:Dato de la norma OBD-II";
                 x.Certeza = "seguro"; x.Porque = "Lo dio el auto, con un dato que es igual en todas las marcas.";
-                if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Este registro", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó."; ficha = ""; }
+                if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Esta lectura", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó."; ficha = ""; }
                 else if (t.StartsWith("Sin errores", StringComparison.Ordinal) || t.StartsWith("Tiene ", StringComparison.Ordinal) || t.Contains(" guardado") || t.Contains(" pendiente") || t.StartsWith("Hay errores perm", StringComparison.Ordinal)) { paso = "guardados"; ficha = "norma:Errores del motor (modos 03, 07 y 0A)"; if (rv.Codigos.Count > 0) x.Porque = "Lo dio el motor y se leyó dos veces igual."; }
                 else if (t.StartsWith("La luz", StringComparison.Ordinal)) { paso = "luz"; ficha = "norma:Luz de falla (01 01)"; }
                 else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "Es lo que sugieren varios contadores juntos, no algo que diga el auto."; ficha = "regla:borrado"; }
@@ -363,6 +400,7 @@ namespace McKayCarScan
                 else if (t.Contains("Batería") || t.Contains("Carga ") || t.Contains("Tensión")) { paso = "bateria"; x.Certeza = "probable"; x.Porque = "La mide el adaptador, que puede errar unas décimas."; ficha = "regla:bateria"; }
                 else if ((t.StartsWith("Motor muy caliente", StringComparison.Ordinal) || t.StartsWith("Motor recalentado", StringComparison.Ordinal))) x.Porque = "Lo dio el motor y se leyó dos veces.";
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "El número es del motor; la causa puede ser más de una."; }
+                else if (t.StartsWith("Combustible: sin medir", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Se mide con el motor caliente."; }
                 else if (t.StartsWith("El motor no llega", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "Sale de comparar la temperatura con el tiempo en marcha."; ficha = "regla:termostato"; }
                 else if (t.Contains("autochequeo") || t.Contains("Autochequeo") || t.Contains("fallas de encendido")) paso = "autochequeos";
                 x.Ficha = ficha;

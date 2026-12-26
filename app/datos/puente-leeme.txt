@@ -1,0 +1,63 @@
+﻿PUENTE DE McKAY CARSCAN - cómo se le pregunta al auto desde acá
+================================================================
+Esto lo lee Claude (o cualquiera que escriba las preguntas). La app está abierta en «Aprender con Claude», con el auto enchufado, y mira esta carpeta.
+
+CÓMO SE USA
+1. Leé estado.txt: dice qué auto es, por qué línea habla, la batería y si el puente está abierto. Se actualiza cada 2 segundos.
+2. Dejá un archivo en pedidos\ (001.txt, 002.txt...). Nombre: letras, números, - y _. Texto UTF-8, una orden por renglón.
+3. Esperá el archivo con el mismo nombre en respuestas\. Mientras corre está respuestas\001.parcial con lo que va llegando.
+4. Pensá con lo que contestó y dejá el siguiente. De a un pedido corto por vez, de 1 a 3 minutos: la persona está sentada en el auto.
+Si un renglón está mal, no se corre nada de ese pedido y la respuesta dice cuál es.
+Para corregir un pedido, cambiá el archivo (con el mismo nombre) o usá otro número.
+
+SOLO SE LEE
+La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
+  A todas a la vez («a motor»): 01xx  02xxyy  03  07  0A  06xx  09xx, y también las de abajo
+  A una sola: 22xxxx  21xx  1Axx  1902xx  1904xxxxxxxx  1906xxxxxxxx
+Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor apagado, si pasan 30 minutos con el motor apagado o 15 sin preguntas.
+
+ÓRDENES
+  # comentario
+  a motor                      habla con todas a la vez, por la norma (así empieza)
+  a 7E0 7E8                    habla con una sola: a quién y con qué número contesta
+  a 18DA28F1                   números largos (el que contesta se deduce)
+  a 6F1:60                     BMW
+  a 8110F1 10                  línea vieja (K)
+  ? 22F190 22F187              una o varias preguntas
+  rango 22F180 22F19F          todas las que hay en el medio (hasta 1024 por renglón)
+  cada 22F190 1902FF           lo mismo a cada computadora que contestó en «direcciones»
+  cada rango 222000 2220FF
+  repetir 20 0.5 010C 010D     20 veces, con medio segundo entre una y otra: para ver qué cambia
+  direcciones                  busca las computadoras conocidas de esta marca
+  direcciones todas            llama a los 256 números de diagnóstico (motor apagado; antes escucha)
+  escuchar                     escucha la línea entera: 15 a 40 segundos
+  escuchar 500 10 412 4D2      línea, segundos y mensajes (hasta 16). Líneas: 500 500x 250 250x 125 50 50x
+  terminar si no se oye        no sigue con el resto si la última vez no se oyó nada
+  linea ford2                  solo Ford: la segunda línea (contactos 3 y 11). Después «a 720 728». Se vuelve con «a motor»
+  km 87420                     busca ese número en todo lo que conteste. Si la persona lo anotó, ya se busca solo
+  app                          lo que entendió la app en la revisión: para comparar
+  voltaje    esperar 5    nota texto
+  decir texto                  se lo muestra a la persona en la pantalla
+  listo Prendé las luces       le pide algo y espera a que toque «Listo» (hasta 4 minutos)
+Hasta 500 renglones y 12.000 preguntas por pedido. En CAN van unas 10 preguntas por segundo; en la línea vieja, de 2 a 4.
+
+CÓMO VIENE LA RESPUESTA (separado por « | »)
+  A | a quién se le habla | con qué contesta | qué es
+  ? | pregunta | si | quién contestó | todo lo que dijo, en hexadecimal | lo que entiende la app
+  ? | pregunta | no 31 | | | por qué        31 y 12: no lo tiene · 11: no acepta esa clase · 22: ahora no puede · 33: pide clave · 7E y 7F: modo taller
+  ? | pregunta | nada    no contestó    · mal: no llegó bien    · espera 78: dijo «esperá» y no llegó
+  R | rango | cuántas | cuántas contestó | las que no, por motivo | sin respuesta y las raras | por qué se dejó antes
+  D | a quién | con qué contesta | está o no | qué es | lo que dijo
+  E | línea | mensajes distintos | en total | segundos
+  L | línea | mensaje | veces | bytes | primero | último | valores distintos | qué bits cambiaron | si aparecen los km
+  = | línea | mensaje | qué es | cuánto da | confirmado o a probar
+  T | vuelta | hora        V | voltaje        K | km que se buscan        N | nota        I | lo que entendió la app        X | lo que no se pudo
+«PUEDEN SER LOS KM» quiere decir que adentro de la respuesta está el número del tablero. Es una pista: se confirma en otro auto, o en el mismo después de andar.
+El chasis sale siempre tapado: los últimos 7 lugares son 0000000. No le pidas a nadie el chasis entero ni la patente.
+
+QUÉ SE BUSCA, EN ORDEN
+  1. ¿Lo que muestra la app está bien? Compará «app» con lo crudo y con lo que ve la persona en el tablero.
+  2. ¿Qué computadoras tiene y cuáles no contestan?
+  3. ¿Dónde guarda los km cada una? Es lo que más importa: si una dice menos o más que el tablero, hay algo para mirar.
+  4. ¿Qué otros datos da que la app todavía no sabe leer?
+No des por cierto algo que se vio una sola vez: queda «a probar». Lo que se aprende se guarda en el repositorio, en aprendido\ (ver herramientas\puente\LEEME.md).

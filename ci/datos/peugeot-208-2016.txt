@@ -1,0 +1,575 @@
+# McKay CarScan - registro del adaptador (formato 1)
+# Versión de la app: 0.15.2 · Microsoft Windows NT 10.0.26300.0
+# Guardado: 2026-12-24 11:06:04
+# Los últimos 7 lugares del número de chasis están tapados con ceros. La patente no se guarda acá.
+# | LO QUE LA APP ENTENDIÓ (más abajo, línea por línea, está lo que contestó el auto)
+# | Fecha: 2026-12-24 11:03
+# | Auto: Peugeot (Brasil) 2016 (modelo sin reconocer)
+# | Chasis: 936CLYFZ0G0000000
+# | Combustible: Nafta · Protocolo: ISO 15765-4 CAN (11 bits, 500 kbps) · Adaptador: COM3 (115200 bps) · STN1170 v4.3.2
+# | Resultado: Hay cosas para preguntar o revisar · Lectura: Lectura perfecta
+# |   Conexión con el auto: ok · Estable.
+# |   Número de chasis: ok
+# |   Batería: ok
+# |   Luz de falla: ok
+# |   Errores guardados: ok
+# |   Errores pendientes: ok
+# |   Contadores desde el último borrado: ok
+# |   Autochequeos del motor: ok
+# |   Temperatura, vueltas y otros datos: ok
+# |   Errores permanentes: noinforma · Es normal: solo se los exigen a los autos de Estados Unidos, desde 2010.
+# |   Km de la computadora: noinforma · Este auto no lo informa. Es normal, no es una falla.
+# |   Frenos, dirección, caja y tablero: noinforma · Se les preguntó a las otras computadoras y ninguna contestó: este auto puede hablar de otra forma.
+# | Batería: 14,5 V
+# | Computadora Frenos (ABS): nocontesta · No contesta: puede que este auto no la tenga o que hable de otra forma.
+# | Computadora Dirección: nocontesta · No contesta: puede que este auto no la tenga o que hable de otra forma.
+# | Computadora Caja: nocontesta · No contesta: puede que este auto no la tenga o que hable de otra forma.
+# | Computadora Carrocería: nocontesta · No contesta: puede que este auto no la tenga o que hable de otra forma.
+# | Otras computadoras: Se les preguntó a las otras computadoras y ninguna contestó: este auto puede hablar de otra forma.
+# | Dato: Temperatura del refrigerante = 25 °C
+# | Dato: Vueltas del motor (RPM) = 1.131 rpm
+# | Dato: Velocidad = 0 km/h
+# | Dato: Ajuste de combustible corto (banco 1) = 0,0 %
+# | Dato: Ajuste de combustible largo (banco 1) = 19,5 %
+# | Arranques: Este auto no informa cuántas veces arrancó
+# | LECTURA COMPLETA: Se leyó todo lo que el auto contestó · 969 de 969 pedidos bien · 0 respuestas dañadas · el adaptador se reinició 0 veces
+# |   Datos del motor: ok · Los 20 que ofrece este auto.
+# |   Errores del motor: ok · La luz de falla y las listas de errores. Los permanentes no los tiene (es común).
+# |   Foto del momento de la falla: ok · Con 8 datos de ese momento.
+# |   Autochequeos del motor: ok · Leídos 6 de 6.
+# |   Identificación del auto: ok · Número de chasis, programa del motor y contadores.
+# |   Computadora del motor: notiene · Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.
+# |   Frenos (ABS): nocontesta · Puede que este auto no la tenga, o que hable de otra forma.
+# |   Dirección: nocontesta · Puede que este auto no la tenga, o que hable de otra forma.
+# |   Caja: nocontesta · Puede que este auto no la tenga, o que hable de otra forma.
+# |   Carrocería: nocontesta · Puede que este auto no la tenga, o que hable de otra forma.
+# |   Un rato de datos en vivo: ok · 12 datos, 75 veces cada uno.
+# === CONEXION 1 === REAL · 2026-12-24 11:03:37 · USB o Bluetooth, buscando el puerto
+# Puertos que ve Windows: COM3 (USB, \Device\VCP0)
+# Abierto: COM3 (115200 bps)
+    0.152  >   \r
+    0.166  <   \r?\r\r
+    0.166  >   ATI\r
+    0.182  <   ATI\rELM327 v2.3\r\r
+# Abierto: COM3 (115200 bps)
+    0.186  >   ATZ\r
+    1.401  <   ATZ\r\r\rELM327 v2.3\r\r
+    1.709  >   ATE0\r
+    1.742  <   ATE0\rOK\r\r
+    1.742  >   ATI\r
+    1.774  <   ELM327 v2.3\r\r
+    1.774  >   STI\r
+    1.790  <   STN1170 v4.3.2\r\r
+    1.790  >   ATL0\r
+    1.806  <   OK\r\r
+    1.806  >   ATS1\r
+    1.822  <   OK\r\r
+    1.822  >   ATH1\r
+    1.838  <   OK\r\r
+    1.838  >   ATAT1\r
+    1.854  <   OK\r\r
+    1.854  >   ATSP0\r
+    1.870  <   OK\r\r
+    1.870  >   ATRV\r
+    1.886  <   14.5V\r\r
+    1.886  >   0100\r
+    2.046  <   SEARCHING...\r7E8 06 41 00 BE 3E F8 11 \r\r
+    2.046  >   ATDPN\r
+    2.078  <   A6\r\r
+    2.078  >   0120\r
+    2.206  <   7E8 06 41 20 80 00 00 00 \r\r
+# CONECTADO ISO 15765-4 CAN (11 bits, 500 kbps) · STN1170 v4.3.2
+    2.638  >   0902\r
+    2.745  <   7E8 10 14 49 02 01 39 33 36 \r7E8 21 43 4C 59 46 5A 30 47 \r7E8 22 30 30 30 30 30 30 30 \r\r
+    2.746  >   0902\r
+    2.825  <   7E8 10 14 49 02 01 39 33 36 \r7E8 21 43 4C 59 46 5A 30 47 \r7E8 22 30 30 30 30 30 30 30 \r\r
+    2.825  >   0904\r
+    2.904  <   7E8 10 13 49 04 01 39 38 30 \r7E8 21 33 31 34 30 37 39 39 \r7E8 22 00 00 00 00 00 00 39 \r\r
+    2.904  >   ATRV\r
+    2.920  <   14.5V\r\r
+    2.920  >   011C\r
+    3.000  <   7E8 03 41 1C 06 \r\r
+    3.000  >   0113\r
+    3.081  <   7E8 03 41 13 03 \r\r
+    3.081  >   0113\r
+    3.161  <   7E8 03 41 13 03 \r\r
+    3.161  >   0101\r
+    3.240  <   7E8 06 41 01 00 07 61 00 \r\r
+    3.241  >   03\r
+    3.319  <   7E8 02 43 00 \r\r
+    3.319  >   ATST32\r
+    3.335  <   OK\r\r
+    3.335  >   07\r
+    3.400  <   7E8 02 47 00 \r\r
+    3.400  >   ATST32\r
+    3.415  <   OK\r\r
+    3.415  >   0A\r
+    3.638  <   NO DATA\r\r
+    3.841  >   ATSTFF\r
+    3.858  <   OK\r\r
+    3.858  >   0A\r
+    4.914  <   NO DATA\r\r
+    4.914  >   ATST32\r
+    4.946  <   OK\r\r
+    4.947  >   0121\r
+    4.994  <   7E8 04 41 21 00 00 \r\r
+    4.994  >   0900\r
+    5.042  <   7E8 06 49 00 54 00 00 00 \r\r
+    5.042  >   01A6\r
+    5.266  <   NO DATA\r\r
+    5.266  >   0600\r
+    5.331  <   7E8 06 46 00 C0 00 00 01 \r\r
+    5.331  >   0620\r
+    5.378  <   7E8 06 46 20 80 00 00 01 \r\r
+    5.379  >   0640\r
+    5.442  <   7E8 06 46 40 C0 00 00 01 \r\r
+    5.442  >   0660\r
+    5.506  <   7E8 06 46 60 00 00 00 01 \r\r
+    5.506  >   0680\r
+    5.555  <   7E8 06 46 80 80 00 00 00 \r\r
+    5.555  >   0601\r
+    5.603  <   7E8 10 40 46 01 01 0B 02 28 \r7E8 21 00 00 FF FF 01 02 0B \r7E8 22 01 F2 00 00 FF FF 01 \r7E8 23 07 0B 00 27 00 00 FF \r7E8 24 FF 01 08 0B 04 07 00 \r7E8 25 00 FF FF 01 51 0C 00 \r7E8 26 07 00 00 01 D6 01 53 \r7E8 27 0C 00 00 00 00 00 00 \r7E8 28 01 54 0C 00 00 00 00 \r7E8 29 00 00 00 00 00 00 00 \r\r
+    5.604  >   0602\r
+    5.652  <   7E8 10 40 46 02 01 0B 02 28 \r7E8 21 00 00 FF FF 02 02 0B \r7E8 22 01 DF 00 00 FF FF 02 \r7E8 23 07 0B 00 22 00 00 FF \r7E8 24 FF 02 08 0B 03 57 00 \r7E8 25 00 FF FF 02 52 0C 00 \r7E8 26 4C 00 00 01 D6 02 53 \r7E8 27 0C 00 00 00 00 00 00 \r7E8 28 02 54 0C 00 00 00 00 \r7E8 29 00 00 00 00 00 00 00 \r\r
+    5.652  >   0621\r
+    5.700  <   7E8 10 0A 46 21 81 03 6F FC \r7E8 21 00 00 8F A0 02 02 0B \r\r
+    5.701  >   0641\r
+    5.748  <   7E8 10 0A 46 41 A1 0B 03 12 \r7E8 21 01 5F 03 0D 02 02 0B \r\r
+    5.749  >   0641\r
+    5.796  <   7E8 10 0A 46 41 A1 0B 03 12 \r7E8 21 01 5F 03 0D 02 02 0B \r\r
+    5.797  >   0642\r
+    5.845  <   7E8 10 0A 46 42 A1 0B 03 17 \r7E8 21 01 5F 02 89 02 02 0B \r\r
+    5.845  >   0642\r
+    5.892  <   7E8 10 0A 46 42 A1 0B 03 17 \r7E8 21 01 5F 02 89 02 02 0B \r\r
+    5.893  >   0681\r
+    5.939  <   7E8 10 13 46 81 AA B0 00 00 \r7E8 21 00 00 00 00 81 BA AA \r7E8 22 F1 C8 80 00 7F FF 02 \r\r
+    5.940  >   0105\r
+    5.986  <   7E8 03 41 05 41 \r\r
+    5.987  >   010C\r
+    6.034  <   7E8 04 41 0C 11 AC \r\r
+    6.034  >   ATRV\r
+    6.072  <   14.5V\r\r
+    6.073  >   010D\r
+    6.128  <   7E8 03 41 0D 00 \r\r
+    6.129  >   0106\r
+    6.176  <   7E8 03 41 06 80 \r\r
+    6.176  >   0107\r
+    6.224  <   7E8 03 41 07 99 \r\r
+    6.224  >   010D\r
+    6.272  <   7E8 03 41 0D 00 \r\r
+    6.272  >   010D\r
+    6.320  <   7E8 03 41 0D 00 \r\r
+    6.320  >   ATSH6AD\r
+    6.336  <   OK\r\r
+    6.336  >   ATCRA68D\r
+    6.352  <   OK\r\r
+    6.352  >   ATFCSH6AD\r
+    6.367  <   OK\r\r
+    6.367  >   ATFCSD300000\r
+    6.383  <   OK\r\r
+    6.383  >   ATFCSM1\r
+    6.399  <   OK\r\r
+    6.399  >   22F190\r
+    6.622  <   NO DATA\r\r
+    6.622  >   19020D\r
+    6.844  <   NO DATA\r\r
+    6.844  >   19020D\r
+    7.065  <   NO DATA\r\r
+    7.065  >   22F190\r
+    7.283  <   NO DATA\r\r
+    7.283  >   19020D\r
+    7.511  <   NO DATA\r\r
+    7.511  >   19020D\r
+    7.734  <   NO DATA\r\r
+    7.734  >   ATFCSM0\r
+    7.750  <   OK\r\r
+    7.750  >   ATCRA\r
+    7.766  <   OK\r\r
+    7.766  >   ATAR\r
+    7.782  <   OK\r\r
+    7.782  >   ATSH7DF\r
+    7.798  <   OK\r\r
+    7.798  >   0100\r
+    7.846  <   7E8 06 41 00 BE 3E F8 11 \r\r
+    7.846  >   010D\r
+    7.893  <   7E8 03 41 0D 00 \r\r
+    7.894  >   010D\r
+    7.941  <   7E8 03 41 0D 00 \r\r
+    7.941  >   ATSH6B5\r
+    7.957  <   OK\r\r
+    7.957  >   ATCRA695\r
+    7.973  <   OK\r\r
+    7.973  >   ATFCSH6B5\r
+    7.989  <   OK\r\r
+    7.989  >   ATFCSD300000\r
+    8.005  <   OK\r\r
+    8.005  >   ATFCSM1\r
+    8.021  <   OK\r\r
+    8.021  >   22F190\r
+    8.243  <   NO DATA\r\r
+    8.243  >   19020D\r
+    8.467  <   NO DATA\r\r
+    8.468  >   19020D\r
+    8.691  <   NO DATA\r\r
+    8.691  >   22F190\r
+    8.914  <   NO DATA\r\r
+    8.914  >   19020D\r
+    9.138  <   NO DATA\r\r
+    9.139  >   19020D\r
+    9.363  <   NO DATA\r\r
+    9.363  >   ATFCSM0\r
+    9.380  <   OK\r\r
+    9.380  >   ATCRA\r
+    9.395  <   OK\r\r
+    9.395  >   ATAR\r
+    9.411  <   OK\r\r
+    9.411  >   ATSH7DF\r
+    9.428  <   OK\r\r
+    9.428  >   0100\r
+    9.476  <   7E8 06 41 00 BE 3E F8 11 \r\r
+    9.476  >   010D\r
+    9.524  <   7E8 03 41 0D 00 \r\r
+    9.524  >   010D\r
+    9.572  <   7E8 03 41 0D 00 \r\r
+    9.572  >   ATSH6A9\r
+    9.587  <   OK\r\r
+    9.588  >   ATCRA689\r
+    9.604  <   OK\r\r
+    9.604  >   ATFCSH6A9\r
+    9.620  <   OK\r\r
+    9.620  >   ATFCSD300000\r
+    9.636  <   OK\r\r
+    9.636  >   ATFCSM1\r
+    9.652  <   OK\r\r
+    9.652  >   22F190\r
+    9.875  <   NO DATA\r\r
+    9.875  >   19020D\r
+   10.100  <   NO DATA\r\r
+   10.100  >   19020D\r
+   10.325  <   NO DATA\r\r
+   10.325  >   22F190\r
+   10.550  <   NO DATA\r\r
+   10.550  >   19020D\r
+   10.774  <   NO DATA\r\r
+   10.774  >   19020D\r
+   10.999  <   NO DATA\r\r
+   11.000  >   ATFCSM0\r
+   11.016  <   OK\r\r
+   11.016  >   ATCRA\r
+   11.032  <   OK\r\r
+   11.032  >   ATAR\r
+   11.048  <   OK\r\r
+   11.048  >   ATSH7DF\r
+   11.064  <   OK\r\r
+   11.064  >   0100\r
+   11.112  <   7E8 06 41 00 BE 3E F8 11 \r\r
+   11.112  >   010D\r
+   11.160  <   7E8 03 41 0D 00 \r\r
+   11.161  >   010D\r
+   11.209  <   7E8 03 41 0D 00 \r\r
+   11.209  >   ATSH752\r
+   11.224  <   OK\r\r
+   11.225  >   ATCRA652\r
+   11.240  <   OK\r\r
+   11.241  >   ATFCSH752\r
+   11.256  <   OK\r\r
+   11.256  >   ATFCSD300000\r
+   11.272  <   OK\r\r
+   11.272  >   ATFCSM1\r
+   11.288  <   OK\r\r
+   11.289  >   22F190\r
+   11.514  <   NO DATA\r\r
+   11.515  >   19020D\r
+   11.739  <   NO DATA\r\r
+   11.739  >   19020D\r
+   11.964  <   NO DATA\r\r
+   11.964  >   22F190\r
+   12.188  <   NO DATA\r\r
+   12.189  >   19020D\r
+   12.413  <   NO DATA\r\r
+   12.413  >   19020D\r
+   12.638  <   NO DATA\r\r
+   12.638  >   ATSH6A8\r
+   12.654  <   OK\r\r
+   12.654  >   ATCRA688\r
+   12.686  <   OK\r\r
+   12.686  >   ATFCSH6A8\r
+   12.718  <   OK\r\r
+   12.718  >   ATFCSD300000\r
+   12.751  <   OK\r\r
+   12.751  >   ATFCSM1\r
+   12.767  <   OK\r\r
+   12.767  >   22D49C\r
+   12.975  <   NO DATA\r\r
+   12.975  >   22D49C\r
+   13.183  <   NO DATA\r\r
+   13.183  >   ATFCSM0\r
+   13.215  <   OK\r\r
+   13.215  >   ATCRA\r
+   13.231  <   OK\r\r
+   13.231  >   ATAR\r
+   13.263  <   OK\r\r
+   13.263  >   ATSH7DF\r
+   13.294  <   OK\r\r
+   13.294  >   0100\r
+   13.358  <   7E8 06 41 00 BE 3E F8 11 \r\r
+# Revisión terminada: atencion · códigos: ninguno · lectura: Lectura perfecta
+# LECTURA COMPLETA: empieza
+   91.557  >   0100\r
+   91.599  <   7E8 06 41 00 BE 3E F8 11 \r\r
+   91.600  >   0101\r
+   91.662  <   7E8 06 41 01 00 07 61 00 \r\r
+   91.662  >   0103\r
+   91.726  <   7E8 04 41 03 02 00 \r\r
+   91.727  >   0104\r
+   91.790  <   7E8 03 41 04 53 \r\r
+   91.790  >   0105\r
+   91.855  <   7E8 03 41 05 50 \r\r
+   91.855  >   0106\r
+   91.919  <   7E8 03 41 06 76 \r\r
+   91.919  >   0107\r
+   91.967  <   7E8 03 41 07 9D \r\r
+   91.967  >   010B\r
+   92.031  <   7E8 03 41 0B 23 \r\r
+   92.031  >   010C\r
+   92.095  <   7E8 04 41 0C 0F F0 \r\r
+   92.095  >   010D\r
+   92.127  <   7E8 03 41 0D 00 \r\r
+   92.128  >   010E\r
+   92.176  <   7E8 03 41 0E 92 \r\r
+   92.176  >   010F\r
+   92.224  <   7E8 03 41 0F 45 \r\r
+   92.224  >   0111\r
+   92.272  <   7E8 03 41 11 24 \r\r
+   92.273  >   0112\r
+   92.321  <   7E8 03 41 12 04 \r\r
+   92.321  >   0113\r
+   92.369  <   7E8 03 41 13 03 \r\r
+   92.369  >   0114\r
+   92.417  <   7E8 04 41 14 A0 77 \r\r
+   92.417  >   0115\r
+   92.465  <   7E8 04 41 15 5B FF \r\r
+   92.465  >   011C\r
+   92.512  <   7E8 03 41 1C 06 \r\r
+   92.513  >   0121\r
+   92.560  <   7E8 04 41 21 00 00 \r\r
+   92.560  >   0120\r
+   92.608  <   7E8 06 41 20 80 00 00 00 \r\r
+   92.613  >   0101\r
+   92.671  <   7E8 06 41 01 00 07 61 00 \r\r
+   92.671  >   03\r
+   92.735  <   7E8 02 43 00 \r\r
+   92.736  >   07\r
+   92.799  <   7E8 02 47 00 \r\r
+   92.799  >   0A\r
+   93.021  <   NO DATA\r\r
+   93.030  >   020200\r
+   93.084  <   7E8 05 42 02 00 00 00 \r\r
+   93.084  >   020000\r
+   93.132  <   7E8 07 42 00 00 7E 38 00 00 \r\r
+   93.141  >   020300\r
+   93.370  <   NO DATA\r\r
+   93.370  >   020400\r
+   93.593  <   NO DATA\r\r
+   93.593  >   020500\r
+   93.817  <   NO DATA\r\r
+   93.817  >   020600\r
+   94.040  <   NO DATA\r\r
+   94.040  >   020700\r
+   94.263  <   NO DATA\r\r
+   94.263  >   020B00\r
+   94.485  <   NO DATA\r\r
+   94.485  >   020C00\r
+   94.708  <   NO DATA\r\r
+   94.708  >   020D00\r
+   94.930  <   NO DATA\r\r
+   94.939  >   0600\r
+   94.977  <   7E8 06 46 00 C0 00 00 01 \r\r
+   94.977  >   0620\r
+   95.025  <   7E8 06 46 20 80 00 00 01 \r\r
+   95.025  >   0640\r
+   95.073  <   7E8 06 46 40 C0 00 00 01 \r\r
+   95.073  >   0660\r
+   95.137  <   7E8 06 46 60 00 00 00 01 \r\r
+   95.137  >   0680\r
+   95.201  <   7E8 06 46 80 80 00 00 00 \r\r
+   95.201  >   0601\r
+   95.265  <   7E8 10 40 46 01 01 0B 02 28 \r7E8 21 00 00 FF FF 01 02 0B \r7E8 22 01 F2 00 00 FF FF 01 \r7E8 23 07 0B 00 27 00 00 FF \r7E8 24 FF 01 08 0B 04 07 00 \r7E8 25 00 FF FF 01 51 0C 00 \r7E8 26 07 00 00 01 D6 01 53 \r7E8 27 0C 00 00 00 00 00 00 \r7E8 28 01 54 0C 00 00 00 00 \r7E8 29 00 00 00 00 00 00 00 \r\r
+   95.265  >   0602\r
+   95.328  <   7E8 10 40 46 02 01 0B 02 28 \r7E8 21 00 00 FF FF 02 02 0B \r7E8 22 01 DF 00 00 FF FF 02 \r7E8 23 07 0B 00 22 00 00 FF \r7E8 24 FF 02 08 0B 03 57 00 \r7E8 25 00 FF FF 02 52 0C 00 \r7E8 26 4C 00 00 01 D6 02 53 \r7E8 27 0C 00 00 00 00 00 00 \r7E8 28 02 54 0C 00 00 00 00 \r7E8 29 00 00 00 00 00 00 00 \r\r
+   95.328  >   0621\r
+   95.376  <   7E8 10 0A 46 21 81 03 6F FC \r7E8 21 00 00 8F A0 02 02 0B \r\r
+   95.376  >   0641\r
+   95.424  <   7E8 10 0A 46 41 A1 0B 01 5A \r7E8 21 01 5F 03 0D 02 02 0B \r\r
+   95.424  >   0642\r
+   95.471  <   7E8 10 0A 46 42 A1 0B 03 17 \r7E8 21 01 5F 02 89 02 02 0B \r\r
+   95.471  >   0681\r
+   95.519  <   7E8 10 13 46 81 AA B0 00 00 \r7E8 21 00 00 00 00 81 BA AA \r7E8 22 F1 C8 80 00 7F FF 02 \r\r
+   95.528  >   0900\r
+   95.583  <   7E8 06 49 00 54 00 00 00 \r\r
+   95.583  >   0902\r
+   95.631  <   7E8 10 14 49 02 01 39 33 36 \r7E8 21 43 4C 59 46 5A 30 47 \r7E8 22 30 30 30 30 30 30 30 \r\r
+   95.631  >   0904\r
+   95.679  <   7E8 10 13 49 04 01 39 38 30 \r7E8 21 33 31 34 30 37 39 39 \r7E8 22 00 00 00 00 00 00 39 \r\r
+   95.679  >   0906\r
+   95.727  <   7E8 07 49 06 01 38 C9 00 00 \r\r
+   95.741  >   010D\r
+   95.791  <   7E8 03 41 0D 00 \r\r
+   95.792  >   010D\r
+   95.838  <   7E8 03 41 0D 00 \r\r
+   95.861  >   ATSH7E0\r
+   95.885  <   OK\r\r
+   95.886  >   ATCRA7E8\r
+   95.902  <   OK\r\r
+   95.902  >   ATFCSH7E0\r
+   95.917  <   OK\r\r
+   95.917  >   ATFCSD300000\r
+   95.933  <   OK\r\r
+   95.933  >   ATFCSM1\r
+   95.949  <   OK\r\r
+   95.949  >   22F190\r
+   96.172  <   NO DATA\r\r
+   96.172  >   22F187\r
+   96.391  <   NO DATA\r\r
+   96.392  >   22F188\r
+   96.615  <   NO DATA\r\r
+   96.615  >   1902FF\r
+   96.828  <   NO DATA\r\r
+   96.828  >   ATFCSM0\r
+   96.844  <   OK\r\r
+   96.844  >   ATCRA\r
+   96.859  <   OK\r\r
+   96.860  >   ATAR\r
+   96.875  <   OK\r\r
+   96.875  >   ATSH7DF\r
+   96.892  <   OK\r\r
+   96.892  >   0100\r
+   96.940  <   7E8 06 41 00 BE 3E F8 11 \r\r
+   96.940  >   010D\r
+   96.988  <   7E8 03 41 0D 00 \r\r
+   96.988  >   010D\r
+   97.036  <   7E8 03 41 0D 00 \r\r
+   97.036  >   ATSH6AD\r
+   97.052  <   OK\r\r
+   97.052  >   ATCRA68D\r
+   97.068  <   OK\r\r
+   97.068  >   ATFCSH6AD\r
+   97.084  <   OK\r\r
+   97.084  >   ATFCSD300000\r
+   97.100  <   OK\r\r
+   97.100  >   ATFCSM1\r
+   97.116  <   OK\r\r
+   97.116  >   22F190\r
+   97.340  <   NO DATA\r\r
+   97.340  >   22F187\r
+   97.565  <   NO DATA\r\r
+   97.565  >   22F188\r
+   97.790  <   NO DATA\r\r
+   97.790  >   1902FF\r
+   98.014  <   NO DATA\r\r
+   98.014  >   ATFCSM0\r
+   98.030  <   OK\r\r
+   98.030  >   ATCRA\r
+   98.046  <   OK\r\r
+   98.046  >   ATAR\r
+   98.061  <   OK\r\r
+   98.062  >   ATSH7DF\r
+   98.077  <   OK\r\r
+   98.077  >   0100\r
+   98.126  <   7E8 06 41 00 BE 3E F8 11 \r\r
+   98.126  >   010D\r
+   98.174  <   7E8 03 41 0D 00 \r\r
+   98.174  >   010D\r
+   98.222  <   7E8 03 41 0D 00 \r\r
+   98.222  >   ATSH6B5\r
+   98.238  <   OK\r\r
+   98.238  >   ATCRA695\r
+   98.254  <   OK\r\r
+   98.254  >   ATFCSH6B5\r
+   98.270  <   OK\r\r
+   98.271  >   ATFCSD300000\r
+   98.286  <   OK\r\r
+   98.286  >   ATFCSM1\r
+   98.303  <   OK\r\r
+   98.303  >   22F190\r
+   98.534  <   NO DATA\r\r
+   98.534  >   22F187\r
+   98.750  <   NO DATA\r\r
+   98.751  >   22F188\r
+   98.974  <   NO DATA\r\r
+   98.975  >   1902FF\r
+   99.199  <   NO DATA\r\r
+   99.199  >   ATFCSM0\r
+   99.214  <   OK\r\r
+   99.215  >   ATCRA\r
+   99.230  <   OK\r\r
+   99.230  >   ATAR\r
+   99.246  <   OK\r\r
+   99.246  >   ATSH7DF\r
+   99.262  <   OK\r\r
+   99.262  >   0100\r
+   99.310  <   7E8 06 41 00 BE 3E F8 11 \r\r
+   99.310  >   010D\r
+   99.358  <   7E8 03 41 0D 00 \r\r
+   99.358  >   010D\r
+   99.406  <   7E8 03 41 0D 00 \r\r
+   99.406  >   ATSH6A9\r
+   99.422  <   OK\r\r
+   99.422  >   ATCRA689\r
+   99.438  <   OK\r\r
+   99.438  >   ATFCSH6A9\r
+   99.453  <   OK\r\r
+   99.453  >   ATFCSD300000\r
+   99.470  <   OK\r\r
+   99.470  >   ATFCSM1\r
+   99.485  <   OK\r\r
+   99.485  >   22F190\r
+   99.709  <   NO DATA\r\r
+   99.709  >   22F187\r
+   99.932  <   NO DATA\r\r
+   99.933  >   22F188\r
+  100.157  <   NO DATA\r\r
+  100.157  >   1902FF\r
+  100.382  <   NO DATA\r\r
+  100.382  >   ATFCSM0\r
+  100.398  <   OK\r\r
+  100.398  >   ATCRA\r
+  100.414  <   OK\r\r
+  100.414  >   ATAR\r
+  100.430  <   OK\r\r
+  100.430  >   ATSH7DF\r
+  100.445  <   OK\r\r
+  100.446  >   0100\r
+  100.494  <   7E8 06 41 00 BE 3E F8 11 \r\r
+  100.494  >   010D\r
+  100.542  <   7E8 03 41 0D 00 \r\r
+  100.543  >   010D\r
+  100.590  <   7E8 03 41 0D 00 \r\r
+  100.590  >   ATSH752\r
+  100.606  <   OK\r\r
+  100.606  >   ATCRA652\r
+  100.622  <   OK\r\r
+  100.622  >   ATFCSH752\r
+  100.638  <   OK\r\r
+  100.639  >   ATFCSD300000\r
+  100.654  <   OK\r\r
+  100.654  >   ATFCSM1\r
+  100.671  <   OK\r\r
+  100.671  >   22F190\r
+  100.895  <   NO DATA\r\r
+  100.895  >   22F187\r
+  101.119  <   NO DATA\r\r
+  101.119  >   22F188\r
+  101.344  <   NO DATA\r\r
+  101.344  >   1902FF\r
+  101.567  <   NO DATA\r\r
+  101.568  >   ATFCSM0\r
+  101.584  <   OK\r\r
+  101.584  >   ATCRA\r
+  101.600  <   OK\r\r
+  101.600  >   ATAR\r
+  101.616  <   OK\r\r
+  101.616  >   ATSH7DF\r
+  101.632  <   OK\r\r
+  101.632  >   0100\r
+  101.680  <   7E8 06 41 00 BE 3E F8 11 \r\r
