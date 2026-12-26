@@ -118,7 +118,7 @@ namespace McKayCarScan
         public CalidadLectura Lectura = new CalidadLectura();   // qué tan confiable fue la lectura
         public bool EsSimulado;
         public bool EsRegistro;   // se leyó de una lectura guardada, no del auto enchufado
-        public bool EsCopia; public int SinCopiar;      // es un auto virtual de los copiados · cuántas cosas se le pidieron que al copiarlo no se habían preguntado
+        public string AnioCopia = ""; public bool EsCopia; public int SinCopiar;      // es un auto virtual de los copiados · cuántas cosas se le pidieron que al copiarlo no se habían preguntado
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
         // Las demás computadoras del auto y los km que guarda cada una
@@ -1357,6 +1357,7 @@ namespace McKayCarScan
             foreach (var p6 in rv.Modo06) if (p6.Cilindro > cilLeidos) cilLeidos = p6.Cilindro;
             string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
             try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos, rv.Calibraciones.Count > 0 ? rv.Calibraciones[0] : ""); } catch { }
+            if (rv.AnioCopia.Length > 0 && rv.Auto.Reconocido && rv.Auto.Anio.Length == 0) rv.Auto.Anio = rv.AnioCopia;
         }
 
         static bool HayGuardados(Revision rv)

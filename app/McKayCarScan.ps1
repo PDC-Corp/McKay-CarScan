@@ -2615,7 +2615,7 @@ function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
 # Cuatro veces por segundo: cuánto va, qué está haciendo y si hace falta algo de la persona
 function Update-CopiaViva {
     $st = $Ses.Copiando; $va = $script:CoAbierta; $Sin = [string][char]160; $ui.hoCo.Ir($st.Porcentaje); $ui.txtCoPct.Text = "$([McKayCarScan.AutosCopiados]::Entero($st.Porcentaje))$($Sin)%"
-    if ($ui.icCoCompus.Tag -ne $st.Compus) { $ui.icCoCompus.Tag = $st.Compus; $ui.icCoCompus.ItemsSource = Get-FilasCompu $st.Compus }
+    if (-not [object]::ReferenceEquals($ui.icCoCompus.Tag, $st.Compus)) { $ui.icCoCompus.Tag = $st.Compus; $ui.icCoCompus.ItemsSource = Get-FilasCompu $st.Compus }
     if (-not $va) { $ui.txtCoHace.Text = ''; $ui.txtCoTiempo.Text = ''; Set-Ver $ui.btnCoSeguir ($script:CoFin -and -not $script:CoFin.Termino -and $Ses.Obd -and -not $Ses.Obd.EsRegistro); return }
     $p = $st.Puente; $f = [McKayCarScan.EstadoCopia]::Fases; $ui.txtCoTiempo.Text = "Paso $($st.Fase + 1) de $($f.Count): $($f[$st.Fase].ToLower($Es)) · van $($st.Minutos) min$(if ($p.Tension) { " · batería $($p.Tension)" })"
     $pide = $p.Pide; Set-Ver $ui.cdCoPide ([bool]$pide)

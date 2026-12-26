@@ -640,6 +640,8 @@ namespace McKayCarScan
                 {
                     string vinAntes = Ultima == null ? "" : Ultima.Vin;
                     Ultima = null; UltimoInforme = "";
+                    var copia = Obd.EsCopia ? (CanalRepetido)Obd.Elm.Canal : null; var deQuien = copia == null ? null : AutoCopiado.Leer(Path.GetDirectoryName(copia.Copia));      // un auto virtual: se sabe cuál es, es de cuando se copió, y no va al Historial
+                    if (deQuien != null && deQuien.Modelo.Length > 0) Modelos.ElegirDeCopia(deQuien.Marca, deQuien.Modelo, deQuien.Motor, deQuien.Forma);
                     Revision rv;
                     try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
                     catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); GuardarSola(); } throw; }
@@ -652,8 +654,7 @@ namespace McKayCarScan
                         if (b.Vin.Length == 17 && rv.Vin.Length == 17 && b.Vin.Substring(0, 10) == rv.Vin.Substring(0, 10)) { string tapado = rv.Vin; rv.Vin = b.Vin; foreach (var m in rv.Modulos) if (m.Vin == tapado) m.Vin = b.Vin; McKayCarScan.Obd.Reconocer(rv); Evaluador.Evaluar(rv); }
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
-                    var copia = Obd.EsCopia ? (CanalRepetido)Obd.Elm.Canal : null;      // un auto virtual: es de cuando se copió, y no va al Historial
-                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto

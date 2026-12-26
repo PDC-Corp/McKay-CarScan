@@ -212,6 +212,8 @@ namespace McKayCarScan
         static string[] elegidoDeRegistro;
         // Auto sin chasis ni patente: lo elegido vale para esta conexión, y si después se escribe la patente se guarda con ella
         static string[] elegidoSinClave;
+        // Un auto virtual ya se sabe cuál es: vale mientras está abierto, y tampoco se guarda
+        public static void ElegirDeCopia(string marca, string modelo, string motor, string forma) { elegidoDeRegistro = elegidoSinClave = new[] { marca, modelo, motor ?? "", CarroceriaDe(marca, modelo), forma ?? "" }; }
         public static void OlvidarElegidosDeRegistro() { elegidoDeRegistro = null; elegidoSinClave = null; }
         public static void PasarAPatente(string vin, string patente)
         {
