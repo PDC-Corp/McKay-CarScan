@@ -159,7 +159,7 @@ def que_es(familia,a,p):
     if s in('03','07','0A'): return {'03':'errores guardados','07':'errores pendientes','0A':'errores permanentes'}[s],'confirmado (norma)'
     if s=='06': return 'autochequeos: '+('lista' if int(p[2:4],16)%32==0 else p[2:4]),'confirmado (norma)'
     if s=='09': return {'00':'lista','01':'cuántos mensajes trae el chasis','02':'chasis','03':'cuántos mensajes trae el programa','04':'programa del motor','06':'control del programa','08':'cuántas veces se hizo cada chequeo','0A':'nombre de la computadora'}.get(p[2:4],''),'confirmado (norma)'
-    if p[:4]=='1902' or re.fullmatch('180[0-3]FF00',p): return 'sus errores','confirmado (norma)'
+    if p[:4]=='1902' or re.fullmatch('180[0-3]FF00|17FF00',p): return 'sus errores','confirmado (norma)'
     k=KMS.get((familia,a,p)) or (a=='motor' and next((v for (f,_,q),v in KMS.items() if f==familia and q==p and v=='motor'),None))
     if k: return f'km ({k}), según la tabla de la app','a probar'
     if s=='22' and p[2:] in CONOCIDOS: return CONOCIDOS[p[2:]],'confirmado (norma)'

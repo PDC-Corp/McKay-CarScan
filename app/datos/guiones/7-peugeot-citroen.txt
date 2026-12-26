@@ -1,5 +1,5 @@
 ﻿# nombre: Motor, frenos y dirección (unos 2 minutos, con el motor apagado)
-# detalle: Para Peugeot y Citroën hasta cerca de 2017. Estas tres hablan un idioma más viejo: se las saluda y se les pregunta quiénes son, qué errores guardan y con cuántos km apareció cada uno.
+# detalle: Para Peugeot y Citroën hasta cerca de 2017. Estas tres hablan un idioma más viejo: se las saluda y se les pregunta quiénes son, qué errores guardan y qué otros datos tienen. Falta verlo en un auto.
 # para: psa
 pedir contacto Dejá el contacto puesto y el motor apagado.
 paso 1 de 3 La dirección
