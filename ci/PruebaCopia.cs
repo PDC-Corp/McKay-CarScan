@@ -134,6 +134,7 @@ namespace McKayCarScan
             string antes = Lecturas.Carpeta; Lecturas.Carpeta = Path.Combine(dir, "lecturas"); Directory.CreateDirectory(Lecturas.Carpeta); foreach (var f in new[] { "peugeot-208-2016-red.txt", "fiat-palio-2017-red.txt" }) File.Copy(Path.Combine(PruebaEscucha.Datos, f), Path.Combine(Lecturas.Carpeta, f), true);
             try { int n = AutosCopiados.Traer(null, null); var l = AutosCopiados.Todos(); Ver(n == 2 && l.Count == 2 && l.TrueForAll(delegate(AutoCopiado a) { return !a.Prueba && a.Copias.Count == 1 && a.Porcentaje > 1 && a.ParaUsar != null && a.ComprobadoTexto.Length == 0; }), "traer: " + n + " " + l.Count); Ver(AutosCopiados.Traer(null, null) == 0 && AutosCopiados.Todos().Count == 2, "traer dos veces"); Ver(Directory.GetFiles(Lecturas.Carpeta).Length == 2, "se tocaron los originales"); foreach (var a in l) AutosCopiados.Borrar(a.Id); }
             finally { Lecturas.Carpeta = antes; }
+            Ver(!Modelos.SinRecientes, "traer: quedó sin mirar lo que elige la persona");
         }
 
         public static string Solo(string carpeta, params string[] partes) { return Correr(carpeta, partes); }

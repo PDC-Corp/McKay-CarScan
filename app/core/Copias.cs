@@ -595,7 +595,11 @@ namespace McKayCarScan
         public const double HorasJuntas = 2;
         public static int Traer(Func<bool> cortar, Action<string, int> avisar)
         {
-            Modelos.SinRecientes = true; var ls = Lecturas.Todas(); ls.Reverse(); int hechas = 0, i = 0; var ya = new HashSet<string>();
+            Modelos.SinRecientes = true; try { return TraerTodas(cortar, avisar); } finally { Modelos.SinRecientes = false; }
+        }
+        static int TraerTodas(Func<bool> cortar, Action<string, int> avisar)
+        {
+            var ls = Lecturas.Todas(); ls.Reverse(); int hechas = 0, i = 0; var ya = new HashSet<string>();
             foreach (var a in Todos()) foreach (var c in a.Copias) foreach (var g in c.Cintas) ya.Add(g.Empezo.ToString("yyyyMMddHHmmss", Inv));
             foreach (var x in ls)
             {
