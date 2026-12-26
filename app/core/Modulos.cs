@@ -380,6 +380,7 @@ namespace McKayCarScan
         // En la línea vieja hay motores que solo le contestan todo al que empieza la charla hablándole a él, y no a todos. Se corta la charla y se empieza de nuevo así.
         // Es el mismo saludo que el adaptador hace solo al conectar, con otra dirección: no cambia nada en el auto
         bool cortada;                      // se cortó la charla de siempre: al salir hay que empezarla de nuevo
+        bool conElMotor;                   // y se la empezó con el motor solo: para volver a la de siempre también hay que esperar callado
         public string Claves = "";         // con qué se presentó la computadora
         public bool EntrarSola(string pide, string contesta)
         {
@@ -387,7 +388,7 @@ namespace McKayCarScan
             Recordar(); elm.Extendida = false; elm.Configuracion = null; cortada = true; quien = contesta; Claves = ""; int no = 0; string a = pide.Substring(2, 2); bool dio = false;
             var cab = new List<string> { "ATSP" + elm.Protocolo, "ATSH" + pide }; if (elm.Protocolo == 4) cab.Add("ATIIA" + a);
             // La espera hace falta con la que ya estaba hablando, que es el motor. A las otras se las saluda una vez y ya
-            bool hablaba = contesta == obd.EcuMotor;
+            bool hablaba = contesta == obd.EcuMotor; conElMotor |= hablaba;
             for (int vez = 0; vez < (hablaba ? 2 : 1) && !dio; vez++)
             {
                 if (hablaba) Callar(); else elm.Comando("ATPC", 1000);
@@ -403,7 +404,8 @@ namespace McKayCarScan
         // Cierra la charla y espera callado. La computadora sigue creyendo que la charla está abierta hasta que pasan 5 segundos sin que nadie hable (P3, ISO 14230-2), y mientras tanto
         // no contesta otro saludo. Medido en un Peugeot 407 por la línea vieja (torzilla0/407canim): sin la espera da «BUS INIT: ERROR», y con 6 segundos anda
         public static int Silencio = 6000;
-        void Callar() { elm.Comando("ATPC", 1000); if (!elm.Canal.EsRegistro) System.Threading.Thread.Sleep(elm.Canal.EsSimulado ? Math.Min(Silencio, 60) : Silencio); }
+        void Callar() { Callar(elm); }
+        internal static void Callar(Elm elm) { elm.Comando("ATPC", 1000); if (!elm.Canal.EsRegistro) System.Threading.Thread.Sleep(elm.Canal.EsSimulado ? Math.Min(Silencio, 60) : Silencio); }
 
         // Llama a cada número posible en la línea de 50 y anota quién contesta. Solo pregunta quién es (1A 80), y no le avisa a nadie que siga
         public List<string[]> BuscarEn50(Func<bool> cortar, Action<string> avance)
@@ -519,7 +521,7 @@ namespace McKayCarScan
                 if (ford) { elm.Configuracion = null; foreach (var c in antes) if (c.StartsWith("ATSP", StringComparison.Ordinal)) elm.Comando(c, 1000); elm.Configuracion = antes; }
                 else elm.Protocolo = eraProtocolo;
             }
-            bool deCero = cortada; cortada = false;
+            bool deCero = cortada, esperar = conElMotor; cortada = conElMotor = false;
             for (int i = 0; i < 3; i++)
             {
                 if (!elm.EsCan)
@@ -527,7 +529,7 @@ namespace McKayCarScan
                     // Primero se vuelve a hablarle a todas, sin cortar la charla. Si no, se empieza de nuevo: hay que cerrarla (ATPC). Si no se la cierra, el adaptador
                     // cree que la charla sigue y no vuelve a saludar: así se trabó en el Palio
                     if (i == 0 && !deCero) elm.Comando("ATSHC233F1", 1000);
-                    else { elm.Configuracion = null; if (i > 0) Callar(); else elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
+                    else { elm.Configuracion = null; if (i > 0 || esperar) Callar(); else elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes; }
                     if (elm.Pedir("0100", 9000).Exists(delegate(Mensaje m) { return obd.EcuMotor.Length == 0 || m.Ecu == obd.EcuMotor; })) { obd.AdaptadorSucio = false; return true; }
                     continue;
                 }

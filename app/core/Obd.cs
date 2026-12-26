@@ -408,7 +408,7 @@ namespace McKayCarScan
             for (int i = 0; i < 2; i++)
             {
                 var conf = elm.Configuracion; elm.Configuracion = null;      // ATD vuelve a prender el eco: no es que se haya reiniciado
-                try { if (!elm.EsCan) elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); if (conf != null) foreach (var c in conf) elm.Comando(c, 1000); } finally { elm.Configuracion = conf; }
+                try { if (!elm.EsCan && i > 0) LectorModulos.Callar(elm); else if (!elm.EsCan) elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); if (conf != null) foreach (var c in conf) elm.Comando(c, 1000); } finally { elm.Configuracion = conf; }
                 if (elm.EsCan) elm.Comando("ATCRA", 1000);
                 elm.Comando("ATAR", 1000);
                 if (elm.EsCan) { if (elm.Es29Bits) { elm.Comando("ATCP18", 1000); elm.Comando("ATSHDB33F1", 1000); } else elm.Comando("ATSH7DF", 1000); }

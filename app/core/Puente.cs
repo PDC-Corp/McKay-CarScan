@@ -376,7 +376,8 @@ namespace McKayCarScan
         static string Hx(byte[] d) { return BitConverter.ToString(d).Replace("-", ""); }
         string Tapado(byte[] d) { return Hx(Chasis.TaparBytes(d, Vins)); }
         void R(string tipo, params string[] c) { var s = new StringBuilder(tipo); foreach (var x in c) s.Append(" | ").Append((x ?? "").Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ')); string l = s.ToString(); if (Escribir != null) Escribir(l); Estado.Anotar(l); }
-        void Ver(string s, int p) { Estado.Haciendo = s; if (Avisar != null) Avisar(s, p); }
+        void Ver(string s, int p) { iba = p; Estado.Haciendo = s; if (Avisar != null) Avisar(s, p); }
+        int iba;
         void VerCorte() { if (Cortar != null && Cortar()) throw new Cortado(); }
 
         // Antes de cada pedido y cada 15 segundos: que el auto esté parado y que la batería aguante
@@ -446,6 +447,7 @@ namespace McKayCarScan
             if (adentro) return true;
             if (ford2 && !lector.PasarASegundaLinea()) return false;
             if (GuionPuente.Es50(pide) && !lector.PasarALinea50()) { lector.Salir(); return false; }
+            if (sola && !elm.EsCan) Ver("Saludando solo a esa computadora: hay que esperar callado unos segundos...", iba);
             if (sola && !elm.EsCan ? !lector.EntrarSola(pide, contesta) : !lector.Entrar(pide, contesta)) { lector.Salir(); return false; }
             if (sola && elm.EsCan)
             {
