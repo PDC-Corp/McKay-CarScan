@@ -231,7 +231,7 @@ namespace McKayCarScan
         static void Preparadas()
         {
             var todos = GuionPreparado.Todos(Path.Combine(Carpeta, "guiones")); Ver(todos.Count >= 5, "hay " + todos.Count + " listas preparadas");
-            foreach (var x in new[] { "c3|psa|1235", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|1456", "punto|fiat|1456", "cruze|gm|1235" })
+            foreach (var x in new[] { "c3|psa|12357", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|1456", "punto|fiat|1456", "cruze|gm|1235" })
             {
                 var p = x.Split('|'); string van = "";
                 foreach (var g in todos)
