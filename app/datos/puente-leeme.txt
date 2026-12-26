@@ -47,6 +47,7 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   a 8110F1 sola                línea vieja, empezando la charla con ella: hay motores que solo así contestan 21xx y 1Axx. Tarda de 6 a 20 segundos: hay que esperar callado
   a 6B5 sola                   Peugeot y Citroën: la saluda y abre la charla (ver abajo). También 6A8, 6AD y 6A9. Solo con el motor apagado
   a 7B0:85 7C3:F1              el tablero de los Fiat con el motor en la línea vieja, por la red de 50 (7B0:04 7C0:F1, la carrocería). Motor apagado
+                               2121 son los km del tablero. A la carrocería, 21A3 y 21A4 no se le preguntan: son las llaves
   ? 22F190 22F187              una o varias preguntas
   rango 22F180 22F19F          todas las que hay en el medio (hasta 1024 por renglón)
   cada 22F190 1902FF           lo mismo a cada computadora que contestó en «direcciones»

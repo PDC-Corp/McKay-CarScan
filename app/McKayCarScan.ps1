@@ -1477,6 +1477,7 @@ function Get-MensajePuente {
         "Auto: $auto$(if ($rv -and $rv.EsSimulado) { ' (es el auto virtual, para probar)' })$(if ($rv -and $rv.KmTablero) { " · el tablero marca $($rv.KmTablero) km" })"
         "La carpeta para pasarse las preguntas es: $CarpetaPuente"
         'Leé primero LEEME.txt y estado.txt de esa carpeta: dicen cómo se pregunta y cómo hablarme. Dejá las preguntas en «pedidos» (001.txt, 002.txt...) y leé lo que contesta en «respuestas». Todo es de solo lectura.'
+        'Si este chat está en un proyecto, buscá ahí el documento «EMPEZAR ACÁ» de la próxima sesión en el auto: tiene el plan ya armado para cada uno. Seguí ese.'
         'Si no ves la carpeta, decímelo: me escribís las preguntas en un bloque y yo las pego en la app.'
         'Yo miro la app, no el chat: lo que tenga que hacer o saber mandámelo con «decir», «pedir», «probar» y «preguntar», y fijate en estado.txt si te escribí algo. Marcá las etapas con «paso». Que no pase de 30 minutos.'
         'Quiero saber qué computadoras tiene, dónde guarda los km cada una, y si lo que la app lee está bien. Al final contame acá, cortito, qué encontraste.') -join "`r`n"
@@ -3508,7 +3509,7 @@ try {
     Save-Captura '35-aprender-con-claude'
     Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }
     Test-Que ($script:PuAbierta -and $ui.btnPuCortar.Visibility -eq 'Visible' -and $ui.cdPuClaude.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Visible' -and -not $ui.btnRevisar.IsEnabled -and (Test-Path (Join-Path $CarpetaPuente 'LEEME.txt')) -and (Test-Path (Join-Path $CarpetaPuente 'estado.txt'))) 'Al empezar abre la carpeta, con las instrucciones y el estado, y mientras tanto no se puede revisar'
-    $m = Get-MensajePuente; Test-Que ($m -like '*Ford Fiesta 2013*' -and $m -like "*$CarpetaPuente*" -and $m -like '*LEEME.txt*' -and $m -notmatch '3FADP4BJ2D') 'El mensaje para Claude dice qué auto es y dónde está la carpeta, sin el chasis'
+    $m = Get-MensajePuente; Test-Que ($m -like '*Ford Fiesta 2013*' -and $m -like "*$CarpetaPuente*" -and $m -like '*LEEME.txt*' -and $m -like '*EMPEZAR ACÁ*' -and $m -notmatch '3FADP4BJ2D') 'El mensaje para Claude dice qué auto es y dónde está la carpeta, sin el chasis'
     Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -eq 'https://claude.ai' -or $script:PuAbrio -like 'claude://*') "Abre Claude: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"; Save-Captura '35b-abierto'
     $habia = Get-Chat; Invoke-Clic $ui.btnPuCual; $ui.txtPuChat.Text = 'https://otra.pagina/chat/01a25ffd-0000-7192-91d2-000000000001'; Invoke-Clic $ui.btnPuChat; $x = $ui.txtPuCualAyuda.Text; $ui.txtPuChat.Text = 'https://claude.ai/project/01A25FFD-0000-7192-91d2-000000000001?algo=1'; Invoke-Clic $ui.btnPuChat; [void](Open-Claude)
     Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^(https|claude)://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"

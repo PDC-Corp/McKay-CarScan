@@ -383,4 +383,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Rangos:** si las primeras 12 preguntas dan «no acepta esa clase» (11), no sigue.
   - **La prueba completa pasó en Windows** (`cfe1a5b`, 26/12). Después solo cambió el texto que explica la lista 7. Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo en un auto**, todo. El Citroën C3 virtual contesta así por suposición.
+- **0.22.1 — Preparar la próxima vez en el auto (rama `diseno-2`):**
+  - **El mensaje para Claude** le dice que, si el chat está en un proyecto, busque el documento «EMPEZAR ACÁ» con el plan de cada auto.
+  - **Lista 6 (Fiat):** primero `2121` y `1A80` al tablero (`7B0:85`) y a la carrocería (`7B0:04`), directo, y después el resto. Así lo que más importa sale en el primer minuto.
+  - **Las llaves (`CorredorPuente.DeLasLlaves`):** en la carrocería de los Fiat, `21A3` y `21A4` son el inmovilizador y los controles remotos (PSA-RE, `FIAT.full/BSI/NBC`). Leían, pero no sirven para los km y las respuestas se guardan. No se preguntan, ni sueltos ni en un rango.
+  - **El Palio virtual** repetía el pedido adentro de la respuesta de los errores (`18`). Los de verdad no: `58`, cuántos, y de a tres. La app ya lo leía bien.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

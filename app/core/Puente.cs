@@ -559,11 +559,15 @@ namespace McKayCarScan
             return string.Join(" · ", l.ToArray());
         }
 
-        // Una pregunta. Devuelve: si · no · espera · nada · mal
+        // Las llaves del auto: en la carrocería de los Fiat, 21A3 es el código del inmovilizador y 21A4 los controles remotos (PSA-RE). No hacen falta para nada de esto, y las respuestas se guardan: no se preguntan
+        bool DeLasLlaves(string p) { return pide == "7B0:04" && (p == "21A3" || p == "21A4"); }
+
+        // Una pregunta. Devuelve: si · no · espera · nada · mal · llaves
         string Uno(string p, bool callada, out int motivo) { return Uno(p, callada, false, out motivo); }
         string Uno(string p, bool callada, bool muda, out int motivo)
         {
-            motivo = 0; VerCorte(); Estado.Hechas++;
+            motivo = 0; VerCorte(); if (DeLasLlaves(p)) { if (!callada) R("?", p, "no se pregunta", "", "", "son datos de las llaves del auto"); return "llaves"; }
+            Estado.Hechas++;
             if (pide.Length > 0 && !adentro) throw new InvalidOperationException("Se perdió a quién se le estaba hablando.");
             var ms = pide.Length > 0 ? lector.Pedir(p, contesta) : elm.Pedir(p, elm.EsCan ? 2500 : 4000);
             if (!muda) foreach (var m in ms) R("?", p, "si" + (m.Danado || elm.UltimaDanada ? " dañada" : ""), m.Ecu, Tapado(m.Datos), Entiende(p, m.Datos));
@@ -586,14 +590,14 @@ namespace McKayCarScan
         // De un rango, lo que no tiene va todo junto: si no, no se puede leer
         void Rango(OrdenPuente o, int va, int de)
         {
-            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
+            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0, llaves = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
             // Con qué saber si sigue ahí cuando se queda callada. Vacío: todavía no contestó nada
             string viva = pide.Length == 0 ? "0100" : vivas.ContainsKey(pide) ? vivas[pide] : "";
             for (; k < o.Pedidos.Count; k++)
             {
                 Cuidar(false); string p = o.Pedidos[k]; int motivo;
                 if (k % 8 == 0) Ver("Preguntando " + p + " (" + (k + 1) + " de " + o.Pedidos.Count + ")...", Avance(va, de, k, o.Pedidos.Count));
-                string c = Uno(p, true, out motivo);
+                string c = Uno(p, true, out motivo); if (c == "llaves") { llaves++; continue; }
                 if (c == "si") { si++; seguidas = 0; if (viva.Length == 0) viva = p; continue; }
                 if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; if (motivo == 0x11 && no == 12 && k == 11) { porMotivo[motivo] = 12; corte = Motivo(motivo); k++; break; } porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
                 if (c == "mal") { mal++; if (malas.Count < 40) malas.Add(p); } else nada++;
@@ -603,7 +607,7 @@ namespace McKayCarScan
                 corte = viva.Length == 0 ? "no contesta" : "dejó de contestar"; k++; break;
             }
             var t = new List<string>(); foreach (var x in porMotivo) t.Add(x.Value + " " + Motivo(x.Key) + " (" + x.Key.ToString("X2") + ")");
-            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + k, si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : ""), corte);
+            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + (k - llaves), si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : "") + (llaves > 0 ? " · 21A3 y 21A4 no se preguntan: son las llaves" : ""), corte);
         }
 
         static int Avance(int va, int de, int k, int n) { return Math.Min(99, (int)((va + (n == 0 ? 0 : (double)k / n)) * 100 / Math.Max(1, de))); }

@@ -1,3 +1,8 @@
+0.22.1
+- «Aprender con Claude»: el mensaje que se copia ahora le dice a Claude que busque el plan ya armado para cada auto.
+- Fiat: la lista «El tablero y la carrocería» les pregunta primero los km al tablero, y recién después busca a las demás.
+- Los datos de las llaves del auto no se preguntan nunca, tampoco adentro de un rango.
+
 0.22.0
 - Peugeot y Citroën hasta cerca de 2017: la app ahora les pregunta al motor, a los frenos y a la dirección en el idioma que hablan. Antes decía que no contestaban. Solo con el motor apagado. Falta confirmarlo en un auto.
 - «Aprender con Claude» trae una lista nueva para esos autos: motor, frenos y dirección, en unos 2 minutos.

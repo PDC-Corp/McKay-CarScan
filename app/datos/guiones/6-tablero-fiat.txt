@@ -4,9 +4,13 @@
 paso 1 de 4 Escuchar la otra línea
 escuchar 50 3 603 700 703 281 0F0 0DD
 pedir contacto Dejá el contacto puesto y el motor apagado.
-paso 2 de 4 Ver quién contesta
+paso 2 de 4 El tablero y la carrocería
+a 7B0:85 7C3:F1
+? 2121 1A80
+a 7B0:04 7C0:F1
+? 1A80
+paso 3 de 4 Ver quién más contesta
 direcciones todas
-paso 3 de 4 Preguntarles quiénes son
 cada 1A80 1A87 1A88 1A89 1A90 1A91 1A92 1A93 1A94 1A95 1A97
 cada 1800FF00
 paso 4 de 4 Buscar los km
