@@ -368,4 +368,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Mezcla:** si pasa de 50 % no se muestra ni se juzga (`Pids.Imposible`, `Revision.MezclaRara`): el Palio la da en otra escala.
   - **Errores en las computadoras viejas:** `18 00 FF 00` (solo lectura), entendido en «Aprender con Claude».
   - **Lo aprendido:** `aprendido/autos` de los dos autos rehecho con todo lo leído, y las dos lecturas en `ci/datos/*-red.txt` como prueba (`PruebaEscucha.LasReales`).
+  - **Prueba completa en Windows:** todas pasaron (26/12, 01:43, commit `7146492`). Sin mergear ni publicar. En el Windows simulado puede fallar «En Inicio se ven los últimos» o cerrarse con «BadMatch»: pasa igual con la 0.20.0, es del simulador.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
