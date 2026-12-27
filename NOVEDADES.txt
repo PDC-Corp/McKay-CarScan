@@ -7,6 +7,7 @@
 - «Mala fama»: ahora con la foto de cada auto. Al pasar el mouse se ve el holograma con un punto en la zona, y al tocarlo, una línea hasta la pieza y qué mirar. Donde faltaba la foto de esos años va la del mismo modelo, y lo dice.
 - «Historial» con tarjetas: la foto grande, cómo salió y si los km coinciden. «Ver» lo abre y los tres puntitos tienen lo demás.
 - Se sacaron del menú Kilómetros, Computadoras y Ficha del auto: está todo en el informe. El detalle técnico y la lista pieza por pieza están en «Ver lo técnico».
+- Arreglado: en Windows nuevo, si aparecía un cartelito de ayuda mientras leía, la pantalla podía quedarse en «Leyendo» aunque ya hubiera terminado. Se destrababa al cambiar de pantalla.
 - Se sacaron la prueba de manejo y «Leer todo y guardar»: eso ya lo hace «Copiar el auto». Lo que ya tenías guardado se sigue abriendo.
 
 0.25.0

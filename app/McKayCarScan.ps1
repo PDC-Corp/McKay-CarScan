@@ -77,6 +77,7 @@ foreach ($k in $Letras.Keys) { $xaml = $xaml.Replace("{{$k}}", [Security.Securit
 $xaml = $xaml.Replace('{{MOTOR}}', [McKayCarScan.Sesion].Assembly.GetName().Name)
 [McKayCarScan.Paleta]::Letra = New-Object System.Windows.Media.FontFamily $Letras.LETRA; [McKayCarScan.Paleta]::Titulo = New-Object System.Windows.Media.FontFamily $Letras.LETRAT
 foreach ($k in $Pal.Keys) { $xaml = $xaml.Replace("{{$k}}", $Pal[$k]) }
+[McKayCarScan.Carteles]::Limitar()      # si no, un cartel de ayuda abierto puede frenar los relojes (ver Ventana.cs)
 $Win = [Windows.Markup.XamlReader]::Parse($xaml)
 $ui = @{}
 foreach ($m in [regex]::Matches($xaml, 'x:Name="([^"]+)"')) { $n = $m.Groups[1].Value; if (-not $ui.ContainsKey($n)) { $ui[$n] = $Win.FindName($n) } }
@@ -3442,6 +3443,10 @@ try {
     [IO.File]::WriteAllText($AvisoActualizar, "mal`t$Version`t99.0.0`tel acceso a un archivo está negado"); Show-ResultadoActualizar
     Test-Que ($ui.txtActualizar.Text -like 'No se pudo actualizar: el acceso*quedó como estaba.' -and -not (Test-Path $AvisoActualizar)) $ui.txtActualizar.Text
     [IO.File]::WriteAllText($AvisoActualizar, "bien`t0.1.0`t$Version`t"); Show-ResultadoActualizar; Test-Que ($ui.txtActualizar.Text -eq "Listo: se actualizó de la 0.1.0 a la $Version.") $ui.txtActualizar.Text
+    Write-Host '--- Un cartel de ayuda abierto no frena la app'
+    $script:tics = 0; $cuenta = [EventHandler] { $script:tics++ }; $Reloj.Add_Tick($cuenta); $dura = [System.Windows.Controls.ToolTipService]::GetShowDuration($ui.btnPdf)
+    $ca = New-Object System.Windows.Threading.DispatcherTimer; $ca.Interval = [TimeSpan]::FromMilliseconds($dura); Start-Sleep -Milliseconds 250; $ca.Start(); $script:tics = 0; Wait-Ui 1500; $ca.Stop(); $Reloj.Remove_Tick($cuenta)
+    Test-Que ($dura -le 60000 -and $script:tics -ge 3) "Con un cartel abierto el reloj sigue andando ($($script:tics) veces en 1,5 s; el cartel dura $($dura / 1000) s)"
     Write-Host '--- La barra de tareas y los avisos de error'
     $hw = (New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle
     Test-Que ([McKayCarScan.BarraDeTareas]::QuienSoy() -eq 'PDC.McKayCarScan' -and $null -ne $Win.Icon) "Windows la conoce como $([McKayCarScan.BarraDeTareas]::QuienSoy())"
