@@ -435,4 +435,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **«Leído» no se adivina:** se pone cuando llega un pedido después de haberle entregado el mensaje, o con `leido`. Si la despedida dice «tocá Terminar» (`SeDespide`), avisa en el momento; si no, a los 20 segundos.
   - **208:** fecha en `21FE`, lugares 7 a 9, en hexadecimal (`FechaPsa`), a probar. La caja que no contesta queda como `sincompu`. `2182` y `219A` son números de serie: no salen en lo que se comparte ni en `aprendido/`. Los rangos a `6AD` y `6B5` saltean `2100` a `217F`.
   - **Palio:** `2139` del tablero baja igual que los km (`CuentaTexto`), y `Comparar` avisa de cualquier número de dos bytes que haga lo mismo. Las pistas de `2130` a `2133` del motor salen en `datos.tsv`.
+  - **La prueba completa pasó en Windows** (`e255f55`, 27/12). Entregada en `.zip`; sin mergear ni publicar. Falta usar el chat nuevo con un auto de verdad.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
