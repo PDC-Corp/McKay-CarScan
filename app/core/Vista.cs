@@ -368,7 +368,7 @@ namespace McKayCarScan
         public int Columnas(double ancho) { return Math.Max(1, Math.Min(Maximo, (int)Math.Floor((ancho + Aire) / (Minimo + Aire)))); }
 
         // Cuatro cosas en tres columnas dejan una suelta: mejor dos y dos
-        int Cuantas(double ancho, int hay) { int n = Columnas(ancho); return Maximo == 4 && hay == 4 && n == 3 ? 2 : n; }
+        int Cuantas(double ancho, int hay) { int n = Columnas(ancho); return Maximo == 4 && hay == 4 && n == 3 ? 2 : Maximo == 6 && hay == 6 && (n == 4 || n == 5) ? 3 : n; }
         List<UIElement> Visibles() { var l = new List<UIElement>(); foreach (UIElement x in InternalChildren) if (x != null && x.Visibility != Visibility.Collapsed) l.Add(x); return l; }
         protected override Size MeasureOverride(Size a)
         {

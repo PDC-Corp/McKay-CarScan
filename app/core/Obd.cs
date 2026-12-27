@@ -193,7 +193,7 @@ namespace McKayCarScan
         public bool Conectado;
         // Falso: se desenchufó el adaptador, aunque ya lo hayan vuelto a enchufar. Hay que conectar de nuevo
         public bool Enchufado { get { var r = elm.Canal as CanalRegistrado; var s = (r == null ? elm.Canal : r.Dentro) as CanalSerie; return s == null || s.Vivo; } }
-        public const string Desenchufado = "El adaptador se desenchufó. Enchufalo de nuevo y tocá «Conectar», en «Inicio y conexión».";
+        public const string Desenchufado = "El adaptador se desenchufó. Enchufalo de nuevo y tocá «Revisar el auto», en Inicio.";
         public string Voltaje = "";
         public bool PosibleClon;
         public string AvisoAdaptador = "";

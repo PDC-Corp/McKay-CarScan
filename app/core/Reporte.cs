@@ -34,23 +34,30 @@ namespace McKayCarScan
                 var f = new Renglon { Nombre = nombre, Tipo = tipo }; r.Add(f);
                 if (n != null)
                 {
-                    usados.Add(n); f.Nivel = n.Nivel; f.Valor = n.Detalle; f.Ficha = m != null ? m.Ficha : "norma:Computadoras que contestan a la norma OBD-II"; var l = new List<string>(); int van = 0;
-                    if (m != null) foreach (var e in m.Errores) { if (van++ == 6) { l.Add("Y " + (m.Errores.Count - 6) + " más"); break; } l.Add(e.Codigo + " " + (e.Info != null && e.Info.Conocido ? e.Info.Titulo : "propio de la marca") + ", " + e.Cuando.ToLowerInvariant()); }
-                    else { var vistos = new List<string>(); foreach (var c in rv.Codigos) if (c.Ecu == n.Direccion && !vistos.Contains(c.Codigo)) { vistos.Add(c.Codigo); if (vistos.Count <= 6) l.Add(c.Codigo + " " + (c.Info != null ? c.Info.Titulo : "")); } }
-                    if (m != null && Kilometros.OtroChasis(rv, m)) l.Insert(0, "Tiene el chasis de otro auto");
-                    f.Nota = string.Join(". ", l.ToArray()); f.Sabe = m == null || m.Estado == "ok" || n.Nivel != "info"; continue;
+                    usados.Add(n); f.Nivel = n.Nivel; int co = n.Detalle.IndexOf(" · ", StringComparison.Ordinal); f.Valor = co < 0 ? n.Detalle : n.Detalle.Substring(0, co); string resto = co < 0 ? "" : n.Detalle.Substring(co + 3); f.Ficha = m != null ? m.Ficha : "norma:Computadoras que contestan a la norma OBD-II"; var l = new List<string>(); int van = 0;
+                    if (m != null) { foreach (var e in m.Errores) if (!l.Contains(e.Codigo)) { if (van++ == 8) { l.Add("y más"); break; } l.Add(e.Codigo); } }
+                    else foreach (var c in rv.Codigos) if (c.Ecu == n.Direccion && !l.Contains(c.Codigo)) { if (van++ == 8) { l.Add("y más"); break; } l.Add(c.Codigo); }
+                    f.Nota = (string.Join(", ", l.ToArray()) + (l.Count > 0 ? ". " : "") + (m != null && Kilometros.OtroChasis(rv, m) ? "Tiene el chasis de otro auto." : resto.Length > 0 ? Mayus(resto) + "." : "")).Trim(); f.Sabe = m == null || m.Estado == "ok" || n.Nivel != "info"; continue;
                 }
                 f.Sabe = false;
                 if (tipo == "motor") { f.Valor = "No contestó"; f.Nivel = "atencion"; }
                 else if (tipo == "caja" && (m == null || !m.Fallo)) { f.Valor = m == null && rv.Modulos.Count == 0 ? "No se le preguntó" : "No contestó"; f.Nota = "Si es manual, es lo normal: no tiene computadora."; }
                 else if (tipo == "airbag" && m == null && !rv.AirbagNoLlega && rv.Modulos.Count > 0) { f.Valor = rv.EsRegistro ? "No se le preguntó" : "Falta leerlo"; f.Nota = rv.EsRegistro ? "" : "Se lee con el motor apagado y el contacto puesto."; }
-                else if (m == null) { f.Valor = "No se llega"; f.Nota = rv.Modulos.Count == 0 ? rv.ModulosPorque : rv.ModulosNota.Length > 0 || rv.Familia == "psa" ? "Con esta conexión la app no llega a ella." : "La app todavía no sabe preguntarle en este auto."; }
+                else if (m == null) { f.Valor = "No se llega"; }
                 else if (m.Fallo) { f.Valor = "No se pudo leer"; f.Nota = m.Detalle; f.Nivel = "atencion"; }
-                else { f.Valor = "No contestó"; f.Nota = m.FaltoSaludo ? LectorModulos.ApagarElMotor : "Puede que este auto no la tenga, o que hable de otra forma."; }
+                else { f.Valor = "No contestó"; f.Nota = m.FaltoSaludo ? LectorModulos.ApagarElMotor : ""; }
             }
             // Las que contestaron y no son de las de siempre
             foreach (var n in mapa) if (!usados.Contains(n)) r.Add(new Renglon { Nombre = n.Nombre, Valor = n.Detalle, Nivel = n.Nivel, Ficha = "norma:Computadoras que contestan a la norma OBD-II" });
             return r;
+        }
+
+        // Lo que vale para todas las que no se leyeron, una sola vez
+        public static string SobreLasQueNo(Revision rv, List<Renglon> l)
+        {
+            bool calla = l.Exists(delegate(Renglon f) { return f.Valor == "No contestó" && f.Tipo != "caja"; }), lejos = l.Exists(delegate(Renglon f) { return f.Valor == "No se llega"; });
+            if (rv.Modulos.Count == 0) return rv.ModulosPorque;
+            return (calla ? "Si una no contesta, puede que este auto no la tenga o que hable de otra forma: no es una falla." : "") + (lejos ? (calla ? " " : "") + (rv.ModulosNota.Length > 0 || rv.Familia == "psa" ? "A las que dicen «No se llega», con esta conexión la app no puede preguntarles." : "A las que dicen «No se llega», la app todavía no sabe preguntarles en este auto.") : "");
         }
 
         // Fallas · último borrado · uso · service: lo que se le pregunta a cualquier usado
@@ -143,17 +150,19 @@ namespace McKayCarScan
             return g;
         }
 
+        public static Renglon Tension(Revision rv) { return double.IsNaN(rv.TensionBateria) ? null : DeVivo(0x42, rv.TensionBateria, "", new ContextoVivo { Rpm = Valor(rv, 0x0C) }); }
+
         // Cómo está ahora. En contacto se ve poco: se dice qué falta medir
         public static List<Renglon> Motor(Revision rv)
         {
             var r = new List<Renglon>(); var c = new ContextoVivo { Rpm = Valor(rv, 0x0C), Temp = Valor(rv, 0x05), Vel = Valor(rv, 0x0D), Diesel = rv.Combustible == "Diésel" };
-            if (!double.IsNaN(rv.TensionApagado)) r.Add(DeVivo(0x42, rv.TensionApagado, "Batería, antes de arrancar", new ContextoVivo { Rpm = 0, Temp = c.Temp }));
+            if (!double.IsNaN(rv.TensionApagado)) r.Add(DeVivo(0x42, rv.TensionApagado, "Batería, antes de arrancar", new ContextoVivo { Rpm = 0, Temp = c.Temp })); if (r.Count > 0) r[0].Tipo = "antes";
             if (!double.IsNaN(rv.TensionBateria)) r.Add(DeVivo(0x42, rv.TensionBateria, c.EnMarcha ? "Carga del alternador" : "Batería", c));
             foreach (int pid in new[] { 0x05, 0x0C })
             { double v = Valor(rv, pid); if (double.IsNaN(v)) continue; r.Add(DeVivo(pid, v, Vivo.Nombre(pid), c)); }
             if (c.EnMarcha && !c.Diesel)
             {
-                if (!double.IsNaN(rv.MezclaB1)) r.Add(Mezcla(rv.MezclaB1, double.IsNaN(rv.MezclaB2) ? "Mezcla de aire y nafta" : "Mezcla, primera fila de cilindros")); else if (rv.MezclaPorque.Length > 0) r.Add(new Renglon { Nombre = "Mezcla de aire y nafta", Valor = "Sin medir", Nota = rv.MezclaPorque + ".", Sabe = false });
+                if (!double.IsNaN(rv.MezclaB1)) r.Add(Mezcla(rv.MezclaB1, double.IsNaN(rv.MezclaB2) ? "Mezcla de aire y nafta" : "Mezcla, primera fila de cilindros")); else if (rv.MezclaPorque.Length > 0) r.Add(new Renglon { Nombre = "Mezcla de aire y nafta", Tipo = "mezcla", Valor = "Sin medir", Nota = rv.MezclaPorque + ".", Sabe = false });
                 if (!double.IsNaN(rv.MezclaB2)) r.Add(Mezcla(rv.MezclaB2, "Mezcla, segunda fila de cilindros"));
             }
             foreach (int pid in new[] { 0x0B, 0x04, 0x10, 0x0F, 0x11, 0x0E, 0x5C, 0x2F, 0x46 })
@@ -163,12 +172,12 @@ namespace McKayCarScan
         static Renglon DeVivo(int pid, double v, string nombre, ContextoVivo c)
         {
             var e = Vivo.Juzgar(pid, v, null, c); DefPid d; string u = Pids.Tabla.TryGetValue(pid, out d) ? d.Unidad : ""; bool deci = pid == 0x42;
-            return new Renglon { Nombre = nombre, Valor = v.ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "ok" ? "Normal" : e.Nivel == "info" ? (pid == 0x0C ? "" : e.Palabra) : e.Motivo };
+            return new Renglon { Nombre = nombre, Tipo = pid.ToString("X2"), Valor = v.ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "ok" ? "Normal" : e.Nivel == "info" ? (pid == 0x0C ? "" : e.Palabra) : e.Motivo };
         }
         static Renglon Mezcla(double v, string nombre)
         {
             double a = Math.Abs(v); string que = v > 0 ? "agrega nafta" : "saca nafta";
-            return new Renglon { Nombre = nombre, Valor = v.ToString("+0;-0;0", Es) + " %", Nivel = a > 25 ? "problema" : a > 15 ? "atencion" : a > 10 ? "info" : "ok", Nota = a > 15 ? "Corrige de más: " + que + " para compensar." : a > 10 ? "Algo corrida: " + que + "." : "Normal" };
+            return new Renglon { Nombre = nombre, Tipo = "mezcla", Valor = v.ToString("+0;-0;0", Es) + " %", Nivel = a > 25 ? "problema" : a > 15 ? "atencion" : a > 10 ? "info" : "ok", Nota = a > 15 ? "Corrige de más: " + que + " para compensar." : a > 10 ? "Algo corrida: " + que + "." : "Normal" };
         }
         // Qué falta para que el informe esté completo. "": nada
         public static string FaltaMedir(Revision rv)
