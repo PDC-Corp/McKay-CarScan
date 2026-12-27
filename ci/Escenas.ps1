@@ -21,8 +21,8 @@ Set-Tam 1240 760
 Step 'arrancar' {
     # «Ya lo arranqué», muchas veces seguidas: si una se queda esperando, dice en qué estaba
     $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $Reloj.Add_Tick({ $script:tics++ }); $ui.pgRevisar.Add_LayoutUpdated({ $script:acomodos++ }); [System.Windows.Media.CompositionTarget]::add_Rendering({ $script:cuadros++ })
-    $trabadas = 0
-    foreach ($v in 1..40) {
+    $trabadas = 0; $script:Esc = 1.0; $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.Width = 1240; $Win.Height = 760; Wait-Ui 500; Write-Host "  ventana $([int]$Win.ActualWidth) x $([int]$Win.ActualHeight)"
+    foreach ($v in 1..60) {
         Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
         [void](Invoke-Revision '' ''); Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
         $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $r = [Diagnostics.Stopwatch]::StartNew(); Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 8
@@ -33,7 +33,7 @@ Step 'arrancar' {
             Wait-Tarea 5; Write-Host "    5 segundos más: tarea $([bool]$script:Tarea), reloj $($script:tics)"; Show-Pagina 'navInicio'; Wait-Tarea 5; Write-Host "    en Inicio: tarea $([bool]$script:Tarea), reloj $($script:tics)"
         } elseif ($v -le 3 -or $r.ElapsedMilliseconds -gt 3000) { Write-Host "  bien $v : $x" }
     }
-    Write-Host "  «Ya lo arranqué»: $trabadas trabadas de 40"
+    Write-Host "  «Ya lo arranqué»: $trabadas trabadas de 60"; Set-Tam 1240 760
 }
 Step 'entrada' {
     Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
