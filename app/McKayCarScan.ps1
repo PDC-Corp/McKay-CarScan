@@ -2288,8 +2288,7 @@ function Show-AutoGrande([string]$Id) {
 }
 function Show-AutoGrandeVista {
     if (-not $script:AutoGrande) { return }
-    $im = [McKayCarScan.Imagenes]::Buscar($script:AutoGrande)
-    $ui.ccAutoGrande.Content = if ($ui.tabAutoDentro.IsChecked) { [McKayCarScan.AutoPorDentro]::Apagado($script:AutoGrande) } else { [McKayCarScan.AutoPorDentro]::SoloFoto($script:AutoGrande) }
+    if ($ui.avAuto.Auto -ne $script:AutoGrande) { $ui.avAuto.Mostrar($script:AutoGrande, '', [bool]$ui.tabAutoDentro.IsChecked) } else { $ui.avAuto.Encima = [bool]$ui.tabAutoDentro.IsChecked }
 }
 function Hide-AutoGrande { Show-ParteAutos 'lista' }
 function Move-Auto([int]$Paso) {
@@ -2298,7 +2297,7 @@ function Move-Auto([int]$Paso) {
 }
 $ui.btnAutoVolver.Add_Click({ Hide-AutoGrande }); $ui.btnAutoAntes.Add_Click({ Move-Auto -1 }); $ui.btnAutoSigue.Add_Click({ Move-Auto 1 })
 foreach ($n in 'tabAutoFoto', 'tabAutoDentro') { $ui[$n].Add_Checked({ Show-AutoGrandeVista }) }
-$ui.ccAutoGrande.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { $ui.ccAutoGrande.Height = [Math]::Max(220, [Math]::Min(560, $e.NewSize.Width * 0.42)) } })
+$ui.avAuto.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { $ui.avAuto.Height = [Math]::Max(220, [Math]::Min(560, $e.NewSize.Width * 0.42)) } })
 $RelojCartas = New-Object System.Windows.Threading.DispatcherTimer; $RelojCartas.Interval = [TimeSpan]::FromMilliseconds(40)
 $RelojCartas.Add_Tick({
     foreach ($k in 1..4) { if ($script:CartasFaltan.Count) { $script:Cartas.Add($script:CartasFaltan.Dequeue()) } }
@@ -2407,8 +2406,8 @@ function Show-FamaGrande([string]$Id) {
     $x = [McKayCarScan.MalaFama]::Buscar($Id); if (-not $x) { return }
     $script:FamaGrande = $Id; $f = $x.Falla
     $ui.txtFamaTitulo.Text = $x.Titulo; $ui.txtFamaPie.Text = $x.Pie
-    $ui.imgFama.Content = [McKayCarScan.AutoPorDentro]::Fama($x)
-    $ui.txtFamaSilueta.Visibility = if ([McKayCarScan.Imagenes]::EsSilueta($x.Imagen)) { 'Visible' } else { 'Collapsed' }
+    $ui.avFama.Mostrar($x.Imagen, $x.Zona, $true); $ui.imgFama.Source = [McKayCarScan.Escenario]::Suelta($f.Imagen, $f.Parte, 'atencion'); Set-Ver $ui.bxFamaPieza ([bool]$ui.imgFama.Source)
+    Set-Texto $ui.txtFamaSilueta $(if ([McKayCarScan.Imagenes]::EsSilueta($x.Imagen)) { 'Todavía no tengo la imagen de este modelo: es una silueta.' } elseif ($x.OtrosAnios) { "La foto es de un $($x.Modelo) de otros años: de estos todavía no la tengo." } else { '' })
     $ui.txtFamaCorta.Text = $f.Corta; $ui.txtFamaFalla.Text = $f.Falla; $ui.txtFamaMirar.Text = $f.Mirar
     $ui.txtFamaSolo.Text = if ($f.SoloSi) { "Vale solo si $($f.SoloSi)" } else { '' }
     $ui.txtFamaSolo.Visibility = if ($f.SoloSi) { 'Visible' } else { 'Collapsed' }
@@ -2473,7 +2472,7 @@ $TintaCopia = @{ copiada = $Pal.LEE; parte = $Pal.ACC; callada = $Pal.WARN; noll
 # La pantalla «Autos» muestra una sola cosa: la lista, un auto de la lista, un auto virtual, o la copia
 function Show-ParteAutos([string]$Cual) {
     foreach ($x in @('gdAutosLista', 'lista'), @('svAuto', 'auto'), @('svViAuto', 'virtual'), @('svCopiar', 'copiar')) { Set-Ver $ui[$x[0]] ($x[1] -eq $Cual) }
-    if ($Cual -ne 'auto') { $script:AutoGrande = ''; $ui.ccAutoGrande.Content = $null }
+    if ($Cual -ne 'auto') { $script:AutoGrande = ''; $ui.avAuto.Auto = '' }
 }
 # «Copiar el auto» y «Autos» usan la misma pantalla: una muestra los copiados y la otra, las fotos y el listado
 $script:ModoCopiar = $false

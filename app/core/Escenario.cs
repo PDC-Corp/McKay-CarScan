@@ -164,6 +164,12 @@ namespace McKayCarScan
             RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i;
         }
 
+        // Una pieza suelta con sus partes prendidas, para «Mala fama». null si no hay dibujo
+        public static ImageSource Suelta(string imagen, string partes, string nivel)
+        {
+            var c = new Cosa { Imagen = imagen, Partes = new List<ParteVista>() }; foreach (var p in partes.Split(',')) if (p.Length > 0) c.Partes.Add(new ParteVista { Id = p, Nivel = nivel }); return imagen.Length == 0 ? null : Dibujo(c, 0, 0).Source;
+        }
+
         // ---- El panel: la pieza en grande y qué tiene ------------------------------------------------------------------
         // Los estilos son los de la ventana
         static Button Boton(string texto, string tag, string estilo) { var b = new Button { Content = texto, Tag = tag, HorizontalAlignment = HorizontalAlignment.Left }; b.SetResourceReference(StyleProperty, estilo); return b; }
@@ -316,13 +322,13 @@ namespace McKayCarScan
         }
         static void Esquina(List<Point> l, Point a, Point b, Point c) { for (int i = 0; i <= 8; i++) { double t = i / 8.0, u = 1 - t; l.Add(new Point(u * u * a.X + 2 * u * t * b.X + t * t * c.X, u * u * a.Y + 2 * u * t * b.Y + t * t * c.Y)); } }
         // El pedazo del principio, hasta esa fracción del largo
-        static List<Point> Hasta(List<Point> l, double cuanto)
+        internal static List<Point> Hasta(List<Point> l, double cuanto)
         {
             if (cuanto >= 1) return l; double total = 0, va = 0; for (int i = 1; i < l.Count; i++) total += (l[i] - l[i - 1]).Length; total *= Math.Max(0, cuanto); var r = new List<Point> { l[0] };
             for (int i = 1; i < l.Count; i++) { double t = (l[i] - l[i - 1]).Length; if (va + t >= total) { if (t > 0.01) r.Add(l[i - 1] + (l[i] - l[i - 1]) * ((total - va) / t)); break; } va += t; r.Add(l[i]); }
             return r;
         }
-        static void Linea(DrawingContext dc, List<Point> l, string color, double alfa, double ancho)
+        internal static void Linea(DrawingContext dc, List<Point> l, string color, double alfa, double ancho)
         {
             if (l.Count < 2) return; var g = new StreamGeometry(); using (var q = g.Open()) { q.BeginFigure(l[0], false, false); for (int i = 1; i < l.Count; i++) q.LineTo(l[i], true, true); } g.Freeze();
             var p = new Pen(Paleta.P(color, alfa), ancho) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }; p.Freeze(); dc.DrawGeometry(null, p, g);

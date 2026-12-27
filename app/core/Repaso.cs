@@ -200,7 +200,7 @@ namespace McKayCarScan
 
         // ---- Nombres --------------------------------------------------------------------------------------------------
         static bool Empieza(string t, params string[] con) { foreach (var c in con) if (t.StartsWith(c, StringComparison.Ordinal)) return true; return false; }
-        static string TarjetaDe(string pieza) { string t; return DePieza.TryGetValue(pieza, out t) ? t : "motor"; }
+        public static string TarjetaDe(string pieza) { string t; return DePieza.TryGetValue(pieza, out t) ? t : "motor"; }
         static string DeLugar(CodigoJunto j)
         {
             if (j.Info != null && j.Info.Titulo.IndexOf("airbag", StringComparison.OrdinalIgnoreCase) >= 0) return "airbag";

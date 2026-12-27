@@ -1618,19 +1618,10 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="206" Aire="8" Maximo="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <!-- Al pasar el mouse se ve por dentro -->
+                    <!-- Al pasar el mouse, una luz lo recorre y queda el holograma -->
                     <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Etiqueta}" Cursor="Hand" Padding="8,2,8,11" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}">
                       <StackPanel>
-                        <Border Background="{StaticResource Halo}">
-                          <Image Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                            <Image.Style>
-                              <Style TargetType="Image">
-                                <Setter Property="Source" Value="{Binding Foto}"/>
-                                <Style.Triggers><DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Source" Value="{Binding Dentro}"/></DataTrigger></Style.Triggers>
-                              </Style>
-                            </Image.Style>
-                          </Image>
-                        </Border>
+                        <Border Background="{StaticResource Halo}"><c:AutoVivo Auto="{Binding Id}" Encima="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}"/></Border>
                         <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
                         <TextBlock FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Pie, Mode=OneWay}"/><Run Text="{Binding Nota, Mode=OneWay}" Foreground="{{SOFT}}"/></TextBlock>
                       </StackPanel>
@@ -1679,14 +1670,14 @@
                 <Border Background="{{SRF}}" CornerRadius="6" Padding="4" Height="36" Margin="0,0,10,0">
                   <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="tabAutoFoto" Style="{StaticResource Seg}" GroupName="verauto" IsChecked="True" Content="Foto"/>
-                    <RadioButton x:Name="tabAutoDentro" Style="{StaticResource Seg}" GroupName="verauto" Content="Por dentro"/>
+                    <RadioButton x:Name="tabAutoDentro" Style="{StaticResource Seg}" GroupName="verauto" Content="Holograma"/>
                   </StackPanel>
                 </Border>
                 <Button x:Name="btnAutoAntes" Style="{StaticResource Btn}" Content="Anterior" Margin="0,0,8,0"/>
                 <Button x:Name="btnAutoSigue" Style="{StaticResource Btn}" Content="Siguiente"/>
               </StackPanel>
             </c:Cabecera>
-            <ContentControl x:Name="ccAutoGrande" Height="380" Focusable="False" Margin="0,8,0,10"/>
+            <c:AutoVivo x:Name="avAuto" Grande="True" Height="380" Margin="0,8,0,10"/>
             <c:Rejilla Minimo="330" Aire="40" Maximo="2">
               <ContentControl Style="{StaticResource Card}">
                 <StackPanel>
@@ -2024,7 +2015,7 @@
                 <DataTemplate>
                   <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Etiqueta}" Cursor="Hand" Padding="8,2,8,12" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}">
                     <StackPanel>
-                      <Border Background="{StaticResource Halo}"><Image Source="{Binding Foto}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
+                      <Border Background="{StaticResource Halo}"><c:AutoVivo Auto="{Binding Imagen}" Zona="{Binding Zona}" Encima="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}"/></Border>
                       <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
                       <TextBlock Text="{Binding Pie}" FontSize="13.5" Foreground="{{MUTE}}" TextWrapping="Wrap"/>
                       <TextBlock Text="{Binding Corta}" FontSize="14" FontWeight="Medium" Foreground="{{WARN}}" TextWrapping="Wrap" Margin="0,3,0,0"/>
@@ -2051,37 +2042,37 @@
                 <Button x:Name="btnFamaSigue" Style="{StaticResource Btn}" Content="Siguiente"/>
               </StackPanel>
             </c:Cabecera>
-            <c:Rejilla Minimo="380" Aire="40" Maximo="2" Margin="0,10,0,0">
-              <StackPanel VerticalAlignment="Center">
-                <ContentControl x:Name="imgFama" Height="300" Focusable="False"/>
-                <TextBlock x:Name="txtFamaSilueta" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,4,0,0" Text="Todavía no tengo la imagen de este modelo: es una silueta."/>
-              </StackPanel>
-              <StackPanel VerticalAlignment="Center">
-                <Border Width="42" Height="3" CornerRadius="1.5" Background="{{WARN}}" HorizontalAlignment="Left" Margin="0,0,0,11"/>
-                <TextBlock x:Name="txtFamaCorta" FontSize="21" FontWeight="SemiBold" Foreground="{{WARN}}" TextWrapping="Wrap"/>
-                <TextBlock x:Name="txtFamaFalla" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="22" Margin="0,8,0,0"/>
-                <TextBlock x:Name="txtFamaSolo" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0"/>
-              </StackPanel>
-            </c:Rejilla>
-            <c:Rejilla Minimo="330" Aire="40" Maximo="2" Margin="0,18,0,0">
-              <ContentControl Style="{StaticResource Card}">
+            <!-- El holograma, la línea hasta la pieza y, en el panel, qué le pasa y qué mirar -->
+            <c:ConPanel Margin="0,14,0,0">
+              <c:AutoVivo x:Name="avFama" Grande="True"/>
+              <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="14" Padding="26,16,26,18">
+                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#141D24" Offset="0"/><GradientStop Color="#0B1116" Offset="1"/></LinearGradientBrush></Border.Background>
                 <StackPanel>
-                  <TextBlock Text="Qué mirar antes de comprarlo" Style="{StaticResource H2}"/>
-                  <TextBlock x:Name="txtFamaMirar" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,0"/>
+                  <Border x:Name="bxFamaPieza" Height="190" Margin="-26,0,-26,12">
+                    <Border.Background><RadialGradientBrush><GradientStop Color="#30FFB037" Offset="0"/><GradientStop Color="#00FFB037" Offset="1"/></RadialGradientBrush></Border.Background>
+                    <Image x:Name="imgFama" Stretch="Uniform" StretchDirection="DownOnly" MaxWidth="280" MaxHeight="180" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  </Border>
+                  <TextBlock x:Name="txtFamaCorta" FontSize="24" FontWeight="SemiBold" Foreground="{{WARN}}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="txtFamaFalla" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="21" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="txtFamaSolo" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  <Border Height="1" Background="{{LINE}}" Margin="0,14,0,11"/>
+                  <TextBlock Text="Qué mirar antes de comprarlo" FontSize="14" Foreground="{{MUTE}}"/>
+                  <TextBlock x:Name="txtFamaMirar" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="21" Margin="0,3,0,0"/>
                 </StackPanel>
-              </ContentControl>
-              <ContentControl Style="{StaticResource Card}">
-                <StackPanel>
-                  <TextBlock Text="Quién lo cuenta" Style="{StaticResource H2}"/>
-                  <TextBlock x:Name="txtFamaQuien" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,0"/>
-                  <ItemsControl x:Name="icFamaEnlaces" Focusable="False" Margin="0,10,0,0">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource BtnSm}" Content="{Binding Nombre}" Tag="{Binding Enlace}" ToolTip="{Binding Enlace}" Margin="0,0,8,8"/></DataTemplate></ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <TextBlock x:Name="txtFamaRevisado" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-              </ContentControl>
-            </c:Rejilla>
+              </Border>
+            </c:ConPanel>
+            <TextBlock x:Name="txtFamaSilueta" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
+              <StackPanel>
+                <TextBlock Text="Quién lo cuenta" Style="{StaticResource H2}"/>
+                <TextBlock x:Name="txtFamaQuien" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,0"/>
+                <ItemsControl x:Name="icFamaEnlaces" Focusable="False" Margin="0,10,0,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource BtnSm}" Content="{Binding Nombre}" Tag="{Binding Enlace}" ToolTip="{Binding Enlace}" Margin="0,0,8,8"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="txtFamaRevisado" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              </StackPanel>
+            </ContentControl>
             <ContentControl x:Name="spFamaOtras" Style="{StaticResource Card}" Margin="0,18,0,0">
               <StackPanel>
                 <TextBlock Text="De este mismo modelo también se cuenta" Style="{StaticResource H2}" Margin="0,0,0,10"/>
@@ -2091,7 +2082,7 @@
                 </ItemsControl>
               </StackPanel>
             </ContentControl>
-            <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. La parte prendida es solo para ubicarse. No cambia lo que dice «Revisar auto usado» y no reemplaza a un mecánico."/>
+            <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. El punto es solo para ubicarse. No cambia lo que dice «Revisar auto usado» y no reemplaza a un mecánico."/>
           </StackPanel>
         </ScrollViewer>
       </Grid>

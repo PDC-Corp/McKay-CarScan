@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System.Windows.Media;
 
 namespace McKayCarScan
 {
@@ -18,8 +17,6 @@ namespace McKayCarScan
         public string Pie { get; set; }
         public string Nota { get; set; }
         public string Etiqueta { get { return "auto|" + Id; } }
-        public ImageSource Foto { get { return Imagenes.Miniatura(Id); } }
-        public ImageSource Dentro { get { return AutoPorDentro.Chica(Id, "", "g"); } }      // al pasar el mouse
     }
 
     public class GrupoAutos
