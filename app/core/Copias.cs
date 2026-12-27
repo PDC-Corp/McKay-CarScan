@@ -164,9 +164,10 @@ namespace McKayCarScan
         public string Estado = "sinpreguntar";
         public bool Cuenta = true;
         public DateTime? Fecha;          // cuándo dice que la programaron o la hicieron
+        public bool FechaAProbar;        // se vio en un solo auto
         public int Errores = -1;         // -1: no se sabe
         public readonly List<string> Codigos = new List<string>();
-        public string Titulo { get { switch (Estado) { case "copiada": return "Copiada"; case "parte": return "Copiada en parte"; case "callada": return "No contestó"; case "nollega": return "No se llega"; } return "Sin preguntar"; } }
+        public string Titulo { get { switch (Estado) { case "copiada": return "Copiada"; case "parte": return "Copiada en parte"; case "callada": return "No contestó"; case "sincompu": return "Normal si es manual"; case "nollega": return "No se llega"; } return "Sin preguntar"; } }
         public double ParteCopiada { get { return Total == 0 ? 0 : (double)Copiadas / Total; } }
         public double ParteCallada { get { return Total == 0 ? 0 : (double)Calladas / Total; } }
     }
@@ -250,6 +251,20 @@ namespace McKayCarScan
         public string PorcentajeTexto { get { return AutosCopiados.Entero(Porcentaje) + " %"; } }
         public int DatosCopiados { get { int n = 0; foreach (var c in Compus) n += c.Datos; return n; } }
 
+        // Fiat por la red de 50: el tablero guarda, además de los km, una cuenta que baja igual que ellos (visto en un Palio de 2017)
+        public string CuentaTexto
+        {
+            get
+            {
+                foreach (var c in Copias)
+                {
+                    Intercambio x; if (double.IsNaN(c.KmNumero) || !PlanCopia.Mejores(c.Cintas).TryGetValue("7C3:F1|2139", out x) || x.Caso != Caso.Contesto || x.Dato.Length != 2) continue;
+                    int v = (short)(x.Dato[0] * 256 + x.Dato[1]); var es = new CultureInfo("es-AR"); if (v == 0 || v == -1 || c.KmNumero + v <= 0) return "";
+                    return "El tablero guarda una cuenta que baja igual que los km. Puede ser la del service: " + (v < 0 ? "estaría vencido hace " + (-v).ToString("N0", es) + " km, desde los " + (c.KmNumero + v).ToString("N0", es) : "faltarían " + v.ToString("N0", es) + " km") + ". Falta confirmarlo.";
+                }
+                return "";
+            }
+        }
         public string FechasTexto { get { string t, n; AutosCopiados.MirarFechas(Compus, out t, out n); return t; } }
         public string FechasNivel { get { string t, n; AutosCopiados.MirarFechas(Compus, out t, out n); return n; } }
 
@@ -433,6 +448,8 @@ namespace McKayCarScan
                 if (c.Estado != "nollega") c.Estado = c.Copiadas == 0 ? c.Calladas + c.Otras > 0 ? "callada" : "sinpreguntar" : c.Porcentaje >= 97 ? "copiada" : "parte";
                 if (c.Estado != "nollega" || c.Copiadas > 0) c.Detalle = Explicar(c);
                 Ficha(c, familia, ya); if (c.Copiadas > 0) c.Cuenta = true; else if (!c.Cuenta) c.Detalle += (c.Detalle.Length > 0 ? " " : "") + "Puede que este auto no la tenga: no se cuenta.";
+                // Los de caja manual no tienen esta computadora: que no conteste es lo normal, y no falta nada
+                if (c.Tipo == "caja" && c.Estado == "callada" && !c.Cuenta) { c.Estado = "sincompu"; c.Calladas = 0; c.Detalle = "No contestó. Los autos de caja manual no tienen esta computadora. No se cuenta."; }
                 if (c.Cuenta) { cuentan++; suma += c.Porcentaje; }
             }
             porcentaje = cuentan == 0 ? 0 : suma / cuentan; return r;
@@ -453,10 +470,17 @@ namespace McKayCarScan
             {
                 if (x.Caso != Caso.Contesto || !EsDe(x, c)) continue; byte[] d = x.Dato; string t = Letras(d); DateTime f;
                 if ((x.Pedido == "1A99" || x.Pedido == "22F199" || x.Pedido == "22F18B") && Dia(d, out f) && (c.Fecha == null || x.Pedido != "22F18B")) c.Fecha = f;
+                if (c.Fecha == null && FechaPsa(x, out f)) { c.Fecha = f; c.FechaAProbar = true; }
                 if ((x.Pedido == "1A91" || x.Pedido == "1A87" || x.Pedido == "22F187") && t.Length >= 5 && c.Pieza.Length == 0) c.Pieza = t;
                 if ((x.Pedido == "1A94" || x.Pedido == "22F195" || x.Pedido == "22F189") && t.Length >= 3 && c.Programa.Length == 0) c.Programa = t;
                 var l = CodigosDe(x); if (l == null) continue; foreach (var k in l) if (!c.Codigos.Contains(k)) c.Codigos.Add(k); c.Errores = c.Codigos.Count;
             }
+        }
+        // Peugeot y Citroën, en 21FE: día, mes y año en los lugares 7 a 9, en hexadecimal. En los frenos y la dirección de un 208 coincide con la de 2182, que viene escrita de otra forma
+        internal static bool FechaPsa(Intercambio x, out DateTime f)
+        {
+            f = DateTime.MinValue; byte[] d = x.Dato; if (x.Pedido != "21FE" || d.Length < 9 || (x.Contesta != "688" && x.Contesta != "68D" && x.Contesta != "695" && x.Contesta != "689")) return false;
+            int di = d[6], m = d[7], a = 2000 + d[8]; if (di < 1 || m < 1 || m > 12 || a < 2005 || a > DateTime.Now.Year || di > DateTime.DaysInMonth(a, m)) return false; f = new DateTime(a, m, di); return f <= DateTime.Now;
         }
         static bool EsDe(Intercambio x, CompuCopiada c) { return c.Tipo == "motor" ? x.Contesta == "7E8" || x.Contesta == "10" || x.Contesta == "688" || x.Contesta == "18DAF110" : c.Contesta.Length > 0 && x.Contesta == c.Contesta; }
         // Los errores que hay en una respuesta de errores. null: no es de errores
@@ -483,12 +507,13 @@ namespace McKayCarScan
         {
             var con = l.FindAll(delegate(CompuCopiada c) { return c.Fecha != null; }); nivel = "info"; con.Sort(delegate(CompuCopiada a, CompuCopiada b) { return a.Fecha.Value.CompareTo(b.Fecha.Value); });
             if (con.Count == 0) { texto = "Ninguna computadora dijo su fecha."; return; }
-            if (con.Count == 1) { texto = "Solo " + Kilometros.Articulo(con[0].Tipo) + " dijo su fecha: " + con[0].Fecha.Value.ToString("dd/MM/yyyy", Inv) + ". No hay con qué compararla."; return; }
+            if (con.Count == 1) { texto = "Solo " + Kilometros.Articulo(con[0].Tipo) + " dijo su fecha: " + con[0].Fecha.Value.ToString("dd/MM/yyyy", Inv) + ". No hay con qué compararla." + AProbar(con); return; }
             var p = con[0]; var u = con[con.Count - 1]; var partes = new List<string>(); foreach (var c in con) partes.Add(c.Nombre.ToLower(Es) + " " + c.Fecha.Value.ToString("dd/MM/yyyy", Inv)); string cuales = string.Join(", ", partes.ToArray());
-            if ((u.Fecha.Value - p.Fecha.Value).TotalDays <= DiasJuntas) { nivel = "ok"; texto = "Las fechas de las computadoras coinciden entre sí: " + cuales + ". No hay señal de que hayan cambiado una."; return; }
+            if ((u.Fecha.Value - p.Fecha.Value).TotalDays <= DiasJuntas) { nivel = "ok"; texto = "Las fechas de las computadoras coinciden entre sí: " + cuales + ". No hay señal de que hayan cambiado una." + AProbar(con); return; }
             nivel = "atencion"; var raras = con.FindAll(delegate(CompuCopiada c) { return (c.Fecha.Value - p.Fecha.Value).TotalDays > DiasJuntas; });
-            texto = (raras.Count == 1 ? ("La fecha de " + Kilometros.Articulo(raras[0].Tipo)).Replace("de el ", "del ") + " es de mucho después que la primera" : "Hay fechas muy separadas") + ": " + cuales + ". Puede ser una pieza cambiada, o que la hayan reprogramado en un taller. Preguntá qué se le hizo.";
+            texto = (raras.Count == 1 ? ("La fecha de " + Kilometros.Articulo(raras[0].Tipo)).Replace("de el ", "del ") + " es de mucho después que la primera" : "Hay fechas muy separadas") + ": " + cuales + ". Puede ser una pieza cambiada, o que la hayan reprogramado en un taller. Preguntá qué se le hizo." + AProbar(con);
         }
+        static string AProbar(List<CompuCopiada> l) { return l.Exists(delegate(CompuCopiada c) { return c.FechaAProbar; }) ? " Falta confirmarlo en otro auto: en los Peugeot y Citroën estas fechas se vieron en uno solo." : ""; }
 
         // ---- Comparar dos copias del mismo auto ----------------------------------------------------------------------------------
         // Los datos que cambian todo el tiempo (01) y los resultados de los autochequeos (06) no se comparan: no dicen nada
@@ -503,11 +528,14 @@ namespace McKayCarScan
                 r.Repetidas++; if (p.Hexa == q.Hexa) { r.Iguales++; continue; }
                 var c = new CambioCopia { Compu = NombreDe(p.Contesta), Pregunta = p.Pedido, Antes = Elm.Sub(p.Datos, p.Pedido.Length / 2, 24).Length == 0 ? "" : BitConverter.ToString(p.Dato).Replace("-", " "), Despues = BitConverter.ToString(q.Dato).Replace("-", " ") };
                 double sube = Sube(p.Dato, q.Dato, r.Anduvo); if (!double.IsNaN(sube)) { c.ComoLosKm = true; c.Que = "Subió " + sube.ToString("0.#", Es) + ", igual que los km del tablero. Pueden ser km guardados: a probar."; }
+                else if (Baja(p.Dato, q.Dato, r.Anduvo)) c.Que = "Bajó " + r.Anduvo.ToString("0", Es) + ", lo mismo que anduvo el auto. Puede ser lo que falta para el service: a probar.";
                 r.Cambios.Add(c);
             }
             r.Cambios.Sort(delegate(CambioCopia p, CambioCopia q) { int c = q.ComoLosKm.CompareTo(p.ComoLosKm); return c != 0 ? c : string.CompareOrdinal(p.Compu + p.Pregunta, q.Compu + q.Pregunta); });
             return r;
         }
+        // Un número de dos bytes que bajó justo lo que anduvo. Con pocos km sería casualidad
+        static bool Baja(byte[] a, byte[] b, double anduvo) { return anduvo >= 15 && a.Length == 2 && b.Length == 2 && ((a[0] * 256 + a[1]) - (b[0] * 256 + b[1]) + 65536) % 65536 == (int)anduvo; }
         // Un número de 3 o 4 bytes que subió lo mismo que anduvo el auto. Con menos de 5 km sería casualidad
         static double Sube(byte[] a, byte[] b, double anduvo)
         {
@@ -529,9 +557,12 @@ namespace McKayCarScan
 
         // ---- La planilla con cada dato: qué se preguntó, qué contestó y de dónde sale -----------------------------------------------
         // Pistas que se ven solas. Son pistas: si no se comprueba con el auto, no se da por cierto
+        // Lo que ya se entendió en el Palio, comparándolo con la norma o con lo que anduvo. Sin decir de más: lo que falta confirmar dice «a probar»
+        static readonly Dictionary<string, string> Sabidos = new Dictionary<string, string> { { "10|2130", "vueltas del motor, por 4 (a probar)" }, { "10|2131", "presión del múltiple, en mbar" }, { "10|2132", "temperatura del aire, más 40" }, { "10|2133", "temperatura del motor, más 40" }, { "7C3:F1|2139", "baja igual que los km: puede ser lo que falta para el service (a probar)" } };
         static string Pista(Intercambio x, double km, Dictionary<string, List<string>> iguales)
         {
             var l = new List<string>(); byte[] d = x.Dato; string t = Letras(d); DateTime f; if (t.Length >= 4) l.Add("texto «" + t + "»"); if (Dia(d, out f) && x.Pedido.Substring(0, 2) != "01") l.Add("puede ser una fecha: " + f.ToString("dd/MM/yyyy", Inv));
+            string sabe; if (Sabidos.TryGetValue(x.Contesta + "|" + x.Pedido, out sabe) && d.Length == 2) l.Add(sabe);
             if (km >= 1000 && d.Length <= 64) { var k = BuscaKm.En(d, 0, km); if (k.Count > 0) l.Add(k[0]); }
             List<string> o; if (d.Length >= 3 && !Vacio(d) && iguales.TryGetValue(BitConverter.ToString(d), out o) && o.Count > 1) { var otras = o.FindAll(delegate(string s) { return s != NombreDe(x.Contesta) + " " + x.Pedido; }); if (otras.Count > 0 && otras.Count <= 4) l.Add("es igual a: " + string.Join(", ", otras.ToArray())); }
             if (Vacio(d) && d.Length > 0) l.Add("vacío"); return string.Join(" · ", l.ToArray());
@@ -539,8 +570,8 @@ namespace McKayCarScan
         static bool Vacio(byte[] d) { foreach (byte b in d) if (b != d[0]) return false; return d.Length == 0 || d[0] == 0 || d[0] == 0xFF || d[0] == 0x20; }
 
         // Los números de serie no van en lo que se comparte
-        static readonly string[] Series = { "22F18C", "1A8C", "22F18D" };
-        public static bool EsSerie(Intercambio x) { return Array.IndexOf(Series, x.Pedido) >= 0 || (x.Contesta == "7C0:F1" && x.Pedido == "2128"); }
+        static readonly string[] Series = { "22F18C", "1A8C", "22F18D" }, SeriesDe = { "7C0:F1|2128", "688|2182", "688|219A", "68D|2182", "695|2182", "689|2182" };
+        public static bool EsSerie(Intercambio x) { return Array.IndexOf(Series, x.Pedido) >= 0 || Array.IndexOf(SeriesDe, x.Contesta + "|" + x.Pedido) >= 0; }
 
         // Los valores distintos que dio con el motor en marcha, en el orden en que salieron
         static string EnMarcha(List<string> l) { return string.Join(" · ", l.GetRange(0, Math.Min(6, l.Count)).ToArray()) + (l.Count > 6 ? " · y " + (l.Count - 6) + " más" : ""); }

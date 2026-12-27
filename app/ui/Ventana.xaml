@@ -1172,12 +1172,18 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </ScrollViewer>
+              <StackPanel x:Name="spPuSinLeer" Margin="0,4,0,4" Visibility="Collapsed">
+                <TextBlock x:Name="txtPuSinLeer" Foreground="{{WARN}}" FontSize="15" TextWrapping="Wrap"/>
+                <WrapPanel Margin="0,8,0,0">
+                  <Button x:Name="btnPuCopiarMio" Style="{StaticResource Btn}" Content="Copiar mi mensaje y abrir Claude" Margin="0,0,10,4"/>
+                </WrapPanel>
+              </StackPanel>
               <Grid x:Name="gdPuEscribir" Margin="0,8,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="txtPuEscribir" Style="{StaticResource Campo}" MaxLength="500" AutomationProperties.Name="Escribile a Claude"/>
                 <Button x:Name="btnPuMandar" Grid.Column="1" Style="{StaticResource Btn}" Content="Mandar" Margin="10,0,0,0"/>
               </Grid>
-              <TextBlock x:Name="txtPuEscribirPie" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Escribile acá lo que quieras: lo lee en la próxima vuelta. No hace falta ir al chat."/>
+              <TextBlock x:Name="txtPuEscribirPie" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Escribile acá lo que quieras. Al lado de tu mensaje dice «enviado», y «leído» cuando Claude lo vio."/>
             </StackPanel>
           </ContentControl>
           <WrapPanel x:Name="spPuMas" Margin="0,0,0,8" Visibility="Collapsed">

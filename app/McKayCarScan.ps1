@@ -1408,13 +1408,17 @@ function Update-PuenteVivo {
     Set-Ver $ui.cdPuListas ($script:PuGuiones -gt 0 -and (-not $ab -or ($script:PuLista -and -not $st.Trabajando -and $st.Respuestas -gt 0)))
     if ($script:PuVio -ne $st.Vuelta) {
         $script:PuVio = $st.Vuelta; $c = @($st.Charla)
-        $ui.icPuCharla.ItemsSource = @(foreach ($m in $c) { $yo = $m.Quien -eq 'Vos'; [pscustomobject]@{ Quien = "$(if ($m.Quien -eq 'App') { 'La app' } else { $m.Quien }) · $($m.Cuando)"; Texto = $m.Texto; Lado = $(if ($yo) { 'Right' } else { 'Left' }); Fondo = $(if ($yo) { $Pal.ACCT } else { $Pal.TRACK }); Tinta = $(if ($m.Quien -eq 'Claude') { $Pal.ACC } elseif ($m.Quien -eq 'App') { $Pal.WARN } else { $Pal.SOFT }) } })
+        $ui.icPuCharla.ItemsSource = @(foreach ($m in $c) { $yo = $m.Quien -eq 'Vos'; [pscustomobject]@{ Quien = "$(if ($m.Quien -eq 'App') { 'La app' } else { $m.Quien }) · $($m.Cuando)$(if ($m.Suelto) { if ($m.Leido) { ' · leído' } else { ' · enviado' } })"; Texto = $m.Texto; Lado = $(if ($yo) { 'Right' } else { 'Left' }); Fondo = $(if ($yo) { $Pal.ACCT } else { $Pal.TRACK }); Tinta = $(if ($m.Quien -eq 'Claude') { $Pal.ACC } elseif ($m.Quien -eq 'App') { $Pal.WARN } else { $Pal.SOFT }) } })
         $ui.svPuCharla.UpdateLayout(); $ui.svPuCharla.ScrollToEnd()
         Set-Ver $ui.cdPuCharla (($ab -and $hablo -and -not $script:PuLista) -or $c.Count -gt 0); Set-Ver $ui.svPuCharla ($c.Count -gt 0)
         # Las etapas, como una barra en partes
         Set-Ver $ui.ugPuEtapas ($st.De -gt 0); $ui.ugPuEtapas.Children.Clear()
         for ($i = 1; $i -le $st.De; $i++) { $b = New-Object System.Windows.Controls.Border; $b.CornerRadius = '2.5'; $b.Margin = "0,0,$(if ($i -lt $st.De) { 5 } else { 0 }),0"; $b.Background = New-Pincel $(if ($i -lt $st.Paso) { $Pal.OK } elseif ($i -eq $st.Paso) { $Pal.ACC } else { $Pal.TRACK }); [void]$ui.ugPuEtapas.Children.Add($b) }
     }
+    # Escribió algo y nadie lo leyó: que se sepa enseguida, con cómo seguir. La app no puede despertar a Claude
+    $m = if ($script:PuLista) { $null } else { $st.SinLeer }; $hace = if ($m) { ((Get-Date) - $m.Hora).TotalSeconds } else { 0 }
+    $x = if (-not $m) { '' } elseif (-not $ab) { 'Claude no llegó a leer tu último mensaje. Podés mandárselo en el chat.' } elseif ($st.Trabajando) { '' } elseif ($st.Final) { 'Claude ya se despidió y no está mirando la app. Mandale tu mensaje en el chat: si vuelve a preguntar algo, sigue acá.' } elseif ($hace -ge [McKayCarScan.EstadoPuente]::SegundosSinLeer) { 'Todavía no lo leyó. Puede tardar uno o dos minutos. Si en el chat ya no está escribiendo, mandaselo ahí.' } else { '' }
+    Set-Texto $ui.txtPuSinLeer $x; Set-Ver $ui.spPuSinLeer ([bool]$x)
     if (-not $ab) { return }
     $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima; $van = $st.Van
     Set-Texto $ui.txtPuEtapa $(if ($st.De -gt 0) { "Etapa $($st.Paso) de $($st.De) · $($st.Etapa)" } elseif ($script:Revision -and $script:Revision.Auto.Reconocido) { $script:Revision.Auto.Titulo } else { 'Conectado con el auto' })
@@ -1433,8 +1437,8 @@ function Update-PuenteVivo {
         elseif ($script:PuLista) { $dib = 'claude'; $que = 'Terminó la lista'; $dice = 'Las respuestas ya están guardadas'; $pie = 'Tocá «Terminar», o elegí otra lista más abajo.' }
         elseif ($st.Respuestas -eq 0) { $dib = 'claude'; $que = 'Falta avisarle a Claude'; $dice = 'Mandale el mensaje de acá abajo'; $pie = 'Cuando escriba la primera pregunta, esto sigue solo.' }
         else {
-            $hace = [int]([DateTime]::UtcNow - $st.Contestada).TotalMinutes; $dib = 'claude'; $que = 'Claude está mirando lo que contestó el auto'; if (-not $dice) { $dice = 'Esperá un momento' }
-            $pie = if ($hace -ge 3) { "Hace $hace minutos que no manda nada. Si en el chat ya terminó de escribir, mandale «seguí» ahí. O tocá «Terminar»." } else { 'Puede tardar uno o dos minutos. Dejá el contacto como está.' }
+            $hace = [int]([DateTime]::UtcNow - $st.Contestada).TotalMinutes; $dib = 'claude'; $que = if ($st.Final) { 'Claude terminó' } else { 'Claude está mirando lo que contestó el auto' }; if (-not $dice) { $dice = 'Esperá un momento' }
+            $pie = if ($st.Final) { 'Tocá «Terminar». Si querés preguntarle algo más, hacelo en el chat.' } elseif ($hace -ge 3) { "Hace $hace minutos que no manda nada. Si en el chat ya terminó de escribir, mandale «seguí» ahí. O tocá «Terminar»." } else { 'Puede tardar uno o dos minutos. Dejá el contacto como está.' }
         }
     }
     $dice = $dice -replace ',?\s+y tocá «?Listo»?\.?$', ''      # el botón ya se ve
@@ -1464,7 +1468,7 @@ function Start-Puente([string]$Comienzo, [string]$Texto) {
         $script:PuMal = if ($t.Error) { $t.Error } else { $Ses.Puente.Corte }; $q = $Ses.Puente.Hechas
         if ($q) {
             # Terminó de verdad: no se cortó solo, no quedó una pregunta a medias y, si Claude avisó cuántas etapas eran, se llegó a la última
-            $st = $Ses.Puente; $falta = $st.De -gt 0 -and $st.Paso -lt $st.De; $entero = -not $script:PuMal -and -not $aMedias -and -not $falta; $rv = $script:Revision
+            $st = $Ses.Puente; $falta = $st.De -gt 0 -and $st.Paso -lt $st.De -and -not $st.Cerrar; $entero = -not $script:PuMal -and -not $aMedias -and -not $falta; $rv = $script:Revision
             $script:PuFin = @{ De = $Ses.Obd; Entero = $entero; Hora = (Get-Date).ToString('HH:mm'); Km = $(if ($rv) { [string]$rv.KmTablero } else { '' }); Auto = $(if ($rv -and $rv.Auto.Reconocido) { [string]$rv.Auto.Titulo } else { '' })
                 Hizo = "$(if ($q -eq 1) { '1 pregunta hecha' } else { "$q preguntas hechas" })$(if ($st.De -gt 0 -and -not $falta) { ", las $($st.De) etapas" })"
                 Falto = $(if ($falta) { "Llegó a la etapa $($st.Paso) de $($st.De). Lo que se leyó hasta ahí quedó guardado." } else { 'Lo que se leyó hasta ahí quedó guardado.' })
@@ -1479,6 +1483,7 @@ $ui.btnPuVerVivo.Add_Click({ $script:PuVerVivo = -not $script:PuVerVivo; $ui.btn
 $ui.btnPuVerPegar.Add_Click({ $script:PuVerPegar = -not $script:PuVerPegar; Update-PuenteVivo; if ($script:PuVerPegar) { $ui.pgPuente.UpdateLayout(); $ui.cdPuPegar.BringIntoView() } })
 $ui.btnPuVerMensaje.Add_Click({ $script:PuVerMensaje = $true; Update-PuenteVivo; $ui.pgPuente.UpdateLayout(); $ui.cdPuClaude.BringIntoView() })
 function Send-Escrito { $t = $ui.txtPuEscribir.Text.Trim(); if ($t -and $script:PuAbierta) { $Ses.PuenteEscribir($t); $ui.txtPuEscribir.Text = ''; Update-PuenteVivo } }
+$ui.btnPuCopiarMio.Add_Click({ $t = $Ses.Puente.TextoSinLeer; if ($t) { [void](Set-Portapapeles "Te escribí esto desde la app y no lo leíste: $t`r`nContestame acá. Si hace falta preguntarle algo al auto, la app $(if ($script:PuAbierta) { 'sigue abierta' } else { 'ya se cerró: avisame y la abro' })."); [void](Open-Claude) } })
 $ui.btnPuMandar.Add_Click({ Send-Escrito }); $ui.txtPuEscribir.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { $e.Handled = $true; Send-Escrito } })
 # Los km del tablero, sin tener que ir a «Revisar»
 function Save-KmPuente { $k = $ui.txtPuKm.Text.Trim(); if ($k -notmatch '\d') { [void]$ui.txtPuKm.Focus(); return }; $ui.txtKm.Text = $k; Save-Datos $true; $ui.txtPuKm.Text = ''; Show-Puente }
@@ -1494,7 +1499,8 @@ function Get-MensajePuente {
         'Leé primero LEEME.txt y estado.txt de esa carpeta: dicen cómo se pregunta y cómo hablarme. Dejá las preguntas en «pedidos» (001.txt, 002.txt...) y leé lo que contesta en «respuestas». Todo es de solo lectura.'
         'Si este chat está en un proyecto, buscá ahí el documento «EMPEZAR ACÁ» de la próxima sesión en el auto: tiene el plan ya armado para cada uno. Seguí ese.'
         'Si no ves la carpeta, decímelo: me escribís las preguntas en un bloque y yo las pego en la app.'
-        'Yo miro la app, no el chat: lo que tenga que hacer o saber mandámelo con «decir», «pedir», «probar» y «preguntar», y fijate en estado.txt si te escribí algo. Marcá las etapas con «paso». Que no pase de 30 minutos.'
+        'Yo miro la app, no el chat: lo que tenga que hacer o saber mandámelo con «decir», «pedir», «probar» y «preguntar», y fijate en estado.txt si te escribí algo: contestame con «leido» y «decir». Marcá las etapas con «paso». Que no pase de 30 minutos.'
+        'No te despidas de golpe: al final mandá «cerrar» y esperá la respuesta. La app me pregunta si quiero algo más, y si te escribo, contestame antes de terminar.'
         'Quiero saber qué computadoras tiene, dónde guarda los km cada una, y si lo que la app lee está bien. Al final contame acá, cortito, qué encontraste.') -join "`r`n"
 }
 function Set-Portapapeles([string]$Texto) { for ($i = 0; $i -lt 4; $i++) { try { [System.Windows.Clipboard]::SetText($Texto); return $true } catch { Start-Sleep -Milliseconds 120 } }; $false }
@@ -2432,7 +2438,7 @@ $VirtualesTraidos = Join-Path $Datos 'virtuales-traidos.txt'
 $script:ViAuto = ''; $script:CoAbierta = $false; $script:CoFin = $null; $script:CoAuto = ''; $script:CoMal = ''; $script:LuegoCopiar = $null; $script:ViTrayendo = $null; $script:CoVio = $null; $script:CoPidio = ''
 $script:CoDibujo = New-Object McKayCarScan.DibujoPaso; $ui.bdCoDibujo.Child = $script:CoDibujo; $script:CoDibujo.Margin = '8'
 foreach ($x in 'No la anoté', 'Lleno', 'Tres cuartos', 'Medio tanque', 'Un cuarto', 'En reserva') { [void]$ui.cbCoNafta.Items.Add($x) }; $ui.cbCoNafta.SelectedIndex = 0
-$TintaCopia = @{ copiada = $Pal.LEE; parte = $Pal.ACC; callada = $Pal.WARN; nollega = $Pal.SOFT; sinpreguntar = $Pal.SOFT }
+$TintaCopia = @{ copiada = $Pal.LEE; parte = $Pal.ACC; callada = $Pal.WARN; nollega = $Pal.SOFT; sinpreguntar = $Pal.SOFT; sincompu = $Pal.SOFT }
 # La pantalla «Autos» muestra una sola cosa: la lista, un auto de la lista, un auto virtual, o la copia
 function Show-ParteAutos([string]$Cual) {
     foreach ($x in @('gdAutosLista', 'lista'), @('svAuto', 'auto'), @('svViAuto', 'virtual'), @('svCopiar', 'copiar')) { Set-Ver $ui[$x[0]] ($x[1] -eq $Cual) }
@@ -2495,6 +2501,7 @@ function Show-Virtual([string]$Id) {
             Fila 'Motor' $a.Motor; Fila 'Usa' $a.Usa; Fila 'Nafta' $u.Nafta
             Fila 'Errores' $(if ($err.Count) { (@($err | ForEach-Object { "$($_.Nombre): $($_.Codigos -join ', ')" }) -join '. ') + '. Usalo como auto virtual para ver qué quieren decir.' } elseif ($sabe.Count) { "Ninguno en: $((@($sabe | ForEach-Object { $_.Nombre }) -join ', ').ToLower($Es))." } else { 'No se sabe' }) $(if ($err.Count) { $Pal.WARN } else { $Pal.INK2 })
             Fila 'Fechas' $a.FechasTexto $(if ($a.FechasNivel -eq 'atencion') { $Pal.WARN } else { $Pal.INK2 })
+            Fila 'A probar' $a.CuentaTexto
             Fila 'Batería' $(if (-not [double]::IsNaN($u.Antes)) { "$($u.Antes.ToString('0.0', $Es)) V al empezar$(if (-not [double]::IsNaN($u.Despues)) { " y $($u.Despues.ToString('0.0', $Es)) V al terminar" })" })
             Fila 'Al copiar' $u.Errores
         } else { Fila 'Estado' 'Todavía no se copió. Enchufalo y tocá «Copiarlo».' })
@@ -2570,7 +2577,7 @@ function Show-Copiar {
     $ui.txtCoTitulo.Text = if ($va) { 'Copiando el auto' } elseif ($fin -and $fin.Termino) { 'Listo, ya podés desenchufar' } elseif ($fin) { 'Quedó a medias' } else { 'Copiar un auto' }
     $ui.txtCoSub.Text = if ($va) { 'No desenchufes nada y dejá el auto quieto. Si se corta, lo que haya queda guardado y después se sigue desde ahí.' } elseif ($fin) { $fin.Texto } else { 'Le pregunta todo lo que la app sabe leer y lo guarda, para poder estudiarlo después sin el auto. Solo lee: no cambia nada.' }
     if ($va -or $fin) { Update-CopiaViva; return }
-    $l = @(@('Conectar el adaptador', 'En el auto, con el contacto puesto y el motor apagado.', $puede), @('Revisar el auto', 'Así la app sabe qué auto es.', [bool]($puede -and $rv)), @('Anotar los km y la nafta', 'Mirá el tablero. Sirven para buscar dónde se guardan los km.', $false), @('Copiar', 'Entre 10 y 20 minutos, con el auto quieto. Primero en contacto y al final con el motor prendido.', $false))
+    $l = @(@('Conectar el adaptador', 'En el auto, con el contacto puesto y el motor apagado.', $puede), @('Revisar el auto', 'Así la app sabe qué auto es.', [bool]($puede -and $rv)), @('Anotar los km y la nafta', 'Mirá el tablero. Sirven para buscar dónde se guardan los km.', $false), @('Copiar', 'De 3 a 15 minutos según el auto, sin moverlo. Un Peugeot 208 llevó 3 y un Fiat Palio, 8. Primero en contacto y al final con el motor prendido.', $false))
     $ahora = if (-not $puede) { 0 } elseif (-not $rv) { 1 } else { 2 }; $n = 0
     $ui.icCoPasos.ItemsSource = @(foreach ($x in $l) { $como = if ($x[2]) { 'hecho' } elseif ($n -eq $ahora) { 'ahora' } else { 'falta' }; $n++; New-PasoPuente $n $x[0] $(if ($x[2]) { '' } else { $x[1] }) $como })
     $ver = $puede -and [bool]$rv; Set-Ver $ui.spCoDatos $ver; Set-Texto $ui.txtCoMal $(if ($guardada) { 'Ahora hay una lectura guardada abierta. Para copiar hace falta el auto enchufado.' } else { $script:CoMal })
@@ -3747,6 +3754,12 @@ try {
     Test-Que ($r -match 'contestó: No' -and $r -match 'contestó: la luz del freno' -and $x -like 'Escribí la respuesta*' -and $ui.txtPuEscribir.Text -eq '') 'O escribiendo, sin ir al chat'
     $ui.txtPuEscribir.Text = '¿falta mucho?'; Invoke-Clic $ui.btnPuMandar; Wait-Puente { [IO.File]::ReadAllText((Join-Path $CarpetaPuente 'estado.txt')) -match '¿falta mucho\?' }
     $c = @($ui.icPuCharla.ItemsSource); Test-Que ([IO.File]::ReadAllText((Join-Path $CarpetaPuente 'estado.txt')) -match 'la persona escribió \(.*\): ¿falta mucho\?' -and $c.Count -ge 6 -and $c[-1].Lado -eq 'Right' -and @($c | Where-Object { $_.Texto -eq 'Vamos bien' -and $_.Lado -eq 'Left' }).Count -eq 1) "La charla queda a la vista, y Claude ve lo que se le escribe ($($c.Count) mensajes)"
+    # Si nadie lo lee, se avisa enseguida. Y cuando Claude lo lee, se ve
+    $script:PuVio = -1; $Ses.Puente.SinLeer.Hora = (Get-Date).AddSeconds(-25); Update-PuenteVivo; Wait-Ui 100; $x = $ui.txtPuSinLeer.Text; Test-Que ($c[-1].Quien -like '* · enviado' -and $ui.spPuSinLeer.Visibility -eq 'Visible' -and $x -like 'Todavía no lo leyó*') "Dice si lo leyó o no: $($c[-1].Quien) · $x"; $ui.pgPuente.ScrollToEnd(); Save-Captura '35d3-sin-leer'
+    Invoke-Clic $ui.btnPuCopiarMio; Test-Que ($script:PuAbrio -like '*claude.ai*') 'Y lo copia para mandarlo en el chat'
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\003.txt'), "leido`r`ndecir Falta poco. Ya está, tocá Terminar"); $r = Get-Respuesta '003.txt'; Wait-Ui 400; $c = @($ui.icPuCharla.ItemsSource)
+    Test-Que ($r -match '¿falta mucho\?' -and @($c | Where-Object { $_.Texto -eq '¿falta mucho?' -and $_.Quien -like '* · leído' }).Count -eq 1 -and $ui.spPuSinLeer.Visibility -eq 'Collapsed') 'Cuando Claude lo lee, dice «leído»'
+    $ui.txtPuEscribir.Text = 'otra cosa'; Invoke-Clic $ui.btnPuMandar; Wait-Ui 100; Test-Que ($ui.spPuSinLeer.Visibility -eq 'Visible' -and $ui.txtPuSinLeer.Text -like 'Claude ya se despidió*' -and $ui.txtPuDiceQue.Text -eq 'Claude terminó') "Si ya se despidió, avisa en el momento: $($ui.txtPuSinLeer.Text)"; $ui.pgPuente.ScrollToHome(); Save-Captura '35d4-se-despidio'
     Invoke-Clic $ui.btnPuVerPegar; Test-Que ($ui.cdPuPegar.Visibility -eq 'Visible') 'Si Claude no ve la carpeta, se pueden pegar las preguntas'
     foreach ($x in '? 14FFFFFF', "a 720 728`n? 2EF190", '? 04', '', 'hola') { $ui.txtPuPegar.Text = $x; Invoke-Clic $ui.btnPuPegar; Test-Que ($ui.txtPuPegarMal.Visibility -eq 'Visible' -and $ui.txtPuPegar.Text -eq $x) "Lo que no es de lectura no pasa («$($x -replace "`n", ' / ')»): $($ui.txtPuPegarMal.Text)" }
     $ui.cdPuPegar.BringIntoView(); Save-Captura '35e-no-pasa'
@@ -3755,6 +3768,9 @@ try {
     Show-Pagina 'navKm'; Show-Pagina 'navPuente'; Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; Test-Que (-not $script:PuAbierta -and $ui.btnPu.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Visible' -and $ui.btnRevisar.IsEnabled -and -not $script:PuMal) 'Se corta con un botón, y queda a la vista lo que se preguntó'
     $x = @($ui.icPuPasos2.ItemsSource); $ui.pgPuente.ScrollToHome(); Save-Captura '35g-sin-terminar'
     Test-Que ($x[0].VerHecho -eq 'Visible' -and $x[1].VerHecho -eq 'Collapsed' -and $x[1].Nombre -eq 'Quedó sin terminar' -and $x[1].Pie -like 'Llegó a la etapa 2 de 3*' -and $ui.btnPu.Content -eq 'Seguir') "Si se corta antes del final lo dice, y se puede seguir: $($x[1].Pie)"
+    # Claude pregunta antes de despedirse. Si no hay nada más, la app cierra sola y queda todo tildado
+    Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }; [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "paso 1 de 1 Una sola`r`n? 010C`r`ncerrar"); Wait-Puente { $ui.spPuOpciones.Children.Count -eq 2 }; $x = $ui.txtPuDice.Text; $ui.pgPuente.ScrollToHome(); Save-Captura '35d5-algo-mas'
+    Invoke-Clic $ui.spPuOpciones.Children[1]; Wait-Tarea 30; $y = @($ui.icPuPasos2.ItemsSource); Test-Que ($x -like '*algo más a Claude antes de terminar*' -and -not $script:PuAbierta -and -not $script:PuMal -and $y[1].Nombre -like 'Terminado a las *') "Antes de terminar pregunta si querés algo más, y cierra sola: $x"
     foreach ($g in $ui.cbPuLista.ItemsSource) { if ($g.Archivo -like '1-*') { $ui.cbPuLista.SelectedItem = $g } }; Invoke-Clic $ui.btnPuLista; $r = Get-Respuesta '1-conocer-001.txt'; Test-Que ($r -match 'D \| 720 \| 728 \| está' -and $r -match 'I \| Auto: Ford Fiesta 2013') 'Sin internet: la lista preparada se hace sola'
     Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; $ui.cdPuListas.BringIntoView(); Save-Captura '35f-listas'; $ui.pgPuente.ScrollToHome(); Wait-Ui 200; Save-Captura '35h-terminado'
     $x = @($ui.icPuPasos.ItemsSource) + @($ui.icPuPasos2.ItemsSource); Test-Que ($x.Count -eq 5 -and @($x | Where-Object { $_.VerHecho -ne 'Visible' -or $_.VerPie -eq 'Visible' }).Count -eq 0 -and $x[4].Nombre -like 'Terminado a las *' -and $ui.btnPu.Content -eq 'Hacer otra lectura' -and $ui.txtPuSub.Text -like 'Listo, ya está hecho*') "Al terminar quedan los cinco pasos tildados: $(@($x | ForEach-Object { $_.Nombre }) -join ' / ')"

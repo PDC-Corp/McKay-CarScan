@@ -59,6 +59,7 @@ namespace McKayCarScan
     // Lo que se dicen Claude y la persona adentro de la app
     public class MensajePuente
     {
+        public bool Suelto, Entregado, Leido;      // Suelto: lo escribió por su cuenta · Entregado: ya salió en una respuesta · Leido: después de eso, Claude mandó algo o dijo que lo leyó
         public string Quien { get; set; }       // Claude · Vos · App
         public string Texto { get; set; }
         public DateTime Hora;
