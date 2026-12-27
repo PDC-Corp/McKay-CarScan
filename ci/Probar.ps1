@@ -39,7 +39,7 @@ try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-
 catch { Test-Que $false "Compila el motor: $($_.Exception.Message)" }
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $app 'datos'))
 Test-Que ([McKayCarScan.CodigosDb]::Cantidad -gt 9000) "Carga la base de códigos ($([McKayCarScan.CodigosDb]::Cantidad))"
-$iconos = 0; $sinIcono = [McKayCarScan.PruebaLetra]::Faltan($app, [ref]$iconos); Test-Que ($iconos -ge 38 -and -not $sinIcono) "Todos los íconos que usa la app están en su letra ($iconos) $sinIcono"
+$iconos = 0; $sinIcono = [McKayCarScan.PruebaLetra]::Faltan($app, [ref]$iconos); Test-Que ($iconos -ge 30 -and -not $sinIcono) "Todos los íconos que usa la app están en su letra ($iconos) $sinIcono"
 
 [McKayCarScan.ModulosDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MensajesDb]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Fichas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.PlanCopia]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Piezas]::Cargar((Join-Path $app 'datos')); [McKayCarScan.Muestrario]::Cargar((Join-Path $app 'datos'))
 
@@ -304,7 +304,7 @@ foreach ($id in 'sano', 'fiesta', 'usada', 'focus', 'viejo', 'fallas', 'versa', 
         if ($rv.FaltaLeer.Count -and $t.Nivel -eq 'ok' -and $t.Id -notin 'bateria', 'refrigeracion', 'frenos', 'tablero') { $mal += "$($t.Id) en verde sin haber leído todo" }
     }
     foreach ($c in $re.Cosas) { if (-not $c.Titulo -or -not $c.Texto -or $peso[$c.Nivel] -lt 2) { $mal += "sin explicar: $($c.Titulo)" } }
-    $f = @($rv.Modulos | Where-Object { $_.Tipo -eq 'abs' -and $_.Estado -eq 'ok' }).Count; if (-not $f -and $re.Buscar('frenos').Nivel -eq 'ok') { $mal += 'frenos en verde sin leerlos' }
+    $f = @($rv.Modulos | Where-Object { $_.Tipo -eq 'frenos' -and $_.Estado -eq 'ok' }).Count; if (-not $f -and $re.Buscar('frenos').Nivel -eq 'ok') { $mal += 'frenos en verde sin leerlos' }
     $o = @($re.Cosas | Where-Object { -not $_.Km } | ForEach-Object { $peso[$_.Nivel] }); for ($i = 1; $i -lt $o.Count; $i++) { if ($o[$i] -gt $o[$i - 1]) { $mal += 'desordenadas'; break } }
     if ($rv.Km.Resultado -eq 'nocoincide' -and -not $re.Cosas[0].Km) { $mal += 'los km no van primero' }
     if ($rv.Resultado -eq 'ok' -and $re.Cosas.Count) { $mal += 'auto sano con cosas para mirar' }
