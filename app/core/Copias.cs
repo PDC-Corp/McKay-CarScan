@@ -391,7 +391,7 @@ namespace McKayCarScan
 
         // Para saber si es el mismo auto sin guardar su chasis: una cuenta con una clave que queda solo en esta compu. Sola no dice nada de nadie
         public static string ArchivoClave = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "huella.key");
-        static string HuellaDe(string vin)
+        internal static string HuellaDe(string vin)
         {
             try
             {

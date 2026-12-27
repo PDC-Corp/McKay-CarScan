@@ -206,6 +206,7 @@
                   <Border Background="{{BTNH}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Padding="6">
                     <StackPanel MinWidth="190">
                       <Button Style="{StaticResource BtnLink}" Content="Preguntarle a Claude" Foreground="{{INK}}" Tag="{Binding Claude}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
+                      <Button Style="{StaticResource BtnLink}" Content="Anotar qué era al final" Foreground="{{INK}}" Tag="{Binding Final}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
                       <Button Style="{StaticResource BtnLink}" Content="Abrir el informe" Foreground="{{INK}}" Tag="{Binding Abrir}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch"/>
                       <Button Style="{StaticResource BtnLink}" Content="Archivo para mandar" Foreground="{{INK}}" Tag="{Binding Mandar}" ToolTip="{Binding AyudaMandar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
                       <Button Style="{StaticResource BtnLink}" Content="Borrar" Foreground="{{BAD}}" Tag="{Binding Borrar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch"/>
@@ -760,6 +761,19 @@
                 <ItemsControl x:Name="icMotorInf" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,20,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="0" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
+              </StackPanel>
+            </ContentControl>
+            <!-- Lo que se supo después: es lo que dice si la app acertó -->
+            <ContentControl x:Name="cdAlFinal" Style="{StaticResource Card}" Margin="0,20,0,0">
+              <StackPanel>
+                <TextBlock Text="¿Qué era al final?" Style="{StaticResource H2}"/>
+                <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,3,0,12" Text="Cuando lo sepas, anotalo: por ejemplo, «era la sonda, no el catalizador». Queda en la Memoria y sirve para saber si la app acertó."/>
+                <Grid MaxWidth="760" HorizontalAlignment="Stretch">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="txtAlFinal" Style="{StaticResource Campo}" MaxLength="500" AutomationProperties.Name="Qué era al final"/>
+                  <Button x:Name="btnAlFinal" Grid.Column="1" Style="{StaticResource Btn}" Content="Guardar" Margin="10,0,0,0"/>
+                </Grid>
+                <TextBlock x:Name="txtAlFinalAviso" FontSize="14" Foreground="{{OK}}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
               </StackPanel>
             </ContentControl>
             <ContentControl x:Name="cdFicha" Style="{StaticResource Card}" Margin="0,20,0,0">
@@ -1357,7 +1371,7 @@
           <WrapPanel VerticalAlignment="Top" Margin="0,2,0,0">
             <RadioButton x:Name="tabHistAutos" Style="{StaticResource Tab}" GroupName="hist" IsChecked="True" Content="Autos revisados" Margin="0,0,8,8"/>
             <RadioButton x:Name="tabHistLecturas" Style="{StaticResource Tab}" GroupName="hist" Content="Lecturas para pasar" Margin="0,0,8,8"/>
-            <StackPanel x:Name="spHistBotones" Margin="0,0,0,8"><Button x:Name="btnHistCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta"/></StackPanel>
+            <StackPanel x:Name="spHistBotones" Orientation="Horizontal" Margin="0,0,0,8"><Button x:Name="btnHistCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta"/><Button x:Name="btnHistMemoria" Style="{StaticResource Btn}" Content="Memoria" Margin="8,0,0,0" ToolTip="Todo lo que se hizo con cada auto: lecturas, charlas con Claude y qué era al final"/></StackPanel>
             <WrapPanel x:Name="spLecBotones" Visibility="Collapsed">
               <Button x:Name="btnLecCarpeta" Style="{StaticResource Btn}" Content="Abrir la carpeta" Margin="0,0,8,8"/>
               <Button x:Name="btnLecJuntar" Style="{StaticResource BtnAcc}" Content="Juntar todas en un archivo" Margin="0,0,0,8" ToolTip="Arma un solo archivo con todas, para adjuntarlo de una vez"/>
@@ -1969,6 +1983,16 @@
               </StackPanel>
             </Grid>
           </ContentControl>
+          <ContentControl x:Name="cdMemoria" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <DockPanel>
+              <Button x:Name="btnMemoria" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Abrir la carpeta" VerticalAlignment="Top"/>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Memoria" Style="{StaticResource H2}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="Guarda sola lo que se hace con cada auto: la lectura, el informe, la charla con Claude y qué era al final. Queda nada más que en esta computadora, sin la patente y con el final del chasis tapado."/>
+                <TextBlock x:Name="txtMemoria" TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{MUTE}}"/>
+              </StackPanel>
+            </DockPanel>
+          </ContentControl>
           <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
             <StackPanel>
               <TextBlock Text="Cómo está la app" Style="{StaticResource H2}"/>
@@ -2101,6 +2125,10 @@
                     <StackPanel>
                       <TextBlock Text="{Binding Quien}" FontSize="13" Foreground="{Binding Tinta}"/>
                       <TextBlock Text="{Binding Texto}" FontSize="15" TextWrapping="Wrap" Foreground="{{INK}}" Margin="0,1,0,0"/>
+                      <StackPanel Orientation="Horizontal" Margin="-6,4,0,-3" Visibility="{Binding VerVoto}">
+                        <Button Style="{StaticResource BtnLink}" FontSize="13.5" Content="Sirvió" Tag="{Binding VotoSi}" Foreground="{Binding TintaSi}" ToolTip="Queda anotado en la Memoria"/>
+                        <Button Style="{StaticResource BtnLink}" FontSize="13.5" Content="No era eso" Tag="{Binding VotoNo}" Foreground="{Binding TintaNo}" Margin="4,0,0,0" ToolTip="Queda anotado en la Memoria, y se le avisa a Claude"/>
+                      </StackPanel>
                     </StackPanel>
                   </Border>
                 </DataTemplate>

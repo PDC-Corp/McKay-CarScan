@@ -63,6 +63,9 @@ namespace McKayCarScan
         public string Quien { get; set; }       // Claude · Vos · App
         public string Texto { get; set; }
         public DateTime Hora;
+        public int N;                           // en qué orden vino
+        public bool Dicho;                      // lo que dijo Claude por su cuenta: se puede marcar si sirvió
+        public volatile int Voto;               // 1 sirvió · -1 no era eso
         public string Cuando { get { return Hora.ToString("HH:mm", CultureInfo.InvariantCulture); } }
     }
 }

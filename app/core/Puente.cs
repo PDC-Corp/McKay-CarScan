@@ -275,14 +275,21 @@ namespace McKayCarScan
         public const int Tope = 30;                 // a los cuántos minutos conviene terminar
         public int Van { get { return (int)(DateTime.UtcNow - Empezo).TotalMinutes; } }
 
-        readonly List<MensajePuente> charla = new List<MensajePuente>(); int sinLeer;
+        readonly List<MensajePuente> charla = new List<MensajePuente>(); int sinLeer, numero;
+        // Lo que marcó la persona en algo que dijo Claude. Si no era eso, se le avisa: así puede corregirse
+        public void Votar(int n, bool sirvio)
+        {
+            MensajePuente m; lock (charla) m = charla.Find(delegate(MensajePuente x) { return x.N == n; }); if (m == null || m.Quien != "Claude" || m.Voto == (sirvio ? 1 : -1)) return; m.Voto = sirvio ? 1 : -1;
+            if (sirvio) Vuelta++; else Hablar("Vos", "No era eso: «" + (m.Texto.Length > 70 ? m.Texto.Substring(0, 70).TrimEnd() + "…" : m.Texto) + "»", true);
+        }
+        public void Dichos() { lock (charla) if (charla.Count > 0) charla[charla.Count - 1].Dicho = true; }
         public volatile int Vuelta;                 // cambia cada vez que hay algo nuevo en la charla
         public void Hablar(string quien, string texto) { Hablar(quien, texto, false); }
         public void Hablar(string quien, string texto, bool suelto)
         {
             texto = (texto ?? "").Trim(); if (texto.StartsWith("Claude:", StringComparison.OrdinalIgnoreCase)) texto = texto.Substring(7).Trim(); if (texto.Length == 0) return;
             if (quien != "Vos") texto = char.ToUpper(texto[0], new CultureInfo("es-AR")) + texto.Substring(1);
-            lock (charla) { charla.Add(new MensajePuente { Quien = quien, Texto = texto, Hora = DateTime.Now, Suelto = suelto }); if (charla.Count > 300) { charla.RemoveAt(0); if (sinLeer > 0) sinLeer--; } }
+            lock (charla) { charla.Add(new MensajePuente { N = ++numero, Quien = quien, Texto = texto, Hora = DateTime.Now, Suelto = suelto }); if (charla.Count > 300) { charla.RemoveAt(0); if (sinLeer > 0) sinLeer--; } }
             Vuelta++;
         }
         public MensajePuente[] Charla { get { lock (charla) return charla.ToArray(); } }
@@ -732,7 +739,7 @@ namespace McKayCarScan
                 case "km": km = o.Km; R("K", km.ToString("0", Inv), "se busca ese número en todo lo que conteste"); return;
                 case "nota": R("N", o.Texto); return;
                 case "terminar": if (noSeOyo) { R("N", "por estos contactos no se oye nada: no tiene sentido seguir"); throw new Terminado(); } return;
-                case "decir": Estado.Dice = Estado.Dicho = o.Texto; Estado.Hablar("Claude", o.Texto); if (EstadoPuente.SeDespide(o.Texto)) Estado.Final = true; R("N", "se le dijo a la persona: " + o.Texto); return;
+                case "decir": Estado.Dice = Estado.Dicho = o.Texto; Estado.Hablar("Claude", o.Texto); Estado.Dichos(); if (EstadoPuente.SeDespide(o.Texto)) Estado.Final = true; R("N", "se le dijo a la persona: " + o.Texto); return;
                 case "listo": Listo(o, va, de); return;
                 case "preguntar": Preguntar(o, va, de); return;
                 case "leido": Estado.Leido(); return;
@@ -1159,11 +1166,11 @@ namespace McKayCarScan
                     var rv = Ultima; var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null;
                     bool quieto = virt != null && virt.Auto.Quieto; if (virt != null) virt.Auto.Quieto = true;      // el auto virtual no arranca solo en el medio
                     var c = NuevoCorredor(st, rv);
-                    var latido = DateTime.MinValue; string ahora = "", ultimo = ""; StringBuilder sb = null; int pct = 0;
+                    var guarda = new CharlaEnMemoria(st); var latido = DateTime.MinValue; string ahora = "", ultimo = ""; StringBuilder sb = null; int pct = 0;
                     Action<bool> latir = delegate(bool ya)
                     {
                         if (!ya && (DateTime.UtcNow - latido).TotalSeconds < 2) return; latido = DateTime.UtcNow;
-                        bz.Estado(EstadoTexto(c, rv, ahora, pct, ultimo, st)); if (sb != null && ahora.Length > 0) bz.Parcial(ahora, sb.ToString());
+                        bz.Estado(EstadoTexto(c, rv, ahora, pct, ultimo, st)); guarda.Mirar(this, false); if (sb != null && ahora.Length > 0) bz.Parcial(ahora, sb.ToString());
                     };
                     c.Cortar = delegate { latir(false); return t.Cancelada; };
                     c.Avisar = delegate(string s, int p) { pct = p; t.Avisar(s, p); latir(false); };
@@ -1192,7 +1199,7 @@ namespace McKayCarScan
                             if (g.Mal.Count > 0) { corte = "no se corrió"; foreach (var m in g.Mal) { sb.Append("X | no se corrió | " + m + "\r\n"); st.Anotar("X | " + m); } }
                             else corte = c.Correr(g);
                             anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
-                            st.Ultima = bz.Responder(n, sb.ToString()); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
+                            string dijo = sb.ToString(); st.Ultima = bz.Responder(n, dijo); PreguntasAMemoria(n, texto, dijo); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
                             if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
                             CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
                             if (st.Corte.Length > 0) throw new FrenoPuente(st.Corte);
@@ -1205,7 +1212,7 @@ namespace McKayCarScan
                         st.Prendido = false; st.Trabajando = false; st.Haciendo = ""; st.Pide = ""; Registrador.Nota("PUENTE: cerrado" + (st.Corte.Length > 0 ? " · " + st.Corte : ""));
                         try { latir(true); } catch (Exception) { }
                         if (virt != null) virt.Auto.Quieto = quieto;
-                        CopiarRegistro(); GuardarLectura(Ultima); GuardarSola();
+                        CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); guarda.Mirar(this, true);
                     }
                     return st;
                 }

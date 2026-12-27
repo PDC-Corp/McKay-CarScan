@@ -540,6 +540,7 @@ namespace McKayCarScan
         // Sola, sin que la pidan: nada más que las de autos de verdad. Si no se puede, queda igual la copia de respaldo
         void GuardarSola()
         {
+            GuardarMemoria();
             bool yaEsta = lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio;      // la de un auto virtual, solo si la guardaron a mano
             if (Registrador.Vacio || !(Registrador.HayReal || yaEsta) || (Obd != null && Obd.EsRegistro)) return;
             try { GuardarEn(yaEsta ? Path.GetDirectoryName(lecturaRuta) : Lecturas.Carpeta, false); } catch (Exception) { }

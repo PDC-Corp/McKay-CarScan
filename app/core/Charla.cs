@@ -93,7 +93,7 @@ namespace McKayCarScan
             }
         }
         // Lo arma la ventana cuando cambia algo de la revisión
-        public string InformeParaClaude() { var rv = Ultima; string d = DondeEsta; if (rv != null && !rv.DeBiblioteca && lecturaRuta.Length > 0 && File.Exists(lecturaRuta)) d += "\r\nTodo lo que contestó, renglón por renglón (con el final del chasis tapado): " + lecturaRuta; return InformeClaude.De(rv, rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido), d); }
+        public string InformeParaClaude() { var rv = Ultima; string d = DondeEsta; string como; var v = VezDeAhora(out como); if (rv != null && !rv.DeBiblioteca && lecturaRuta.Length > 0 && File.Exists(lecturaRuta)) d += "\r\nTodo lo que contestó, renglón por renglón (con el final del chasis tapado): " + lecturaRuta; return InformeClaude.De(rv, rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido), d) + Memoria.Parecidos(rv, v); }
 
         // Por qué no se le puede preguntar al auto. Vacío: se puede
         string SinAuto()
@@ -126,14 +126,14 @@ namespace McKayCarScan
 
         void CharlaCorrer(CharlaClaude ch, string leeme)
         {
-            var bz = ch.Buzon; var st = ch.Estado; CorredorPuente c = null; Obd de = null;
+            var bz = ch.Buzon; var st = ch.Estado; var guarda = new CharlaEnMemoria(st); CorredorPuente c = null; Obd de = null;
             string ahora = "", ultimo = "", antes = "", inf = null; int pct = 0; StringBuilder sb = null; DateTime latido = DateTime.MinValue, escrito = DateTime.MinValue;
             Action<bool> latir = delegate(bool ya)
             {
                 var hoy = DateTime.UtcNow; if (!ya && (hoy - latido).TotalSeconds < 1) return; latido = hoy; ch.MirarAtento();
                 string i = ch.Informe; if (i != inf && bz.Informe(i)) { inf = i; ch.InformeDe = DateTime.Now; }
                 string e = CharlaEstado(ch, c, ahora, pct, ultimo); if (ya || e != antes || (hoy - escrito).TotalSeconds >= 10) { bz.Estado("hora: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "\r\n" + e); antes = e; escrito = hoy; }
-                if (sb != null && ahora.Length > 0) bz.Parcial(ahora, sb.ToString());
+                guarda.Mirar(this, false); if (sb != null && ahora.Length > 0) bz.Parcial(ahora, sb.ToString());
             };
             Action<string> escribir = delegate(string l) { if (sb != null) sb.Append(l).Append("\r\n"); };
             Action<string, int> avisar = delegate(string s, int p) { pct = ch.Porcentaje = p; latir(false); };
@@ -156,11 +156,11 @@ namespace McKayCarScan
                     }
                     else corte = CharlaConElAuto(ch, g, ref c, ref de, escribir, avisar, latir, n);
                     anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - van) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
-                    st.Ultima = bz.Responder(n, sb.ToString()); ultimo = n; ahora = ""; sb = null; st.Respuestas++; st.Dice = ""; st.Contestada = DateTime.UtcNow; ch.Vio(); st.Vuelta++; latir(true);
+                    string dijo = sb.ToString(); st.Ultima = bz.Responder(n, dijo); if (g.Mal.Count == 0 && g.ParaElAuto) PreguntasAMemoria(n, texto, dijo); ultimo = n; ahora = ""; sb = null; st.Respuestas++; st.Dice = ""; st.Contestada = DateTime.UtcNow; ch.Vio(); st.Vuelta++; latir(true);
                 }
             }
             catch (Exception ex) { ch.Mal = "No se pudo usar la carpeta de la charla: " + ex.Message; }
-            finally { st.Prendido = false; st.Trabajando = false; st.Pide = ""; ch.Espera = ch.ConElAuto = false; ch.Abierta = false; st.Vuelta++; try { latir(true); } catch (Exception) { } }
+            finally { st.Prendido = false; st.Trabajando = false; st.Pide = ""; ch.Espera = ch.ConElAuto = false; ch.Abierta = false; st.Vuelta++; try { latir(true); guarda.Mirar(this, true); } catch (Exception) { } }
         }
 
         // Espera su turno, le pregunta al auto y devuelve el adaptador. Nunca al mismo tiempo que otra cosa de la app
