@@ -1,3 +1,13 @@
+0.24.2
+- «Aprender con Claude»: al lado de lo que escribís dice «enviado», y «leído» cuando Claude lo vio. Si nadie lo lee, avisa enseguida y hay un botón para copiarlo y mandarlo en el chat.
+- Antes de terminar, la app te pregunta si querés preguntarle algo más a Claude. Si no, cierra sola.
+- Autos virtuales, Peugeot y Citroën: muestra la fecha de los frenos, la dirección y el motor. Falta confirmarla en otro auto.
+- La caja que no contesta ya no figura como un problema: los autos de caja manual no tienen esa computadora.
+- «Dejárselo a Claude» ya no lleva el número de serie de los frenos, la dirección y el motor de Peugeot y Citroën.
+- Fiat Palio y parecidos: muestra una cuenta del tablero que baja igual que los km y puede ser la del service. Falta confirmarla.
+- A los frenos y la dirección de Peugeot y Citroën ya no se les hacen las preguntas que dejaron callada a la dirección de un 208.
+- Copiar un auto dice el tiempo real: de 3 a 15 minutos.
+
 0.24.1
 - «Copiar un auto»: con el motor prendido ahora también pregunta los datos propios del motor, y no solo los comunes. Por ahora, en los Fiat como el Palio. Son unos 4 minutos más. Falta verlo en un auto.
 - Lo que el motor contesta apagado y lo que contesta prendido se guardan por separado, y al comparar dos copias no se mezclan.

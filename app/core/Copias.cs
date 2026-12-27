@@ -508,7 +508,7 @@ namespace McKayCarScan
             var con = l.FindAll(delegate(CompuCopiada c) { return c.Fecha != null; }); nivel = "info"; con.Sort(delegate(CompuCopiada a, CompuCopiada b) { return a.Fecha.Value.CompareTo(b.Fecha.Value); });
             if (con.Count == 0) { texto = "Ninguna computadora dijo su fecha."; return; }
             if (con.Count == 1) { texto = "Solo " + Kilometros.Articulo(con[0].Tipo) + " dijo su fecha: " + con[0].Fecha.Value.ToString("dd/MM/yyyy", Inv) + ". No hay con qué compararla." + AProbar(con); return; }
-            var p = con[0]; var u = con[con.Count - 1]; var partes = new List<string>(); foreach (var c in con) partes.Add(c.Nombre.ToLower(Es) + " " + c.Fecha.Value.ToString("dd/MM/yyyy", Inv)); string cuales = string.Join(", ", partes.ToArray());
+            var p = con[0]; var u = con[con.Count - 1]; var partes = new List<string>(); foreach (var c in con) partes.Add(c.Nombre.ToLower(Es).Replace("(abs)", "(ABS)") + " " + c.Fecha.Value.ToString("dd/MM/yyyy", Inv)); string cuales = string.Join(", ", partes.ToArray());
             if ((u.Fecha.Value - p.Fecha.Value).TotalDays <= DiasJuntas) { nivel = "ok"; texto = "Las fechas de las computadoras coinciden entre sí: " + cuales + ". No hay señal de que hayan cambiado una." + AProbar(con); return; }
             nivel = "atencion"; var raras = con.FindAll(delegate(CompuCopiada c) { return (c.Fecha.Value - p.Fecha.Value).TotalDays > DiasJuntas; });
             texto = (raras.Count == 1 ? ("La fecha de " + Kilometros.Articulo(raras[0].Tipo)).Replace("de el ", "del ") + " es de mucho después que la primera" : "Hay fechas muy separadas") + ": " + cuales + ". Puede ser una pieza cambiada, o que la hayan reprogramado en un taller. Preguntá qué se le hizo." + AProbar(con);

@@ -428,4 +428,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - `CorredorPuente.Cuidar`: en marcha, los 15 segundos entre un control y otro se cuentan desde que se volvió a entrar a la charla. Antes, en la línea vieja, se iba la mitad del tiempo en entrar y salir.
   - **La prueba completa pasó en Windows** (`29d6e97`, 26/12). Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo en un auto:** que el motor del Palio conteste esas preguntas en marcha, y cuánto suma (se calculan unos 4 minutos).
+  - **Visto en los dos autos el 26 y el 27/12:** la copia entera anduvo de un tirón, 8 minutos el Palio y 3 el 208. El motor del Palio contestó las 147 preguntas en marcha. **Mergeada a `main`** (`a66d263`, #4), sin publicar.
+- **0.24.2 — El chat de la app y lo que mostró el 208 (rama `correcciones-0.25`):**
+  - **Qué pasó:** el dueño escribió desde la app 43 segundos después de que Claude se despidiera, y no lo leyó nadie. La app no puede despertar a un chat que ya terminó.
+  - **Órdenes nuevas:** `leido` (lo que escribió la persona ya se vio) y `cerrar` (la app le pregunta si quiere algo más; si dice que no, cierra sola; si escribe, sale en la respuesta y hay que mandar `cerrar` otra vez). `puente-leeme.txt` y el mensaje para Claude lo piden.
+  - **«Leído» no se adivina:** se pone cuando llega un pedido después de haberle entregado el mensaje, o con `leido`. Si la despedida dice «tocá Terminar» (`SeDespide`), avisa en el momento; si no, a los 20 segundos.
+  - **208:** fecha en `21FE`, lugares 7 a 9, en hexadecimal (`FechaPsa`), a probar. La caja que no contesta queda como `sincompu`. `2182` y `219A` son números de serie: no salen en lo que se comparte ni en `aprendido/`. Los rangos a `6AD` y `6B5` saltean `2100` a `217F`.
+  - **Palio:** `2139` del tablero baja igual que los km (`CuentaTexto`), y `Comparar` avisa de cualquier número de dos bytes que haga lo mismo. Las pistas de `2130` a `2133` del motor salen en `datos.tsv`.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
