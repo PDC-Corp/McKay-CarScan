@@ -100,6 +100,7 @@ namespace McKayCarScan
         {
             var o = Obd;
             if (o == null || !o.Conectado) return "no hay ningún auto enchufado: contestá con lo que ya se leyó";
+            if (o.EsCopia) return "es la copia de un auto y el auto no está enchufado: contestá con lo que ya se leyó";
             if (o.EsRegistro) return "es una lectura guardada y el auto no está enchufado: contestá con lo que ya se leyó";
             return o.Enchufado ? "" : "el adaptador se desenchufó";
         }
