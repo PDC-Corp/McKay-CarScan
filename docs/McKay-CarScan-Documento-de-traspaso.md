@@ -39,13 +39,14 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Modulos.cs`, `Kilometros.cs` | Frenos, dirección, caja, tablero y airbag; y la comparación de los km (0.9). |
 | `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
 | `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
-| `app/core/Vista.cs` | El auto por dentro (`Vista`, `AutoPorDentro`): el contorno, las piezas en su lugar, los carteles con su línea, y los paneles `Rejilla` y `Cabecera`, que acomodan todo según el ancho. |
+| `app/core/Repaso.cs`, `Escenario.cs` | «Revisar el auto»: qué dice cada tarjeta (`Repaso`: antes, leyendo o resultado) y el dibujo con el auto, las tarjetas, las líneas y el panel de la pieza (`Escenario`). `Lugares` dice a qué punto de cada auto va la línea. |
+| `app/core/AutoVivo.cs` | La foto que se vuelve holograma al pasar el mouse (`AutoVivo`), en Autos y Mala fama, y `ConPanel`, que le pone el panel al costado o abajo. |
+| `app/core/Vista.cs` | Los dibujos con carteles y su línea (`Vista`), que usan las piezas sueltas, y los paneles `Rejilla` y `Cabecera`, que acomodan todo según el ancho. |
 | `app/core/Estudio.cs`, `Imagenes.cs` | Arman las imágenes para apoyarlas sobre el negro y eligen cuál le toca a cada auto. |
 | `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
 | `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
 | `app/core/Actualizador.cs`, `app/Instalar.ps1` | Buscar, bajar, comprobar e instalar la versión nueva. |
 | `app/core/Avisos.cs` | Avisos del auto revisado: campañas de la marca por el chasis (`app/datos/campanas.tsv`) y mala fama del modelo. |
-| `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 546 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`; 346 explicaciones salen de `herramientas/codigos_mas.py`, que se corre después. |
 | `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
@@ -447,5 +448,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Palio:** al revisar también lee `2139` del tablero (la cuenta que puede ser la del service), siempre como «a probar».
   - **La prueba completa pasó en Windows** (`e392f59`, 27/12). Entregada en `.zip`; sin mergear ni publicar. **Falta verlo en un auto:** «Ya lo arranqué» se probó con autos simulados y con las copias del Palio y el 208.
   - **El simulador (wine) a veces se cierra solo** al elegir en una lista de «Escuchar» (`X Error: BadMatch, RenderCreatePicture`): es del simulador, en Windows no pasa.
-  - **Para decidir con el dueño:** si se sacan «Leer todo y guardar», «Prueba de manejo», «Escuchar al auto» y las pantallas sueltas de Kilómetros, Computadoras y Ficha, que ahora están repetidas en el informe.
+- **0.26.0 — Diseño nuevo de Revisar, Autos, Mala fama e Historial (rama `visual-0.26`, sale de `simple-0.25`):**
+  - **Pedido del dueño (27/12):** las piezas adentro del auto no se veían bien. Eligió entre muestras: el auto con su foto, tarjetas abajo, una línea prolija hasta el lugar y la pieza grande al costado. **Adentro del auto no va ninguna pieza.** Cuando dice «holograma» es el gris y blanco; el azul queda solo para los autos copiados.
+  - **`Repaso.De(Revision)`** arma las tarjetas: siete fijas y otras solo si hay algo para decir. Si los km no coinciden van primero; después, por gravedad. Lo que no se leyó va en gris. `ci/Probar.ps1` lo controla con trece autos.
+  - **`Escenario`** es uno solo en los tres momentos (`Show-Escenario`). El alto sale de `Set-AltoEscenario`, para que entre entero en una notebook. Con menos de 860 de ancho el panel va abajo. Para la hoja se arma aparte, sin panel (`Get-ImagenInforme`).
+  - **Salieron del menú** Kilómetros, Computadoras y Ficha: sus datos están en `cdKmInforme`, `cdCompuInforme`, `cdFicha` y `spTecnico` («Ver lo técnico», que ahora tiene también «Qué falla, pieza por pieza»).
+  - **Se borraron** la prueba de manejo (`Manejo.cs`) y el botón «Leer todo y guardar». `Sesion.LeerCompletaYGuardar` sigue: lo usan las pruebas, y `Obd.LeerCompleta` lo usa «Copiar el auto». Las pruebas de manejo ya guardadas se siguen viendo en el Historial.
+  - **Mala fama:** `ImagenDe` usa la foto del mismo modelo con los años más cercanos si no hay de esos años, y `OtrosAnios` lo avisa en la pantalla.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

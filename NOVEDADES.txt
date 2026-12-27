@@ -1,3 +1,14 @@
+0.26.0
+- «Revisar el auto» tiene otro dibujo: el auto con su foto, una tarjeta por parte y una línea hasta el lugar donde está. Al tocar una se ve la pieza grande, qué tiene y qué decirle al mecánico. Rojo es importante, amarillo es para atender, verde está bien y gris no se pudo leer.
+- Es la misma pantalla de principio a fin: antes de leer las tarjetas están en gris, y mientras lee se van prendiendo.
+- Los kilómetros van primero. Si no coinciden son el título, con una barra por cada computadora.
+- La hoja del PDF lleva el mismo dibujo.
+- «Autos»: al pasar el mouse, una luz recorre la foto y queda el holograma, sin nada adentro.
+- «Mala fama»: ahora con la foto de cada auto. Al pasar el mouse se ve el holograma con un punto en la zona, y al tocarlo, una línea hasta la pieza y qué mirar. Donde faltaba la foto de esos años va la del mismo modelo, y lo dice.
+- «Historial» con tarjetas: la foto grande, cómo salió y si los km coinciden. «Ver» lo abre y los tres puntitos tienen lo demás.
+- Se sacaron del menú Kilómetros, Computadoras y Ficha del auto: está todo en el informe. El detalle técnico y la lista pieza por pieza están en «Ver lo técnico».
+- Se sacaron la prueba de manejo y «Leer todo y guardar»: eso ya lo hace «Copiar el auto». Lo que ya tenías guardado se sigue abriendo.
+
 0.25.0
 - Inicio tiene dos botones: «Revisar el auto», que conecta, lee todo y abre el informe, y «Copiar el auto».
 - El informe está entero en una sola pantalla y siempre en el mismo orden: fallas, kilómetros, computadoras, historia del motor y cómo está el motor en ese momento. Los cuadros de arriba llevan a cada parte.

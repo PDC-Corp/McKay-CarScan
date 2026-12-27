@@ -3,7 +3,7 @@
 Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
 
 - **Dos botones**: «Revisar el auto» conecta, lee todo y abre el informe; «Copiar el auto» lo guarda entero. El resto está en «Más herramientas».
-- **El informe en una sola pantalla**: resultado, fallas una por una, kilómetros, las siete computadoras (también las que no contestaron), historia del motor y cómo está en ese momento. Lo que el auto no informa, se dice.
+- **El informe en una sola pantalla**: el auto con su foto, una tarjeta por parte y una línea hasta el lugar donde está. Al tocar una se ve la pieza grande, qué tiene y qué decirle al mecánico. Abajo, las fallas una por una, kilómetros, las siete computadoras (también las que no contestaron), historia del motor y cómo está en ese momento. Lo que el auto no informa, se dice.
 - **Historia del motor**: fallas guardadas, por aparecer y permanentes, la foto del momento de la falla, si **borraron las fallas hace poco**, horas, arranques y service, según lo que dé cada motor.
 - **Contacto y después motor prendido**: primero se lee todo con el motor apagado; al arrancarlo se suma la mezcla, la carga y el ralentí al mismo informe.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
@@ -17,14 +17,13 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
-- **Ficha del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
+- **Datos del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
 - **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
-- **Prueba de manejo grabada**: graba el recorrido y después dice qué vio raro.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **El auto por dentro**: el modelo que estás revisando (si no está su imagen, una silueta de su forma, nunca otro auto), transparente y con las piezas en su lugar. Verde, el auto lo controló y dio bien; ámbar o rojo, avisó una falla; apagado, no se pudo leer. También va en el informe.
-- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, con los km, las computadoras o las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
+- **Colores que no engañan**: rojo es importante, ámbar para atender, verde el auto lo controló y dio bien, y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve una silueta de su forma, nunca otro auto.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Códigos de falla», las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.

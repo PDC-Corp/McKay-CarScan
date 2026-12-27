@@ -27,17 +27,26 @@ Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después si
 tenerlo enchufado. Se puede copiar antes o después de revisarlo.
 
 PARA SABER MÁS DEL AUTO
-Está todo en el informe. Cada parte tiene además su pantalla en "Más herramientas".
+Está todo en el informe. Arriba se ve el auto con una tarjeta por parte: tocá una y
+una línea te lleva al lugar, con la pieza grande, qué tiene y qué decirle al mecánico.
+Rojo es importante, amarillo para atender, verde está bien y gris no se pudo leer.
+Más abajo está cada parte con su detalle:
 - "Historia del motor": las fallas que guardó, si las borraron hace poco, las horas,
   los arranques y el service. Lo que ese motor no informa, se dice.
 - "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
   te dice si coinciden. Que coincidan es buena señal, no una garantía.
-- En "Kilómetros" también está cuántas veces arrancó el motor, si el auto lo informa.
+- Ahí también está cuántas veces arrancó el motor, si el auto lo informa.
   Muchos arranques para pocos km es para preguntar.
 - "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
   el auto parado.
 - El airbag se lee con el contacto puesto y el motor apagado. Donde está comprobado a
   quién preguntarle se lee solo; si no, está el botón "Leer el airbag".
+- "Ver lo técnico": todo lo que se midió, para el mecánico.
+- Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
+  cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
+- Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
+- "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
+En "Más herramientas" hay otras cosas:
 - "Escuchar al auto": las computadoras del auto se pasan datos todo el tiempo. La
   app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
   también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
@@ -45,10 +54,6 @@ Está todo en el informe. Cada parte tiene además su pantalla en "Más herramie
   Tocá "Empezar", copiá el mensaje y pegáselo a Claude. Después mirá siempre la app:
   ahí sale lo que hay que hacer, con un dibujo, y desde ahí le escribís. Solo lee: nada
   que borre o cambie algo puede pasar. Sin internet, usá las preguntas ya preparadas.
-- Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
-  cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
-- Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
-- "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
 
 PARA PROBAR LA BATERÍA
 1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
@@ -58,8 +63,8 @@ Dice cuánto cayó la tensión. Si el motor está frío, la prueba sirve más.
 No reemplaza al probador de un taller.
 
 QUÉ FALLA, PIEZA POR PIEZA
-- Al terminar la revisión se ve la imagen de cada pieza que el auto nombró, con la
-  parte que avisó en rojo o ámbar. En verde, la que controló y dio bien. En gris,
+- En "Ver lo técnico" está la imagen de cada pieza que el auto nombró, con la
+  parte que avisó en rojo o amarillo. En verde, la que controló y dio bien. En gris,
   la que no dijo nada.
 - Si el auto no nombró ninguna, no hay imagen. Si falta la imagen de ese motor, lo
   dice: nunca muestra una de otro.
@@ -105,8 +110,8 @@ que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas
 
 LAS LECTURAS DE CADA AUTO
 Quedan solas en Documentos, McKay CarScan, Lecturas: un archivo por auto. Se ven
-en "Historial", "Lecturas para pasar". Con "Leer todo y guardar" quedan completas,
-y con "Juntar todas en un archivo" se mandan de una vez.
+en "Historial", "Lecturas para pasar". Con "Copiar el auto" se guarda además todo lo
+que contesta. Con "Juntar todas en un archivo" se mandan de una vez.
 No llevan la patente, y el final del número de chasis va tapado.
 
 SI ALGO NO ANDA
