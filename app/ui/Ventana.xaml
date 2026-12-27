@@ -144,8 +144,8 @@
       <Button Style="{StaticResource Plano}" Tag="{Binding Ir}" HorizontalContentAlignment="Stretch">
         <StackPanel>
           <TextBlock Text="{Binding Titulo}" FontSize="14" Foreground="{{MUTE}}"/>
-          <TextBlock Text="{Binding Valor}" Style="{StaticResource Num}" FontSize="21" Foreground="{Binding Tinta}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-          <TextBlock Text="{Binding Detalle}" FontSize="13.5" Foreground="{{SOFT}}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+          <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="28" Margin="0,1,0,0"><TextBlock Text="{Binding Valor}" Style="{StaticResource Num}" FontSize="21" Foreground="{Binding Tinta}"/></Viewbox>
+          <TextBlock Text="{Binding Detalle}" FontSize="13.5" LineHeight="17" Foreground="{{SOFT}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
         </StackPanel>
       </Button>
     </DataTemplate>
@@ -617,7 +617,7 @@
             </c:Cabecera>
             <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0">
               <ItemsControl x:Name="icCuadros" ItemTemplate="{StaticResource TplCuadro}" Focusable="False">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="168" Aire="18" Maximo="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="140" Aire="16" Maximo="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               </ItemsControl>
             </ContentControl>
           </StackPanel>

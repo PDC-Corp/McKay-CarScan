@@ -269,7 +269,7 @@ namespace McKayCarScan
             int n = Math.Max(1, puestas.Count); double cw = Math.Min(172, (sw - aire * (n - 1)) / n), x0 = (sw - cw * n - aire * (n - 1)) / 2, dib = Math.Max(46, 84 * e), alto = 0;
             foreach (var c in puestas) { Llenar(c, dib); c.B.Measure(new Size(cw, double.PositiveInfinity)); alto = Math.Max(alto, c.B.DesiredSize.Height); } alto += 11 * e;
             // La foto: tan grande como entre, sin pasarse del alto que hay
-            var k = Imagenes.Contorno(auto.Id).Cuerpo; double prop = k.Height * foto.Source.Height / (k.Width * foto.Source.Width), carriles = 26 + Math.Max(7, 11 * e) * Math.Max(3, n / 2), libre = Math.Max(170, AltoMaximo - alto - carriles - 6), fw = Math.Min(sw * 0.84, libre / prop), fh = fw * prop, total = 6 + fh + carriles + alto;
+            var k = Imagenes.Contorno(auto.Id).Cuerpo; double prop = k.Height * foto.Source.Height / (k.Width * foto.Source.Width), carriles = 26 + Math.Max(7, 11 * e) * Math.Max(3, n / 2), libre = Math.Max(170, AltoMaximo - alto - carriles - 6), fw = Math.Min(sw * 0.84, libre / prop), fh = fw * prop, total = 6 + fh + carriles + alto, todo = 0;
             if (SinPanel) panel.Visibility = Visibility.Collapsed;
             else
             {
@@ -277,8 +277,9 @@ namespace McKayCarScan
                 if (lado)
                 {
                     panel.Measure(new Size(pw, double.PositiveInfinity)); double pide = cabeza.DesiredSize.Height + cuerpo.DesiredSize.Height + 40 + (datos.Modo == "antes" ? 0 : 130);
-                    if (pide > total) { double mas = Math.Min(pide - total, Math.Max(0, sw * 0.90 * prop - fh)); fh += mas; fw = fh / prop; total = Math.Max(pide, 6 + fh + carriles + alto); }
-                    rPanel = new Rect(sw + 16, 0, pw, total); panel.Measure(new Size(pw, total));
+                    // Si el panel es más alto, el auto crece hasta donde da la ventana. Con poco alto el panel sigue para abajo y las tarjetas quedan a la vista
+                    if (pide > total) { double mas = Math.Min(Math.Min(pide, Math.Max(total, AltoMaximo)) - total, Math.Max(0, sw * 0.90 * prop - fh)); fh += mas; fw = fh / prop; total = pide <= AltoMaximo ? pide : 6 + fh + carriles + alto; }
+                    todo = Math.Max(total, pide); rPanel = new Rect(sw + 16, 0, pw, todo); panel.Measure(new Size(pw, todo));
                 }
                 else { panel.Measure(new Size(w, double.PositiveInfinity)); rPanel = new Rect(0, total + 12, w, panel.DesiredSize.Height); }
             }
@@ -293,7 +294,7 @@ namespace McKayCarScan
             // A qué altura dobla cada una. Las que van para la derecha, la primera más arriba; las que van para la izquierda, al revés
             var der = puestas.FindAll(delegate(Carta c) { return c.Hasta.X > c.Desde + 1; }); var izq = puestas.FindAll(delegate(Carta c) { return c.Hasta.X < c.Desde - 1; }); double paso = Math.Min(Math.Max(7, 11 * e), (carriles - 26) / Math.Max(1, Math.Max(der.Count, izq.Count) - 1));
             for (int i = 0; i < der.Count; i++) der[i].Carril = arriba - 15 - paso * (der.Count - 1 - i); for (int i = 0; i < izq.Count; i++) izq[i].Carril = arriba - 15 - paso * i;
-            rayas.Measure(new Size(sw, total)); return new Size(w, SinPanel || lado ? total : rPanel.Bottom);
+            rayas.Measure(new Size(sw, total)); return new Size(w, SinPanel ? total : lado ? Math.Max(total, todo) : rPanel.Bottom);
         }
         Size medida;
         protected override Size MeasureOverride(Size a)
@@ -307,7 +308,7 @@ namespace McKayCarScan
             if (auto == null) return f; foto.Arrange(rFoto); foreach (var c in cartas) c.B.Arrange(puestas.Contains(c) ? c.R : new Rect(0, 0, 0, 0)); panel.Arrange(SinPanel ? new Rect(0, 0, 0, 0) : rPanel); rayas.Arrange(new Rect(f)); rayas.InvalidateVisual(); return f;
         }
         // Mientras cambia la altura que hay en la ventana
-        public void PonerAlto(double alto) { if (Math.Abs(alto - AltoMaximo) < 4) return; AltoMaximo = alto; hecho = -1; InvalidateMeasure(); }
+        public void PonerAlto(double alto) { if (Math.Abs(alto - AltoMaximo) < 4) return; AltoMaximo = alto; hecho = -1; InvalidateMeasure(); InvalidateVisual(); }
 
         // ---- Lo que se dibuja ----------------------------------------------------------------------------------------
         List<Carta> Trazadas()

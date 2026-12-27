@@ -602,7 +602,7 @@ function Show-Resultado($rv) {
     $p = $rv.ResultadoTexto.Split([string[]]@(': '), 2, 'None'); $script:Repaso = [McKayCarScan.Repaso]::De($rv)
     # Cuántas cosas hay para mirar o, si no coinciden, los km. Si faltó leer algo importante, eso va primero
     if ($script:Repaso.Titulo -and -not $rv.RegistroIncompleto -and -not $rv.FaltaLeer.Count) { $p = @($script:Repaso.Titulo, $(if ($p.Count -gt 1) { $p[1] } else { 'preguntá o revisá cada una antes de comprar' })) }
-    $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 20) { 640 } else { 400 }      # un título largo se queda con todo el renglón
+    $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 27) { 640 } else { 400 }      # un título largo se queda con todo el renglón
     $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }; if ($script:Repaso.Tambien -and $p[0] -eq $script:Repaso.Titulo) { $ui.txtResQue.Text += " $($script:Repaso.Tambien)" }
     $ui.txtResSin.Text = (@($rv.SinRevisarTexto, $(if ($rv.SinCopiar) { "Al copiarlo faltó preguntar $(if ($rv.SinCopiar -eq 1) { 'una cosa' } else { "$($rv.SinCopiar) cosas" }): de eso no se sabe nada." })) | Where-Object { $_ }) -join ' '; $ui.bxResSin.Visibility = if ($ui.txtResSin.Text) { 'Visible' } else { 'Collapsed' }
     $auto = @($(if ($rv.Auto.Reconocido) { $rv.Auto.Titulo } else { "$($rv.Marca) $($rv.AnioModelo)".Trim() }), $rv.Patente) | Where-Object { $_ }
@@ -803,10 +803,12 @@ function Show-Escenario([string]$Id, $Repaso) { $si = $script:Escenario.Poner($I
 function Set-AltoEscenario {
     $h = $ui.pgRevisar.ViewportHeight; if ($h -lt 50) { return }
     $arriba = switch ($script:OrdenActual) { 'resultado' { $ui.spResultado.ActualHeight } 'leyendo' { $ui.spLeyendoTitulo.ActualHeight + $ui.spRevPaso.ActualHeight + 14 } default { $ui.spRevTitulo.ActualHeight + 18 } }
-    $script:Escenario.PonerAlto([Math]::Max(430, [Math]::Min(800, $h - $arriba - 26 - 16 - 20)))
+    $script:Escenario.PonerAlto([Math]::Max(350, [Math]::Min(800, $h - $arriba - 26 - 16 - 14)))
 }
+# Recién con todo acomodado se sabe cuánto lugar quedó
+function Update-AltoEscenario { [void]$Win.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Loaded, [Action] { Set-AltoEscenario }) }
 $script:OrdenActual = ''; Set-Orden 'vacio'
-foreach ($x in 'pgRevisar', 'spResultado', 'spLeyendoTitulo', 'spRevTitulo') { $ui[$x].Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { Set-AltoEscenario } }) }
+foreach ($x in 'pgRevisar', 'spResultado', 'spLeyendoTitulo', 'spRevTitulo') { $ui[$x].Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { Set-AltoEscenario; Update-AltoEscenario } }) }
 # Resumen visual: tablero, mezcla y las piezas que fallan
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
 # Imagen del auto: la del modelo reconocido o, si no está, una silueta de la misma forma. Nunca la de otro auto
@@ -1111,6 +1113,7 @@ function Show-Revision($rv) {
     Update-BotonesRevision
     Update-Logo
     if ($nuevo) { Reset-Alturas }
+    Update-AltoEscenario
     # Va al final: si el archivo está trabado, las pantallas ya quedaron bien
     $png = Get-ImagenInforme $rv
     if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
@@ -2667,7 +2670,7 @@ function Get-FrenteAuto { $ui.gaFondo.EnPantalla(524, 0).X }
 function Get-BordeDerecho($El) { $El.TranslatePoint((New-Object System.Windows.Point $El.ActualWidth, 0), $Win.Content).X }
 # Cuántas imágenes hay de verdad adentro de una parte de la ventana
 function Measure-Imagenes($El) {
-    $n = 0; if ($El -is [System.Windows.Controls.Image]) { $n++ }
+    $n = 0; if ($El -is [System.Windows.Controls.Image] -or ($El -is [McKayCarScan.AutoVivo] -and [McKayCarScan.Imagenes]::Miniatura($El.Auto))) { $n++ }
     for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($El); $i++) { $n += Measure-Imagenes ([System.Windows.Media.VisualTreeHelper]::GetChild($El, $i)) }
     $n
 }
@@ -2802,7 +2805,7 @@ try {
     Test-Que ($rv.Auto.Modelo -eq 'Corolla' -and $rv.Auto.Como -eq 'por el VIN' -and $ui.txtModelo.Text -like 'Toyota Corolla*') "Reconoce el modelo por el VIN: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
     Test-Que ($rv.Foto -and $rv.Foto.CodigoQueLaProvoco -eq 'P0171') 'Lee la foto del momento de la falla'
     Test-Que (@($ui.icHallazgos.ItemsSource).Count -ge 3 -and @($ui.icHallazgos.ItemsSource | Where-Object { -not $_.Certeza }).Count -eq 0) 'Muestra los hallazgos, y cada uno dice qué tan seguro es'
-    Test-Que (@($ui.icCuadros.ItemsSource).Count -eq 6 -and @($ui.icCuadros.ItemsSource)[0].Valor -eq '3 fallas' -and @($ui.icCuadros.ItemsSource)[4].Detalle -eq 'Hace 9.120 km') "Los cuadros de arriba: $(@($ui.icCuadros.ItemsSource | ForEach-Object { "$($_.Titulo): $($_.Valor)" }) -join ' · ')"
+    Test-Que (@($ui.icCuadros.ItemsSource).Count -eq 6 -and @($ui.icCuadros.ItemsSource)[0].Titulo -eq 'Kilómetros' -and @($ui.icCuadros.ItemsSource)[1].Valor -eq '3 fallas' -and @($ui.icCuadros.ItemsSource)[4].Detalle -eq 'Hace 9.120 km') "Los cuadros de arriba: $(@($ui.icCuadros.ItemsSource | ForEach-Object { "$($_.Titulo): $($_.Valor)" }) -join ' · ')"
     Test-Que ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) 'Guarda el informe'
     Save-Captura '2-revision'
     # El informe entero, en una sola pantalla
@@ -2851,7 +2854,7 @@ try {
     Test-Que (@($ui.icFicha.ItemsSource | Where-Object { $_.Valor -eq '9BRBD48E2C2512345' }).Count -eq 1) 'Los datos del auto muestran el VIN'
     $ui.cdFicha.BringIntoView(); Save-Captura '5-ficha'; $ui.pgRevisar.ScrollToHome()
     Wait-Ui 400
-    $va = $ui.ccAuto.Content; $re = $script:Repaso; Test-Que ($va -is [McKayCarScan.Escenario] -and $re.Modo -eq 'resultado' -and @($re.Tarjetas | Where-Object { $_.Fija }).Count -eq 7 -and @($va.Textos).Count -eq $re.Tarjetas.Count) "El auto con sus tarjetas: $(@($va.Textos) -join ' · ')"
+    $va = $ui.ccAuto.Content; $re = $script:Repaso; Test-Que ($va -is [McKayCarScan.Escenario] -and $re.Modo -eq 'resultado' -and @($re.Tarjetas | Where-Object { $_.Fija }).Count -eq 7 -and @($va.Textos).Count -ge 5 -and -not @($re.Tarjetas | Where-Object { $_.Cosas.Count -and "$($_.Nombre): $($_.Estado)" -notin @($va.Textos) }).Count) "El auto con sus tarjetas; si no entran todas, sale una gris: $(@($va.Textos) -join ' · ')"
     Test-Que ($re.Buscar('motor').Nivel -eq 'problema') "El motor sale en rojo: $($re.Buscar('motor').Estado)"
     Test-Que ($re.Buscar('frenos').Nivel -eq 'info') "Frenos en gris si no contestó: $($re.Buscar('frenos').Estado)"
     Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 3) 'Muestra solo lo que se lee: luz del motor, temperatura y batería'
@@ -3332,8 +3335,8 @@ try {
     Test-Que ($fa.Count -eq 97 -and $en.Count -eq 97 -and (Measure-Imagenes $ui.icFama) -eq 97 -and $ms -lt 1500) "La pantalla Mala fama muestra las $($en.Count) tarjetas ($ms ms): $($ui.txtFamaSub.Text)"
     $malF = @(foreach ($x in $fa) { $f = $x.Falla; if (-not $f.Corta -or -not $f.Falla -or -not $f.Mirar -or -not $f.Quien -or -not $f.Enlaces.Count -or @($f.Enlaces | Where-Object { $_ -notmatch '^https://' }).Count -or $f.Tipo -notin 'correa', 'caja', 'motor', 'otros' -or $x.Desde -gt $x.Hasta) { $x.Id } })
     Test-Que ($malF.Count -eq 0) "Todas dicen qué falla, qué mirar, quién lo cuenta y dónde leerlo $($malF -join ', ')"
-    $otroAuto = @(foreach ($x in $fa) { $im = [McKayCarScan.Imagenes]::Buscar($x.Imagen); if (-not [McKayCarScan.Imagenes]::EsSilueta($x.Imagen) -and ($im.EsMarca -ne $x.Marca -or $im.EsModelo -ne $x.Modelo -or $im.EsDesde -gt $x.Hasta -or $im.EsHasta -lt $x.Desde)) { $x.Id } })
-    Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta) $($otroAuto -join ', ')"
+    $otroAuto = @(foreach ($x in $fa) { $im = [McKayCarScan.Imagenes]::Buscar($x.Imagen); if (-not [McKayCarScan.Imagenes]::EsSilueta($x.Imagen) -and ($im.EsMarca -ne $x.Marca -or $im.EsModelo -ne $x.Modelo -or (($im.EsDesde -gt $x.Hasta -or $im.EsHasta -lt $x.Desde) -ne $x.OtrosAnios))) { $x.Id } })
+    Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto, y si es de otros años lo dice ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta) $($otroAuto -join ', ')"
     $sinElegir = @(foreach ($x in $fa) { if (-not @([McKayCarScan.Modelos]::MotoresDe($x.Marca, $x.Modelo)).Count) { $x.Titulo } })
     Test-Que ($sinElegir.Count -eq 0) "Todos se pueden elegir en la app $($sinElegir -join ', ')"
     Test-Que ($en[0].Falla.DeAca -and -not $en[96].Falla.DeAca -and @($en | Where-Object { -not $_.Falla.DeAca }).Count -eq 19) "Primero las marcas con casos de acá; las otras lo dicen ($($en[0].Titulo) … $($en[96].Titulo))"
