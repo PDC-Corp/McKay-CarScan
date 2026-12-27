@@ -551,7 +551,7 @@
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Ya está guardado" FontSize="20" FontWeight="SemiBold" Foreground="{{OK}}"/>
                     <TextBlock x:Name="txtGuardado" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                    <WrapPanel Margin="-6,4,0,-4"><Button x:Name="btnVerLecturas" Style="{StaticResource BtnLink}" Content="Ver todas las lecturas" Margin="0,0,10,0"/><Button x:Name="btnGuardadoKm" Style="{StaticResource BtnLink}" Content="Anotá los km del tablero: así se comprueba si los leyó bien" Foreground="{{WARN}}"/></WrapPanel>
+                    <WrapPanel Margin="-6,4,0,-4"><Button x:Name="btnVerLecturas" Style="{StaticResource BtnLink}" Content="Ver todas las lecturas" Margin="0,0,10,0"/></WrapPanel>
                   </StackPanel>
                 </DockPanel>
               </Border>
