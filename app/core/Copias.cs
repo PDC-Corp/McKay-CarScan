@@ -102,11 +102,32 @@ namespace McKayCarScan
             foreach (var c in cintas) foreach (var x in c.Todo)
             {
                 Intercambio y; if (x.Contesta.Length == 0) continue;
-                if (!r.TryGetValue(x.Clave, out y) || Vale(x) > Vale(y) || (Vale(x) == Vale(y) && x.Hora >= y.Hora)) r[x.Clave] = x;
+                if (!r.TryGetValue(x.Clave, out y) || Vale(x) > Vale(y) || (Vale(x) == Vale(y) && (MismoMomento(x, y) ? x.Hora >= y.Hora : !x.EnMarcha))) r[x.Clave] = x;
             }
             return r;
         }
         static int Vale(Intercambio x) { return (x.Copiada ? 10 : 0) + (int)x.Caso; }
+
+        // Lo que cada computadora da en su idioma no se mezcla: vale lo del motor apagado, y lo de en marcha va aparte. Si no, dos copias iguales parecerían distintas
+        static bool EnSuIdioma(string pedido) { return pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("22", StringComparison.Ordinal); }
+        internal static bool MismoMomento(Intercambio a, Intercambio b) { return a.EnMarcha == b.EnMarcha || !EnSuIdioma(a.Pedido); }
+
+        internal static bool HayEnMarcha(IEnumerable<Cinta> cintas) { foreach (var c in cintas) foreach (var x in c.Todo) if (x.EnMarcha && x.Copiada && EnSuIdioma(x.Pedido)) return true; return false; }
+        // Lo que el motor ya contestó en su idioma, para preguntárselo de nuevo en marcha: solo ahí se ve qué está midiendo. Son las mismas preguntas, y a una computadora que contesta sin pedirle nada.
+        // En los Peugeot y Citroën no: a esa se la saluda solo con el motor apagado. vuelta: 1, 2... Lo que ya se preguntó esas veces no se repite
+        public const int VueltasEnMarcha = 2;
+        public static string FaltanEnMarcha(string familia, string linea, IList<Cinta> cintas, int vuelta)
+        {
+            var ya = Mejores(cintas); var veces = new Dictionary<string, int>(); foreach (var c in cintas) foreach (var x in c.Todo) if (x.EnMarcha && x.Copiada) { int n; veces.TryGetValue(x.Clave, out n); veces[x.Clave] = n + 1; }
+            var s = new StringBuilder();
+            foreach (var p in Para(familia, linea, ya))
+            {
+                string pide = p.AQuien.Split(' ')[0]; if (p.Tipo != "motor" || p.Norma || pide.Length == 0 || LectorModulos.EsKwp(pide) || LectorModulos.SeAbre(pide)) continue;
+                var f = p.Pedidos.FindAll(delegate(string q) { Intercambio x; int n; return EnSuIdioma(q) && ya.TryGetValue(p.Contesta + "|" + q, out x) && x.Caso == Caso.Contesto && !(veces.TryGetValue(x.Clave, out n) && n >= vuelta); }); if (f.Count == 0) continue;
+                s.Append("a ").Append(p.AQuien).Append('\n'); for (int i = 0; i < f.Count; i += 12) s.Append("? ").Append(string.Join(" ", f.GetRange(i, Math.Min(12, f.Count - i)).ToArray())).Append('\n');
+            }
+            return s.ToString();
+        }
 
         // Lo que falta, escrito como un pedido para el que le pregunta al auto. "": no falta nada
         public static string Faltan(List<PlanCompu> plan, Dictionary<string, Intercambio> ya, bool norma)
@@ -243,7 +264,7 @@ namespace McKayCarScan
                     if (c.Copiadas == 0) continue; int mas = 0;
                     for (int i = 0; i < l.Count; i++) for (int j = i + 1; j < l.Count; j++)
                     {
-                        int rep = 0, igual = 0; foreach (var k in l[i]) { Intercambio a = k.Value, b; if (AutosCopiados.NombreDe(a.Contesta) != c.Nombre || !AutosCopiados.Quieta(a) || !l[j].TryGetValue(k.Key, out b) || b.Caso != Caso.Contesto) continue; rep++; if (a.Hexa == b.Hexa) igual++; }
+                        int rep = 0, igual = 0; foreach (var k in l[i]) { Intercambio a = k.Value, b; if (AutosCopiados.NombreDe(a.Contesta) != c.Nombre || !AutosCopiados.Quieta(a) || !l[j].TryGetValue(k.Key, out b) || b.Caso != Caso.Contesto || !PlanCopia.MismoMomento(a, b)) continue; rep++; if (a.Hexa == b.Hexa) igual++; }
                         if (rep >= 3 && igual * 10 >= rep * 8) mas = Math.Max(mas, igual);
                     }
                     (mas > 0 ? si : no).Add(Kilometros.Articulo(c.Tipo));
@@ -266,6 +287,7 @@ namespace McKayCarScan
                     else if (c.Estado != "nollega" && c.Estado != "callada" && c.SinPreguntar + c.Calladas > 0 && c.Cuenta) r.Add(c.Nombre + ": falta" + (c.SinPreguntar + c.Calladas == 1 ? " 1 pregunta." : "n " + (c.SinPreguntar + c.Calladas) + " preguntas."));
                 }
                 if (!Copias.Exists(delegate(CopiaAuto x) { return x.Momentos.IndexOf("en marcha", StringComparison.Ordinal) >= 0; })) r.Add("La parte con el motor prendido.");
+                else { var l = new List<Cinta>(); foreach (var c in Copias) l.AddRange(c.Cintas); if (!PlanCopia.HayEnMarcha(l) && PlanCopia.FaltanEnMarcha(Familia, Linea, l, 1).Length > 0) r.Add("Los datos propios del motor, con el motor prendido."); }
                 if (Copias.Count == 1) r.Add("Otra copia, otro día: así se ve qué cambia y se comprueba esta.");
                 else { string t = ComprobadoTexto; int p = t.IndexOf("sin comprobar: ", StringComparison.Ordinal); if (p > 0) r.Add("Copiarlo otra vez, para comprobar " + t.Substring(p + 15)); }
                 return r;
@@ -477,7 +499,7 @@ namespace McKayCarScan
             var x = PlanCopia.Mejores(a.Cintas); var y = PlanCopia.Mejores(b.Cintas);
             foreach (var k in x)
             {
-                Intercambio p = k.Value, q; if (!Quieta(p) || !y.TryGetValue(k.Key, out q) || q.Caso != Caso.Contesto) continue;
+                Intercambio p = k.Value, q; if (!Quieta(p) || !y.TryGetValue(k.Key, out q) || q.Caso != Caso.Contesto || !PlanCopia.MismoMomento(p, q)) continue;
                 r.Repetidas++; if (p.Hexa == q.Hexa) { r.Iguales++; continue; }
                 var c = new CambioCopia { Compu = NombreDe(p.Contesta), Pregunta = p.Pedido, Antes = Elm.Sub(p.Datos, p.Pedido.Length / 2, 24).Length == 0 ? "" : BitConverter.ToString(p.Dato).Replace("-", " "), Despues = BitConverter.ToString(q.Dato).Replace("-", " ") };
                 double sube = Sube(p.Dato, q.Dato, r.Anduvo); if (!double.IsNaN(sube)) { c.ComoLosKm = true; c.Que = "Subió " + sube.ToString("0.#", Es) + ", igual que los km del tablero. Pueden ser km guardados: a probar."; }
@@ -520,18 +542,21 @@ namespace McKayCarScan
         static readonly string[] Series = { "22F18C", "1A8C", "22F18D" };
         public static bool EsSerie(Intercambio x) { return Array.IndexOf(Series, x.Pedido) >= 0 || (x.Contesta == "7C0:F1" && x.Pedido == "2128"); }
 
+        // Los valores distintos que dio con el motor en marcha, en el orden en que salieron
+        static string EnMarcha(List<string> l) { return string.Join(" · ", l.GetRange(0, Math.Min(6, l.Count)).ToArray()) + (l.Count > 6 ? " · y " + (l.Count - 6) + " más" : ""); }
+
         public static string Planilla(CopiaAuto c, bool sinSeries)
         {
-            var veces = new Dictionary<string, int>(); var valores = new Dictionary<string, HashSet<string>>();
-            foreach (var g in c.Cintas) foreach (var x in g.Todo) { int n; veces.TryGetValue(x.Clave, out n); veces[x.Clave] = n + 1; HashSet<string> h; if (!valores.TryGetValue(x.Clave, out h)) valores[x.Clave] = h = new HashSet<string>(); if (x.Caso == Caso.Contesto) h.Add(x.Hexa); }
+            var veces = new Dictionary<string, int>(); var valores = new Dictionary<string, HashSet<string>>(); var andando = new Dictionary<string, List<string>>();
+            foreach (var g in c.Cintas) foreach (var x in g.Todo) { int n; veces.TryGetValue(x.Clave, out n); veces[x.Clave] = n + 1; HashSet<string> h; if (!valores.TryGetValue(x.Clave, out h)) valores[x.Clave] = h = new HashSet<string>(); if (x.Caso != Caso.Contesto) continue; h.Add(x.Hexa); if (!x.EnMarcha) continue; List<string> m; if (!andando.TryGetValue(x.Clave, out m)) andando[x.Clave] = m = new List<string>(); if (!m.Contains(x.Hexa)) m.Add(x.Hexa); }
             var l = new List<Intercambio>(PlanCopia.Mejores(c.Cintas).Values); l.Sort(delegate(Intercambio a, Intercambio b) { int k = string.CompareOrdinal(NombreDe(a.Contesta), NombreDe(b.Contesta)); if (k == 0) k = string.CompareOrdinal(a.Contesta, b.Contesta); return k != 0 ? k : string.CompareOrdinal(a.Pedido, b.Pedido); });
             var iguales = new Dictionary<string, List<string>>(); foreach (var x in l) if (x.Caso == Caso.Contesto && x.Dato.Length >= 3) { string k = BitConverter.ToString(x.Dato); List<string> o; if (!iguales.TryGetValue(k, out o)) iguales[k] = o = new List<string>(); o.Add(NombreDe(x.Contesta) + " " + x.Pedido); }
-            var s = new StringBuilder("computadora\tcontesta\tlinea\tpregunta\tcomo\tdato\tveces\tvalores_distintos\tmotor\thora\tarchivo\trenglon\tpista\r\n"); double km = c.KmNumero;
+            var s = new StringBuilder("computadora\tcontesta\tlinea\tpregunta\tcomo\tdato\tveces\tvalores_distintos\tmotor\thora\tarchivo\trenglon\ten_marcha\tpista\r\n"); double km = c.KmNumero;
             foreach (var x in l)
             {
                 bool serie = sinSeries && EsSerie(x); if (x.Pedido == "saludo" && x.Caso != Caso.Contesto && NombreDe(x.Contesta) == x.Contesta) continue;
                 s.Append(NombreDe(x.Contesta)).Append('\t').Append(x.Contesta).Append('\t').Append(x.Linea).Append('\t').Append(x.Pedido).Append('\t').Append(Intercambio.Nombre(x.Caso, x.Despierta)).Append(x.Motivo > 0 ? " (" + x.Motivo.ToString("X2") + ")" : "").Append('\t').Append(serie ? "(número de serie: no va)" : x.Caso == Caso.Contesto ? x.Hexa : "")
-                    .Append('\t').Append(veces[x.Clave]).Append('\t').Append(serie ? 0 : valores[x.Clave].Count).Append('\t').Append(x.Motor).Append('\t').Append(x.Hora == DateTime.MinValue ? "" : x.Hora.ToString("yyyy-MM-dd HH:mm:ss", Inv)).Append('\t').Append(x.Archivo).Append('\t').Append(x.Renglon).Append('\t').Append(serie || x.Caso != Caso.Contesto ? "" : Pista(x, km, iguales).Replace('\t', ' ')).Append("\r\n");
+                    .Append('\t').Append(veces[x.Clave]).Append('\t').Append(serie ? 0 : valores[x.Clave].Count).Append('\t').Append(x.Motor).Append('\t').Append(x.Hora == DateTime.MinValue ? "" : x.Hora.ToString("yyyy-MM-dd HH:mm:ss", Inv)).Append('\t').Append(x.Archivo).Append('\t').Append(x.Renglon).Append('\t').Append(serie || !andando.ContainsKey(x.Clave) ? "" : EnMarcha(andando[x.Clave])).Append('\t').Append(serie || x.Caso != Caso.Contesto ? "" : Pista(x, km, iguales).Replace('\t', ' ')).Append("\r\n");
             }
             return s.ToString();
         }
@@ -563,7 +588,7 @@ namespace McKayCarScan
                 var s = new StringBuilder("McKay CarScan · copia de un auto para estudiar\r\n\r\nauto: " + a.Titulo + "\r\nmotor: " + a.Motor + "\r\nusa: " + a.Usa + "\r\nfamilia: " + a.Familia + "\r\nlínea: " + a.Linea + "\r\ninventado: " + (a.Prueba ? "sí" : "no") + "\r\ncopiado: " + a.PorcentajeTexto + "\r\n\r\n");
                 foreach (var c in a.Compus) s.Append("- ").Append(c.Nombre).Append(": ").Append(c.Titulo).Append(". ").Append(c.Detalle).Append("\r\n");
                 s.Append("\r\n").Append(a.FechasTexto).Append("\r\n\r\nPara la próxima vez:\r\n"); foreach (var p in a.Pendientes) s.Append("- ").Append(p).Append("\r\n");
-                s.Append("\r\nLo que no está en datos.tsv no se preguntó: no se sabe qué contestaría. Lo que se encuentre se prueba con el auto antes de darlo por cierto.\r\nPara dejar preguntas para la próxima vez: un archivo «para probar.txt» en la carpeta del auto, escrito como dice puente-leeme.txt. Solo lectura.\r\n");
+                s.Append("\r\nLo que no está en datos.tsv no se preguntó: no se sabe qué contestaría. Lo que se encuentre se prueba con el auto antes de darlo por cierto.\r\n«motor» dice cómo estaba cuando dio ese dato. En «en_marcha» están los valores que la misma pregunta dio con el motor prendido: lo que cambia de uno a otro es lo que se está midiendo.\r\nPara dejar preguntas para la próxima vez: un archivo «para probar.txt» en la carpeta del auto, escrito como dice puente-leeme.txt. Solo lectura.\r\n");
                 Meter(z, "LEEME.txt", s.ToString());
                 foreach (var c in a.Copias)
                 {

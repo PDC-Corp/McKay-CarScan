@@ -21,6 +21,7 @@ namespace McKayCarScan
         public int Renglon, Motivo; public double Seg, Tardo; public DateTime Hora;
         public Caso Caso; public byte[] Datos = new byte[0]; public bool Danada;
         public string Motor = "";        // apagado · marcha · "": todavía no se sabía
+        public bool EnMarcha { get { return Motor == "marcha"; } }
         public bool Despierta;           // se quedó callada, pero antes y después contestó otras cosas: es así como dice que eso no lo tiene
         public string Clave { get { return Contesta + "|" + Pedido; } }
         // ¿Se sabe qué contesta a esto? Es lo que hace falta para poder repetirlo

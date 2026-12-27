@@ -400,6 +400,8 @@ namespace McKayCarScan
             if (enMarcha != true && tension < Baja) throw new FrenoPuente("La batería está baja (" + tension.ToString("0.0", Ci) + " V). Se cortó para que el auto pueda arrancar: ponelo en marcha un rato.");
             if (apagado >= MinutosApagado * 60) throw new FrenoPuente("Van " + MinutosApagado + " minutos con el motor apagado. Se cortó para cuidar la batería: ponelo en marcha un rato y empezá de nuevo.");
             if (estaba && !Adentro()) throw new FrenoPuente(sinSaludo.Length > 0 && enMarcha == true ? "Se prendió el motor, y a esta computadora se le pregunta con el motor apagado. Apagalo, dejá el contacto puesto y empezá de nuevo." : sinSaludo.Length > 0 ? "La computadora dejó de contestar. Fijate que el contacto esté puesto y empezá de nuevo." : "El adaptador no contestó bien. Fijate que esté bien enchufado y empezá de nuevo.");
+            // Volver a la charla con el motor solo lleva 7 segundos de silencio (medido en el Palio): los 15 se cuentan desde que se puede preguntar
+            if (estaba && enMarcha == true) miro = DateTime.UtcNow;
         }
         bool Moviendose(out bool sabe) { try { return obd.SeMueve(out sabe); } catch (AdaptadorMudo) { throw; } catch (Exception) { sabe = false; return false; } }
 

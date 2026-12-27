@@ -118,10 +118,17 @@ namespace McKayCarScan
 
                         // 3. Con el motor en marcha, sin mover el auto
                         st.Fase = 2;
-                        if (corte.Length == 0 && c.Momentos.IndexOf("en marcha", StringComparison.Ordinal) < 0)
+                        Func<int, string> suyas = delegate(int vuelta) { mirar(); var l = new List<Cinta>(deAntes); l.Add(va); return PlanCopia.FaltanEnMarcha(familia, linea, l, vuelta); };
+                        if (corte.Length == 0 && (c.Momentos.IndexOf("en marcha", StringComparison.Ordinal) < 0 || suyas(PlanCopia.VueltasEnMarcha).Length > 0))
                         {
                             corte = Correr(co, "pedir marcha\n");
-                            if (corte.Length == 0 && co.EnMarcha == true) { corte = Correr(co, "a motor\nrepetir 6 1 " + EnMarcha() + "\n? 03 07\nvoltaje\nescuchar\n"); mirar(); c.Momentos = Momentos(c, va); }
+                            if (corte.Length == 0 && co.EnMarcha == true)
+                            {
+                                // Lo de la norma antes, en el medio y al final: es con lo que se compara lo que el motor da en su idioma
+                                string medir = "a motor\nrepetir {0} 1 " + EnMarcha() + "\n"; corte = Correr(co, string.Format(medir, 6));
+                                for (int v = 1; v <= PlanCopia.VueltasEnMarcha && corte.Length == 0; v++) { string que = suyas(v); if (que.Length > 0) corte = Correr(co, que + string.Format(medir, 3)); }
+                                if (corte.Length == 0) corte = Correr(co, "a motor\n? 03 07\nvoltaje\nescuchar\n"); mirar(); c.Momentos = Momentos(c, va);
+                            }
                         }
                         if (!double.IsNaN(co.Tension)) c.Despues = co.Tension;
                         if (co.Escucha != null && co.Escucha != Escucha && co.Escucha.Estado == "ok") { Escucha = co.Escucha; AnotarOido(Escucha); }

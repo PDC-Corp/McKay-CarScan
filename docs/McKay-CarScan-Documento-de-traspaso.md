@@ -422,4 +422,9 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Pruebas (`ci/PruebaCopia.cs`):** una grabación escrita a mano con los cinco casos, la lista de preguntas, copiar cuatro autos de prueba, cortar y seguir, batería baja, comparar, compartir y qué salió por el cable.
   - **La prueba completa pasó en Windows** (`6395804`, 26/12). Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo con un auto de verdad:** la copia entera de un tirón. Las tres partes por separado ya anduvieron en el Palio.
+- **0.24.1 — El motor en su idioma, también en marcha (rama `diseno-2`):** el dueño quiere copiar lo más que se pueda, y con el motor prendido la 0.24.0 leía solo lo de la norma.
+  - `PlanCopia.FaltanEnMarcha`: lo que el motor contestó apagado (`21xx`) se le pregunta dos veces más en marcha, con lo de la norma antes, en el medio y después. Hoy sirve para los Fiat por la línea vieja (`8110F1 sola`). A Peugeot y Citroën no: a esas computadoras se las saluda solo con el motor apagado. Al tablero y a la carrocería de los Fiat, tampoco.
+  - **No se mezcla:** para comparar copias y para el dato principal vale lo de apagado (`MismoMomento`). `datos.tsv` tiene una columna nueva, `en_marcha`, con los valores que dio prendido.
+  - `CorredorPuente.Cuidar`: en marcha, los 15 segundos entre un control y otro se cuentan desde que se volvió a entrar a la charla. Antes, en la línea vieja, se iba la mitad del tiempo en entrar y salir.
+  - **Falta verlo en un auto:** que el motor del Palio conteste esas preguntas en marcha, y cuánto suma (se calculan unos 4 minutos).
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

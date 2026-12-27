@@ -1,3 +1,7 @@
+0.24.1
+- «Copiar un auto»: con el motor prendido ahora también pregunta los datos propios del motor, y no solo los comunes. Por ahora, en los Fiat como el Palio. Son unos 4 minutos más. Falta verlo en un auto.
+- Lo que el motor contesta apagado y lo que contesta prendido se guardan por separado, y al comparar dos copias no se mezclan.
+
 0.24.0
 - Nuevo, en Autos: «Autos virtuales». Copiás un auto con el adaptador y queda guardado en tu computadora con todo lo que contestó. Después lo abrís sin tenerlo enchufado.
 - El auto se ve como un holograma que se llena hasta donde se pudo copiar, con una barra por computadora: copiado, no contestó, o no se llega.

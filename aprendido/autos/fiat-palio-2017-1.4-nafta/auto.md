@@ -26,7 +26,7 @@
 
 ## Qué falta
 
-- **Segunda copia, preparada el 26/12 y sin hacer.** Está en «para probar (segunda copia).txt»: va en la carpeta del auto con el nombre «para probar.txt» y la app la corre sola al copiarlo. Sirve para comprobar el tablero y la carrocería, y para ver qué dice el motor en su idioma con el motor en marcha (145 preguntas, dos vueltas, con los datos de la norma al lado para comparar). Con más km que 156.666, además se ve si algún otro dato subió igual que el tablero.
+- **Segunda copia, con la 0.24.1 y sin hacer.** Sirve para comprobar el tablero y la carrocería, que se leyeron una sola vez, y para ver qué dice el motor en su idioma con el motor en marcha: son 147 preguntas, y la app se las hace dos veces, con los datos de la norma antes, en el medio y después. Con más km que 156.666, además se ve si algún otro dato subió igual que el tablero.
 
 - **Airbag:** ver si la luz prende unos segundos al poner el contacto. No se le habló: habría que abrirle la charla, y eso no está autorizado.
 - **Frenos y dirección:** no se llegó.

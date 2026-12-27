@@ -7,7 +7,7 @@ La app copia un auto en «Autos», «Autos virtuales», y con «Dejárselo a Cla
 ## Qué hay en la copia
 
 - `auto.txt` y, por cada copia, `acta.txt`: fecha, km que marcaba el tablero, nafta, batería y si el motor estaba en marcha.
-- `datos.tsv`: cada pregunta, cómo salió, el dato, cuántas veces se preguntó, cuántos valores distintos dio, la hora y el renglón de la lectura de donde sale. La última columna son pistas (textos, fechas, el número del tablero): no son conclusiones.
+- `datos.tsv`: cada pregunta, cómo salió, el dato, cuántas veces se preguntó, cuántos valores distintos dio, la hora y el renglón de la lectura de donde sale. En `en_marcha` están los valores que la misma pregunta dio con el motor prendido. La última columna son pistas (textos, fechas, el número del tablero): no son conclusiones.
 - `lectura.txt`: la grabación entera. Es la fuente de todo lo demás.
 
 Cómo salió cada pregunta: contestó · dijo que no (con su motivo) · se quedó callada · se quedó callada estando despierta (es como algunas dicen «eso no lo tengo») · falló el adaptador. Si no figura, no se le preguntó.
