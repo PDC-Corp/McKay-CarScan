@@ -1491,7 +1491,7 @@ function Update-InformeClaude {
 function Get-LeemeCharla {
     try {
         $a = [IO.File]::ReadAllText((Join-Path $AppDir 'datos\charla-leeme.txt')); $b = [IO.File]::ReadAllText((Join-Path $AppDir 'datos\puente-leeme.txt'))
-        $i = $b.IndexOf('SOLO SE LEE'); $j = $b.IndexOf('QUÉ SE BUSCA, EN ORDEN'); $a + $(if ($i -gt 0 -and $j -gt $i) { $b.Substring($i, $j - $i) } else { $b })
+        $i = $b.IndexOf('SOLO SE LEE'); $j = $b.IndexOf('QUÉ SE BUSCA, EN ORDEN'); $a + $(if ($i -gt 0 -and $j -gt $i) { $b.Substring($i, $j - $i) } else { $b }).Replace(' con el motor apagado o 15 sin preguntas.', ' con el motor apagado.').Replace('le pregunta si quiere algo más antes de terminar. Va último', 'avisa que dejás de mirar. La charla queda abierta')
     } catch { '' }
 }
 function Open-Charla { if ($script:PuAbierta -or $Ses.Claude.Abierta) { return }; $script:ClHuella = ''; Update-InformeClaude; $Ses.CharlaAbrir($CarpetaPuente, (Get-LeemeCharla)); $script:ClVuelta = -1 }
@@ -3751,6 +3751,7 @@ try {
     Invoke-Clic $ui.btnDesconectar; Wait-Ui 200; $x = @(foreach ($n in $Navs) { Show-Pagina $n; Wait-Ui 30; if (-not $ui.btnClaude.IsVisible -or -not $ui.btnClaude.IsEnabled) { $n } }); Test-Que ($x.Count -eq 0 -and -not (Test-Claude)) "El botón está en todas las pantallas $x"
     Show-Pagina 'navInicio'; $antes = $ui.gdPaginas.ActualWidth; Invoke-Clic $ui.btnClaude; Wait-Puente { $Ses.Claude.Estado.Prendido }; $w = $Win.Content.ActualWidth
     Test-Que ((Test-Claude) -and $ui.pgInicio.IsVisible -and $(if ($w -ge 1234) { $ui.gdPaginas.ActualWidth -lt $antes - 300 } else { $ui.gdPaginas.ActualWidth -eq $antes })) "Se abre al costado, sin cambiar de pantalla (ventana de $([int]$w))"
+    $x = Get-LeemeCharla; Test-Que ($x -like '*QUEDATE ATENTO*' -and $x -like '*SOLO SE LEE*' -and $x -like '*avisa que dejás de mirar*' -and $x -notlike '*15 sin preguntas*' -and $x -notlike '*QUÉ SE BUSCA*') 'Las instrucciones para Claude son las de la charla'
     Test-Que ($ui.txtClSobre.Text -match '^Sin ningún auto|ya no está enchufado$' -and $ui.txtClNada.IsVisible -and $ui.spClIdeas.Children.Count -ge 2 -and -not $ui.cdClPaso.IsVisible -and -not $ui.cdClPide.IsVisible -and -not $ui.cdClAuto.IsVisible) "Sin el auto enchufado también se puede: $($ui.txtClSobre.Text)"
     Invoke-Clic $ui.spClIdeas.Children[0]; Test-Que ($ui.txtClEscribir.Text -eq $ui.spClIdeas.Children[0].Content -and $Ses.Claude.Estado.Charla.Count -eq 0 -and -not $ui.txtClEscribirPh.IsVisible) 'Las preguntas para arrancar se escriben, no se mandan solas'; Save-Captura '36a-claude'
     $ui.txtClEscribir.Text = '   '; Invoke-Clic $ui.btnClMandar; Test-Que ($Ses.Claude.Estado.Charla.Count -eq 0) 'Vacío no manda nada'
