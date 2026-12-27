@@ -16,6 +16,7 @@ namespace McKayCarScan
         public string Ir = "", IrTexto = "";                    // a dónde lleva el renglón de abajo
         public string Imagen = "", EnPantalla = ""; public List<ParteVista> Partes; public bool Apagada;
         public Revision Km;                                     // con los km de cada computadora, en barras
+        public string Rueda = "";                               // «delantera izquierda»: si el auto dijo cuál es
         public Tarjeta De;
     }
 
@@ -113,6 +114,7 @@ namespace McKayCarScan
                 c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : "");
                 c.Texto = j.Info == null || !j.Info.Conocido ? "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
                 c.Mecanico = j.Info == null ? "" : Frases(j.Info.Mecanico, 190);
+                var rueda = j.Info == null ? Match.Empty : Regex.Match(j.Info.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); if (rueda.Success) { c.Rueda = rueda.Value.Substring(6); if (c.Rueda.EndsWith("derecha", StringComparison.Ordinal)) c.Texto += " Está del otro lado del que se ve."; }
                 r.Sumar(p != null ? TarjetaDe(p.Id) : DeLugar(j), c, p);
             }
             // 2. Los avisos que no son un código: cada uno en su lugar, y si no tiene uno, en «Computadoras»
@@ -171,8 +173,9 @@ namespace McKayCarScan
             foreach (var x in new[] { "motor", "escape", "tanque", "caja", "airbag" })
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == x; }); if (z == null || Buscar(x) == null && z.Nivel != "ok") continue; var t = Traer(x); if (t.Cosas.Count > 0) continue;
-                t.Nivel = z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? "Sin fallas" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
-                Contar(t, z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
+                bool luz = Peso(z.Nivel) > 1;      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
+                t.Nivel = z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? "Sin fallas" : luz ? "Luz prendida" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
+                Contar(t, luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
             }
             foreach (var x in new[] { "frenos", "direccion" })
             {
