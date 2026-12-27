@@ -262,7 +262,7 @@ namespace McKayCarScan
                 AgregarMezcla(h, rv.MezclaB2, "banco 2", ci);
                 // En frío no alcanza para juzgar: se dice que falta medirlo, y no cambia el resultado
                 if (Math.Abs(rv.MezclaFria) > 15)
-                    h.Add(new Hallazgo { Nivel = "info", Titulo = "Combustible: sin medir, el motor está frío", Detalle = string.Format(ci, "En frío la computadora {0} {1:0} % de más. Así no alcanza para saber si está bien: se mide en la prueba de manejo, con el motor caliente. Si tiene GNC, hacela en nafta.", rv.MezclaFria > 0 ? "agrega" : "saca", Math.Abs(rv.MezclaFria)) });
+                    h.Add(new Hallazgo { Nivel = "info", Titulo = "Combustible: sin medir, el motor está frío", Detalle = string.Format(ci, "En frío la computadora {0} {1:0} % de más. Así no alcanza para saber si está bien: se mide con el motor caliente: dejalo regulando unos minutos y medí de nuevo. Si tiene GNC, hacela en nafta.", rv.MezclaFria > 0 ? "agrega" : "saca", Math.Abs(rv.MezclaFria)) });
                 double seg = Valor(rv, 0x1F);
                 if (!double.IsNaN(temp) && !double.IsNaN(seg) && seg > 900 && temp < 70)
                     h.Add(new Hallazgo { Nivel = temp < 55 ? "atencion" : "info", Titulo = string.Format(ci, temp < 55 ? "El motor no llega a temperatura ({0:N0} °C)" : "El motor todavía no calentó ({0:N0} °C)", temp), Detalle = temp >= 55 ? "Regulando y con frío puede tardar, más en un diésel. Andá 15 minutos y medí de nuevo: tendría que pasar los 80 °C. Si no, suele ser el termostato." : string.Format(ci, "Lleva {0:N0} minutos en marcha y sigue frío. Suele ser el termostato trabado abierto: el auto gasta más y calefacciona poco.", seg / 60) });

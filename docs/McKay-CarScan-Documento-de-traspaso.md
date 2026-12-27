@@ -436,4 +436,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **208:** fecha en `21FE`, lugares 7 a 9, en hexadecimal (`FechaPsa`), a probar. La caja que no contesta queda como `sincompu`. `2182` y `219A` son números de serie: no salen en lo que se comparte ni en `aprendido/`. Los rangos a `6AD` y `6B5` saltean `2100` a `217F`.
   - **Palio:** `2139` del tablero baja igual que los km (`CuentaTexto`), y `Comparar` avisa de cualquier número de dos bytes que haga lo mismo. Las pistas de `2130` a `2133` del motor salen en `datos.tsv`.
   - **La prueba completa pasó en Windows** (`e255f55`, 27/12). Entregada en `.zip`; sin mergear ni publicar. Falta usar el chat nuevo con un auto de verdad.
+- **0.25.0 — Dos botones y el informe entero (rama `simple-0.25`, sale de `correcciones-0.25`):**
+  - **Pedido del dueño (27/12):** se perdía con tantas opciones; quiere un botón para revisar y otro para copiar, y el resultado que daría un escáner profesional, todo en un solo lugar. Se miró cómo ordenan el informe Bosch ESI[tronic], Launch, Autel, Snap-on y Carly: todas las computadoras con su estado, fallas con su foto, km comparados y datos del motor. **Sin puntaje** (no lo quiere).
+  - **`app/core/Reporte.cs`:** arma el informe por partes (`Computadoras`, `Historia`, `Motor`, `BorradoCorto`, `FaltaMedir`). Lo usan la pantalla (`Show-Informe`), la segunda hoja del PDF (`Informe.Detalle`) y la ficha del auto virtual (`DeCopia`). Lo que no se sabe se dice, no se rellena.
+  - **`Start-Todo`:** los dos botones conectan y revisan; con `LuegoCopiar` sigue con la copia. Al terminar se abre el informe.
+  - **`Obd.SumarMotor`:** con el motor prendido mide solo lo que cambia y lo suma a la misma `Revision`. Los frenos, el tablero y el airbag, que se leen con el motor apagado, quedan. Si algo se corta, vuelve a lo de antes. Solo manda modos `01`, `03` y `07`.
+  - **Al repetir una lectura o una copia,** `CanalRepetido` encuentra desde dónde el motor estaba en marcha (`IrAlMotorPrendido`) y usa lo último que se midió.
+  - **Airbag solo (`LeerAirbagSolo`):** motor apagado, auto parado y dirección que no sea «dudoso» en `computadoras.tsv`. En Peugeot, Ford, Renault y Nissan sigue el botón.
+  - **Menú:** `NavsMas` son las pantallas guardadas en «Más herramientas». `navCopiar` y `navAutos` comparten `pgAutos` (`Set-ModoAutos`). No se borró ninguna función.
+  - **Palio:** al revisar también lee `2139` del tablero (la cuenta que puede ser la del service), siempre como «a probar».
+  - **Para decidir con el dueño:** si se sacan «Leer todo y guardar», «Prueba de manejo», «Escuchar al auto» y las pantallas sueltas de Kilómetros, Computadoras y Ficha, que ahora están repetidas en el informe.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -325,6 +325,7 @@ Write-Host '== 2d3. Aprender con Claude: solo pasan preguntas de lectura, y lo q
 Remove-Item (Join-Path $env:TEMP 'carscan-puente') -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host '== 2d4. Autos virtuales: la copia solo lee, no inventa nada y las cuentas están bien'
+$rep = [McKayCarScan.PruebaReporte]::Todo((Join-Path $env:TEMP 'carscan-reporte')); Test-Que ($rep -eq '') "El informe por partes, el airbag solo y lo del motor prendido $rep"
 $cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
@@ -848,12 +849,12 @@ if ($v) {
     $quien = [McKayCarScan.BarraDeTareas]::Leer([IntPtr]$v.Current.NativeWindowHandle, 5); Write-Host "      La ventana dice que es: $quien"; Test-Que ($quien -eq 'PDC.McKayCarScan') 'La barra de tareas la ve como McKay CarScan y no como PowerShell'
     function Get-Pieza([string]$Id) { $v.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $UA::AutomationIdProperty, $Id)) }
     Start-Sleep -Seconds 3; $visto = @()
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
-        $e = Get-Pieza $n
+    foreach ($n in 'navInicio', 'navRevisar', 'navCopiar', 'navHistorial', 'btnMas', 'navErrores', 'navKm', 'navCompu', 'navOir', 'navPuente', 'navVivo', 'navInfo', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') {
+        $e = Get-Pieza $n; if ($e -and $n -eq 'btnMas') { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 800; continue }
         if ($e) { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 2500; if (-not $exe.HasExited) { $visto += $n }; if ($n -in 'navInicio', 'navAutos', 'navPiezas') { Save-Pantalla "23-abierta-$n" } }
         else { Write-Host "      no está $n" }
     }
-    Test-Que ($visto.Count -eq 14 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 14)"
+    Test-Que ($visto.Count -eq 15 -and -not $exe.HasExited) "Se recorre todo el menú sin que se cierre ($($visto.Count) de 15)"
     try { $v.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { Write-Host "      $_" }
     [void]$exe.WaitForExit(15000)
     Test-Que ($exe.HasExited -and $exe.ExitCode -eq 0 -and -not (Test-Path (Join-Path $env:LOCALAPPDATA 'McKayCarScan\ultimo-error.txt'))) 'Se cierra bien y sin errores'

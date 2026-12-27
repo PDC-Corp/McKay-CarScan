@@ -16,19 +16,28 @@ de tareas". Si antes habías anclado la que mostraba el ícono de PowerShell, sa
 PARA USARLA CON UN AUTO
 1. Enchufá el adaptador (recomendado: vLinker FS USB) en la ficha OBD del auto,
    que suele estar abajo del volante.
-2. Poné el contacto (o arrancá el motor si querés medir la carga de la batería).
-3. Enchufá el USB en la compu, abrí la app y tocá "Conectar".
-4. La app conecta y revisa el auto sola. La patente, los km y las notas los
-   podés escribir antes o después, y se agregan al informe.
+2. Poné el contacto, sin arrancar.
+3. Enchufá el USB en la compu, abrí la app y tocá "Revisar el auto". Conecta, lee
+   todo y abre el informe.
+4. Arrancá el motor, sin mover el auto, y tocá "Ya lo arranqué": suma la mezcla, la
+   carga y el ralentí al mismo informe.
+5. La patente, los km del tablero y las notas se escriben abajo del informe, cuando
+   quieras.
+Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después sin
+tenerlo enchufado. Se puede copiar antes o después de revisarlo.
 
 PARA SABER MÁS DEL AUTO
+Está todo en el informe. Cada parte tiene además su pantalla en "Más herramientas".
+- "Historia del motor": las fallas que guardó, si las borraron hace poco, las horas,
+  los arranques y el service. Lo que ese motor no informa, se dice.
 - "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
   te dice si coinciden. Que coincidan es buena señal, no una garantía.
 - En "Kilómetros" también está cuántas veces arrancó el motor, si el auto lo informa.
   Muchos arranques para pocos km es para preguntar.
 - "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
   el auto parado.
-- El airbag se lee aparte, con su botón, el contacto puesto y el motor apagado.
+- El airbag se lee con el contacto puesto y el motor apagado. Donde está comprobado a
+  quién preguntarle se lee solo; si no, está el botón "Leer el airbag".
 - "Escuchar al auto": las computadoras del auto se pasan datos todo el tiempo. La
   app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
   también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
@@ -89,7 +98,7 @@ arriba y se ordena tocando el título de cada columna.
 Si todavía no está la imagen de un modelo, se ve una silueta: nunca otro auto.
 
 SIN AUTO
-En "Inicio y conexión" elegí "Auto virtual (para probar)": hay un auto sano,
+En "Inicio" tocá "Otras formas de conectar" y elegí "Auto virtual": hay un auto sano,
 uno con fallas, uno con los errores recién borrados, uno con los km tocados y
 un Nissan Versa con los datos
 que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas. No se guardan en el historial.
@@ -103,7 +112,7 @@ No llevan la patente, y el final del número de chasis va tapado.
 SI ALGO NO ANDA
 La lectura también queda guardada ahí, aunque se haya cortado o el auto no haya
 contestado. Si el adaptador ni siquiera apareció, tocá "Guardar el archivo" en
-"Inicio y conexión".
+"Inicio".
 Para volver a ver una, tocá "Ver de nuevo".
 
 La app solo lee: no borra errores ni cambia nada en el auto.

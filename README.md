@@ -2,7 +2,10 @@
 
 Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
 
-- **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
+- **Dos botones**: «Revisar el auto» conecta, lee todo y abre el informe; «Copiar el auto» lo guarda entero. El resto está en «Más herramientas».
+- **El informe en una sola pantalla**: resultado, fallas una por una, kilómetros, las siete computadoras (también las que no contestaron), historia del motor y cómo está en ese momento. Lo que el auto no informa, se dice.
+- **Historia del motor**: fallas guardadas, por aparecer y permanentes, la foto del momento de la falla, si **borraron las fallas hace poco**, horas, arranques y service, según lo que dé cada motor.
+- **Contacto y después motor prendido**: primero se lee todo con el motor apagado; al arrancarlo se suma la mezcla, la carga y el ralentí al mismo informe.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
 - **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot, Citroën y los Fiat como el Palio.
 - **Autos virtuales**: copia un auto con todo lo que contesta, lo guarda y lo abre después como si estuviera enchufado. Un holograma muestra cuánto se pudo copiar de cada computadora. Solo lectura, y lo que no se preguntó figura como «no se sabe».
@@ -10,7 +13,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
-- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. En Peugeot y Citroën hasta cerca de 2017, al motor, los frenos y la dirección se les habla en un idioma más viejo, con el motor apagado. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. En Peugeot y Citroën hasta cerca de 2017, al motor, los frenos y la dirección se les habla en un idioma más viejo, con el motor apagado. Todavía falta probarlo con más autos reales. El airbag se lee solo donde está comprobado; si no, tiene botón aparte, y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
@@ -24,7 +27,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, con los km, las computadoras o las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
-- **Informe de una hoja** con código QR.
+- **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
 - **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
 - **Mala fama**: 77 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.

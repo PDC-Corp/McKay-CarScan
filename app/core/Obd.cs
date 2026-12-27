@@ -1051,11 +1051,11 @@ namespace McKayCarScan
                 q.Poner("km", "noinforma", rv.NoSeSabiaQueEra ? (rv.EsRegistro ? "Cuando se guardó no se sabía qué auto era, y no se le pudo preguntar." : "Falta preguntarle: elegí el modelo y la app se los pide.") : rv.Modulos.Count == 0 && rv.ModulosPorque.Length > 0 ? "El motor no los da, y a las demás computadoras no se les pudo preguntar." : "Se le preguntó y no los informa. Es común.");
         }
 
-        // En la revisión el airbag se lee solo si el motor está apagado y el auto parado. Si no se pudo, queda el botón para pedirlo
+        // En la revisión el airbag se lee solo si el motor está apagado, el auto parado y se sabe bien a quién preguntarle. Si no, queda el botón para pedirlo
         void LeerAirbagSolo(Revision rv, Action<string, int> avisar)
         {
             if (rv.Airbag != null || rv.AirbagNoLlega || rv.ModulosFallo || rv.RegistroIncompleto || rv.EnMarcha || !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) return;
-            string marca = rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca; var d = ModulosDb.De(ModulosDb.Familia(marca)).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); }); if (d == null) return;
+            string marca = rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca; var d = ModulosDb.De(ModulosDb.Familia(marca)).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); }); if (d == null || d.Certeza == "dudoso") return;      // sola, únicamente donde ya se comprobó en autos reales que ese es el airbag
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("ATSH" + (d.Pide.Length > 6 ? d.Pide.Substring(d.Pide.Length - 6) : d.Pide))) return;      // las lecturas de antes no le preguntaban
             try { rv.Airbag = LeerAirbag(marca, avisar); } catch (Exception) { }      // es un agregado: si no se pudo, la revisión vale igual
         }

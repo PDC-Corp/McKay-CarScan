@@ -1,3 +1,16 @@
+0.25.0
+- Inicio tiene dos botones: «Revisar el auto», que conecta, lee todo y abre el informe, y «Copiar el auto».
+- El informe está entero en una sola pantalla y siempre en el mismo orden: fallas, kilómetros, computadoras, historia del motor y cómo está el motor en ese momento. Los cuadros de arriba llevan a cada parte.
+- Nuevo, «Historia del motor»: las fallas que guardó, si las borraron hace poco, las horas y los arranques, y el service. Lo que un motor no informa, se dice.
+- «Computadoras» muestra las siete, también las que no contestaron y a las que la app no llega.
+- Primero se revisa con el contacto puesto. Después arrancás el motor, tocás «Ya lo arranqué» y la app suma la mezcla, la carga y el ralentí al mismo informe. Antes había que revisar de nuevo, y en un Palio o un 208 se perdía lo que se lee con el motor apagado.
+- El airbag se lee solo con el motor apagado, en las marcas donde está comprobado a quién preguntarle. En las demás sigue el botón «Leer el airbag».
+- El PDF tiene una segunda hoja con todo el detalle.
+- La ficha de cada auto copiado muestra su historia del motor. Al usarlo como auto virtual se ve también lo que se midió con el motor prendido.
+- El menú es más corto: lo que se usa siempre está arriba y lo demás en «Más herramientas». No se sacó nada.
+- Ya no pide dar una vuelta con la notebook enchufada. La prueba de manejo sigue en «Datos en vivo».
+- «Leer todo y guardar» pasó a Historial, en «Lecturas para pasar».
+
 0.24.2
 - «Aprender con Claude»: al lado de lo que escribís dice «enviado», y «leído» cuando Claude lo vio. Si nadie lo lee, avisa enseguida y hay un botón para copiarlo y mandarlo en el chat.
 - Antes de terminar, la app te pregunta si querés preguntarle algo más a Claude. Si no, cierra sola.

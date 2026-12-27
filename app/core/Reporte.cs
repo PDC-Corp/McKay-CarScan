@@ -15,7 +15,6 @@ namespace McKayCarScan
     public static class Reporte
     {
         static readonly CultureInfo Es = new CultureInfo("es-AR");
-        public const string NoLoDa = "este motor no lo informa";
         static string N(double v) { return v.ToString("N0", Es); }
         static double Valor(Revision rv, int pid) { foreach (var v in rv.Instantaneos) if (v.Pid == pid) return v.Valor; return double.NaN; }
         static string Ni(List<string> l) { return l.Count < 2 ? string.Join("", l.ToArray()) : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " ni " + l[l.Count - 1]; }
