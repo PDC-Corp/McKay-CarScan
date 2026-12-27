@@ -330,18 +330,60 @@ namespace McKayCarScan
                 var v = new Sesion(); v.Conectar("registro", f).Esperar(60000); var t = v.Revisar("", "87420", ""); t.Esperar(120000); Ver(t.Error == null && v.Ultima != null && Todo1(v.Ultima) == antes, x + ": al abrirla de nuevo dice otra cosa: " + t.Error + " " + antes + " / " + (v.Ultima == null ? "" : Todo1(v.Ultima))); v.Desconectar();
             }
         }
+        // «Preguntarle a Claude»: la charla que está siempre a mano, sin ocupar el adaptador
+        static bool Hasta(Func<bool> q) { for (int i = 0; i < 400; i++) { if (q()) return true; Thread.Sleep(50); } return false; }
+        static string Lee(string b, string n) { for (int i = 0; i < 20; i++) { try { return File.ReadAllText(Path.Combine(b, n)); } catch (IOException) { } Thread.Sleep(50); } return ""; }
+        static void Pide(string b, string n, string t) { File.WriteAllText(Path.Combine(b, "pedidos", n), t, new UTF8Encoding(false)); }
+        static void Charla(string raiz)
+        {
+            string b = Path.Combine(raiz, "Charla"); if (Directory.Exists(b)) Directory.Delete(b, true); Directory.CreateDirectory(b);
+            // Sin ningún auto: se puede hablar igual, y al auto no se le pregunta
+            var s = new Sesion(); s.Claude.Informe = s.InformeParaClaude(); s.CharlaAbrir(b, "cómo se usa"); var ch = s.Claude; var st = ch.Estado;
+            Ver(Hasta(delegate { return File.Exists(Path.Combine(b, "informe.txt")) && Lee(b, "estado.txt").Contains("informe.txt: actualizado"); }), "charla: el informe"); string es = Lee(b, "estado.txt"), i0 = Lee(b, "informe.txt");
+            Ver(es.Contains("charla: abierta") && es.Contains("se le puede preguntar al auto: no: no hay ningún auto") && i0.Contains("Todavía no se leyó ningún auto") && Lee(b, "LEEME.txt").Contains("cómo se usa"), "charla: sin auto: " + es + i0);
+            Ver(!ch.Atento && !ch.Vino, "charla: Claude todavía no miró"); s.CharlaEscribir("¿Qué miro antes de comprar?"); Ver(Hasta(delegate { return Lee(b, "estado.txt").Contains("la persona escribió ("); }) && st.SinLeer != null, "charla: lo que escribió la persona");
+            File.WriteAllText(Path.Combine(b, "atento.txt"), "x"); Ver(Hasta(delegate { return ch.Atento; }) && st.SinLeer != null, "charla: Claude está mirando");
+            string largo = new string('a', 900); Pide(b, "001.txt", "leido\ndecir " + largo + "\ndecir Y otra cosa"); string r = Esperar(b, "001.txt");
+            Ver(r.Contains("| ¿Qué miro antes de comprar?") && r.Contains("| bien |") && st.SinLeer == null && Array.Exists(st.Charla, delegate(MensajePuente m) { return m.Quien == "Claude" && m.Texto.Length == 900; }) && !Lee(b, "estado.txt").Contains("la persona escribió"), "charla: contestar: " + r);
+            Pide(b, "002.txt", "? 010C"); r = Esperar(b, "002.txt"); Ver(r.Contains("no se corrió") && r.Contains("no hay ningún auto enchufado") && ch.Abierta, "charla: preguntarle a un auto que no está: " + r);
+            Pide(b, "003.txt", "preguntar ¿Es a nafta? | Sí | No\ncerrar"); Ver(Hasta(delegate { return st.Pide.Length > 0; }), "charla: preguntarle a la persona"); s.CharlaEscribir("es a GNC"); r = Esperar(b, "003.txt"); Ver(r.Contains("contestó: es a GNC") && r.Contains("la charla queda abierta") && ch.Abierta && st.Final, "charla: la respuesta: " + r);
+            foreach (var x in new[] { "? 04", "? 2F0101", "? 14FFFFFF", "a 720 728\n? 1003", "hola" }) { Pide(b, "004.txt", x); File.Delete(Path.Combine(b, "respuestas", "004.txt")); r = Esperar(b, "004.txt"); Ver(r.Contains("no se corrió"), "charla: dejó pasar «" + x + "»: " + r); }
+
+            // Con el auto: mientras la app lee, espera su turno; si la persona empieza algo, se lo devuelve
+            var t = s.Conectar("virtual", "fiesta"); t.Esperar(60000); Ver(t.Error == null && ch.Abierta, "charla: conectar con la charla abierta: " + t.Error);
+            t = s.Revisar("AB123CD", "87420", "la patente es AB123CD"); Thread.Sleep(300); Pide(b, "010.txt", "? 010C 0105\ndecir listo"); Ver(Hasta(delegate { return ch.Espera || t.Terminada; }), "charla: no esperó"); bool espero = !t.Terminada; t.Esperar(120000); Ver(t.Error == null && s.Ultima != null, "charla: revisar con un pedido esperando: " + t.Error);
+            r = Esperar(b, "010.txt"); Ver(espero && r.Contains("? | 010C | si") && r.Contains("| bien |"), "charla: después del turno: " + r);
+            ch.Informe = s.InformeParaClaude(); string inf = ch.Informe, vin = s.Ultima.Vin; Ver(inf.Contains("Ford Fiesta") && inf.Contains("KILÓMETROS") && inf.Contains("HISTORIA DEL MOTOR") && inf.Contains("LO QUE VE LA PERSONA") && inf.Contains("EL DETALLE DE LO QUE SE LEYÓ"), "charla: el informe del auto: " + inf); Ver(vin.Length == 17 && !inf.Contains(vin.Substring(10)) && inf.Contains(vin.Substring(0, 10)) && inf.IndexOf("AB123CD", StringComparison.OrdinalIgnoreCase) < 0, "charla: se ve el chasis o la patente");
+            Ver(Hasta(delegate { return Lee(b, "informe.txt") == inf; }), "charla: el informe no se actualizó"); es = Lee(b, "estado.txt"); Ver(es.Contains("se le puede preguntar al auto: sí") && es.Contains("marca: ford") && !es.Contains(vin.Substring(10)), "charla: el estado con el auto: " + es);
+            Pide(b, "011.txt", "repetir 300 1 010C"); Ver(Hasta(delegate { return ch.ConElAuto && File.Exists(Path.Combine(b, "respuestas", "011.parcial")); }), "charla: preguntarle un rato"); var reloj = System.Diagnostics.Stopwatch.StartNew(); t = s.Revisar("", "87420", ""); t.Esperar(120000);
+            r = Esperar(b, "011.txt"); Ver(t.Error == null && s.Ultima != null && r.Contains(Sesion.EmpezoOtra) && ch.Abierta && st.Prendido, "charla: devolver el adaptador: " + t.Error + " " + r); Ver(reloj.Elapsed.TotalSeconds < 60, "charla: tardó en devolverlo " + (int)reloj.Elapsed.TotalSeconds + " s");
+            // Con los datos en vivo andando
+            s.PidsEnVivo = new List<int> { 0x0C, 0x05 }; var v = s.EnVivoIniciar(); Ver(Hasta(delegate { return s.ValorDe(0x0C) != null; }), "charla: en vivo"); bool perdio = false; Pide(b, "012.txt", "? 0105 010D\nesperar 9\nvoltaje"); Hasta(delegate { perdio |= s.SinDato(0x0C, true); return File.Exists(Path.Combine(b, "respuestas", "012.txt")); }); r = Esperar(b, "012.txt");
+            Ver(r.Contains("? | 0105 | si") && !perdio, "charla: con los datos en vivo: " + perdio + " " + r); int hay = s.HistoriaDe(0x0C).Count; Ver(Hasta(delegate { return s.HistoriaDe(0x0C).Count > hay; }), "charla: los datos en vivo siguen"); v.Cancelada = true; v.Esperar(5000);
+            // Lo que sale por el cable es de solo lectura, y el adaptador queda como estaba
+            Pide(b, "013.txt", "a 720 728\n? 22F190\nrango 22F180 22F18F\na motor\n? 03"); r = Esperar(b, "013.txt"); Ver(r.Contains("? | 03 | si") && !s.Obd.AdaptadorSucio && !r.Contains(vin.Substring(10)), "charla: preguntarle al tablero: " + r);
+            // Desconectar en el medio, abrir una lectura guardada y pasar a «Aprender con Claude»
+            Pide(b, "014.txt", "repetir 300 1 010C"); Hasta(delegate { return ch.ConElAuto; }); string f = s.GuardarRegistro(Path.Combine(raiz, "charla-lectura")); s.Desconectar(); r = Esperar(b, "014.txt"); Ver(r.Contains("# terminó") && ch.Abierta && s.Obd == null, "charla: desconectar en el medio: " + r);
+            t = s.Conectar("registro", f); t.Esperar(60000); t = s.Revisar("", "", ""); t.Esperar(120000); Ver(t.Error == null, "charla: abrir una lectura: " + t.Error); inf = s.InformeParaClaude(); Ver(inf.Contains("lectura guardada") && inf.Contains("Ford Fiesta") && !inf.Contains(vin.Substring(10)), "charla: el informe de una guardada: " + inf);
+            Pide(b, "015.txt", "? 010C"); r = Esperar(b, "015.txt"); Ver(r.Contains("es una lectura guardada"), "charla: preguntarle a una guardada: " + r); s.Desconectar();
+            t = s.Conectar("virtual", "palio"); t.Esperar(60000); t = s.Revisar("", "", ""); t.Esperar(120000); var p = s.PuenteAbrir(b, "aprender"); Ver(Hasta(delegate { return s.Puente.Prendido; }) && !ch.Abierta, "charla: pasar a «Aprender con Claude»"); Pide(b, "020.txt", "? 010C"); r = Esperar(b, "020.txt"); Ver(r.Contains("? | 010C | si") && Lee(b, "LEEME.txt").Contains("aprender"), "charla: aprender después: " + r); p.Cancelada = true; p.Esperar(20000);
+            s.CharlaAbrir(b, "charla"); var ch2 = s.Claude; Ver(ch2 != ch && Hasta(delegate { return Lee(b, "estado.txt").Contains("charla: abierta"); }), "charla: volver a abrir"); s.CharlaCerrar(5000); Ver(!ch2.Abierta && Lee(b, "estado.txt").Contains("charla: cerrada"), "charla: cerrar: " + Lee(b, "estado.txt")); s.Desconectar();
+            Ver(InformeClaude.Tapar("chasis 3FADP4BJ2DM123456 y 8AP19628FH1234567.") == "chasis 3FADP4BJ2D0000000 y 8AP19628FH0000000." && InformeClaude.Tapar("KILOMETROSGUARDADO y 12345678901234567") == "KILOMETROSGUARDADO y 12345678901234567", "charla: tapar un chasis suelto: " + InformeClaude.Tapar("chasis 3FADP4BJ2DM123456 y 8AP19628FH1234567."));
+        }
+
         static string Esperar(string b, string n) { string f = Path.Combine(b, "respuestas", n); for (int i = 0; i < 400; i++) { if (File.Exists(f)) { Thread.Sleep(40); try { return File.ReadAllText(f); } catch (IOException) { } } Thread.Sleep(50); } return "(no llegó " + n + ")"; }
 
         // carpeta: donde se pueden dejar archivos. Vacío = todo bien
         // Con nombres, nada más que esas partes
         public static string Todo(string carpeta) { return Solo(carpeta); }
+        public static string SoloCharla(string carpeta) { mal = new List<string>(); string h = Historial.Carpeta, m = MemoriaKm.Archivo, l = Lecturas.Carpeta; Directory.CreateDirectory(carpeta); Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta; try { Charla(carpeta); } catch (Exception ex) { mal.Add("se cayó: " + ex); } finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; } return string.Join("\n", mal.ToArray()); }
         public static string Solo(string carpeta, params string[] cuales)
         {
             mal = new List<string>(); string h = Historial.Carpeta, m = MemoriaKm.Archivo, l = Lecturas.Carpeta; Directory.CreateDirectory(carpeta);
             Historial.Carpeta = Path.Combine(carpeta, "historial"); MemoriaKm.Archivo = Path.Combine(carpeta, "km.tsv"); Lecturas.Carpeta = carpeta;
             try
             {
-                foreach (var p in new Action[] { NoSePuede, Km, Peugeot, Fiat, Contacto, ConLaPersona, Preparadas, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); }, delegate { Reabrir(carpeta); } })
+                foreach (var p in new Action[] { NoSePuede, Km, Peugeot, Fiat, Contacto, ConLaPersona, Preparadas, Contesta, Buscar, Seguros, delegate { foreach (int x in new[] { 1, 2, 3 }) AlAzar(x, 1500); }, delegate { Buzon(carpeta); }, delegate { Charla(carpeta); }, delegate { Reabrir(carpeta); } })
                     if (cuales.Length == 0 || Array.IndexOf(cuales, p.Method.Name) >= 0) try { p(); } catch (Exception ex) { mal.Add("se cayó " + p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
             }
             finally { Historial.Carpeta = h; MemoriaKm.Archivo = m; Lecturas.Carpeta = l; }

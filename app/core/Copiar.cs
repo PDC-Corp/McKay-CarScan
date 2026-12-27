@@ -192,12 +192,15 @@ namespace McKayCarScan
         // Los datos en común con «Aprender con Claude»
         CorredorPuente NuevoCorredor(EstadoPuente st, Revision rv)
         {
-            var c = new CorredorPuente(Obd) { Estado = st, Rv = rv, Familia = FamiliaDelAuto, Escucha = Escucha, Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido) };
+            var c = new CorredorPuente(Obd) { Estado = st }; PrepararCorredor(c, rv); return c;
+        }
+        void PrepararCorredor(CorredorPuente c, Revision rv)
+        {
+            c.Rv = rv; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
             double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
             if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
             if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);
             c.Vins.RemoveAll(delegate(string v) { return v == null || v.Length != 17 || v.EndsWith("0000000", StringComparison.Ordinal); }); foreach (var v in c.Vins) Registrador.Conocer(v);
-            return c;
         }
     }
 }

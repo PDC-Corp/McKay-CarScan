@@ -492,6 +492,7 @@ namespace McKayCarScan
         {
             try { return SetThreadExecutionState(Continuo | Sistema | Pantalla) != 0; } catch { return false; }
         }
+        public static void Soltar() { try { SetThreadExecutionState(Continuo); } catch { } }
     }
 
     // Lo que la ventana llama: une todo en pasos simples
@@ -508,6 +509,7 @@ namespace McKayCarScan
 
         void ExigirAdaptador()
         {
+            CharlaCeder();
             if (Obd == null) throw new Exception("Primero conectá el adaptador.");
             if (!Obd.Enchufado) throw new Exception(McKayCarScan.Obd.Desenchufado);
         }
@@ -867,7 +869,7 @@ namespace McKayCarScan
                     foreach (int pid in lista)
                     {
                         if (t.Cancelada) break;
-                        ValorPid v;
+                        ValorPid v; if (Claude.Espera) Thread.Sleep(40);      // que Claude pueda agarrar su turno
                         lock (this) { v = pid == Vivo.Bateria ? Obd.LeerBateria() : Obd.LeerPidMotor(pid); }
                         AnotarVivo(pid, v);
                     }
@@ -905,7 +907,7 @@ namespace McKayCarScan
             lock (EnVivo)
             {
                 int n; fallasSeguidas.TryGetValue(pid, out n);
-                return perdido || n >= 2 || (leyendo && (DateTime.UtcNow - ultimaRespuesta).TotalSeconds > 8);
+                return perdido || n >= 2 || (leyendo && !Claude.ConElAuto && (DateTime.UtcNow - ultimaRespuesta).TotalSeconds > 8);      // si Claude está preguntando, se retoma después
             }
         }
 
@@ -936,6 +938,7 @@ namespace McKayCarScan
         {
             if (Obd != null)
             {
+                if (Claude.ConElAuto) { CharlaCeder(); if (System.Threading.Monitor.TryEnter(this, 4000)) System.Threading.Monitor.Exit(this); }      // Claude le estaba preguntando algo: que termine esa y suelte
                 bool real = !Obd.EsVirtual;
                 if (real && !Obd.EsRegistro && lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio && Registrador.HayNuevo) GuardarSola();      // lo último que se le preguntó también queda
                 try { Obd.Dispose(); } catch { }

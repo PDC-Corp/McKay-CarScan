@@ -93,9 +93,24 @@ namespace McKayCarScan
         static string Pasos() { var l = new List<string>(); foreach (var x in PasoAuto.Lista) l.Add(x.Id); return string.Join(", ", l.ToArray()); }
         static string SinTildes(string s) { return s.ToLowerInvariant().Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u'); }
 
-        public static GuionPuente Leer(string texto)
+        // ¿Hace falta el auto? Si es solo para hablar con la persona, no
+        public bool ParaElAuto
         {
-            var g = new GuionPuente(); bool deUna = false;      // si se le está hablando a una computadora sola
+            get
+            {
+                return Ordenes.Exists(delegate(OrdenPuente o)
+                {
+                    if (o.Tipo == "listo") { var p = PasoAuto.Por(o.Dibujo); return p != null && p.Solo; }
+                    return Array.IndexOf(new[] { "decir", "paso", "preguntar", "leido", "cerrar", "nota", "app", "esperar", "km" }, o.Tipo) < 0;
+                });
+            }
+        }
+
+        int largo = 300;                           // hasta cuántas letras en cada «decir»
+        public static GuionPuente Leer(string texto) { return Leer(texto, 300); }
+        public static GuionPuente Leer(string texto, int largoDecir)
+        {
+            var g = new GuionPuente { largo = largoDecir }; bool deUna = false;      // si se le está hablando a una computadora sola
             var ls = (texto ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
             for (int i = 0; i < ls.Length; i++)
             {
@@ -192,7 +207,7 @@ namespace McKayCarScan
                     if (p.Length != 2) return "falta el número de km";
                     o.Tipo = cual; o.Km = double.Parse(p[1].Replace(".", "").Replace(",", ""), Inv); return o.Km >= 1000 && o.Km < 1500000 ? "" : "tiene que ser el número que marca el tablero, desde 1.000";
                 case "decir": case "listo": case "nota":
-                    o.Tipo = cual; o.Texto = Corto(resto); if (cual == "listo") { var pa = PasoAuto.DeTexto(resto); if (pa != null) o.Dibujo = pa.Id; }
+                    o.Tipo = cual; o.Texto = cual == "decir" && resto.Length > largo ? resto.Substring(0, largo) : cual == "decir" ? resto : Corto(resto); if (cual == "listo") { var pa = PasoAuto.DeTexto(resto); if (pa != null) o.Dibujo = pa.Id; }
                     return resto.Length == 0 ? "falta el texto" : "";
                 case "pedir":
                     var pp = p.Length > 1 ? PasoAuto.Por(PasoAuto.Llano(p[1])) : null; if (pp == null) return "va así: pedir puerta, o pedir puerta y el texto. Las que hay: " + Pasos();
@@ -369,7 +384,7 @@ namespace McKayCarScan
 
         readonly Obd obd; readonly Elm elm; readonly LectorModulos lector;
         public Revision Rv; public string Familia = "", Resumen = "";
-        public Func<bool> Cortar; public Action<string, int> Avisar; public Action<string> Escribir;
+        public Func<bool> Cortar; public Func<string> PorQueCorto; public Action<string, int> Avisar; public Action<string> Escribir;
         public EstadoPuente Estado = new EstadoPuente();
         public EscuchaLeida Escucha;                // lo último que se escuchó entero
         readonly HashSet<string> oidos = new HashSet<string>();      // números que usa el auto para hablar solo: a esos no se les pregunta
@@ -380,7 +395,9 @@ namespace McKayCarScan
         public double Tension { get { return tension; } }
         public bool? EnMarcha { get { return enMarcha; } }
 
-        public CorredorPuente(Obd obd) { this.obd = obd; elm = obd.Elm; lector = new LectorModulos(obd); }
+        public bool SinAuto;                        // solo para hablar con la persona: no toca el adaptador
+        public bool Siempre;                        // la charla de todos los días: «cerrar» no cierra nada
+        public CorredorPuente(Obd obd) { this.obd = obd; if (obd == null) return; elm = obd.Elm; lector = new LectorModulos(obd); }
         readonly List<string[]> presentes = new List<string[]>(); bool buscadas;      // las que contestaron: a quién, con qué número y qué es
         public double Km { get { return km; } set { km = value; } }
 
@@ -395,7 +412,7 @@ namespace McKayCarScan
         // Antes de cada pedido y cada 15 segundos: que el auto esté parado y que la batería aguante
         public void Cuidar(bool ya)
         {
-            VerCorte();
+            VerCorte(); if (SinAuto) return;
             double pasaron = (DateTime.UtcNow - miro).TotalSeconds;
             // Hablándole al motor solo por la línea vieja, ir y volver lleva más de 10 segundos de silencio: con el motor apagado se mira cada un minuto
             if (!ya && pasaron < (sola && adentro && !elm.EsCan && enMarcha == false ? Math.Max(60, CadaCuanto) : CadaCuanto)) return;
@@ -447,6 +464,7 @@ namespace McKayCarScan
         // Mientras espera otra pregunta no le habla al auto: solo mira la batería con el adaptador
         public void CuidarEsperando()
         {
+            if (SinAuto) return;
             double pasaron = (DateTime.UtcNow - miro).TotalSeconds; if (pasaron < CadaCuanto) return;
             tension = obd.MedirBateria(); if (!double.IsNaN(tension)) Estado.Tension = tension.ToString("0.0", Ci) + " V";
             if (enMarcha != true) apagado += Math.Min(pasaron, 120); Estado.Minutos = (int)(apagado / 60); miro = DateTime.UtcNow;
@@ -651,14 +669,14 @@ namespace McKayCarScan
                 foreach (var o in g.Ordenes) { Cuidar(false); Una(o, ya++, g.Ordenes.Count); }
             }
             catch (Terminado) { }
-            catch (Cortado) { corte = "lo cortó la persona"; }
+            catch (Cortado) { corte = PorQueCorto == null ? "lo cortó la persona" : PorQueCorto(); }
             catch (FrenoPuente ex) { corte = ex.Message; Estado.Corte = ex.Message; }
             catch (AdaptadorMudo ex) { corte = ex.Message; Estado.Corte = ex.Message; }
             catch (Exception ex) { corte = ex.Message; Estado.Corte = ex.Message; }
             finally
             {
                 Estado.Pide = ""; Estado.Trabajando = false; Estado.Vuelta++;
-                try { Afuera(); ford2 = sola = false; pide = contesta = ""; obd.AsegurarAdaptador(); } catch (Exception ex) { if (corte.Length == 0) corte = ex.Message; Estado.Corte = ex.Message; }
+                try { Afuera(); ford2 = sola = false; pide = contesta = ""; if (!SinAuto) obd.AsegurarAdaptador(); } catch (Exception ex) { if (corte.Length == 0) corte = ex.Message; Estado.Corte = ex.Message; }
             }
             if (corte.Length > 0) R("X", "se cortó", corte);
             return corte;
@@ -775,6 +793,7 @@ namespace McKayCarScan
         // Antes de despedirse: ¿quiere algo más? Si escribe, sale en la respuesta y Claude tiene que contestarle. Si no, la app cierra sola
         void Cerrar(int va, int de)
         {
+            if (Siempre) { Estado.Final = true; R("N", "la charla queda abierta: la persona puede escribir cuando quiera"); return; }
             string como, dijo; Estado.Cerrando = true;
             try
             {
@@ -1096,6 +1115,7 @@ namespace McKayCarScan
         public string Responder(string n, string texto) { string r = En("respuestas", n); Escribir(r, texto); try { File.Delete(r.Substring(0, r.Length - 4) + ".parcial"); } catch (IOException) { } catch (UnauthorizedAccessException) { } return r; }
         public void Parcial(string n, string texto) { try { File.WriteAllText(En("respuestas", Path.GetFileNameWithoutExtension(n) + ".parcial"), texto, Utf); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         public void Estado(string texto) { Escribir(Path.Combine(Base, "estado.txt"), texto); }
+        public bool Informe(string texto) { return Escribir(Path.Combine(Base, "informe.txt"), texto); }
     }
 
     public partial class Sesion
@@ -1131,7 +1151,7 @@ namespace McKayCarScan
             var st = new EstadoPuente { Carpeta = carpeta }; Puente = st; var bz = new BuzonPuente(carpeta); buzon = bz;
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                ExigirAdaptador();
+                ExigirAdaptador(); CharlaCerrar(8000);      // las dos usan la misma carpeta: queda una sola
                 if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para preguntarle cosas hace falta el auto enchufado.");
                 Energia.NoSuspender();
                 lock (this)
