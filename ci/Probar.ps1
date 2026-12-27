@@ -307,6 +307,7 @@ foreach ($id in 'sano', 'fiesta', 'usada', 'focus', 'viejo', 'fallas', 'versa', 
     $f = @($rv.Modulos | Where-Object { $_.Tipo -eq 'frenos' -and $_.Estado -eq 'ok' }).Count; if (-not $f -and $re.Buscar('frenos').Nivel -eq 'ok') { $mal += 'frenos en verde sin leerlos' }
     $o = @($re.Cosas | Where-Object { -not $_.Km } | ForEach-Object { $peso[$_.Nivel] }); for ($i = 1; $i -lt $o.Count; $i++) { if ($o[$i] -gt $o[$i - 1]) { $mal += 'desordenadas'; break } }
     if ($rv.Km.Resultado -eq 'nocoincide' -and -not $re.Cosas[0].Km) { $mal += 'los km no van primero' }
+    if (-not [double]::IsNaN($rv.Km.Referencia) -and $re.Buscar('tablero').Estado -eq 'No se sabe') { $mal += 'tiene los km y dice que no se saben' }
     if ($rv.Resultado -eq 'ok' -and $re.Cosas.Count) { $mal += 'auto sano con cosas para mirar' }
     Test-Que ($mal.Count -eq 0) "Tarjetas de «$id»: $($re.Titulo) $(@($re.Cosas | ForEach-Object Titulo) -join ', ') $(if ($mal) { '-> ' + ($mal -join '; ') })"
 }
