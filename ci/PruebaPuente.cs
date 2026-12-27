@@ -309,6 +309,9 @@ namespace McKayCarScan
             Ver(!File.Exists(Path.Combine(b, "respuestas", "malo & raro.txt")), "buzón: un nombre raro");
             // Si no quiere nada más, la app cierra sola y sin error
             p = s.PuenteAbrir(b, ""); for (int i = 0; i < 100 && !s.Puente.Prendido; i++) Thread.Sleep(50); File.WriteAllText(Path.Combine(b, "pedidos", "001.txt"), "? 0105\ncerrar"); for (int i = 0; i < 100 && s.Puente.Pide.Length == 0; i++) Thread.Sleep(50); s.Puente.Contestar("No, terminamos"); p.Esperar(20000); Ver(p.Terminada && p.Error == null && s.Puente.Corte.Length == 0 && s.Puente.Cerrar && File.ReadAllText(Path.Combine(b, "respuestas", "001.txt")).Contains("se cerró sola"), "buzón: cerrar solo");
+            // Dos veces en el mismo segundo: las dos quedan guardadas, y no queda nada de antes a la vista
+            string be = Path.Combine(raiz, "buzon2"); for (int k = 0; k < 3; k++) { Directory.CreateDirectory(Path.Combine(be, "respuestas")); File.WriteAllText(Path.Combine(be, "respuestas", "001.txt"), "vez " + k); new BuzonPuente(be).Empezar(""); }
+            Ver(Directory.GetFiles(Path.Combine(be, "respuestas")).Length == 0 && Directory.GetFiles(Path.Combine(be, "hechos"), "*.txt", SearchOption.AllDirectories).Length == 3, "buzón: tres veces seguidas");
             // La vez siguiente, lo de antes queda guardado aparte
             p = s.PuenteAbrir(b, ""); for (int i = 0; i < 100 && !s.Puente.Prendido; i++) Thread.Sleep(50); Thread.Sleep(300); Ver(Directory.GetFiles(Path.Combine(b, "respuestas")).Length == 0 && Directory.GetFiles(Path.Combine(b, "hechos"), "*.txt", SearchOption.AllDirectories).Length >= 8, "buzón: guardar lo de antes"); p.Cancelada = true; p.Esperar(20000);
             t = s.Revisar("", "", ""); t.Esperar(120000); Ver(t.Error == null && s.Ultima != null, "buzón: revisar después: " + t.Error); s.Desconectar();

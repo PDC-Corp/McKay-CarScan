@@ -1043,7 +1043,8 @@ namespace McKayCarScan
             foreach (var f in Directory.GetFiles(Path.Combine(Base, "pedidos"))) if (File.Exists(En("respuestas", Path.GetFileName(f))) || (DateTime.Now - File.GetLastWriteTime(f)).TotalHours > 12) mover.Add(new[] { f, "pedidos" });
             if (mover.Count > 0)
             {
-                string a = Path.Combine(Path.Combine(Base, "hechos"), DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture));
+                string b = Path.Combine(Path.Combine(Base, "hechos"), DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss", CultureInfo.InvariantCulture)), a = b;
+                for (int i = 2; Directory.Exists(a); i++) a = b + " (" + i + ")";      // dos veces en el mismo segundo: cada una en la suya
                 foreach (var m in mover) try { Directory.CreateDirectory(Path.Combine(a, m[1])); File.Move(m[0], Path.Combine(Path.Combine(a, m[1]), Path.GetFileName(m[0]))); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
             if (!string.IsNullOrEmpty(leeme)) Escribir(Path.Combine(Base, "LEEME.txt"), leeme);
