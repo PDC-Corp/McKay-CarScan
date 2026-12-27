@@ -19,24 +19,32 @@ $cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @
 function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
 Set-Tam 1240 760
 Step 'arrancar' {
-    # «Ya lo arranqué», muchas veces seguidas: si una se queda esperando, dice en qué estaba
-    $script:tics = 0; $Reloj.Add_Tick({ $script:tics++ })
-    function Wait-DeVerdad([int]$Ms) { $f = New-Object System.Windows.Threading.DispatcherFrame; $tm = New-Object System.Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromMilliseconds($Ms); $tm.Tag = $f; $tm.Add_Tick({ param($s) $s.Stop(); $s.Tag.Continue = $false }); $tm.Start(); [System.Windows.Threading.Dispatcher]::PushFrame($f) }
-    $script:Esc = 1.0; $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.Width = 1240; $Win.Height = 760; Wait-Ui 500
-    foreach ($modo in 'como hasta ahora', 'esperando como Windows') {
-        $trabadas = 0; if ($modo -ne 'como hasta ahora') { Set-Item function:Wait-Ui { param([int]$Ms) Wait-DeVerdad $Ms } }
-        foreach ($v in 1..60) {
-            Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
-            [void](Invoke-Revision '' ''); Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
-            $script:tics = 0; $r = [Diagnostics.Stopwatch]::StartNew(); Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 6; $t = $script:Tarea
-            if ($t) {
-                $trabadas++; $x = "  TRABADA $v ($modo): $($r.ElapsedMilliseconds) ms, reloj $($script:tics), la lectura terminó: $($t.T.Terminada), paso «$($t.T.Paso)» $($t.T.Porcentaje)"
-                $script:tics = 0; Wait-DeVerdad 600; Write-Host "$x · con la espera de Windows 0,6 s: tarea $([bool]$script:Tarea), reloj $($script:tics)"; Wait-Tarea 10
-            }
-        }
-        Write-Host "  «Ya lo arranqué», ${modo}: $trabadas trabadas de 60"
+    Add-Type -ReferencedAssemblies WindowsBase -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Reflection; using System.Threading; using System.Windows.Threading;
+public static class Vigia {
+    public static readonly Dictionary<string,int> Cuenta = new Dictionary<string,int>(); public static bool Salto; static DispatcherFrame f; static DateTime desde; static Dispatcher d; static Timer t; static PropertyInfo nombre = typeof(DispatcherOperation).GetProperty("Name", BindingFlags.NonPublic | BindingFlags.Instance);
+    public static void Enganchar(Dispatcher x) { d = x; x.Hooks.OperationStarted += delegate(object s, DispatcherHookEventArgs e) { string k = e.Operation.Priority + " " + (nombre == null ? "" : nombre.GetValue(e.Operation, null)); lock (Cuenta) { int n; Cuenta.TryGetValue(k, out n); Cuenta[k] = n + 1; } }; t = new Timer(delegate { var g = f; if (g != null && (DateTime.UtcNow - desde).TotalSeconds > 6) { f = null; Salto = true; d.BeginInvoke(DispatcherPriority.Send, new Action(delegate { g.Continue = false; })); } }, null, 500, 500); }
+    public static void Empieza(DispatcherFrame x) { lock (Cuenta) Cuenta.Clear(); Salto = false; desde = DateTime.UtcNow; f = x; }
+    public static void Termina() { f = null; }
+    public static string Que() { var l = new List<string>(); lock (Cuenta) foreach (var k in Cuenta) l.Add(k.Value + " x " + k.Key); return string.Join(" | ", l.ToArray()); }
+}
+'@
+    [Vigia]::Enganchar($Win.Dispatcher); $script:tics = 0; $Reloj.Add_Tick({ $script:tics++ }); $script:Donde = ''; $script:Saltos = 0
+    function Wait-DeVerdad([int]$Ms) {
+        $f = New-Object System.Windows.Threading.DispatcherFrame; $tm = New-Object System.Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromMilliseconds($Ms); $tm.Tag = $f; $tm.Add_Tick({ param($s) $s.Stop(); $s.Tag.Continue = $false }); $tm.Start()
+        $antes = $script:tics; [Vigia]::Empieza($f); [System.Windows.Threading.Dispatcher]::PushFrame($f); [Vigia]::Termina()
+        if ([Vigia]::Salto) { $script:Saltos++; if ($script:Saltos -le 8) { Write-Host "  COLGADA en $($script:Donde), espera de $Ms ms, reloj de la espera prendido $($tm.IsEnabled), reloj de la app $($script:tics - $antes) (prendido $($Reloj.IsEnabled)), tarea $([bool]$script:Tarea) terminada $($script:Tarea.T.Terminada): $([Vigia]::Que())" } ; $tm.Stop() }
     }
-    Set-Tam 1240 760
+    $script:Esc = 1.0; $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.Width = 1240; $Win.Height = 760; Wait-Ui 500
+    Set-Item function:Wait-Ui { param([int]$Ms) Wait-DeVerdad $Ms }
+    foreach ($v in 1..40) {
+        $script:Donde = "$v conectar"; Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
+        $script:Donde = "$v revisar"; [void](Invoke-Revision '' ''); $script:Donde = "$v tira"; Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
+        $script:Donde = "$v sumar"; Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 6; if ($script:Tarea) { Write-Host "  TRABADA $v" }
+        if ($v % 10 -eq 0) { Write-Host "  van $v, colgadas $($script:Saltos)" }
+    }
+    Write-Host "  «Ya lo arranqué»: $($script:Saltos) colgadas"
+    exit 0
 }
 Step 'entrada' {
     Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
