@@ -65,6 +65,14 @@ Claude ve lo que leyó la app, sin el chasis entero ni la patente. Con el auto e
 puede preguntar algo más, solo lectura. Sin el auto, contesta con lo que se leyó.
 La app no lo puede despertar: si dejó de mirar, te avisa y te da el mensaje para mandarle.
 
+LA MEMORIA
+Todo lo que hacés con cada auto se guarda solo en Documentos, McKay CarScan, Memoria:
+la lectura, el informe, la charla con Claude y lo que se le preguntó al auto. Hay una
+carpeta por auto y un archivo "indice.csv", que se abre con Excel.
+Cuando sepas qué tenía de verdad, anotalo en "¿Qué era al final?", abajo en el informe.
+Va sin la patente y con el final del chasis tapado, y no sale de tu computadora.
+Borrar un auto del Historial no lo borra de la Memoria: para eso, borrá su carpeta.
+
 PARA PROBAR LA BATERÍA
 1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
    el contacto puesto.

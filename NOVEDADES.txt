@@ -1,3 +1,12 @@
+0.28.0
+- Nuevo, la «Memoria»: todo lo que se hace con cada auto queda guardado solo en Documentos, McKay CarScan, Memoria. Una carpeta por auto y adentro una por cada vez, con la lectura, el informe, la charla con Claude y lo que se le preguntó al auto.
+- Un índice que se abre con Excel: un renglón por vez, con los km, las fallas y qué era al final.
+- «¿Qué era al final?»: un casillero en el informe para anotar qué tenía de verdad. También está en el Historial, en los tres puntitos.
+- En la charla podés marcar «Sirvió» o «No era eso». Si no era, a Claude se le avisa.
+- Claude ve las otras veces del mismo modelo y los autos con las mismas fallas, para comparar.
+- La primera vez suma solo lo que ya tenías: lecturas, copias y preguntas.
+- Queda nada más que en tu computadora, sin la patente y con el final del chasis tapado. Los autos de prueba no se guardan.
+
 0.27.0
 - Nuevo, «Preguntarle a Claude»: un botón arriba, en todas las pantallas. Abre una charla al costado, sin sacarte de lo que estás mirando.
 - Claude recibe lo que leyó la app, sin el chasis entero ni la patente. La primera vez se abre su chat con tu pregunta ya copiada: la pegás con Ctrl + V y después la charla sigue en la app.

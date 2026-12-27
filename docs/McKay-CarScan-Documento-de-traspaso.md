@@ -466,4 +466,12 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Instrucciones para Claude:** `app/datos/charla-leeme.txt` más las órdenes de `puente-leeme.txt`. En la carpeta quedan juntas como `LEEME.txt`.
   - **Una sola a la vez:** «Aprender con Claude» cierra la charla antes de empezar.
   - **Pruebas:** `PruebaPuente.Charla` (turnos, cortes, datos en vivo, desconectar en el medio), la sección «Preguntarle a Claude» de la ventana, y en `ci/Romper.ps1` un Claude que pregunta sin parar mientras se toca cualquier cosa.
+- **0.28.0 — La «Memoria» (rama `memoria-0.28`, sale de `claude-0.27`):**
+  - **Pedido del dueño (27/12):** que quede guardado todo lo que se hace con la app, para mejorarla con cada auto. Pidió también mergearla al terminar.
+  - **`app/core/Memoria.cs`:** `Documentos\McKay CarScan\Memoria\<auto>\<fecha>` con `vez.txt`, `informe.txt`, `lectura.txt`, `charla ….txt` y `preguntas al auto\`. `indice.csv` se arma de nuevo con lo que hay en las carpetas: no guarda nada propio.
+  - **Cuándo se guarda:** `GuardarMemoria` corre adentro de `GuardarSola`. El informe lo escribe la ventana (`Update-Memoria`), porque se arma en su hilo. La charla la sigue `CharlaEnMemoria`: si se cambia de auto, lo que sigue queda con el otro.
+  - **El mismo auto:** por la huella del chasis o de la patente (`AutosCopiados.HuellaDe`, con una clave que queda en la compu). Si primero no se reconoció y después sí, `Ubicar` junta las carpetas. Sin chasis ni patente se juntan por el nombre: pueden ser dos iguales.
+  - **Los autos de prueba no se guardan** (`Memoria.IncluirVirtuales` es solo para las pruebas).
+  - **Para revisarla:** `app/datos/memoria-leeme.txt`, que queda en la carpeta como `LEEME.txt`. Empezar por las que dicen «al final» y por las marcadas «no era eso». **Los datos de la Memoria no se suben a GitHub.**
+  - **Pruebas:** `PruebaPuente.EnMemoria` y la sección «La Memoria» de la ventana.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

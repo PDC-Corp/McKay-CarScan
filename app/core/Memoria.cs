@@ -58,40 +58,62 @@ namespace McKayCarScan
             AutosCopiados.Escribir(Path.Combine(v.Carpeta, "vez.txt"), l.ToArray()); Vuelta++;
         }
 
-        // La carpeta de ese auto. Si dio el chasis, o se anotó la patente, se sabe si es el mismo sin guardarlos: queda una cuenta que solo se puede hacer en esta compu
-        static string DelAuto(string titulo, string chasis, string huella, string porPatente)
+        // De quién es cada carpeta. Si dio el chasis, o se anotó la patente, se sabe si es el mismo auto sin guardarlos: queda una cuenta que solo se puede hacer en esta compu
+        static string Dato(string carpeta, string k) { var d = AutosCopiados.LeerClaves(Path.Combine(carpeta, "auto.txt")); string x; return d != null && d.TryGetValue(k, out x) ? x : ""; }
+        static bool Choca(string a, string b) { return a.Length > 0 && b.Length > 0 && a != b; }
+        // El mismo auto, se llame como se llame la carpeta. Con el modelo sin reconocer alcanza con el principio del chasis
+        static string ElMismo(string chasis, string huella, string hp, bool sabe)
         {
-            string n = Limpio(titulo); if (n.Length == 0) return Path.Combine(Carpeta, SinReconocer); string igual = "";
-            if (Directory.Exists(Carpeta)) foreach (var d in Directory.GetDirectories(Carpeta))
+            string parecido = ""; if (!Directory.Exists(Carpeta)) return "";
+            foreach (var d in Directory.GetDirectories(Carpeta))
             {
-                var a = AutosCopiados.LeerClaves(Path.Combine(d, "auto.txt")); if (a == null) continue; Func<string, string> v = delegate(string k) { string x; return a.TryGetValue(k, out x) ? x : ""; };
-                string h = v("huella"), p = v("huella de la patente"), c = v("chasis"); bool nombre = string.Equals(v("auto"), n, StringComparison.OrdinalIgnoreCase);
-                if (huella.Length > 0 && h == huella && nombre) return d;
-                if (huella.Length > 0 && h.Length > 0) continue; if (chasis.Length > 0 && c.Length > 0 && c != chasis) continue;
-                if (porPatente.Length > 0 && p.Length > 0) { if (p == porPatente && nombre) return d; continue; }
-                if (nombre && igual.Length == 0) igual = d;
+                string h = Dato(d, "huella"), p = Dato(d, "huella de la patente"), c = Dato(d, "chasis"); if (huella.Length > 0 && h == huella) return d;
+                if (Choca(h, huella) || Choca(c, chasis)) continue; if (hp.Length > 0 && p == hp) return d; if (!sabe && chasis.Length > 0 && c == chasis && parecido.Length == 0) parecido = d;
             }
-            if (igual.Length > 0) return igual;
+            return parecido;
+        }
+        static string PorNombre(string n, string chasis, string huella, string hp, string menos)
+        {
+            if (Directory.Exists(Carpeta)) foreach (var d in Directory.GetDirectories(Carpeta))
+                if (d != menos && string.Equals(Dato(d, "auto"), n, StringComparison.OrdinalIgnoreCase) && !Choca(Dato(d, "huella"), huella) && !Choca(Dato(d, "chasis"), chasis) && !Choca(Dato(d, "huella de la patente"), hp)) return d;
             string r = Path.Combine(Carpeta, n); for (int i = 2; Directory.Exists(r); i++) r = Path.Combine(Carpeta, n + " " + i); return r;
         }
-        // Pone la vez en la carpeta de su auto. Si antes no se sabía cuál era, la muda
-        public static void Ubicar(Vez v, string titulo, string vin, string patente)
+        static string Mudar(string de, string casa, string nombre)
         {
-            string huella = vin.Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? AutosCopiados.HuellaDe(vin) : "", chasis = vin.Length == 17 ? vin.Substring(0, 10) : "", pat = Regex.Replace((patente ?? "").ToUpperInvariant(), "[^A-Z0-9]", ""), hp = pat.Length >= 6 ? AutosCopiados.HuellaDe("patente " + pat) : "";
-            string n = Limpio(titulo), casa = v.Carpeta.Length > 0 ? v.DeQuien : "", ya = ""; var a = casa.Length > 0 ? AutosCopiados.LeerClaves(Path.Combine(casa, "auto.txt")) : null; if (a != null) a.TryGetValue("auto", out ya);
-            string va = casa.Length > 0 && (n.Length == 0 || string.Equals(ya, n, StringComparison.OrdinalIgnoreCase)) ? casa : DelAuto(titulo, chasis, huella, hp);
-            Directory.CreateDirectory(va);
-            if (n.Length > 0)
+            string b = Path.Combine(casa, nombre), r = b; for (int i = 2; Directory.Exists(r); i++) r = b + " (" + i + ")"; string antes = Path.GetDirectoryName(de); Directory.CreateDirectory(casa); Directory.Move(de, r);
+            if (!HayVeces(antes)) try { File.Delete(Path.Combine(antes, "auto.txt")); Directory.Delete(antes); } catch (IOException) { } catch (UnauthorizedAccessException) { } return r;
+        }
+        // Pone la vez en la carpeta de su auto. Si antes no se sabía cuál era, o se corrigió el modelo, la muda. sabe: el modelo está reconocido
+        public static void Ubicar(Vez v, string titulo, bool sabe, string vin, string patente)
+        {
+            string pat = Regex.Replace((patente ?? "").ToUpperInvariant(), "[^A-Z0-9]", "");
+            Ubicar(v, titulo, sabe, vin.Length == 17 ? vin.Substring(0, 10) : "", vin.Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? AutosCopiados.HuellaDe(vin) : "", pat.Length >= 6 ? AutosCopiados.HuellaDe("patente " + pat) : "");
+        }
+        internal static void Ubicar(Vez v, string titulo, bool sabe, string chasis, string huella, string hp)
+        {
+            string n = Limpio(titulo), casa = v.Carpeta.Length > 0 ? v.DeQuien : "", m = ElMismo(chasis, huella, hp, sabe), va; Directory.CreateDirectory(Carpeta);
+            if (m.Length > 0 && (n.Length == 0 || !sabe || string.Equals(Dato(m, "auto"), n, StringComparison.OrdinalIgnoreCase))) va = m;
+            else if (n.Length == 0) va = casa.Length > 0 ? casa : Path.Combine(Carpeta, SinReconocer);
+            else if (m.Length > 0)
             {
-                var d = AutosCopiados.LeerClaves(Path.Combine(va, "auto.txt")) ?? new Dictionary<string, string>(); string x; bool cambio = !d.ContainsKey("auto"); d["auto"] = n;
-                foreach (var k in new[] { new[] { "chasis", chasis }, new[] { "huella", huella }, new[] { "huella de la patente", hp } }) if (k[1].Length > 0 && (!d.TryGetValue(k[0], out x) || x.Length == 0)) { d[k[0]] = k[1]; cambio = true; }
+                // Ya estaba con otro nombre: es el mismo auto, así que va todo junto con el nombre bueno
+                va = PorNombre(n, chasis, huella, hp, m); foreach (var d in Directory.GetDirectories(m)) { string r = Mudar(d, va, Path.GetFileName(d)); if (string.Equals(d, v.Carpeta, StringComparison.OrdinalIgnoreCase)) { v.Carpeta = r; casa = va; } }
+            }
+            else if (casa.Length > 0 && string.Equals(Dato(casa, "auto"), n, StringComparison.OrdinalIgnoreCase) && !Choca(Dato(casa, "huella"), huella) && !Choca(Dato(casa, "chasis"), chasis) && !Choca(Dato(casa, "huella de la patente"), hp)) va = casa;
+            else va = PorNombre(n, chasis, huella, hp, "");
+            Directory.CreateDirectory(va);
+            if (Path.GetFileName(va) != SinReconocer)
+            {
+                var d = AutosCopiados.LeerClaves(Path.Combine(va, "auto.txt")) ?? new Dictionary<string, string>(); bool cambio = false; string x;
+                foreach (var k in new[] { new[] { "auto", n }, new[] { "chasis", chasis }, new[] { "huella", huella }, new[] { "huella de la patente", hp } }) if (k[1].Length > 0 && (!d.TryGetValue(k[0], out x) || x.Length == 0)) { d[k[0]] = k[1]; cambio = true; }
                 if (cambio) { var l = new List<string>(); foreach (var k in new[] { "auto", "chasis", "huella", "huella de la patente" }) if (d.TryGetValue(k, out x) && x.Length > 0) { l.Add(k); l.Add(x); } AutosCopiados.Escribir(Path.Combine(va, "auto.txt"), l.ToArray()); }
             }
-            if (string.Equals(va, casa, StringComparison.OrdinalIgnoreCase)) return;
-            string b = Path.Combine(va, v.Fecha.ToString("yyyy-MM-dd HH.mm", Inv)), r = b; for (int i = 2; Directory.Exists(r); i++) r = b + " (" + i + ")";
-            if (v.Carpeta.Length > 0 && Directory.Exists(v.Carpeta)) { Directory.Move(v.Carpeta, r); if (casa.Length > 0 && !HayVeces(casa)) try { File.Delete(Path.Combine(casa, "auto.txt")); Directory.Delete(casa); } catch (IOException) { } catch (UnauthorizedAccessException) { } } else Directory.CreateDirectory(r);
-            v.Carpeta = r;
+            if (v.Carpeta.Length > 0 && string.Equals(va, v.DeQuien, StringComparison.OrdinalIgnoreCase)) { Directory.CreateDirectory(v.Carpeta); return; }
+            string nombre = v.Fecha.ToString("yyyy-MM-dd HH.mm", Inv);
+            if (v.Carpeta.Length > 0 && Directory.Exists(v.Carpeta)) { v.Carpeta = Mudar(v.Carpeta, va, nombre); return; }
+            string b = Path.Combine(va, nombre), q = b; for (int i = 2; Directory.Exists(q); i++) q = b + " (" + i + ")"; Directory.CreateDirectory(q); v.Carpeta = q;
         }
+        public static string RutaCopia(string carpeta) { carpeta = (carpeta ?? "").TrimEnd('\\'); return carpeta.Length == 0 ? "" : "Autos virtuales\\" + Path.GetFileName(Path.GetDirectoryName(carpeta)) + "\\" + Path.GetFileName(carpeta); }
         static bool HayVeces(string d) { return Directory.GetDirectories(d).Length > 0; }
 
         public static string Titulo(Revision rv) { return rv == null ? "" : rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim(); }
@@ -185,7 +207,7 @@ namespace McKayCarScan
                     else if ((m = Regex.Match(l, "^Km en (.+?): ([0-9.]+)")).Success && l.IndexOf("(descartado)", StringComparison.Ordinal) < 0) km.Add(m.Groups[1].Value + " " + m.Groups[2].Value.Replace(".", "")); else if ((m = Regex.Match(l, "^Chasis: ([A-Z0-9]{17})")).Success) chasis = m.Groups[1].Value;
                     else if (x.Reconocido && (m = Regex.Match(l, "^Modelo y motor: (.+?) \\((lo confirmó|por el chasis)")).Success) { string q = m.Groups[1].Value; foreach (var ma in Modelos.Marcas()) if (q.StartsWith(ma + " ", StringComparison.OrdinalIgnoreCase)) { v["marca"] = ma; v["modelo"] = q.Substring(ma.Length + 1); } }
                 }
-                v["fallas"] = string.Join(", ", fallas.ToArray()); v["km de las computadoras"] = string.Join(", ", km.ToArray()); Ubicar(v, auto, vin.Length == 17 ? vin : chasis, patente);
+                v["fallas"] = string.Join(", ", fallas.ToArray()); v["km de las computadoras"] = string.Join(", ", km.ToArray()); Ubicar(v, auto, x.Reconocido, vin.Length == 17 ? vin : chasis, patente);
                 Texto(Path.Combine(v.Carpeta, "lectura.txt"), File.ReadAllText(ruta, Encoding.UTF8)); Texto(Path.Combine(v.Carpeta, "informe.txt"), Tapar(inf.ToString(), patente)); Guardar(v); return v;
             }
         }
@@ -193,9 +215,13 @@ namespace McKayCarScan
         public static int Traer(string puente)
         {
             int antes = Todas().Count; var h = Historial.Leer(); Action<Action> cuidar = delegate(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (FormatException) { } };
-            foreach (var x in Lecturas.Todas()) { var x1 = x; cuidar(delegate { var e = h.Find(delegate(EntradaHistorial y) { return Minuto(y.Fecha) == Minuto(x1.Fecha); }); DesdeLectura(x1.Ruta, e == null ? "" : e.Vin ?? "", e == null ? "" : e.Patente ?? "", "lectura de antes"); }); }
+            var ls = Lecturas.Todas(); ls = ls.FindAll(delegate(LecturaGuardada y) { return y.Reconocido; }); foreach (var y in Lecturas.Todas()) if (!y.Reconocido) ls.Add(y);
+            foreach (var x in ls) { var x1 = x; cuidar(delegate { var e = h.Find(delegate(EntradaHistorial y) { return Minuto(y.Fecha) == Minuto(x1.Fecha); }); DesdeLectura(x1.Ruta, e == null ? "" : e.Vin ?? "", e == null ? "" : e.Patente ?? "", "lectura de antes"); }); }
             foreach (var e in h) { var e1 = e; if (e.HayLectura) cuidar(delegate { DesdeLectura(e1.Lectura, e1.Vin ?? "", e1.Patente ?? "", "lectura de antes"); }); }
-            foreach (var a in AutosCopiados.Todos()) if (!a.Prueba || IncluirVirtuales) foreach (var c in a.Copias) { var c1 = c; var a1 = a; cuidar(delegate { var l = c1.Lecturas; if (l.Count == 0) return; lock (Traba) { var v = DesdeLectura(l[0], "", "", "copia del auto"); if (v == null) return; v["copia"] = "Autos virtuales\\" + Path.GetFileName(a1.Carpeta) + "\\" + c1.Nombre; Guardar(v); } }); }
+            foreach (var a in AutosCopiados.Todos()) if (!a.Prueba || IncluirVirtuales) foreach (var c in a.Copias) { var c1 = c; var a1 = a; cuidar(delegate { var l = c1.Lecturas; if (l.Count == 0) return; lock (Traba) { var v = DesdeLectura(l[0], "", "", "copia del auto"); if (v == null) return; v["copia"] = RutaCopia(c1.Carpeta); if (!v.Fue(c1.Fecha)) v["revisiones"] = (v["revisiones"].Length > 0 ? v["revisiones"] + ", " : "") + Minuto(c1.Fecha);
+                // De un auto copiado la persona confirmó cuál es: vale más que lo que se creyó al leerlo
+                if (a1.Modelo.Length > 0) { v["auto"] = (a1.Marca + " " + a1.Modelo + " " + a1.Anio).Trim(); v["marca"] = a1.Marca; v["modelo"] = a1.Modelo; v["año"] = a1.Anio; if (a1.Motor.Length > 0) v["motor"] = a1.Motor; Ubicar(v, v["auto"], true, a1.Chasis, a1.Huella, ""); }
+                Guardar(v); } }); }
             var ds = new List<string> { puente }; string hechos = Path.Combine(puente ?? "", "hechos"); if (Directory.Exists(hechos)) ds.AddRange(Directory.GetDirectories(hechos));
             foreach (var d in ds) { string rs = Path.Combine(d, "respuestas"); if (!Directory.Exists(rs)) continue; foreach (var f in Directory.GetFiles(rs, "*.txt")) { var f1 = f; var d1 = d; cuidar(delegate { DeAntes(f1, Path.Combine(Path.Combine(d1, "pedidos"), Path.GetFileName(f1))); }); } }
             Indice(); return Todas().Count - antes;
@@ -207,7 +233,7 @@ namespace McKayCarScan
             lock (Traba)
             {
                 Vez mejor = null; foreach (var v in Todas()) { double h = (f - v.Fecha).TotalHours; if (v["auto"] == auto && h > -0.1 && h < 12 && (mejor == null || v.Fecha > mejor.Fecha)) mejor = v; }
-                if (mejor == null) { mejor = new Vez(); mejor["fecha"] = Minuto(f); mejor["auto"] = auto; mejor["origen"] = "preguntas de antes"; Ubicar(mejor, auto, "", ""); }
+                if (mejor == null) { mejor = new Vez(); mejor["fecha"] = Minuto(f); mejor["auto"] = auto; mejor["origen"] = "preguntas de antes"; Ubicar(mejor, auto, true, "", ""); }
                 GuardarPreguntas(mejor, Path.GetFileName(respuesta), f, File.Exists(pedido) ? File.ReadAllText(pedido, Encoding.UTF8) : "(no quedó guardado)", t, "");
             }
         }
@@ -274,7 +300,7 @@ namespace McKayCarScan
                     if (!misma) { vez = new Vez(); vez["fecha"] = Memoria.Minuto(rv == null ? DateTime.Now : rv.Fecha); vez["origen"] = "auto enchufado"; vez["versión"] = Registrador.Version; vezVin = ""; }
                     else { var d = Memoria.Leer(vez.Carpeta); if (d != null) vez.D = d.D; }
                     vezInicio = Registrador.Inicio; if (vin.Length > 0) vezVin = vin; if (rv != null) Memoria.Llenar(vez, rv);
-                    Memoria.Ubicar(vez, Memoria.Titulo(rv), vin, rv == null ? "" : rv.Patente); if (rv != null) Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido);
+                    Memoria.Ubicar(vez, Memoria.Titulo(rv), rv != null && rv.Auto.Reconocido, vin, rv == null ? "" : rv.Patente); if (rv != null) Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido);
                     Registrador.Copiar(Path.Combine(vez.Carpeta, "lectura.txt")); Memoria.Guardar(vez); vezVista = vez; vezDe = rv;
                 }
                 Memoria.Indice();
@@ -287,14 +313,15 @@ namespace McKayCarScan
         {
             var o = Obd; var rv = Ultima; bool con = o != null && o.Conectado;
             if (!con && rv == null) { como = "nada"; return null; }
-            if ((rv != null && rv.EsSimulado || con && o.EsVirtual) && !Memoria.IncluirVirtuales) { como = "no"; return null; }
+            if ((rv != null && rv.EsSimulado || con && o.EsSimulado) && !Memoria.IncluirVirtuales) { como = "no"; return null; }
             if (rv == null) { como = "espera"; return null; }
             lock (Memoria.Traba)
             {
                 como = "si"; if (vezVista != null && ReferenceEquals(vezDe, rv) && Directory.Exists(vezVista.Carpeta)) return vezVista;
-                var v = Memoria.Buscar(rv.Fecha, Memoria.Titulo(rv));
+                var cr = con && o.EsCopia ? o.Elm.Canal as CanalRepetido : null; string deCopia = cr == null ? "" : Memoria.RutaCopia(cr.Copia); var v = deCopia.Length == 0 ? null : Memoria.Todas().Find(delegate(Vez x) { return x["copia"] == deCopia; });
+                if (v == null) v = Memoria.Buscar(rv.Fecha, Memoria.Titulo(rv));
                 if (v == null && con && !o.EsRegistro) { como = "espera"; return null; }      // la está guardando
-                if (v == null) { v = new Vez(); v["origen"] = o != null && o.EsCopia ? "copia del auto" : "lectura guardada"; Memoria.Llenar(v, rv); Memoria.Ubicar(v, Memoria.Titulo(rv), rv.Vin, rv.Patente); if (o != null && o.EsRegistro && !o.EsCopia && RutaRegistro.Length > 0 && File.Exists(RutaRegistro)) Memoria.Texto(Path.Combine(v.Carpeta, "lectura.txt"), File.ReadAllText(RutaRegistro)); Memoria.Guardar(v); }
+                if (v == null) { v = new Vez(); v["copia"] = deCopia; v["origen"] = o != null && o.EsCopia ? "copia del auto" : "lectura guardada"; Memoria.Llenar(v, rv); Memoria.Ubicar(v, Memoria.Titulo(rv), rv.Auto.Reconocido, rv.Vin, rv.Patente); if (o != null && o.EsRegistro && !o.EsCopia && RutaRegistro.Length > 0 && File.Exists(RutaRegistro)) Memoria.Texto(Path.Combine(v.Carpeta, "lectura.txt"), File.ReadAllText(RutaRegistro)); Memoria.Guardar(v); }
                 vezVista = v; vezDe = rv; return v;
             }
         }
@@ -307,7 +334,7 @@ namespace McKayCarScan
                 if (Obd != null && Obd.EsRegistro && rv.KmTablero.Length == 0 && v["km del tablero"].Length > 0 && File.Exists(Path.Combine(v.Carpeta, "informe.txt"))) return;      // se abrió con menos datos que ese día
                 lock (Memoria.Traba)
                 {
-                    var d = Memoria.Leer(v.Carpeta); if (d != null) v.D = d.D; Memoria.Llenar(v, rv); Memoria.Ubicar(v, Memoria.Titulo(rv), rv.Vin, rv.Patente);
+                    var d = Memoria.Leer(v.Carpeta); if (d != null) v.D = d.D; Memoria.Llenar(v, rv); Memoria.Ubicar(v, Memoria.Titulo(rv), rv.Auto.Reconocido, rv.Vin, rv.Patente);
                     Memoria.Texto(Path.Combine(v.Carpeta, "informe.txt"), InformeClaude.De(rv, ResumenDe(rv, Completa, Escucha, Aprendido), "")); Memoria.Guardar(v);
                 }
                 Memoria.Indice();
@@ -323,6 +350,10 @@ namespace McKayCarScan
             texto = Memoria.Tapar(Regex.Replace(texto ?? "", "\\s+", " ").Trim(), Ultima == null ? "" : Ultima.Patente); if (texto.Length > 500) texto = texto.Substring(0, 500);
             try { lock (Memoria.Traba) { var d = Memoria.Leer(v.Carpeta); if (d != null) v.D = d.D; v["al final"] = texto; v["al final, anotado"] = texto.Length > 0 ? Memoria.Minuto(DateTime.Now) : ""; Memoria.Guardar(v); } Memoria.Indice(); return ""; }
             catch (IOException ex) { return ex.Message; } catch (UnauthorizedAccessException ex) { return ex.Message; }
+        }
+        void CopiaAMemoria(CopiaAuto c)
+        {
+            try { lock (Memoria.Traba) { if (vez == null || vezInicio != Registrador.Inicio || !Directory.Exists(vez.Carpeta)) return; var d = Memoria.Leer(vez.Carpeta); if (d != null) vez.D = d.D; vez["copia"] = Memoria.RutaCopia(c.Carpeta); Memoria.Guardar(vez); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         void PreguntasAMemoria(string n, string pedido, string respuesta)
         {

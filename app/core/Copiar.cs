@@ -141,7 +141,7 @@ namespace McKayCarScan
                         Registrador.Nota("COPIAR: " + (corte.Length == 0 ? "terminó" : "se cortó · " + corte));
                         if (virt != null) { virt.Auto.Quieto = quieto; if (rpmDeAntes != null) virt.Auto.Ecus[0].Pids[0x0C] = rpmDeAntes; }
                         mirar(); c.Momentos = Momentos(c, va); guardar(); a = AutosCopiados.Buscar(a.Id) ?? a; AutosCopiados.EscribirResumen(a);
-                        CopiarRegistro(); GuardarLectura(rv); GuardarSola(); st.Termino = c.Termino; st.Trabajando = false;
+                        CopiarRegistro(); GuardarLectura(rv); GuardarSola(); CopiaAMemoria(c); st.Termino = c.Termino; st.Trabajando = false;
                     }
                     return st;
                 }

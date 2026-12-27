@@ -768,7 +768,7 @@
               <StackPanel>
                 <TextBlock Text="¿Qué era al final?" Style="{StaticResource H2}"/>
                 <TextBlock Style="{StaticResource Mute}" TextWrapping="Wrap" Margin="0,3,0,12" Text="Cuando lo sepas, anotalo: por ejemplo, «era la sonda, no el catalizador». Queda en la Memoria y sirve para saber si la app acertó."/>
-                <Grid MaxWidth="760" HorizontalAlignment="Stretch">
+                <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <TextBox x:Name="txtAlFinal" Style="{StaticResource Campo}" MaxLength="500" AutomationProperties.Name="Qué era al final"/>
                   <Button x:Name="btnAlFinal" Grid.Column="1" Style="{StaticResource Btn}" Content="Guardar" Margin="10,0,0,0"/>
@@ -2007,7 +2007,7 @@
                 <Button x:Name="btnRegistroVer" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar" VerticalAlignment="Top" MinWidth="96"/>
                 <StackPanel Margin="0,0,24,0">
                   <TextBlock Text="Si algo falla: registro del adaptador" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Lo que la app le pidió al auto y lo que contestó. Sirve para encontrar una falla. Para guardarlo entero, usá «Leer todo y guardar» en Inicio."/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Lo que la app le pidió al auto y lo que contestó. Sirve para encontrar una falla. Para guardarlo entero, usá «Copiar el auto»."/>
                 </StackPanel>
               </DockPanel>
               <StackPanel x:Name="spRegTexto" Visibility="Collapsed" Margin="0,14,0,0">
