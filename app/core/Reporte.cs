@@ -171,7 +171,7 @@ namespace McKayCarScan
         static Renglon DeVivo(int pid, double v, string nombre, ContextoVivo c)
         {
             var e = Vivo.Juzgar(pid, v, null, c); DefPid d; string u = Pids.Tabla.TryGetValue(pid, out d) ? d.Unidad : ""; bool deci = pid == 0x42;
-            return new Renglon { Nombre = nombre, Tipo = pid.ToString("X2"), Valor = v.ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "ok" ? "Normal" : e.Nivel == "info" ? (pid == 0x0C ? "" : e.Palabra) : e.Motivo };
+            return new Renglon { Nombre = nombre, Tipo = pid.ToString("X2"), Valor = (Math.Abs(v) < 0.5 && !deci ? 0 : v).ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "ok" ? "Normal" : e.Nivel == "info" ? (pid == 0x0C ? "" : e.Palabra) : e.Motivo };
         }
         static Renglon Mezcla(double v, string nombre)
         {

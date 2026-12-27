@@ -756,7 +756,7 @@
                 </StackPanel>
                 <c:Rejilla Minimo="330" Aire="40" Maximo="2" Margin="0,16,0,0">
                   <ContentControl x:Name="ccTablero" Focusable="False"/>
-                  <ContentControl x:Name="ccMezcla" Focusable="False"/>
+                  <StackPanel><TextBlock Text="Mezcla de aire y nafta" FontSize="14" Foreground="{{MUTE}}" Margin="0,0,0,2"/><ContentControl x:Name="ccMezcla" Focusable="False"/></StackPanel>
                 </c:Rejilla>
                 <ItemsControl x:Name="icMotorInf" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,20,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="0" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
