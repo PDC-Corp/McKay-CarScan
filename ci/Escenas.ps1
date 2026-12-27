@@ -20,20 +20,23 @@ function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
 Set-Tam 1240 760
 Step 'arrancar' {
     # «Ya lo arranqué», muchas veces seguidas: si una se queda esperando, dice en qué estaba
-    $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $Reloj.Add_Tick({ $script:tics++ }); $ui.pgRevisar.Add_LayoutUpdated({ $script:acomodos++ }); [System.Windows.Media.CompositionTarget]::add_Rendering({ $script:cuadros++ })
-    $trabadas = 0; $script:Esc = 1.0; $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.Width = 1240; $Win.Height = 760; Wait-Ui 500; Write-Host "  ventana $([int]$Win.ActualWidth) x $([int]$Win.ActualHeight)"
-    foreach ($v in 1..60) {
-        Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
-        [void](Invoke-Revision '' ''); Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
-        $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $r = [Diagnostics.Stopwatch]::StartNew(); Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 8
-        $t = $script:Tarea; $x = "$($r.ElapsedMilliseconds) ms, reloj $($script:tics), cuadros $($script:cuadros), acomodos $($script:acomodos)"
-        if ($t) {
-            $trabadas++; Write-Host "  TRABADA $v : $x · terminada $($t.T.Terminada) · paso «$($t.T.Paso)» $($t.T.Porcentaje) · reloj prendido $($Reloj.IsEnabled) · error «$($t.T.Error)» · $($Error.Count) errores: $(@($Error | Select-Object -First 3 | ForEach-Object { $_.Exception.Message }) -join ' / ')"
-            Save-Captura "z-trabada-$v"
-            Wait-Tarea 5; Write-Host "    5 segundos más: tarea $([bool]$script:Tarea), reloj $($script:tics)"; Show-Pagina 'navInicio'; Wait-Tarea 5; Write-Host "    en Inicio: tarea $([bool]$script:Tarea), reloj $($script:tics)"
-        } elseif ($v -le 3 -or $r.ElapsedMilliseconds -gt 3000) { Write-Host "  bien $v : $x" }
+    $script:tics = 0; $Reloj.Add_Tick({ $script:tics++ })
+    function Wait-DeVerdad([int]$Ms) { $f = New-Object System.Windows.Threading.DispatcherFrame; $tm = New-Object System.Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromMilliseconds($Ms); $tm.Tag = $f; $tm.Add_Tick({ param($s) $s.Stop(); $s.Tag.Continue = $false }); $tm.Start(); [System.Windows.Threading.Dispatcher]::PushFrame($f) }
+    $script:Esc = 1.0; $Win.Content.LayoutTransform = [System.Windows.Media.Transform]::Identity; $Win.Width = 1240; $Win.Height = 760; Wait-Ui 500
+    foreach ($modo in 'como hasta ahora', 'esperando como Windows') {
+        $trabadas = 0; if ($modo -ne 'como hasta ahora') { Set-Item function:Wait-Ui { param([int]$Ms) Wait-DeVerdad $Ms } }
+        foreach ($v in 1..60) {
+            Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
+            [void](Invoke-Revision '' ''); Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
+            $script:tics = 0; $r = [Diagnostics.Stopwatch]::StartNew(); Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 6; $t = $script:Tarea
+            if ($t) {
+                $trabadas++; $x = "  TRABADA $v ($modo): $($r.ElapsedMilliseconds) ms, reloj $($script:tics), la lectura terminó: $($t.T.Terminada), paso «$($t.T.Paso)» $($t.T.Porcentaje)"
+                $script:tics = 0; Wait-DeVerdad 600; Write-Host "$x · con la espera de Windows 0,6 s: tarea $([bool]$script:Tarea), reloj $($script:tics)"; Wait-Tarea 10
+            }
+        }
+        Write-Host "  «Ya lo arranqué», ${modo}: $trabadas trabadas de 60"
     }
-    Write-Host "  «Ya lo arranqué»: $trabadas trabadas de 60"; Set-Tam 1240 760
+    Set-Tam 1240 760
 }
 Step 'entrada' {
     Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
