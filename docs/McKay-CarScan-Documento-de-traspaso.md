@@ -456,4 +456,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Se borraron** la prueba de manejo (`Manejo.cs`) y el botón «Leer todo y guardar». `Sesion.LeerCompletaYGuardar` sigue: lo usan las pruebas, y `Obd.LeerCompleta` lo usa «Copiar el auto». Las pruebas de manejo ya guardadas se siguen viendo en el Historial.
   - **Los carteles de ayuda frenaban los relojes:** en .NET 4.8.1 un `ToolTip` dura `Int32.MaxValue` y la cuenta de `DispatcherTimer` se pasa de largo. Si otro reloj está atrasado cuando se abre, se paran todos y la pantalla queda en «Leyendo». Se arregla con `ToolTipService.ShowDuration` en 30 s, antes de armar la ventana. Hay una prueba que lo provoca. **No usar nunca un `DispatcherTimer` con un intervalo enorme.**
   - **Mala fama:** `ImagenDe` usa la foto del mismo modelo con los años más cercanos si no hay de esos años, y `OtrosAnios` lo avisa en la pantalla.
+- **0.27.0 — «Preguntarle a Claude» siempre a mano (rama `claude-0.27`, sale de `visual-0.26`):**
+  - **Pedido del dueño (27/12):** poder hablar con Claude cuando analiza o escanea, no solo cuando copia un auto. `btnClaude` está en la barra de arriba y abre `gdClaude`, de 372 de ancho. Si a la pantalla le quedan menos de 636, va por arriba (`Set-LugarClaude`).
+  - **`app/core/Charla.cs`:** un hilo aparte mira la misma carpeta que «Aprender con Claude», **sin ocupar el adaptador**. Lo que es para la persona (`decir`, `preguntar`, `pedir`) corre sin el auto (`CorredorPuente.SinAuto`). Lo que es para el auto espera el `lock` de la sesión, hasta 90 segundos (`SegundosTurno`).
+  - **La app va primero:** todas las tareas pasan por `ExigirAdaptador`, que le pide a la charla que suelte el adaptador (`Cede`). La pregunta de Claude se corta y la respuesta lo dice. Una tarea nueva que use el auto **tiene que llamar a `ExigirAdaptador`**.
+  - **Qué se puede preguntar:** lo mismo que antes. Pasa por `GuionPuente` y `CorredorPuente`; la lista de solo lectura no se tocó.
+  - **`informe.txt`** (`InformeClaude.De`): lo que ve la persona, los km, la historia, la mala fama y el detalle. Tapa el chasis y la patente. Lo arma la ventana cuando cambia algo (`Update-InformeClaude`).
+  - **`atento.txt`:** Claude lo cambia mientras mira. Se compara con la vez anterior, no con la hora. Sin novedades en 90 segundos, la app dice que no está mirando.
+  - **Instrucciones para Claude:** `app/datos/charla-leeme.txt` más las órdenes de `puente-leeme.txt`. En la carpeta quedan juntas como `LEEME.txt`.
+  - **Una sola a la vez:** «Aprender con Claude» cierra la charla antes de empezar.
+  - **Pruebas:** `PruebaPuente.Charla` (turnos, cortes, datos en vivo, desconectar en el medio), la sección «Preguntarle a Claude» de la ventana, y en `ci/Romper.ps1` un Claude que pregunta sin parar mientras se toca cualquier cosa.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

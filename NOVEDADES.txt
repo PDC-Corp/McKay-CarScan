@@ -1,3 +1,11 @@
+0.27.0
+- Nuevo, «Preguntarle a Claude»: un botón arriba, en todas las pantallas. Abre una charla al costado, sin sacarte de lo que estás mirando.
+- Claude recibe lo que leyó la app, sin el chasis entero ni la patente. La primera vez se abre su chat con tu pregunta ya copiada: la pegás con Ctrl + V y después la charla sigue en la app.
+- Con el auto enchufado le puede preguntar algo más, siempre solo lectura. Espera su turno: si tocás algo en la app, la app va primero.
+- Sin el auto, contesta con lo que ya se leyó. En el Historial está en los tres puntitos de cada auto.
+- Dice si Claude está mirando o no. Si dejó de mirar, un botón copia el aviso para mandarle.
+- «Aprender con Claude» sigue igual.
+
 0.26.0
 - «Revisar el auto» tiene otro dibujo: el auto con su foto, una tarjeta por parte y una línea hasta el lugar donde está. Al tocar una se ve la pieza grande, qué tiene y qué decirle al mecánico. Rojo es importante, amarillo es para atender, verde está bien y gris no se pudo leer.
 - Es la misma pantalla de principio a fin: antes de leer las tarjetas están en gris, y mientras lee se van prendiendo.

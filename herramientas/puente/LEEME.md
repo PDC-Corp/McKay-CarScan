@@ -2,6 +2,8 @@
 
 La app abre una carpeta y se queda esperando preguntas. Quien pregunta deja un archivo; la app se lo hace al auto y deja otro con lo que contestó. **Solo lee**: lo controla `app/core/Puente.cs`, y `ci/PruebaPuente.cs` prueba que nada más pueda pasar.
 
+Desde la 0.27 está también **«Preguntarle a Claude»**, la charla al costado de cualquier pantalla: usa la misma carpeta y las mismas órdenes, pero no ocupa el adaptador. Si `estado.txt` dice «charla:» en lugar de «puente:», es esa: empezar por `informe.txt` y contestar con `leido` y `decir`.
+
 ## Con el auto enchufado
 
 1. La persona toca «Empezar» en la app y pega el mensaje en el chat. El mensaje trae la ruta de la carpeta: `Documentos\McKay CarScan\Puente`.

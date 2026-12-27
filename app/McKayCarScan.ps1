@@ -113,7 +113,7 @@ $PaginasGarage = @{ pgInicio = 'pgInicio'; pgErrores = ''; pgOir = 'pgOir'; pgPu
 $script:GaAuto = ''; $script:GaLeyendo = ''; $script:GaPagina = ''
 function Get-PaginaActual { foreach ($n in $Navs) { if ($ui[$n].IsChecked) { return [string]$ui[$n].Tag } }; '' }
 # Con la ventana muy chica no hay lugar para el auto al lado del texto: queda de fondo, tapado
-function Test-GarageChico { $ui.gdPaginas.ActualWidth -lt 640 -or $ui.gdPaginas.ActualHeight -lt 400 }
+function Test-GarageChico { $ui.gdPaginas.ActualWidth -lt 660 -or $ui.gdPaginas.ActualHeight -lt 400 }
 function Update-Garage {
     $pag = Get-PaginaActual; $si = $PaginasGarage.ContainsKey($pag); $g = $ui.gaFondo
     if ($si) {
@@ -1508,6 +1508,7 @@ function Show-Claude {
     Set-LugarClaude; Set-Ver $ui.gdClaude $true; Open-Charla; Update-Claude; [void]$ui.txtClEscribir.Focus()
 }
 function Hide-Claude { Set-Ver $ui.gdClaude $false; Update-Claude }
+$ui.gdClaude.Add_IsVisibleChanged({ $ui.btnClaude.BorderBrush = New-Pincel $(if (Test-Claude) { $Pal.ACC } else { $Pal.BORD }) })
 $ui.btnClaude.Add_Click({ if (Test-Claude) { Hide-Claude } else { Show-Claude } }); $ui.btnClEsconder.Add_Click({ Hide-Claude })
 # Lo que se pega la primera vez, y el aviso si dejó de mirar
 function Get-MensajeCharla([string]$Pregunta) {
@@ -1516,7 +1517,7 @@ function Get-MensajeCharla([string]$Pregunta) {
         "Auto: $(Get-SobreClaude)$(if ($rv -and $rv.KmTablero) { " · el tablero marca $($rv.KmTablero) km" })"
         $(if ($rv) { "Cómo salió: $(if ($re.Titulo) { $re.Titulo } else { 'no se encontraron problemas' })$(if ($re.Cosas.Count) { ' (' + ((@($re.Cosas) | Select-Object -First 6 | ForEach-Object { "$($_.Titulo)$(if ($_.Codigo) { " $($_.Codigo)" })" }) -join '; ') + ')' })" })
         $(if ($Pregunta) { "Mi pregunta: $Pregunta" })
-        "La carpeta para hablarnos es: $CarpetaPuente"
+        "La carpeta para hablarnos está en esta computadora: $CarpetaPuente (si te falta permiso para verla, pedímelo)"
         'Leé primero LEEME.txt, informe.txt y estado.txt de esa carpeta. Contestame adentro de la app: dejá un archivo en «pedidos» con «leido» y «decir». Después quedate mirando por si te escribo algo más: yo miro la app, no el chat.'
         'Todo es de solo lectura. Si hay un auto enchufado podés preguntarle algo más, y si no, contestá con lo que ya se leyó.'
         'Si no ves la carpeta, decímelo acá y te pego todo lo que se leyó.') -join "`r`n"
@@ -1562,6 +1563,7 @@ function Update-Claude {
     # Lo nuevo de la charla. Con el panel escondido queda un punto en el botón
     if ($script:ClVuelta -ne $st.Vuelta) {
         $script:ClVuelta = $st.Vuelta; $c = @($st.Charla); $antes = $script:ClHabla; $script:ClHabla = @($c | Where-Object { $_.Quien -ne 'Vos' }).Count
+        if ($st.Pide -and $c.Count -and $c[-1].Quien -eq 'Claude' -and $c[-1].Texto -eq $st.Pide) { $c = @($c | Select-Object -SkipLast 1) }      # la pregunta ya se ve en su cuadro
         $ui.icClCharla.ItemsSource = ConvertTo-Burbujas $c; $ui.svCl.UpdateLayout(); $ui.svCl.ScrollToEnd()
         if ($script:ClHabla -gt $antes -and -not $Prueba -and (-not $ve -or -not $Win.IsActive)) { [System.Media.SystemSounds]::Asterisk.Play() }
     }
@@ -2849,6 +2851,8 @@ function Save-Hoja($Hoja, [string]$Nombre) {
     $Hoja.Measure((New-Object System.Windows.Size(1500, 6000))); $Hoja.Arrange((New-Object System.Windows.Rect(0, 0, 1500, $Hoja.DesiredSize.Height)))
     $x = ConvertTo-Png64 $Hoja; if ($x) { [IO.File]::WriteAllBytes((Join-Path $Capturas "$Nombre.png"), [Convert]::FromBase64String($x)); Write-Host "  (captura $Nombre)" }
 }
+function Wait-Puente([scriptblock]$Que, [int]$Seg = 20) { $r = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $Que) -and $r.Elapsed.TotalSeconds -lt $Seg) { Wait-Ui 60 }; Wait-Ui 350 }
+function Get-Respuesta([string]$N) { $f = Join-Path $CarpetaPuente "respuestas\$N"; Wait-Puente { Test-Path -LiteralPath $f }; if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { '' } }
 function Connect-Virtual([string]$Id, [switch]$EnInicio) {
     Show-Pagina 'navInicio'
     $ui.rbVirtual.IsChecked = $true
@@ -3687,8 +3691,6 @@ try {
     Connect-Virtual 'cruze'; Test-Que (@($script:Revision.Kms | Where-Object { $_.Lugar -eq 'red' }).Count -eq 1 -and $script:Revision.Km.Titulo -like 'El auto manda sus km*') "Si los km pasan solos por la red, los toma de ahí al revisar: $($script:Revision.Km.Titulo)"
     Write-Host '--- Aprender con Claude'
     Remove-Item -LiteralPath $CarpetaPuente -Recurse -Force -ErrorAction SilentlyContinue
-    function Wait-Puente([scriptblock]$Que, [int]$Seg = 20) { $r = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $Que) -and $r.Elapsed.TotalSeconds -lt $Seg) { Wait-Ui 60 }; Wait-Ui 350 }
-    function Get-Respuesta([string]$N) { $f = Join-Path $CarpetaPuente "respuestas\$N"; Wait-Puente { Test-Path -LiteralPath $f }; if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { '' } }
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navPuente'; Test-Que ($ui.btnPuConectar.Visibility -eq 'Visible' -and $ui.btnPu.Visibility -eq 'Collapsed' -and $ui.cdPuListas.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Collapsed' -and $ui.cdPuDice.Visibility -eq 'Collapsed' -and $ui.bxTira.Visibility -eq 'Collapsed' -and @($ui.icPuPasos.ItemsSource)[0].Letra -eq $Pal.INK) 'Sin conectar solo ofrece ir a conectar, y muestra los pasos con el primero marcado'
     Connect-Virtual 'fiesta'; Show-Pagina 'navPuente'; Test-Que ($ui.btnPu.Visibility -eq 'Visible' -and $ui.cdPuDice.Visibility -eq 'Collapsed' -and $ui.cdPuClaude.Visibility -eq 'Collapsed' -and @($ui.cbPuLista.ItemsSource).Count -ge 4 -and $ui.txtPuLista.Text) "Conectado se puede empezar, y hay $(@($ui.cbPuLista.ItemsSource).Count) listas para este auto"
     Test-Que ($ui.spPuKm.Visibility -eq 'Visible' -and @($ui.icPuPasos.ItemsSource)[1].VerHecho -eq 'Visible' -and @($ui.icPuPasos.ItemsSource)[2].Letra -eq $Pal.INK) 'Ya está revisado: el paso que sigue es anotar los km, ahí mismo'
@@ -3742,6 +3744,45 @@ try {
     # Un Citroën: el motor, los frenos y la dirección contestan en su idioma
     Connect-Virtual 'c3'; Show-Seccion 'cdCompuInforme'; $x = @($script:Revision.Modulos | Where-Object { $_.Kwp -and $_.Estado -eq 'ok' }); Test-Que ($x.Count -eq 2) "Citroën: contestan $(@($x | ForEach-Object { $_.Nombre }) -join ' y ')"; Save-Captura '25d-citroen-computadoras'
     Show-Pagina 'navPuente'; Test-Que (@($ui.cbPuLista.ItemsSource | Where-Object { $_.Archivo -like '7-*' }).Count -eq 1) 'Y tiene su lista de preguntas'
+    Write-Host '--- Preguntarle a Claude: la charla al costado'
+    function Send-DeClaude([string]$N, [string]$Texto) { [IO.File]::WriteAllText((Join-Path $CarpetaPuente "pedidos\$N"), $Texto) }
+    Invoke-Clic $ui.btnDesconectar; Wait-Ui 200; $x = @(foreach ($n in $Navs) { Show-Pagina $n; Wait-Ui 30; if (-not $ui.btnClaude.IsVisible -or -not $ui.btnClaude.IsEnabled) { $n } }); Test-Que ($x.Count -eq 0 -and -not (Test-Claude)) "El botón está en todas las pantallas $x"
+    Show-Pagina 'navInicio'; $antes = $ui.gdPaginas.ActualWidth; Invoke-Clic $ui.btnClaude; Wait-Puente { $Ses.Claude.Estado.Prendido }; $w = $Win.Content.ActualWidth
+    Test-Que ((Test-Claude) -and $ui.pgInicio.IsVisible -and $(if ($w -ge 1234) { $ui.gdPaginas.ActualWidth -lt $antes - 300 } else { $ui.gdPaginas.ActualWidth -eq $antes })) "Se abre al costado, sin cambiar de pantalla (ventana de $([int]$w))"
+    Test-Que ($ui.txtClSobre.Text -match '^Sin ningún auto|ya no está enchufado$' -and $ui.txtClNada.IsVisible -and $ui.spClIdeas.Children.Count -ge 2 -and -not $ui.cdClPaso.IsVisible -and -not $ui.cdClPide.IsVisible -and -not $ui.cdClAuto.IsVisible) "Sin el auto enchufado también se puede: $($ui.txtClSobre.Text)"
+    Invoke-Clic $ui.spClIdeas.Children[0]; Test-Que ($ui.txtClEscribir.Text -eq $ui.spClIdeas.Children[0].Content -and $Ses.Claude.Estado.Charla.Count -eq 0 -and -not $ui.txtClEscribirPh.IsVisible) 'Las preguntas para arrancar se escriben, no se mandan solas'; Save-Captura '36a-claude'
+    $ui.txtClEscribir.Text = '   '; Invoke-Clic $ui.btnClMandar; Test-Que ($Ses.Claude.Estado.Charla.Count -eq 0) 'Vacío no manda nada'
+    Connect-Virtual 'fiesta'; $vin = $Ses.Ultima.Vin; Wait-Ui 1200; $inf = $Ses.Claude.Informe; Test-Que ($ui.txtClSobre.Text -like 'Ford Fiesta 2013*' -and $Ses.Claude.Abierta -and $inf -like '*KILÓMETROS*' -and $inf -like '*Ford Fiesta*') "Al leer un auto, la charla pasa a ser de ese: $($ui.txtClSobre.Text)"
+    Test-Que ($vin.Length -eq 17 -and -not $inf.Contains($vin.Substring(10)) -and $inf.Contains($vin.Substring(0, 10))) 'Lo que recibe Claude va con el chasis tapado'
+    $script:PuAbrio = ''; $ui.txtClEscribir.Text = '¿Por qué no coinciden los km?'; Invoke-Clic $ui.btnClMandar; Wait-Ui 300; $m = Get-MensajeCharla $Ses.Claude.Estado.TextoSinLeer
+    Test-Que ($script:PuAbrio -like '*claude*' -and $ui.cdClPaso.IsVisible -and $ui.txtClPaso.Text -eq 'Falta un paso' -and $ui.txtClEstado.Text -like 'Falta mandarle*' -and $ui.txtClEscribir.Text -eq '' -and -not $ui.txtClNada.IsVisible) "La primera vez abre Claude y dice qué falta: $($ui.txtClPasoPie.Text)"
+    Test-Que ($m -like '*Mi pregunta: ¿Por qué no coinciden los km?*' -and $m -like "*$CarpetaPuente*" -and $m -like '*informe.txt*' -and $m -like '*Los km no coinciden*' -and -not $m.Contains($vin.Substring(10))) 'El mensaje para pegar lleva la pregunta, el auto y la carpeta'; Save-Captura '36b-falta-pegar'
+    $script:PuAbrio = ''; $ui.txtClEscribir.Text = 'y otra cosa'; Invoke-Clic $ui.btnClMandar; Wait-Ui 100; $x = $script:PuAbrio; Invoke-Clic $ui.btnClAbrir; Test-Que ($x -eq '' -and $script:PuAbrio -like '*claude*') 'Después no abre Claude cada vez: solo si se lo pide'
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'atento.txt'), 'x'); Wait-Puente { $Ses.Claude.Atento }; Test-Que ($ui.txtClEstado.Text -eq 'Claude está mirando' -and -not $ui.cdClPaso.IsVisible) 'Se sabe si Claude está mirando'
+    Send-DeClaude '001.txt' "leido`r`ndecir La computadora del motor guarda más km que el tablero.`r`npreguntar ¿El dueño dijo algo de eso? | Sí | No"; Wait-Puente { $ui.spClOpciones.Children.Count -eq 2 }; $c = @($ui.icClCharla.ItemsSource)
+    Test-Que ($ui.cdClPide.IsVisible -and $ui.txtClPide.Text -eq '¿El dueño dijo algo de eso?' -and $c[-1].Texto -like 'La computadora del motor*' -and $c[0].Quien -like '*leído' -and -not $ui.bdClDibujo.IsVisible -and -not $ui.btnClListo.IsVisible) 'Contesta y pregunta acá mismo, sin repetirla'; Save-Captura '36c-pregunta'
+    Invoke-Clic $ui.spClOpciones.Children[1]; $r = Get-Respuesta '001.txt'; Test-Que ($r -match 'contestó: No' -and $r -match '\| ¿Por qué no coinciden' -and -not $ui.cdClPide.IsVisible) 'La respuesta le llega a Claude'
+    Send-DeClaude '002.txt' 'pedir capot'; Wait-Puente { $ui.btnClListo.IsVisible }; $x = $ui.bdClDibujo.IsVisible; Invoke-Clic $ui.btnClListo; $r = Get-Respuesta '002.txt'; Test-Que ($x -and $r -match 'tocó «Listo»') 'Lo que pide se ve con su dibujo'
+    # Con el auto: le pregunta, y si la persona quiere usar la app, la app va primero
+    Send-DeClaude '003.txt' "a 720 728`r`n? 22F190`r`na motor`r`n? 010C 0105"; $r = Get-Respuesta '003.txt'; Test-Que ($r -match '\? \| 010C \| si' -and $r -match '\? \| 22F190 \| si' -and -not $r.Contains($vin.Substring(10))) 'Le puede preguntar más cosas al auto, con el informe a la vista'
+    Send-DeClaude '004.txt' 'repetir 300 1 010C'; Wait-Puente { $ui.cdClAuto.IsVisible -and $Ses.Claude.ConElAuto }; $x = $ui.txtClAuto.Text; Save-Captura '36d-con-el-auto'; Test-Que ($x -eq 'Le está preguntando al auto' -and $ui.btnClCortar.IsVisible -and -not $script:Tarea) 'Mientras le pregunta, se ve y se puede cortar'
+    Show-Pagina 'navRevisar'; Start-Revision; Wait-Tarea 60; $r = Get-Respuesta '004.txt'; Test-Que ($script:Revision -and $script:Revision.Auto.Titulo -like 'Ford Fiesta*' -and $r -match 'empezó otra cosa en la app' -and $Ses.Claude.Abierta) 'Si revisás el auto, la app va primero y a Claude se le avisa'
+    Send-DeClaude '005.txt' 'repetir 300 1 010C'; Wait-Puente { $Ses.Claude.ConElAuto }; Invoke-Clic $ui.btnClCortar; $r = Get-Respuesta '005.txt'; Test-Que ($r -match 'lo cortó la persona' -and -not $ui.cdClAuto.IsVisible) 'Y se corta con el botón'
+    Send-DeClaude '006.txt' "? 04`r`n? 2F0101"; $r = Get-Respuesta '006.txt'; Test-Que ($r -match 'no se corrió') 'Por acá tampoco pasa nada que borre o mueva algo'
+    # Escondida: sigue andando, y un punto avisa
+    Invoke-Clic $ui.btnClEsconder; Send-DeClaude '007.txt' 'decir Pedile la factura del service'; [void](Get-Respuesta '007.txt'); $x = $ui.elClaudeBtn.IsVisible; Invoke-Clic $ui.btnClaude; Wait-Ui 200; Test-Que ($x -and -not $ui.elClaudeBtn.IsVisible -and @($ui.icClCharla.ItemsSource)[-1].Texto -like 'Pedile la factura*') 'Escondida sigue abierta, y un punto avisa que contestó'
+    Invoke-Clic $ui.btnClMas; Invoke-Clic $ui.btnClVer; Invoke-Clic $ui.btnClTodo; Test-Que ((Test-Path -LiteralPath (Join-Path $CarpetaPuente 'informe.txt')) -and $script:ClTodo -like '*KILÓMETROS*' -and -not $script:ClTodo.Contains($vin.Substring(10))) "Si no ve la carpeta, se copia todo: $($ui.txtClMasAviso.Text)"
+    $habia = Get-Chat; Invoke-Clic $ui.btnClCual; $ui.txtClChat.Text = 'https://otra.pagina/x'; Invoke-Clic $ui.btnClChat; $x = $ui.txtClCualAyuda.Text; $ui.txtClChat.Text = 'https://claude.ai/chat/01a25ffd-0000-7192-91d2-000000000002'; Invoke-Clic $ui.btnClChat; $y = Get-Chat; $ui.txtClChat.Text = ''; Invoke-Clic $ui.btnClChat; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }
+    Test-Que ($x -like 'Ese enlace no es*' -and $y -like '*claude.ai/chat/01a25ffd*' -and ($habia -or -not (Get-Chat))) 'Se puede elegir qué chat se abre'; Save-Captura '36e-opciones'; Invoke-Clic $ui.btnClMas
+    # Con la ventana chica va por arriba, y con lugar, al costado
+    $aw = $Win.Width; $mw = $Win.MinWidth; $Win.MinWidth = 600; $Win.Width = 1000; Wait-Ui 400; $x = [System.Windows.Controls.Grid]::GetColumn($ui.gdClaude); $p = $ui.gdPaginas.ActualWidth; $y = Get-BordeDerecho $ui.btnClMandar; Test-Que ($x -eq 1 -and $p -gt 700 -and $y -le $Win.Content.ActualWidth -and $ui.txtClaudeBtn.Text -eq 'Claude') "Con la ventana chica va por arriba ($([int]$p))"; $Win.Width = $aw; $Win.MinWidth = $mw; Wait-Ui 300
+    # Sobre algo guardado, sin el auto
+    Invoke-Clic $ui.btnClEsconder; $x = [McKayCarScan.Historial]::IncluirVirtuales; [McKayCarScan.Historial]::IncluirVirtuales = $true; Connect-Virtual 'fiesta'; Invoke-Clic $ui.btnDesconectar; Wait-Ui 300; [McKayCarScan.Historial]::IncluirVirtuales = $x; $l = @([McKayCarScan.Historial]::Leer() | Where-Object { $_.HayLectura })
+    if ($l.Count) { Invoke-Biblioteca 'claude' $l[0].Archivo; Wait-Tarea 60; Wait-Ui 1300; Test-Que ((Test-Claude) -and $ui.txtClSobre.Text -like '*lectura guardada*' -and $Ses.Claude.Informe -like '*lectura guardada*') "Desde el Historial: $($ui.txtClSobre.Text)"
+        Send-DeClaude '008.txt' '? 010C'; $r = Get-Respuesta '008.txt'; Test-Que ($r -match 'es una lectura guardada') 'Y sin el auto, Claude contesta con lo que se leyó'; Save-Captura '36f-guardada' } else { Test-Que $false 'No hay ninguna lectura guardada para probar' }
+    # «Aprender con Claude» usa la misma carpeta: queda una sola abierta
+    Connect-Virtual 'fiesta'; Show-Pagina 'navPuente'; Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }; $x = -not (Test-Claude) -and -not $Ses.Claude.Abierta; Show-Pagina 'navRevisar'; Invoke-Clic $ui.btnClaude; Test-Que ($x -and $ui.navPuente.IsChecked -and -not (Test-Claude)) 'Con «Aprender con Claude» abierto, el botón lleva ahí'
+    Invoke-Clic $ui.btnPuCortar; Wait-Tarea 30; Invoke-Clic $ui.btnClaude; Wait-Puente { $Ses.Claude.Estado.Prendido }; Test-Que ((Test-Claude) -and $Ses.Claude.Abierta) 'Y al terminar se puede volver a abrir'; Invoke-Clic $ui.btnClEsconder; $Ses.CharlaCerrar(5000); Test-Que (-not $Ses.Claude.Abierta) 'Al cerrar, suelta la carpeta'; Invoke-Clic $ui.btnDesconectar
     # Un auto con el chasis en blanco: se puede escribir el de la cédula
     $Ses.SegundosEnVivo = 2; Connect-Virtual 'palio-km'
     Test-Que ($script:Revision.Lectura.Paso('chasis').Estado -eq 'noinforma' -and $script:Revision.Km.Titulo -eq 'Falta preguntarle los km') "Con el chasis en blanco lo dice: $($script:Revision.Lectura.Paso('chasis').Detalle)"

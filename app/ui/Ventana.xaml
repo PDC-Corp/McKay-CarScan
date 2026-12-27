@@ -2070,8 +2070,8 @@
           <WrapPanel x:Name="spClIdeas" Margin="0,0,0,2"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <TextBox x:Name="txtClEscribir" Style="{StaticResource Campo}" Height="Auto" MinHeight="40" MaxHeight="120" Padding="9,8" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxLength="1000" AutomationProperties.Name="Tu pregunta para Claude"/>
-            <TextBlock x:Name="txtClEscribirPh" Text="Escribí tu pregunta" FontSize="14.5" Foreground="{{SOFT}}" Margin="13,10,0,0" IsHitTestVisible="False"/>
+            <TextBox x:Name="txtClEscribir" Style="{StaticResource Campo}" Height="Auto" MinHeight="40" MaxHeight="120" Padding="9,1" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxLength="1000" AutomationProperties.Name="Tu pregunta para Claude"/>
+            <TextBlock x:Name="txtClEscribirPh" Text="Escribí tu pregunta" FontSize="14.5" Foreground="{{SOFT}}" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
             <Button x:Name="btnClMandar" Grid.Column="1" Style="{StaticResource BtnAcc}" Content="Mandar" Height="40" VerticalAlignment="Bottom" Margin="8,0,0,0"/>
           </Grid>
           <TextBlock x:Name="txtClPie" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,8,0,0"/>

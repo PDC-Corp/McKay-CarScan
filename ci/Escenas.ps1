@@ -36,6 +36,10 @@ Step 'corolla' {
     Show-Pagina 'navInicio'; Save-Captura 'a3-inicio-conectado'; Show-Seccion 'cdKmInforme'; Save-Captura 'f0-km-corolla'
     Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html')
 }
+Step 'claude' {
+    Connect-Virtual 'fallas'; Show-Claude; Wait-Ui 600; Save-Captura 'h1-claude'; $ui.txtClEscribir.Text = '¿Qué es lo más importante?'; Send-Claude; Wait-Ui 400; Save-Captura 'h2-claude-falta-pegar'
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "leido`r`ndecir El catalizador. Antes de cambiarlo conviene mirar la sonda de atrás y si pierde el caño.`r`npreguntar ¿Hace ruido el escape? | Sí | No | No sé"); Wait-Ui 2500; Save-Captura 'h3-claude-pregunta'; Hide-Claude; $Ses.CharlaCerrar(3000)
+}
 Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Seccion 'cdKmInforme'; Save-Captura 'f2-km'; Show-Seccion 'cdCompuInforme'; Save-Captura 'f4-compu' }
 Step 'escuchar' {
     Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o0-sin-conectar'; Connect-Virtual 'c3'; Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o1-antes'; Invoke-Clic $ui.btnOir; Wait-Tarea 90; $ui.pgOir.ScrollToHome(); Wait-Garage; Save-Captura 'o2-listo'

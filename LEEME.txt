@@ -55,6 +55,16 @@ En "Más herramientas" hay otras cosas:
   ahí sale lo que hay que hacer, con un dibujo, y desde ahí le escribís. Solo lee: nada
   que borre o cambie algo puede pasar. Sin internet, usá las preguntas ya preparadas.
 
+PREGUNTARLE A CLAUDE
+El botón de arriba abre una charla al costado, en cualquier pantalla.
+1. Escribí tu pregunta y tocá "Mandar". La primera vez se abre Claude con el mensaje
+   ya copiado: pegalo en su chat con Ctrl + V y mandalo.
+2. Volvé a la app: te contesta ahí. Tiene que ser un chat de Claude de esta computadora,
+   con permiso para ver la carpeta "McKay CarScan" de Documentos.
+Claude ve lo que leyó la app, sin el chasis entero ni la patente. Con el auto enchufado le
+puede preguntar algo más, solo lectura. Sin el auto, contesta con lo que se leyó.
+La app no lo puede despertar: si dejó de mirar, te avisa y te da el mensaje para mandarle.
+
 PARA PROBAR LA BATERÍA
 1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
    el contacto puesto.
