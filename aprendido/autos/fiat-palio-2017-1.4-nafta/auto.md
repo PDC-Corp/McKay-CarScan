@@ -3,7 +3,7 @@
 - **Cómo habla el motor:** por la línea vieja (K, contacto 7), ISO 14230 de inicio rápido. Contesta como 10.
 - **Cómo hablan las demás entre ellas:** por los contactos 6 y 14, CAN de **50 kbps**, números cortos. Llega al enchufe y se la oye con el cable común.
 - **Chasis:** la computadora del motor lo tiene en blanco (contesta FF FF FF...). El de la cédula empieza con 8AP19647.
-- **Leído:** 25/12/2026. A la mañana con la 0.17 (motor apagado) y de 21:40 a 22:02 con la 0.20 (contacto y en marcha). 26/12/2026, de 14:11 a 14:25, con la 0.22.2 (motor apagado).
+- **Leído:** 25/12/2026. A la mañana con la 0.17 (motor apagado) y de 21:40 a 22:02 con la 0.20 (contacto y en marcha). 26/12/2026, de 14:11 a 14:25, con la 0.22.2 (motor apagado), y a las 23:47 con la 0.24.1 (copia entera, en contacto y en marcha).
 
 ## Qué se aprendió
 
@@ -24,9 +24,13 @@
 - **El 25/12 al motor solo (8110F1) no contestó**, y a todas a la vez dice que esa clase de pregunta no la acepta (11). Lo más probable es que haya que empezar la charla hablándole a él: en un Peugeot 407 por la línea vieja pasó lo mismo, con el mismo rechazo, y se arregló cerrando la charla, esperando 6 segundos callado y saludando solo al motor (torzilla0/407canim). La app lo hace así desde la 0.22.
 - **Se trabó una vez** después de llamar a una computadora que no está (8111F1): hacía falta cerrar la línea (ATPC). Corregido en la 0.21.
 
+- **Segunda copia (26/12, 23:47): los km subieron 29 en el tablero** (156.666 a 156.695), igual que lo que mostraba. **En el motor y en la carrocería, ningún dato repetido subió 29** (se buscó en números de 2 a 4 bytes, en km y en décimas). Refuerza que los km están solo en el tablero.
+- **El tablero y la carrocería, comprobados con dos copias:** de 39 datos del tablero cambiaron 5, y de 41 de la carrocería, 2. Las fechas dieron lo mismo.
+- **El motor contesta en su idioma también en marcha:** 147 de 147. Los que cambian están en `motor-en-marcha.tsv` (dos copias apagado, dos vueltas en marcha). Ya se sabe qué son `2131`, `2132` y `2133` (presión del múltiple, temperatura del aire y del motor). `2130` son las vueltas por 4, a probar.
+- **`2139` del tablero bajó 29 cuando los km subieron 29.** Con signo, pasó de -15.594 a -15.623. Puede ser lo que falta para el service, vencido desde los 141.072 km. A probar: ver si el tablero lo muestra. Está en el tablero, así que no sirve para controlar los km.
+
 ## Qué falta
 
-- **Segunda copia, con la 0.24.1 y sin hacer.** Sirve para comprobar el tablero y la carrocería, que se leyeron una sola vez, y para ver qué dice el motor en su idioma con el motor en marcha: son 147 preguntas, y la app se las hace dos veces, con los datos de la norma antes, en el medio y después. Con más km que 156.666, además se ve si algún otro dato subió igual que el tablero.
 
 - **Airbag:** ver si la luz prende unos segundos al poner el contacto. No se le habló: habría que abrirle la charla, y eso no está autorizado.
 - **Frenos y dirección:** no se llegó.
@@ -38,13 +42,13 @@
 
 | A quién | Contestó | Preguntas que contestó | Dijo que no | No contestó | Rangos |
 |---|---|---|---|---|---|
-| todas a la vez | 10 | 34 | 23 | 0 | - |
-| 7B0:04 | 7C0, 7C0:F1 | 40 | 2 | 0 | 1A80-1A9F, 2100-21FF |
-| 7B0:85 | 7C3, 7C3:F1 | 39 | 3 | 0 | 1A80-1A9F, 2100-21FF |
-| 8110F1 | 10 | 162 | 3 | 3 | 1A80-1A9F, 2100-21FF |
+| todas a la vez | 10 | 34 | 22 | 0 | - |
+| 7B0:04 | 7C0, 7C0:F1 | 42 | 247 | 0 | 1A80-1A9F, 2100-21FF |
+| 7B0:85 | 7C3, 7C3:F1 | 40 | 251 | 0 | 1A80-1A9F, 2100-21FF |
+| 8110F1 | 10 | 162 | 128 | 0 | 1A80-1A9F, 2100-21FF |
 | 8111F1 | nadie | 0 | 0 | 2 | - |
 
-- **Contestó y todavía no se sabe qué es:** 221: 7B0:04 1A80, 7B0:04 1A91, 7B0:04 1A92, 7B0:04 1A93, 7B0:04 1A94, 7B0:04 1A95, 7B0:04 1A96, 7B0:04 1A97, 7B0:04 1A98, 7B0:04 210B, 7B0:04 2126, 7B0:04 2127, 7B0:04 212A, 7B0:04 212B, 7B0:04 212D, 7B0:04 2133, 7B0:04 2134, 7B0:04 2135, 7B0:04 2136, 7B0:04 2139, 7B0:04 213C, 7B0:04 213E, 7B0:04 2182, 7B0:04 2190, 7B0:04 21A1 y más.
-- **Con km:** 7B0:85 2121 (confirmado), 7B0:85 2132 (a probar), 7B0:85 2138 (a probar), 8110F1 210C (a probar), mensaje 603 de la red (confirmado en parte).
+- **Contestó y todavía no se sabe qué es:** 218: 7B0:04 1081, 7B0:04 1A80, 7B0:04 1A91, 7B0:04 1A92, 7B0:04 1A93, 7B0:04 1A94, 7B0:04 1A95, 7B0:04 1A96, 7B0:04 1A97, 7B0:04 1A98, 7B0:04 210B, 7B0:04 2126, 7B0:04 2127, 7B0:04 212A, 7B0:04 212B, 7B0:04 212D, 7B0:04 2133, 7B0:04 2134, 7B0:04 2135, 7B0:04 2136, 7B0:04 2139, 7B0:04 213C, 7B0:04 213E, 7B0:04 2182, 7B0:04 2190 y más.
+- **Con km:** 7B0:85 2121 (confirmado), 7B0:85 2132 (a probar), 7B0:85 2138 (a probar), 7B0:85 2139 (a probar), 8110F1 210C (a probar), mensaje 603 de la red (confirmado en parte).
 - **Mensajes que se oyen:** 27. Se sabe qué dicen 17.
 <!-- hasta acá -->

@@ -48,7 +48,7 @@ La app solo lee. No borra errores ni modifica el auto.
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
 | Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
 
-En la carpeta `docs/` está el documento de traspaso.
+En la carpeta `docs/` está el documento de traspaso. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
 
 ## Créditos
 

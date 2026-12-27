@@ -1,4 +1,50 @@
 ﻿a_quien	contesta	pregunta	que_es	estado	cuantos	autos
+6A8	688	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6A8	688	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	2182	número de serie (no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	2193			1	peugeot-208-2016-1.5-nafta
+6A8	688	219A	número de serie (no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	21A0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A2			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A3			1	peugeot-208-2016-1.5-nafta
+6A8	688	21B0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C2			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C3			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C4			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C5			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C6			1	peugeot-208-2016-1.5-nafta
+6A8	688	21D1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6AD	68D	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	2182	fecha de fabricación y número de serie (el número no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	218F			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21A0			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21B2			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21BF			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21D3			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21DF			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21F0			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21F1			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FC			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FD			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FF			1	peugeot-208-2016-1.5-nafta
+6B5	695	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6B5	695	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6B5	695	2182	fecha de fabricación y número de serie (el número no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6B5	695	218F			1	peugeot-208-2016-1.5-nafta
+6B5	695	2190			1	peugeot-208-2016-1.5-nafta
+6B5	695	2191			1	peugeot-208-2016-1.5-nafta
+6B5	695	2192			1	peugeot-208-2016-1.5-nafta
+6B5	695	21A0			1	peugeot-208-2016-1.5-nafta
+6B5	695	21A3			1	peugeot-208-2016-1.5-nafta
+6B5	695	21C0			1	peugeot-208-2016-1.5-nafta
+6B5	695	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+7B0:04	7C0	1081			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	1800FF00	B1015 luz de patente (había una lamparita quemada) · U1726 no habla con el airbag · B1005 tensión de batería	confirmado en parte	1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	1A80			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	1A91			1	fiat-palio-2017-1.4-nafta
@@ -14,6 +60,7 @@
 7B0:04	7C0	2123	configuración del auto: es idéntica a la que guarda el tablero	a probar	1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	2126			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	2127			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2128	número de serie (no se guarda)	a probar	1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	212A			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	212B			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	212D			1	fiat-palio-2017-1.4-nafta
@@ -39,6 +86,7 @@
 7B0:04	7C0	21C2			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	21C3			1	fiat-palio-2017-1.4-nafta
 7B0:04	7C0	21C7			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1081			1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	1800FF00	sus errores	confirmado (norma)	1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	1A80			1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	1A91			1	fiat-palio-2017-1.4-nafta
@@ -71,7 +119,7 @@
 7B0:85	7C3	2133	nafta: 20. No se sabe si son litros o porcentaje	a probar	1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	2134			1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	2138	velocidad promedio del viaje: 21,6 km/h	a probar	1	fiat-palio-2017-1.4-nafta
-7B0:85	7C3	2139			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2139	con signo: -15.594 con 156.666 km y -15.623 con 156.695. Bajó lo mismo que anduvo el auto. Puede ser lo que falta para el service	a probar	1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	213B			1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	213C			1	fiat-palio-2017-1.4-nafta
 7B0:85	7C3	213D			1	fiat-palio-2017-1.4-nafta
@@ -102,10 +150,10 @@
 8110F1	10	2126			1	fiat-palio-2017-1.4-nafta
 8110F1	10	2127			1	fiat-palio-2017-1.4-nafta
 8110F1	10	2128			1	fiat-palio-2017-1.4-nafta
-8110F1	10	2130			1	fiat-palio-2017-1.4-nafta
-8110F1	10	2131			1	fiat-palio-2017-1.4-nafta
-8110F1	10	2132			1	fiat-palio-2017-1.4-nafta
-8110F1	10	2133			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2130	vueltas del motor, por 4 (dio igual que 010C en dos momentos)	a probar	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2131	presión del múltiple, en mbar (como 010B, apagado y en marcha)	confirmado	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2132	temperatura del aire que entra, más 40 (como 010F)	confirmado	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2133	temperatura del motor, más 40 (como 0105, apagado y en marcha)	confirmado	1	fiat-palio-2017-1.4-nafta
 8110F1	10	2134			1	fiat-palio-2017-1.4-nafta
 8110F1	10	2135			1	fiat-palio-2017-1.4-nafta
 8110F1	10	2136			1	fiat-palio-2017-1.4-nafta

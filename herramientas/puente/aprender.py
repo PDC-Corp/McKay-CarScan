@@ -35,6 +35,13 @@ def controlar(ruta,texto):
         for h in re.findall(r'(?<![0-9A-F])(?:[0-9A-F]{2}){17,}(?![0-9A-F])',l):
             if tapar(h)!=h: raise SystemExit(f'NO SE GUARDÓ {ruta}: hay un chasis entero adentro de una respuesta')
 
+# ---------- Los números de serie: tampoco ----------
+# Cada pieza tiene el suyo: es tan de ese auto como el chasis. Cuántos pares se dejan (lo demás va en 00) y qué es
+SERIES={('7B0:04','2128'):(2,'número de serie (no se guarda)'),('6AD','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6B5','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6A8','2182'):(4,'número de serie (no se guarda)'),('6A8','219A'):(2,'número de serie (no se guarda)')}
+def sin_serie(a,p,h):
+    if p in('22F18C','22F18D','1A8C'): return h[:len(p)]+'00'*(len(h)//2-len(p)//2)
+    x=SERIES.get((a,p)); return h if not x or not h else h[:x[0]*2]+'00'*(len(h)//2-x[0])
+
 # ---------- Lecturas de la app ----------
 def hexa(s): s=s.replace(' ',''); return bytes.fromhex(s) if s and len(s)%2==0 and re.fullmatch('[0-9A-Fa-f]+',s) else None
 def mensajes(texto,p):
@@ -162,6 +169,8 @@ def que_es(familia,a,p):
     if p[:4]=='1902' or re.fullmatch('180[0-3]FF00|17FF00',p): return 'sus errores','confirmado (norma)'
     k=KMS.get((familia,a,p)) or (a=='motor' and next((v for (f,_,q),v in KMS.items() if f==familia and q==p and v=='motor'),None))
     if k: return f'km ({k}), según la tabla de la app','a probar'
+    if familia=='psa' and p in('81','82') : return {'81':'saludo','82':'despedida'}[p],'confirmado'
+    if familia=='psa' and p in('2180','21FE') and a in('6A8','6A9','6AD','6B5'): return {'2180':'número de pieza','21FE':'número de programa, con su fecha'}[p],'a probar'
     if s=='22' and p[2:] in CONOCIDOS: return CONOCIDOS[p[2:]],'confirmado (norma)'
     return '',''
 
@@ -179,13 +188,16 @@ def juntar(dir_,familia,lecturas):
     for fecha,preg,esc,que in lecturas:
         vistas={}
         for a,c,p,como,resp,nota in preg:
-            k=(a,c,p)
+            c=c.split(':')[0]; k=(a,c,p); resp=sin_serie(a,p,resp)      # «7C0:F1» y «7C0» son la misma
             if como in('nada','mal'):
                 if any(q[0]==a and q[2]==p and P[q]['como'][:2] in('si','no') for q in P): continue
             else: P.pop((a,'',p),None) if c else None
             x=P.get(k)
             if x is None: q,e=que_es(familia,a,p); x=P[k]=dict(a_quien=a,contesta=c,pregunta=p,como=como,respuesta=resp,que_es=q,estado=e,distintas='0',primera=fecha,ultima=fecha)
-            if FUERZA.get(como.split()[0],0)>=FUERZA.get(x['como'].split()[0],0): x['como']=como; x['respuesta']=resp or x['respuesta']
+            if como=='si' and (a,p) in SERIES: x['que_es'],x['estado']=SERIES[(a,p)][1],'a probar'
+            # Lo que cada una da en su idioma cambia en marcha: del mismo día queda lo primero, que es con el motor apagado
+            quieta=como=='si' and x['como']=='si' and x['respuesta'] and p[:2] in('21','22') and x['ultima']==fecha
+            if not quieta and FUERZA.get(como.split()[0],0)>=FUERZA.get(x['como'].split()[0],0): x['como']=como; x['respuesta']=resp or x['respuesta']
             if como=='si': vistas.setdefault(k,set()).add(resp)
             x['primera']=min(filter(None,[x['primera'],fecha]),default=''); x['ultima']=max(x['ultima'],fecha)
             if nota and 'km' not in x['que_es'].lower(): x['que_es']=(x['que_es']+' · ' if x['que_es'] else '')+nota; x['estado']='a probar'
@@ -233,7 +245,7 @@ def todo(base):
         resumen(d); auto=os.path.basename(d)
         for x in leer_tsv(os.path.join(d,'preguntas.tsv'),PREG):
             # Lo de la norma es igual en todos: acá va lo propio de cada marca
-            if x['como']!='si' or x['pregunta'][:2] in('01','02','03','06','07','09','0A'): continue
+            if x['como']!='si' or x['pregunta'][:2] in('01','02','03','06','07','09','0A','81','82'): continue
             y=T.setdefault((x['a_quien'],x['pregunta'],x['que_es']),dict(a_quien=x['a_quien'],contesta=x['contesta'],pregunta=x['pregunta'],que_es=x['que_es'],estado=x['estado'],autos=[])); y['autos'].append(auto)
     f=[dict(y,cuantos=len(set(y['autos'])),autos=', '.join(sorted(set(y['autos'])))) for _,y in sorted(T.items())]
     guardar(os.path.join(base,'todo.tsv'),tsv(['a_quien','contesta','pregunta','que_es','estado','cuantos','autos'],f)); return len(f)
@@ -254,6 +266,7 @@ def probar():
     for x in(V,'algo '+V+' algo','62F190'+h):
         try: controlar('x',x); ver(False,'dejó pasar un chasis: '+x)
         except SystemExit: pass
+    ver(sin_serie('6AD','2182','61820109041513323835')=='61820109041513000000' and sin_serie('6A8','219A','619A56')=='619A00' and sin_serie('6A8','2180','618098')=='618098','los números de serie')
     controlar('x','936CLYFZ0G0000000\t62F190'+''.join('%02X'%ord(c) for c in '936CLYFZ0G0000000'))
     t='# McKay CarScan 0.20.0 · respuestas a 001.txt\n# empezó | 2026-12-26 10:00:00\nA | motor\n? | 010C | si | 7E8 | 410C0BB8 | Vueltas\nA | 7A0 | 7A8 | x\n? | 22D301 | si | 7A8 | 62D30101557C | PUEDEN SER LOS KM: 87420 (bytes 1 a 3, al derecho)\n? | 22D302 | no 31 |  |  | no tiene\nR | 22D300-22D3FF | se preguntaron 256 | 1 contestó | 255 no tiene ese dato (31) | 0 sin respuesta | \nL | 500 | 412 | 40 | 8 | 1800000000000000 | 1800000000000001 | 2 | 0000000000000001 | \n= | 500 | 412 | Freno de mano | Puesto | confirmado\n'
     a=os.path.join(d,'r.txt'); open(a,'w',encoding='utf-8-sig').write(t); dd=os.path.join(d,'autos','prueba'); juntar(dd,'psa',[leer(a)]); juntar(dd,'psa',[leer(a)])
