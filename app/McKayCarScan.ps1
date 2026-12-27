@@ -77,7 +77,7 @@ foreach ($k in $Letras.Keys) { $xaml = $xaml.Replace("{{$k}}", [Security.Securit
 $xaml = $xaml.Replace('{{MOTOR}}', [McKayCarScan.Sesion].Assembly.GetName().Name)
 [McKayCarScan.Paleta]::Letra = New-Object System.Windows.Media.FontFamily $Letras.LETRA; [McKayCarScan.Paleta]::Titulo = New-Object System.Windows.Media.FontFamily $Letras.LETRAT
 foreach ($k in $Pal.Keys) { $xaml = $xaml.Replace("{{$k}}", $Pal[$k]) }
-[McKayCarScan.Carteles]::Limitar()      # si no, un cartel de ayuda abierto puede frenar los relojes (ver Ventana.cs)
+[McKayCarScan.CartelesDeAyuda]::Limitar()      # si no, un cartel de ayuda abierto puede frenar los relojes (ver Ventana.cs)
 $Win = [Windows.Markup.XamlReader]::Parse($xaml)
 $ui = @{}
 foreach ($m in [regex]::Matches($xaml, 'x:Name="([^"]+)"')) { $n = $m.Groups[1].Value; if (-not $ui.ContainsKey($n)) { $ui[$n] = $Win.FindName($n) } }

@@ -15,7 +15,7 @@ namespace McKayCarScan
     // En Windows nuevo (.NET 4.8.1) los carteles de ayuda duran «para siempre»: 2.147.483.647 ms. Ese número se pasa de largo en la cuenta de los relojes de WPF:
     // si se abre un cartel con otro reloj atrasado, se paran todos, y la pantalla queda en «Leyendo» aunque la lectura haya terminado. Con medio minuto no pasa.
     // Va una sola vez, antes de armar la ventana
-    public static class Carteles
+    public static class CartelesDeAyuda
     {
         public const int Duran = 30000; static bool ya;
         public static void Limitar() { if (ya) return; ya = true; ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(Duran)); }
