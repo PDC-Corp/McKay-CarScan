@@ -94,13 +94,14 @@ Test-Que ($malos.Count -eq 0) "Con la charla de Claude al costado tampoco $($mal
 Write-Host '--- Tocar cualquier cosa en cualquier orden'
 [McKayCarScan.Historial]::IncluirVirtuales = $true
 $Error.Clear(); $total = 0
-Invoke-Clic $ui.btnDesconectar; Wait-Ui 200; $total += Invoke-Azar 170 $Largo; Stop-Todo
-foreach ($id in 'fallas', 'usada', 'viejo') { Connect-Virtual $id; $total += Invoke-Azar 170 $Largo; Stop-Todo }
+$reloj = [Diagnostics.Stopwatch]::StartNew(); function Write-Va([string]$Que) { Write-Host "  $Que`: van $total toques, $([int]$reloj.Elapsed.TotalSeconds) s" }
+Invoke-Clic $ui.btnDesconectar; Wait-Ui 200; $total += Invoke-Azar 170 $Largo; Stop-Todo; Write-Va 'sin auto'
+foreach ($id in 'fallas', 'usada', 'viejo') { Connect-Virtual $id; $total += Invoke-Azar 170 $Largo; Stop-Todo; Write-Va $id }
 # Con un Claude que pregunta sin parar mientras se toca cualquier cosa: nadie se queda sin su turno
 Connect-Virtual 'fiesta'; Show-Claude; $script:ClN = 0; $pedidos = '? 010C 0105', 'decir Hola', "a 720 728`r`n? 22F190", 'preguntar ¿Anda? | Sí | No', 'repetir 20 0.1 010D', 'pedir puerta', '? 04', 'cerrar'
 $claude = New-Object System.Windows.Threading.DispatcherTimer; $claude.Interval = [TimeSpan]::FromMilliseconds(1300)
 $claude.Add_Tick({ if ($Ses.Claude.Abierta) { $script:ClN++; try { [IO.File]::WriteAllText((Join-Path $CarpetaPuente "pedidos\azar$($script:ClN).txt"), $pedidos[$script:ClN % $pedidos.Count]) } catch { } } }); $claude.Start()
-$total += Invoke-Azar 170 $Largo; $claude.Stop(); Stop-Todo; $ses0 = $Ses.Claude.Estado.Respuestas
+$total += Invoke-Azar 170 $Largo; $claude.Stop(); Write-Va 'con Claude'; Stop-Todo; $ses0 = $Ses.Claude.Estado.Respuestas
 Connect-Virtual 'fiesta'; Test-Que ($script:Revision -and $script:Revision.Auto.Titulo -like 'Ford Fiesta*') "Después de $($script:ClN) pedidos de Claude en el medio, la app lee igual"; Hide-Claude
 # Un lectura guardada, que contesta distinto que un auto
 Show-Pagina 'navInicio'; $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $reg; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $total += Invoke-Azar 120 $Largo; Stop-Todo
