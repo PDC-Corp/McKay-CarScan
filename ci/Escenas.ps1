@@ -18,6 +18,23 @@ function Step([string]$Que, [scriptblock]$Hacer) { try { & $Hacer } catch { Writ
 $cuales = if ($env:CARSCAN_ESCENAS) { $env:CARSCAN_ESCENAS -split ',' } else { @('todo') }
 function Va([string]$x) { $cuales -contains 'todo' -or $cuales -contains $x }
 Set-Tam 1240 760
+Step 'arrancar' {
+    # «Ya lo arranqué», muchas veces seguidas: si una se queda esperando, dice en qué estaba
+    $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $Reloj.Add_Tick({ $script:tics++ }); $ui.pgRevisar.Add_LayoutUpdated({ $script:acomodos++ }); [System.Windows.Media.CompositionTarget]::add_Rendering({ $script:cuadros++ })
+    $trabadas = 0
+    foreach ($v in 1..40) {
+        Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $de = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
+        [void](Invoke-Revision '' ''); Show-Seccion 'cdMotorInforme'; Wait-Ui 300; Invoke-Clic $ui.btnTira; Wait-Tarea 10; $av.Ecus[0].Pids[0x0C] = $de
+        $script:tics = 0; $script:cuadros = 0; $script:acomodos = 0; $r = [Diagnostics.Stopwatch]::StartNew(); Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 8
+        $t = $script:Tarea; $x = "$($r.ElapsedMilliseconds) ms, reloj $($script:tics), cuadros $($script:cuadros), acomodos $($script:acomodos)"
+        if ($t) {
+            $trabadas++; Write-Host "  TRABADA $v : $x · terminada $($t.T.Terminada) · paso «$($t.T.Paso)» $($t.T.Porcentaje) · reloj prendido $($Reloj.IsEnabled) · error «$($t.T.Error)» · $($Error.Count) errores: $(@($Error | Select-Object -First 3 | ForEach-Object { $_.Exception.Message }) -join ' / ')"
+            Save-Captura "z-trabada-$v"
+            Wait-Tarea 5; Write-Host "    5 segundos más: tarea $([bool]$script:Tarea), reloj $($script:tics)"; Show-Pagina 'navInicio'; Wait-Tarea 5; Write-Host "    en Inicio: tarea $([bool]$script:Tarea), reloj $($script:tics)"
+        } elseif ($v -le 3 -or $r.ElapsedMilliseconds -gt 3000) { Write-Host "  bien $v : $x" }
+    }
+    Write-Host "  «Ya lo arranqué»: $trabadas trabadas de 40"
+}
 Step 'entrada' {
     Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
     [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Write-Host "  Andando sola tardó $($r.ElapsedMilliseconds) ms"
