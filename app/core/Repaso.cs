@@ -81,7 +81,7 @@ namespace McKayCarScan
             foreach (var id in ids.Split(','))
             {
                 var p = q == null ? null : q.Paso(id); total++; if (p == null) continue;
-                if (p.Estado == "encurso") ahora = true; else if (p.Estado == "fallo") mal++; else if (p.Estado != "pendiente") listos++;
+                if (p.Estado == "encurso" && !(id == "conexion" && q.Paso("chasis").Estado != "pendiente")) ahora = true; else if (p.Estado == "fallo") mal++; else if (p.Estado != "pendiente") listos++;
             }
             return listos + mal == total ? (mal == total ? "mal" : "listo") : ahora || listos + mal > 0 ? "ahora" : "falta";
         }
@@ -154,8 +154,8 @@ namespace McKayCarScan
             if (p != null && p.HayImagen) { c.Imagen = p.Imagen; c.Partes = p.Partes; c.EnPantalla = p.EnPantalla; } else c.Imagen = t.Bien.Imagen;
             t.Cosas.Add(c);
         }
-        // A igual importancia, el orden en que vinieron: List.Sort no lo respeta
-        static void Ordenar(List<Cosa> l) { var o = new List<Cosa>(); for (int n = 3; n >= 0; n--) foreach (var c in l) if (Peso(c.Nivel) == n) o.Add(c); l.Clear(); l.AddRange(o); }
+        // A igual importancia, primero los códigos y después el orden en que vinieron: List.Sort no lo respeta
+        static void Ordenar(List<Cosa> l) { var o = new List<Cosa>(); for (int n = 3; n >= 0; n--) foreach (bool cod in new[] { true, false }) foreach (var c in l) if (Peso(c.Nivel) == n && c.Codigo.Length > 0 == cod) o.Add(c); l.Clear(); l.AddRange(o); }
 
         void Kilometros(Revision rv)
         {

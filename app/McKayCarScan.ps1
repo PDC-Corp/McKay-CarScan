@@ -102,7 +102,7 @@ Set-Logo 'apagado'
 $RelojFaros = New-Object System.Windows.Threading.DispatcherTimer; $RelojFaros.Interval = [TimeSpan]::FromMilliseconds(700)
 $RelojFaros.Add_Tick({ $RelojFaros.Stop(); $script:LogoActual = ''; Update-Logo })
 $Win.Add_ContentRendered({ $RelojFaros.Start() })
-$ui.imgAjustes.Source = Get-Logo 'blanco'; $Win.Resources['LogoVacio'] = Get-Logo 'blanco'; $ui.imgLeyendo.Source = Get-Logo 'celeste'
+$ui.imgAjustes.Source = Get-Logo 'blanco'; $Win.Resources['LogoVacio'] = Get-Logo 'blanco'
 # Si se ancla a la barra de tareas, que abra «McKay CarScan.exe» y no PowerShell
 $ExeApp = Join-Path $AppDir 'McKay CarScan.exe'
 $Win.Add_SourceInitialized({ if (Test-Path $ExeApp) { [void][McKayCarScan.BarraDeTareas]::Poner((New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle, $ExeApp) } })
@@ -618,11 +618,11 @@ function Show-Lectura($q) {
     $ui.btnLecturaDetalle.Visibility = if ($q.Terminada) { 'Visible' } else { 'Collapsed' }
 }
 $ui.btnLecturaDetalle.Add_Click({ $script:LecturaAbierta = -not $script:LecturaAbierta; if ($script:LecturaActual) { Show-Lectura $script:LecturaActual } })
-# Mientras lee: el logo con los faros celestes y los pasos al lado. Apenas llega el chasis, se dice qué auto es
+# Mientras lee: el mismo auto del resultado, con la línea en lo que se está leyendo. Apenas llega el chasis, se dice qué auto es; antes, una silueta
 $script:LeyendoVin = ''
 function Show-Leyendo($q) {
     $vin = [string]$Ses.Obd.VinLeido
-    if ($ui.spLeyendo.Visibility -ne 'Visible') { $ui.spLeyendo.Visibility = 'Visible'; $script:LeyendoVin = '-'; Set-Orden 'leyendo' }
+    if ($script:OrdenActual -ne 'leyendo') { $script:LeyendoVin = '-'; Set-Orden 'leyendo' }
     if ($vin -ne $script:LeyendoVin) {
         $script:LeyendoVin = $vin
         $a = if ($vin.Length -eq 17) { [McKayCarScan.Modelos]::Reconocer($vin, '', [McKayCarScan.Vin]::Fabricante($vin), [McKayCarScan.Vin]::Anio($vin), '', 0) } else { New-Object McKayCarScan.AutoReconocido }
@@ -633,35 +633,28 @@ function Show-Leyendo($q) {
     }
     if ($ui.spInicioLee.Visibility -ne 'Visible') { $ui.spInicioLee.Visibility = 'Visible'; foreach ($x in 'spInicioTexto', 'spInicioAbajo') { $ui[$x].Visibility = 'Collapsed' }; $ui.pgInicio.ScrollToHome() }
     $ui.icInicioPasos.ItemsSource = $ui.icLectura.ItemsSource
-    Set-AnchoLeyendo
+    [void](Show-Escenario $(if ($script:GaLeyendo) { $script:GaLeyendo } else { [McKayCarScan.Imagenes]::SinModelo }) ([McKayCarScan.Repaso]::Leyendo($q)))
 }
-function Set-AnchoLeyendo {
-    $w = $ui.bxLectura.ActualWidth
-    if ($w -lt 50 -or $ui.spLeyendo.Visibility -ne 'Visible') { return }
-    $a = [Math]::Floor([Math]::Min($w * 0.52, 700))
-    $ui.colLeyendo.Width = New-Object System.Windows.GridLength $a
-    $ui.spLeyendo.Height = [Math]::Min(420, ($a - 34) * 0.70)
-}
-$ui.bxLectura.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-AnchoLeyendo } })
 function Hide-Leyendo {
-    $ui.spLeyendo.Visibility = 'Collapsed'; $ui.colLeyendo.Width = '0'; $script:GaLeyendo = ''
+    $script:GaLeyendo = ''
     $ui.spInicioLee.Visibility = 'Collapsed'; foreach ($x in 'spInicioTexto', 'spInicioAbajo') { $ui[$x].Visibility = 'Visible' }
     Set-Orden $(if ($script:Revision -or ($Ses.Ultima)) { 'resultado' } else { 'vacio' })
 }
 # El orden de la pantalla: leyendo, la lectura primero; con el resultado, el resultado primero y los datos para anotar después
 function Set-Orden([string]$Como) {
-    $o = switch ($Como) { 'leyendo' { 'spRevTitulo', 'bxLectura', 'spRevPaso', 'cdDatos', 'spResultado', 'spVisual' } 'resultado' { 'spResultado', 'spVisual', 'bxLectura', 'cdDatos', 'spRevPaso', 'spRevTitulo' } default { 'spRevTitulo', 'spResultado', 'cdDatos', 'spRevPaso', 'bxLectura', 'spVisual', 'ccRevisa' } }
+    $o = switch ($Como) { 'leyendo' { 'spLeyendoTitulo', 'spRevPaso', 'ccAuto', 'cdDatos' } 'resultado' { 'spResultado', 'ccAuto', 'spInforme', 'spVisual', 'bxLectura', 'cdDatos', 'spRevPaso' } default { 'spRevTitulo', 'ccAuto', 'spRevPaso', 'bxLectura', 'cdDatos' } }
     if ($script:OrdenActual -eq $Como) { return }
     $script:OrdenActual = $Como
     $foco = [System.Windows.Input.Keyboard]::FocusedElement     # si justo está escribiendo la patente, no se le corta
     $ui.spRevisar.Children.Clear()
     foreach ($n in $o) { [void]$ui.spRevisar.Children.Add($ui[$n]) }
     $ui.spRevTitulo.Visibility = if ($Como -eq 'vacio') { 'Visible' } else { 'Collapsed' }
-    $ui.spLeyendoTitulo.Visibility = if ($Como -eq 'leyendo') { 'Visible' } else { 'Collapsed' }; $ui.bdLectura.Visibility = if ($Como -eq 'leyendo') { 'Collapsed' } else { 'Visible' }
-    $ui.bxLectura.Margin = if ($Como -eq 'leyendo') { '0' } else { '0,20,0,0' }; $ui.spRevPaso.Margin = if ($Como -eq 'leyendo') { '0,18,0,4' } else { '0' }
+    $ui.spLeyendoTitulo.Visibility = if ($Como -eq 'leyendo') { 'Visible' } else { 'Collapsed' }
+    $ui.spRevPaso.Margin = if ($Como -eq 'leyendo') { '0,14,0,0' } elseif ($Como -eq 'vacio') { '0,16,0,0' } else { '0' }
+    if ($Como -eq 'vacio') { [void](Show-Escenario ([McKayCarScan.Imagenes]::SinModelo) ([McKayCarScan.Repaso]::Antes())) }; Set-AltoEscenario
     if ($foco -is [System.Windows.Controls.TextBox] -and $foco.Name -in 'txtPatente', 'txtKm', 'txtNotas') { $ui.spRevisar.UpdateLayout(); [void]$foco.Focus() }
 }
-$script:OrdenActual = 'vacio'
+$script:OrdenActual = ''
 # Al terminar: si salió todo bien queda cerrado; si algo falló, abierto
 function Complete-Lectura($q) { $script:LecturaActual = $q; $script:LecturaAbierta = -not $q -or $q.Nivel -ne 'ok'; Show-Lectura $q }
 
@@ -686,16 +679,17 @@ function Show-Resultado($rv) {
     $ui.spResultado.Visibility = 'Visible'
     $ui.txtResIco.Text = $nv.Icono; $ui.txtResIco.Foreground = New-Pincel $nv.Tinta
     # «Tiene problemas: revisalo con un mecánico antes de comprar»: lo primero va grande y el consejo, abajo
-    $p = $rv.ResultadoTexto.Split([string[]]@(': '), 2, 'None')
+    $p = $rv.ResultadoTexto.Split([string[]]@(': '), 2, 'None'); $script:Repaso = [McKayCarScan.Repaso]::De($rv)
+    # Cuántas cosas hay para mirar o, si no coinciden, los km. Si faltó leer algo importante, eso va primero
+    if ($script:Repaso.Titulo -and -not $rv.RegistroIncompleto -and -not $rv.FaltaLeer.Count) { $p = @($script:Repaso.Titulo, $(if ($p.Count -gt 1) { $p[1] } else { 'preguntá o revisá cada una antes de comprar' })) }
     $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 20) { 640 } else { 400 }      # un título largo se queda con todo el renglón
-    $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }
+    $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }; if ($script:Repaso.Tambien -and $p[0] -eq $script:Repaso.Titulo) { $ui.txtResQue.Text += " $($script:Repaso.Tambien)" }
     $ui.txtResSin.Text = (@($rv.SinRevisarTexto, $(if ($rv.SinCopiar) { "Al copiarlo faltó preguntar $(if ($rv.SinCopiar -eq 1) { 'una cosa' } else { "$($rv.SinCopiar) cosas" }): de eso no se sabe nada." })) | Where-Object { $_ }) -join ' '; $ui.bxResSin.Visibility = if ($ui.txtResSin.Text) { 'Visible' } else { 'Collapsed' }
     $auto = @($(if ($rv.Auto.Reconocido) { $rv.Auto.Titulo } else { "$($rv.Marca) $($rv.AnioModelo)".Trim() }), $rv.Patente) | Where-Object { $_ }
     $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'LECTURA DE AUTO VIRTUAL' } elseif ($rv.EsCopia) { 'AUTO VIRTUAL, COPIADO' } else { 'LECTURA GUARDADA' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
     $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm').Replace(' ', [string][char]160)) -join ' · '
     if ($ui.txtResSub.Text.Length -gt 64) { $ui.cbResultado.Minimo = 640 }
     $ui.icCuadros.ItemsSource = Get-Cuadros $rv
-    $script:VerFoto = [bool]$ui.tabVerFoto.IsChecked
     # Primero lo que hay que mirar; lo que está bien queda junto, atrás de un botón
     $malos = @($rv.Hallazgos | Where-Object { $_.Nivel -ne 'ok' -and -not ($_.Nivel -eq 'info' -and $_.Titulo -eq $rv.Km.Titulo) }); $bien = @($rv.Hallazgos | Where-Object { $_.Nivel -eq 'ok' })
     $ui.txtHallazgos.Text = if ($rv.Resultado -eq 'ok') { if ($malos.Count) { 'Sin problemas en lo que se pudo leer' } else { 'Está todo bien' } } else { 'Qué se encontró' }
@@ -756,8 +750,6 @@ function Start-SumarMotor {
 $ui.btnSumarMotor.Add_Click({ Start-SumarMotor })
 $ui.btnAirbagInf.Add_Click({ $ui.btnAirbag.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) })
 $ui.btnKmInfAnotar.Add_Click({ $ui.cdDatos.BringIntoView(); [void]$ui.txtKm.Focus() })
-$script:VerFoto = $false
-foreach ($n in 'tabVerFoto', 'tabVerDentro') { $ui[$n].Add_Checked({ $script:VerFoto = [bool]$ui.tabVerFoto.IsChecked; if ($script:Revision) { Show-Forma $script:Revision } }) }
 # --- Kilómetros y computadoras ---------------------------------------------------------------------------------
 function Show-Km($rv) {
     $k = if ($rv) { $rv.Km } else { $null }
@@ -920,18 +912,18 @@ function Start-Aprender {
 $ui.btnAprender.Add_Click({ Start-Aprender })
 $ui.btnAprenderNo.Add_Click({ if (-not $script:Tarea) { $script:AprPaso = 0; $ui.txtAprenderPaso.Visibility = 'Collapsed'; Show-Aprender } })
 $ui.cbAprender.Add_SelectionChanged({ if ($script:AprPaso -eq 3) { $script:AprPaso = 0 }; $ui.txtAprenderPaso.Visibility = 'Collapsed'; Show-Aprender })
-# El alto del auto según el ancho, y lo que cambia con la ventana angosta: ahí no entran los carteles y van abajo, en una fila
-function Set-Diseno {
-    $w = $ui.gdAuto.ActualWidth
-    if ($w -lt 50) { return }
-    $ui.ccAuto.Height = [Math]::Max(230, [Math]::Min(640, $w * $(if ($w -lt 620) { 0.5 } else { 0.4 })))
-    # Si no entran los carteles, van abajo
-    $v = $ui.ccAuto.Content; $ui.icZonas.Visibility = if ($w -lt 620 -or ($v -is [McKayCarScan.Vista] -and $v.Carteles -and -not $v.Cabe($w, $ui.ccAuto.Height))) { 'Visible' } else { 'Collapsed' }
+# El auto con sus tarjetas: es siempre el mismo dibujo, así se ve pasar de «falta leer» al resultado
+$script:Escenario = New-Object McKayCarScan.Escenario; $script:Escenario.add_Revisar({ $ui.btnRevisar.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) })
+function Show-Escenario([string]$Id, $Repaso) { $si = $script:Escenario.Poner($Id, $Repaso); if ($si -and -not [object]::ReferenceEquals($ui.ccAuto.Content, $script:Escenario)) { $ui.ccAuto.Content = $script:Escenario }; $si }
+# Que entre entero en la ventana, con lo que tiene arriba
+function Set-AltoEscenario {
+    $h = $ui.pgRevisar.ViewportHeight; if ($h -lt 50) { return }
+    $arriba = switch ($script:OrdenActual) { 'resultado' { $ui.spResultado.ActualHeight } 'leyendo' { $ui.spLeyendoTitulo.ActualHeight + $ui.spRevPaso.ActualHeight + 14 } default { $ui.spRevTitulo.ActualHeight + 18 } }
+    $script:Escenario.PonerAlto([Math]::Max(430, [Math]::Min(800, $h - $arriba - 26 - 16 - 20)))
 }
-$ui.gdAuto.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-Diseno } })
-$ui.ccRevisa.Content = [McKayCarScan.AutoPorDentro]::Revisa('sedan-corolla'); if ($ui.ccRevisa.Content) { $ui.ccRevisa.Content.Angosto = 470 }
-$ui.ccRevisa.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { $ui.ccRevisa.Height = [Math]::Max(220, [Math]::Min(560, $e.NewSize.Width * 0.38)) } })
-# Resumen visual: dibujo del auto con zonas, tablero, mezcla, las piezas que fallan y mapa de computadoras
+$script:OrdenActual = ''; Set-Orden 'vacio'
+foreach ($x in 'pgRevisar', 'spResultado', 'spLeyendoTitulo', 'spRevTitulo') { $ui[$x].Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { Set-AltoEscenario } }) }
+# Resumen visual: tablero, mezcla y las piezas que fallan
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
 # Imagen del auto: la del modelo reconocido o, si no está, una silueta de la misma forma. Nunca la de otro auto
 function Get-Forma($rv) { [McKayCarScan.Imagenes]::De($rv.Auto, (Get-Carroceria $rv)) }
@@ -951,16 +943,14 @@ function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [s
 }
 function Show-Forma($rv) {
     $id = Get-Forma $rv
-    $v = [McKayCarScan.AutoPorDentro]::Resultado($id, $rv, $script:VerFoto, 1)
-    if (-not $v) { $v = [McKayCarScan.Dibujos]::Auto($id, [McKayCarScan.Resumen]::Zonas($rv)) }      # sin la imagen: queda el plano
-    $ui.ccAuto.Content = $v; Set-Diseno
+    if (-not (Show-Escenario $id $script:Repaso)) { $ui.ccAuto.Content = [McKayCarScan.Dibujos]::Auto($id, [McKayCarScan.Resumen]::Zonas($rv)) }      # sin la imagen: queda el plano
     $im = [McKayCarScan.Imagenes]::Buscar($id)
     $anio = 0; if (-not [int]::TryParse([string]$rv.Auto.Anio, [ref]$anio)) { $anio = $rv.Auto.AnioImagen }
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q -and $q.Nivel -ne 'ok') { 'Visible' } else { 'Collapsed' }      # si es ese modelo, no hace falta decirlo otra vez
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.txtCualEsIco.Foreground = New-Pincel $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
     # Si arriba ya dice que es una silueta, no se repite
-    $ui.txtImagenDe.Text = $(if ($q -and $q.Texto -like '*es una silueta*') { '' } elseif ([McKayCarScan.Imagenes]::EsSilueta($id)) { 'Es una silueta. ' } elseif ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer queda apagado.'
+    $ui.txtImagenDe.Text = $(if ($q -and $q.Texto -like '*es una silueta*') { '' } elseif ([McKayCarScan.Imagenes]::EsSilueta($id)) { 'Es una silueta. ' } elseif ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer va en gris. La línea marca la zona, no el punto exacto.'
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {
@@ -1207,45 +1197,20 @@ function Show-Visual($rv) {
     Show-Modelo $rv
     $script:CampanasAbierto = $false; $script:FamaAutoAbierto = $false
     Show-Avisos $rv
-    $zonas = [McKayCarScan.Resumen]::Zonas($rv)
     Show-Forma $rv
-    $orden = @{ problema = 0; atencion = 1; ok = 2; info = 3 }
-    $ui.icZonas.ItemsSource = @(foreach ($z in ($zonas | Sort-Object { $orden[$_.Nivel] })) {
-        $n = Get-Nivel $z.Nivel
-        $estado = switch ($z.Nivel) { 'problema' { 'problema' } 'atencion' { 'revisar' } 'ok' { 'bien' } default { if ($z.SinChequear) { 'sin chequear' } else { 'no se lee' } } }
-        [pscustomobject]@{ Nombre = "$($z.Nombre): $estado"; Detalle = $z.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta }
-    })
     $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
     $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($rv.MezclaB1, $rv.MezclaPorque)
     Show-Piezas $rv
 }
 
 
-# La imagen del informe se arma aparte, siempre del mismo tamaño, sin depender de la ventana
+# La imagen del informe es el mismo dibujo, sin el panel. Se arma aparte, siempre del mismo tamaño, sin depender de la ventana
 function Get-ImagenInforme($rv) {
-    $v = [McKayCarScan.AutoPorDentro]::Resultado((Get-Forma $rv), $rv, $false, 1.4)
-    if (-not $v) { $v = [McKayCarScan.Dibujos]::Auto((Get-Forma $rv), [McKayCarScan.Resumen]::Zonas($rv), 1.35) }
-    # El auto se queda con el lugar que sobra en la hoja. Se dibuja más grande para que la letra salga nítida al imprimir
-    $alto = [McKayCarScan.Informe]::AltoAuto($rv); if ($v -is [McKayCarScan.Vista] -and $alto -lt 400) { $v.Abreviar($(if ($alto -lt 280) { 1 } else { 2 }), $alto -lt 330) }
-    $borde = if ($alto -lt 280) { 9 } else { 18 }      # con poco alto, menos borde: así el auto no queda chico
-    $v.Width = 1000 - 2 * $borde; $v.Height = $alto - 2 * $borde
-    $v.Measure((New-Object System.Windows.Size($v.Width, $v.Height))); $v.Arrange((New-Object System.Windows.Rect(0, 0, $v.Width, $v.Height)))
+    $id = Get-Forma $rv; $alto = [McKayCarScan.Informe]::AltoAuto($rv); $borde = if ($alto -lt 300) { 10 } else { 18 }
+    $v = New-Object McKayCarScan.Escenario; $v.SinPanel = $true; $v.Quieto = $true; $v.Letra = 1.12; $v.AltoMaximo = $alto - 2 * $borde
+    if (-not $v.Poner($id, $script:Repaso)) { $v = [McKayCarScan.Dibujos]::Auto($id, [McKayCarScan.Resumen]::Zonas($rv), 1.35); $v.Height = $alto - 2 * $borde }
+    $v.Width = 1000 - 2 * $borde; $v.Measure((New-Object System.Windows.Size($v.Width, [double]::PositiveInfinity))); $v.Arrange((New-Object System.Windows.Rect(0, 0, $v.Width, $v.DesiredSize.Height)))
     ConvertTo-Png64 $v 1.7 $borde
-}
-# Las piezas que avisó, para el informe: hasta dos, las más graves primero. Todas del mismo tamaño
-function Get-PiezasInforme($rv) {
-    $l = @([McKayCarScan.Piezas]::Ver($rv) | Where-Object { $_.Nivel -ne 'ok' -and $_.HayImagen })
-    $png = @(); $nombre = @()
-    foreach ($p in $l) {
-        if ($png.Count -ge 2) { break }
-        $d = [McKayCarScan.Dibujos]::Pieza($p, 1.3)
-        if (-not $d) { continue }
-        $b = New-Object System.Windows.Controls.Border; $b.Background = New-Pincel $Pal.SUR; $b.Padding = 6; $b.Width = 420; $b.Height = 320; $b.Child = $d
-        $b.Measure((New-Object System.Windows.Size(420, 320))); $b.Arrange((New-Object System.Windows.Rect(0, 0, 420, 320)))
-        $x = ConvertTo-Png64 $b 1.5
-        if ($x) { $png += $x; $nombre += [McKayCarScan.AutoPorDentro]::NombreDe($p) }
-    }
-    [pscustomobject]@{ Png = [string[]]$png; Nombres = [string[]]$nombre; Faltan = [Math]::Max(0, $l.Count - $png.Count) }
 }
 # Muestra una revisión en todas las pantallas y le pone la imagen al informe
 function Show-Revision($rv) {
@@ -1264,9 +1229,9 @@ function Show-Revision($rv) {
     Update-BotonesRevision
     Update-Logo
     if ($nuevo) { Reset-Alturas }
-    # En el informe van el auto con sus puntos y, chicas, las piezas que avisó. Va al final: si el archivo está trabado, las pantallas ya quedaron bien
+    # Va al final: si el archivo está trabado, las pantallas ya quedaron bien
     $png = Get-ImagenInforme $rv
-    if ($png) { $pz = Get-PiezasInforme $rv; [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png, $pz.Png, $pz.Nombres, $pz.Faltan) }
+    if ($png) { [McKayCarScan.Historial]::AgregarImagen($Ses.UltimoInforme, $png) }
 }
 # Con otro auto, cada pantalla arranca desde arriba
 function Reset-Alturas { foreach ($x in 'pgInicio', 'pgRevisar', 'pgKm', 'pgCompu', 'pgOir', 'pgPuente', 'pgInfo', 'svVivo', 'svDetalle') { $ui[$x].ScrollToHome() } }
@@ -1342,6 +1307,7 @@ function Start-Revision {
     $d = Get-DatosNuevos
     Clear-Auto     # lo que se ve es siempre de esta lectura, no de la anterior
     $script:LecturaAbierta = $true; Show-Lectura $null
+    if ($ui.navInicio.IsChecked) { Show-Pagina 'navRevisar' }      # se lee en la misma pantalla donde después queda el resultado
     $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)

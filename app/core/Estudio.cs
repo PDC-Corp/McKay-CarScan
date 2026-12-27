@@ -18,6 +18,8 @@ namespace McKayCarScan
         public const int Renglones = 60;
         public Rect Cuerpo = new Rect(0, 0, 1, 1);
         public double[] Izq = new double[Renglones], Der = new double[Renglones];     // fracción del ancho; sin nada en ese renglón: 2 y -1
+        public double[] Abajo = new double[Renglones];                                // hasta dónde baja, de izquierda a derecha: fracción del alto
+        public double Fondo(double x) { return Abajo[Math.Max(0, Math.Min(Renglones - 1, (int)(x * Renglones)))]; }
 
         // Lo más a la izquierda (o a la derecha) que llega el dibujo entre dos alturas (en fracción del alto)
         public double Borde(double y0, double y1, bool izquierda)
@@ -71,6 +73,15 @@ namespace McKayCarScan
             }
             return Hacer(c.PixelWidth, c.PixelHeight, p);
         }
+
+        // La misma foto, un poco más clara: sobre el negro, un auto gris se pierde
+        public static BitmapSource Aclarar(BitmapSource s, double cuanto)
+        {
+            if (s.Format != PixelFormats.Pbgra32) return s; int[] p = Puntos(s);
+            for (int i = 0; i < p.Length; i++) { int v = p[i], a = v >> 24 & 255; if (a == 0) continue; p[i] = (a << 24) | (Math.Min(a, (int)((v >> 16 & 255) * cuanto)) << 16) | (Math.Min(a, (int)((v >> 8 & 255) * cuanto)) << 8) | Math.Min(a, (int)((v & 255) * cuanto)); }
+            return Hacer(s.PixelWidth, s.PixelHeight, p);
+        }
+        public static BitmapSource Recortar(BitmapSource s, Int32Rect r) { var p = new int[r.Width * r.Height]; s.CopyPixels(r, p, r.Width * 4, 0); return Hacer(r.Width, r.Height, p); }
 
         // El auto por dentro: solo las líneas. null si ese auto no lo tiene
         public static BitmapSource Dentro(string jpg)
@@ -139,6 +150,7 @@ namespace McKayCarScan
                 int k = y * Contorno.Renglones / h; double l = (double)a / w, r = (double)(b + 1) / w, v = (double)y / h;
                 c.Izq[k] = Math.Min(c.Izq[k], l); c.Der[k] = Math.Max(c.Der[k], r);
                 x0 = Math.Min(x0, l); x1 = Math.Max(x1, r); y0 = Math.Min(y0, v); y1 = Math.Max(y1, v + 1.0 / h);
+                for (int x = a; x <= b; x++) if ((p[f + x] >> 24 & 255) >= minimo) c.Abajo[x * Contorno.Renglones / w] = v + 1.0 / h;
             }
             if (x1 > x0 && y1 > y0) c.Cuerpo = new Rect(x0, y0, x1 - x0, y1 - y0);
             return c;

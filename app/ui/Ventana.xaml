@@ -605,12 +605,6 @@
                 <DockPanel x:Name="bxResSin" Margin="0,7,0,0" HorizontalAlignment="Left"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" FontSize="15" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,8,0"/><TextBlock x:Name="txtResSin" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap"/></DockPanel>
               </StackPanel>
               <WrapPanel x:Name="wpResBotones" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
-                <Border Background="{{SRF}}" CornerRadius="6" Padding="4" Height="36" Margin="0,0,10,8">
-                  <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="tabVerFoto" Style="{StaticResource Seg}" GroupName="ver" Content="Foto"/>
-                    <RadioButton x:Name="tabVerDentro" Style="{StaticResource Seg}" GroupName="ver" IsChecked="True" Content="Por dentro"/>
-                  </StackPanel>
-                </Border>
                 <Button x:Name="btnPdf" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE749;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="Guardar PDF" VerticalAlignment="Center"/></StackPanel>
                 </Button>
@@ -627,21 +621,12 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="168" Aire="18" Maximo="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               </ItemsControl>
             </ContentControl>
-            <Grid x:Name="gdAuto" Margin="0,12,0,0">
-              <ContentControl x:Name="ccAuto" Height="420" Focusable="False"/>
-            </Grid>
-            <!-- Con la ventana angosta no hay lugar para los carteles: van acá -->
-            <ItemsControl x:Name="icZonas" Margin="0,8,0,0" Focusable="False">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel Orientation="Horizontal" Margin="0,0,18,6" Background="Transparent" ToolTip="{Binding Detalle}">
-                    <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" Margin="0,1,7,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Nombre}" FontSize="14" Foreground="{{INK2}}"/>
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+          </StackPanel>
+
+          <!-- El auto, una tarjeta por parte y la línea que las une (ver Escenario.cs). Es el mismo antes de leer, mientras lee y con el resultado -->
+          <ContentControl x:Name="ccAuto" Focusable="False" Margin="0,16,0,0"/>
+
+          <StackPanel x:Name="spInforme" Visibility="{Binding Visibility, ElementName=spResultado}">
             <c:Cabecera Minimo="330" Margin="0,10,0,0">
               <StackPanel>
                 <TextBlock x:Name="txtModelo" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -802,18 +787,20 @@
             </StackPanel>
           </ContentControl>
 
-          <!-- Cómo va la lectura: mientras lee queda abajo del logo; después, abajo de los datos -->
+          <!-- Mientras lee: qué auto es -->
+          <StackPanel x:Name="spLeyendoTitulo" Visibility="Collapsed">
+            <TextBlock x:Name="txtLeyendoAuto" Style="{StaticResource H1}" FontSize="36" LineHeight="41" Text="Leyendo el auto"/>
+            <TextBlock Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Suele tardar menos de un minuto. No apagues el contacto."/>
+          </StackPanel>
+
+          <!-- Cómo va la lectura: mientras lee queda abajo del título; después, abajo de los datos -->
           <StackPanel x:Name="spRevPaso">
             <TextBlock x:Name="txtRevPaso" Style="{StaticResource Mute}"/>
             <ProgressBar x:Name="pbRev" Margin="0,9,0,0" Maximum="100" Visibility="Collapsed"/>
           </StackPanel>
 
-          <!-- La lectura: mientras lee, el logo con los faros celestes y los pasos; después, qué tan confiable fue -->
+          <!-- La lectura, al terminar: qué tan confiable fue -->
           <StackPanel x:Name="bxLectura" Margin="0,18,0,0" Visibility="Collapsed">
-            <StackPanel x:Name="spLeyendoTitulo" Visibility="Collapsed" Margin="0,0,0,6">
-              <TextBlock x:Name="txtLeyendoAuto" Style="{StaticResource H1}" FontSize="36" LineHeight="41" Text="Leyendo el auto"/>
-              <TextBlock Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Suele tardar menos de un minuto. No apagues el contacto."/>
-            </StackPanel>
             <Border x:Name="bdLectura" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,18,0,0">
               <DockPanel>
                 <Button x:Name="btnLecturaDetalle" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver el detalle" VerticalAlignment="Top"/>
@@ -824,25 +811,18 @@
                 </StackPanel>
               </DockPanel>
             </Border>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition x:Name="colLeyendo" Width="0"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Grid x:Name="spLeyendo" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,34,0">
-                <Ellipse Margin="-10,-24,-10,-24"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#123040" Offset="0"/><GradientStop Color="#091820" Offset="0.5"/><GradientStop Color="#0005080B" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
-                <Image x:Name="imgLeyendo" Stretch="Uniform" Margin="26,18" RenderOptions.BitmapScalingMode="HighQuality"/>
-              </Grid>
-              <ItemsControl x:Name="icLectura" Grid.Column="1" Margin="0,12,0,0" Focusable="False" VerticalAlignment="Center">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border BorderBrush="{{LINE2}}" BorderThickness="0,1,0,0" Padding="0,7">
-                      <DockPanel>
-                        <TextBlock Style="{StaticResource Ico}" Text="{Binding Icono}" Foreground="{Binding Tinta}" FontSize="16" Width="28" VerticalAlignment="Top" Margin="0,2,0,0"/>
-                        <TextBlock TextWrapping="Wrap"><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding Letra, Mode=OneWay}"/><Run Text="{Binding Detalle, Mode=OneWay}" Foreground="{{MUTE}}"/></TextBlock>
-                      </DockPanel>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </Grid>
+            <ItemsControl x:Name="icLectura" Margin="0,12,0,0" Focusable="False" VerticalAlignment="Center">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{{LINE2}}" BorderThickness="0,1,0,0" Padding="0,7">
+                    <DockPanel>
+                      <TextBlock Style="{StaticResource Ico}" Text="{Binding Icono}" Foreground="{Binding Tinta}" FontSize="16" Width="28" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                      <TextBlock TextWrapping="Wrap"><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{Binding Letra, Mode=OneWay}"/><Run Text="{Binding Detalle, Mode=OneWay}" Foreground="{{MUTE}}"/></TextBlock>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock x:Name="txtLecturaHacer" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,10,0,0"/>
           </StackPanel>
 
@@ -929,8 +909,6 @@
               </StackPanel>
             </ContentControl>
           </StackPanel>
-          <!-- Antes de leer un auto: qué va a mirar -->
-          <ContentControl x:Name="ccRevisa" Height="330" Focusable="False" Margin="0,24,0,0"/>
         </StackPanel>
       </ScrollViewer>
 
