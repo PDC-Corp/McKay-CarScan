@@ -3363,7 +3363,9 @@ try {
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navAutos'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     Test-Que ($ms -lt 1500) "La pantalla Autos aparece en $ms milésimas"
     for ($i = 0; $i -lt 200 -and $script:CartasFaltan.Count; $i++) { Wait-Ui 60 }; Wait-Ui 500
-    $sinFoto = @(foreach ($x in $ui.icAutos.ItemsSource) { if (-not [McKayCarScan.Imagenes]::Miniatura($x.Id) -or -not [McKayCarScan.Imagenes]::DentroChica($x.Id)) { $x.Id } })
+    # Las fotos de relleno de las pruebas no traen las líneas: con esas se ve la foto y nada más
+    $conLineas = [bool]@(Get-ChildItem (Join-Path $AppDir 'datos\autos-ci') -Filter '*-d.jpg' -ErrorAction SilentlyContinue | Select-Object -First 1).Count; function Test-Lineas($Id) { $conLineas -or [McKayCarScan.Imagenes]::Buscar($Id).Archivo -notlike '*\autos-ci\*' }
+    $sinFoto = @(foreach ($x in $ui.icAutos.ItemsSource) { if (-not [McKayCarScan.Imagenes]::Miniatura($x.Id) -or ((Test-Lineas $x.Id) -and -not [McKayCarScan.Imagenes]::DentroChica($x.Id))) { $x.Id } })
     Test-Que ($sinFoto.Count -eq 0) "En la galería están todas las imágenes, la foto y el holograma $($sinFoto -join ', ')"
     # Además de estar, se tienen que dibujar: se miran los píxeles de las primeras tarjetas
     $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap(500, 200, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
@@ -3384,7 +3386,7 @@ try {
     Test-Que ($ui.svAuto.Visibility -eq 'Visible' -and $ui.txtAutoTitulo.Text -eq 'Toyota Hilux' -and $ui.avAuto.Auto -eq $gh[0].Id -and -not $ui.avAuto.Encima -and $ui.txtAutoMotores.Text -match 'cilindros') "Al tocar uno se abre: $($ui.txtAutoPie.Text) · $($ui.txtAutoMotores.Text -replace "`n", ' / ')"
     Save-Captura '20c-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Wait-Ui 700; Test-Que ($ui.avAuto.Barrido -eq 1) 'Y se ve el holograma'; Save-Captura '20d-auto-holograma'
     Invoke-Clic $ui.btnAutoSigue; Test-Que ($script:AutoGrande -eq $gh[1].Id) 'Pasa al siguiente'
-    $malA = @(foreach ($x in [McKayCarScan.Imagenes]::Todas) { Show-AutoGrande $x.Id; if ($ui.avAuto.Auto -ne $x.Id -or -not [McKayCarScan.Imagenes]::Dentro($x.Id) -or -not $ui.txtAutoMotores.Text) { $x.Id } }); Test-Que ($malA.Count -eq 0) "Todos los autos tienen su holograma $($malA -join ', ')"
+    $malA = @(foreach ($x in [McKayCarScan.Imagenes]::Todas) { Show-AutoGrande $x.Id; if ($ui.avAuto.Auto -ne $x.Id -or ((Test-Lineas $x.Id) -and -not [McKayCarScan.Imagenes]::Dentro($x.Id)) -or -not $ui.txtAutoMotores.Text) { $x.Id } }); Test-Que ($malA.Count -eq 0) "Todos los autos tienen su holograma $($malA -join ', ')"
     $ui.tabAutoFoto.IsChecked = $true; Invoke-Clic $ui.btnAutoVolver; Test-Que ($ui.svAuto.Visibility -eq 'Collapsed' -and $ui.gdAutosLista.Visibility -eq 'Visible') 'Y vuelve a la grilla'
     $ui.tabArca.IsChecked = $true; Wait-Ui 700
     Test-Que ($ui.ccArca.Visibility -eq 'Visible' -and $ui.svFotos.Visibility -eq 'Collapsed' -and @($ui.dgArca.ItemsSource).Count -gt 50) "En el listado, «hilux»: $($ui.txtAutosSub.Text)"

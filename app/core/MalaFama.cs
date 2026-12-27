@@ -99,7 +99,8 @@ namespace McKayCarScan
                 if (mejor.Length == 0 || veces[id] > veces[mejor]) mejor = id;
             }
             if (mejor.Length > 0 && veces[mejor] * 3 >= x.Hasta - x.Desde + 1) return mejor;
-            x.OtrosAnios = mejor.Length == 0; string cerca = mejor.Length > 0 ? mejor : Imagenes.MasCercana(x.Marca, x.Modelo, (x.Desde + x.Hasta) / 2, x.Carroceria); return cerca.Length > 0 ? cerca : Imagenes.Silueta(x.Carroceria);
+            string cerca = mejor.Length > 0 ? mejor : Imagenes.MasCercana(x.Marca, x.Modelo, (x.Desde + x.Hasta) / 2, x.Carroceria);
+            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.Silueta(x.Carroceria);
         }
 
         public static AutoFama Buscar(string id) { return lista.Find(delegate(AutoFama x) { return x.Id == id; }); }
