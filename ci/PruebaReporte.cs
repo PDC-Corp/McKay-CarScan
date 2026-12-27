@@ -31,6 +31,13 @@ namespace McKayCarScan
                 Que(rv.EnMarcha && rv.Modulos.Count == mods && rv.Airbag != null && !double.IsNaN(rv.MezclaB1) && !double.IsNaN(rv.TensionApagado) && rv.SumoMotor > DateTime.MinValue && Reporte.FaltaMedir(rv) == "", "suma lo del motor prendido");
                 Que(Reporte.Motor(rv).Exists(delegate(Renglon f) { return f.Nombre == "Batería, antes de arrancar"; }) && Reporte.Motor(rv).Exists(delegate(Renglon f) { return f.Nombre == "Carga del alternador"; }), "la batería antes y después");
             }
+            // En la línea vieja, al arrancar hay que saludar de nuevo. El tablero y la carrocería, que se leyeron en contacto, quedan
+            a = AutoVirtual.Crear("palio"); a.DemoraMs = 0; a.Quieto = true; rpm = a.Ecus[0].Pids[0x0C]; a.Ecus[0].Pids[0x0C] = new byte[] { 0, 0 };
+            using (var o = new Obd(new CanalVirtual(a)))
+            {
+                o.Conectar(null); var rv = o.Revisar(null, "", ""); int m1 = rv.Modulos.FindAll(delegate(ModuloLeido m) { return m.Contesto; }).Count, k1 = rv.Kms.Count; if (!(Pids.Decodificar(0x0C, rpm, "").Valor > 300)) rpm = new byte[] { 0x0D, 0xAC };
+                a.Ecus[0].Pids[0x0C] = rpm; o.SumarMotor(rv, null); Que(rv.EnMarcha && m1 == 2 && rv.Modulos.FindAll(delegate(ModuloLeido m) { return m.Contesto; }).Count == 2 && rv.Kms.Count == k1 && k1 > 0 && !o.AdaptadorSucio, "Palio: suma lo del motor y no pierde el tablero (" + m1 + ", " + k1 + ")");
+            }
             // Con el motor en marcha el airbag no se toca
             Revision x = PruebaArranque.Leer("sano", -1, "", ""); Que(x.EnMarcha && x.Airbag == null && De(Reporte.Computadoras(x), "Airbag").Valor == "Falta leerlo", "en marcha no lee el airbag");
             x = PruebaArranque.Leer("fallas", -1, "", ""); var g = Grupo(x, "fallas");

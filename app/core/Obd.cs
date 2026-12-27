@@ -1297,12 +1297,13 @@ namespace McKayCarScan
         public void SumarMotor(Revision rv, Action<string, int> avisar)
         {
             if (avisar == null) avisar = delegate { };
-            AsegurarAdaptador(); var rep = elm.Canal as CanalRepetido; if (rep != null) rep.IrAlMotorPrendido();
+            var rep = elm.Canal as CanalRepetido; if (rep != null) rep.IrAlMotorPrendido(); else if (!elm.EsCan) AdaptadorSucio = true;      // en la línea vieja, el arranque suele cortar la charla: se saluda de nuevo
+            AsegurarAdaptador();
             var q = rv.Lectura; var antes = (Revision)rv.MemberwiseCopia(); elm.Pedidos = new List<PedidoHecho>();
             try
             {
                 avisar("Mirando si el motor está en marcha...", 5);
-                int si = 0, no = 0; for (int i = 0; i < 4 && si < 2 && no < 2; i++) { var r = LeerPidMotor(0x0C); if (r != null) { if (r.Valor > 300) si++; else no++; } }
+                int si = 0, no = 0; for (int i = 0; i < 4 && si < 2 && no < 2; i++) { var r = LeerPidMotor(0x0C); if (r != null) { if (r.Valor > 300) si++; else no++; } else if (rep == null) AdaptadorSucio = true; }
                 if (si < 2) throw new Exception(no > 0 ? SigueApagado : "No se pudo saber si el motor está en marcha. Probá de nuevo.");
                 avisar("Buscando si apareció alguna falla...", 20);
                 var mon = LeerMonitores(); var l = new List<CodigoLeido>(LeerCodigos("03", "Guardado")); l.AddRange(LeerCodigos("07", "Pendiente"));
