@@ -258,11 +258,21 @@ namespace McKayCarScan
             {
                 foreach (var c in Copias)
                 {
-                    Intercambio x; if (double.IsNaN(c.KmNumero) || !PlanCopia.Mejores(c.Cintas).TryGetValue("7C3:F1|2139", out x) || x.Caso != Caso.Contesto || x.Dato.Length != 2) continue;
-                    int v = (short)(x.Dato[0] * 256 + x.Dato[1]); var es = new CultureInfo("es-AR"); if (v == 0 || v == -1 || c.KmNumero + v <= 0) return "";
+                    Intercambio x; if (double.IsNaN(c.KmNumero) || !PlanCopia.Mejores(c.Cintas).TryGetValue("7C3:F1|2139", out x) || x.Caso != Caso.Contesto) continue;
+                    double v = Cuenta(x.Dato, c.KmNumero); var es = new CultureInfo("es-AR"); if (double.IsNaN(v)) return "";
                     return "El tablero guarda una cuenta que baja igual que los km. Puede ser la del service: " + (v < 0 ? "estaría vencido hace " + (-v).ToString("N0", es) + " km, desde los " + (c.KmNumero + v).ToString("N0", es) : "faltarían " + v.ToString("N0", es) + " km") + ". Falta confirmarlo.";
                 }
                 return "";
+            }
+        }
+        // Dos bytes con signo. NaN: vacía, o no puede ser una cuenta de km
+        public static double Cuenta(byte[] d, double km) { if (d == null || d.Length != 2) return double.NaN; int v = (short)(d[0] * 256 + d[1]); return v == 0 || v == -1 || (km > 0 && km + v <= 0) ? double.NaN : v; }
+        public double CuentaService
+        {
+            get
+            {
+                foreach (var c in Copias) { Intercambio x; if (double.IsNaN(c.KmNumero) || !PlanCopia.Mejores(c.Cintas).TryGetValue("7C3:F1|2139", out x) || x.Caso != Caso.Contesto) continue; return Cuenta(x.Dato, c.KmNumero); }
+                return double.NaN;
             }
         }
         public string FechasTexto { get { string t, n; AutosCopiados.MirarFechas(Compus, out t, out n); return t; } }
@@ -484,7 +494,7 @@ namespace McKayCarScan
         }
         static bool EsDe(Intercambio x, CompuCopiada c) { return c.Tipo == "motor" ? x.Contesta == "7E8" || x.Contesta == "10" || x.Contesta == "688" || x.Contesta == "18DAF110" : c.Contesta.Length > 0 && x.Contesta == c.Contesta; }
         // Los errores que hay en una respuesta de errores. null: no es de errores
-        static List<string> CodigosDe(Intercambio x)
+        internal static List<string> CodigosDe(Intercambio x)
         {
             byte[] d = x.Datos; string p = x.Pedido; int desde, paso; if (p == "03" || p == "07" || p == "0A") { desde = x.Linea == "K" || x.Linea == "J1850" ? 1 : 2; paso = 2; } else if (p == "1800FF00" || p == "17FF00") { desde = 2; paso = 3; } else if (p == "1902FF") { desde = 3; paso = 4; } else return null;
             var r = new List<string>(); for (int i = desde; i + paso <= d.Length; i += paso) if (d[i] != 0 || d[i + 1] != 0) { string k = Pids.Dtc(d[i], d[i + 1]); if (!r.Contains(k)) r.Add(k); } return r;

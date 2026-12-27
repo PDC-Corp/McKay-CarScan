@@ -142,6 +142,12 @@ namespace McKayCarScan
                 Sumar(f, "ecudocs", "uds");
                 return f;
             }
+            if (p[0] == "service")
+            {
+                f.Titulo = "Lo que falta para el service (2139 del tablero)"; f.Certeza = "dudoso";
+                f.Porque = "Se vio en un solo auto, un Fiat Palio de 2017: entre dos copias anduvo 29 km y esta cuenta bajó 29. Falta compararla con lo que muestra el tablero al poner el contacto.";
+                return f;
+            }
             if (p[0] == "kmfalla")
             {
                 bool vw = p.Length > 1 && p[1] == "vw";

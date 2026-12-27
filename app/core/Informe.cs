@@ -654,7 +654,9 @@ namespace McKayCarScan
                         if (b.Vin.Length == 17 && rv.Vin.Length == 17 && b.Vin.Substring(0, 10) == rv.Vin.Substring(0, 10)) { string tapado = rv.Vin; rv.Vin = b.Vin; foreach (var m in rv.Modulos) if (m.Vin == tapado) m.Vin = b.Vin; McKayCarScan.Obd.Reconocer(rv); Evaluador.Evaluar(rv); }
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
-                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
+                    // Una lectura que después siguió con el motor prendido: se ve como quedó
+                    var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
@@ -670,6 +672,22 @@ namespace McKayCarScan
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
+                    return rv;
+                }
+            });
+        }
+
+        // Ya se revisó en contacto y ahora el motor está en marcha: se mide lo que falta y se suma a la misma revisión
+        public Tarea SumarMotor()
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                ExigirAdaptador(); Energia.NoSuspender(); var rv = Ultima; if (rv == null) throw new Exception("Primero revisá el auto.");
+                lock (this)
+                {
+                    Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); });
+                    if (!Obd.EsRegistro) { Registrador.Nota("Se sumó lo del motor prendido: " + rv.Resultado); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro(); }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }
                     return rv;
                 }
             });

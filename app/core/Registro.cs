@@ -755,6 +755,14 @@ namespace McKayCarScan
 
         static string Limpio(string cmd) { return cmd.Replace(" ", "").Replace("\r", "").Replace("\n", "").ToUpperInvariant(); }
 
+        // Si después de la revisión se arrancó el motor, desde qué respuesta de cada pregunta es con el motor en marcha
+        Dictionary<string, int> marcha; bool enMarcha;
+        public bool HayMotorPrendido { get { return marcha != null; } }
+        public void IrAlMotorPrendido() { if (marcha == null || enMarcha) return; enMarcha = true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (n < k.Value.Count) van[k.Key] = marcha[k.Key] = Math.Max(n, k.Value.Count - 8); } }      // lo último que se midió: con el motor más caliente
+        // ¿Se preguntó esto con el motor en marcha? Fuera de esa parte no importa: siempre sí
+        public bool VioEnMarcha(string pedido) { if (!enMarcha) return true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (k.Key.EndsWith("|" + pedido, StringComparison.Ordinal) && k.Value.Count > n) return true; } return false; }
+        static bool Gira(string t) { var m = System.Text.RegularExpressions.Regex.Match(t, "41 ?0C ?([0-9A-F]{2}) ?([0-9A-F]{2})"); return m.Success && (Convert.ToInt32(m.Groups[1].Value, 16) * 256 + Convert.ToInt32(m.Groups[2].Value, 16)) / 4 > 300; }
+
         static void Sumar(Dictionary<string, List<Respuesta>> d, string k, Respuesta r)
         {
             List<Respuesta> l;
@@ -765,7 +773,7 @@ namespace McKayCarScan
         void Cargar(List<string> ls)
         {
             bool empezo = false;   // lo anterior al ATZ es la búsqueda del adaptador
-            string prot = "", cab = "", oye = "";
+            string prot = "", cab = "", oye = "", clave = ""; bool apagado = false;
             Respuesta r = null;
             foreach (var l in ls)
             {
@@ -783,10 +791,18 @@ namespace McKayCarScan
                     TieneModulos |= cab.Length > 0; TieneEscucha |= Chasis.EsEscucha(c);
                     c = Clave(c, cab, oye);
                     r = new Respuesta();
-                    Sumar(porEstado, prot + "|" + c, r);
+                    clave = prot + "|" + c; Sumar(porEstado, clave, r);
                     Sumar(porPedido, c, r);
                 }
-                else if (signo[0] == '<' && r != null) { r.Texto += texto; r.Termino |= signo == "<"; }   // una respuesta lenta puede venir en partes
+                else if (signo[0] == '<' && r != null)
+                {
+                    r.Texto += texto; r.Termino |= signo == "<";      // una respuesta lenta puede venir en partes
+                    if (marcha != null || !clave.EndsWith("|010C", StringComparison.Ordinal) || r.Texto.IndexOf("41", StringComparison.Ordinal) < 0) continue;
+                    // Se revisó con el motor apagado y después se lo arrancó
+                    if (!Gira(r.Texto)) { apagado = true; continue; }
+                    if (!Completo) { apagado = false; continue; } if (!apagado) continue;
+                    marcha = new Dictionary<string, int>(); foreach (var k in porEstado) marcha[k.Key] = k.Value.Count; marcha[clave]--;
+                }
             }
         }
 
@@ -798,7 +814,7 @@ namespace McKayCarScan
             Thread.Sleep(8);
             cabecera = Cabecera(c, cabecera); oido = Oido(c, oido);
             c = Clave(c, cabecera, oido);
-            if (c == "ATZ") { van.Clear(); protocolo = ""; }   // conexión nueva: se repite desde el principio
+            if (c == "ATZ") { van.Clear(); protocolo = ""; enMarcha = false; }   // conexión nueva: se repite desde el principio
             if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53" || c == "STP33") protocolo = c;
             string k = protocolo + "|" + c;
             List<Respuesta> l;
@@ -810,7 +826,8 @@ namespace McKayCarScan
             {
                 // Se acabó lo grabado: los datos en vivo vuelven a empezar y lo demás repite la última respuesta
                 bool enVivo = c.Length == 4 && c.StartsWith("01", StringComparison.Ordinal) && c != "0100";
-                n = enVivo ? n % l.Count : l.Count - 1;
+                int desde = 0; if (enMarcha) { marcha.TryGetValue(k, out desde); if (desde >= l.Count) desde = 0; }
+                n = enVivo ? desde + (n - desde) % (l.Count - desde) : l.Count - 1;
             }
             pendiente = l[n];
         }

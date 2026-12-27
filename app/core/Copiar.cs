@@ -169,7 +169,7 @@ namespace McKayCarScan
         // Lo que cambia con el motor en marcha, de lo que este motor da
         string EnMarcha()
         {
-            var l = new List<string>(); foreach (int x in new[] { 0x0C, 0x05, 0x04, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x06, 0x07, 0x14, 0x34, 0x2F, 0x42 }) if (x == 0x0C || Obd.Soporta(x)) l.Add("01" + x.ToString("X2")); return string.Join(" ", l.ToArray());
+            var l = new List<string>(); foreach (int x in new[] { 0x0C, 0x05, 0x03, 0x04, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x06, 0x07, 0x14, 0x34, 0x2F, 0x42 }) if (x == 0x0C || Obd.Soporta(x)) l.Add("01" + x.ToString("X2")); return string.Join(" ", l.ToArray());
         }
         static string Momentos(CopiaAuto c, Cinta va) { string m = c.Momentos; if (va != null) foreach (var x in va.Todo) if (x.Seg > 0) m = AutosCopiados.SumarMomento(m, x.Motor); return m; }
 
