@@ -445,7 +445,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Airbag solo (`LeerAirbagSolo`):** motor apagado, auto parado y dirección que no sea «dudoso» en `computadoras.tsv`. En Peugeot, Ford, Renault y Nissan sigue el botón.
   - **Menú:** `NavsMas` son las pantallas guardadas en «Más herramientas». `navCopiar` y `navAutos` comparten `pgAutos` (`Set-ModoAutos`). No se borró ninguna función.
   - **Palio:** al revisar también lee `2139` del tablero (la cuenta que puede ser la del service), siempre como «a probar».
-  - **La prueba completa pasó en Windows** (`ec8c8ec`, 27/12). Entregada en `.zip`; sin mergear ni publicar. **Falta verlo en un auto:** «Ya lo arranqué» se probó con autos simulados y con las copias del Palio y el 208.
+  - **La prueba completa pasó en Windows** (`e392f59`, 27/12). Entregada en `.zip`; sin mergear ni publicar. **Falta verlo en un auto:** «Ya lo arranqué» se probó con autos simulados y con las copias del Palio y el 208.
   - **El simulador (wine) a veces se cierra solo** al elegir en una lista de «Escuchar» (`X Error: BadMatch, RenderCreatePicture`): es del simulador, en Windows no pasa.
   - **Para decidir con el dueño:** si se sacan «Leer todo y guardar», «Prueba de manejo», «Escuchar al auto» y las pantallas sueltas de Kilómetros, Computadoras y Ficha, que ahora están repetidas en el informe.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
