@@ -141,18 +141,6 @@ namespace McKayCarScan
             if (File.Exists(destino)) File.Replace(nuevo, destino, null); else File.Move(nuevo, destino);
         }
 
-        public static string GuardarManejo(ResultadoManejo r)
-        {
-            string nombre = r.Fecha.ToString("yyyyMMdd-HHmmss") + "-manejo-" + Seguro(r.Patente.Length > 0 ? r.Patente : "auto") + ".html";
-            if (Aparte(r.EsSimulado)) return GuardarAparte(nombre, Informe.HtmlManejo(r));
-            Directory.CreateDirectory(Carpeta);
-            string ruta = Path.Combine(Carpeta, nombre);
-            File.WriteAllText(ruta, Informe.HtmlManejo(r), new UTF8Encoding(true));
-            string linea = string.Join("\t", new[] { r.Fecha.ToString("o"), Limpio(r.Patente), "", Limpio(r.Auto), "", r.Resultado, Limpio(r.ResultadoTexto), r.CodigosNuevos.Count.ToString(), nombre, r.EsRegistro ? (r.EsSimulado ? "3" : "2") : r.EsVirtual ? "1" : "0", "manejo" });
-            Agregar(linea);
-            return ruta;
-        }
-
         static string Seguro(string s)
         {
             var sb = new StringBuilder();
@@ -455,33 +443,6 @@ namespace McKayCarScan
         public const string BannerRegistro = "<div class=\"pru\">LECTURA GUARDADA: se repitió una grabación, el auto no estaba conectado. El final del número de chasis está tapado con ceros.</div>";
         public const string BannerRegistroVirtual = "<div class=\"pru\">LECTURA GUARDADA DE UN AUTO VIRTUAL: estos datos son simulados, no son de un auto real.</div>";
 
-        public static string HtmlManejo(ResultadoManejo r)
-        {
-            var ci = new CultureInfo("es-AR");
-            var sb = new StringBuilder();
-            sb.Append(Pagina("Prueba de manejo", "Prueba de manejo · " + r.Fecha.ToString("dd/MM/yyyy HH:mm"), ""));
-            string de = r.Auto + (r.Auto.Length > 0 && r.Patente.Length > 0 ? " · " : "") + r.Patente; sb.Append("<h1>Prueba de manejo</h1>").Append(de.Length > 0 ? "<div class=\"sub\">" + E(de) + "</div>" : "");
-            if (r.EsVirtual) sb.Append(r.EsRegistro ? (r.EsSimulado ? BannerRegistroVirtual : BannerRegistro) : BannerVirtual);
-            sb.Append(Veredicto(r.Resultado, r.ResultadoTexto)).Append("<div class=\"auto manejo\"><!--VISUAL--></div>");
-            // Lo demás (velocidad, vueltas, temperatura, batería) ya está en el gráfico de arriba
-            sb.Append("<h2>El recorrido</h2><table>");
-            Fila(sb, "Duración y distancia", r.Minutos.ToString("N1", ci) + " min, " + r.KmAprox.ToString("N1", ci) + " km aproximados (" + r.Muestras.ToString("N0", ci) + " lecturas)");
-            Fila(sb, "Corrección de nafta total, promedio", double.IsNaN(r.MezclaProm) ? "" : r.MezclaProm.ToString("+0.0;-0.0", ci) + " % (la aprendida más la del momento)");
-            sb.Append("</table><h2>Qué se encontró</h2>");
-            foreach (var h in r.Hallazgos)
-                sb.AppendFormat("<div class=\"h\"><b style=\"color:{0}\">{1}</b>{2}</div>", Color(h.Nivel), E(h.Titulo), E(h.Detalle));
-            if (r.Modo06.Count > 0)
-            {
-                // Los que dan mal, uno por uno; los que dan bien, contados
-                var mal = r.Modo06.FindAll(delegate(Prueba06 p) { return !p.SinHacer && (p.EsConteoFallas ? p.Valor > 0 : !p.Pasa); }); int bien = r.Modo06.FindAll(delegate(Prueba06 p) { return !p.SinHacer; }).Count - mal.Count;
-                var partes = new List<string>(); foreach (var p in mal) if (p.Detalle.Length > 0) partes.Add(p.Nombre + ": " + p.Detalle.Substring(0, 1).ToLower(ci) + p.Detalle.Substring(1));
-                if (bien > 0) partes.Add((mal.Count > 0 ? "los demás (" + bien + ")" : bien == 1 ? "1 prueba" : bien + " pruebas") + " dentro del límite");
-                sb.Append("<div class=\"h\"><b>Autochequeos detallados (modo 06)</b>").Append(E(string.Join(" · ", partes.ToArray()))).Append(".</div>");
-            }
-            sb.Append("<div class=\"pie\">Hecho con McKay CarScan. Lo que muestra es lo que la computadora del motor informa por OBD-II; no reemplaza la revisión de un mecánico.</div></div></body></html>");
-            return sb.ToString();
-        }
-
         static void Fila(StringBuilder sb, string a, string b)
         {
             if (string.IsNullOrEmpty(b)) return;
@@ -769,7 +730,7 @@ namespace McKayCarScan
         }
 
         // Se pasa a otro auto: no queda nada del anterior en memoria (su informe y su lectura ya están en el Historial)
-        public void OlvidarAuto() { Ultima = null; UltimoInforme = ""; UltimoInformeManejo = ""; Bateria = null; Completa = null; OlvidarEscucha(); Biblioteca = null; if (lecturaEnBiblioteca) { Registrador.Limpiar(); lecturaEnBiblioteca = false; } }
+        public void OlvidarAuto() { Ultima = null; UltimoInforme = ""; Bateria = null; Completa = null; OlvidarEscucha(); Biblioteca = null; if (lecturaEnBiblioteca) { Registrador.Limpiar(); lecturaEnBiblioteca = false; } }
 
         // La biblioteca: al lado de cada informe queda la lectura entera, para volver a verla sin el auto o mandarla
         public EntradaHistorial Biblioteca;      // la que se está volviendo a ver

@@ -43,7 +43,7 @@ namespace McKayCarScan
         public string Notas = "";
         public string Usa = "";          // lo dice la persona: Nafta, Nafta y GNC o Diésel
         public bool DeBiblioteca;        // se volvió a abrir desde el Historial: no se guarda de nuevo
-        public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar, prueba de manejo
+        public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar
         public string MotorAlLeer
         {
             get
