@@ -93,7 +93,7 @@ namespace McKayCarScan
             }
         }
         // Lo arma la ventana cuando cambia algo de la revisión
-        public string InformeParaClaude() { var rv = Ultima; return InformeClaude.De(rv, rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido), DondeEsta); }
+        public string InformeParaClaude() { var rv = Ultima; string d = DondeEsta; if (rv != null && !rv.DeBiblioteca && lecturaRuta.Length > 0 && File.Exists(lecturaRuta)) d += "\r\nTodo lo que contestó, renglón por renglón (con el final del chasis tapado): " + lecturaRuta; return InformeClaude.De(rv, rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido), d); }
 
         // Por qué no se le puede preguntar al auto. Vacío: se puede
         string SinAuto()
