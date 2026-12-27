@@ -4,8 +4,8 @@
 // SOLO LEE. Las preguntas pueden venir de afuera (las escribe Claude, o una persona), así que acá no se confía en nadie:
 // se controla cada una contra la lista de lo que se puede preguntar, antes de tocar el auto. Lo que no está en la lista no se manda.
 //   A la norma (a todas a la vez): 01, 02, 03, 06, 07, 09, 0A.
-//   A una computadora: leer un dato (22, 21), sus datos de fábrica (1A), sus errores (19 02) y el detalle de uno (19 04, 19 06).
-// No existe forma de pedir por acá que borre (04, 14), escriba (2E, 3B, 3D), mueva piezas (2F, 30, 31, 08), reinicie (11), abra sesiones (10, 27) ni mandarle comandos al adaptador.
+//   A una computadora: leer un dato (22, 21), sus datos de fábrica (1A), sus errores (19 02; en las viejas, 18 0x FF 00) y el detalle de uno (19 04, 19 06).
+// No existe forma de pedir por acá que borre (04, 14), escriba (2E, 3B, 3D), mueva piezas (2F, 30, 31, 08), reinicie (11), abra sesiones de taller (10, 27) ni mandarle comandos al adaptador.
 
 using System;
 using System.Collections.Generic;
@@ -21,8 +21,11 @@ namespace McKayCarScan
     public class OrdenPuente
     {
         public int Linea;
-        public string Tipo = "", Texto = "";       // motor, a, pregunta, rango, repetir, escuchar, ford2, voltaje, esperar, decir, listo, nota, app, direcciones, km
-        public string Pide = "", Contesta = "", Red = "";
+        public string Tipo = "", Texto = "";       // motor, a, pregunta, rango, repetir, escuchar, ford2, voltaje, esperar, decir, listo, preguntar, probar, paso, nota, app, direcciones, km
+        public string Pide = "", Contesta = "", Red = "", Dibujo = "";
+        public string[] Opciones = new string[0];  // entre qué puede elegir la persona
+        public int Paso, De;                       // en qué etapa va
+        public bool Sola;                          // empezar la charla hablándole a ella: en la línea vieja, y en las de Peugeot y Citroën que hablan el idioma más viejo
         public readonly List<string> Pedidos = new List<string>(), Ids = new List<string>();
         public int Veces = 1;
         public double Segundos, Km;
@@ -52,12 +55,17 @@ namespace McKayCarScan
         public static bool SePuede(string p) { return DeLaNorma(p) || LectorModulos.SoloLee(p); }
 
         static readonly Regex Corta = new Regex("^7[0-9A-F]{2}$"), Contesta11 = new Regex("^[67][0-9A-F]{2}$");
+        static readonly Regex Fiat50 = new Regex("^7B0:([0-9A-F]{2})$"), Contesta50 = new Regex("^7[CD][0-9A-F]:F1$");
+        // Las que se conocen de la red de 50 de Fiat, por programas de otros autos con la misma red. En el Palio falta verlas contestar
+        public static readonly string[][] De50 = { new[] { "7B0:85", "7C3:F1", "Tablero" }, new[] { "7B0:04", "7C0:F1", "Carrocería" } };
+        public static bool Es50(string pide) { return Fiat50.IsMatch(pide); }
         static readonly Regex Larga = new Regex("^(18DA|14DA)([0-9A-F]{2})F1$"), Bmw = new Regex("^6F1:([0-9A-F]{2})$"), Vieja = new Regex("^81([0-9A-F]{2})F1$");
 
         // Con qué número contesta, si no lo dicen. "": hay que decirlo
         public static string ConQueContesta(string pide)
         {
             foreach (var d in ModulosDb.Todas) if (d.Pide == pide) return d.Contesta;
+            foreach (var d in De50) if (d[0] == pide) return d[1];
             Match m = Larga.Match(pide); if (m.Success) return m.Groups[1].Value + "F1" + m.Groups[2].Value;
             m = Bmw.Match(pide); if (m.Success) return "6" + m.Groups[1].Value + ":F1";
             m = Vieja.Match(pide); if (m.Success) return m.Groups[1].Value;
@@ -70,6 +78,7 @@ namespace McKayCarScan
         {
             foreach (var d in ModulosDb.Todas) if (d.Pide == pide && d.Contesta == contesta) return "";
             foreach (var d in ModulosDb.Kms) if (d.Pide == pide && d.Contesta == contesta) return "";
+            if (Es50(pide)) return pide == "7B0:F1" ? "F1 somos nosotros" : Contesta50.IsMatch(contesta) ? "" : "no puede contestar con " + contesta;
             if (Corta.IsMatch(pide))
             {
                 if (pide == "7DF") return "7DF es para hablarles a todas: usá «a motor»";
@@ -80,6 +89,8 @@ namespace McKayCarScan
             return "a " + pide + " no se le puede hablar: no es un número de diagnóstico conocido";
         }
 
+        static string Corto(string s) { return s.Length > 300 ? s.Substring(0, 300) : s; }
+        static string Pasos() { var l = new List<string>(); foreach (var x in PasoAuto.Lista) l.Add(x.Id); return string.Join(", ", l.ToArray()); }
         static string SinTildes(string s) { return s.ToLowerInvariant().Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u'); }
 
         public static GuionPuente Leer(string texto)
@@ -135,8 +146,11 @@ namespace McKayCarScan
                     if (p.Length < 2) return "falta a quién";
                     string q = SinTildes(p[1]);
                     if (q == "motor" || q == "todas" || q == "todos") { o.Tipo = "motor"; deUna = false; return ""; }
-                    o.Tipo = "a"; o.Pide = p[1].ToUpperInvariant(); o.Contesta = p.Length > 2 && p[2][0] != '#' ? p[2].ToUpperInvariant() : ConQueContesta(o.Pide);
+                    o.Tipo = "a"; o.Pide = p[1].ToUpperInvariant(); int hay = p.Length; for (int k = 2; k < hay; k++) if (p[k][0] == '#') hay = k;
+                    if (hay > 2 && SinTildes(p[hay - 1]) == "sola") { o.Sola = true; hay--; }
+                    o.Contesta = hay > 2 ? p[2].ToUpperInvariant() : ConQueContesta(o.Pide);
                     if (o.Contesta.Length == 0) return "falta con qué número contesta";
+                    if (o.Sola && !Vieja.IsMatch(o.Pide) && !LectorModulos.EsKwp(o.Pide) && !LectorModulos.SeAbre(o.Pide)) return "«sola» es para la línea vieja (a 8110F1 sola), para el motor, la caja, los frenos y la dirección de Peugeot y Citroën (a 6B5 sola), y para el tablero y la carrocería de los Fiat (a 7B0:85 sola)";
                     deUna = true; return PorQueNo(o.Pide, o.Contesta);
                 case "rango":
                     if (p.Length != 3) return "va así: rango 22F100 22F1FF";
@@ -164,6 +178,9 @@ namespace McKayCarScan
                     if (p.Length == 2 && SinTildes(p[1]) == "ford2") { o.Tipo = "ford2"; deUna = true; return ""; }
                     return "solo se puede «linea ford2» (y se vuelve con «a motor»)";
                 case "voltaje": case "app": o.Tipo = cual; return "";
+                case "comparar":
+                    o.Tipo = cual; o.Veces = p.Length > 1 ? int.Parse(p[1], Inv) : 10; if (p.Length > 2 || o.Veces < 5 || o.Veces > 40) return "va así: comparar 10 (de 5 a 40 vueltas)";
+                    Pedidos += o.Veces * 16; return "";
                 case "terminar": if (SinTildes(resto) != "si no se oye") return "va así: terminar si no se oye"; o.Tipo = cual; return "";
                 case "direcciones":
                     o.Tipo = cual; o.Todas = p.Length > 1 && SinTildes(p[1]) == "todas"; Pedidos += o.Todas ? 256 : 20; return p.Length > 1 && !o.Todas ? "va «direcciones» o «direcciones todas»" : "";
@@ -173,7 +190,22 @@ namespace McKayCarScan
                 case "km":
                     if (p.Length != 2) return "falta el número de km";
                     o.Tipo = cual; o.Km = double.Parse(p[1].Replace(".", "").Replace(",", ""), Inv); return o.Km >= 1000 && o.Km < 1500000 ? "" : "tiene que ser el número que marca el tablero, desde 1.000";
-                case "decir": case "listo": case "nota": o.Tipo = cual; o.Texto = resto.Length > 300 ? resto.Substring(0, 300) : resto; return resto.Length == 0 ? "falta el texto" : "";
+                case "decir": case "listo": case "nota":
+                    o.Tipo = cual; o.Texto = Corto(resto); if (cual == "listo") { var pa = PasoAuto.DeTexto(resto); if (pa != null) o.Dibujo = pa.Id; }
+                    return resto.Length == 0 ? "falta el texto" : "";
+                case "pedir":
+                    var pp = p.Length > 1 ? PasoAuto.Por(PasoAuto.Llano(p[1])) : null; if (pp == null) return "va así: pedir puerta, o pedir puerta y el texto. Las que hay: " + Pasos();
+                    o.Tipo = "listo"; o.Dibujo = pp.Id; string dice = resto.Substring(p[1].Length).Trim(); o.Texto = dice.Length > 0 ? Corto(dice) : pp.Hacer; return "";
+                case "probar":
+                    var pr = p.Length > 1 ? PasoAuto.Por(PasoAuto.Llano(p[1])) : null; if (pr == null || pr.Soltar.Length == 0) return "va así: probar freno. Las que hay: " + Pasos();
+                    o.Tipo = "probar"; o.Dibujo = pr.Id; string que = resto.Substring(p[1].Length).Trim(); o.Texto = que.Length > 0 ? Corto(que) : pr.Hacer; return pr.Id == "otra" && que.Length == 0 ? "falta decir qué hay que hacer" : "";
+                case "preguntar":
+                    var ops = resto.Split('|'); if (ops[0].Trim().Length == 0) return "va así: preguntar ¿Se prendió alguna luz? | Sí | No";
+                    o.Tipo = cual; o.Texto = Corto(ops[0].Trim()); var li = new List<string>(); for (int k = 1; k < ops.Length; k++) { string op = ops[k].Trim(); if (op.Length > 0) li.Add(op.Length > 40 ? op.Substring(0, 40) : op); }
+                    if (li.Count > 6) return "hasta 6 respuestas para elegir"; o.Opciones = li.ToArray(); return "";
+                case "paso":
+                    var mp = Regex.Match(SinTildes(l), "^paso +([0-9]{1,2}) +de +([0-9]{1,2})\\b"); if (!mp.Success) return "va así: paso 2 de 5 Buscar los km";
+                    o.Tipo = cual; o.Paso = int.Parse(mp.Groups[1].Value, Inv); o.De = int.Parse(mp.Groups[2].Value, Inv); o.Texto = Corto(l.Substring(mp.Length).Trim(' ', ':', '·', '-')); return o.Paso >= 1 && o.Paso <= o.De ? o.Texto.Length > 0 ? "" : "falta el nombre de la etapa" : "ese número de etapa no puede ser";
                 case "fin": return "";
             }
             return "no entiendo ese renglón";
@@ -187,6 +219,14 @@ namespace McKayCarScan
         public static List<string> En(byte[] d, int desde, double km)
         {
             var r = new List<string>(); if (!(km >= 1000)) return r;
+            // En 20 bits, como los manda el tablero del Palio: dos bytes y medio, con otra cosa en la mitad que sobra
+            for (int i = desde; i + 3 <= d.Length; i++)
+            {
+                int a = (d[i] & 15) << 16 | d[i + 1] << 8 | d[i + 2], b = d[i] << 12 | d[i + 1] << 4 | d[i + 2] >> 4;
+                string lugar = " (bytes " + (i - desde + 1) + " a " + (i - desde + 3) + ", ";
+                if (d[i] >> 4 != 0 && Math.Abs(a - km) <= 5) r.Add("PUEDEN SER LOS KM: " + a + lugar + "los 20 bits de abajo)");
+                if ((d[i + 2] & 15) != 0 && Math.Abs(b - km) <= 5) r.Add("PUEDEN SER LOS KM: " + b + lugar + "los 20 bits de arriba)");
+            }
             for (int n = 4; n >= 2; n--)
                 for (int i = desde; i + n <= d.Length; i++)
                     for (int alReves = 0; alReves < 2; alReves++)
@@ -211,12 +251,38 @@ namespace McKayCarScan
     {
         readonly List<string> nuevos = new List<string>(); int total;
         public volatile string Haciendo = "", Dice = "", Pide = "", Carpeta = "", Corte = "";      // Pide: algo que tiene que hacer la persona, y avisar con «Listo»
+        public volatile string Dicho = "", Dibujo = "", Contesto = "", Etapa = "", Llave = "";                 // Dicho: lo último que dijo Claude sin pedir nada · Dibujo: el del paso · Contesto: lo que eligió · Llave: apagada, contacto o marcha
+        public volatile bool Sola, Soltar, Libre;   // Sola: la app se da cuenta sin que toque «Listo» · Soltar: el dibujo de dejar de hacerlo · Libre: la respuesta se escribe
+        public volatile int Paso, De;
+        public string[] Opciones = new string[0];
+        public DateTime Empezo = DateTime.UtcNow, Contestada = DateTime.MinValue;      // cuándo salió la última respuesta
+        public const int Tope = 30;                 // a los cuántos minutos conviene terminar
+        public int Van { get { return (int)(DateTime.UtcNow - Empezo).TotalMinutes; } }
+
+        readonly List<MensajePuente> charla = new List<MensajePuente>(); int sinLeer;
+        public volatile int Vuelta;                 // cambia cada vez que hay algo nuevo en la charla
+        public void Hablar(string quien, string texto)
+        {
+            texto = (texto ?? "").Trim(); if (texto.StartsWith("Claude:", StringComparison.OrdinalIgnoreCase)) texto = texto.Substring(7).Trim(); if (texto.Length == 0) return;
+            if (quien != "Vos") texto = char.ToUpper(texto[0], new CultureInfo("es-AR")) + texto.Substring(1);
+            lock (charla) { charla.Add(new MensajePuente { Quien = quien, Texto = texto, Hora = DateTime.Now }); if (charla.Count > 300) { charla.RemoveAt(0); if (sinLeer > 0) sinLeer--; } }
+            Vuelta++;
+        }
+        public MensajePuente[] Charla { get { lock (charla) return charla.ToArray(); } }
+        // Lo que escribió la persona y todavía no salió en ninguna respuesta
+        public List<MensajePuente> Escrito(bool yaLoLee)
+        {
+            var r = new List<MensajePuente>(); lock (charla) { for (int i = sinLeer; i < charla.Count; i++) if (charla[i].Quien == "Vos") r.Add(charla[i]); if (yaLoLee) sinLeer = charla.Count; }
+            return r;
+        }
+        public void Pedir(string texto, string dibujo, bool soltar, bool sola, string[] opciones) { Dibujo = dibujo ?? ""; Soltar = soltar; Sola = sola; Opciones = opciones ?? new string[0]; Libre = opciones != null && opciones.Length == 0; Contesto = ""; Dicho = ""; Pide = texto; Vuelta++; }
+        public void Contestar(string que) { Contesto = que; Pide = ""; Vuelta++; }
         public volatile int Hechas, Respuestas, Minutos;
         public volatile bool Trabajando, Prendido;
         public string Tension = "", Ultima = "";      // Ultima: el archivo con la última respuesta
         public void Anotar(string s) { lock (nuevos) { if (total++ < 200000) nuevos.Add(s); if (nuevos.Count > 3000) nuevos.RemoveRange(0, 1000); } }
         public string[] Nuevos() { lock (nuevos) { var r = nuevos.ToArray(); nuevos.Clear(); return r; } }
-        public void Listo() { Pide = ""; }
+        public void Listo() { Pide = ""; Vuelta++; }
 
         // Un renglón de la respuesta, dicho para una persona. "": no hace falta mostrarlo
         public static string Humano(string l)
@@ -234,6 +300,10 @@ namespace McKayCarScan
                 case "V": return "Batería: " + c(1) + " V" + (c(2).Length > 0 ? ", " + c(2) : "");
                 case "K": return "Busco " + c(1) + " km en todo lo que conteste";
                 case "N": return c(1).Length == 0 ? "" : char.ToUpper(c(1)[0], new CultureInfo("es-AR")) + c(1).Substring(1);
+                case "P": return "";
+                case "C": return "   " + c(1) + (c(2) == "confirmado" ? "" : " (a probar)");
+                case "M": return "   el mensaje " + c(1) + ", " + c(2) + ", se mueve igual que: " + c(3) + " (a probar)";
+                case "B": return "   cambió el mensaje " + c(2) + ", byte " + c(3) + ": " + c(4) + " → " + c(5);
                 case "X": return "No se pudo: " + string.Join(", ", p, 1, p.Length - 1);
             }
             return "";
@@ -292,7 +362,7 @@ namespace McKayCarScan
         public EscuchaLeida Escucha;                // lo último que se escuchó entero
         readonly HashSet<string> oidos = new HashSet<string>();      // números que usa el auto para hablar solo: a esos no se les pregunta
         public readonly List<string> Vins = new List<string>();
-        string pide = "", contesta = ""; bool adentro, ford2; double km;
+        string pide = "", contesta = ""; bool adentro, ford2, sola; double km;
         bool? enMarcha; double tension = double.NaN;
         DateTime miro = DateTime.MinValue; double apagado;
         public double Tension { get { return tension; } }
@@ -306,7 +376,8 @@ namespace McKayCarScan
         static string Hx(byte[] d) { return BitConverter.ToString(d).Replace("-", ""); }
         string Tapado(byte[] d) { return Hx(Chasis.TaparBytes(d, Vins)); }
         void R(string tipo, params string[] c) { var s = new StringBuilder(tipo); foreach (var x in c) s.Append(" | ").Append((x ?? "").Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ')); string l = s.ToString(); if (Escribir != null) Escribir(l); Estado.Anotar(l); }
-        void Ver(string s, int p) { Estado.Haciendo = s; if (Avisar != null) Avisar(s, p); }
+        void Ver(string s, int p) { iba = p; Estado.Haciendo = s; if (Avisar != null) Avisar(s, p); }
+        int iba;
         void VerCorte() { if (Cortar != null && Cortar()) throw new Cortado(); }
 
         // Antes de cada pedido y cada 15 segundos: que el auto esté parado y que la batería aguante
@@ -314,19 +385,53 @@ namespace McKayCarScan
         {
             VerCorte();
             double pasaron = (DateTime.UtcNow - miro).TotalSeconds;
-            if (!ya && pasaron < CadaCuanto) return;
+            // Hablándole al motor solo por la línea vieja, ir y volver lleva más de 10 segundos de silencio: con el motor apagado se mira cada un minuto
+            if (!ya && pasaron < (sola && adentro && !elm.EsCan && enMarcha == false ? Math.Max(60, CadaCuanto) : CadaCuanto)) return;
             bool estaba = adentro; if (estaba) Afuera();
-            bool sabe, anda = obd.SeMueve(out sabe);
+            bool sabe, anda = Moviendose(out sabe);
+            // Al apagar el motor es común girar la llave de más y que se corte todo. No se pierde nada: se espera a que vuelva el contacto
+            if (!anda && !sabe && EsperarContacto()) anda = Moviendose(out sabe);
             if (anda) throw new FrenoPuente("El auto se está moviendo. Pará y empezá de nuevo.");
             if (!sabe) throw new FrenoPuente("No se pudo saber si el auto está parado. Fijate que el contacto esté puesto y empezá de nuevo.");
-            var rpm = obd.LeerPidMotor(0x0C); bool? antes = enMarcha; enMarcha = rpm == null ? (bool?)null : rpm.Valor > 0;
+            var rpm = obd.LeerPidMotor(0x0C); bool? antes = enMarcha; enMarcha = rpm == null ? (bool?)null : rpm.Valor > 0; Estado.Llave = enMarcha == null ? "" : enMarcha == true ? "marcha" : "contacto";
             if (enMarcha == true) apagado = 0; else if (antes != true && miro != DateTime.MinValue) apagado += Math.Min(pasaron, 120);
             tension = obd.MedirBateria(); if (!double.IsNaN(tension)) Estado.Tension = tension.ToString("0.0", Ci) + " V";
             Estado.Minutos = (int)(apagado / 60); miro = DateTime.UtcNow;
             if (enMarcha != true && tension < Baja) throw new FrenoPuente("La batería está baja (" + tension.ToString("0.0", Ci) + " V). Se cortó para que el auto pueda arrancar: ponelo en marcha un rato.");
             if (apagado >= MinutosApagado * 60) throw new FrenoPuente("Van " + MinutosApagado + " minutos con el motor apagado. Se cortó para cuidar la batería: ponelo en marcha un rato y empezá de nuevo.");
-            if (estaba && !Adentro()) throw new FrenoPuente("El adaptador no contestó bien. Fijate que esté bien enchufado y empezá de nuevo.");
+            if (estaba && !Adentro()) throw new FrenoPuente(sinSaludo.Length > 0 && enMarcha == true ? "Se prendió el motor, y a esta computadora se le pregunta con el motor apagado. Apagalo, dejá el contacto puesto y empezá de nuevo." : sinSaludo.Length > 0 ? "La computadora dejó de contestar. Fijate que el contacto esté puesto y empezá de nuevo." : "El adaptador no contestó bien. Fijate que esté bien enchufado y empezá de nuevo.");
+            // Volver a la charla con el motor solo lleva 7 segundos de silencio (medido en el Palio): los 15 se cuentan desde que se puede preguntar
+            if (estaba && enMarcha == true) miro = DateTime.UtcNow;
         }
+        bool Moviendose(out bool sabe) { try { return obd.SeMueve(out sabe); } catch (AdaptadorMudo) { throw; } catch (Exception) { sabe = false; return false; } }
+
+        // Cómo está la llave: 1 en marcha, 0 contacto puesto, -1 el auto no contesta
+        int Llave()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                try
+                {
+                    if (i == 1) { if (elm.EsCan) break; elm.Comando("ATPC", 1000); }      // en la línea vieja, si se cortó el contacto hay que saludar de nuevo
+                    var r = obd.LeerPidMotor(0x0C); if (r != null) { Estado.Llave = r.Valor > 300 ? "marcha" : "contacto"; return r.Valor > 300 ? 1 : 0; }
+                }
+                catch (AdaptadorMudo) { throw; }
+                catch (Exception) { }
+            }
+            Estado.Llave = "apagada"; return -1;
+        }
+        // Falso: no volvió en 5 minutos
+        bool EsperarContacto()
+        {
+            if (Llave() >= 0) return true;
+            string p = Estado.Pide, d = Estado.Dibujo; bool s = Estado.Soltar, so = Estado.Sola; var o = Estado.Libre || Estado.Opciones.Length > 0 ? Estado.Opciones : null;
+            Estado.Hablar("App", "El auto dejó de contestar: parece que se cortó el contacto. Girá la llave hasta contacto, sin arrancar, y sigue solo.");
+            Estado.Pedir("Girá la llave hasta contacto, sin arrancar. La app sigue sola.", "contacto", false, true, null); Ver("Esperando que vuelva el contacto...", 0);
+            var hasta = DateTime.UtcNow.AddMinutes(5); bool volvio = false; int seguidas = 0;
+            while (!volvio && DateTime.UtcNow < hasta) { VerCorte(); seguidas = Llave() >= 0 ? seguidas + 1 : 0; volvio = seguidas >= 2; Dormir(0.6); }
+            Estado.Pedir(p, d, s, so, o); R("N", volvio ? "se cortó el contacto y volvió" : "se cortó el contacto y no volvió en 5 minutos"); return volvio;
+        }
+
         // Mientras espera otra pregunta no le habla al auto: solo mira la batería con el adaptador
         public void CuidarEsperando()
         {
@@ -337,14 +442,31 @@ namespace McKayCarScan
             if (apagado >= MinutosApagado * 60) throw new FrenoPuente("Van " + MinutosApagado + " minutos con el motor apagado. Se cortó para cuidar la batería: ponelo en marcha un rato y empezá de nuevo.");
         }
 
+        string sinSaludo = ""; readonly HashSet<string> dichas = new HashSet<string>();      // por qué no se la pudo saludar · de cuáles ya se anotó
         // Entra a la computadora elegida. Falso: no se pudo
         bool Adentro()
         {
             if (adentro) return true;
             if (ford2 && !lector.PasarASegundaLinea()) return false;
-            if (!lector.Entrar(pide, contesta)) { lector.Salir(); return false; }
+            if (GuionPuente.Es50(pide) && !lector.PasarALinea50()) { lector.Salir(); return false; }
+            bool abrir = sola && GuionPuente.Es50(pide);      // está en la red de 50, aunque el motor vaya por la línea vieja
+            if (sola && !abrir && !elm.EsCan) Ver("Saludando solo a esa computadora: hay que esperar callado unos segundos...", iba);
+            if (sola && !abrir && !elm.EsCan ? !lector.EntrarSola(pide, contesta) : !lector.Entrar(pide, contesta)) { lector.Salir(); return false; }
+            if (abrir)
+            {
+                lector.MotorApagado = Familia == "fiat" && enMarcha == false;
+                if (!(vivas.ContainsKey(pide) ? lector.AbrirCharla(vivas[pide]) : lector.AbrirCharla("1A80", "2121"))) { sinSaludo = lector.MotorApagado ? "no contestó, tampoco pidiéndole abrir la charla" : "se le pide abrir la charla solo con el motor apagado y el contacto puesto"; lector.Salir(); return false; }
+                if (dichas.Add(pide)) R("N", ComoAbrio());
+            }
+            else if (sola && elm.EsCan)
+            {
+                lector.MotorApagado = Familia == "psa" && enMarcha == false;
+                if (!lector.Saludar() && !elm.UltimaNegada) { sinSaludo = lector.MotorApagado ? "no contestó al saludo" : Familia != "psa" ? "ese saludo es para Peugeot y Citroën" : "se la saluda solo con el motor apagado y el contacto puesto"; lector.Salir(); return false; }
+                if (dichas.Add(pide)) R("N", "saludó" + (lector.Presentacion.Length > 0 ? ": " + lector.Presentacion : ", y dijo que no hacía falta"));
+            }
             adentro = true; return true;
         }
+        string ComoAbrio() { return !lector.Pidio ? "contestó sin abrirle la charla" : "no contestaba: se le pidió abrir la charla, y " + (lector.Abierta ? "la abrió: " + lector.Presentacion : "dijo que no: " + Motivo(elm.UltimoMotivo)); }
         void Afuera()
         {
             if (!adentro) return;
@@ -354,11 +476,12 @@ namespace McKayCarScan
         // ¿Es el airbag? Con las tablas de esta marca; si no se sabe la marca o ese número no está, con las de todas
         bool EsAirbag(string p)
         {
+            if (GuionPuente.Es50(p)) return (p == pide && contesta == "7DA:F1") || presentes.Exists(delegate(string[] x) { return x[0] == p && x[1] == "7DA:F1"; });
             bool esta = false, es = false, otra = false;
             foreach (var d in ModulosDb.Todas) if (d.Pide == p) { if (d.Familia == Familia) { esta = true; es |= d.Tipo == "airbag"; } else otra |= d.Tipo == "airbag"; }
             return esta ? es : otra;
         }
-        static bool Tranquila(string p) { return p.StartsWith("22F1", StringComparison.Ordinal) || p.StartsWith("1A", StringComparison.Ordinal) || p.StartsWith("19", StringComparison.Ordinal); }
+        static bool Tranquila(string p) { return p.StartsWith("22F1", StringComparison.Ordinal) || p.StartsWith("1A", StringComparison.Ordinal) || p.StartsWith("19", StringComparison.Ordinal) || p.StartsWith("18", StringComparison.Ordinal); }
 
         static string Motivo(int m)
         {
@@ -386,6 +509,20 @@ namespace McKayCarScan
             return buenas >= 4 && buenas * 4 >= hay * 3 ? "«" + sb.ToString().Trim() + "»" : "";
         }
 
+        // Lo que se sabe de esos datos, por PSA-RE. Falta verlo en un auto: la cuenta de los km de la programación (por 0,064) es de ahí
+        static string DePsa(string pedido, byte[] d)
+        {
+            string x = BitConverter.ToString(d).Replace("-", "");
+            if (pedido == "2180" && d.Length >= 7) return "número de pieza " + x.Substring(4, 10) + " (a probar)";
+            if (pedido == "21FE" && d.Length >= 26) return "programa 98" + x.Substring(46, 6) + "80 (a probar)";
+            if (pedido == "21CF" && d.Length >= 14)
+            {
+                int n = d[9] * 65536 + d[10] * 256 + d[11]; if (n == 0 || n == 0xFFFFFF) return "la última vez que la programaron: sin km anotados (a probar)";
+                return "la última vez que la programaron: fecha " + x.Substring(12, 6) + ", " + (n * 0.064).ToString("N0", Ci) + " km, o " + n.ToString("N0", Ci) + " si no lleva la cuenta (a probar)";
+            }
+            return pedido.StartsWith("2187", StringComparison.Ordinal) && d.Length >= 5 ? "en qué momento apareció el error " + Pids.Dtc(d[3], d[4]) + " (a probar)" : "";
+        }
+
         // Qué quiere decir, si la app lo sabe. Así se ve qué lee bien, qué lee mal y qué no lee
         public string Entiende(string pedido, byte[] d)
         {
@@ -402,6 +539,11 @@ namespace McKayCarScan
                 var c = new List<string>(); for (int i = elm.EsCan ? 2 : 1; i + 1 < d.Length; i += 2) if (d[i] != 0 || d[i + 1] != 0) c.Add(Pids.Dtc(d[i], d[i + 1]));
                 l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
             }
+            else if ((s == "18" || s == "17") && d.Length >= 2)
+            {
+                var c = new List<string>(); for (int i = 2; i + 2 < d.Length; i += 3) c.Add(Pids.Dtc(d[i], d[i + 1]) + " (" + d[i + 2].ToString("X2") + ")");
+                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+            }
             else if (pedido.StartsWith("1902", StringComparison.Ordinal) && d.Length >= 3)
             {
                 var c = new List<string>(); for (int i = 3; i + 3 < d.Length; i += 4) c.Add(Pids.Dtc(d[i], d[i + 1]) + "-" + d[i + 2].ToString("X2") + " (" + d[i + 3].ToString("X2") + ")");
@@ -411,6 +553,7 @@ namespace McKayCarScan
             {
                 if (s == "22") foreach (var x in Conocidos) if (x.StartsWith(pedido.Substring(2) + "|", StringComparison.Ordinal)) l.Add(x.Substring(5));
                 string a = s == "02" || s == "06" ? "" : Letras(t, salta); if (a.Length > 0) l.Add(a);
+                if (s == "21" && Familia == "psa" && LectorModulos.EsKwp(pide)) { string q = DePsa(pedido, d); if (q.Length > 0) l.Add(q); }
             }
             if (d.Length > salta)
             {
@@ -426,43 +569,50 @@ namespace McKayCarScan
             return string.Join(" · ", l.ToArray());
         }
 
-        // Una pregunta. Devuelve: si · no · espera · nada · mal
+        // Las llaves del auto: en la carrocería de los Fiat, 21A3 es el código del inmovilizador y 21A4 los controles remotos (PSA-RE). No hacen falta para nada de esto, y las respuestas se guardan: no se preguntan
+        bool DeLasLlaves(string p) { return pide == "7B0:04" && (p == "21A3" || p == "21A4"); }
+
+        // Una pregunta. Devuelve: si · no · espera · nada · mal · llaves
         string Uno(string p, bool callada, out int motivo) { return Uno(p, callada, false, out motivo); }
         string Uno(string p, bool callada, bool muda, out int motivo)
         {
-            motivo = 0; VerCorte(); Estado.Hechas++;
+            motivo = 0; VerCorte(); if (DeLasLlaves(p)) { if (!callada) R("?", p, "no se pregunta", "", "", "son datos de las llaves del auto"); return "llaves"; }
+            Estado.Hechas++;
             if (pide.Length > 0 && !adentro) throw new InvalidOperationException("Se perdió a quién se le estaba hablando.");
             var ms = pide.Length > 0 ? lector.Pedir(p, contesta) : elm.Pedir(p, elm.EsCan ? 2500 : 4000);
             if (!muda) foreach (var m in ms) R("?", p, "si" + (m.Danado || elm.UltimaDanada ? " dañada" : ""), m.Ecu, Tapado(m.Datos), Entiende(p, m.Datos));
             string como = ms.Count > 0 ? (elm.UltimaDanada ? "mal" : "si") : elm.UltimaNegada ? "no" : elm.EcusPendientes.Count > 0 ? "espera" : elm.UltimaLectura == Lectura.Nada ? "nada" : "mal";
             if ((como == "si" || como == "no") && pide.Length > 0 && !vivas.ContainsKey(pide)) vivas[pide] = p;
             if (ms.Count > 0) return como;
+            if (elm.NoSeSabe) { if (!callada) R("?", p, "no se sabe", "", "", "al copiar el auto no se le preguntó"); return "nose"; }
             motivo = como == "no" || como == "espera" ? elm.UltimoMotivo : 0;
             if (!callada) R("?", p, como + (motivo > 0 ? " " + motivo.ToString("X2") : ""), "", "", como == "nada" ? "no contestó" : como == "mal" ? "no llegó bien" : Motivo(motivo));
             return como;
         }
 
+        public bool UnaVez; string noHay = "";      // al copiar: a la que no contestó al saludo no se la saluda de nuevo por cada tanda de preguntas
         bool Lista()
         {
             if (pide.Length == 0) { obd.AsegurarAdaptador(); return true; }
-            if (Adentro()) return true;
-            R("X", pide, lector.AdaptadorNoPuede ? "este adaptador no puede hablarle a una computadora sola" : !LectorModulos.MismaForma(elm, pide) ? "este auto no usa números de esa forma" : ford2 ? "no se pudo pasar a la segunda línea de Ford" : "el adaptador no contestó bien");
+            if (UnaVez && noHay == pide) return false;
+            sinSaludo = ""; if (Adentro()) return true; if (sinSaludo.Length > 0) noHay = pide;
+            R("X", pide, sinSaludo.Length > 0 ? sinSaludo : lector.AdaptadorNoPuede ? "este adaptador no puede hablarle a una computadora sola" : !LectorModulos.MismaForma(elm, pide) ? "este auto no usa números de esa forma" : ford2 ? "no se pudo pasar a la segunda línea de Ford" : "el adaptador no contestó bien");
             return false;
         }
 
         // De un rango, lo que no tiene va todo junto: si no, no se puede leer
         void Rango(OrdenPuente o, int va, int de)
         {
-            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
+            int si = 0, seguidas = 0, mal = 0, no = 0, nada = 0, llaves = 0, nose = 0; var porMotivo = new SortedDictionary<int, int>(); var malas = new List<string>(); string corte = ""; int k = 0;
             // Con qué saber si sigue ahí cuando se queda callada. Vacío: todavía no contestó nada
             string viva = pide.Length == 0 ? "0100" : vivas.ContainsKey(pide) ? vivas[pide] : "";
             for (; k < o.Pedidos.Count; k++)
             {
                 Cuidar(false); string p = o.Pedidos[k]; int motivo;
                 if (k % 8 == 0) Ver("Preguntando " + p + " (" + (k + 1) + " de " + o.Pedidos.Count + ")...", Avance(va, de, k, o.Pedidos.Count));
-                string c = Uno(p, true, out motivo);
+                string c = Uno(p, true, out motivo); if (c == "llaves") { llaves++; continue; } if (c == "nose") { nose++; continue; }
                 if (c == "si") { si++; seguidas = 0; if (viva.Length == 0) viva = p; continue; }
-                if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
+                if (c == "no" || c == "espera") { no++; seguidas = 0; if (viva.Length == 0) viva = p; int x; if (motivo == 0x11 && no == 12 && k == 11) { porMotivo[motivo] = 12; corte = Motivo(motivo); k++; break; } porMotivo.TryGetValue(motivo, out x); porMotivo[motivo] = x + 1; if (motivo != 0x31 && motivo != 0x12 && motivo != 0x11 && malas.Count < 40) malas.Add(p + " (" + motivo.ToString("X2") + ")"); if (si == 0 && motivo == 0x11 && no >= 4 && porMotivo.Count == 1) { corte = "no acepta esa clase de pregunta"; k++; break; } continue; }
                 if (c == "mal") { mal++; if (malas.Count < 40) malas.Add(p); } else nada++;
                 if (++seguidas < (viva.Length == 0 ? 4 : 10)) continue;
                 // Se quedó callada: ¿sigue ahí? Hay computadoras que, a lo que no tienen, no contestan nada
@@ -470,7 +620,7 @@ namespace McKayCarScan
                 corte = viva.Length == 0 ? "no contesta" : "dejó de contestar"; k++; break;
             }
             var t = new List<string>(); foreach (var x in porMotivo) t.Add(x.Value + " " + Motivo(x.Key) + " (" + x.Key.ToString("X2") + ")");
-            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + k, si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : ""), corte);
+            R("R", o.Pedidos[0] + "-" + o.Pedidos[o.Pedidos.Count - 1], "se preguntaron " + (k - llaves - nose), si + " contestó", string.Join(", ", t.ToArray()), nada + " sin respuesta, " + mal + " no llegaron bien" + (malas.Count > 0 ? ": " + string.Join(" ", malas.ToArray()) : "") + (llaves > 0 ? " · 21A3 y 21A4 no se preguntan: son las llaves" : "") + (nose > 0 ? " · de " + nose + " no se sabe: al copiar el auto no se preguntaron" : ""), corte);
         }
 
         static int Avance(int va, int de, int k, int n) { return Math.Min(99, (int)((va + (n == 0 ? 0 : (double)k / n)) * 100 / Math.Max(1, de))); }
@@ -493,8 +643,8 @@ namespace McKayCarScan
             catch (Exception ex) { corte = ex.Message; Estado.Corte = ex.Message; }
             finally
             {
-                Estado.Pide = ""; Estado.Trabajando = false;
-                try { Afuera(); ford2 = false; pide = contesta = ""; obd.AsegurarAdaptador(); } catch (Exception ex) { if (corte.Length == 0) corte = ex.Message; Estado.Corte = ex.Message; }
+                Estado.Pide = ""; Estado.Trabajando = false; Estado.Vuelta++;
+                try { Afuera(); ford2 = sola = false; pide = contesta = ""; obd.AsegurarAdaptador(); } catch (Exception ex) { if (corte.Length == 0) corte = ex.Message; Estado.Corte = ex.Message; }
             }
             if (corte.Length > 0) R("X", "se cortó", corte);
             return corte;
@@ -505,23 +655,24 @@ namespace McKayCarScan
             int motivo;
             if (o.Cada)
             {
-                string p0 = pide, c0 = contesta; bool f0 = ford2; if (!buscadas) Conocidas(va, de);
+                string p0 = pide, c0 = contesta; bool f0 = ford2, s0 = sola; if (!buscadas) Conocidas(va, de);
                 if (presentes.Count == 0) R("X", "cada", "no contestó ninguna computadora");
                 var una = new OrdenPuente { Tipo = o.Tipo, Linea = o.Linea, Texto = o.Texto }; una.Pedidos.AddRange(o.Pedidos);
                 foreach (var x in presentes)
                 {
                     if (EsAirbag(x[0]) && (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string y) { return !Tranquila(y); }))) continue;
-                    Afuera(); ford2 = false; pide = x[0]; contesta = x[1]; R("A", pide, contesta, x[2]); Una(una, va, de);
+                    Afuera(); ford2 = false; pide = x[0]; contesta = x[1]; sola = solas.Contains(pide); R("A", pide, contesta, x[2]); Una(una, va, de);
                 }
-                Afuera(); pide = p0; contesta = c0; ford2 = f0; return;
+                Afuera(); pide = p0; contesta = c0; ford2 = f0; sola = s0; return;
             }
             switch (o.Tipo)
             {
-                case "motor": Afuera(); ford2 = false; pide = contesta = ""; R("A", "motor"); return;
+                case "motor": Afuera(); ford2 = sola = false; pide = contesta = ""; R("A", "motor"); return;
                 case "a":
-                    Afuera(); pide = o.Pide; contesta = o.Contesta; string tipo = "";
+                    Afuera(); if (pide != o.Pide) noHay = ""; pide = o.Pide; contesta = o.Contesta; sola = o.Sola; string tipo = "";
+                    foreach (var d in GuionPuente.De50) if (d[0] == pide && d[1] == contesta) tipo = d[2] + ", por la red de 50 (a probar)";
                     foreach (var d in ModulosDb.Todas) if (d.Pide == pide && d.Familia == Familia && tipo.Length == 0) tipo = ModulosDb.Nombre(d.Tipo);
-                    R("A", pide, contesta, tipo.Length > 0 ? tipo : pide == "7E0" || pide == "18DA10F1" ? "Motor, según la norma" : "no está en la lista de esta marca"); return;
+                    R("A", pide, contesta, tipo.Length > 0 ? tipo : pide == "7E0" || pide == "18DA10F1" ? "Motor, según la norma" : "no está en la lista de esta marca", sola ? "se empieza la charla con ella" : ""); return;
                 case "ford2":
                     Afuera(); if (Familia != "ford") { R("X", "linea ford2", "es solo para los Ford"); return; }
                     ford2 = true; R("A", "segunda línea de Ford"); return;
@@ -533,6 +684,7 @@ namespace McKayCarScan
                         if (enMarcha != false) { R("X", pide, "es el airbag: solo con el motor apagado"); return; }
                         if (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string x) { return !Tranquila(x); })) { R("X", pide, "es el airbag: solo se le pregunta quién es (22F1xx, 1Axx) y sus errores (19), de a una"); return; }
                     }
+                    if (GuionPuente.Es50(pide) && !Puede50()) return;
                     if (!Lista()) return;
                     if (o.Tipo == "rango") { Rango(o, va, de); return; }
                     for (int v = 0; v < o.Veces; v++)
@@ -548,8 +700,12 @@ namespace McKayCarScan
                 case "km": km = o.Km; R("K", km.ToString("0", Inv), "se busca ese número en todo lo que conteste"); return;
                 case "nota": R("N", o.Texto); return;
                 case "terminar": if (noSeOyo) { R("N", "por estos contactos no se oye nada: no tiene sentido seguir"); throw new Terminado(); } return;
-                case "decir": Estado.Dice = o.Texto; R("N", "se le dijo a la persona: " + o.Texto); return;
+                case "decir": Estado.Dice = Estado.Dicho = o.Texto; Estado.Hablar("Claude", o.Texto); R("N", "se le dijo a la persona: " + o.Texto); return;
                 case "listo": Listo(o, va, de); return;
+                case "preguntar": Preguntar(o, va, de); return;
+                case "probar": Probar(o, va, de); return;
+                case "comparar": Comparar(o, va, de); return;
+                case "paso": Estado.Paso = o.Paso; Estado.De = o.De; Estado.Etapa = o.Texto; Estado.Vuelta++; R("N", "etapa " + o.Paso + " de " + o.De + ": " + o.Texto); return;
                 case "app": foreach (var l in Resumen.Replace("\r", "").Split('\n')) if (l.Length > 0) R("I", l.TrimStart('#', ' ', '|')); if (Resumen.Length == 0) R("I", "todavía no se hizo la revisión"); return;
                 case "direcciones": if (o.Todas) Todas(va, de); else Conocidas(va, de); return;
             }
@@ -564,17 +720,146 @@ namespace McKayCarScan
         // Le pide algo a la persona y espera que toque «Listo»
         void Listo(OrdenPuente o, int va, int de)
         {
-            Afuera(); Estado.Dice = o.Texto; Estado.Pide = o.Texto; Ver("Esperando que toques «Listo»...", Avance(va, de, 0, 1));
-            var hasta = DateTime.UtcNow.AddMinutes(4); while (Estado.Pide.Length > 0 && DateTime.UtcNow < hasta) { VerCorte(); CuidarEsperando(); Thread.Sleep(100); }
-            bool tardo = Estado.Pide.Length > 0; Estado.Pide = ""; Estado.Dice = "";
-            R("N", "se le pidió: " + o.Texto + (tardo ? " · no tocó «Listo» en 4 minutos" : " · tocó «Listo»"));
-            if (!tardo) Cuidar(true);      // pudo haber prendido el motor
+            string como = Esperar(o.Texto, o.Dibujo, false, null, va, de);
+            R("N", "se le pidió: " + o.Texto + " · " + (como.Length == 0 ? "no tocó «Listo» en 4 minutos" : como == "listo" ? "tocó «Listo»" : "la app lo vio sola: " + como));
+            if (como.Length > 0) Cuidar(true);      // pudo haber prendido el motor
         }
+
+        // Muestra el paso y espera. Devuelve "" si tardó de más, "listo", o qué vio la app sola
+        string Esperar(string texto, string dibujo, bool soltar, string[] opciones, int va, int de)
+        {
+            Afuera(); var p = PasoAuto.Por(dibujo); bool solo = !soltar && p != null && p.Solo && opciones == null; string vio = "";
+            Estado.Hablar("Claude", texto); Estado.Pedir(texto, dibujo, soltar, solo, opciones); Ver(solo ? "Esperando: la app se da cuenta sola..." : opciones != null ? "Esperando tu respuesta..." : "Esperando que toques «Listo»...", Avance(va, de, 0, 1));
+            var hasta = DateTime.UtcNow.AddMinutes(4); var mirar = DateTime.UtcNow.AddSeconds(1.5); int bien = 0; bool aviso = false;
+            while (Estado.Pide.Length > 0 && DateTime.UtcNow < hasta)
+            {
+                VerCorte();
+                if (!solo) CuidarEsperando();
+                else if (DateTime.UtcNow >= mirar)
+                {
+                    int ll = Llave(); bool ok = p.Id == "marcha" ? ll == 1 : ll == 0; bien = ok ? bien + 1 : 0;
+                    if (bien >= 2) { vio = ll == 1 ? "motor en marcha" : "contacto puesto y motor apagado"; break; }
+                    if (ll < 0 && p.Id == "apagar" && !aviso) { aviso = true; Estado.Pedir("Se cortó también el contacto. Volvé a girar la llave hasta contacto, sin arrancar.", "contacto", false, true, null); }
+                    if (ll < 0) enMarcha = null;
+                    mirar = DateTime.UtcNow.AddSeconds(bien > 0 ? 0.7 : 1.5); CuidarEsperando();
+                }
+                Thread.Sleep(80);
+            }
+            bool tardo = Estado.Pide.Length > 0 && vio.Length == 0; Estado.Listo(); Estado.Dice = "";
+            return tardo ? "" : vio.Length > 0 ? vio : "listo";
+        }
+
+        void Preguntar(OrdenPuente o, int va, int de)
+        {
+            string como = Esperar(o.Texto, "", false, o.Opciones, va, de), dijo = Estado.Contesto; if (como.Length > 0 && dijo.Length > 0) Estado.Hablar("Vos", dijo);
+            R("N", "se le preguntó: " + o.Texto + " · " + (como.Length == 0 ? "no contestó en 4 minutos" : "contestó: " + (dijo.Length == 0 ? "(nada)" : dijo)));
+            Estado.Escrito(true);      // esa respuesta ya quedó acá
+        }
+
+        // Escucha antes, mientras lo hace y después de dejar de hacerlo, y se queda con lo que fue y volvió
+        void Probar(OrdenPuente o, int va, int de)
+        {
+            Afuera(); var p = PasoAuto.Por(o.Dibujo); string nombre = p.Id == "otra" ? o.Texto : p.Nombre;
+            if (Escucha == null || Escucha.Principal == null) { R("N", "primero se escucha todo, para saber qué manda el auto"); Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de); }
+            if (Escucha == null || Escucha.Principal == null) { R("X", "probar " + p.Id, "por estos contactos no se oye nada"); return; }
+            var ap = new Aprendizaje { Accion = new AccionAuto { Id = p.Id, Nombre = nombre, Datos = p.Datos }, Familia = Familia };
+            for (int i = 0; i < 3; i++)
+            {
+                if (i > 0 && Esperar(i == 1 ? o.Texto : p.Soltar, p.Id, i == 2, null, va, de).Length == 0) { R("X", "probar " + p.Id, "la persona no llegó a hacerlo"); return; }
+                string que = i == 0 ? "Escuchando antes de empezar..." : i == 1 ? "Escuchando. Dejalo así..." : "Escuchando una vez más...";
+                Ver(que, Avance(va, de, i, 3)); ap.Pasos[i] = obd.EscucharPaso(Escucha.Principal, Cortar, delegate(string s, int n) { Ver(que, Avance(va, de, i * 100 + n, 300)); }); VerCorte();
+            }
+            Estado.Hechas++; ap.Comparar(); R("N", "se probó: " + nombre + " · " + (ap.Cambios.Count == 0 ? "no cambió nada que después volviera" : ap.Cambios.Count + " cambios"));
+            foreach (var t in ap.Traducidos) R("C", t, ap.Acerto ? "confirmado" : "a probar");
+            int van = 0; foreach (var c in ap.Cambios) { if (van++ == 12) { R("N", "y " + (ap.Cambios.Count - 12) + " más"); break; } R("B", p.Id, c.Id, c.Byte.ToString(Inv), c.Antes.ToString("X2"), c.Durante.ToString("X2"), "bits " + c.Cuales.ToString("X2")); }
+            Cuidar(true);
+        }
+
+        // Lee varias veces lo que da la norma y lo que pasa por la red, y busca qué mensajes se mueven igual: así aparecen solas las vueltas, la temperatura o el acelerador.
+        // La idea es de los programas que descifran redes comparando con lo ya conocido; las cuentas están hechas acá
+        static readonly int[] ParaComparar = { 0x0C, 0x0D, 0x05, 0x04, 0x11, 0x0B, 0x0F, 0x10 };
+        static readonly double[] CuantoMueve = { 400, 8, 5, 8, 4, 6, 4, 2 };      // con menos que esto no alcanza para comparar
+        void Comparar(OrdenPuente o, int va, int de)
+        {
+            Afuera(); if (Escucha == null || Escucha.Principal == null) Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de);
+            if (Escucha == null || Escucha.Principal == null) { R("X", "comparar", "por estos contactos no se oye nada"); return; }
+            var pids = new List<int>(); foreach (int x in ParaComparar) if (obd.Soporta(x)) pids.Add(x);
+            var norma = new List<double[]>(); var red = new List<CapturaRed>();
+            for (int v = 0; v < o.Veces; v++)
+            {
+                Cuidar(false); Ver("Comparando (" + (v + 1) + " de " + o.Veces + ")...", Avance(va, de, v, o.Veces));
+                double[] a = Medir(pids); var c = obd.EscucharPaso(Escucha.Principal, Cortar, null); VerCorte(); double[] b = Medir(pids);
+                for (int i = 0; i < a.Length; i++) a[i] = double.IsNaN(a[i]) ? b[i] : double.IsNaN(b[i]) ? a[i] : (a[i] + b[i]) / 2;      // se midió antes y después de escuchar
+                norma.Add(a); red.Add(c); Estado.Hechas += pids.Count * 2;
+            }
+            int hallo = 0;
+            for (int i = 0; i < pids.Count; i++)
+            {
+                var y = new double[norma.Count]; for (int v = 0; v < y.Length; v++) y[v] = norma[v][i]; string nombre = Pids.Tabla[pids[i]].Nombre;
+                double min = double.MaxValue, max = double.MinValue; foreach (double q in y) if (!double.IsNaN(q)) { min = Math.Min(min, q); max = Math.Max(max, q); }
+                if (!(max - min >= CuantoMueve[Array.IndexOf(ParaComparar, pids[i])])) { R("N", nombre + ": casi no cambió, no se puede comparar"); continue; }
+                var l = Parecidos(y, red); int van = 0; foreach (var x in l) { if (van++ == 4) break; hallo++; R("M", x[0], x[1], nombre, x[2], x[3], Escucha.Familia.Length > 0 && MensajesDb.De(Familia, Escucha.Principal.Red).Exists(delegate(SenalRed s) { return s.Id == x[0]; }) ? "ese mensaje ya se conoce" : ""); }
+                if (l.Count == 0) R("N", nombre + ": ningún mensaje se movió igual");
+            }
+            R("N", "se comparó " + o.Veces + " veces: " + hallo + " parecidos"); Cuidar(true);
+        }
+        double[] Medir(List<int> pids) { var r = new double[pids.Count]; for (int i = 0; i < r.Length; i++) { VerCorte(); var v = obd.LeerPidMotor(pids[i]); r[i] = v == null ? double.NaN : v.Valor; } return r; }
+
+        // Los lugares de los mensajes que siguen a esos valores: id, dónde, la cuenta y qué tan parecido. Del más parecido al menos
+        public static List<string[]> Parecidos(double[] y, List<CapturaRed> red)
+        {
+            var r = new List<KeyValuePair<double, string[]>>(); if (red.Count == 0) return new List<string[]>();
+            foreach (var id in new List<string>(red[0].Mensajes.Keys))
+            {
+                int largo = red[0].Mensajes[id].Largo; if (red.Exists(delegate(CapturaRed c) { var m = c.De(id); return m == null || m.Largo != largo; })) continue;
+                var mejor = new KeyValuePair<double, string[]>(0, null);
+                for (int n = 1; n <= 2; n++) for (int i = 0; i + n <= largo; i++) for (int alReves = 0; alReves < n; alReves++)
+                {
+                    var xs = new List<double>(); var ys = new List<double>(); var distintos = new HashSet<double>(); double suma = 0;
+                    for (int v = 0; v < y.Length; v++)
+                    {
+                        if (double.IsNaN(y[v])) continue; var m = red[v].De(id); double p = Numero(m.Primero, i, n, alReves), u = Numero(m.Ultimo, i, n, alReves); suma += Math.Abs(p - u);
+                        xs.Add((p + u) / 2); ys.Add(y[v]); distintos.Add((p + u) / 2);
+                    }
+                    if (xs.Count < 5 || distintos.Count < 4) continue;
+                    double mx = 0, my = 0; for (int k = 0; k < xs.Count; k++) { mx += xs[k] / xs.Count; my += ys[k] / xs.Count; }
+                    double sxy = 0, sxx = 0, syy = 0; for (int k = 0; k < xs.Count; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) * (xs[k] - mx); syy += (ys[k] - my) * (ys[k] - my); }
+                    if (sxx == 0 || syy == 0) continue; double pareja = sxy / Math.Sqrt(sxx * syy), por = sxy / sxx, mas = my - por * mx;
+                    if (Math.Abs(pareja) < 0.985 || (n == 2 && Math.Abs(pareja) <= mejor.Key + 0.0005 && 1 - pareja * pareja >= 0.2 * (1 - mejor.Key * mejor.Key))) continue;      // con dos bytes tiene que ser mejor que con uno solo: errar bastante menos
+                    if (Math.Abs(pareja) > mejor.Key) mejor = new KeyValuePair<double, string[]>(Math.Abs(pareja), new[] { id, n == 1 ? "byte " + (i + 1) : "bytes " + (i + 1) + " y " + (i + 2) + (alReves == 1 ? ", al revés" : ""), "×" + por.ToString("0.#####", Inv) + (mas < 0 ? " −" : " +") + Math.Abs(mas).ToString("0.##", Inv), "parecido " + (pareja * 100).ToString("0.0", Inv) + " %" });
+                }
+                if (mejor.Value != null) r.Add(mejor);
+            }
+            r.Sort(delegate(KeyValuePair<double, string[]> a, KeyValuePair<double, string[]> b) { return b.Key.CompareTo(a.Key); });
+            var s = new List<string[]>(); foreach (var x in r) s.Add(x.Value); return s;
+        }
+        static double Numero(byte[] d, int i, int n, int alReves) { return n == 1 ? d[i] : alReves == 1 ? d[i + 1] * 256 + d[i] : d[i] * 256 + d[i + 1]; }
+
+        static bool EsVieja(string p) { return p.Length == 6 && p.StartsWith("81", StringComparison.Ordinal); }
+        readonly HashSet<string> solas = new HashSet<string>();      // en la línea vieja, las que contestaron al empezar la charla con ellas
+
+        // A la red de 50 se le habla nada más que si en esta conexión se la oyó, y con el motor apagado
+        bool Puede50()
+        {
+            if (Familia != "fiat") { R("X", pide, "esa red es de los Fiat"); return false; }
+            if (enMarcha != false) { R("X", pide, "por la red de 50 se pregunta solo con el motor apagado y el contacto puesto"); return false; }
+            if (oyo50 == null)
+            {
+                Afuera(); obd.AsegurarAdaptador(); var y = new Oyente(obd) { Cortar = Cortar }; oyo50 = false;
+                try { if (y.Entrar(RedAuto.Por("50"))) { var c = y.Todo(1500, null, null); oyo50 = c.Mensajes.Count >= 3 && c.Raras * 10 <= c.Total; } }
+                finally { y.Salir(); }
+                R("N", oyo50 == true ? "se oye la red de 50: se le puede preguntar" : "no se oye la red de 50: no se le pregunta");
+            }
+            if (oyo50 != true) { R("X", pide, "por 6 y 14 no se oyó la red de 50"); return false; }
+            return true;
+        }
+        bool? oyo50;
 
         // A las computadoras que se conocen de esta marca, y a las que la norma reserva
         void Conocidas(int va, int de)
         {
-            Afuera(); string p0 = pide, c0 = contesta; bool f0 = ford2; ford2 = false; var l = new List<string[]>(); buscadas = true;
+            Afuera(); if (!elm.EsCan) { ConocidasViejas(va, de); return; }
+            string p0 = pide, c0 = contesta; bool f0 = ford2; ford2 = false; var l = new List<string[]>(); buscadas = true;
             foreach (var d in ModulosDb.De(Familia)) if (LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(string[] x) { return x[0] == d.Pide; })) l.Add(new[] { d.Pide, d.Contesta, ModulosDb.Nombre(d.Tipo), d.Tipo });
             if (elm.EsCan && !elm.Es29Bits) for (int i = 0; i < 8; i++) { string x = "7E" + i; if (!l.Exists(delegate(string[] y) { return y[0] == x; })) l.Add(new[] { x, GuionPuente.ConQueContesta(x), i == 0 ? "Motor" : i == 1 ? "suele ser la caja" : "", "" }); }
             for (int i = 0; i < l.Count; i++)
@@ -583,11 +868,51 @@ namespace McKayCarScan
                 if (oidos.Contains(pide)) { R("D", pide, contesta, "no se le preguntó", d[2], "ese número lo usa el auto para hablar solo"); continue; }
                 if (EsAirbag(pide) && enMarcha != false) { R("D", pide, contesta, "no se le preguntó", d[2], "solo con el motor apagado"); continue; }
                 if (!Lista()) { if (lector.AdaptadorNoPuede) break; continue; }
-                Estado.Hechas++; var ms = lector.Pedir("22F190", contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0; if (esta) Esta(d[0], d[1], d[2]);
-                R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", d[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 3) : esta ? Motivo(elm.UltimoMotivo) : "");
+                Estado.Hechas++; string como = "22F190"; var ms = lector.Pedir(como, contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0;
+                if (!esta && Familia == "psa" && LectorModulos.EsKwp(pide))
+                {
+                    // En los Peugeot y Citroën de antes, estas hablan otro idioma: se prueba así, y si no, saludándola
+                    como = "2180"; ms = lector.Pedir(como, contesta); esta = ms.Count > 0 || elm.UltimaNegada; lector.MotorApagado = enMarcha == false;
+                    if (!esta && lector.Saludar()) { esta = true; solas.Add(pide); ms = lector.Pedir(como, contesta); }
+                }
+                if (esta) { Esta(d[0], d[1], d[2]); vivas[pide] = como; }
+                R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", d[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), como.Length / 2) + (como == "2180" ? " · " + DePsa(como, ms[0].Datos) : "") + (solas.Contains(pide) ? " · contesta después de saludarla: «a " + pide + " sola»" : "") : esta ? Motivo(elm.UltimoMotivo) : "");
                 Afuera();
             }
             Afuera(); pide = p0; contesta = c0; ford2 = f0;
+        }
+
+        // En la línea vieja se saluda a cada una por separado, en los números que la norma reserva. Y en los Fiat, a las de la red de 50
+        static readonly string[][] Viejas = { new[] { "10", "Motor" }, new[] { "11", "Motor" }, new[] { "18", "Caja" }, new[] { "28", "Frenos (ABS)" }, new[] { "29", "Frenos (ABS)" }, new[] { "30", "Dirección" }, new[] { "40", "Carrocería" }, new[] { "60", "Tablero" } };
+        void ConocidasViejas(int va, int de)
+        {
+            string p0 = pide, c0 = contesta; bool s0 = sola; buscadas = true; int i = 0;
+            if (elm.Protocolo == 4 || elm.Protocolo == 5) foreach (var x in Viejas)
+            {
+                VerCorte(); string p = "81" + x[0] + "F1"; Ver("Saludando a cada computadora (" + ++i + " de " + Viejas.Length + ")...", Avance(va, de, i, Viejas.Length + 2)); Estado.Hechas++;
+                bool esta = lector.EntrarSola(p, x[0]); string dio = "";
+                if (esta) { var ms = lector.Pedir("1A80", x[0]); dio = ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 2) : elm.UltimaNegada ? Motivo(elm.UltimoMotivo) : "saludó, pero a 1A80 no contestó"; if (lector.Claves.Length > 0) dio += " · se presentó con " + lector.Claves; }
+                R("D", p, x[0], esta ? "está" : "no contesta", x[1], dio); if (esta) { solas.Add(p); Esta(p, x[0], x[1]); vivas[p] = "1A80"; }
+            }
+            if (!lector.Salir()) obd.AsegurarAdaptador(); Cuidar(false);      // recién al final se vuelve con el motor: cada vuelta lleva varios segundos callados
+            if (Familia == "fiat")
+            {
+                pide = GuionPuente.De50[0][0];
+                if (Puede50()) foreach (var x in GuionPuente.De50)
+                {
+                    Cuidar(false); pide = x[0]; contesta = x[1]; sola = false; Ver("Buscando el tablero y la carrocería...", Avance(va, de, i, Viejas.Length + 2)); if (!Lista()) continue;
+                    Estado.Hechas++; var ms = lector.Pedir("1A80", contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0; string como = "1A80";
+                    lector.MotorApagado = enMarcha == false;
+                    if (!esta && lector.AbrirCharla("2121"))
+                    {
+                        esta = true; if (lector.Pidio) { solas.Add(pide); if (dichas.Add(pide)) R("N", pide + ": " + ComoAbrio()); }
+                        ms = lector.Pedir("1A80", contesta); if (ms.Count == 0 && !elm.UltimaNegada) como = "2121";
+                    }
+                    R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", x[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), 2) : !esta ? "" : como == "1A80" ? Motivo(elm.UltimoMotivo) : "a 1A80 no contestó");
+                    if (esta) { Esta(pide, contesta, x[2]); vivas[pide] = como; } Afuera();
+                }
+            }
+            Afuera(); pide = p0; contesta = c0; sola = s0;
         }
 
         readonly Dictionary<string, string> vivas = new Dictionary<string, string>();      // de cada una, algo que ya contestó
@@ -597,7 +922,15 @@ namespace McKayCarScan
         void Todas(int va, int de)
         {
             Afuera();
-            if (!elm.EsCan) { R("X", "direcciones todas", "este auto habla por la línea vieja: ahí no se puede"); return; }
+            if (!elm.EsCan)
+            {
+                ConocidasViejas(va, de); if (Familia != "fiat") return;
+                string p0 = pide; pide = "7B0:00"; bool puede = Puede50(); pide = p0; if (!puede) return;
+                Cuidar(true); var l = lector.BuscarEn50(delegate { VerCorte(); return false; }, delegate(string x) { Ver("Buscando computadoras en la red de 50: " + x + "...", Avance(va, de, lector.Buscadas, 256)); });
+                Estado.Hechas += lector.Buscadas; obd.AsegurarAdaptador();
+                foreach (var x in l) { string que = ""; foreach (var y in GuionPuente.De50) if (y[1] == x[1]) que = y[2]; if (x[1] == "7DA:F1") que = "puede ser el airbag"; Esta(x[0], x[1], que); vivas[x[0]] = "1A80"; R("D", x[0], x[1], "está", que, x[2].StartsWith("7F", StringComparison.Ordinal) ? Motivo(Elm.Hex(x[2])[2]) : Tapado(Elm.Hex(x[2])) + " " + Letras(Chasis.TaparBytes(Elm.Hex(x[2]), Vins), 2)); }
+                R("R", "direcciones de la red de 50", "se preguntaron " + lector.Buscadas, l.Count + " contestó", "", "", lector.BuscarFallo.Length > 0 ? lector.BuscarFallo : "las que piden abrir la charla no aparecen acá: que no salga ninguna no quiere decir que no estén"); return;
+            }
             if (enMarcha != false) { R("X", "direcciones todas", "solo con el motor apagado y el contacto puesto"); return; }
             if (!elm.Es29Bits && Escucha == null) { R("N", "primero se escucha, para saber qué números usa el auto"); Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de); }
             var no = new HashSet<string>(oidos); foreach (var d in ModulosDb.Todas) if (EsAirbag(d.Pide)) no.Add(d.Pide);
@@ -621,6 +954,7 @@ namespace McKayCarScan
             R("R", "direcciones", "se preguntaron " + buscadas, hay.Count + " contestó", "", "", fallo);
         }
 
+        static int AnioDe(Revision rv) { int n = 0; if (rv != null) int.TryParse(rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo, out n); return n; }
         void Escuchar(OrdenPuente o, int va, int de)
         {
             Afuera(); var caps = new List<CapturaRed>(); string mal = "";
@@ -645,7 +979,7 @@ namespace McKayCarScan
                     bool chasis = Familia == "psa" && m.Id == "4B2"; string a = chasis ? "(parte del chasis)" : Tapado(m.Primero), b = chasis ? "(parte del chasis)" : Tapado(m.Ultimo);
                     R("L", c.Red, m.Id, m.Veces.ToString(Inv), m.Largo.ToString(Inv), a, b, (m.HayMas ? "más de " : "") + m.Valores.Count, Hx(bits), chasis ? "" : string.Join(" · ", BuscaKm.En(m.Ultimo, 0, km).ToArray()));
                 }
-                foreach (var d in MensajesDb.Traducir(c, Familia)) R("=", c.Red, d.Id, d.Nombre, d.Texto, d.Confirmada ? "confirmado" : "a probar");
+                foreach (var d in MensajesDb.Traducir(c, Familia, Rv == null ? "" : Rv.Auto.Modelo, AnioDe(Rv))) R("=", c.Red, d.Id, d.Nombre, d.Texto, d.Confirmada ? "confirmado" : "a probar");
             }
             noSeOyo = !caps.Exists(delegate(CapturaRed c) { return c.Mensajes.Count > 0; });
             if (mal.Length > 0) R("X", "escuchar", mal);
@@ -745,6 +1079,14 @@ namespace McKayCarScan
             PuenteDejado = buzon.Dejar(comienzo, texto); return PuenteDejado.Length > 0 ? "" : "No se pudo escribir en la carpeta.";
         }
 
+        // Lo que la persona escribe en la app. Si hay una pregunta abierta esperando, es la respuesta. Claude lo ve en estado.txt y en la próxima respuesta
+        public void PuenteEscribir(string texto)
+        {
+            texto = (texto ?? "").Trim(); if (texto.Length == 0) return; if (texto.Length > 500) texto = texto.Substring(0, 500);
+            var st = Puente; if (st.Pide.Length > 0 && st.Libre) { st.Contestar(texto); return; }
+            st.Hablar("Vos", texto); Registrador.Nota("PUENTE: escribió la persona");
+        }
+
         public List<GuionPreparado> GuionesPara(string carpeta) { return GuionPreparado.Todos(carpeta).FindAll(delegate(GuionPreparado g) { return Obd != null && g.Sirve(FamiliaDelAuto, Obd.Elm.EsCan); }); }
 
         static string ProtocoloCorto(Elm e) { return e.EsCan ? "CAN, números " + (e.Es29Bits ? "largos" : "cortos") : "línea vieja (K)"; }
@@ -755,18 +1097,14 @@ namespace McKayCarScan
             var st = new EstadoPuente { Carpeta = carpeta }; Puente = st; var bz = new BuzonPuente(carpeta); buzon = bz;
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para preguntarle cosas hace falta el auto enchufado.");
                 Energia.NoSuspender();
                 lock (this)
                 {
                     var rv = Ultima; var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null;
                     bool quieto = virt != null && virt.Auto.Quieto; if (virt != null) virt.Auto.Quieto = true;      // el auto virtual no arranca solo en el medio
-                    var c = new CorredorPuente(Obd) { Estado = st, Rv = rv, Familia = FamiliaDelAuto, Escucha = Escucha, Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido) };
-                    double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
-                    if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
-                    if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);
-                    c.Vins.RemoveAll(delegate(string v) { return v == null || v.Length != 17 || v.EndsWith("0000000", StringComparison.Ordinal); }); foreach (var v in c.Vins) Registrador.Conocer(v);
+                    var c = NuevoCorredor(st, rv);
                     var latido = DateTime.MinValue; string ahora = "", ultimo = ""; StringBuilder sb = null; int pct = 0;
                     Action<bool> latir = delegate(bool ya)
                     {
@@ -778,7 +1116,7 @@ namespace McKayCarScan
                     c.Escribir = delegate(string l) { if (sb != null) sb.Append(l).Append("\r\n"); };
                     try
                     {
-                        bz.Empezar(leeme); st.Prendido = true; Registrador.Nota("PUENTE: abierto");
+                        bz.Empezar(leeme); st.Prendido = true; st.Empezo = DateTime.UtcNow; Registrador.Nota("PUENTE: abierto");
                         t.Avisar("Mirando que el auto esté parado...", 0); c.Cuidar(true);
                         var ultima = DateTime.UtcNow;
                         while (!t.Cancelada)
@@ -792,12 +1130,14 @@ namespace McKayCarScan
                             }
                             ahora = n; pct = 0; sb = new StringBuilder(); var reloj = System.Diagnostics.Stopwatch.StartNew(); int antes = st.Hechas;
                             sb.Append("# McKay CarScan " + Registrador.Version + " · respuestas a " + n + "\r\n# auto | " + AutoTexto(rv) + "\r\n# marca | " + c.Familia + "\r\n# chasis | " + (rv != null && rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : "") + "\r\n# línea | " + ProtocoloCorto(Obd.Elm) + " · " + Obd.Elm.ProtocoloTexto + "\r\n# empezó | " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + (rv != null && rv.EsSimulado || virt != null ? "\r\n# AUTO VIRTUAL: datos simulados" : "") + "\r\n");
+                            Action anotar = delegate { foreach (var m in st.Escrito(true)) sb.Append("P | la persona escribió | " + m.Hora.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + m.Texto.Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ') + "\r\n"); };
+                            anotar();
                             Registrador.Nota("PUENTE: " + n); st.Anotar("# " + n); string corte;
                             var g = GuionPuente.Leer(texto);
                             if (g.Mal.Count > 0) { corte = "no se corrió"; foreach (var m in g.Mal) { sb.Append("X | no se corrió | " + m + "\r\n"); st.Anotar("X | " + m); } }
                             else corte = c.Correr(g);
-                            sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
-                            st.Ultima = bz.Responder(n, sb.ToString()); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = "";
+                            anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
+                            st.Ultima = bz.Responder(n, sb.ToString()); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
                             if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
                             CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
                             if (st.Corte.Length > 0) throw new FrenoPuente(st.Corte);
@@ -827,6 +1167,9 @@ namespace McKayCarScan
             r("línea", ProtocoloCorto(Obd.Elm) + " · " + Obd.Elm.ProtocoloTexto); r("adaptador", Obd.Chip.Length > 0 ? Obd.Chip : Obd.Elm.Version);
             r("voltaje", double.IsNaN(c.Tension) ? "" : c.Tension.ToString("0.0", ci)); r("motor", c.EnMarcha == null ? "no se sabe" : c.EnMarcha == true ? "en marcha" : "apagado"); r("minutos con el motor apagado", st.Minutos + " de " + CorredorPuente.MinutosApagado);
             r("km que marca el tablero", rv != null && rv.KmTablero.Length > 0 ? rv.KmTablero : "la persona no los anotó"); r("última respuesta", ultimo); if (st.Pide.Length > 0) r("esperando a la persona", st.Pide);
+            if (st.De > 0) r("etapa", st.Paso + " de " + st.De + " · " + st.Etapa);
+            r("minutos desde que se empezó", st.Van + " de " + EstadoPuente.Tope + (st.Van >= EstadoPuente.Tope - 5 ? " · hay que ir terminando" : ""));
+            foreach (var m in st.Escrito(false)) r("la persona escribió (" + m.Hora.ToString("HH:mm:ss", ci) + ")", m.Texto.Replace('\r', ' ').Replace('\n', ' '));
             return s.ToString();
         }
     }

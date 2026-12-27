@@ -1079,30 +1079,67 @@
         <StackPanel x:Name="spPuente" Margin="34,26,34,26">
           <Grid x:Name="gdPuCab" Margin="0,0,0,16">
             <StackPanel x:Name="spPuTexto" HorizontalAlignment="Left" MaxWidth="372">
+              <StackPanel.Resources>
+                  <DataTemplate x:Key="PasoPu">
+                    <Grid Margin="0,0,0,9">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <Border Width="24" Height="24" CornerRadius="12" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{Binding Fondo}" BorderBrush="{Binding Borde}" BorderThickness="1.5">
+                        <Grid>
+                          <TextBlock Text="{Binding Marca}" Visibility="{Binding VerNumero}" FontSize="13" FontWeight="SemiBold" Foreground="{Binding Tinta}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" Visibility="{Binding VerHecho}" FontSize="12" Foreground="{Binding Tinta}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Nombre}" FontSize="15" FontWeight="{Binding Peso}" Foreground="{Binding Letra}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Pie}" Visibility="{Binding VerPie}" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+              </StackPanel.Resources>
               <TextBlock Text="Aprender con Claude" Style="{StaticResource H1}"/>
               <TextBlock x:Name="txtPuSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              <ItemsControl x:Name="icPuPasos" Margin="0,14,0,0" Focusable="False" ItemTemplate="{StaticResource PasoPu}"/>
+              <WrapPanel x:Name="spPuKm" Margin="34,0,0,4" Visibility="Collapsed">
+                <TextBox x:Name="txtPuKm" Style="{StaticResource Campo}" Width="130" MaxLength="12" Margin="0,0,8,8" AutomationProperties.Name="Los km que marca el tablero"/>
+                <Button x:Name="btnPuKm" Style="{StaticResource Btn}" Content="Guardar" Margin="0,0,0,8"/>
+              </WrapPanel>
+              <ItemsControl x:Name="icPuPasos2" Focusable="False" ItemTemplate="{StaticResource PasoPu}"/>
               <TextBlock x:Name="txtPuMal" Foreground="{{WARN}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
-              <WrapPanel Margin="0,16,0,0">
+              <WrapPanel Margin="0,10,0,0">
                 <Button x:Name="btnPu" Style="{StaticResource BtnAcc}" Content="Empezar" Margin="0,0,10,8"/>
-                <Button x:Name="btnPuCortar" Style="{StaticResource Btn}" Content="Cortar" Margin="0,0,10,8" Visibility="Collapsed"/>
                 <Button x:Name="btnPuConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" Margin="0,0,10,8" Visibility="Collapsed"/>
               </WrapPanel>
-              <TextBlock x:Name="txtPuPaso" Style="{StaticResource Mute}" FontSize="14" Margin="0,6,0,0" Visibility="Collapsed"/>
-              <ProgressBar x:Name="pbPu" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
-              <TextBlock x:Name="txtPuCuenta" Style="{StaticResource Mute}" FontSize="14" Margin="0,8,0,0" Visibility="Collapsed"/>
             </StackPanel>
           </Grid>
           <ContentControl x:Name="cdPuDice" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
             <StackPanel>
-              <TextBlock x:Name="txtPuDiceQue" Style="{StaticResource Mute}"/>
-              <TextBlock x:Name="txtPuDice" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0"/>
-              <Button x:Name="btnPuListo" Style="{StaticResource BtnAcc}" Content="Listo" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+              <DockPanel LastChildFill="True">
+                <Button x:Name="btnPuCortar" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Terminar" VerticalAlignment="Top" Margin="14,0,0,0"/>
+                <StackPanel>
+                  <TextBlock x:Name="txtPuEtapa" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="txtPuCuenta" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </DockPanel>
+              <UniformGrid x:Name="ugPuEtapas" Rows="1" Height="5" Margin="0,12,0,0" Visibility="Collapsed"/>
+              <Grid x:Name="gdPuPaso" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Border x:Name="bdPuDibujo" Width="280" Height="196" Margin="0,0,22,0" CornerRadius="12" Background="#0A1116" BorderBrush="{{LINE}}" BorderThickness="1" VerticalAlignment="Top"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" MinHeight="150">
+                  <TextBlock x:Name="txtPuDiceQue" Foreground="{{ACC}}" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="txtPuDice" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                  <TextBlock x:Name="txtPuDicePie" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                  <WrapPanel x:Name="spPuOpciones" Margin="0,14,0,0" Visibility="Collapsed"/>
+                  <Button x:Name="btnPuListo" Style="{StaticResource BtnAcc}" Content="Listo" FontSize="17" Height="44" Padding="32,0" HorizontalAlignment="Left" Margin="0,14,0,0" Visibility="Collapsed"/>
+                  <TextBlock x:Name="txtPuPaso" Style="{StaticResource Mute}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+                  <ProgressBar x:Name="pbPu" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
+                </StackPanel>
+              </Grid>
             </StackPanel>
           </ContentControl>
           <ContentControl x:Name="cdPuClaude" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
             <StackPanel>
               <TextBlock Text="Ahora avisale a Claude" Style="{StaticResource H2}"/>
-              <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,3,0,12" Text="El botón copia el mensaje y abre Claude. Allá pegalo con Ctrl + V y mandalo. Dejá esta ventana abierta: acá vas a ver cada pregunta."/>
+              <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,3,0,12" Text="El botón copia el mensaje y abre Claude. Allá pegalo con Ctrl + V y mandalo. Después volvé a esta ventana: todo lo que sigue sale acá."/>
               <WrapPanel>
                 <Button x:Name="btnPuAbrir" Style="{StaticResource BtnAcc}" Content="Copiar el mensaje y abrir Claude" Margin="0,0,10,8"/>
                 <Button x:Name="btnPuCopiar" Style="{StaticResource Btn}" Content="Solo copiar el mensaje" Margin="0,0,10,8"/>
@@ -1118,6 +1155,36 @@
               </StackPanel>
             </StackPanel>
           </ContentControl>
+          <ContentControl x:Name="cdPuCharla" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="txtPuCharlaTitulo" Text="La charla" Style="{StaticResource H2}"/>
+              <ScrollViewer x:Name="svPuCharla" MaxHeight="210" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Focusable="False">
+                <ItemsControl x:Name="icPuCharla" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Margin="0,0,8,8" Padding="13,8" CornerRadius="11" MaxWidth="620" HorizontalAlignment="{Binding Lado}" Background="{Binding Fondo}">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Quien}" FontSize="12.5" Foreground="{Binding Tinta}"/>
+                          <TextBlock Text="{Binding Texto}" FontSize="15.5" TextWrapping="Wrap" Foreground="{{INK}}"/>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <Grid x:Name="gdPuEscribir" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="txtPuEscribir" Style="{StaticResource Campo}" MaxLength="500" AutomationProperties.Name="Escribile a Claude"/>
+                <Button x:Name="btnPuMandar" Grid.Column="1" Style="{StaticResource Btn}" Content="Mandar" Margin="10,0,0,0"/>
+              </Grid>
+              <TextBlock x:Name="txtPuEscribirPie" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,6,0,0" Text="Escribile acá lo que quieras: lo lee en la próxima vuelta. No hace falta ir al chat."/>
+            </StackPanel>
+          </ContentControl>
+          <WrapPanel x:Name="spPuMas" Margin="0,0,0,8" Visibility="Collapsed">
+            <Button x:Name="btnPuVerVivo" Style="{StaticResource BtnLink}" Content="Ver lo que se le pregunta al auto" Margin="-6,0,14,8"/>
+            <Button x:Name="btnPuVerPegar" Style="{StaticResource BtnLink}" Content="Claude no ve la carpeta" Margin="0,0,14,8"/>
+            <Button x:Name="btnPuVerMensaje" Style="{StaticResource BtnLink}" Content="Copiar otra vez el mensaje para Claude" Margin="0,0,0,8"/>
+          </WrapPanel>
           <ContentControl x:Name="cdPuVivo" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
             <StackPanel>
               <TextBlock x:Name="txtPuVivoTitulo" Text="Lo que se le va preguntando" Style="{StaticResource H2}"/>
@@ -1411,10 +1478,11 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,2,0,0">
               <RadioButton x:Name="tabFotos" Style="{StaticResource Tab}" GroupName="autos" IsChecked="True" Content="Imágenes"/>
+              <RadioButton x:Name="tabVirtuales" Style="{StaticResource Tab}" GroupName="autos" Content="Autos virtuales" Margin="8,0,0,0"/>
               <RadioButton x:Name="tabArca" Style="{StaticResource Tab}" GroupName="autos" Content="Listado de ARCA" Margin="8,0,0,0"/>
             </StackPanel>
           </c:Cabecera>
-          <DockPanel Grid.Row="1" Margin="0,16,10,8">
+          <DockPanel x:Name="dpAutosFiltros" Grid.Row="1" Margin="0,16,10,8">
             <Button x:Name="btnArcaExcel" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Abrir el Excel" VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="Abre el listado completo, con el valor de cada año"/>
             <WrapPanel>
               <Grid Width="230" Margin="0,0,8,8">
@@ -1429,6 +1497,55 @@
               <Button x:Name="btnAutosLimpiar" Style="{StaticResource BtnLink}" Content="Quitar filtros" VerticalAlignment="Center" Margin="2,0,0,8" Visibility="Collapsed"/>
             </WrapPanel>
           </DockPanel>
+          <!-- Autos virtuales: los que copió la persona -->
+          <ScrollViewer x:Name="svVirt" Grid.Row="1" Grid.RowSpan="2" Margin="0,0,-22,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,16,32,24">
+              <WrapPanel>
+                <Button x:Name="btnViCopiar" Style="{StaticResource BtnAcc}" Content="Copiar un auto" Margin="0,0,10,8"/>
+                <Button x:Name="btnViAnotar" Style="{StaticResource Btn}" Content="Anotar uno para después" Margin="0,0,10,8"/>
+                <Button x:Name="btnViCarpeta" Style="{StaticResource BtnLink}" Content="Abrir la carpeta" VerticalAlignment="Center" Margin="0,0,0,8"/>
+              </WrapPanel>
+              <ContentControl x:Name="cdViAnotar" Style="{StaticResource Card}" Margin="0,8,0,8" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Text="¿Qué auto vas a copiar?" Style="{StaticResource H2}"/>
+                  <WrapPanel Margin="0,10,0,0">
+                    <ComboBox x:Name="cbViMarca" Width="170" Margin="0,0,8,8" AutomationProperties.Name="Marca"/>
+                    <ComboBox x:Name="cbViModelo" Width="190" Margin="0,0,8,8" AutomationProperties.Name="Modelo"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,8,8"><TextBlock Text="Año" Style="{StaticResource Etq}" VerticalAlignment="Center" Margin="4,0,8,0"/><TextBox x:Name="txtViAnio" Style="{StaticResource Campo}" Width="76" MaxLength="4" AutomationProperties.Name="Año"/></StackPanel>
+                    <Button x:Name="btnViGuardar" Style="{StaticResource BtnAcc}" Content="Agregar" Margin="0,0,8,8"/>
+                    <Button x:Name="btnViNo" Style="{StaticResource BtnLink}" Content="Cancelar" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                  </WrapPanel>
+                </StackPanel>
+              </ContentControl>
+              <TextBlock x:Name="txtViAviso" TextWrapping="Wrap" FontSize="14.5" Margin="0,2,0,6" Visibility="Collapsed"/>
+              <ItemsControl x:Name="icVirt" Focusable="False" Margin="-9,6,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="286" Aire="14" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Etiqueta}" Cursor="Hand" Padding="10,2,10,13" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}">
+                      <StackPanel>
+                        <c:Holograma Auto="{Binding Imagen}" Porcentaje="{Binding Pct}" Chico="True" Height="176"/>
+                        <DockPanel Margin="0,4,0,0">
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding PctTexto}" Foreground="{Binding PctTinta}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Top" Margin="10,-3,0,0"/>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Pie}" FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+                        </DockPanel>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ContentControl x:Name="ccViVacio" Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Text="Todavía no copiaste ningún auto" Style="{StaticResource H2}"/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="14.5" Margin="0,5,0,0" Text="Enchufá el adaptador y tocá «Copiar un auto». La app guarda todo lo que el auto contesta, y después lo podés abrir acá como si estuviera enchufado."/>
+                </StackPanel>
+              </ContentControl>
+              <TextBlock x:Name="txtViPie" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,0" Text="Cada computadora del auto vale lo mismo, y las que no se llega cuentan como cero. De cada una se mide cuánto se copió de lo que la app sabe preguntarle: cuánto más tiene adentro, el auto no lo dice."/>
+            </StackPanel>
+          </ScrollViewer>
           <ScrollViewer x:Name="svFotos" Grid.Row="2" Margin="-9,0,-22,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,23,18">
               <ItemsControl x:Name="icAutos" Focusable="False">
@@ -1530,6 +1647,200 @@
               </ContentControl>
             </c:Rejilla>
             <TextBlock x:Name="txtAutoDe" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,18,0,26"/>
+          </StackPanel>
+        </ScrollViewer>
+        <!-- Un auto virtual -->
+        <ScrollViewer x:Name="svViAuto" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,0,-22,0">
+          <StackPanel Margin="0,0,32,24">
+            <StackPanel.Resources><DataTemplate x:Key="CompuVi">
+                <StackPanel Margin="0,0,0,15">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Pct}" FontWeight="SemiBold" FontSize="15.5" Margin="12,0,0,0"/>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Estado, Mode=OneWay}" Foreground="{Binding Tinta, Mode=OneWay}" FontSize="14"/></TextBlock>
+                  </DockPanel>
+                  <c:BarraCopia Copiada="{Binding Copiada}" Callada="{Binding Callada}" Height="8" Margin="0,7,0,0"/>
+                  <TextBlock Text="{Binding Detalle}" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,5,0,0" Visibility="{Binding VerDetalle}"/>
+                </StackPanel>
+              </DataTemplate></StackPanel.Resources>
+            <Button x:Name="btnViVolver" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" HorizontalAlignment="Left" Margin="-6,-6,0,2">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE76B;" FontSize="15" Margin="0,0,5,0"/><TextBlock Text="Autos virtuales" VerticalAlignment="Center"/></StackPanel>
+            </Button>
+            <TextBlock x:Name="txtViTitulo" Style="{StaticResource H1}"/>
+            <TextBlock x:Name="txtViSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <c:Rejilla Minimo="360" Aire="34" Maximo="2" Margin="0,10,0,0">
+              <StackPanel>
+                <c:Holograma x:Name="hoVi" Height="310"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-4,0,0">
+                  <TextBlock x:Name="txtViPct" Style="{StaticResource Num}" Foreground="{{LEE}}" FontSize="44"/>
+                  <TextBlock x:Name="txtViPctDe" Style="{StaticResource Mute}" FontSize="15" VerticalAlignment="Bottom" Margin="10,0,0,8"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Margin="0,14,0,0">
+                <TextBlock Text="Cuánto se copió de cada computadora" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+                <ItemsControl x:Name="icViCompus" Focusable="False" ItemTemplate="{StaticResource CompuVi}"/>
+              <WrapPanel Margin="0,2,0,0">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="{{LEE}}" Margin="0,0,6,0"/><TextBlock Text="Copiado" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="{{WARN}}" Margin="0,0,6,0"/><TextBlock Text="No contestó" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="#22313B" Margin="0,0,6,0"/><TextBlock Text="Sin preguntar, o no se llega" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+              </WrapPanel>
+              </StackPanel>
+            </c:Rejilla>
+            <WrapPanel Margin="0,18,0,0">
+              <Button x:Name="btnViUsar" Style="{StaticResource BtnAcc}" Content="Usar como auto virtual" Margin="0,0,10,8" ToolTip="La app funciona como si estuvieras enchufado a este auto. Contesta solo lo que se copió"/>
+              <Button x:Name="btnViClaude" Style="{StaticResource Btn}" Content="Dejárselo a Claude" Margin="0,0,10,8" ToolTip="Prepara un archivo para que Claude lo estudie, sin el chasis ni los números de serie"/>
+              <Button x:Name="btnViAbrir" Style="{StaticResource Btn}" Content="Abrir en carpeta" Margin="0,0,10,8"/>
+              <Button x:Name="btnViOtra" Style="{StaticResource Btn}" Content="Copiarlo de nuevo" Margin="0,0,10,8"/>
+            </WrapPanel>
+            <ContentControl x:Name="cdViClaude" Style="{StaticResource Card}" Margin="0,8,0,6" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="Dejárselo a Claude" Style="{StaticResource H2}"/>
+                <TextBlock x:Name="txtViLleva" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,0"/>
+                <TextBlock Style="{StaticResource Mute}" Margin="0,6,0,0" Text="Puede quedar algún número que todavía no sabemos leer: mandáselo a Claude, pero no lo publiques."/>
+                <WrapPanel Margin="0,12,0,0">
+                  <Button x:Name="btnViArmar" Style="{StaticResource BtnAcc}" Content="Preparar el archivo" Margin="0,0,10,8"/>
+                  <Button x:Name="btnViMensaje" Style="{StaticResource Btn}" Content="Copiar el mensaje y abrir Claude" Margin="0,0,10,8" Visibility="Collapsed"/>
+                  <Button x:Name="btnViClaudeNo" Style="{StaticResource BtnLink}" Content="Cerrar" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                </WrapPanel>
+                <TextBlock x:Name="txtViArmado" TextWrapping="Wrap" Foreground="{{OK}}" Margin="0,2,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+            </ContentControl>
+            <TextBlock x:Name="txtViMal" Foreground="{{WARN}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,2,0,8" Visibility="Collapsed"/>
+            <c:Rejilla Minimo="330" Aire="40" Maximo="2" Margin="0,10,0,0">
+              <ContentControl Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Lo principal" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                  <ItemsControl x:Name="icViDatos" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                      <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="108"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Nombre}" Style="{StaticResource Mute}"/><TextBlock Grid.Column="1" Text="{Binding Valor}" Foreground="{Binding Tinta}" TextWrapping="Wrap"/>
+                      </Grid>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ContentControl>
+              <ContentControl Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Para la próxima vez que lo enchufes" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                  <TextBlock x:Name="txtViPendientes" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="23"/>
+                </StackPanel>
+              </ContentControl>
+            </c:Rejilla>
+            <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
+              <StackPanel>
+                <TextBlock Text="Sus copias" Style="{StaticResource H2}"/>
+                <TextBlock x:Name="txtViCompara" Style="{StaticResource Mute}" FontSize="14.5" Margin="0,4,0,6"/>
+                <ItemsControl x:Name="icViCambios" Focusable="False">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <StackPanel Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Que, Mode=OneWay}" Foreground="{{ACC}}"/></TextBlock><TextBlock Text="{Binding Datos}" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl x:Name="icViCopias" Focusable="False" Margin="0,4,0,0">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,0,0,10">
+                      <Button DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Content="Usar esta" Tag="{Binding Etiqueta}" Visibility="{Binding VerUsar}" VerticalAlignment="Top"/>
+                      <StackPanel><TextBlock Text="{Binding Titulo}" FontWeight="SemiBold"/><TextBlock Text="{Binding Pie}" Style="{StaticResource Mute}"/></StackPanel>
+                    </DockPanel>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ContentControl>
+            <WrapPanel Margin="-6,8,0,0">
+              <Button x:Name="btnViNombre" Style="{StaticResource BtnLink}" Content="Ponerle un nombre" Margin="0,0,10,0"/>
+              <Button x:Name="btnViBorrar" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" Content="Borrar este auto virtual"/>
+            </WrapPanel>
+            <WrapPanel x:Name="spViNombre" Margin="0,8,0,0" Visibility="Collapsed">
+              <TextBox x:Name="txtViNombre" Style="{StaticResource Campo}" Width="260" MaxLength="40" Margin="0,0,8,8" ToolTip="Por ejemplo: Palio blanco"/>
+              <Button x:Name="btnViNombreSi" Style="{StaticResource Btn}" Content="Guardar" Margin="0,0,0,8"/>
+            </WrapPanel>
+            <StackPanel x:Name="spViBorrar" Margin="0,8,0,0" Visibility="Collapsed">
+              <TextBlock Text="Se borran sus copias de esta computadora. Las lecturas del Historial quedan. ¿Lo borro?" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <WrapPanel><Button x:Name="btnViBorrarSi" Style="{StaticResource Btn}" Content="Sí, borrar" Margin="0,0,8,0"/><Button x:Name="btnViBorrarNo" Style="{StaticResource Btn}" Content="No"/></WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <!-- Copiar un auto -->
+        <ScrollViewer x:Name="svCopiar" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,0,-22,0">
+          <StackPanel Margin="0,0,32,24">
+            <StackPanel.Resources><DataTemplate x:Key="CompuVi">
+                <StackPanel Margin="0,0,0,15">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Pct}" FontWeight="SemiBold" FontSize="15.5" Margin="12,0,0,0"/>
+                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Estado, Mode=OneWay}" Foreground="{Binding Tinta, Mode=OneWay}" FontSize="14"/></TextBlock>
+                  </DockPanel>
+                  <c:BarraCopia Copiada="{Binding Copiada}" Callada="{Binding Callada}" Height="8" Margin="0,7,0,0"/>
+                  <TextBlock Text="{Binding Detalle}" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,5,0,0" Visibility="{Binding VerDetalle}"/>
+                </StackPanel>
+              </DataTemplate>
+              <DataTemplate x:Key="PasoVi">
+                    <Grid Margin="0,0,0,9">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <Border Width="24" Height="24" CornerRadius="12" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{Binding Fondo}" BorderBrush="{Binding Borde}" BorderThickness="1.5">
+                        <Grid>
+                          <TextBlock Text="{Binding Marca}" Visibility="{Binding VerNumero}" FontSize="13" FontWeight="SemiBold" Foreground="{Binding Tinta}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" Visibility="{Binding VerHecho}" FontSize="12" Foreground="{Binding Tinta}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Nombre}" FontSize="15" FontWeight="{Binding Peso}" Foreground="{Binding Letra}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Pie}" Visibility="{Binding VerPie}" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate></StackPanel.Resources>
+            <Button x:Name="btnCoVolver" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" HorizontalAlignment="Left" Margin="-6,-6,0,2">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE76B;" FontSize="15" Margin="0,0,5,0"/><TextBlock Text="Autos virtuales" VerticalAlignment="Center"/></StackPanel>
+            </Button>
+            <DockPanel>
+              <Button x:Name="btnCoCortar" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Cortar y guardar" VerticalAlignment="Top" Margin="14,4,0,0" Visibility="Collapsed"/>
+              <TextBlock x:Name="txtCoTitulo" Text="Copiar un auto" Style="{StaticResource H1}"/>
+            </DockPanel>
+            <TextBlock x:Name="txtCoSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <StackPanel x:Name="spCoAntes" Margin="0,14,0,0">
+              <ItemsControl x:Name="icCoPasos" Focusable="False" ItemTemplate="{StaticResource PasoVi}"/>
+              <StackPanel x:Name="spCoDatos" Margin="34,2,0,6" Visibility="Collapsed">
+                <WrapPanel>
+                  <StackPanel Margin="0,0,12,8"><TextBlock Text="Km del tablero" Style="{StaticResource Etq}" Margin="0,0,0,4"/><TextBox x:Name="txtCoKm" Style="{StaticResource Campo}" Width="140" MaxLength="12" AutomationProperties.Name="Los km que marca el tablero"/></StackPanel>
+                  <StackPanel Margin="0,0,12,8"><TextBlock Text="Nafta que marca" Style="{StaticResource Etq}" Margin="0,0,0,4"/><ComboBox x:Name="cbCoNafta" Width="170" AutomationProperties.Name="Nafta que marca el tablero"/></StackPanel>
+                </WrapPanel>
+                <StackPanel x:Name="spCoCual" Margin="0,6,0,0"/>
+                <StackPanel x:Name="spCoNombre" Margin="0,8,0,0"><TextBlock Text="Un nombre para reconocerlo (si querés)" Style="{StaticResource Etq}" Margin="0,0,0,4"/><TextBox x:Name="txtCoNombre" Style="{StaticResource Campo}" Width="260" MaxLength="40" HorizontalAlignment="Left" ToolTip="Por ejemplo: Palio blanco"/></StackPanel>
+              </StackPanel>
+              <TextBlock x:Name="txtCoMal" Foreground="{{WARN}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+              <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="btnCoEmpezar" Style="{StaticResource BtnAcc}" Content="Copiar" FontSize="17" Height="44" Padding="32,0" Margin="0,0,10,8"/>
+                <Button x:Name="btnCoConectar" Style="{StaticResource BtnAcc}" Content="Ir a conectar" Tag="ir|navInicio" Margin="0,0,10,8" Visibility="Collapsed"/>
+              </WrapPanel>
+            </StackPanel>
+            <ContentControl x:Name="cdCoPide" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Border x:Name="bdCoDibujo" Width="230" Height="160" Margin="0,0,22,0" CornerRadius="12" Background="#0A1116" BorderBrush="{{LINE}}" BorderThickness="1" VerticalAlignment="Top"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock x:Name="txtCoPide" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="txtCoPidePie" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                  <Button x:Name="btnCoSaltear" Style="{StaticResource Btn}" Content="Terminar sin prenderlo" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                </StackPanel>
+              </Grid>
+            </ContentControl>
+            <c:Rejilla x:Name="gdCoVa" Minimo="360" Aire="34" Maximo="2" Margin="0,10,0,0" Visibility="Collapsed">
+              <StackPanel>
+                <c:Holograma x:Name="hoCo" Height="310"/>
+                <TextBlock x:Name="txtCoPct" Style="{StaticResource Num}" Foreground="{{LEE}}" FontSize="50" HorizontalAlignment="Center" Margin="0,-4,0,0"/>
+                <TextBlock x:Name="txtCoHace" Foreground="{{INK2}}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,2,0,0" MinHeight="22"/>
+                <TextBlock x:Name="txtCoTiempo" Style="{StaticResource Mute}" FontSize="13.5" TextAlignment="Center" Margin="0,3,0,0"/>
+              </StackPanel>
+              <StackPanel Margin="0,14,0,0">
+                <ItemsControl x:Name="icCoCompus" Focusable="False" ItemTemplate="{StaticResource CompuVi}"/>
+              <WrapPanel Margin="0,2,0,0">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="{{LEE}}" Margin="0,0,6,0"/><TextBlock Text="Copiado" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="{{WARN}}" Margin="0,0,6,0"/><TextBlock Text="No contestó" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Border Width="14" Height="7" CornerRadius="3.5" Background="#22313B" Margin="0,0,6,0"/><TextBlock Text="Sin preguntar, o no se llega" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+              </WrapPanel>
+              </StackPanel>
+            </c:Rejilla>
+            <WrapPanel x:Name="spCoFin" Margin="0,16,0,0" Visibility="Collapsed">
+              <Button x:Name="btnCoVer" Style="{StaticResource BtnAcc}" Content="Ver el auto virtual" Margin="0,0,10,8"/>
+              <Button x:Name="btnCoSeguir" Style="{StaticResource Btn}" Content="Seguir donde quedó" Margin="0,0,10,8"/>
+            </WrapPanel>
           </StackPanel>
         </ScrollViewer>
       </Grid>

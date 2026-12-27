@@ -1,0 +1,181 @@
+﻿// MCKAY CARSCAN - Pruebas de los autos virtuales: que la copia no invente nada, que solo lea y que las cuentas estén bien. No va en la app.
+// Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Threading;
+
+namespace McKayCarScan
+{
+    public static class PruebaCopia
+    {
+        static List<string> mal; static string dir;
+        static void Ver(bool bien, string que) { if (!bien) mal.Add(que); }
+
+        // Una grabación escrita a mano: se sabe qué tiene que salir de cada renglón
+        static string Lectura(params string[] ls)
+        {
+            var s = new StringBuilder(Registrador.Encabezado + "\r\n# Versión de la app: 0.0.0 · x\r\n# === CONEXION 1 === REAL · 2026-12-26 14:00:00 · puerto COM3\r\n"); double t = 0;
+            foreach (var l in ls) { if (l[0] == '#') { s.Append(l).Append("\r\n"); continue; } t += 0.1; s.Append(t.ToString("0.000", CultureInfo.InvariantCulture).PadLeft(9)).Append("  ").Append(l[0]).Append("   ").Append(l.Substring(1)).Append(l[0] == '>' ? "\\r" : "\\r\\r").Append("\r\n"); }
+            return s.ToString();
+        }
+        static Intercambio De(Cinta c, string pide, string pedido) { return c.Todo.Find(delegate(Intercambio x) { return x.Pide == pide && x.Pedido == pedido; }); }
+        static string Como(Intercambio x) { return x == null ? "no está" : Intercambio.Nombre(x.Caso, x.Despierta) + (x.Motivo > 0 ? " " + x.Motivo.ToString("X2") : ""); }
+
+        static void Separar()
+        {
+            var c = Cinta.DeTexto(Lectura(">ATZ", "<ELM327 v1.4b", ">ATSP0", "<OK", ">0100", "<7E8 06 41 00 BE 3E B8 11", ">ATDPN", "<A6", ">010C", "<7E8 04 41 0C 00 00", ">0105", "<7E8 03 41 05 5A", ">0131", "<7E8 03 7F 01 12", ">0133", "<NO DATA", ">0142", "<7E8 04 41 42 30 00", ">010F", "<?",
+                ">ATSH6B5", "<OK", ">ATCRA695", "<OK", ">2180", "<NO DATA", ">81", "<695 03 C1 D0 8F", ">2181", "<NO DATA", ">2182", "<695 03 61 82 01", ">2183", "<NO DATA", ">2184", "<695 03 7F 21 12", ">2185", "<695 03 7F 21 78", ">ATSH7DF", "<OK", ">ATCRA7E8", "<OK", ">010C", "<7E8 04 41 0C 0F A0", ">010B", "<7E8 03 41 0B 1C"), "x");
+            Ver(Como(De(c, "", "0100")) == "contestó", "0100: " + Como(De(c, "", "0100"))); Ver(Como(De(c, "", "0131")) == "dijo que no 12", "0131: " + Como(De(c, "", "0131"))); Ver(Como(De(c, "", "0133")) == "se quedó callada, estando despierta", "0133: " + Como(De(c, "", "0133")));
+            Ver(Como(De(c, "", "010F")) == "falló el adaptador", "010F: " + Como(De(c, "", "010F"))); Ver(De(c, "", "0144") == null, "una pregunta que nadie hizo"); Ver(De(c, "", "0105").Contesta == "7E8" && De(c, "", "0105").Hexa == "41055A", "0105: " + De(c, "", "0105").Hexa);
+            // Antes de saludarla no se sabe nada: que se calle no es una respuesta. Después, entre dos que contesta, sí
+            Ver(Como(De(c, "6B5", "2180")) == "se quedó callada", "2180 sin saludar: " + Como(De(c, "6B5", "2180"))); Ver(Como(De(c, "6B5", "2183")) == "se quedó callada, estando despierta", "2183: " + Como(De(c, "6B5", "2183"))); Ver(Como(De(c, "6B5", "2184")) == "dijo que no 12" && Como(De(c, "6B5", "2185")) == "se quedó callada 78", "2184 y 2185: " + Como(De(c, "6B5", "2184")) + ", " + Como(De(c, "6B5", "2185")));
+            Ver(De(c, "", "0105").Motor == "apagado" && De(c, "", "010B").Motor == "marcha", "con el motor: " + De(c, "", "0105").Motor + "/" + De(c, "", "010B").Motor); Ver(De(c, "6B5", "2182").Renglon > 0 && De(c, "6B5", "2182").Hora.Hour == 14, "de dónde salió cada dato");
+            // La línea vieja y la red de 50 en la misma grabación: cada respuesta es de quien es
+            c = Cinta.DeTexto(Lectura(">ATZ", "<ELM327 v1.4b", ">ATSP5", "<OK", ">0100", "<86 F1 10 41 00 BE 3E B8 11 8D", ">ATDPN", "<A5", ">0131", "<83 F1 10 7F 01 12 16", ">STP33", "<OK", ">STPBR50000", "<OK", ">ATSH7B0", "<OK", ">ATCEA85", "<OK", ">ATCRA7C3", "<OK", ">1A99", "<7C3 F1 06 5A 99 20 16 04 05", ">ATCEA04", "<OK", ">ATCRA7C0", "<OK", ">1A99", "<NO DATA",
+                ">ATCEA", "<OK", ">ATSP5", "<OK", ">ATSH8118F1", "<OK", ">ATFI", "<BUS INIT: ERROR", ">ATSHC233F1", "<OK", ">010C", "<84 F1 10 41 0C 00 00 D2"), "x");
+            Ver(De(c, "7B0:85", "1A99") != null && De(c, "7B0:85", "1A99").Contesta == "7C3:F1" && De(c, "7B0:85", "1A99").Linea == "50" && De(c, "7B0:85", "1A99").Hexa == "5A9920160405", "el tablero por la red de 50"); Ver(Como(De(c, "7B0:04", "1A99")) == "se quedó callada" && De(c, "7B0:04", "1A99").Contesta == "7C0:F1", "la carrocería callada");
+            Ver(Como(De(c, "8118F1", "saludo")) == "se quedó callada" && De(c, "", "010C").Linea == "K" && De(c, "", "010C").Contesta == "10", "el saludo que no contestaron");
+            // Lecturas de autos de verdad
+            foreach (var f in new[] { "peugeot-208-2016.txt|7E8", "peugeot-208-2016-red.txt|7E8", "fiat-palio-2017.txt|10", "fiat-palio-2017-red.txt|10" }) { var p = f.Split('|'); var g = Cinta.Leer(Path.Combine(PruebaEscucha.Datos, p[0])); int si = 0; foreach (var x in g.Todo) if (x.Contesta == p[1] && x.Caso == Caso.Contesto) si++; Ver(g.Revisada && !g.Simulada && si > 30 && g.Empezo.Year == 2026, p[0] + ": " + si + " " + g.Empezo); }
+        }
+
+        // La lista de preguntas: todo de solo lectura, y nada de las llaves
+        static void Plan()
+        {
+            Ver(PlanCopia.Filas >= 10, "copiar.tsv: " + PlanCopia.Filas);
+            foreach (var f in new[] { "fiat|vieja", "psa|can", "vw|can", "ford|can", "toyota|can", "gm|can", "|can", "|vieja", "bmw|can" })
+            {
+                var p = f.Split('|'); var ya = new Dictionary<string, Intercambio>(); var plan = PlanCopia.Para(p[0], p[1], ya); var tipos = new HashSet<string>(); foreach (var x in plan) tipos.Add(x.Tipo); Ver(plan[0].Norma && plan.Count > 1 && tipos.Contains("airbag") && tipos.Contains("frenos"), f + ": " + plan.Count);
+                foreach (var x in plan) { foreach (var q in x.Pedidos) Ver(GuionPuente.SePuede(q) && (x.Norma || LectorModulos.SoloLee(q)), f + ": " + q); if (x.Contesta == "7C0:F1") Ver(!x.Pedidos.Contains("21A3") && !x.Pedidos.Contains("21A4") && x.Pedidos.Contains("21A2"), "las llaves"); Ver(x.AQuien.Length > 0 || x.PorQueNo.Length > 0, f + ": " + x.Tipo + " sin motivo"); }
+                foreach (var b in new[] { true, false }) { string t = PlanCopia.Faltan(plan, ya, b); if (t.Length == 0) continue; var g = GuionPuente.Leer(t); Ver(g.Mal.Count == 0, f + ": " + (g.Mal.Count > 0 ? g.Mal[0] : "")); }
+            }
+            // 100 es todo: con una sola que falte ya no
+            Ver(AutosCopiados.Entero(100) == 100 && AutosCopiados.Entero(99.9) == 99 && AutosCopiados.Entero(0) == 0 && AutosCopiados.Entero(99.4) == 99, "el redondeo"); double pct; var c = AutosCopiados.Contar("", "can", new Dictionary<string, Intercambio>(), out pct); Ver(pct == 0 && c.Count == 6, "sin nada: " + pct);
+        }
+
+        static void Fechas()
+        {
+            string t, n; Func<string, string, CompuCopiada> f = delegate(string tipo, string d) { return new CompuCopiada { Tipo = tipo, Fecha = DateTime.ParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture) }; };
+            AutosCopiados.MirarFechas(new List<CompuCopiada> { f("motor", "2016-03-18"), f("tablero", "2016-04-05"), f("carroceria", "2016-04-22") }, out t, out n); Ver(n == "ok" && t.Contains("coinciden"), "fechas juntas: " + t);
+            AutosCopiados.MirarFechas(new List<CompuCopiada> { f("motor", "2016-03-18"), f("tablero", "2021-04-05"), f("carroceria", "2016-04-22") }, out t, out n); Ver(n == "atencion" && t.Contains("La fecha del tablero") && t.Contains("Puede ser"), "tablero cambiado: " + t);
+            AutosCopiados.MirarFechas(new List<CompuCopiada> { f("motor", "2016-03-18"), new CompuCopiada { Tipo = "tablero" } }, out t, out n); Ver(n == "info", "una sola fecha: " + t);
+        }
+
+        static Sesion Abrir(string id, out Revision rv) { var s = new Sesion { SegundosAlCopiar = 1 }; s.Conectar("virtual", id).Esperar(60000); var t = s.Revisar("AB123CD", "156635", "una nota privada"); t.Esperar(90000); rv = s.Ultima; if (rv == null) throw new Exception(id + ": no se revisó: " + t.Error); return s; }
+        static List<string> Mandado(CopiaAuto c) { var r = new List<string>(); foreach (var f in c.Lecturas) foreach (var l in File.ReadAllLines(f)) { double s; string x, t; if (CanalRepetido.Partir(l, out s, out x, out t) && x == ">") r.Add(t.Trim()); } return r; }
+
+        // Copiar de punta a punta, y usar la copia
+        static void Copiar(string id, string marca, int alMenos, params string[] copiadas)
+        {
+            Revision rv; var s = Abrir(id, out rv); var t = s.CopiarAuto("", "Mi auto secreto", "Medio tanque"); t.Esperar(240000); var st = s.Copiando; var a = AutosCopiados.Buscar(st.Auto); s.Desconectar();
+            Ver(t.Terminada && t.Error == null && st.Termino && a != null, id + ": " + t.Error + " " + st.Corte); if (a == null || a.Ultima == null) return; var c = a.Ultima;
+            Ver(a.Prueba && a.Nombre == "Mi auto secreto" && a.Id == "Mi auto secreto" && c.Termino && c.Km == "156635" && c.Nafta == "Medio tanque" && c.Momentos.Contains("en contacto") && c.Momentos.Contains("en marcha") && c.Errores.Contains("los mismos"), id + ": el acta: " + c.Momentos + " / " + c.Errores);
+            Ver(a.Porcentaje >= alMenos && a.Porcentaje <= 100 && Math.Abs(a.Porcentaje - st.Porcentaje) < 0.5, id + ": " + a.Porcentaje + " contra " + st.Porcentaje); foreach (var x in copiadas) { var y = a.Compus.Find(delegate(CompuCopiada z) { return z.Tipo == x; }); Ver(y != null && y.Estado == "copiada", id + ": " + x + " " + (y == null ? "no está" : y.Estado + ", " + y.Detalle)); }
+            foreach (var x in a.Compus) Ver(x.Copiadas + x.Calladas <= x.Total && x.Copiadas >= 0, id + ": las cuentas de " + x.Tipo);
+            if (id == "palio")
+            {
+                var veces = new Dictionary<string, int>(); var suyas = new List<string>(); int alTablero = 0; foreach (var g in c.Cintas) foreach (var x in g.Todo) { if (x.Contesta == "10" && x.Pedido.StartsWith("21") && x.Caso == Caso.Contesto) { if (!veces.ContainsKey(x.Pedido)) veces[x.Pedido] = 0; if (x.EnMarcha) veces[x.Pedido]++; } if (x.EnMarcha && x.Linea == "50" && x.Pedido.Length > 0) alTablero++; }
+                foreach (var k in veces) if (k.Value != PlanCopia.VueltasEnMarcha) suyas.Add(k.Key + " " + k.Value); Ver(veces.Count >= 3 && suyas.Count == 0, "palio, lo suyo en marcha: " + veces.Count + ", mal " + string.Join(" ", suyas.ToArray())); Ver(alTablero == 0, "palio: con el motor en marcha se le preguntó " + alTablero + " veces al tablero o a la carrocería"); Ver(!a.Pendientes.Contains("Los datos propios del motor, con el motor prendido."), "palio: dice que falta");
+            }
+            string raro = PruebaPuente.LoRaro(Mandado(c)); Ver(raro.Length == 0, id + ": salió " + raro); Ver(File.Exists(Path.Combine(c.Carpeta, "datos.tsv")) && File.Exists(Path.Combine(a.Carpeta, "LEEME.txt")), id + ": los archivos");
+            // Lo que se comparte no lleva nada de la persona
+            string z0 = AutosCopiados.ArmarParaClaude(a); using (var z = ZipFile_(z0)) { var todo = new StringBuilder(); foreach (var e in z.Entries) using (var r = new StreamReader(e.Open(), Encoding.UTF8)) todo.Append(r.ReadToEnd()); string q = todo.ToString(); Ver(z.Entries.Count >= 4 && !q.Contains("secreto") && !q.Contains("AB123CD") && !q.Contains("una nota privada") && (rv.Vin.Length != 17 || !q.Contains(rv.Vin)), id + ": lo que se comparte"); Ver(q.Contains("datos") && q.Contains(a.Titulo), id + ": lo que lleva"); }
+            // Abrirla: contesta lo mismo, y de lo que no se copió no inventa
+            var v = new Sesion(); v.Conectar("registro", c.Carpeta).Esperar(60000); v.Revisar("", "156635", "").Esperar(90000); var ru = v.Ultima; Ver(ru != null && ru.EsCopia && v.Obd.EsCopia && ru.Auto.Marca == rv.Auto.Marca && ru.Auto.Modelo == rv.Auto.Modelo && ru.Juntos().Count == rv.Juntos().Count && ru.Kms.Count == rv.Kms.Count && ru.Modulos.Count == rv.Modulos.Count, id + ": abierta da otra cosa" + (ru == null ? "" : ": " + ru.Auto.Titulo + " " + ru.Juntos().Count + "/" + rv.Juntos().Count + " " + ru.Kms.Count + "/" + rv.Kms.Count));
+            Ver(v.UltimoInforme.Length == 0 && Historial.Leer().Count == 0, id + ": fue al Historial"); var l = new List<string>(); var co = new CorredorPuente(v.Obd) { Familia = marca, Escribir = delegate(string x) { l.Add(x); } }; co.Correr(GuionPuente.Leer("a motor\n? 010C 01FE")); string dos = string.Join("\n", l.ToArray()); Ver(dos.Contains("? | 010C | si") && dos.Contains("? | 01FE | no se sabe") && !dos.Contains("01FE | nada"), id + ": lo que no se preguntó: " + dos.Replace("\n", " / ")); v.Desconectar();
+            AutosCopiados.Borrar(a.Id); Ver(AutosCopiados.Buscar(a.Id) == null, id + ": borrar");
+        }
+        static ZipArchive ZipFile_(string f) { return new ZipArchive(new FileStream(f, FileMode.Open, FileAccess.Read), ZipArchiveMode.Read); }
+
+        // Se corta en el medio y se sigue otro rato, con otra conexión: no se pregunta de nuevo lo que ya contestó
+        static void SeCorta()
+        {
+            Revision rv; var s = Abrir("palio", out rv); var t = s.CopiarAuto("", "", ""); for (int i = 0; i < 1200 && !(s.Copiando.Fase == 1 && s.Copiando.Puente.Hechas > 150); i++) Thread.Sleep(20); t.Cancelada = true; t.Esperar(60000); s.Desconectar(); var a = AutosCopiados.Buscar(s.Copiando.Auto); if (a == null) { Ver(false, "cortada: no quedó nada"); return; } double antes = a.Porcentaje;
+            Ver(!a.Ultima.Termino && s.Copiando.LaCorto && a.Copias.Count == 1 && antes > 10 && antes < 60, "cortada: " + antes + " " + a.Ultima.Corte); Ver(a.Pendientes.Count >= 2, "cortada: qué falta"); int hechas = s.Copiando.Puente.Hechas;
+            s = Abrir("palio", out rv); bool seguro; var par = AutosCopiados.Parecidos(rv, out seguro); Ver(par.Count == 1 && !seguro, "cortada: ¿es este? " + par.Count);
+            t = s.CopiarAuto(a.Id, "", ""); t.Esperar(240000); s.Desconectar(); a = AutosCopiados.Buscar(a.Id); Ver(s.Copiando.Sigue && s.Copiando.Termino && a.Copias.Count == 1 && a.Ultima.Lecturas.Count == 2 && a.Porcentaje > 59, "seguida: " + a.Copias.Count + " " + a.Ultima.Lecturas.Count + " " + a.Porcentaje + " " + s.Copiando.Corte + t.Error);
+            Ver(s.Copiando.Puente.Hechas < 860 - 60, "seguida: preguntó " + s.Copiando.Puente.Hechas + " de nuevo, antes " + hechas); string raro = PruebaPuente.LoRaro(Mandado(a.Ultima)); Ver(raro.Length == 0, "seguida: salió " + raro);
+            // Las dos lecturas juntas forman el auto virtual
+            using (var o = new Obd(new CanalRepetido(a.Ultima.Carpeta))) { o.Conectar(null); var ru = o.Revisar(null, "", "156635"); Ver(ru.Modulos.Count == 2 && ru.Juntos().Count == 3, "seguida, abierta: " + ru.Modulos.Count + " " + ru.Juntos().Count); }
+
+            // Lo que quedó escrito para probar: si tiene algo que no es de solo lectura, no se corre nada
+            foreach (var x in new[] { "a 7B0:85 7C3:F1 sola\n? 2121|2121 | si", "a 7B0:85 7C3:F1 sola\n? 2121\n? 3101FF00|no se corrió" })
+            {
+                var p = x.Split(new[] { '|' }, 2); File.WriteAllText(a.ParaProbar, p[0]); a = AutosCopiados.Buscar(a.Id); Ver(a.Pendientes[0].Contains("Claude"), "para probar: no lo avisa"); s = Abrir("palio", out rv); t = s.CopiarAuto(a.Id, "", ""); t.Esperar(240000); s.Desconectar(); a = AutosCopiados.Buscar(a.Id);
+                string r = Path.Combine(a.Ultima.Carpeta, "respuestas.txt"), y = File.Exists(r) ? File.ReadAllText(r) : ""; Ver(y.Contains(p[1]) && !File.Exists(a.ParaProbar) && File.Exists(Path.Combine(a.Ultima.Carpeta, "probado.txt")), "para probar: " + y.Replace("\r\n", " / ")); Ver(PruebaPuente.LoRaro(Mandado(a.Ultima)).Length == 0, "para probar: salió algo raro"); Thread.Sleep(1100);
+            }
+            // Tres copias: se comparan, y se puede cambiar el nombre
+            Ver(a.Copias.Count == 3, "copias: " + a.Copias.Count); a.Copias[0].Km = "156700"; var m = AutosCopiados.Comparar(a.Copias[0], a.Copias[1]); Ver(m.Repetidas > 20 && m.Iguales == m.Repetidas && m.Anduvo == 65, "comparar: " + m.Texto + " " + m.Anduvo);
+            Ver(a.ComprobadoTexto == "Comprobado con otra copia: el motor, el tablero y la carrocería.", "comprobado: " + a.ComprobadoTexto);
+            string id = AutosCopiados.Renombrar(a, "Palio: blanco/nuevo"); a = AutosCopiados.Buscar(id); Ver(id == "Palio blanco nuevo" && a != null && a.Nombre == "Palio: blanco/nuevo" && a.Copias.Count == 3, "cambiar el nombre: " + id); AutosCopiados.Borrar(id);
+        }
+
+        // Una copia con los km adentro de otro dato: 31 km después, se encuentra solo
+        static void Compara()
+        {
+            Func<string, string, string, CopiaAuto> hacer = delegate(string n, string km, string dato) { var c = new CopiaAuto { Carpeta = Path.Combine(dir, "cmp", n), Fecha = DateTime.Now.AddDays(n == "a" ? -1 : 0), Km = km, Termino = true }; c.Guardar(); File.WriteAllText(Path.Combine(c.Carpeta, "lectura.txt"), Lectura(">ATZ", "<ELM327 v1.4b", ">ATSP6", "<OK", ">ATSH742", "<OK", ">ATCRA4C2", "<OK", ">222001", "<4C2 07 62 20 01 " + dato, ">222002", "<4C2 05 62 20 02 11 " + (n == "a" ? "22" : "33"), ">222003", "<4C2 04 62 20 03 55"), new UTF8Encoding(true)); return CopiaAuto.Leer(c.Carpeta); };
+            var m = AutosCopiados.Comparar(hacer("b", "156.666", "00 02 63 FA"), hacer("a", "156.635", "00 02 63 DB")); Ver(m.Anduvo == 31 && m.Repetidas == 3 && m.Iguales == 1 && m.Cambios.Count == 2 && m.Cambios[0].ComoLosKm && m.Cambios[0].Pregunta == "222001" && !m.Cambios[1].ComoLosKm, "los km en otro lado: " + m.Texto);
+        }
+
+        // El motor da otra cosa en marcha: se guarda aparte, y no se mezcla al comparar dos copias
+        static void Momento()
+        {
+            Func<string, string[], CopiaAuto> hacer = delegate(string n, string[] mas)
+            {
+                var c = new CopiaAuto { Carpeta = Path.Combine(dir, "mom", n), Fecha = DateTime.Now.AddDays(n == "a" ? -1 : 0), Km = "1000", Termino = true }; c.Guardar(); var l = new List<string> { ">ATZ", "<ELM327 v1.4b", ">ATSP5", "<OK", ">0100", "<86 F1 10 41 00 BE 3E B8 11 8D", ">ATDPN", "<A5" }; l.AddRange(mas);
+                File.WriteAllText(Path.Combine(c.Carpeta, "lectura.txt"), Lectura(l.ToArray()), new UTF8Encoding(true)); return CopiaAuto.Leer(c.Carpeta);
+            };
+            string[] quieto = { ">010C", "<84 F1 10 41 0C 00 00 D2", ">ATSH8110F1", "<OK", ">2101", "<84 F1 10 61 01 00 11 F8", ">2102", "<84 F1 10 61 02 00 22 0A", ">2103", "<83 F1 10 7F 21 12 36", ">1A99", "<86 F1 10 5A 99 20 16 03 18 CB" };
+            string[] marcha = { ">ATSHC233F1", "<OK", ">010C", "<84 F1 10 41 0C 0D 48 27", ">ATSH8110F1", "<OK", ">2101", "<84 F1 10 61 01 0D 48 3C", ">2102", "<84 F1 10 61 02 00 22 0A" }; var dos = new List<string>(quieto); dos.AddRange(marcha); dos.AddRange(new[] { ">2101", "<84 F1 10 61 01 0D 60 54" });
+            var a = hacer("a", quieto); var b = hacer("b", dos.ToArray()); var m = AutosCopiados.Comparar(a, b); Ver(m.Repetidas == 3 && m.Iguales == 3, "apagado contra apagado: " + m.Texto);
+            string p = AutosCopiados.Planilla(b, false); string f = Array.Find(p.Split('\n'), delegate(string x) { return x.Contains("\t2101\t"); }) ?? ""; Ver(f.Contains("\t61010011\t3\t3\tapagado\t") && f.Contains("\t61010D48 · 61010D60\t"), "la planilla: " + f);
+            // Qué falta preguntarle en marcha: solo lo que contestó, y en Peugeot y Citroën nada
+            string uno = PlanCopia.FaltanEnMarcha("fiat", "vieja", b.Cintas, 1), otra = PlanCopia.FaltanEnMarcha("fiat", "vieja", b.Cintas, 2), nada = PlanCopia.FaltanEnMarcha("fiat", "vieja", a.Cintas, 1); Ver(uno == "" && otra == "a 8110F1 sola\n? 2102\n" && nada == "a 8110F1 sola\n? 2101 2102\n", "lo que falta en marcha: " + uno + "/" + otra + "/" + nada);
+            var psa = Cinta.DeTexto(Lectura(">ATZ", "<ELM327 v1.4b", ">ATSP6", "<OK", ">0100", "<7E8 06 41 00 BE 3E B8 11", ">ATDPN", "<A6", ">ATSH6A8", "<OK", ">ATCRA688", "<OK", ">81", "<688 03 C1 D0 8F", ">2180", "<688 04 61 80 11 22"), "x"); Ver(PlanCopia.FaltanEnMarcha("psa", "can", new[] { psa }, 1) == "" && PlanCopia.Mejores(new[] { psa }).ContainsKey("688|2180"), "a los Peugeot en marcha no");
+        }
+
+        // Los que no se dejan copiar del todo
+        static void Raros()
+        {
+            Revision rv; var s = Abrir("sano", out rv); var virt = ((CanalRegistrado)s.Obd.Elm.Canal).Dentro as CanalVirtual; virt.Auto.Voltaje = "11.2V"; var t = s.CopiarAuto("", "", ""); t.Esperar(120000); var a = AutosCopiados.Buscar(s.Copiando.Auto); Ver(!s.Copiando.Termino && s.Copiando.Corte.Contains("batería") && a != null && !a.Ultima.Termino, "batería baja: " + s.Copiando.Corte + t.Error); s.Desconectar(); if (a != null) AutosCopiados.Borrar(a.Id);
+            // Si no quiere prender el motor, la copia vale igual y queda anotado qué faltó
+            s = Abrir("palio", out rv); t = s.CopiarAuto("", "", ""); for (int i = 0; i < 6000 && !t.Terminada && s.Copiando.Puente.Pide.Length == 0; i++) Thread.Sleep(10); Ver(s.Copiando.Puente.Dibujo == "marcha", "no pidió arrancar"); s.Copiando.Puente.Listo(); t.Esperar(60000); s.Desconectar(); a = AutosCopiados.Buscar(s.Copiando.Auto);
+            Ver(s.Copiando.Termino && a.Ultima.Momentos == "en contacto" && a.Porcentaje > 59 && a.Pendientes.Contains("La parte con el motor prendido.") && !a.Pendientes.Contains("Los datos propios del motor, con el motor prendido."), "sin prenderlo: " + a.Ultima.Momentos + " " + s.Copiando.Corte + t.Error); AutosCopiados.Borrar(a.Id);
+            var c = AutosCopiados.Crear("", "Citroën", "C3", "2016"); c = AutosCopiados.Buscar(c.Id); Ver(c != null && c.Familia == "psa" && c.Porcentaje == 0 && c.Copias.Count == 0 && c.ParaUsar == null && c.Pendientes.Count == 1, "uno para después"); bool tiro = false; try { AutosCopiados.ArmarParaClaude(c); } catch (Exception) { tiro = true; } Ver(tiro, "compartir uno sin copiar"); AutosCopiados.Borrar(c.Id);
+            Ver(AutosCopiados.Buscar("..\\..") == null && AutosCopiados.Buscar("") == null, "buscar fuera de la carpeta");
+        }
+
+        // Los primeros autos, con lecturas que ya estaban
+        static void Traer()
+        {
+            string antes = Lecturas.Carpeta; Lecturas.Carpeta = Path.Combine(dir, "lecturas"); Directory.CreateDirectory(Lecturas.Carpeta); foreach (var f in new[] { "peugeot-208-2016-red.txt", "fiat-palio-2017-red.txt" }) File.Copy(Path.Combine(PruebaEscucha.Datos, f), Path.Combine(Lecturas.Carpeta, f), true);
+            try { int n = AutosCopiados.Traer(null, null); var l = AutosCopiados.Todos(); Ver(n == 2 && l.Count == 2 && l.TrueForAll(delegate(AutoCopiado a) { return !a.Prueba && a.Copias.Count == 1 && a.Porcentaje > 1 && a.ParaUsar != null && a.ComprobadoTexto.Length == 0; }), "traer: " + n + " " + l.Count); Ver(AutosCopiados.Traer(null, null) == 0 && AutosCopiados.Todos().Count == 2, "traer dos veces"); Ver(Directory.GetFiles(Lecturas.Carpeta).Length == 2, "se tocaron los originales"); foreach (var a in l) AutosCopiados.Borrar(a.Id); }
+            finally { Lecturas.Carpeta = antes; }
+            Ver(!Modelos.SinRecientes, "traer: quedó sin mirar lo que elige la persona");
+        }
+
+        public static string Solo(string carpeta, params string[] partes) { return Correr(carpeta, partes); }
+        public static string Todo(string carpeta) { return Correr(carpeta, "Separar", "Plan", "Fechas", "Compara", "Momento", "Traer", "Raros", "SeCorta", "palio", "c3", "focus", "cruze"); }
+        static string Correr(string carpeta, params string[] partes)
+        {
+            mal = new List<string>(); dir = carpeta; if (Directory.Exists(dir)) Directory.Delete(dir, true); Directory.CreateDirectory(dir);
+            string c0 = AutosCopiados.Carpeta, k0 = AutosCopiados.ArchivoClave, h0 = Historial.Carpeta, l0 = Lecturas.Carpeta, m0 = MemoriaKm.Archivo, e0 = Modelos.ArchivoElegidos, r0 = Sesion.CarpetaCopias;
+            try
+            {
+                AutosCopiados.Carpeta = Path.Combine(dir, "McKay", "Autos virtuales"); Directory.CreateDirectory(Path.GetDirectoryName(AutosCopiados.Carpeta)); AutosCopiados.ArchivoClave = Path.Combine(dir, "clave"); Historial.Carpeta = Path.Combine(dir, "historial"); Lecturas.Carpeta = Path.Combine(dir, "l"); MemoriaKm.Archivo = Path.Combine(dir, "km.tsv"); Modelos.ArchivoElegidos = Path.Combine(dir, "elegidos.tsv"); Sesion.CarpetaCopias = Path.Combine(dir, "c");
+                foreach (var p in partes)
+                {
+                    try { switch (p) { case "Separar": Separar(); break; case "Plan": Plan(); break; case "Fechas": Fechas(); break; case "Compara": Compara(); break; case "Momento": Momento(); break; case "Traer": Traer(); break; case "Raros": Raros(); break; case "SeCorta": SeCorta(); break; case "palio": Copiar("palio", "fiat", 59, "motor", "tablero", "carroceria"); break; case "c3": Copiar("c3", "psa", 45, "motor", "frenos", "direccion"); break; case "focus": Copiar("focus", "ford", 20, "motor"); break; case "cruze": Copiar("cruze", "gm", 15, "motor"); break; } }
+                    catch (Exception ex) { mal.Add(p + ": " + ex.Message + " " + ex.StackTrace.Split('\n')[0].Trim()); }
+                }
+            }
+            finally { AutosCopiados.Carpeta = c0; AutosCopiados.ArchivoClave = k0; Historial.Carpeta = h0; Lecturas.Carpeta = l0; MemoriaKm.Archivo = m0; Modelos.ArchivoElegidos = e0; Sesion.CarpetaCopias = r0; try { Directory.Delete(dir, true); } catch (IOException) { } }
+            return string.Join("; ", mal.ToArray());
+        }
+    }
+}

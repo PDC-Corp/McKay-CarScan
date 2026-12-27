@@ -41,6 +41,13 @@ En Renault, qué pedido da los km y los contadores sale además de la base de ec
 https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Para
 comparar se usó w246-b180cdi-obd: https://github.com/vicoMaz/w246-b180cdi-obd
 (MIT, Copyright (c) 2026 w246-b180cdi-obd contributors).
+En Peugeot y Citroën, cómo se les habla al motor, los frenos y la dirección sale de
+PSA-RE (Apache 2.0, más abajo) y de arduino-psa-diag:
+https://github.com/ludwig-v/arduino-psa-diag (GPL-3.0). Cuánto hay que esperar callado
+en la línea vieja lo midió 407canim: https://github.com/torzilla0/407canim. Se tomó
+solo ese dato.
+Los errores de la carrocería de los Fiat Palio y parecidos
+(app\datos\codigos-fiat50.tsv) salen de PSA-RE, con los textos escritos de nuevo.
 
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE
@@ -54,6 +61,8 @@ Las demás marcas:
   (MIT, Copyright (c) 2011-2017 Open Vehicles)
   punto-188-bcan: https://github.com/toufik97/punto-188-bcan
   (MIT, Copyright (c) 2026 toufik97)
+  fiat-ducato-x250-wican: https://github.com/danderik88/fiat-ducato-x250-wican
+  (MIT, Copyright (c) 2026 danderik88)
 El texto de la licencia MIT está más arriba, en «Nissan Versa 2012».
 
 CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)
@@ -240,7 +249,7 @@ Son propias: los modelos 3D están hechos para esta app con los programas de
 herramientas/piezas y se dibujaron con Blender. Llevan la misma licencia GPL-3.0.
 Son de ejemplo: no copian la pieza de ninguna marca.
 
-IMÁGENES DE CARIMAGERY (solo en la copia de Juan; no están en el repositorio)
+IMÁGENES DE CARIMAGERY (solo en una copia personal; no están en el repositorio)
 Imágenes por modelo y año de https://carimageryapi.com (MULTIFACTUUM S.R.L.).
 Son ilustraciones hechas por computadora, no fotos. Sus términos dejan mostrarlas
 en apps y guardar copias, pero no repartirlas ni ofrecerlas como colección:

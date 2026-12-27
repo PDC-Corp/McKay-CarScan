@@ -261,13 +261,14 @@ namespace McKayCarScan
             if (elm.Protocolo == 0 || !elm.EsCan)
             {
                 CompletaMotorViejo(familia, avisar);
+                if (elm.Protocolo != 0 && familia == "fiat" && CompletaLinea50(avisar)) return;
                 var v = Parte("Las demás computadoras"); v.Estado = elm.Protocolo == 0 ? "fallo" : "notiene";
-                v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : "Este auto usa una conexión vieja, que solo deja hablar con el motor."; return;
+                v.Detalle = elm.Protocolo == 0 ? "No se pudo saber cómo habla este auto." : Obd.ConexionVieja; return;
             }
             var l = new List<AQuien>();
             foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
             foreach (var d in ModulosDb.De(familia))
-                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
+                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
             if (familia.Length == 0 || ModulosDb.De(familia).Count == 0)
             {
                 var s = Parte("Frenos, dirección y tablero"); s.Estado = "notiene"; s.Detalle = familia.Length == 0 ? "No se sabe la marca, y sin eso no se sabe dónde preguntarles." : "Todavía no sabemos dónde contestan en esta marca.";
@@ -285,9 +286,39 @@ namespace McKayCarScan
                     if (i > 0 && !lector.Salir()) throw new Exception("Después de preguntarle a otra computadora, el motor dejó de contestar. Desconectá, volvé a conectar y probá de nuevo.");
                     bool sabe, anda = SeMueve(out sabe);
                     if (anda || !sabe) { p.Estado = "fallo"; p.Detalle = anda ? SeMovia : NoSeSabeSiEstaParado; break; }
-                    LeerUna(p, a, lector, familia);
+                    lector.MotorApagado = familia == "psa" && LectorModulos.EsKwp(a.Pide) && EstaApagado(); LeerUna(p, a, lector, familia);
                     if (lector.AdaptadorNoPuede) { p.Estado = "fallo"; p.Detalle = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos."; break; }
                 }
+            }
+            finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+        }
+
+        // El tablero y la carrocería de los Fiat, por la red de 50. Falso: no se les puede preguntar. Lo que se les pide es lo que contestaron en un Palio 2017; lo de las llaves (21A3 y 21A4), nunca
+        static readonly Dictionary<string, string> De50 = new Dictionary<string, string> {
+            { "7B0:85", "0B 0C 21 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 30 31 32 33 34 38 39 3B 3C 3D 82 83" },
+            { "7B0:04", "0B 23 26 27 2A 2B 2D 30 31 32 33 34 35 36 39 3A 3B 3C 3E 82 A1 A2 AA C0 C1 C2 C3 C7" } };
+        bool CompletaLinea50(Action<string, int> avisar)
+        {
+            var reg = elm.Canal as CanalRepetido; if (reg != null ? !reg.SeGrabo("ATCEA85") : !Oyo50) return false;
+            var lector = new LectorModulos(this); ParteLeida p = null; int n = 0;
+            try
+            {
+                foreach (var d in ModulosDb.Linea50)
+                {
+                    if (n++ > 0 && !lector.Salir()) throw new Exception("Después de preguntarle al tablero, el motor dejó de contestar. Desconectá, volvé a conectar y probá de nuevo.");
+                    p = Parte(ModulosDb.Nombre(d.Tipo)); avisar("Preguntándole a otra computadora: " + p.Nombre.ToLowerInvariant() + "...", 70 + n * 4);
+                    if (!EstaApagado()) { p.Estado = "notiene"; p.Detalle = ApagarloParaLeer; continue; }
+                    lector.MotorApagado = true;
+                    if (!lector.PasarALinea50() || !lector.Entrar(d.Pide, d.Contesta)) { p.Estado = "fallo"; p.Detalle = "No se le pudo preguntar: el adaptador no contestó bien."; continue; }
+                    if (!lector.AbrirCharla("1A80", d.Tipo == "tablero" ? "2121" : "2123")) { p.Estado = "nocontesta"; p.Detalle = "Puede que este auto hable de otra forma."; continue; }
+                    int errores = -1, datos = 0; foreach (var m in Preguntar(p, "1800FF00", "sus errores", false, lector, d.Contesta)) { var l = LectorModulos.ErroresKwp(m.Datos); if (l != null) errores = l.Count; }
+                    var q = new List<string>(); for (int i = 0x80; i <= 0x9F; i++) if (i != 0x90) q.Add("1A" + i.ToString("X2")); foreach (var x in De50[d.Pide].Split(' ')) q.Add("21" + x);
+                    foreach (var x in q) if (Preguntar(p, x, x == "2121" && d.Tipo == "tablero" ? "los km" : "el dato " + x, false, lector, d.Contesta).Count > 0) datos++;
+                    p.Falto.RemoveAll(delegate(string x) { return x.StartsWith("el dato ", StringComparison.Ordinal); });      // no se sabe cuáles tiene: que no los dé es normal
+                    Cerrar(p, "Dio " + datos + " datos." + (errores < 0 ? " Los errores no llegaron." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));
+                }
+                var v = Parte("Frenos, dirección y airbag"); v.Estado = "notiene"; v.Detalle = "En este auto, con esta conexión la app todavía no llega a ellos.";
+                return true;
             }
             finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
         }
@@ -307,13 +338,15 @@ namespace McKayCarScan
                 for (int i = 0; i < q.Count; i++)
                 {
                     avisar("Preguntándole al motor qué tiene guardado (" + (i + 1) + " de " + q.Count + ")...", 52 + i * 26 / q.Count);
-                    if (i == 1 && !hablo) elm.Comando("ATPC", 1000);      // si no dijo nada, se empieza la charla de nuevo hablándole a ella sola
+                    // Si no dijo nada, se empieza la charla de nuevo hablándole a ella sola. Las lecturas de antes no lo probaban
+                    if (i == 1 && !hablo) { var reg = elm.Canal as CanalRepetido; if (reg != null && !reg.SeGrabo("ATFI") && !reg.SeGrabo("ATSI")) break; if (!lector.EntrarSola(kms[0].Pide, kms[0].Contesta)) break; i = 0; }
+                    if (i == 0 && lector.Claves.Length > 0) p.Falto.Clear();
                     if (Preguntar(p, q[i], i < kms.Count ? "los km" : "el dato " + q[i], false, lector, kms[0].Contesta).Count > 0) datos++;
                     hablo |= datos > 0 || elm.UltimaNegada;
                     if (i == 3 && !hablo) break;
                 }
                 p.Falto.RemoveAll(delegate(string x) { return x.StartsWith("el dato ", StringComparison.Ordinal); });      // de esos no se sabe cuáles tiene: que no los dé es normal
-                if (!hablo) { p.Estado = "notiene"; p.Detalle = "No contesta cuando se le habla a ella sola."; }
+                if (!hablo) { p.Estado = "notiene"; p.Detalle = "Contesta lo que pide la norma, pero no lo que le preguntaría un taller."; }
                 else if (datos == 0) { p.Estado = "notiene"; p.Detalle = "Contesta, pero no da ninguno de esos datos."; }
                 else Cerrar(p, datos == 1 ? "Dio un dato." : "Dio " + datos + " datos.");
             }
@@ -331,6 +364,7 @@ namespace McKayCarScan
                 // Tres al hilo sin una palabra: no está, o habla de otra forma
                 if (i == 2 && !hablo) break;
             }
+            if (!hablo && familia == "psa" && LectorModulos.EsKwp(a.Pide) && LeerUnaKwp(p, a, lector)) return;
             foreach (var pedido in new[] { "1902FF", "19020D" })
             {
                 foreach (var m in Preguntar(p, pedido, "sus errores", false, lector, a.Contesta))
@@ -356,10 +390,30 @@ namespace McKayCarScan
             {
                 bool roto = p.Falto.Count > 0;      // llegó algo que no se entendió, o la conexión dio error: no es lo mismo que el silencio
                 p.Estado = roto ? "fallo" : a.DeLaMarca ? "nocontesta" : "notiene";
-                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? familia == "psa" ? ModulosDb.OtrosContactos : "Puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
+                p.Detalle = roto ? "No se pudo comunicar: lo que llegó no se entendió." : a.DeLaMarca ? familia == "psa" ? LectorModulos.EsKwp(a.Pide) ? lector.MotorApagado ? "Puede que este auto no la tenga, o que hable de otra forma." : "No contestó. " + LectorModulos.ApagarElMotor : ModulosDb.NoLlega : "Puede que este auto no la tenga, o que hable de otra forma." : "Contesta en general, pero no cuando se le habla a ella sola: hay autos que no lo permiten.";
                 return;
             }
             Cerrar(p, "Contestó." + (errores < 0 ? " Los errores no sabe darlos de esta forma." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));
+        }
+
+        // Peugeot y Citroën hasta cerca de 2017: 21 80 y 21 FE, quién es; 17 FF 00, sus errores; 21 87, con cuántos km apareció cada uno; 21 CF, la última vez que la programaron
+        bool LeerUnaKwp(ParteLeida p, AQuien a, LectorModulos lector)
+        {
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("2180")) return false;
+            bool hablo = false; int errores = -1;
+            for (int vuelta = 0; vuelta < 2 && !hablo; vuelta++)
+            {
+                if (vuelta == 1 && !((rep == null || rep.Tiene("81")) && lector.Saludar()) && !elm.UltimaNegada) return false;
+                foreach (var pedido in new[] { "2180", "21FE" }) { hablo |= Preguntar(p, pedido, "su identificación " + pedido.Substring(2), false, lector, a.Contesta).Count > 0 || elm.UltimaNegada; if (!hablo) break; }
+            }
+            if (!hablo) return false;
+            foreach (var m in Preguntar(p, "17FF00", "sus errores", false, lector, a.Contesta)) { var l = LectorModulos.ErroresKwp(m.Datos); if (l != null) errores = l.Count; }
+            var mas = new List<string>(); if (errores > 0) { mas.Add("2187"); for (int i = 1; i <= Math.Min(errores, 4); i++) mas.Add("2187" + i.ToString("X2")); }
+            mas.Add("21A0"); if (a.Pide == "6A8") mas.Add("21CF");
+            foreach (var pedido in mas) Preguntar(p, pedido, "el dato " + pedido, false, lector, a.Contesta);
+            p.Falto.RemoveAll(delegate(string x) { return x.StartsWith("el dato ", StringComparison.Ordinal); });      // no se sabe cuáles tiene: que no los dé es normal
+            Cerrar(p, "Contestó." + (errores < 0 ? " Los errores no sabe darlos de esta forma." : errores == 0 ? " Sin errores." : errores == 1 ? " Tiene 1 error." : " Tiene " + errores + " errores."));
+            return true;
         }
 
         void CompletaEnVivo(int segundos, Action<string, int> avisar)
@@ -408,7 +462,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 if (Obd.EsRegistro) throw new Exception("Esto es una lectura guardada: para leer todo hace falta el auto enchufado.");
                 Energia.NoSuspender();
                 lock (this)

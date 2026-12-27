@@ -85,7 +85,7 @@ namespace McKayCarScan
         {
             double no = double.NaN;
             if (double.IsNaN(v)) return new EstadoVivo();
-            if (Pids.Imposible(pid, v)) return E("atencion", "No creíble", "Ese valor no puede ser: suele ser el sensor desconectado o un dato que llegó mal.", no, no);
+            if (Pids.Imposible(pid, v) && (pid < 0x06 || pid > 0x09)) return E("atencion", "No creíble", "Ese valor no puede ser: suele ser el sensor desconectado o un dato que llegó mal.", no, no);
             switch (pid)
             {
                 case 0x05:
@@ -114,6 +114,7 @@ namespace McKayCarScan
                     double hasta = pid == 0x06 || pid == 0x08 ? 20 : 10;      // la del momento va y viene más que la aprendida
                     if (c.Diesel) return E("info", "", "En los diésel no se usa para juzgar.", no, no);
                     if (!c.EnMarcha) { var s = E("info", "", "Se mide con el motor en marcha.", -hasta, hasta); s.Sin = c.Rpm < 300; return s; }
+                    if (Pids.Imposible(pid, v)) return E("info", "", "Este auto la da de una forma que la app todavía no entiende: ese número no sirve.", no, no);
                     if (!c.Caliente) return E("info", "Frío", "Todavía no se puede juzgar: el motor está frío.", -hasta, hasta);
                     if (pid == 0x06 || pid == 0x08) return Math.Abs(v) > 20 ? E("atencion", "Raro", "Va y viene todo el tiempo; que quede tan lejos de cero mucho rato no es normal.", -hasta, hasta) : E("ok", "Normal", "Va y viene todo el tiempo alrededor de cero.", -hasta, hasta);
                     if (Math.Abs(v) > 25) return E("problema", "Mal", v > 0 ? "Agrega mucha nafta: entra aire de más, falta presión o hay un inyector tapado." : "Saca mucha nafta: un inyector que gotea, presión alta o un sensor que mide mal.", -hasta, hasta);

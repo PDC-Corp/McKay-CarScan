@@ -4,12 +4,13 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 
 - **Revisar auto usado**: un botón y un semáforo. Muestra errores guardados, pendientes y permanentes, si la luz de falla está prendida, si **borraron los errores hace poco** y si los km coinciden.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
-- **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot y Citroën.
-- **Aprender con Claude**: Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
+- **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot, Citroën y los Fiat como el Palio.
+- **Autos virtuales**: copia un auto con todo lo que contesta, lo guarda y lo abre después como si estuviera enchufado. Un holograma muestra cuánto se pudo copiar de cada computadora. Solo lectura, y lo que no se preguntó figura como «no se sabe».
+- **Aprender con Claude**: Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Lo que tiene que hacer la persona sale en la pantalla, con un dibujo, y desde ahí también le escribe a Claude. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
 - **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
-- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
+- **Frenos, dirección, caja y airbag** de VW, Ford, Toyota, Peugeot, Citroën, Renault, Nissan, Honda, Fiat, Hyundai, Kia y BMW, según el modelo. De Chevrolet, solo la caja. En Peugeot y Citroën hasta cerca de 2017, al motor, los frenos y la dirección se les habla en un idioma más viejo, con el motor apagado. Todavía falta probarlo con más autos reales. El airbag tiene botón aparte y solo se lee con el motor apagado.
 - **Qué tan seguro es cada dato**: seguro, probable, dudoso o sin dato. El botón «¿De dónde sale?» muestra la fuente.
 - **Códigos de falla en español**: 9.533 códigos genéricos traducidos. Además, 849 códigos propios de cada marca confirmados por dos fuentes. Los 546 más comunes traen además una explicación simple, sus causas y qué decirle al mecánico.
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
@@ -47,7 +48,7 @@ La app solo lee. No borra errores ni modifica el auto.
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
 | Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
 
-En la carpeta `docs/` está el documento de traspaso.
+En la carpeta `docs/` está el documento de traspaso. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
 
 ## Créditos
 
@@ -57,7 +58,7 @@ En la carpeta `docs/` está el documento de traspaso.
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Km de cada computadora y pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). Conservan esa licencia `app/datos/kilometros.tsv`, `ci/datos/obdb-km.tsv` y `ci/datos/obdb-lecturas.tsv`.
 - Direcciones de las computadoras: OBDb y [opendbc](https://github.com/commaai/opendbc) (MIT).
-- Lo que las computadoras del auto se mandan solas: [PSA-RE](https://github.com/prototux/PSA-RE) (Apache 2.0) para Peugeot y Citroën; opendbc, [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) y [punto-188-bcan](https://github.com/toufik97/punto-188-bcan) (MIT) para otras marcas. Ver `ATRIBUCIONES.txt`.
+- Lo que las computadoras del auto se mandan solas: [PSA-RE](https://github.com/prototux/PSA-RE) (Apache 2.0) para Peugeot y Citroën; opendbc, [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [punto-188-bcan](https://github.com/toufik97/punto-188-bcan) y [fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (MIT) para otras marcas. Ver `ATRIBUCIONES.txt`.
 - Códigos de marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) (MIT), comparados con [dtc-database](https://github.com/Wal33D/dtc-database) (MIT). Ver `ATRIBUCIONES.txt`.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.
 - Imágenes de los autos: hechas a partir de modelos 3D publicados en Sketchfab. Autores, enlaces y licencias en `ATRIBUCIONES.txt`. **No llevan la licencia GPL de la app** y cinco no permiten uso comercial.

@@ -1,0 +1,16 @@
+﻿# Qué se le pregunta a cada computadora al copiar un auto. Solo preguntas de lectura: la app las controla una por una antes de mandarlas.
+# Lo del motor por la norma (01, 03, 06, 07, 09, 0A) no está acá: lo dice cada motor en sus listas. Las marcas que no están usan app/datos/computadoras.tsv.
+# De la carrocería de los Fiat faltan a propósito 21A3 y 21A4: son datos de las llaves y no se preguntan nunca.
+# familia	linea	computadora	a_quien	contesta	que	cuenta	por_que_no
+fiat	vieja	motor	8110F1 sola	10	1A80-1A9F 2100-21FF	si	
+fiat	vieja	tablero	7B0:85 7C3:F1 sola	7C3:F1	1800FF00 1A80-1A9F 2100-21FF	si	
+fiat	vieja	carroceria	7B0:04 7C0:F1 sola	7C0:F1	1800FF00 1A80-1A9F 2100-21A2 21A5-21FF	si	
+fiat	vieja	frenos				si	En estos Fiat va por otros contactos del enchufe, y este adaptador no llega ahí.
+fiat	vieja	airbag				si	En el Palio no contestó cuando se la llamó. Por cuidado, la app no insiste con el airbag.
+psa	can	motor	6A8 688 sola	688	17FF00 2180-21FF	si	
+psa	can	frenos	6AD 68D sola	68D	17FF00 2180-21FF	si	
+psa	can	direccion	6B5 695 sola	695	17FF00 2180-21FF	si	
+psa	can	caja	6A9 689 sola	689	17FF00 2180-21FF	puede	
+psa	can	tablero				si	En los Peugeot y Citroën suele ir por otros contactos del enchufe, y este adaptador no llega ahí.
+psa	can	carroceria				si	En los Peugeot y Citroën suele ir por otros contactos del enchufe, y este adaptador no llega ahí.
+psa	can	airbag				si	En los Peugeot y Citroën suele ir por otros contactos del enchufe, y este adaptador no llega ahí.

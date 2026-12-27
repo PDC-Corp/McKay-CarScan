@@ -42,6 +42,9 @@ namespace McKayCarScan
             this.baudios = baudios;
         }
 
+        // Si lo desenchufaron, no alcanza con enchufarlo otra vez: el puerto que estaba abierto ya no sirve
+        public bool Vivo { get { if (roto || sp == null) return false; try { return sp.IsOpen && sp.BytesToRead >= 0; } catch { roto = true; return false; } } }
+
         public string Puerto { get { return puerto; } }
         public int Baudios { get { return baudios; } }
         public string Descripcion { get { return string.Format("{0} ({1} bps)", puerto, baudios); } }

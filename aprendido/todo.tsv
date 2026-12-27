@@ -1,1 +1,290 @@
 ﻿a_quien	contesta	pregunta	que_es	estado	cuantos	autos
+6A8	688	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6A8	688	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	2182	número de serie (no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	2193			1	peugeot-208-2016-1.5-nafta
+6A8	688	219A	número de serie (no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6A8	688	21A0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A2			1	peugeot-208-2016-1.5-nafta
+6A8	688	21A3			1	peugeot-208-2016-1.5-nafta
+6A8	688	21B0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C0			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C2			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C3			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C4			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C5			1	peugeot-208-2016-1.5-nafta
+6A8	688	21C6			1	peugeot-208-2016-1.5-nafta
+6A8	688	21D1			1	peugeot-208-2016-1.5-nafta
+6A8	688	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6AD	68D	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	2182	fecha de fabricación y número de serie (el número no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	218F			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21A0			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21B2			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21BF			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21D3			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21DF			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21F0			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21F1			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FC			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FD			1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+6AD	68D	21FF			1	peugeot-208-2016-1.5-nafta
+6B5	695	17FF00	sus errores	confirmado (norma)	1	peugeot-208-2016-1.5-nafta
+6B5	695	2180	número de pieza	a probar	1	peugeot-208-2016-1.5-nafta
+6B5	695	2182	fecha de fabricación y número de serie (el número no se guarda)	a probar	1	peugeot-208-2016-1.5-nafta
+6B5	695	218F			1	peugeot-208-2016-1.5-nafta
+6B5	695	2190			1	peugeot-208-2016-1.5-nafta
+6B5	695	2191			1	peugeot-208-2016-1.5-nafta
+6B5	695	2192			1	peugeot-208-2016-1.5-nafta
+6B5	695	21A0			1	peugeot-208-2016-1.5-nafta
+6B5	695	21A3			1	peugeot-208-2016-1.5-nafta
+6B5	695	21C0			1	peugeot-208-2016-1.5-nafta
+6B5	695	21FE	número de programa, con su fecha	a probar	1	peugeot-208-2016-1.5-nafta
+7B0:04	7C0	1081			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1800FF00	B1015 luz de patente (había una lamparita quemada) · U1726 no habla con el airbag · B1005 tensión de batería	confirmado en parte	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A80			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A91			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A92			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A93			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A94			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A95			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A96			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A97			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A98			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	1A99	fecha en que la programaron: 22/04/2016	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	210B			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2123	configuración del auto: es idéntica a la que guarda el tablero	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2126			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2127			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2128	número de serie (no se guarda)	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	212A			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	212B			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	212D			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2130	freno de mano (20) y puertas (01 conductor), como en PSA-RE	confirmado en parte	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2131	PSA-RE dice contacto, arranque y líquido de frenos, pero acá da cosas imposibles: no usar	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2132	PSA-RE dice pedal de freno y marcha atrás, pero acá da cosas imposibles: no usar	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2133			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2134			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2135			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2136			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2139			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	213A	batería × 0,16 = 12,5 V, igual que por la red	confirmado	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	213B	nafta: 21. PSA-RE dice que es porcentaje	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	213C			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	213E			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2182			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	2190			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21A1			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21A2			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21AA			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21C0			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21C1			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21C2			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21C3			1	fiat-palio-2017-1.4-nafta
+7B0:04	7C0	21C7			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1081			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1800FF00	sus errores	confirmado (norma)	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A80			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A91			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A92			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A93			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A94			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A95			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A96			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A97			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A98			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	1A99	fecha en que la programaron: 05/04/2016	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	210B			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	210C			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2121	km totales, tres pares, derecho: 156.666	confirmado	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2123	configuración del auto: es idéntica a la que guarda la carrocería	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2124			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2125			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2126			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2127	nafta: 20. No se sabe si son litros o porcentaje	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2128			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2129			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	212A			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	212B			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	212C			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	212D			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	212E			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2130			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2131			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2132	lo que puede andar: 129 km, y 124 ocho minutos después	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2133	nafta: 20. No se sabe si son litros o porcentaje	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2134			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2138	velocidad promedio del viaje: 21,6 km/h	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2139	con signo: -15.594 con 156.666 km y -15.623 con 156.695. Bajó lo mismo que anduvo el auto. Puede ser lo que falta para el service	a probar	1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	213B			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	213C			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	213D			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2182			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2183			1	fiat-palio-2017-1.4-nafta
+7B0:85	7C3	2190			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1800FF00	sus errores	confirmado (norma)	1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A80			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A82			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A83			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A90			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A91			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A92			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A93			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A94			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A95			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A96			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A97			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A98			1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A99	fecha en que la programaron: 18/03/2016	a probar	1	fiat-palio-2017-1.4-nafta
+8110F1	10	1A9E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2101			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2108			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2109			1	fiat-palio-2017-1.4-nafta
+8110F1	10	210A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	210B	cuántas veces la programaron: 0	a probar	1	fiat-palio-2017-1.4-nafta
+8110F1	10	210C	km de la última programación, por 0,1: 1	a probar	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2126			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2127			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2128			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2130	vueltas del motor, por 4 (dio igual que 010C en dos momentos)	a probar	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2131	presión del múltiple, en mbar (como 010B, apagado y en marcha)	confirmado	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2132	temperatura del aire que entra, más 40 (como 010F)	confirmado	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2133	temperatura del motor, más 40 (como 0105, apagado y en marcha)	confirmado	1	fiat-palio-2017-1.4-nafta
+8110F1	10	2134			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2135			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2136			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2137			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2138			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2139			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213B			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213C			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213D			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	213F			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2140			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2141			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2142			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2143			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2144			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2145			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2146			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2147			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2148			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2149			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214B			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214C			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214D			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	214F			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2150			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2151			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2152			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2153			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2154			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2155			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2156			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2157			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2158			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2159			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215B			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215C			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215D			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	215F			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2160			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2161			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2163			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2167			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2168			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2169			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216B			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216C			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216D			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	216F			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2170			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2171			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2172			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2173			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2175			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2176			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2177			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2178			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2179			1	fiat-palio-2017-1.4-nafta
+8110F1	10	217A			1	fiat-palio-2017-1.4-nafta
+8110F1	10	217B			1	fiat-palio-2017-1.4-nafta
+8110F1	10	217C			1	fiat-palio-2017-1.4-nafta
+8110F1	10	217E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	217F			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2182			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2183			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2190			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2192			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2193			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2194			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2195			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2196			1	fiat-palio-2017-1.4-nafta
+8110F1	10	2197			1	fiat-palio-2017-1.4-nafta
+8110F1	10	219E			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A0			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A1			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A2			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A3			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A4			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A5			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A6			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A7			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21A8			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C0			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C2			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C4			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C5			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C6			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C7			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21C9			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21CB			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21CC			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21CD			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21CE			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21CF			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D0			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D1			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D2			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D3			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D4			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D5			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D6			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D7			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D8			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21D9			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21DA			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21DB			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21DC			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21DD			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21DF			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E0			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E1			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E4			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E5			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E6			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21E7			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F0			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F2			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F3			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F4			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F5			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F6			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F7			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F8			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21F9			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21FA			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21FB			1	fiat-palio-2017-1.4-nafta
+8110F1	10	21FD			1	fiat-palio-2017-1.4-nafta

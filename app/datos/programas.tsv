@@ -1,0 +1,4 @@
+﻿# McKay CarScan - de qué auto es cada programa de la computadora del motor. Sirve cuando el auto no da su chasis. El mismo programa puede estar en otro modelo parecido: por eso la app pregunta.
+# año: de qué año era el auto donde se vio. Solo se usa para elegir la imagen: el año del que se está leyendo no se sabe.
+# programa	marca	modelo	año	visto
+313BB15	Fiat	Palio	2017	Palio 2017 1.4 leído con la app (25 y 26/12/2026)

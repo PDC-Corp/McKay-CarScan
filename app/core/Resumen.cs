@@ -114,8 +114,8 @@ namespace McKayCarScan
                 z["red"].Detalle = "El motor" + (hayCaja ? " y la caja no informan" : " no informa") + " errores de comunicación";
             }
             if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
-            z["frenos"].Detalle = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "La computadora de los frenos no contestó";
-            z["airbag"].Detalle = "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
+            z["frenos"].Detalle = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : rv.ModulosNota.Length > 0 ? rv.ModulosNota : "La computadora de los frenos no contestó";
+            z["airbag"].Detalle = rv.AirbagNoLlega ? "No se pudo leer: mirá su luz al poner el contacto. Tiene que prender unos segundos y apagarse" : "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
             z["airbag"].SinChequear = true;
             // Las demás computadoras, si se les pudo preguntar. La dirección va con los frenos: son lo que hace falta para doblar y parar
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
@@ -215,9 +215,10 @@ namespace McKayCarScan
                     if (mas > 0) { int n0 = 0; var vistos = new List<string>(); foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu && !vistos.Contains(c.Codigo)) { vistos.Add(c.Codigo); n0++; } ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " error" : " errores"); }
                     continue;
                 }
-                string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }) ? "problema" : "atencion";
+                // Una lamparita quemada está pasando ahora, pero no es lo mismo que los frenos: donde se sabe qué tan grave es, vale eso
+                string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && (e.Info != null && e.Info.Familia == "fiat50" ? e.Info.Gravedad == "problema" : e.Codigo[0] != 'U'); }) ? "problema" : "atencion";
                 bool ajena = Kilometros.OtroChasis(rv, m); if (ajena && nv != "problema") nv = "atencion";
-                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = ajena ? (m.Errores.Count > 0 ? m.Detalle + " · es de otro auto" : "Es de otro auto") : m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle });
+                l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = ajena ? (m.Errores.Count > 0 ? m.Detalle + " · es de otro auto" : "Es de otro auto") : m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle + (m.Nota.Length > 0 ? " · " + char.ToLowerInvariant(m.Nota[0]) + m.Nota.Substring(1) : "") });
             }
             return l;
         }

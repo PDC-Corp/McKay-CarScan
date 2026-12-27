@@ -29,6 +29,7 @@ renault	tablero	743	763	probable	10	0	obdb
 renault	carroceria	745	765	probable	6	0	obdb
 renault	airbag	752	772	dudoso	1	0	obdb caruspex
 psa	frenos	6AD	68D	dudoso	0	2	opendbc psa-diag
+psa	motor	6A8	688	probable	4	0	obdb psa-diag
 psa	direccion	6B5	695	dudoso	2	0	obdb psa-diag
 psa	caja	6A9	689	probable	7	0	obdb psa-diag
 psa	carroceria	752	652	dudoso	2	0	obdb psa-diag

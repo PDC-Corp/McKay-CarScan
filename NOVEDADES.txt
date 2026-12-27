@@ -1,8 +1,36 @@
-0.20.0
-- Nuevo: «Aprender con Claude». Claude le va preguntando cosas al auto y la app se las hace. Sirve para saber qué más puede leer, y si lo que lee está bien.
-- Se ve en pantalla cada pregunta y qué contestó el auto, y se corta con un botón.
-- Solo lee: la app controla cada pregunta antes de mandarla. Nada que borre, escriba o mueva algo puede pasar por ahí.
-- Cuida la batería: se corta sola a los 30 minutos con el motor apagado, o si la tensión baja de 11,7 V.
-- Si no hay internet, trae listas de preguntas ya preparadas: conocer al auto, buscar los km en todas las computadoras y otras tres.
-- Si anotaste los km del tablero, busca ese número en todo lo que conteste el auto.
-- El número de chasis ahora se tapa en los archivos aunque aparezca en cualquier dato, no solo en el del chasis.
+0.24.1
+- «Copiar un auto»: con el motor prendido ahora también pregunta los datos propios del motor, y no solo los comunes. Por ahora, en los Fiat como el Palio. Son unos 4 minutos más. Falta verlo en un auto.
+- Lo que el motor contesta apagado y lo que contesta prendido se guardan por separado, y al comparar dos copias no se mezclan.
+
+0.24.0
+- Nuevo, en Autos: «Autos virtuales». Copiás un auto con el adaptador y queda guardado en tu computadora con todo lo que contestó. Después lo abrís sin tenerlo enchufado.
+- El auto se ve como un holograma que se llena hasta donde se pudo copiar, con una barra por computadora: copiado, no contestó, o no se llega.
+- La copia dice la fecha, los km, la nafta y la batería, y mira los errores antes y después. Solo lee. Si se corta, después sigue donde quedó.
+- Avisa si la fecha de una computadora no coincide con las demás: puede ser una pieza cambiada, o que la hayan reprogramado.
+- Con dos copias del mismo auto muestra qué cambió, y si algo subió igual que los km.
+- «Dejárselo a Claude» prepara un archivo para estudiar el auto, sin el chasis ni los números de serie que la app conoce.
+- Lo que no se preguntó al copiar figura como «no se sabe». Antes, una lectura guardada contestaba igual que si el auto se hubiera quedado callado.
+- La primera vez arma los autos virtuales con las lecturas que ya tenías. Los originales no se tocan.
+
+0.23.0
+- Fiat Palio y parecidos: «Revisar» ahora lee solo el tablero y la carrocería, con sus km y sus errores. Hace falta el motor apagado y el contacto puesto. Visto en un Palio 2017.
+- Los errores de la carrocería de esos Fiat tienen nombre y explicación. Si dice que no puede hablar con el airbag, la app te pide que mires la luz.
+- En esos autos los km están guardados solo en el tablero: la app lo dice, y aclara que por eso no prueban que sean los reales.
+- Un auto que no da su chasis se puede reconocer por el programa de su motor, y la app pregunta si es ese. Lo que elegís queda guardado para la próxima vez.
+- La nafta de esos Fiat ya no dice «litros»: todavía no se sabe si es litros o porcentaje.
+- «Aprender con Claude»: al terminar quedan los cinco pasos tildados. Si se cortó antes, dice hasta dónde llegó.
+
+0.22.2
+- Fiat Palio y parecidos: si el tablero o la carrocería no contestan, la app les pide abrir la charla y prueba de nuevo. Solo con el motor apagado, y solo si hace falta. No borra ni cambia nada. Falta verlo en un auto.
+
+0.22.1
+- «Aprender con Claude»: el mensaje que se copia ahora le dice a Claude que busque el plan ya armado para cada auto.
+- Fiat: la lista «El tablero y la carrocería» les pregunta primero los km al tablero, y recién después busca a las demás.
+- Los datos de las llaves del auto no se preguntan nunca, tampoco adentro de un rango.
+
+0.22.0
+- Peugeot y Citroën hasta cerca de 2017: la app ahora les pregunta al motor, a los frenos y a la dirección en el idioma que hablan. Antes decía que no contestaban. Solo con el motor apagado. Falta confirmarlo en un auto.
+- «Aprender con Claude» trae una lista nueva para esos autos: motor, frenos y dirección, en unos 2 minutos.
+- Fiat Palio: para hablarle solo al motor, primero espera 6 segundos callada y, si no contesta, prueba una vez más.
+- Si se desenchufa el adaptador, la app se da cuenta, lo dice y ofrece conectar de nuevo. Antes dejaba empezar igual.
+- Corregido: el archivo de la lectura tapaba de más algunas respuestas de los frenos y la dirección.

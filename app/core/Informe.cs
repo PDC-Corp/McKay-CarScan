@@ -528,6 +528,12 @@ namespace McKayCarScan
 
         public readonly Registrador Registrador = new Registrador();
 
+        void ExigirAdaptador()
+        {
+            if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+            if (!Obd.Enchufado) throw new Exception(McKayCarScan.Obd.Desenchufado);
+        }
+
         // Guarda toda la conversación con el adaptador en la carpeta de lecturas y devuelve el archivo.
         // Hay uno solo por auto: el de la revisión se guarda solo, y cuando se lee todo o se anotan los km se escribe el mismo de nuevo
         string lecturaRuta = "", lecturaVin = ""; DateTime lecturaInicio, lecturaFecha;
@@ -628,12 +634,14 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 Energia.NoSuspender();
                 lock (this)
                 {
                     string vinAntes = Ultima == null ? "" : Ultima.Vin;
                     Ultima = null; UltimoInforme = "";
+                    var copia = Obd.EsCopia ? (CanalRepetido)Obd.Elm.Canal : null; var deQuien = copia == null ? null : AutoCopiado.Leer(Path.GetDirectoryName(copia.Copia));      // un auto virtual: se sabe cuál es, es de cuando se copió, y no va al Historial
+                    if (deQuien != null && deQuien.Modelo.Length > 0) Modelos.ElegirDeCopia(deQuien.Marca, deQuien.Modelo, deQuien.Motor, deQuien.Forma);
                     Revision rv;
                     try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
                     catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); GuardarSola(); } throw; }
@@ -646,6 +654,7 @@ namespace McKayCarScan
                         if (b.Vin.Length == 17 && rv.Vin.Length == 17 && b.Vin.Substring(0, 10) == rv.Vin.Substring(0, 10)) { string tapado = rv.Vin; rv.Vin = b.Vin; foreach (var m in rv.Modulos) if (m.Vin == tapado) m.Vin = b.Vin; McKayCarScan.Obd.Reconocer(rv); Evaluador.Evaluar(rv); }
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) rv.Fecha = x.Fecha; }      // es de ese día, no de hoy
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; }
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
@@ -657,6 +666,7 @@ namespace McKayCarScan
                     Completa = null;
                     if (!Obd.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null, Escucha, Aprendido); CopiarRegistro(); }
                     if (b != null) { UltimoInforme = b.Archivo; return rv; }
+                    if (copia != null) return rv;
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
@@ -678,7 +688,7 @@ namespace McKayCarScan
             McKayCarScan.Obd.Reconocer(rv);
             MemoriaKm.Buscar(rv);
             Evaluador.Evaluar(rv);
-            MemoriaKm.Guardar(rv);
+            MemoriaKm.Guardar(rv); if (rv.EsCopia) return "";
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); if (rv.EsSimulado) GuardarSola(); return ""; }
             catch (Exception ex) { return ex.Message; }
         }
@@ -707,7 +717,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 var rv = Ultima; if (rv == null) throw new Exception("Primero hacé la revisión.");
                 Energia.NoSuspender();
                 lock (this)
@@ -759,7 +769,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 var rv = Ultima;
                 if (rv == null) throw new Exception("Primero hacé la revisión.");
                 lock (this)
@@ -782,7 +792,7 @@ namespace McKayCarScan
         {
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 lock (this)
                 {
                     if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene los errores: cuando se grabó no se le preguntó al auto.");
@@ -852,7 +862,7 @@ namespace McKayCarScan
             EmpezarVivo();
             return Tarea.Iniciar(delegate(Tarea t)
             {
-                if (Obd == null) throw new Exception("Primero conectá el adaptador.");
+                ExigirAdaptador();
                 Energia.NoSuspender();
                 while (!t.Cancelada)
                 {

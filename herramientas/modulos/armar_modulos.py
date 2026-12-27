@@ -50,7 +50,7 @@ C=[
  ('vw','frenos','713','77D',''),('vw','direccion','712','77C',''),('vw','tablero','714','77E',''),('vw','caja','7E1','7E9','iso15765'),('vw','carroceria','70E','778',''),('vw','airbag','715','77F',''),
  ('nissan','frenos','740','760',''),('nissan','direccion','742','762',''),('nissan','tablero','743','763',''),('nissan','caja','7E1','7E9','iso15765'),('nissan','airbag','752','772','obd2-reader caruspex'),
  ('renault','frenos','740','760',''),('renault','direccion','742','762',''),('renault','tablero','743','763',''),('renault','carroceria','745','765',''),('renault','airbag','752','772','caruspex'),
- ('psa','frenos','6AD','68D','psa-diag'),('psa','direccion','6B5','695','psa-diag'),('psa','caja','6A9','689','psa-diag'),('psa','carroceria','752','652','psa-diag'),('psa','airbag','744','644','psa-diag'),
+ ('psa','frenos','6AD','68D','psa-diag'),('psa','motor','6A8','688','psa-diag'),('psa','direccion','6B5','695','psa-diag'),('psa','caja','6A9','689','psa-diag'),('psa','carroceria','752','652','psa-diag'),('psa','airbag','744','644','psa-diag'),
  ('honda','frenos','18DA28F1','18DAF128',''),('honda','direccion','18DA30F1','18DAF130',''),('honda','tablero','18DA60F1','18DAF160',''),('honda','caja','18DA1EF1','18DAF11E',''),('honda','airbag','18DA53F1','18DAF153',''),
  ('fiat','direccion','18DA30F1','18DAF130',''),('fiat','carroceria','18DA40F1','18DAF140',''),('fiat','caja','18DA18F1','18DAF118','iso15765'),('fiat','frenos','18DA28F1','18DAF128',''),
  ('gm','caja','7E2','7EA',''),
@@ -137,6 +137,8 @@ E={
 X=[
  # Fiat con el motor por la línea vieja. Dos motores Bosch contestaron así (fiatforum, hilo 127308); Multiecuscan le lee los km al de un Palio 1.4 2010
  (('fiat','motor','8110F1','10','2103',0,'3','normal',1,10,'km','','En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más'),'dudoso','Fiat con motor Bosch ME7','fiatforum multiecuscan'),
+ # El tablero de los Fiat con el motor en la línea vieja, por la red de 50 (contactos 6 y 14). Palio 2017 leído con la app: 156.666, igual que lo que mostraba. Es el mismo pedido que da PSA-RE para el Ducato (FIAT.full/CMB/CLUSTER_CAN_FIAT)
+ (('fiat','tablero','7B0:85','7C3:F1','2121',0,'3','normal',1,1,'km','',''),'probable','Palio:2017','lecturas psa-re'),
  # Fiat con números largos (Cronos, Argo, Strada, Toro, Mobi): OBDb lo tiene para probar, sin ninguna respuesta grabada
  (('fiat','motor','18DA10F1','18DAF110','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),
  (('fiat','tablero','18DA60F1','18DAF160','222001',0,'3','normal',1,10,'km','',''),'dudoso','','obdb'),

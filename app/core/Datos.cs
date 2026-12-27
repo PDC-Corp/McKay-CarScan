@@ -75,7 +75,19 @@ namespace McKayCarScan
                     var p = l.Split('\t'); InfoCodigo i;
                     if (p.Length > 1 && !p[0].StartsWith("#", StringComparison.Ordinal) && tabla.TryGetValue(p[0], out i)) i.Frase = p[1];
                 }
-            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv"));
+            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv"));
+        }
+
+        // Los de la carrocería de los Fiat que se lee por la red de 50 (Palio, Siena): son otros que los de los Fiat nuevos, y van con su propia familia
+        static void CargarFiat50(string f)
+        {
+            if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            {
+                var p = l.Split('\t'); if (p.Length < 5 || p[0].StartsWith("#", StringComparison.Ordinal)) continue;
+                marcas["fiat50|" + p[0]] = new InfoCodigo { Codigo = p[0], Titulo = p[1], Gravedad = p[2], Frase = p[3], Conocido = true, Familia = "fiat50", Confirmado = p[4],
+                    QueEs = (p[4] == "palio" ? "Se vio en un Fiat Palio leído con esta app." : "El significado sale de la carrocería de otro Fiat (el Ducato) que contesta igual: falta confirmarlo en este modelo.") };
+            }
         }
 
         static void CargarMarcas(string f)
@@ -292,6 +304,9 @@ namespace McKayCarScan
                     if (e.Codigo[0] != 'U') red = false;
                     if (l.Count < 6) l.Add(e.Texto + (e.Info != null && e.Info.Conocido ? ": " + e.Info.Titulo : "") + " · " + e.Cuando.ToLowerInvariant());
                 }
+                // Un airbag que no contesta no se puede dar por bueno, y se comprueba fácil mirando una luz
+                var ab = m.Errores.Find(delegate(ErrorModulo e) { return e.Codigo == "U1726" && e.Info != null && e.Info.Familia == "fiat50"; });
+                if (ab != null) h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Mirá la luz del airbag", Detalle = "La carrocería dice que no puede hablar con la computadora del airbag (U1726, " + ab.Cuando.ToLowerInvariant() + "). " + ab.Info.Frase, Certeza = "dudoso", Porque = "Lo dijo la carrocería, y falta confirmarlo mirando la luz.", Ficha = "marca:fiat50:U1726" });
                 bool seguridad = m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag";
                 h.Add(new Hallazgo { Nivel = (seguridad || m.Tipo == "caja") && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "error", "errores"),
                     Detalle = string.Join(". ", l.ToArray()) + (m.Errores.Count > l.Count ? ". Y " + (m.Errores.Count - l.Count) + " más" : "") + "." + (red ? " Son avisos de comunicación entre computadoras: muchas veces quedan de una batería baja o desconectada." : ahora ? "" : m.Tipo == "frenos" ? " No está pasando ahora, pero con el auto parado algunas fallas del ABS no se ven: andá unas cuadras y fijate si se prende la luz de ABS." : " No está pasando ahora: puede ser algo viejo que nunca se borró."),

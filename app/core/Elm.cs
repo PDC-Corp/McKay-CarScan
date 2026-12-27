@@ -36,6 +36,8 @@ namespace McKayCarScan
 
         public Elm(ICanal canal) { this.canal = canal; }
         public ICanal Canal { get { return canal; } }
+        // Es una lectura guardada, y lo último que se preguntó no se le había preguntado al auto: que no conteste no quiere decir nada
+        public bool NoSeSabe { get { var c = canal as CanalRepetido; return c != null && c.FaltoRecien; } }
 
         public bool EsCan { get { return Protocolo >= 6 && Protocolo <= 9; } }
         public bool Es29Bits { get { return Protocolo == 7 || Protocolo == 9; } }
@@ -107,13 +109,19 @@ namespace McKayCarScan
             }
             catch (AdaptadorMudo) { throw; }
             catch (Exception) { throw new AdaptadorMudo(); }   // se desenchufó (el motivo exacto queda en el registro)
-            var lineas = new List<string>();
             vioEco = false;
+            return Renglones(r, cmd, out vioEco);
+        }
+
+        // Lo que contestó el adaptador, en renglones, sin el eco ni lo que dice mientras busca
+        internal static List<string> Renglones(string r, string cmd, out bool eco)
+        {
+            var lineas = new List<string>(); eco = false;
             foreach (var l0 in r.Replace("\n", "\r").Split('\r'))
             {
                 string l = l0.Trim();
                 if (l.Length == 0) continue;
-                if (l.Equals(cmd, StringComparison.OrdinalIgnoreCase)) { vioEco = true; continue; }   // eco
+                if (l.Equals(cmd, StringComparison.OrdinalIgnoreCase)) { eco = true; continue; }   // eco
                 if (l.StartsWith("SEARCHING", StringComparison.OrdinalIgnoreCase)) continue;
                 if (l.StartsWith("BUS INIT", StringComparison.OrdinalIgnoreCase)) { l = l.Substring(8).Trim(' ', '.', ':'); if (l.Length == 0 || l.StartsWith("OK")) continue; }
                 lineas.Add(l);
@@ -251,6 +259,7 @@ namespace McKayCarScan
         // Del último Pedir: si lo que devolvió llegó dañado, y qué computadoras dijeron "esperá" y nunca contestaron
         public bool HuboDano;        // en algún intento del último Pedir llegó algo dañado, aunque después haya llegado bien
         public bool UltimaDanada;
+        internal bool Danada { get { return danada; } set { danada = value; } }      // para leer una grabación
         public int UltimoMotivo;      // el número con el que dijo que no
         public bool UltimaNegada;     // alguna dijo claramente que no tiene ese dato (distinto de no contestar)
         public readonly HashSet<string> EcusPendientes = new HashSet<string>();
@@ -267,7 +276,7 @@ namespace McKayCarScan
             if (Pedidos != null) Pedidos.Add(new PedidoHecho { Pedido = pedido, Como = UltimaLectura, Danada = conDano, Repetida = repetida, Lenta = tardo });
         }
 
-        static bool Corresponde(Mensaje m, string pedido)
+        internal static bool Corresponde(Mensaje m, string pedido)
         {
             byte[] p = Hex(pedido);
             if (p == null || m.Datos.Length < 1 || m.Datos[0] != p[0] + 0x40) return false;
@@ -372,6 +381,8 @@ namespace McKayCarScan
                 }
                 else if (tipo == 2 && armando.ContainsKey(t.Key))
                 {
+                    // En la red de 50 de los Fiat el segundo pedazo viene con el número 0, y no con el 1 como dice la norma (se ve en capturas de otros autos con la misma red)
+                    if (Extendida && sigue[t.Key] == 1 && (d[0] & 0x0F) == 0 && armando[t.Key].Count == lleno - 2) sigue[t.Key] = 0;
                     // Falta un pedazo en el medio: se corta ahí. Seguir correría los bytes e inventaría códigos que no existen
                     if ((d[0] & 0x0F) != sigue[t.Key]) { danada = true; sigue[t.Key] = -1; continue; }
                     sigue[t.Key] = d.Length == lleno ? ((d[0] & 0x0F) + 1) & 0x0F : -1;
