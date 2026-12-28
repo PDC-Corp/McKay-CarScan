@@ -1425,7 +1425,7 @@ function Set-Portapapeles([string]$Texto) { for ($i = 0; $i -lt 4; $i++) { try {
 # Siempre en el programa de Claude, nunca en el navegador. Los enlaces son los de su ayuda: support.claude.com, «Open Claude Desktop with a link»
 # Según cómo se instaló, Windows lo anota en lugares distintos: se miran todos
 function Test-ClaudeInstalado {
-    foreach ($x in 'Registry::HKEY_CLASSES_ROOT\claude', 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\claude', "$env:LOCALAPPDATA\AnthropicClaude", "$env:LOCALAPPDATA\Packages\Claude_*") { if (Test-Path $x) { return $true } }
+    foreach ($x in 'Registry::HKEY_CLASSES_ROOT\claude', 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\claude', "$env:LOCALAPPDATA\AnthropicClaude", "$env:LOCALAPPDATA\Packages\*Claude_*") { if (Test-Path $x) { return $true } }
     Test-ClaudeAbierto
 }
 function Test-ClaudeAbierto { [bool]@(Get-Process -Name claude -ErrorAction SilentlyContinue).Count }
