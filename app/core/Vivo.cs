@@ -27,7 +27,7 @@ namespace McKayCarScan
         public double Desde = double.NaN, Hasta = double.NaN;      // la franja normal
     }
 
-    // Desde dónde algo es raro o está mal. Los usan la revisión, los datos en vivo y la prueba de manejo: un solo lugar para cambiarlos
+    // Desde dónde algo es raro o está mal. Los usan la revisión y los datos en vivo: un solo lugar para cambiarlos
     public static class Limites
     {
         // Peugeot y Citroën regulan el agua en 105 °C, y algunos Chevrolet y VW con turbo llegan a 110 antes de prender el electro

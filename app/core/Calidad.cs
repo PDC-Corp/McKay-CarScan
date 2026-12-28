@@ -113,7 +113,7 @@ namespace McKayCarScan
                 string n = Nivel;
                 if (n == "ok" || n == "info") return "";
                 if (n == "problema") return "Fijate que la ficha esté bien enchufada y el contacto puesto, volvé a conectar y repetí la revisión. Si pasa de nuevo, guardá el archivo desde Inicio y mandalo: ahí se ve qué falló.";
-                return "Repetí la revisión para ver si esta vez sale completa. Si vuelve a fallar lo mismo, tocá «Leer todo y guardar» en Inicio.";
+                return "Repetí la revisión para ver si esta vez sale completa. Si vuelve a fallar lo mismo, tocá «Copiar el auto».";
             }
         }
 

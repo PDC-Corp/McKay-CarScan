@@ -174,7 +174,7 @@ namespace McKayCarScan
         }
 
         // Un modelo sin reglas propias: de sus imágenes, la de años más cercanos (y de la misma forma, si hay). Sin el año, la más nueva
-        static string MasCercana(string marca, string modelo, int anio, string carroceria)
+        public static string MasCercana(string marca, string modelo, int anio, string carroceria)
         {
             AutoImagen mejor = null; int menos = int.MaxValue;
             foreach (var a in lista)

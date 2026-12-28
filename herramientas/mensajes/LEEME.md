@@ -33,4 +33,4 @@ No le pregunta nada a la red ni manda nada: usa los modos de escucha del adaptad
 - **Km por la red, vistos en autos reales por el enchufe:** Nissan (Leaf y 370Z), Toyota (Camry 2010) y Renault (Mégane III y Fluence). Los de las demás marcas están a probar.
 - **Peugeot y Citroën:** en los de la generación del 208 los km van en el `552`. En la captura del 207 no aparecen: falta mirarlo en el C3.
 
-Cuando un auto confirme o desmienta algo, se anota acá y se corrige la tabla. Las lecturas de la app («Leer todo y guardar») guardan lo que se oyó y lo que la persona le enseñó con «Enseñale a la app».
+Cuando un auto confirme o desmienta algo, se anota acá y se corrige la tabla. Las lecturas de la app («Copiar el auto») guardan lo que se oyó y lo que la persona le enseñó con «Enseñale a la app».

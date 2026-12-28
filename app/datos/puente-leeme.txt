@@ -15,10 +15,11 @@ La persona está en el auto, mirando LA APP, no el chat. Todo lo que tenga que s
   - En el primer pedido decile el plan en un renglón, y marcá las etapas con «paso 1 de 5 ...». Que entren en 30 minutos en total: estado.txt dice cuántos van.
   - De a una cosa por vez, en palabras simples. Con «pedir» sale un dibujo grande de lo que tiene que hacer.
   - Los botones de la app se llaman así, no los llames de otra forma: «Listo» (ya lo hice), «Terminar» (cerrar todo) y «Mandar» (para escribirte).
-  - Lo que la persona escribe llega en estado.txt («la persona escribió») y en la próxima respuesta (renglones P). Miralo cada vez y contestale con «decir».
+  - Lo que la persona escribe llega en estado.txt («la persona escribió») y en la próxima respuesta (renglones P). Miralo cada vez. Contestale con «leido» y «decir»: hasta entonces la app le muestra «enviado», y después «leído».
   - Para apagar el motor usá «pedir apagar»: explica cómo girar la llave sin perder el contacto. Si igual se corta todo, la app lo nota, se lo explica y espera sola a que vuelva. No hace falta empezar de nuevo.
   - Antes de quedarte pensando un rato largo, avisale: «decir Dame un minuto que miro esto».
-  - Al final: «decir Ya está, tocá Terminar» y un resumen corto de lo que se encontró.
+  - Al final: «decir» con un resumen corto de lo que se encontró y, en el mismo pedido, «cerrar». La app le pregunta si quiere algo más y espera hasta 4 minutos. ESPERÁ ESA RESPUESTA antes de terminar en el chat: si escribió algo (renglón P), contestale y mandá «cerrar» otra vez. Si no quiere nada más, la app se cierra sola.
+    No te despidas con «tocá Terminar» y nada más: lo que escriba después no lo lee nadie.
 
 SOLO SE LEE
 La app controla cada pregunta y no manda nada que no esté en esta lista. No se puede borrar, escribir, mover piezas, reiniciar, abrir sesiones de taller ni mandarle comandos al adaptador. No busques la vuelta: si un dato pide sesión de taller (7E, 7F) o clave (33), se anota así y listo.
@@ -35,6 +36,8 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   probar freno                 escucha, le pide que lo haga, escucha, le pide que lo deje y escucha otra vez. Devuelve solo lo que cambió y volvió
   probar otra Prendé la radio  lo mismo, con algo que no está en la lista
   preguntar ¿Se prendió alguna luz? | Sí | No       espera la respuesta (hasta 6 opciones; sin opciones, contesta escribiendo)
+  leido                        lo que te escribió ya lo viste: la app le pone «leído»
+  cerrar                       le pregunta si quiere algo más antes de terminar. Va último
   Los dibujos: contacto apagar marcha vueltas freno embrague freno-de-mano reversa puerta puerta-acompanante puerta-atras baul capot posicion bajas altas giro-izquierdo giro-derecho balizas cinturon volante aire tablero esperar otra
 
 ÓRDENES PARA EL AUTO
@@ -69,7 +72,8 @@ Hasta 500 renglones y 12.000 preguntas por pedido. En CAN van unas 10 preguntas 
 
 PEUGEOT Y CITROËN HASTA CERCA DE 2017
 El motor (6A8), los frenos (6AD), la dirección (6B5) y la caja automática (6A9) están en esta línea del enchufe, pero hablan un idioma más viejo: no entienden 22xxxx ni 19xxxx.
-Se las saluda con «sola» y se les pregunta con 21xx y 17FF00. Falta verlo en un auto. Lo que se sabe, por PSA-RE:
+Se las saluda con «sola» y se les pregunta con 21xx y 17FF00. Visto en un Peugeot 208 de 2016: contestaron el motor, los frenos y la dirección. A los frenos y la dirección, los rangos desde 2180: con los de abajo la dirección dejó de contestar unos minutos.
+Lo que se sabe, por PSA-RE y por ese 208:
   2180    quién es: los primeros 5 pares son el número de pieza          21FE    el programa: los últimos 3 pares son el número del medio (98xxxxxx80)
   17FF00  sus errores: cuántos, y de a tres pares: código y estado        2187, 218701    en qué momento apareció un error. En los frenos, los pares 8 a 10 de los datos son los km
   21CF    motor: la última vez que lo programaron, con fecha y km (se supone que por 0,064)

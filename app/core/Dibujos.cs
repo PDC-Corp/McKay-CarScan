@@ -622,37 +622,4 @@ namespace McKayCarScan
         }
     }
 
-    // ---------------------------------------------------------------- Prueba de manejo ----
-    // Una medida a lo largo del recorrido, con la franja normal atrás. En la última van los minutos
-    public class GraficoTira : FrameworkElement
-    {
-        static readonly CultureInfo ci = CultureInfo.GetCultureInfo("es-AR");
-        readonly List<double> x = new List<double>(), y = new List<double>();
-        public double Min = 0, Max = 1, Desde = double.NaN, Hasta = double.NaN, Fin = 1;
-        public string Color = Paleta.Texto2; public bool Minutos;
-        public GraficoTira() { SnapsToDevicePixels = true; }
-        public int Puntos { get { return y.Count; } }
-        public void Sumar(double minuto, double valor) { x.Add(minuto); y.Add(valor); }
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            double w = ActualWidth, h = ActualHeight - (Minutos ? 22 : 0), mn = Min, mx = Max; if (w < 40 || h < 16) return;
-            foreach (var v in y) { if (v < mn) mn = v; if (v > mx) mx = v; }
-            Func<double, double> Y = delegate(double v) { return h - 3 - (h - 6) * (v - mn) / (mx - mn); };
-            if (!double.IsNaN(Desde)) { double a = Y(Math.Min(Hasta, mx)), b = Y(Math.Max(Desde, mn)); if (b > a) dc.DrawRectangle(Paleta.P(Paleta.Verde, 0.13), null, new Rect(0, a, w, b - a)); }
-            if (y.Count >= 2)
-            {
-                var g = new StreamGeometry(); double f = Math.Max(0.001, Fin);
-                using (var c = g.Open()) for (int i = 0; i < y.Count; i++) { var q = new Point(w * Math.Min(1, x[i] / f), Y(y[i])); if (i == 0) { c.BeginFigure(new Point(0, q.Y), false, false); if (q.X > 0) c.LineTo(q, true, true); } else c.LineTo(q, true, true); }
-                g.Freeze(); dc.DrawGeometry(null, new Pen(Paleta.P(Color), 1.8) { LineJoin = PenLineJoin.Round }, g);
-            }
-            if (!Minutos) return;
-            for (int i = 0; i <= 4; i++)
-            {
-                // Un recorrido de menos de dos minutos va en segundos
-                bool seg = Fin < 2; double m = Fin * i / 4 * (seg ? 60 : 1); var t = Paleta.T((Fin < 4 && !seg ? m.ToString("0.0", ci) : m.ToString("0", ci)) + (i == 0 || i == 4 ? seg ? " s" : " min" : ""), 12.5, Paleta.Mudo, false);
-                dc.DrawText(t, new Point(i == 0 ? 0 : i == 4 ? w - t.Width : w * i / 4 - t.Width / 2, h + 5));
-            }
-        }
-    }
 }

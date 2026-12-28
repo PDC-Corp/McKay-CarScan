@@ -1,3 +1,55 @@
+0.28.0
+- Nuevo, la «Memoria»: todo lo que se hace con cada auto queda guardado solo en Documentos, McKay CarScan, Memoria. Una carpeta por auto y adentro una por cada vez, con la lectura, el informe, la charla con Claude y lo que se le preguntó al auto.
+- Un índice que se abre con Excel: un renglón por vez, con los km, las fallas y qué era al final.
+- «¿Qué era al final?»: un casillero en el informe para anotar qué tenía de verdad. También está en el Historial, en los tres puntitos.
+- En la charla podés marcar «Sirvió» o «No era eso». Si no era, a Claude se le avisa.
+- Claude ve las otras veces del mismo modelo y los autos con las mismas fallas, para comparar.
+- La primera vez suma solo lo que ya tenías: lecturas, copias y preguntas.
+- Queda nada más que en tu computadora, sin la patente y con el final del chasis tapado. Los autos de prueba no se guardan.
+
+0.27.0
+- Nuevo, «Preguntarle a Claude»: un botón arriba, en todas las pantallas. Abre una charla al costado, sin sacarte de lo que estás mirando.
+- Claude recibe lo que leyó la app, sin el chasis entero ni la patente. La primera vez se abre su chat con tu pregunta ya copiada: la pegás con Ctrl + V y después la charla sigue en la app.
+- Con el auto enchufado le puede preguntar algo más, siempre solo lectura. Espera su turno: si tocás algo en la app, la app va primero.
+- Sin el auto, contesta con lo que ya se leyó. En el Historial está en los tres puntitos de cada auto.
+- Dice si Claude está mirando o no. Si dejó de mirar, un botón copia el aviso para mandarle.
+- «Aprender con Claude» sigue igual.
+
+0.26.0
+- «Revisar el auto» tiene otro dibujo: el auto con su foto, una tarjeta por parte y una línea hasta el lugar donde está. Al tocar una se ve la pieza grande, qué tiene y qué decirle al mecánico. Rojo es importante, amarillo es para atender, verde está bien y gris no se pudo leer.
+- Es la misma pantalla de principio a fin: antes de leer las tarjetas están en gris, y mientras lee se van prendiendo.
+- Los kilómetros van primero. Si no coinciden son el título, con una barra por cada computadora.
+- La hoja del PDF lleva el mismo dibujo.
+- «Autos»: al pasar el mouse, una luz recorre la foto y queda el holograma, sin nada adentro.
+- «Mala fama»: ahora con la foto de cada auto. Al pasar el mouse se ve el holograma con un punto en la zona, y al tocarlo, una línea hasta la pieza y qué mirar. Donde faltaba la foto de esos años va la del mismo modelo, y lo dice.
+- «Historial» con tarjetas: la foto grande, cómo salió y si los km coinciden. «Ver» lo abre y los tres puntitos tienen lo demás.
+- Se sacaron del menú Kilómetros, Computadoras y Ficha del auto: está todo en el informe. El detalle técnico y la lista pieza por pieza están en «Ver lo técnico».
+- Arreglado: en Windows nuevo, si aparecía un cartelito de ayuda mientras leía, la pantalla podía quedarse en «Leyendo» aunque ya hubiera terminado. Se destrababa al cambiar de pantalla.
+- Se sacaron la prueba de manejo y «Leer todo y guardar»: eso ya lo hace «Copiar el auto». Lo que ya tenías guardado se sigue abriendo.
+
+0.25.0
+- Inicio tiene dos botones: «Revisar el auto», que conecta, lee todo y abre el informe, y «Copiar el auto».
+- El informe está entero en una sola pantalla y siempre en el mismo orden: fallas, kilómetros, computadoras, historia del motor y cómo está el motor en ese momento. Los cuadros de arriba llevan a cada parte.
+- Nuevo, «Historia del motor»: las fallas que guardó, si las borraron hace poco, las horas y los arranques, y el service. Lo que un motor no informa, se dice.
+- «Computadoras» muestra las siete, también las que no contestaron y a las que la app no llega.
+- Primero se revisa con el contacto puesto. Después arrancás el motor, tocás «Ya lo arranqué» y la app suma la mezcla, la carga y el ralentí al mismo informe. Antes había que revisar de nuevo, y en un Palio o un 208 se perdía lo que se lee con el motor apagado.
+- El airbag se lee solo con el motor apagado, en las marcas donde está comprobado a quién preguntarle. En las demás sigue el botón «Leer el airbag».
+- El PDF tiene una segunda hoja con todo el detalle.
+- La ficha de cada auto copiado muestra su historia del motor. Al usarlo como auto virtual se ve también lo que se midió con el motor prendido.
+- El menú es más corto: lo que se usa siempre está arriba y lo demás en «Más herramientas». No se sacó nada.
+- Ya no pide dar una vuelta con la notebook enchufada. La prueba de manejo sigue en «Datos en vivo».
+- «Leer todo y guardar» pasó a Historial, en «Lecturas para pasar».
+
+0.24.2
+- «Aprender con Claude»: al lado de lo que escribís dice «enviado», y «leído» cuando Claude lo vio. Si nadie lo lee, avisa enseguida y hay un botón para copiarlo y mandarlo en el chat.
+- Antes de terminar, la app te pregunta si querés preguntarle algo más a Claude. Si no, cierra sola.
+- Autos virtuales, Peugeot y Citroën: muestra la fecha de los frenos, la dirección y el motor. Falta confirmarla en otro auto.
+- La caja que no contesta ya no figura como un problema: los autos de caja manual no tienen esa computadora.
+- «Dejárselo a Claude» ya no lleva el número de serie de los frenos, la dirección y el motor de Peugeot y Citroën.
+- Fiat Palio y parecidos: muestra una cuenta del tablero que baja igual que los km y puede ser la del service. Falta confirmarla.
+- A los frenos y la dirección de Peugeot y Citroën ya no se les hacen las preguntas que dejaron callada a la dirección de un 208.
+- Copiar un auto dice el tiempo real: de 3 a 15 minutos.
+
 0.24.1
 - «Copiar un auto»: con el motor prendido ahora también pregunta los datos propios del motor, y no solo los comunes. Por ahora, en los Fiat como el Palio. Son unos 4 minutos más. Falta verlo en un auto.
 - Lo que el motor contesta apagado y lo que contesta prendido se guardan por separado, y al comparar dos copias no se mezclan.

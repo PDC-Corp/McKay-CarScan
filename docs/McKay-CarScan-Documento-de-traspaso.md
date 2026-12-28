@@ -39,13 +39,14 @@ McKay CarScan es una app para Windows 10 y 11 que lee el auto por OBD2 con un ad
 | `app/core/Modulos.cs`, `Kilometros.cs` | Frenos, dirección, caja, tablero y airbag; y la comparación de los km (0.9). |
 | `app/core/Fuentes.cs`, `Vivo.cs`, `Autorrevision.cs`, `Qr.cs` | Origen y certeza de cada dato, lo normal de los datos en vivo, control al abrir y el QR del informe (0.9). |
 | `app/core/Dibujos.cs` | Dibujos en WPF (estilo «plano técnico» elegido por Juan): auto, hatchback y pickup genéricos con zonas; las piezas por capas (`Pieza`); fallas por cilindro (`BarrasCilindros`); tablero; mapa de computadoras; mezcla; `GraficoBanda`; `GraficoLineas`; `BarrasKm`. Se compila con las librerías de WPF. |
-| `app/core/Vista.cs` | El auto por dentro (`Vista`, `AutoPorDentro`): el contorno, las piezas en su lugar, los carteles con su línea, y los paneles `Rejilla` y `Cabecera`, que acomodan todo según el ancho. |
+| `app/core/Repaso.cs`, `Escenario.cs` | «Revisar el auto»: qué dice cada tarjeta (`Repaso`: antes, leyendo o resultado) y el dibujo con el auto, las tarjetas, las líneas y el panel de la pieza (`Escenario`). `Lugares` dice a qué punto de cada auto va la línea. |
+| `app/core/AutoVivo.cs` | La foto que se vuelve holograma al pasar el mouse (`AutoVivo`), en Autos y Mala fama, y `ConPanel`, que le pone el panel al costado o abajo. |
+| `app/core/Vista.cs` | Los dibujos con carteles y su línea (`Vista`), que usan las piezas sueltas, y los paneles `Rejilla` y `Cabecera`, que acomodan todo según el ancho. |
 | `app/core/Estudio.cs`, `Imagenes.cs` | Arman las imágenes para apoyarlas sobre el negro y eligen cuál le toca a cada auto. |
 | `app/core/Piezas.cs` | «Qué falla, pieza por pieza»: pasa lo que dijo el auto (códigos, modo 06, fallas por cilindro, lo medido) a la pieza y la parte. Tabla: `app/datos/piezas.tsv`. |
 | `app/core/MalaFama.cs` | Pantalla «Mala fama»: fallas que se repiten en un modelo. Tablas: `app/datos/fama.tsv` (fallas y fuentes) y `fama-autos.tsv` (a qué autos les toca). |
 | `app/core/Actualizador.cs`, `app/Instalar.ps1` | Buscar, bajar, comprobar e instalar la versión nueva. |
 | `app/core/Avisos.cs` | Avisos del auto revisado: campañas de la marca por el chasis (`app/datos/campanas.tsv`) y mala fama del modelo. |
-| `app/core/Manejo.cs` | Prueba de manejo: graba los PIDs, después lee los códigos y el modo 06, y analiza temperatura, carga, mezcla y ralentí. |
 | `app/core/AutoVirtual.cs` | Autos de mentira: sano, con fallas, con errores recién borrados, K-line viejo, «mañoso» (no se detecta solo y el adaptador es un clon) y sin respuesta. |
 | `app/datos/codigos.tsv`, `detalle.tsv` | 9.533 códigos en español, 546 de ellos con explicación. Se arman con `herramientas/armar_codigos.py` a partir de OBDex y `herramientas/traduccion/`; 346 explicaciones salen de `herramientas/codigos_mas.py`, que se corre después. |
 | `lanzador/McKayCarScan.cs` | `McKay CarScan.exe`: abre PowerShell 5.1 sin consola y, si la app se cierra con un error, lo muestra. |
@@ -428,4 +429,49 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - `CorredorPuente.Cuidar`: en marcha, los 15 segundos entre un control y otro se cuentan desde que se volvió a entrar a la charla. Antes, en la línea vieja, se iba la mitad del tiempo en entrar y salir.
   - **La prueba completa pasó en Windows** (`29d6e97`, 26/12). Entregada en `.zip`; sin mergear ni publicar.
   - **Falta verlo en un auto:** que el motor del Palio conteste esas preguntas en marcha, y cuánto suma (se calculan unos 4 minutos).
+  - **Visto en los dos autos el 26 y el 27/12:** la copia entera anduvo de un tirón, 8 minutos el Palio y 3 el 208. El motor del Palio contestó las 147 preguntas en marcha. **Mergeada a `main`** (`a66d263`, #4), sin publicar.
+- **0.24.2 — El chat de la app y lo que mostró el 208 (rama `correcciones-0.25`):**
+  - **Qué pasó:** el dueño escribió desde la app 43 segundos después de que Claude se despidiera, y no lo leyó nadie. La app no puede despertar a un chat que ya terminó.
+  - **Órdenes nuevas:** `leido` (lo que escribió la persona ya se vio) y `cerrar` (la app le pregunta si quiere algo más; si dice que no, cierra sola; si escribe, sale en la respuesta y hay que mandar `cerrar` otra vez). `puente-leeme.txt` y el mensaje para Claude lo piden.
+  - **«Leído» no se adivina:** se pone cuando llega un pedido después de haberle entregado el mensaje, o con `leido`. Si la despedida dice «tocá Terminar» (`SeDespide`), avisa en el momento; si no, a los 20 segundos.
+  - **208:** fecha en `21FE`, lugares 7 a 9, en hexadecimal (`FechaPsa`), a probar. La caja que no contesta queda como `sincompu`. `2182` y `219A` son números de serie: no salen en lo que se comparte ni en `aprendido/`. Los rangos a `6AD` y `6B5` saltean `2100` a `217F`.
+  - **Palio:** `2139` del tablero baja igual que los km (`CuentaTexto`), y `Comparar` avisa de cualquier número de dos bytes que haga lo mismo. Las pistas de `2130` a `2133` del motor salen en `datos.tsv`.
+  - **La prueba completa pasó en Windows** (`e255f55`, 27/12). Entregada en `.zip`; sin mergear ni publicar. Falta usar el chat nuevo con un auto de verdad.
+- **0.25.0 — Dos botones y el informe entero (rama `simple-0.25`, sale de `correcciones-0.25`):**
+  - **Pedido del dueño (27/12):** se perdía con tantas opciones; quiere un botón para revisar y otro para copiar, y el resultado que daría un escáner profesional, todo en un solo lugar. Se miró cómo ordenan el informe Bosch ESI[tronic], Launch, Autel, Snap-on y Carly: todas las computadoras con su estado, fallas con su foto, km comparados y datos del motor. **Sin puntaje** (no lo quiere).
+  - **`app/core/Reporte.cs`:** arma el informe por partes (`Computadoras`, `Historia`, `Motor`, `BorradoCorto`, `FaltaMedir`). Lo usan la pantalla (`Show-Informe`), la segunda hoja del PDF (`Informe.Detalle`) y la ficha del auto virtual (`DeCopia`). Lo que no se sabe se dice, no se rellena.
+  - **`Start-Todo`:** los dos botones conectan y revisan; con `LuegoCopiar` sigue con la copia. Al terminar se abre el informe.
+  - **`Obd.SumarMotor`:** con el motor prendido mide solo lo que cambia y lo suma a la misma `Revision`. Los frenos, el tablero y el airbag, que se leen con el motor apagado, quedan. Si algo se corta, vuelve a lo de antes. Solo manda modos `01`, `03` y `07`.
+  - **Al repetir una lectura o una copia,** `CanalRepetido` encuentra desde dónde el motor estaba en marcha (`IrAlMotorPrendido`) y usa lo último que se midió.
+  - **Airbag solo (`LeerAirbagSolo`):** motor apagado, auto parado y dirección que no sea «dudoso» en `computadoras.tsv`. En Peugeot, Ford, Renault y Nissan sigue el botón.
+  - **Menú:** `NavsMas` son las pantallas guardadas en «Más herramientas». `navCopiar` y `navAutos` comparten `pgAutos` (`Set-ModoAutos`). No se borró ninguna función.
+  - **Palio:** al revisar también lee `2139` del tablero (la cuenta que puede ser la del service), siempre como «a probar».
+  - **La prueba completa pasó en Windows** (`e392f59`, 27/12). Entregada en `.zip`; sin mergear ni publicar. **Falta verlo en un auto:** «Ya lo arranqué» se probó con autos simulados y con las copias del Palio y el 208.
+  - **El simulador (wine) a veces se cierra solo** al elegir en una lista de «Escuchar» (`X Error: BadMatch, RenderCreatePicture`): es del simulador, en Windows no pasa.
+- **0.26.0 — Diseño nuevo de Revisar, Autos, Mala fama e Historial (rama `visual-0.26`, sale de `simple-0.25`):**
+  - **Pedido del dueño (27/12):** las piezas adentro del auto no se veían bien. Eligió entre muestras: el auto con su foto, tarjetas abajo, una línea prolija hasta el lugar y la pieza grande al costado. **Adentro del auto no va ninguna pieza.** Cuando dice «holograma» es el gris y blanco; el azul queda solo para los autos copiados.
+  - **`Repaso.De(Revision)`** arma las tarjetas: siete fijas y otras solo si hay algo para decir. Si los km no coinciden van primero; después, por gravedad. Lo que no se leyó va en gris. `ci/Probar.ps1` lo controla con trece autos.
+  - **`Escenario`** es uno solo en los tres momentos (`Show-Escenario`). El alto sale de `Set-AltoEscenario`, para que entre entero en una notebook. Con menos de 860 de ancho el panel va abajo. Para la hoja se arma aparte, sin panel (`Get-ImagenInforme`).
+  - **Salieron del menú** Kilómetros, Computadoras y Ficha: sus datos están en `cdKmInforme`, `cdCompuInforme`, `cdFicha` y `spTecnico` («Ver lo técnico», que ahora tiene también «Qué falla, pieza por pieza»).
+  - **Se borraron** la prueba de manejo (`Manejo.cs`) y el botón «Leer todo y guardar». `Sesion.LeerCompletaYGuardar` sigue: lo usan las pruebas, y `Obd.LeerCompleta` lo usa «Copiar el auto». Las pruebas de manejo ya guardadas se siguen viendo en el Historial.
+  - **Los carteles de ayuda frenaban los relojes:** en .NET 4.8.1 un `ToolTip` dura `Int32.MaxValue` y la cuenta de `DispatcherTimer` se pasa de largo. Si otro reloj está atrasado cuando se abre, se paran todos y la pantalla queda en «Leyendo». Se arregla con `ToolTipService.ShowDuration` en 30 s, antes de armar la ventana. Hay una prueba que lo provoca. **No usar nunca un `DispatcherTimer` con un intervalo enorme.**
+  - **Mala fama:** `ImagenDe` usa la foto del mismo modelo con los años más cercanos si no hay de esos años, y `OtrosAnios` lo avisa en la pantalla.
+- **0.27.0 — «Preguntarle a Claude» siempre a mano (rama `claude-0.27`, sale de `visual-0.26`):**
+  - **Pedido del dueño (27/12):** poder hablar con Claude cuando analiza o escanea, no solo cuando copia un auto. `btnClaude` está en la barra de arriba y abre `gdClaude`, de 372 de ancho. Si a la pantalla le quedan menos de 636, va por arriba (`Set-LugarClaude`).
+  - **`app/core/Charla.cs`:** un hilo aparte mira la misma carpeta que «Aprender con Claude», **sin ocupar el adaptador**. Lo que es para la persona (`decir`, `preguntar`, `pedir`) corre sin el auto (`CorredorPuente.SinAuto`). Lo que es para el auto espera el `lock` de la sesión, hasta 90 segundos (`SegundosTurno`).
+  - **La app va primero:** todas las tareas pasan por `ExigirAdaptador`, que le pide a la charla que suelte el adaptador (`Cede`). La pregunta de Claude se corta y la respuesta lo dice. Una tarea nueva que use el auto **tiene que llamar a `ExigirAdaptador`**.
+  - **Qué se puede preguntar:** lo mismo que antes. Pasa por `GuionPuente` y `CorredorPuente`; la lista de solo lectura no se tocó.
+  - **`informe.txt`** (`InformeClaude.De`): lo que ve la persona, los km, la historia, la mala fama y el detalle. Tapa el chasis y la patente. Lo arma la ventana cuando cambia algo (`Update-InformeClaude`).
+  - **`atento.txt`:** Claude lo cambia mientras mira. Se compara con la vez anterior, no con la hora. Sin novedades en 90 segundos, la app dice que no está mirando.
+  - **Instrucciones para Claude:** `app/datos/charla-leeme.txt` más las órdenes de `puente-leeme.txt`. En la carpeta quedan juntas como `LEEME.txt`.
+  - **Una sola a la vez:** «Aprender con Claude» cierra la charla antes de empezar.
+  - **Pruebas:** `PruebaPuente.Charla` (turnos, cortes, datos en vivo, desconectar en el medio), la sección «Preguntarle a Claude» de la ventana, y en `ci/Romper.ps1` un Claude que pregunta sin parar mientras se toca cualquier cosa.
+- **0.28.0 — La «Memoria» (rama `memoria-0.28`, sale de `claude-0.27`):**
+  - **Pedido del dueño (27/12):** que quede guardado todo lo que se hace con la app, para mejorarla con cada auto. Pidió también mergearla al terminar.
+  - **`app/core/Memoria.cs`:** `Documentos\McKay CarScan\Memoria\<auto>\<fecha>` con `vez.txt`, `informe.txt`, `lectura.txt`, `charla ….txt` y `preguntas al auto\`. `indice.csv` se arma de nuevo con lo que hay en las carpetas: no guarda nada propio.
+  - **Cuándo se guarda:** `GuardarMemoria` corre adentro de `GuardarSola`. El informe lo escribe la ventana (`Update-Memoria`), porque se arma en su hilo. La charla la sigue `CharlaEnMemoria`: si se cambia de auto, lo que sigue queda con el otro.
+  - **El mismo auto:** por la huella del chasis o de la patente (`AutosCopiados.HuellaDe`, con una clave que queda en la compu). Si primero no se reconoció y después sí, `Ubicar` junta las carpetas. Sin chasis ni patente se juntan por el nombre: pueden ser dos iguales.
+  - **Los autos de prueba no se guardan** (`Memoria.IncluirVirtuales` es solo para las pruebas).
+  - **Para revisarla:** `app/datos/memoria-leeme.txt`, que queda en la carpeta como `LEEME.txt`. Empezar por las que dicen «al final» y por las marcadas «no era eso». **Los datos de la Memoria no se suben a GitHub.**
+  - **Pruebas:** `PruebaPuente.EnMemoria` y la sección «La Memoria» de la ventana.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

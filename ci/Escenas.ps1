@@ -22,22 +22,25 @@ Step 'entrada' {
     Write-Host "  La entrada arranca: $(Set-Entrada)"; foreach ($t in 300, 700, 1300, 1700, 2200, 2750, 3700, 3950, 4200, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "a0-entrada-$t" }; $ui.gaFondo.Saltear()
     [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Write-Host "  Andando sola tardó $($r.ElapsedMilliseconds) ms"
 }
-Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome(); foreach ($n in 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo') { Show-Pagina $n; Save-Captura "a5-nada-$n" } }
+Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome(); foreach ($n in 'navRevisar', 'navErrores', 'navVivo') { Show-Pagina $n; Save-Captura "a5-nada-$n" } }
 Step 'corolla' {
     Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
     for ($i = 0; $i -lt 300 -and $ui.spInicioLee.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
     Save-Captura 'b1-resultado'
     foreach ($n in 1..5) { $ui.pgRevisar.ScrollToVerticalOffset(620 * $n); Save-Captura "b2-resultado-$n" }
-    $ui.pgRevisar.ScrollToHome(); $ui.tabVerFoto.IsChecked = $true; Save-Captura 'b3-foto'; $ui.tabVerDentro.IsChecked = $true
+    $ui.pgRevisar.ScrollToHome(); $ui.ccAuto.Content.Mover(1); Save-Captura 'b3-la-que-sigue'
     Show-Pagina 'navErrores'; Save-Captura 'c1-errores'; $ui.lstCodigos.SelectedIndex = 2; Save-Captura 'c2-errores-otro'
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 4500; Save-Captura 'd1-vivo'; $ui.tabVivoMezcla.IsChecked = $true; Wait-Ui 3000; Save-Captura 'd2-vivo-mezcla'; $ui.tabVivoTodo.IsChecked = $true; Wait-Ui 3500; Save-Captura 'd3-vivo-todo'; $ui.tabVivoImportante.IsChecked = $true; Invoke-Clic $ui.btnVivo
     Invoke-Clic $ui.btnBateria; Save-Captura 'd4-bateria-antes'; Invoke-Clic $ui.btnBatEmpezar; Wait-Tarea 60; Save-Captura 'd5-bateria'; Invoke-Clic $ui.btnBatCerrar
-    Invoke-Clic $ui.btnGrabar; Wait-Ui 8000; Save-Captura 'd6-grabando'; Invoke-Clic $ui.btnGrabar; Wait-Tarea 60; $ui.svVivo.ScrollToTop(); Save-Captura 'd7-manejo'; $ui.svVivo.ScrollToEnd(); Save-Captura 'd8-manejo-abajo'; Invoke-Clic $ui.btnManejoCerrar
-    Show-Pagina 'navInfo'; Save-Captura 'e1-ficha'; Invoke-Clic $ui.btnTecnico; $ui.pgInfo.ScrollToVerticalOffset(520); Save-Captura 'e2-ficha-tecnico'
-    Show-Pagina 'navInicio'; Save-Captura 'a3-inicio-conectado'; Show-Pagina 'navKm'; Save-Captura 'f0-km-corolla'
-    Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html'); Copy-Item $Ses.UltimoInformeManejo (Join-Path $Capturas 'informe-manejo.html')
+    Show-Seccion 'cdFicha'; Save-Captura 'e1-ficha'; Invoke-Clic $ui.btnTecnico; $ui.icModo06.BringIntoView(); Save-Captura 'e2-ficha-tecnico'
+    Show-Pagina 'navInicio'; Save-Captura 'a3-inicio-conectado'; Show-Seccion 'cdKmInforme'; Save-Captura 'f0-km-corolla'
+    Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe.html')
 }
-Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Pagina 'navKm'; Save-Captura 'f2-km'; $ui.pgKm.ScrollToEnd(); Save-Captura 'f3-km-abajo'; Show-Pagina 'navCompu'; Save-Captura 'f4-compu'; $ui.pgCompu.ScrollToEnd(); Save-Captura 'f5-compu-abajo' }
+Step 'claude' {
+    Connect-Virtual 'fallas'; Show-Claude; Wait-Ui 600; Save-Captura 'h1-claude'; $ui.txtClEscribir.Text = '¿Qué es lo más importante?'; Send-Claude; Wait-Ui 400; Save-Captura 'h2-claude-falta-pegar'
+    [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "leido`r`ndecir El catalizador. Antes de cambiarlo conviene mirar la sonda de atrás y si pierde el caño.`r`npreguntar ¿Hace ruido el escape? | Sí | No | No sé"); Wait-Ui 2500; Save-Captura 'h3-claude-pregunta'; Hide-Claude; $Ses.CharlaCerrar(3000)
+}
+Step 'fiesta' { Connect-Virtual 'fiesta'; Save-Captura 'f1-fiesta'; Show-Seccion 'cdKmInforme'; Save-Captura 'f2-km'; Show-Seccion 'cdCompuInforme'; Save-Captura 'f4-compu' }
 Step 'escuchar' {
     Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o0-sin-conectar'; Connect-Virtual 'c3'; Show-Pagina 'navOir'; Wait-Garage; Save-Captura 'o1-antes'; Invoke-Clic $ui.btnOir; Wait-Tarea 90; $ui.pgOir.ScrollToHome(); Wait-Garage; Save-Captura 'o2-listo'
     $ui.cdOirDatos.BringIntoView(); Save-Captura 'o3-datos'; foreach ($i in $ui.cbAprender.Items) { if ($i.Tag -eq 'puerta') { $ui.cbAprender.SelectedItem = $i } }; 0..2 | ForEach-Object { Invoke-Clic $ui.btnAprender; Wait-Tarea 40 }; $ui.cdAprender.BringIntoView(); Save-Captura 'o4-aprendio'
@@ -61,8 +64,7 @@ Step 'puente' {
 }
 Step 'completa' {
     $Ses.SegundosEnVivo = 4; Connect-Virtual 'usada'; Save-Captura 'q0-resultado'; $ui.cdDatos.BringIntoView(); Save-Captura 'q1-boton-en-resultado'; Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToHome(); Save-Captura 'q2-inicio'
-    Invoke-Clic $ui.btnLeerCompleto; Save-Captura 'q2b-pide-los-km'; Invoke-Clic $ui.btnAntesNo; Wait-Ui 700; $script:SinEspera = $true; $ui.bxRegistro.BringIntoView(); Save-Captura 'q3-leyendo'; $script:SinEspera = $false; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q4-lista'
-    Connect-Virtual 'parcial'; Show-Pagina 'navInicio'; Invoke-Clic $ui.btnLeerCompleto; Invoke-Clic $ui.btnAntesNo; Wait-Tarea 90; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q5-con-fallas'
+    Connect-Virtual 'parcial'; Save-Captura 'q5-con-fallas'
     Connect-Virtual 'sinrespuesta'; $ui.pgInicio.UpdateLayout(); $ui.bxRegistro.BringIntoView(); Save-Captura 'q6-no-conecto'
 }
 Step 'sano' { Connect-Virtual 'sano'; Save-Captura 'g1-sano'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-sano.html'); Connect-Virtual 'piezas'; Save-Captura 'g2-vento'; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento.html'); [void]$Ses.Completar('AB123CD', '104000', 'Lo vi en la agencia, piden 9 palos. El vendedor dice que cambió la bomba de agua.'); Show-Revision $script:Revision; Copy-Item $Ses.UltimoInforme (Join-Path $Capturas 'informe-vento-largo.html'); $ui.cdPiezas.BringIntoView(); Save-Captura 'g3-vento-piezas'; Connect-Virtual 'viejo'; Save-Captura 'g4-palio'; Invoke-Clic $ui.btnElegirModelo; $ui.bxElegir.BringIntoView(); Save-Captura 'g5-elegir'; Invoke-Clic $ui.btnCancelarModelo }
@@ -88,11 +90,11 @@ Step 'otras' {
 }
 Step 'chica' {
     Connect-Virtual 'fallas'
-    foreach ($t in @(1000, 620), @(860, 480)) { Set-Tam $t[0] $t[1]; foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navVivo', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Save-Captura "m$($t[0])-$n" } }
+    foreach ($t in @(1000, 620), @(860, 480)) { Set-Tam $t[0] $t[1]; foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navVivo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Save-Captura "m$($t[0])-$n" } }
 }
 Step 'grande' {
     Set-Tam 1920 1040
-    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navKm', 'navCompu', 'navInfo', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 700; Save-Captura "n-$n" }
+    foreach ($n in 'navInicio', 'navRevisar', 'navErrores', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 700; Save-Captura "n-$n" }
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 3000; Save-Captura 'n-navVivo'; Invoke-Clic $ui.btnVivo
     Set-Tam 1240 760
 }

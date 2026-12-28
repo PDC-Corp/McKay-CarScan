@@ -141,7 +141,7 @@ namespace McKayCarScan
                         Registrador.Nota("COPIAR: " + (corte.Length == 0 ? "terminó" : "se cortó · " + corte));
                         if (virt != null) { virt.Auto.Quieto = quieto; if (rpmDeAntes != null) virt.Auto.Ecus[0].Pids[0x0C] = rpmDeAntes; }
                         mirar(); c.Momentos = Momentos(c, va); guardar(); a = AutosCopiados.Buscar(a.Id) ?? a; AutosCopiados.EscribirResumen(a);
-                        CopiarRegistro(); GuardarLectura(rv); GuardarSola(); st.Termino = c.Termino; st.Trabajando = false;
+                        CopiarRegistro(); GuardarLectura(rv); GuardarSola(); CopiaAMemoria(c); st.Termino = c.Termino; st.Trabajando = false;
                     }
                     return st;
                 }
@@ -169,7 +169,7 @@ namespace McKayCarScan
         // Lo que cambia con el motor en marcha, de lo que este motor da
         string EnMarcha()
         {
-            var l = new List<string>(); foreach (int x in new[] { 0x0C, 0x05, 0x04, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x06, 0x07, 0x14, 0x34, 0x2F, 0x42 }) if (x == 0x0C || Obd.Soporta(x)) l.Add("01" + x.ToString("X2")); return string.Join(" ", l.ToArray());
+            var l = new List<string>(); foreach (int x in new[] { 0x0C, 0x05, 0x03, 0x04, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x06, 0x07, 0x14, 0x34, 0x2F, 0x42 }) if (x == 0x0C || Obd.Soporta(x)) l.Add("01" + x.ToString("X2")); return string.Join(" ", l.ToArray());
         }
         static string Momentos(CopiaAuto c, Cinta va) { string m = c.Momentos; if (va != null) foreach (var x in va.Todo) if (x.Seg > 0) m = AutosCopiados.SumarMomento(m, x.Motor); return m; }
 
@@ -192,12 +192,15 @@ namespace McKayCarScan
         // Los datos en común con «Aprender con Claude»
         CorredorPuente NuevoCorredor(EstadoPuente st, Revision rv)
         {
-            var c = new CorredorPuente(Obd) { Estado = st, Rv = rv, Familia = FamiliaDelAuto, Escucha = Escucha, Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido) };
+            var c = new CorredorPuente(Obd) { Estado = st }; PrepararCorredor(c, rv); return c;
+        }
+        void PrepararCorredor(CorredorPuente c, Revision rv)
+        {
+            c.Rv = rv; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
             double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
             if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
             if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);
             c.Vins.RemoveAll(delegate(string v) { return v == null || v.Length != 17 || v.EndsWith("0000000", StringComparison.Ordinal); }); foreach (var v in c.Vins) Registrador.Conocer(v);
-            return c;
         }
     }
 }

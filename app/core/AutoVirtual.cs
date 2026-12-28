@@ -91,7 +91,7 @@ namespace McKayCarScan
         public int DemoraMs = 8;
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
-        public bool Calienta;                // la temperatura sube hasta recalentar (prueba de manejo)
+        public bool Calienta;                // la temperatura sube hasta recalentar (mientras anda)
         public bool Quieto;                  // contesta siempre los mismos valores: son los que se leyeron del auto
         public Dictionary<string, string> Fijas = new Dictionary<string, string>();   // respuestas puestas a mano (para simular fallas de lectura)
         int protocoloElegido;

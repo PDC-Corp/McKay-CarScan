@@ -43,7 +43,7 @@ namespace McKayCarScan
         public string Notas = "";
         public string Usa = "";          // lo dice la persona: Nafta, Nafta y GNC o Diésel
         public bool DeBiblioteca;        // se volvió a abrir desde el Historial: no se guarda de nuevo
-        public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar, prueba de manejo
+        public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar
         public string MotorAlLeer
         {
             get
@@ -87,7 +87,7 @@ namespace McKayCarScan
             {
                 var l = SinRevisar; int n = l.Count;
                 string t = n == 0 ? "" : "No se pudo revisar: " + (n == 1 ? l[0] : string.Join(", ", l.GetRange(0, n - 1).ToArray()) + " y " + l[n - 1]) + ".";
-                return Airbag != null || AirbagNoLlega ? t : (t.Length > 0 ? t + " " : "") + "Falta el airbag: se lee aparte, en «Computadoras».";
+                return Airbag != null || AirbagNoLlega ? t : (t.Length > 0 ? t + " " : "") + (EsRegistro ? "Falta el airbag: esa vez no se le preguntó." : "Falta el airbag: se lee con el motor apagado.");
             }
         }
         public double MezclaFria = double.NaN;                         // la corrección aprendida, si el motor estaba frío: orienta, no alcanza para juzgar
@@ -106,6 +106,12 @@ namespace McKayCarScan
         public string ArranquesComo = "";                        // leido / noinforma / cero / dudoso / fallo / nosegrabo
         public JuicioArranques JuicioArranques = new JuicioArranques();
         public PruebaBateria Bateria;                            // solo si se hizo la prueba al arrancar
+        public double CuentaService = double.NaN;                // a probar: km que faltan para el service, o negativos si se pasó
+        public double TensionApagado = double.NaN;               // la batería sola, antes de arrancar
+        public DateTime SumoMotor = DateTime.MinValue;           // cuándo se le sumó lo que se mide con el motor prendido
+        internal Revision MemberwiseCopia() { return (Revision)MemberwiseClone(); }
+        // Si al sumar lo del motor prendido algo se cortó, queda lo de antes
+        internal void VolverA(Revision o) { Instantaneos = o.Instantaneos; MezclaB1 = o.MezclaB1; MezclaB2 = o.MezclaB2; MezclaFria = o.MezclaFria; MezclaRara = o.MezclaRara; MezclaPorque = o.MezclaPorque; TensionBateria = o.TensionBateria; TensionApagado = o.TensionApagado; Monitores = o.Monitores; Codigos = o.Codigos; }
         public List<ValorPid> Instantaneos = new List<ValorPid>();
         public List<Hallazgo> Hallazgos = new List<Hallazgo>();
         public string Resultado = "ok";   // ok / atencion / problema
@@ -187,7 +193,7 @@ namespace McKayCarScan
         public bool Conectado;
         // Falso: se desenchufó el adaptador, aunque ya lo hayan vuelto a enchufar. Hay que conectar de nuevo
         public bool Enchufado { get { var r = elm.Canal as CanalRegistrado; var s = (r == null ? elm.Canal : r.Dentro) as CanalSerie; return s == null || s.Vivo; } }
-        public const string Desenchufado = "El adaptador se desenchufó. Enchufalo de nuevo y tocá «Conectar», en «Inicio y conexión».";
+        public const string Desenchufado = "El adaptador se desenchufó. Enchufalo de nuevo y tocá «Revisar el auto», en Inicio.";
         public string Voltaje = "";
         public bool PosibleClon;
         public string AvisoAdaptador = "";
@@ -740,6 +746,7 @@ namespace McKayCarScan
             try { LeerModulos(rv, avisar); }
             catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
             catch (Exception ex) { rv.ModulosFallo = true; rv.ModulosPorque = "Algo falló mientras se les preguntaba (" + ex.Message + ")."; }
+            LeerAirbagSolo(rv, avisar);
             CerrarModulos(rv, q);
 
             avisar("Armando el resultado...", 99);
@@ -786,6 +793,8 @@ namespace McKayCarScan
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, "fiat50");
                     rv.Modulos.Add(m); if (!m.Contesto) continue;
                     foreach (var k in ModulosDb.KmDe(rv.Familia)) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+                    // La cuenta que baja igual que suben los km (ver AutoCopiado.CuentaTexto). Las lecturas de antes no siempre la preguntaban
+                    if (d.Tipo == "tablero" && (reg == null || reg.Tiene("2139"))) { bool igual; var x = lector.Dato("2139", d.Contesta, out igual); if (igual) rv.CuentaService = AutoCopiado.Cuenta(x, double.NaN); }
                 }
                 // Lo que se oye por la red es ese mismo número: con el que dio el tablero alcanza
                 var t = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "tablero" && !k.Dudoso && !k.Descartado; });
@@ -1042,7 +1051,16 @@ namespace McKayCarScan
                 q.Poner("km", "noinforma", rv.NoSeSabiaQueEra ? (rv.EsRegistro ? "Cuando se guardó no se sabía qué auto era, y no se le pudo preguntar." : "Falta preguntarle: elegí el modelo y la app se los pide.") : rv.Modulos.Count == 0 && rv.ModulosPorque.Length > 0 ? "El motor no los da, y a las demás computadoras no se les pudo preguntar." : "Se le preguntó y no los informa. Es común.");
         }
 
-        // El airbag va aparte: solo cuando la persona toca el botón, con el auto parado y el motor apagado. Solo se leen los errores
+        // En la revisión el airbag se lee solo si el motor está apagado, el auto parado y se sabe bien a quién preguntarle. Si no, queda el botón para pedirlo
+        void LeerAirbagSolo(Revision rv, Action<string, int> avisar)
+        {
+            if (rv.Airbag != null || rv.AirbagNoLlega || rv.ModulosFallo || rv.RegistroIncompleto || rv.EnMarcha || !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) return;
+            string marca = rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca; var d = ModulosDb.De(ModulosDb.Familia(marca)).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); }); if (d == null || d.Certeza == "dudoso") return;      // sola, únicamente donde ya se comprobó en autos reales que ese es el airbag
+            var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("ATSH" + (d.Pide.Length > 6 ? d.Pide.Substring(d.Pide.Length - 6) : d.Pide))) return;      // las lecturas de antes no le preguntaban
+            try { rv.Airbag = LeerAirbag(marca, avisar); } catch (Exception) { }      // es un agregado: si no se pudo, la revisión vale igual
+        }
+
+        // Los errores del airbag, con el auto parado y el motor apagado. Solo se lee
         public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
         {
             string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia, marca ?? "");
@@ -1224,12 +1242,31 @@ namespace McKayCarScan
             catch { q.Poner("autochequeos", "fallo", "La respuesta no se pudo entender."); }
 
             avisar("Leyendo temperatura, mezcla y otros datos...", 90);
+            LeerAhora(rv, q);
+            foreach (var n in new[] { new KeyValuePair<int, string>(0x31, "Km desde el borrado"), new KeyValuePair<int, string>(0xA6, "Odómetro"), new KeyValuePair<int, string>(0x21, "Km con la luz de falla"), new KeyValuePair<int, string>(0x30, "Arranques desde el borrado") })
+                if (!Soporta(n.Key) && (n.Key != 0xA6 || double.IsNaN(rv.Odometro))) rv.NoSoportado.Add(n.Value);
+
+            // La conexión se juzga al final, por cómo anduvo en toda la revisión
+            var tropiezos = new HashSet<string>();
+            bool lenta = false;
+            foreach (var p in elm.Pedidos) { if (p.Repetida || p.Danada || p.Como == Lectura.Fallo) tropiezos.Add(p.Pedido); lenta |= p.Lenta; }
+            if (tropiezos.Count >= 4) q.Poner("conexion", "dudoso", "Con cortes: " + tropiezos.Count + " datos llegaron mal o hubo que pedirlos de nuevo. Los demás también pueden tener errores.");
+            else q.Poner("conexion", "ok", (tropiezos.Count > 0 ? "Estable, con algún tropiezo." : lenta ? "Estable, aunque el auto contesta lento." : "Estable.") + (elm.Reinicios > reiniciosAntes ? " El adaptador se reinició (suele pasar al arrancar) y siguió bien." : "") + (PosibleClon ? " Ojo: el adaptador parece un clon barato y puede cortar respuestas largas." : ""));
+        }
+
+        static readonly int[] SoloEnMarcha = { 0x04, 0x0B, 0x0F, 0x10, 0x11, 0x0E };
+        // Cómo está el motor en este momento: temperatura, vueltas, mezcla, carga...
+        void LeerAhora(Revision rv, CalidadLectura q)
+        {
+            rv.Instantaneos = new List<ValorPid>(); rv.MezclaB1 = rv.MezclaB2 = rv.MezclaFria = double.NaN; rv.MezclaRara = false; rv.MezclaPorque = ""; rv.FaltaLeer.Remove("los datos del motor");
             q.Poner("motor", "encurso", "");
-            i0 = elm.Pedidos.Count;
+            int i0 = elm.Pedidos.Count;
             var raros = new List<string>();
-            foreach (int pid in new[] { 0x05, 0x0C, 0x0D, 0x1F, 0x06, 0x07, 0x08, 0x09, 0x42, 0x2F, 0x5C, 0x46 })
+            foreach (int pid in new[] { 0x05, 0x0C, 0x0D, 0x1F, 0x06, 0x07, 0x08, 0x09, 0x42, 0x2F, 0x5C, 0x46, 0x04, 0x0B, 0x0F, 0x10, 0x11, 0x0E })
             {
                 if (!Soporta(pid)) continue;
+                // Estos solo dicen algo con el motor en marcha, y las lecturas de antes no los preguntaban
+                if (Array.IndexOf(SoloEnMarcha, pid) >= 0 && (!rv.EnMarcha || NoSeGrabo("01" + pid.ToString("X2")))) continue;
                 if (pid >= 0x06 && pid <= 0x09 && rv.Instantaneos.Exists(delegate(ValorPid x) { return x.Pid == 0x0C && x.Valor < 300; })) continue;      // con el motor apagado, la mezcla da cualquier cosa
                 var v = LeerPidMotor(pid);
                 if (v == null) continue;
@@ -1253,15 +1290,34 @@ namespace McKayCarScan
                 string antes = q.Paso("motor").Estado == "ok" ? "" : q.Paso("motor").Detalle + " ";
                 q.Poner("motor", "dudoso", antes + "Valor imposible: " + string.Join(", ", raros.ToArray()) + ". Puede ser el sensor o la lectura.");
             }
-            foreach (var n in new[] { new KeyValuePair<int, string>(0x31, "Km desde el borrado"), new KeyValuePair<int, string>(0xA6, "Odómetro"), new KeyValuePair<int, string>(0x21, "Km con la luz de falla"), new KeyValuePair<int, string>(0x30, "Arranques desde el borrado") })
-                if (!Soporta(n.Key) && (n.Key != 0xA6 || double.IsNaN(rv.Odometro))) rv.NoSoportado.Add(n.Value);
+        }
 
-            // La conexión se juzga al final, por cómo anduvo en toda la revisión
-            var tropiezos = new HashSet<string>();
-            bool lenta = false;
-            foreach (var p in elm.Pedidos) { if (p.Repetida || p.Danada || p.Como == Lectura.Fallo) tropiezos.Add(p.Pedido); lenta |= p.Lenta; }
-            if (tropiezos.Count >= 4) q.Poner("conexion", "dudoso", "Con cortes: " + tropiezos.Count + " datos llegaron mal o hubo que pedirlos de nuevo. Los demás también pueden tener errores.");
-            else q.Poner("conexion", "ok", (tropiezos.Count > 0 ? "Estable, con algún tropiezo." : lenta ? "Estable, aunque el auto contesta lento." : "Estable.") + (elm.Reinicios > reiniciosAntes ? " El adaptador se reinició (suele pasar al arrancar) y siguió bien." : "") + (PosibleClon ? " Ojo: el adaptador parece un clon barato y puede cortar respuestas largas." : ""));
+        public const string SigueApagado = "El motor sigue apagado. Arrancalo, dejalo regulando y probá de nuevo.";
+        // Después de revisar en contacto, con el motor recién arrancado: se mide solo lo que cambia. Los frenos, el tablero y el airbag, que se leen con el motor apagado, quedan como estaban
+        public void SumarMotor(Revision rv, Action<string, int> avisar)
+        {
+            if (avisar == null) avisar = delegate { };
+            var rep = elm.Canal as CanalRepetido; if (rep != null) rep.IrAlMotorPrendido(); else if (!elm.EsCan) AdaptadorSucio = true;      // en la línea vieja, el arranque suele cortar la charla: se saluda de nuevo
+            AsegurarAdaptador();
+            var q = rv.Lectura; var antes = (Revision)rv.MemberwiseCopia(); elm.Pedidos = new List<PedidoHecho>();
+            try
+            {
+                avisar("Mirando si el motor está en marcha...", 5);
+                int si = 0, no = 0; for (int i = 0; i < 4 && si < 2 && no < 2; i++) { var r = LeerPidMotor(0x0C); if (r != null) { if (r.Valor > 300) si++; else no++; } else if (rep == null) AdaptadorSucio = true; }
+                if (si < 2) throw new Exception(no > 0 ? SigueApagado : "No se pudo saber si el motor está en marcha. Probá de nuevo.");
+                avisar("Buscando si apareció alguna falla...", 20);
+                var mon = LeerMonitores(); var l = new List<CodigoLeido>(LeerCodigos("03", "Guardado")); l.AddRange(LeerCodigos("07", "Pendiente"));
+                // Solo si llegó todo bien: si no, vale lo de recién
+                if (mon != null && QueFaltaLeer(mon, l).Count == 0) { rv.Monitores = mon; l.AddRange(rv.Codigos.FindAll(delegate(CodigoLeido c) { return c.Tipo == "Permanente"; })); rv.Codigos = l; }
+                avisar("Midiendo la mezcla, la carga y la temperatura...", 50);
+                if (!antes.EnMarcha) rv.TensionApagado = antes.TensionBateria;
+                LeerAhora(rv, q);
+                if (!rv.EnMarcha) throw new Exception(SigueApagado);
+            }
+            catch { rv.VolverA(antes); throw; }
+            finally { elm.Pedidos = null; }
+            rv.SumoMotor = DateTime.Now;
+            avisar("Armando el resultado...", 97); Evaluador.Evaluar(rv);
         }
 
         // La corrección de mezcla solo dice algo con el motor en marcha, caliente y regulando. Va y viene todo el tiempo: se promedia.
@@ -1278,6 +1334,7 @@ namespace McKayCarScan
             if (Soporta(0x03))
             {
                 var d = LeerCrudo("0103", 0x41, 0x03);      // 2: regulando con la sonda; 16: igual, con una falla
+                var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.VioEnMarcha("0103")) d = null;      // en las copias de antes no se preguntó con el motor prendido
                 if (d != null && d.Length > 0 && d[0] != 2 && d[0] != 16) { if (!frio) rv.MezclaPorque = "El motor no estaba regulando la mezcla en ese momento"; return; }
                 if (frio && d != null && d.Length > 0) rv.MezclaFria = Promedio(0x07, 3);
             }

@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using System.Windows.Media;
 
 namespace McKayCarScan
 {
@@ -34,8 +33,9 @@ namespace McKayCarScan
         public string Anios { get { return Hasta >= Catalogo.UltimoAnio ? "desde " + Desde : Desde + " a " + Hasta; } }
         public string VerAfuera { get { return Falla.DeAca ? "Collapsed" : "Visible"; } }
         public string Pie { get { return Version + " · " + Anios; } }
-        public string Imagen = "";
-        public ImageSource Foto { get { return AutoPorDentro.Chica(Imagen, Falla.Imagen.Length > 0 ? Falla.Imagen : Falla.Pieza, "a"); } }
+        public string Imagen { get; set; }
+        public bool OtrosAnios { get; set; }      // la foto es del mismo modelo, pero de años que no son estos
+        public string Zona { get { return Falla.Pieza == "eje" ? "atras" : Repaso.TarjetaDe(Falla.Pieza); } }      // en qué parte del auto va el punto
     }
 
     public class GrupoFama
@@ -87,7 +87,7 @@ namespace McKayCarScan
         }
 
         // Para cada año, la imagen que la app le pone a ese auto. Se usa la que más se repite, si es justo ese modelo de esos años y cubre al menos un tercio.
-        // Si no, la silueta: nunca otro auto ni la forma anterior (el Onix de 2019 convivió con el viejo, que no tiene esta falla)
+        // Si no, la del mismo modelo con los años más cercanos (y la pantalla lo dice). La silueta, solo si de ese modelo no hay ninguna: nunca otro auto
         static string ImagenDe(AutoFama x)
         {
             var veces = new Dictionary<string, int>(); string mejor = "";
@@ -98,7 +98,9 @@ namespace McKayCarScan
                 int n; veces.TryGetValue(id, out n); veces[id] = n + 1;
                 if (mejor.Length == 0 || veces[id] > veces[mejor]) mejor = id;
             }
-            return mejor.Length > 0 && veces[mejor] * 3 >= x.Hasta - x.Desde + 1 ? mejor : Imagenes.Silueta(x.Carroceria);
+            if (mejor.Length > 0 && veces[mejor] * 3 >= x.Hasta - x.Desde + 1) return mejor;
+            string cerca = mejor.Length > 0 ? mejor : Imagenes.MasCercana(x.Marca, x.Modelo, (x.Desde + x.Hasta) / 2, x.Carroceria);
+            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.Silueta(x.Carroceria);
         }
 
         public static AutoFama Buscar(string id) { return lista.Find(delegate(AutoFama x) { return x.Id == id; }); }
