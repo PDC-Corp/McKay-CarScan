@@ -466,6 +466,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Instrucciones para Claude:** `app/datos/charla-leeme.txt` más las órdenes de `puente-leeme.txt`. En la carpeta quedan juntas como `LEEME.txt`.
   - **Una sola a la vez:** «Aprender con Claude» cierra la charla antes de empezar.
   - **Pruebas:** `PruebaPuente.Charla` (turnos, cortes, datos en vivo, desconectar en el medio), la sección «Preguntarle a Claude» de la ventana, y en `ci/Romper.ps1` un Claude que pregunta sin parar mientras se toca cualquier cosa.
+- **0.28.1 — Claude siempre en su programa (rama `claude-programa-0.29`, sale de `main`):** `Open-Claude` usa solo `claude://`, nunca `https://`. Sin chat guardado, `claude://claude.ai/new`. `Test-ClaudeInstalado` y `Test-ClaudeAbierto` deciden el aviso (`$script:ClaudeDice`): cerrado, o no está en la computadora.
 - **0.28.0 — La «Memoria» (rama `memoria-0.28`, sale de `claude-0.27`):**
   - **Pedido del dueño (27/12):** que quede guardado todo lo que se hace con la app, para mejorarla con cada auto. Pidió también mergearla al terminar.
   - **`app/core/Memoria.cs`:** `Documentos\McKay CarScan\Memoria\<auto>\<fecha>` con `vez.txt`, `informe.txt`, `lectura.txt`, `charla ….txt` y `preguntas al auto\`. `indice.csv` se arma de nuevo con lo que hay en las carpetas: no guarda nada propio.

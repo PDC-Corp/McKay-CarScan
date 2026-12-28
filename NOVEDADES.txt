@@ -1,3 +1,7 @@
+0.28.1
+- «Preguntarle a Claude» y «Aprender con Claude» abren siempre el programa de Claude, nunca internet. Sin un chat elegido, abren uno nuevo.
+- Si Claude estaba cerrado, o no está en la computadora, la app lo dice.
+
 0.28.0
 - Nuevo, la «Memoria»: todo lo que se hace con cada auto queda guardado solo en Documentos, McKay CarScan, Memoria. Una carpeta por auto y adentro una por cada vez, con la lectura, el informe, la charla con Claude y lo que se le preguntó al auto.
 - Un índice que se abre con Excel: un renglón por vez, con los km, las fallas y qué era al final.

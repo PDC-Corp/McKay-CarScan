@@ -1422,19 +1422,31 @@ function Get-MensajePuente {
         'Quiero saber qué computadoras tiene, dónde guarda los km cada una, y si lo que la app lee está bien. Al final contame acá, cortito, qué encontraste.') -join "`r`n"
 }
 function Set-Portapapeles([string]$Texto) { for ($i = 0; $i -lt 4; $i++) { try { [System.Windows.Clipboard]::SetText($Texto); return $true } catch { Start-Sleep -Milliseconds 120 } }; $false }
-# Con el programa de Claude instalado se abre ahí; si no, en el navegador
+# Siempre en el programa de Claude, nunca en el navegador. Los enlaces son los de su ayuda: support.claude.com, «Open Claude Desktop with a link»
+# Según cómo se instaló, Windows lo anota en lugares distintos: se miran todos
+function Test-ClaudeInstalado {
+    foreach ($x in 'Registry::HKEY_CLASSES_ROOT\claude', 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\claude', "$env:LOCALAPPDATA\AnthropicClaude", "$env:LOCALAPPDATA\Packages\Claude_*") { if (Test-Path $x) { return $true } }
+    Test-ClaudeAbierto
+}
+function Test-ClaudeAbierto { [bool]@(Get-Process -Name claude -ErrorAction SilentlyContinue).Count }
+function Get-AvisoClaude([bool]$Instalado, [bool]$Abierto) {
+    if (-not $Instalado) { 'El mensaje está copiado, pero no encontré el programa de Claude en esta computadora. Abrilo vos y pegalo con Ctrl + V.' }
+    elseif (-not $Abierto) { 'Claude estaba cerrado y se está abriendo. Si no aparece, abrilo vos. El mensaje ya está copiado: pegalo con Ctrl + V.' }
+    else { '' }
+}
+# Verdadero si se abrió. ClaudeDice: lo que hay que avisar, o vacío
 function Open-Claude {
-    $e = Get-EnlaceClaude (Get-Chat); $a = if ($e) { $e } else { 'claude.ai' }
-    $prog = (Test-Path 'Registry::HKEY_CURRENT_USER\Software\Classes\claude\shell\open\command') -or (Test-Path 'Registry::HKEY_LOCAL_MACHINE\Software\Classes\claude\shell\open\command')
-    $script:PuAbrio = if ($prog -and $e) { "claude://$a" } else { "https://$a" }
+    $e = Get-EnlaceClaude (Get-Chat); $script:PuAbrio = if ($e) { "claude://$e" } else { 'claude://claude.ai/new' }; $script:ClaudeDice = ''
     if ($Prueba) { return $true }
-    try { Start-Process $script:PuAbrio; $true } catch { if ($prog) { try { Start-Process "https://$a"; return $true } catch { } }; $false }
+    $hay = Test-ClaudeInstalado; $script:ClaudeDice = Get-AvisoClaude $hay (Test-ClaudeAbierto)
+    if (-not $hay) { return $false }
+    try { Start-Process $script:PuAbrio; $true } catch { $script:ClaudeDice = Get-AvisoClaude $false $false; $false }
 }
 function Show-Copiado([string]$Texto, [bool]$Bien) { $ui.txtPuCopiado.Text = $Texto; $ui.txtPuCopiado.Foreground = New-Pincel $(if ($Bien) { $Pal.OK } else { $Pal.WARN }); $ui.txtPuCopiado.Visibility = 'Visible' }
 $ui.btnPuCopiar.Add_Click({ if (Set-Portapapeles (Get-MensajePuente)) { Show-Copiado 'Copiado. Pegalo en el chat con Ctrl + V.' $true } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false } })
 $ui.btnPuAbrir.Add_Click({
     $c = Set-Portapapeles (Get-MensajePuente); $a = Open-Claude
-    if ($c -and $a) { Show-Copiado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y mandalo.' $true } elseif ($c) { Show-Copiado 'El mensaje está copiado, pero no se pudo abrir Claude. Abrilo vos y pegalo con Ctrl + V.' $false } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false }
+    if ($c -and $script:ClaudeDice) { Show-Copiado $script:ClaudeDice $a } elseif ($c) { Show-Copiado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y mandalo.' $true } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false }
 })
 $ui.btnPuCual.Add_Click({ $ui.spPuCual.Visibility = if ($ui.spPuCual.Visibility -eq 'Visible') { 'Collapsed' } else { 'Visible' } })
 # Qué chat abrir. Devuelve qué pasó
@@ -1546,8 +1558,8 @@ function Get-MensajeCharla([string]$Pregunta) {
 function Get-AvisoCharla([string]$Texto) { "Te escribí en la app McKay CarScan: $Texto`r`nContestame ahí. La carpeta es $CarpetaPuente : mirá estado.txt e informe.txt, y quedate atento por si te escribo algo más." }
 function Invoke-IrAClaude {
     $t = $Ses.Claude.Estado.TextoSinLeer; $m = if ($Ses.Claude.Vino) { Get-AvisoCharla $t } else { Get-MensajeCharla $t }
-    $c = Set-Portapapeles $m; $a = Open-Claude; $script:ClFui = $true
-    $script:ClAviso = if ($c -and $a) { '' } elseif ($c) { 'El mensaje está copiado, pero no se pudo abrir Claude. Abrilo vos y pegalo con Ctrl + V.' } else { 'Windows no dejó copiar. Tocá el botón de nuevo.' }
+    $c = Set-Portapapeles $m; [void](Open-Claude); $script:ClFui = $true
+    $script:ClAviso = if ($c) { $script:ClaudeDice } else { 'Windows no dejó copiar. Tocá el botón de nuevo.' }
 }
 function Send-Claude {
     $t = $ui.txtClEscribir.Text.Trim(); if (-not $t) { [void]$ui.txtClEscribir.Focus(); return }
@@ -1564,7 +1576,7 @@ $ui.btnClVer.Add_Click({ Update-InformeClaude; $f = Join-Path $CarpetaPuente 'in
 $ui.btnClTodo.Add_Click({
     Update-InformeClaude; $t = $Ses.Claude.Estado.TextoSinLeer
     $script:ClTodo = "Te paso lo que leyó la app McKay CarScan $Version de un auto. Contestame acá, corto y en palabras simples. Separá lo que se leyó de lo que se cuenta del modelo en general, y si algo no se sabe, decilo.`r`n$(if ($t) { "Mi pregunta: $t`r`n" })`r`n$($Ses.Claude.Informe)"
-    if (Set-Portapapeles $script:ClTodo) { [void](Open-Claude); Set-Texto $ui.txtClMasAviso 'Copiado. Pegalo en Claude con Ctrl + V: esta vez te contesta allá.' } else { Set-Texto $ui.txtClMasAviso 'Windows no dejó copiar. Probá de nuevo.' }
+    if (Set-Portapapeles $script:ClTodo) { [void](Open-Claude); Set-Texto $ui.txtClMasAviso $(if ($script:ClaudeDice) { $script:ClaudeDice } else { 'Copiado. Pegalo en Claude con Ctrl + V: esta vez te contesta allá.' }) } else { Set-Texto $ui.txtClMasAviso 'Windows no dejó copiar. Probá de nuevo.' }
 })
 $ui.btnClCual.Add_Click({ $v = $ui.spClCual.Visibility -ne 'Visible'; Set-Ver $ui.spClCual $v; if ($v) { $ui.txtClChat.Text = Get-Chat } })
 $ui.btnClChat.Add_Click({ $r = Save-Chat $ui.txtClChat.Text; $ui.txtClCualAyuda.Text = $r; if ($r -like 'Guardado*') { $ui.txtClChat.Text = Get-Chat } })
@@ -2539,7 +2551,7 @@ $ui.btnViArmar.Add_Click({
         if (-not $Prueba) { Start-Process explorer.exe "/select,`"$($script:ViArmado)`"" }
     } catch { $m = $_.Exception; while ($m.InnerException) { $m = $m.InnerException }; $ui.txtViArmado.Foreground = New-Pincel $Pal.WARN; Set-Texto $ui.txtViArmado "No se pudo: $($m.Message)" }
 })
-$ui.btnViMensaje.Add_Click({ $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a -and (Set-Portapapeles (Get-MensajeVirtual $a))) { [void](Open-Claude); Set-Texto $ui.txtViArmado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y adjuntá el archivo.' } })
+$ui.btnViMensaje.Add_Click({ $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a -and (Set-Portapapeles (Get-MensajeVirtual $a))) { [void](Open-Claude); Set-Texto $ui.txtViArmado $(if ($script:ClaudeDice) { "$($script:ClaudeDice) Y adjuntá el archivo." } else { 'Mensaje copiado. En Claude, pegalo con Ctrl + V y adjuntá el archivo.' }) } })
 $ui.btnViNombre.Add_Click({ $si = $ui.spViNombre.Visibility -ne 'Visible'; Set-Ver $ui.spViNombre $si; if ($si) { $ui.txtViNombre.Text = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto).Nombre; [void]$ui.txtViNombre.Focus() } })
 function Save-NombreVi { $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a) { Show-Virtual ([McKayCarScan.AutosCopiados]::Renombrar($a, $ui.txtViNombre.Text)) } }
 $ui.btnViNombreSi.Add_Click({ Save-NombreVi }); $ui.txtViNombre.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { $e.Handled = $true; Save-NombreVi } })
@@ -3725,10 +3737,11 @@ try {
     Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }
     Test-Que ($script:PuAbierta -and $ui.btnPuCortar.Visibility -eq 'Visible' -and $ui.cdPuClaude.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Visible' -and -not $ui.btnRevisar.IsEnabled -and (Test-Path (Join-Path $CarpetaPuente 'LEEME.txt')) -and (Test-Path (Join-Path $CarpetaPuente 'estado.txt'))) 'Al empezar abre la carpeta, con las instrucciones y el estado, y mientras tanto no se puede revisar'
     $m = Get-MensajePuente; Test-Que ($m -like '*Ford Fiesta 2013*' -and $m -like "*$CarpetaPuente*" -and $m -like '*LEEME.txt*' -and $m -like '*EMPEZAR ACÁ*' -and $m -notmatch '3FADP4BJ2D') 'El mensaje para Claude dice qué auto es y dónde está la carpeta, sin el chasis'
-    Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -eq 'https://claude.ai' -or $script:PuAbrio -like 'claude://*') "Abre Claude: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"; Save-Captura '35b-abierto'
+    Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -like 'claude://claude.ai/*') "Abre el programa de Claude, no internet: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"
+    Test-Que ((Get-AvisoClaude $true $true) -eq '' -and (Get-AvisoClaude $true $false) -like 'Claude estaba cerrado*' -and (Get-AvisoClaude $false $false) -like '*no encontré el programa*') 'Si Claude está cerrado o no está instalado, lo dice'; Save-Captura '35b-abierto'
     $habia = Get-Chat; Invoke-Clic $ui.btnPuCual; $ui.txtPuChat.Text = 'https://otra.pagina/chat/01a25ffd-0000-7192-91d2-000000000001'; Invoke-Clic $ui.btnPuChat; $x = $ui.txtPuCualAyuda.Text; $ui.txtPuChat.Text = 'https://claude.ai/project/01A25FFD-0000-7192-91d2-000000000001?algo=1'; Invoke-Clic $ui.btnPuChat; [void](Open-Claude)
-    Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^(https|claude)://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"
-    $ui.txtPuChat.Text = ''; Invoke-Clic $ui.btnPuChat; Test-Que (-not (Test-Path -LiteralPath $ArchivoChat)) 'Vacío, lo olvida'; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }; Invoke-Clic $ui.btnPuCual
+    Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^claude://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"
+    $ui.txtPuChat.Text = ''; Invoke-Clic $ui.btnPuChat; [void](Open-Claude); Test-Que (-not (Test-Path -LiteralPath $ArchivoChat) -and $script:PuAbrio -eq 'claude://claude.ai/new') 'Vacío, lo olvida y abre un chat nuevo'; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }; Invoke-Clic $ui.btnPuCual
     [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "direcciones`r`na 720 728`r`n? 22F190 22F187 1902FF`r`nrango 22F180 22F19F`r`nlisto Prendé las luces bajas`r`na motor`r`n? 010C 0105 03")
     Wait-Puente { $ui.btnPuListo.Visibility -eq 'Visible' }; Test-Que ($ui.cdPuDice.Visibility -eq 'Visible' -and $ui.txtPuDice.Text -eq 'Prendé las luces bajas') "Si pide algo se ve grande, con el botón «Listo»: $($ui.txtPuDice.Text)"; Save-Captura '35c-pide-algo'
     Invoke-Clic $ui.btnPuListo; $r = Get-Respuesta '001.txt'
