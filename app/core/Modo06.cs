@@ -92,14 +92,8 @@ namespace McKayCarScan
             U(0xFC, 0.01, "kPa"); U(0xFD, 0.001, "kPa"); U(0xFE, 0.25, "Pa");
         }
 
-        // Cuántas fallas de encendido son un problema. Unas pocas sueltas las tiene cualquier motor sano: una Honda real informó hasta 5.
-        // El promedio de los últimos 10 recorridos pesa más, porque quiere decir que se repite. Son límites de criterio, no de la norma.
-        public const double MuchasFallas = 10, MuchasPorRecorrido = 30, MuchisimasFallas = 50;      // criterio nuestro: la norma no pone un número
-        public static string NivelFallas(double promedio, double ultimo)
-        {
-            if (promedio >= MuchasPorRecorrido || ultimo >= MuchisimasFallas) return "problema";
-            return ultimo >= MuchasFallas || promedio >= MuchasFallas ? "atencion" : "ok";
-        }
+        // Cuántas fallas de encendido son muchas no lo dice la norma, y cada motor tiene su límite: la app muestra el número y lo pinta solo si el motor lo marcó con un código (P0300 a P0312)
+        public static bool LoMarco(List<CodigoLeido> codigos) { return codigos != null && codigos.Exists(delegate(CodigoLeido c) { return string.CompareOrdinal(c.Codigo, "P0300") >= 0 && string.CompareOrdinal(c.Codigo, "P0312") <= 0; }); }
 
         public static List<Prueba06> Desde(byte[] d)
         {
@@ -126,7 +120,7 @@ namespace McKayCarScan
                 else if (p.EsConteoFallas)
                 {
                     p.Detalle = string.Format("{0:N0} {1} de encendido {2}", p.Valor, p.Valor == 1 ? "falla" : "fallas", tid == 0x0C ? "en el último recorrido" : "(promedio de los últimos 10 recorridos)");
-                    p.Pasa = p.Valor < MuchasFallas;
+                    p.Pasa = p.Max <= 0 || p.Valor <= p.Max;      // el límite que da el propio motor, si lo da
                 }
                 else
                 {

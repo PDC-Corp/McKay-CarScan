@@ -23,11 +23,10 @@ namespace McKayCarScan
     {
         public string Id;          // motor, temperatura, bateria
         public string Nombre;
-        public string Estado;      // encendida / apagada / desconocida
-        public string Fuente;      // "Leída del auto" / "No contestó"
-        public string Detalle;
-        public string Nivel;       // color si está encendida: problema / atencion
-        public string Valor = "";  // si es un dato leído y no una luz: "88 °C"
+        public string Estado = ""; // En rango / Baja / Frío...; vacío: solo el número
+        public string Fuente = ""; // con qué se compara, y de quién es ese valor
+        public string Nivel = "";  // atencion / dato / info
+        public string Valor = "";  // «88 °C»
     }
 
     public class NodoMapa
@@ -133,12 +132,12 @@ namespace McKayCarScan
                 }
             }
             if (hayCaja && falta) z["caja"].Detalle = "No se pudieron leer todos los errores";
-            if (!hayCaja && z["caja"].Nivel == "info" && !z["caja"].SinChequear) z["caja"].Detalle = "La caja no contestó por OBD estándar (en muchos autos manuales no tiene computadora)";
+            if (!hayCaja && z["caja"].Nivel == "info" && !z["caja"].SinChequear) z["caja"].Detalle = "La caja no contestó (en muchos autos manuales no tiene computadora)";
 
             foreach (var c in rv.Codigos)
             {
                 string zona = c.Modulo == "Caja" ? "caja" : ZonaDeCodigo(c.Codigo);
-                string grav = c.Tipo == "Pendiente" || c.Tipo == CodigoLeido.DeLaMarca ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
+                string grav = Evaluador.NivelDe(c, rv);
                 string que = c.Codigo + (c.Info != null && c.Info.Titulo.Length > 0 ? " " + c.Info.Titulo : "");
                 Subir(z, zona, grav, que);
                 if (zona != "red" && ZonaDeCodigo(c.Codigo) == "red") Subir(z, "red", grav, que);   // lo informa la caja, pero es de comunicación
@@ -147,43 +146,32 @@ namespace McKayCarScan
             foreach (var p in rv.Modo06)
             {
                 if (p.SinHacer) continue;
-                if (p.EsConteoFallas) { if (p.Cilindro > 0 && !p.Pasa) Subir(z, "motor", Modo06.NivelFallas(p.Tid == 0x0B ? p.Valor : 0, p.Tid == 0x0C ? p.Valor : 0), "Fallas de encendido en el cilindro " + p.Cilindro); continue; }
+                if (p.EsConteoFallas) continue;      // el número se muestra aparte; si el motor lo tomó como falla, hay un código
                 if (p.Pasa || Evaluador.SoloFicha(p, rv.Codigos)) continue;
                 string zona = (p.Mid >= 0x01 && p.Mid <= 0x10) || (p.Mid >= 0x21 && p.Mid <= 0x24) || (p.Mid >= 0x41 && p.Mid <= 0x50) || p.Mid == 0xB0 || p.Mid == 0xB1 || (p.Mid >= 0x90 && p.Mid <= 0x99) ? "escape" : (p.Mid >= 0x39 && p.Mid <= 0x3D) ? "tanque" : "motor";
                 Subir(z, zona, "atencion", p.Nombre + " no pasa su autochequeo");
             }
             foreach (var h in rv.Hallazgos)
             {
-                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("El motor no llega") || h.Titulo.StartsWith("Motor muy caliente") || h.Titulo.StartsWith("Motor recalentado"))
+                if (h.Titulo.StartsWith("La computadora agrega") || h.Titulo.StartsWith("La computadora saca") || h.Titulo.StartsWith("Motor muy caliente"))
                     Subir(z, "motor", h.Nivel, h.Titulo);
-                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
+                if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);
-                if (h.Titulo.StartsWith("Batería algo baja")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
                 if (h.Titulo.StartsWith("Carga sin confirmar")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
-                if (h.Titulo.StartsWith("Batería con buena") || h.Titulo.StartsWith("Carga normal")) Subir(z, "bateria", "ok", h.Titulo);
+                if (h.Titulo.StartsWith("Batería: ") || h.Titulo.StartsWith("Carga del alternador")) { z["bateria"].Nivel = "dato"; z["bateria"].Detalle = h.Titulo; }
                 if (h.Titulo == Evaluador.CalentadorAfuera && z["escape"].Nivel == "ok") { z["escape"].Nivel = "info"; z["escape"].SinChequear = true; z["escape"].Detalle = h.Titulo + ". " + h.Detalle; }
             }
-            if (rv.Bateria != null && rv.Bateria.Nivel != "info") Subir(z, "bateria", rv.Bateria.Nivel, rv.Bateria.Titulo);
+            if (rv.Bateria != null && rv.Bateria.Nivel == "atencion") Subir(z, "bateria", rv.Bateria.Nivel, rv.Bateria.Titulo);
             var r = new List<ZonaAuto>(z.Values);
             return r;
         }
 
-        // Solo lo que se leyó de verdad: la luz del motor, la temperatura y la tensión. Lo que no se puede leer no se dibuja.
+        // Solo lo que se midió: la temperatura y la tensión. La luz de falla ya está arriba, en grande
         public static List<Luz> Luces(Revision rv)
         {
-            var ci = new CultureInfo("es-AR");
-            var l = new List<Luz>();
-            if (rv.Monitores != null)
-                l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = rv.Monitores.LuzFalla ? "encendida" : "apagada", Fuente = "Leída del auto", Nivel = "problema", Detalle = rv.Monitores.LuzFalla ? "La computadora del motor la tiene prendida" : "La computadora del motor la tiene apagada" });
-            else
-                l.Add(new Luz { Id = "motor", Nombre = "Luz del motor", Estado = "desconocida", Fuente = "No contestó", Nivel = "info", Detalle = "El auto no informó el estado" });
-
-            double temp = Valor(rv, 0x05);
-            if (!double.IsNaN(temp)) l.Add(new Luz { Id = "temperatura", Nombre = "Temperatura", Estado = temp >= Limites.TempMala ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N0} °C", temp), Fuente = "Leída del auto", Nivel = "problema", Detalle = "Con el motor caliente, lo común es entre 80 y 105 °C" });
-
-            double rpm = Valor(rv, 0x0C), v = rv.TensionBateria;
-            bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
-            if (!double.IsNaN(v)) l.Add(new Luz { Id = "bateria", Nombre = "Batería", Estado = (enMarcha ? v < Limites.CargaMala || v > Limites.CargaMuyAlta : v < 11.5) ? "encendida" : "apagada", Valor = string.Format(ci, "{0:N1} V", v), Fuente = enMarcha ? "Con el motor en marcha" : "Con el motor apagado", Nivel = "problema", Detalle = enMarcha ? "En marcha, lo común es entre 13,5 y 14,8 V" : "Con el contacto puesto, menos de 11,5 V es poco" });
+            var ci = new CultureInfo("es-AR"); var l = new List<Luz>(); double temp = Valor(rv, 0x05), rpm = Valor(rv, 0x0C), v = rv.TensionBateria; var c = new ContextoVivo { Rpm = rpm, Temp = temp };
+            if (!double.IsNaN(temp)) { var e = Vivo.Juzgar(0x05, temp, null, c); l.Add(new Luz { Id = "temperatura", Nombre = "Temperatura del motor", Valor = string.Format(ci, "{0:N0} °C", temp), Nivel = e.Nivel, Estado = e.Palabra, Fuente = e.Motivo }); }
+            if (!double.IsNaN(v)) { var e = Vivo.Juzgar(0x42, v, rv.EsCargaSegura ? new[] { v, v, v, v, v } : null, c); l.Add(new Luz { Id = "bateria", Nombre = c.EnMarcha ? "Carga, con el motor en marcha" : "Batería, con el motor apagado", Valor = string.Format(ci, "{0:N1} V", v), Nivel = e.Nivel, Estado = e.Palabra, Fuente = e.Motivo }); }
             return l;
         }
 
@@ -197,7 +185,7 @@ namespace McKayCarScan
                 bool falta = rv.FaltaLeer.Count > 0;
                 string nivel = falta ? "info" : "ok"; var vistos = new List<string>();
                 foreach (var c in rv.Codigos)
-                    if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = c.Tipo == "Pendiente" || c.Tipo == CodigoLeido.DeLaMarca ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
+                    if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = Evaluador.NivelDe(c, rv); if (Peso(g) > Peso(nivel)) nivel = g; }
                 int n = vistos.Count;      // guardado y permanente es uno solo
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
                 l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
@@ -248,15 +236,15 @@ namespace McKayCarScan
             return l;
         }
 
-        // El color de cada cilindro: cuenta el promedio (si se repite) y el último recorrido
-        public static Dictionary<int, string> NivelPorCilindro(List<Prueba06> m06)
+        // El color de cada cilindro: verde si el motor no contó ninguna falla de encendido, amarillo si contó y además lo marcó con un código. Si contó y no lo marcó, sin opinar
+        public static Dictionary<int, string> NivelPorCilindro(Revision rv)
         {
-            var d = new Dictionary<int, string>();
-            foreach (var p in m06)
+            var d = new Dictionary<int, string>(); bool marco = Modo06.LoMarco(rv.Codigos);
+            foreach (var p in rv.Modo06)
             {
                 if (!p.EsConteoFallas || p.Cilindro <= 0 || p.SinHacer) continue;
-                string n = Modo06.NivelFallas(p.Tid == 0x0B ? p.Valor : 0, p.Tid == 0x0C ? p.Valor : 0), antes;
-                if (!d.TryGetValue(p.Cilindro, out antes) || Peso(n) > Peso(antes)) d[p.Cilindro] = n;
+                string n = !(p.Valor > 0) ? "ok" : marco ? "atencion" : "dato", antes;
+                if (!d.TryGetValue(p.Cilindro, out antes) || antes == "ok" || n == "atencion") d[p.Cilindro] = n;
             }
             return d;
         }

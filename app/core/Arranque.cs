@@ -15,16 +15,13 @@ namespace McKayCarScan
         public string Estado = "";         // leido · noinforma · cero · dudoso · fallo · nosegrabo · "" (todavía no se leyó)
         public double Veces = double.NaN;
         public double KmPor = double.NaN;  // km por cada arranque. NaN: no se sabe cuántos km tiene
-        public string Zona = "";           // pocos · justo · comun · muchos
         public string Nivel = "info", Titulo = "", Detalle = "", Certeza = "sindato", Porque = "";
     }
 
     public static class Arranques
     {
         static readonly CultureInfo ci = new CultureInfo("es-AR");
-        // No salen de ninguna norma: son un criterio nuestro, a propósito muy amplio, para no acusar a nadie de más
-        public const double Pocos = 2, Justo = 3, Muchos = 60;
-        public const double Minimo = 500;      // con menos arranques la cuenta no dice nada
+        // Cuántos km por arranque es «poco» o «mucho» no lo dice nadie: se muestra la cuenta, sin opinar, y no cambia lo que se dice de los km
 
         // Lo que contestó una computadora: 49 08 <cuántos datos> <veces que pudo chequear> <arranques> ... De a dos bytes.
         // En los protocolos viejos no viene el «cuántos datos» y los mensajes ya llegan unidos. -1: no se entiende
@@ -49,17 +46,12 @@ namespace McKayCarScan
             string v = rv.Arranques.ToString("N0", ci), nota = " Este contador no debería borrarse junto con los errores, pero vuelve a cero si reprograman la computadora y, en algunos autos, al desconectar la batería.";
             j.Titulo = "El motor arrancó " + v + (rv.Arranques == 1 ? " vez" : " veces"); j.Certeza = "probable"; j.Porque = rv.ArranquesDe == "psa" ? "Lo contó la computadora del motor, en el idioma de la marca, y lo dijo dos veces igual." : "Lo contó la computadora del motor y lo dijo dos veces igual.";
             // Desde el último borrado arrancó más veces que en toda la vida: el contador volvió a empezar
-            if (rv.ArranquesDesdeBorrado > rv.Arranques && rv.ArranquesDesdeBorrado <= 255) { j.Zona = "muchos"; j.Certeza = "dudoso"; j.Porque = "Los contadores del motor no coinciden entre sí."; j.Detalle = "Son menos que los que cuenta desde el último borrado de errores (" + rv.ArranquesDesdeBorrado.ToString("N0", ci) + "): ese contador volvió a empezar y no sirve para comparar con los km."; return j; }
+            if (rv.ArranquesDesdeBorrado > rv.Arranques && rv.ArranquesDesdeBorrado <= 255) { j.Certeza = "dudoso"; j.Porque = "Los contadores del motor no coinciden entre sí."; j.Detalle = "Son menos que los que cuenta desde el último borrado de errores (" + rv.ArranquesDesdeBorrado.ToString("N0", ci) + "): ese contador volvió a empezar y no sirve para comparar con los km."; return j; }
             double km = rv.Km.Referencia;
             if (double.IsNaN(km) || km < 1) { j.Detalle = "Anotá los km del tablero para saber cuántos km hizo por arranque." + nota; return j; }
             j.KmPor = km / rv.Arranques;
             string por = "Con " + km.ToString("N0", ci) + " km, da " + (j.KmPor < 10 ? j.KmPor.ToString("N1", ci) : j.KmPor.ToString("N0", ci)) + " km por cada arranque. ";
-            if (rv.Arranques < Minimo) { j.Zona = j.KmPor > Muchos ? "muchos" : "comun"; j.Detalle = por + (km > 20000 ? "Son muy pocos arranques para esos km: ese contador volvió a empezar, o le cambiaron la computadora." : "Todavía son pocos arranques para sacar una conclusión.") + nota; return j; }
-            j.Zona = j.KmPor < Pocos ? "pocos" : j.KmPor < Justo ? "justo" : j.KmPor > Muchos ? "muchos" : "comun";
-            if (j.Zona == "pocos") { j.Nivel = "atencion"; j.Detalle = por + "Es muy poco. Puede ser un auto que hizo solo viajes muy cortos, o que tenga más km que los que muestra: preguntalo."; }
-            else if (j.Zona == "justo") j.Detalle = por + "Es poco, pero pasa en autos que hacen solo viajes cortos en la ciudad.";
-            else if (j.Zona == "muchos") j.Detalle = por + "Es mucho. Puede ser un auto de ruta, o que ese contador haya vuelto a empezar." + nota;
-            else j.Detalle = por + "Es un número común: no llama la atención. No prueba que los km sean ciertos.";
+            j.Detalle = por + "Es solo una cuenta: no dice si los km son ciertos." + nota;
             return j;
         }
     }
@@ -86,8 +78,8 @@ namespace McKayCarScan
     public static class Bateria
     {
         static readonly CultureInfo ci = new CultureInfo("es-AR");
-        // 9,6 V es el límite de la prueba de carga de los talleres; con menos de 10 V algunas computadoras ya no prenden la inyección
-        public const double Baja = 9.6, Justa = 10.0;
+        // Bosch: mientras gira el burro, la batería no tiene que bajar de 9,6 V. Con frío el mínimo baja un poco: 9,4 V a 10 °C
+        public const double Baja = 9.6;
         public const double Caida = 0.7;             // lo que tiene que bajar para decir que le dieron arranque (las luces o los calentadores del diésel bajan menos)
         const int Pocas = 3;
 
@@ -133,8 +125,8 @@ namespace McKayCarScan
             p.Despues = fin >= 0 || !p.SeVio ? Medio(despues) : double.NaN;
             if (p.Despues >= p.Reposo + 0.6) p.EnMarcha = true;
 
-            bool descargada = p.Reposo < 12.0;
-            string carga = p.EnMarcha && !double.IsNaN(p.Despues) ? p.Despues >= Limites.CargaJusta && p.Despues <= Limites.CargaAlta ? " Ya en marcha quedó cargando a " + V(p.Despues) + ", bien." : " Ya en marcha marcó " + V(p.Despues) + ": mirá la carga en la revisión, con el motor un rato en marcha." : "";
+            bool descargada = p.Reposo < Limites.BateriaConContacto;
+            string carga = p.EnMarcha && !double.IsNaN(p.Despues) ? p.Despues >= Limites.CargaMin && p.Despues <= Limites.CargaMax ? " Ya en marcha marcó " + V(p.Despues) + ", dentro de lo que da Hella (13,7 a 15 V)." : " Ya en marcha marcó " + V(p.Despues) + "." : "";
             string vacia = descargada ? " Antes de arrancar ya estaba baja (" + V(p.Reposo) + "): puede estar descargada y no gastada. Cargala o andá un rato y repetila." : "";
             if (p.SeApago)
             {
@@ -150,10 +142,9 @@ namespace McKayCarScan
             string medida = "Bajó de " + V(p.Reposo) + " a " + V(p.Sostenida) + " mientras arrancaba" + (p.Minima < p.Sostenida - 0.15 ? " (lo más bajo, " + V(p.Minima) + ")" : "") + ".";
             string pocas = " El golpe del primer instante dura muy poco y el adaptador puede no verlo.";
             if (p.LecturasAbajo < Pocas) { Poner(p, "info", "Se midió muy poco para asegurar algo", medida + " Se alcanzó a medir solo " + (p.LecturasAbajo == 1 ? "una vez" : p.LecturasAbajo + " veces") + ". Repetila con el motor frío." + carga, "sindato", "Hacen falta por lo menos " + Pocas + " mediciones mientras arranca."); return; }
-            string porque = "Se midió " + p.LecturasAbajo + " veces mientras arrancaba. El adaptador puede errarle unas décimas: no reemplaza al probador de un taller.";
-            if (p.Sostenida < Baja) Poner(p, "atencion", descargada ? "La tensión cayó mucho, pero la batería ya estaba baja" : "La batería cae mucho al arrancar (" + V(p.Sostenida) + ")", medida + " Lo normal es que se quede arriba de 9,6 V." + (descargada ? vacia : " Puede estar gastada, o ser los cables o el burro de arranque. Con mucho frío baja más. Que la prueben antes de comprar.") + carga, descargada ? "dudoso" : "probable", porque);
-            else if (p.Sostenida < Justa) Poner(p, "atencion", "La batería aguantó justo (" + V(p.Sostenida) + ")", medida + " Está cerca del límite de 9,6 V." + (descargada ? vacia : " Puede quedarle poca vida: preguntá qué antigüedad tiene.") + carga, "dudoso", porque);
-            else Poner(p, "ok", "La batería aguantó bien al arrancar (" + V(p.Sostenida) + ")", medida + " Quedó arriba del límite de 9,6 V." + (descargada ? " Igual estaba algo baja antes de arrancar (" + V(p.Reposo) + ")." : "") + pocas + carga, "probable", porque);
+            string porque = "Se midió " + p.LecturasAbajo + " veces mientras arrancaba. El adaptador puede errarle unas décimas: no reemplaza a un probador de baterías.";
+            if (p.Sostenida < Baja) Poner(p, "atencion", descargada ? "La tensión cayó mucho, pero la batería ya estaba baja" : "La batería cae mucho al arrancar (" + V(p.Sostenida) + ")", medida + " Bosch pone el mínimo en 9,6 V, o 9,4 V con 10 °C." + (descargada ? vacia : " Puede estar gastada, o ser los cables o el burro de arranque. Que la prueben antes de comprar.") + carga, descargada ? "dudoso" : "probable", porque);
+            else Poner(p, "dato", "Al arrancar, la batería bajó a " + V(p.Sostenida), medida + " Quedó arriba del mínimo de Bosch, que es 9,6 V." + (descargada ? " Igual estaba baja antes de arrancar (" + V(p.Reposo) + ")." : "") + pocas + carga, "probable", porque);
             if (!p.EnMarcha) p.Detalle += " El motor no quedó en marcha.";
         }
 

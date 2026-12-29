@@ -23,7 +23,7 @@ namespace McKayCarScan
     public class Tarjeta
     {
         public string Id = "", Nombre = "", Estado = "";
-        public string Nivel = "info";                           // problema / atencion / ok / info (no se sabe) / leyendo / leido
+        public string Nivel = "info";                           // problema / atencion / ok / dato (se midió, y no se opina) / info (no se sabe) / leyendo / leido
         public bool Fija = true;                                // las fijas están siempre; las otras, solo si hay algo para decir
         public List<Cosa> Cosas = new List<Cosa>();             // lo que hay para mirar
         public Cosa Bien = new Cosa();                          // lo que se cuenta al tocarla, si no hay nada para mirar
@@ -134,7 +134,7 @@ namespace McKayCarScan
                 if (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Errores.Count > 0 && t.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); }) || rv.Airbag != null && t.StartsWith(rv.Airbag.Nombre + ": ", StringComparison.Ordinal)) continue;      // ya están, uno por uno
                 if (r.Tarjetas.Exists(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo.Length > 0 && h.Detalle.IndexOf("(" + c.Codigo, StringComparison.Ordinal) >= 0; }); })) continue;      // habla de un código que ya está
                 bool luz = t.StartsWith("La luz de falla del motor", StringComparison.Ordinal); if (luz && r.Buscar("motor").Cosas.Count + r.Buscar("escape").Cosas.Count + r.Buscar("tanque").Cosas.Count > 0) continue;
-                string id = luz || Empieza(t, "La computadora agrega", "La computadora saca") ? "motor" : Empieza(t, "Motor recalentado", "Motor muy caliente", "El motor no llega") ? "refrigeracion" : Empieza(t, "Carga ", "Tensión", "Batería") || rv.Bateria != null && t == rv.Bateria.Titulo ? "bateria" : Empieza(t, "Al tablero", "El tablero") ? "tablero" : t.IndexOf("airbag", StringComparison.Ordinal) >= 0 ? "airbag" : "red";
+                string id = luz || Empieza(t, "La computadora agrega", "La computadora saca") ? "motor" : Empieza(t, "Motor muy caliente") ? "refrigeracion" : Empieza(t, "Carga ", "Tensión", "Batería") || rv.Bateria != null && t == rv.Bateria.Titulo ? "bateria" : Empieza(t, "Al tablero", "El tablero") ? "tablero" : t.IndexOf("airbag", StringComparison.Ordinal) >= 0 ? "airbag" : "red";
                 PiezaVista p = id == "motor" ? null : piezas.Find(delegate(PiezaVista x) { return x.Id == id && Peso(x.Nivel) > 1; }); if (p != null) usadas.Add(p);
                 r.Sumar(id, new Cosa { Nivel = h.Nivel, Titulo = Corto(t), Sub = h.Nivel == "problema" ? "Importante" : "Para atender", Texto = (Corto(t) != t ? t + ". " : "") + Frases(h.Detalle, 260), Ir = "sec|cdHallazgos", IrTexto = "Verlo en el informe" }, p);
             }
@@ -170,7 +170,7 @@ namespace McKayCarScan
         {
             var t = Buscar("tablero"); var k = rv.Km; bool hay = rv.Kms.Exists(delegate(KmLeido x) { return !x.Descartado; }); string pantalla = "";
             double a = McKayCarScan.Kilometros.Anotados(rv.KmTablero); if (!double.IsNaN(a)) pantalla = a.ToString("N0", Es); else foreach (var x in rv.Kms) if (x.Lugar == "tablero" && !x.Descartado && !x.Dudoso) pantalla = x.Km.ToString("N0", Es);
-            t.Estado = k.Resultado != "nosesabe" ? k.Corto : pantalla.Length > 0 ? pantalla + " km" : !double.IsNaN(k.Referencia) ? k.Referencia.ToString("N0", Es) + " km" : "No se sabe"; t.Nivel = Peso(k.Nivel) > 0 ? k.Nivel : "info";
+            t.Estado = k.Resultado != "nosesabe" ? k.Corto : pantalla.Length > 0 ? pantalla + " km" : !double.IsNaN(k.Referencia) ? k.Referencia.ToString("N0", Es) + " km" : "No se sabe"; t.Nivel = Peso(k.Nivel) > 0 ? k.Nivel : pantalla.Length > 0 || !double.IsNaN(k.Referencia) ? "dato" : "info";
             var c = new Cosa { Nivel = k.Nivel, Titulo = "Kilómetros", Sub = k.Titulo, Texto = Frases(k.Detalle, 330), EnPantalla = pantalla, Km = hay ? rv : null, Ir = "sec|cdKmInforme", IrTexto = "Ver más de los km", Imagen = "tablero", Apagada = !hay && pantalla.Length == 0 };
             if (Peso(k.Nivel) < 2) { t.Bien = c; return; }
             c.Km = rv; c.De = t; c.Partes = new List<ParteVista> { new ParteVista { Id = "todo", Nivel = k.Nivel } }; t.Cosas.Add(c);
@@ -182,11 +182,11 @@ namespace McKayCarScan
             foreach (var x in new[] { "motor", "escape", "tanque", "caja", "airbag" })
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == x; }); if (z == null || Buscar(x) == null && z.Nivel != "ok") continue; var t = Traer(x); if (t.Cosas.Count > 0) continue;
-                bool luz = Peso(z.Nivel) > 1;      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
-                t.Nivel = z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? x == "airbag" ? "Sin avisos" : "Sin fallas" : luz ? "Luz prendida" : z.Detalle.StartsWith(Evaluador.CalentadorAfuera, StringComparison.Ordinal) ? "Un dato afuera" : x == "caja" && rv.CajaManual ? "Es manual" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
+                bool luz = Peso(z.Nivel) > 1, recien = rv.BorradoHace.Length > 0 && z.Nivel == "ok" && x != "caja" && x != "airbag";      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
+                t.Nivel = recien ? "dato" : z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? x == "airbag" ? "Sin avisos" : "Sin fallas" : luz ? "Luz prendida" : z.Detalle.StartsWith(Evaluador.CalentadorAfuera, StringComparison.Ordinal) ? "Un dato afuera" : x == "caja" && rv.CajaManual ? "Es manual" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
                 // Las fallas que guardó están en otra tarjeta: no se dice que su computadora no tiene ninguna
                 bool deOtra = x == "motor" && z.Nivel == "ok" && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Motor"; }); if (deOtra) t.Estado = "Nada del motor";
-                Contar(t, deOtra ? "Lo que guardó su computadora es de otra parte del auto: está en su tarjeta." : luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
+                Contar(t, deOtra ? "Lo que guardó su computadora es de otra parte del auto: está en su tarjeta." : luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : recien ? "No hay errores, pero las borraron " + rv.BorradoHace + ": puede que todavía no hayan vuelto a aparecer." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
             }
             foreach (var x in new[] { "frenos", "direccion" })
             {
@@ -197,13 +197,13 @@ namespace McKayCarScan
             var agua = Buscar("refrigeracion"); double temp = double.NaN; foreach (var v in rv.Instantaneos) if (v.Pid == 0x05) temp = v.Valor;
             if (agua.Cosas.Count == 0)
             {
-                bool normal = temp >= 75 && temp <= 105; agua.Nivel = normal ? "ok" : "info";
-                agua.Estado = double.IsNaN(temp) ? "No se midió" : temp.ToString("N0", Es) + " °C, " + (normal ? "normal" : temp < 75 ? "frío" : temp < Limites.TempAlta ? "algo alta" : "alta"); Contar(agua, double.IsNaN(temp) ? "El auto no informó la temperatura del motor." : normal ? "El motor trabaja a la temperatura que corresponde." : temp > 105 ? "Lo común en caliente es entre 80 y 105 °C, y algunos motores llegan a 110. Mirá que no siga subiendo y que prenda el electroventilador." : "Con el motor sin calentar no se puede saber si la refrigeración está bien. En caliente, lo común es entre 80 y 105 °C.");
+                var e = Vivo.Juzgar(0x05, temp, null, new ContextoVivo { Temp = temp, Rpm = rv.EnMarcha ? 800 : 0 }); agua.Nivel = double.IsNaN(temp) ? "info" : e.Nivel;
+                agua.Estado = double.IsNaN(temp) ? "No se midió" : temp.ToString("N0", Es) + " °C" + (temp < Limites.AguaCaliente ? ", frío" : ""); Contar(agua, double.IsNaN(temp) ? "El auto no informó la temperatura del motor." : temp < Limites.AguaCaliente ? "El motor todavía no calentó: así no se puede saber cómo trabaja la refrigeración." : e.Motivo);
             }
             var bat = Buscar("bateria"); if (bat.Cosas.Count == 0)
             {
-                var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "bateria"; }); double v = rv.TensionBateria; bool bien = z != null && z.Nivel == "ok"; bat.Nivel = bien ? "ok" : "info";
-                bat.Estado = double.IsNaN(v) ? "No se midió" : v.ToString("N1", Es) + " V" + (bien ? rv.EnMarcha ? ", normal" : ", bien" : "");
+                var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "bateria"; }); double v = rv.TensionBateria; bat.Nivel = double.IsNaN(v) ? "info" : z != null && z.Nivel == "dato" ? "dato" : "info";
+                bat.Estado = double.IsNaN(v) ? "No se midió" : v.ToString("N1", Es) + " V";
                 var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return y.Titulo.StartsWith("Batería", StringComparison.Ordinal) || y.Titulo.StartsWith("Carga", StringComparison.Ordinal); }); Contar(bat, h != null ? Frases(h.Titulo + ". " + h.Detalle, 260) : double.IsNaN(v) ? "El auto no informó la tensión." : "Se midió " + v.ToString("N1", Es) + " V.");
             }
         }

@@ -32,7 +32,12 @@ namespace McKayCarScan
         }
         public const string Linea = "#8FB3C2", Azul = "#8FD6F2", Texto = "#E6EFF3", Texto2 = "#C4D2D9", Mudo = "#9FB0BA", Suave = "#728590", Tarjeta = "#0E161C", Fondo = "#05080B", Pista = "#17222A", Raya = "#1D2830";
         public const string Verde = "#39D3A2", Ambar = "#FFB037", Rojo = "#FF4E42", Celeste = "#2BC8FF";
-        public static string Nivel(string n) { return n == "problema" ? Rojo : n == "atencion" ? Ambar : n == "ok" ? Verde : n == "leido" || n == "leyendo" ? Celeste : Suave; }
+        // Las barras de los km: verde solo si hubo otra computadora con qué comparar y coincidió. El tablero solo no se confirma a sí mismo
+        public static string Km(Revision rv, KmLeido k)
+        {
+            return k.Dudoso ? Suave : k.Contra == "mas" ? rv.Km.Nivel == "problema" ? Rojo : Ambar : k.Contra == "menos" ? Ambar : k.Contra == "igual" && rv.Km.Resultado == "coincide" && k.Lugar != "tablero" && k.Lugar != "red" ? Verde : Texto;
+        }
+        public static string Nivel(string n) { return n == "problema" ? Rojo : n == "atencion" ? Ambar : n == "ok" ? Verde : n == "leido" || n == "leyendo" ? Celeste : n == "dato" ? Texto : Suave; }
         // Un texto para dibujar a mano
         public static FormattedText T(string s, double tam, string col, bool fuerte)
         {
@@ -360,13 +365,13 @@ namespace McKayCarScan
         public static FrameworkElement BarrasCilindros(int cilindros, IDictionary<int, double> fallas, IDictionary<int, string> niveles)
         {
             const double alto = 46, paso = 52;
-            var c = new Canvas { Width = paso * cilindros - 24, Height = alto + 44 };
+            var c = new Canvas { Width = paso * cilindros - 24, Height = alto + 44 }; double tope = 30; foreach (var q in fallas.Values) tope = Math.Max(tope, q);      // la escala no opina: es para comparar un cilindro con otro
             for (int cil = 1; cil <= cilindros; cil++)
             {
                 double v; bool hay = fallas.TryGetValue(cil, out v);
                 string nivel; if (!niveles.TryGetValue(cil, out nivel)) nivel = "info";      // el auto no lo informa: no se pinta de verde
                 string hex = Paleta.Nivel(nivel);
-                double x = paso * (cil - 1) + 14, lleno = Math.Min(alto, Math.Max(3, v * 1.5));
+                double x = paso * (cil - 1) + 14, lleno = Math.Max(3, alto * v / tope);
                 En(c, new Rectangle { Width = 24, Height = alto, Fill = Paleta.P(Paleta.Pista), RadiusX = 4, RadiusY = 4, ToolTip = hay ? string.Format("Cilindro {0}: {1:N0} fallas de encendido", cil, v) : "Cilindro " + cil + ": sin dato" }, x - 12, 20);
                 if (hay) En(c, new Rectangle { Width = 24, Height = lleno, Fill = Paleta.P(hex), RadiusX = 4, RadiusY = 4 }, x - 12, 20 + alto - lleno);
                 var tv = T(hay ? v.ToString("N0") : "–", 13, hex, true); tv.Width = 50; tv.TextAlignment = TextAlignment.Center; En(c, tv, x - 25, 0);
@@ -375,22 +380,21 @@ namespace McKayCarScan
             return c;
         }
 
-        // ---------------------------------------------------------------- Luz del motor, temperatura y batería ----
+        // ---------------------------------------------------------------- Temperatura y batería ----
+        // El número en blanco, y abajo con qué se compara y de quién es ese valor. Amarillo solo si se sale de un rango publicado
         public static FrameworkElement Tablero(IList<Luz> luces)
         {
             var wp = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
             foreach (var l in luces)
             {
-                bool on = l.Estado == "encendida", nose = l.Estado == "desconocida";
-                string col = on ? Paleta.Nivel(l.Nivel) : nose ? Paleta.Suave : Paleta.Verde;
-                var sp = new StackPanel { Margin = new Thickness(0, 0, 14, 0), ToolTip = l.Detalle };
+                string col = l.Nivel == "atencion" ? Paleta.Ambar : Paleta.Texto;
+                var sp = new StackPanel { Margin = new Thickness(0, 0, 18, 0) };
                 var n = T(l.Nombre, 13.5, Paleta.Mudo, false); n.TextWrapping = TextWrapping.Wrap; sp.Children.Add(n);
-                var est = T(l.Valor.Length > 0 ? l.Valor : on ? "Prendida" : nose ? "No se sabe" : "Apagada", 23, on ? col : nose ? Paleta.Mudo : Paleta.Texto, true); est.FontFamily = Paleta.Titulo; est.Margin = new Thickness(0, 3, 0, 1);
-                sp.Children.Add(new Viewbox { Child = est, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });      // con poco lugar se achica, no se corta
-                var fila = new StackPanel { Orientation = Orientation.Horizontal };
-                fila.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Paleta.P(col), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 7, 0) });
-                fila.Children.Add(T(on ? (l.Nivel == "problema" ? "Con problema" : "Para revisar") : nose ? "Sin dato" : "Bien", 13.5, col, true)); sp.Children.Add(fila);
-                var f = T(l.Fuente, 12.5, Paleta.Suave, false); f.TextWrapping = TextWrapping.Wrap; f.Margin = new Thickness(0, 3, 0, 0); sp.Children.Add(f);
+                var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 1) };
+                var est = T(l.Valor, 23, col, true); est.FontFamily = Paleta.Titulo; fila.Children.Add(est);
+                if (l.Estado.Length > 0) { var q = T(l.Estado, 13.5, l.Nivel == "atencion" ? Paleta.Ambar : Paleta.Texto2, true); q.VerticalAlignment = VerticalAlignment.Center; q.Margin = new Thickness(9, 2, 0, 0); fila.Children.Add(q); }
+                sp.Children.Add(new Viewbox { Child = fila, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });      // con poco lugar se achica, no se corta
+                if (l.Fuente.Length > 0) { var f = T(l.Fuente, 13, Paleta.Mudo, false); f.TextWrapping = TextWrapping.Wrap; f.Margin = new Thickness(0, 3, 0, 0); sp.Children.Add(f); }
                 wp.Children.Add(sp);
             }
             return wp;
@@ -412,8 +416,8 @@ namespace McKayCarScan
             if (!double.IsNaN(anotado)) Barra(g, f++, "Tablero (lo que anotaste)", rv.Km.Referencia, max, rv.Km.Referencia, Paleta.Texto, "", ci);
             foreach (var k in filas)
             {
-                string col = k.Dudoso ? Paleta.Suave : k.Contra == "mas" ? Paleta.Rojo : k.Contra == "menos" ? Paleta.Ambar : k.Contra == "igual" ? Paleta.Verde : Paleta.Linea;
-                string nota = k.Dudoso ? "Dijo otra cosa cada vez" : k.Contra == "mas" ? "Tiene más km que el tablero" : k.Contra == "menos" ? "Tiene menos km" : k.Millas ? k.Nota : "";
+                string col = Paleta.Km(rv, k); double dif = Math.Abs(k.Km - rv.Km.Referencia);
+                string nota = k.Dudoso ? "Dijo otra cosa cada vez" : k.Contra == "mas" ? "Tiene más km que el tablero" : k.Contra == "menos" ? "Tiene menos km" : k.Contra == "casi" ? dif.ToString("N0", ci) + " km de diferencia" : k.Millas ? k.Nota : "";
                 Barra(g, f++, k.Nombre, k.Km, max, rv.Km.Referencia, col, nota, ci);
             }
             return g;
@@ -453,7 +457,7 @@ namespace McKayCarScan
         }
     }
 
-    // Cuánto corrige la mezcla: en el medio está bien; a la izquierda saca nafta, a la derecha agrega
+    // Cuánto corrige la mezcla: a la izquierda saca nafta, a la derecha agrega. La parte clara es el rango que da General Motors
     public class ReglaMezcla : FrameworkElement
     {
         readonly double v;
@@ -462,19 +466,19 @@ namespace McKayCarScan
         {
             double w = ActualWidth, y = 38, alto = 7; if (w < 80) return;
             Func<double, double> X = delegate(double p) { return w / 2 + Math.Max(-30, Math.Min(30, p)) / 30 * w / 2; };
-            var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-            foreach (var q in new[] { new { C = Paleta.Rojo, K = 0.0 }, new { C = Paleta.Ambar, K = 0.24 }, new { C = Paleta.Verde, K = 0.40 }, new { C = Paleta.Verde, K = 0.60 }, new { C = Paleta.Ambar, K = 0.76 }, new { C = Paleta.Rojo, K = 1.0 } }) g.GradientStops.Add(new GradientStop(Paleta.C(q.C, 0.8), q.K));
-            dc.DrawRoundedRectangle(g, null, new Rect(0, y, w, alto), alto / 2, alto / 2);
+            dc.DrawRoundedRectangle(Paleta.P(Paleta.Pista), null, new Rect(0, y, w, alto), alto / 2, alto / 2);
+            double a1 = X(-Limites.Mezcla), a2 = X(Limites.Mezcla); dc.DrawRectangle(Paleta.P(Paleta.Texto2, 0.5), null, new Rect(a1, y, a2 - a1, alto));
             dc.DrawLine(new Pen(Paleta.P(Paleta.Texto2, 0.6), 1), new Point(w / 2, y - 4), new Point(w / 2, y + alto + 4));
             double x = Math.Max(4, Math.Min(w - 4, X(v)));
             dc.DrawRoundedRectangle(Paleta.P(Paleta.Texto), new Pen(Paleta.P(Paleta.Fondo), 2), new Rect(x - 4, y - 6, 8, alto + 12), 4, 4);
-            var n = Paleta.T(v.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %", 16, Math.Abs(v) > 25 ? Paleta.Rojo : Math.Abs(v) > 15 ? Paleta.Ambar : Paleta.Texto, true); dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 4));
+            var n = Paleta.T(v.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %", 16, Math.Abs(v) > Limites.Mezcla ? Paleta.Ambar : Paleta.Texto, true); dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 4));
             var a = Paleta.T("Saca nafta", 13, Paleta.Mudo, false); var b = Paleta.T("Agrega nafta", 13, Paleta.Mudo, false); dc.DrawText(a, new Point(0, y + alto + 9)); dc.DrawText(b, new Point(w - b.Width, y + alto + 9));
+            var m = Paleta.T("Rango de GM: 10 %", 13, Paleta.Texto2, false); if (w > a.Width + b.Width + m.Width + 24) dc.DrawText(m, new Point((w - m.Width) / 2, y + alto + 9));
         }
     }
 
     // ---------------------------------------------------------------- Dato en vivo ----
-    // La línea de los últimos dos minutos, con la franja normal pintada atrás: si la línea se sale de la franja, algo pasa
+    // La línea de los últimos dos minutos, con el rango de referencia pintado atrás, si lo hay
     public class GraficoBanda : FrameworkElement
     {
         List<double> y = new List<double>();
@@ -487,11 +491,11 @@ namespace McKayCarScan
         public void Poner(IList<double> valores, double min, double max, EstadoVivo e)
         {
             y = new List<double>(valores); desde = e.Desde; hasta = e.Hasta;
-            // Con una franja normal, el gráfico se acerca a ella: así se ve si la línea está adentro o se sale
+            // Con un rango, el gráfico se acerca a él: así se ve si la línea está adentro o se sale
             if (!double.IsNaN(desde) && !double.IsNaN(hasta) && hasta > desde) { double r = (hasta - desde) * 0.75; min = Math.Max(min, desde - r); max = Math.Min(max, hasta + r); }
             foreach (var v in y) { if (v < min) min = v; if (v > max) max = v; }
             this.min = min; this.max = max <= min ? min + 1 : max;
-            color = e.Nivel == "problema" || e.Nivel == "atencion" || e.Nivel == "ok" ? Paleta.Nivel(e.Nivel) : Paleta.Texto2;
+            color = e.Nivel == "atencion" ? Paleta.Ambar : e.Nivel == "dato" ? Paleta.Texto : Paleta.Texto2;
             InvalidateVisual();
         }
 
@@ -507,8 +511,8 @@ namespace McKayCarScan
             if (!double.IsNaN(desde) && !double.IsNaN(hasta))
             {
                 double a = Y(Math.Min(hasta, max)), b = Y(Math.Max(desde, min));
-                if (b > a) dc.DrawRectangle(Paleta.P(Paleta.Verde, 0.13), null, new Rect(0, a, w, b - a));
-                var p = new Pen(Paleta.P(Paleta.Verde, 0.45), 1) { DashStyle = new DashStyle(new double[] { 4, 4 }, 0) };
+                if (b > a) dc.DrawRectangle(Paleta.P(Paleta.Texto2, 0.13), null, new Rect(0, a, w, b - a));
+                var p = new Pen(Paleta.P(Paleta.Texto2, 0.45), 1) { DashStyle = new DashStyle(new double[] { 4, 4 }, 0) };
                 if (hasta < max) dc.DrawLine(p, new Point(0, a), new Point(w, a));
                 if (desde > min) dc.DrawLine(p, new Point(0, b), new Point(w, b));
             }
@@ -523,9 +527,9 @@ namespace McKayCarScan
             }
             dc.Pop();
             if (y.Count == 0) return;      // todavía sin datos: no se escriben números que no son nada
-            // al costado: los límites de la franja normal; si no hay, los del gráfico
+            // al costado: los límites del rango; si no hay, los del gráfico
             bool hay = !double.IsNaN(desde) && !double.IsNaN(hasta);
-            var arriba = F(N(hay ? hasta : max), 12.5, hay ? "#7FDCC0" : Paleta.Mudo); var abajo = F(N(hay ? desde : min), 12.5, hay ? "#7FDCC0" : Paleta.Mudo);
+            var arriba = F(N(hay ? hasta : max), 12.5, hay ? Paleta.Texto2 : Paleta.Mudo); var abajo = F(N(hay ? desde : min), 12.5, hay ? Paleta.Texto2 : Paleta.Mudo);
             double ya = hay ? Math.Max(0, Math.Min(h - 32, Y(Math.Min(hasta, max)) - 8)) : 0, yb = hay ? Math.Max(ya + 15, Math.Min(h - 16, Y(Math.Max(desde, min)) - 8)) : h - 16;
             dc.DrawText(arriba, new Point(w + 6, ya)); dc.DrawText(abajo, new Point(w + 6, yb));
         }
@@ -577,8 +581,8 @@ namespace McKayCarScan
                 var q = F("Arrancando", 12, Paleta.Texto2); dc.DrawText(q, new Point(q.Width + 8 <= b - a ? a + 4 : Math.Min(b + 6, izq + w - q.Width - 4), 4));      // si no entra en la franja, va al costado
             }
             double l = Y(McKayCarScan.Bateria.Baja);
-            dc.DrawLine(new Pen(Paleta.P(Paleta.Rojo), 1.4) { DashStyle = new DashStyle(new double[] { 5, 4 }, 0) }, new Point(izq, l), new Point(izq + w, l));
-            var lim = F("Límite 9,6 V", 12, Paleta.Rojo); dc.DrawText(lim, new Point(izq + w - lim.Width - 6, l + 2));
+            dc.DrawLine(new Pen(Paleta.P(Paleta.Ambar), 1.4) { DashStyle = new DashStyle(new double[] { 5, 4 }, 0) }, new Point(izq, l), new Point(izq + w, l));
+            var lim = F("Mínimo de Bosch: 9,6 V", 12, Paleta.Ambar); dc.DrawText(lim, new Point(izq + w - lim.Width - 6, l + 2));
             if (p.Count >= 2)
             {
                 var g = new StreamGeometry();
@@ -589,37 +593,4 @@ namespace McKayCarScan
             for (double s = 1; s <= t1 - t0; s += t1 - t0 > 8 ? 2 : 1) { var q = F(s.ToString("0", ci) + " s", 12, Paleta.Mudo); dc.DrawText(q, new Point(X(t0 + s) - q.Width / 2, h + 5)); }
         }
     }
-
-    // Cuántos km hizo por cada arranque, en una regla: poco, lo común o mucho
-    public class ReglaArranques : FrameworkElement
-    {
-        static readonly CultureInfo ci = CultureInfo.GetCultureInfo("es-AR");
-        double km = double.NaN;
-        public ReglaArranques() { Height = 74; SnapsToDevicePixels = true; }
-        public void Poner(double kmPor) { km = kmPor; InvalidateVisual(); }
-
-        static FormattedText F(string s, double tam, string col, bool fuerte) { return Paleta.T(s, tam, col, fuerte); }
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            double w = ActualWidth, y = 32, alto = 8;
-            if (w < 120) return;
-            // De 0,5 a 200 km por arranque, en escala de a pasos parejos (cada paso multiplica)
-            Func<double, double> X = delegate(double v) { return w * (Math.Log(Math.Max(0.5, Math.Min(200, v))) - Math.Log(0.5)) / (Math.Log(200) - Math.Log(0.5)); };
-            double a = X(Arranques.Pocos), b = X(Arranques.Muchos);
-            dc.PushClip(new RectangleGeometry(new Rect(0, y, w, alto), alto / 2, alto / 2));
-            dc.DrawRectangle(Paleta.P(Paleta.Ambar), null, new Rect(0, y, a, alto));
-            dc.DrawRectangle(Paleta.P(Paleta.Verde, 0.75), null, new Rect(a, y, b - a, alto));
-            dc.DrawRectangle(Paleta.P("#33424C"), null, new Rect(b, y, w - b, alto));
-            dc.Pop();
-            var t = new[] { F("Muy poco", 12.5, Paleta.Ambar, false), F("Lo común", 12.5, Paleta.Texto2, false), F("Mucho", 12.5, Paleta.Mudo, false) };
-            dc.DrawText(t[0], new Point(0, y + alto + 6)); dc.DrawText(t[1], new Point((a + b - t[1].Width) / 2, y + alto + 6)); dc.DrawText(t[2], new Point(w - t[2].Width, y + alto + 6));
-            if (double.IsNaN(km)) return;
-            double x = Math.Max(5, Math.Min(w - 5, X(km)));
-            dc.DrawRoundedRectangle(Paleta.P(Paleta.Texto), new Pen(Paleta.P(Paleta.Fondo), 2), new Rect(x - 4, y - 5, 8, alto + 10), 4, 4);
-            var n = F(km.ToString(km < 10 ? "N1" : "N0", ci) + " km por arranque", 13.5, Paleta.Texto, true);
-            dc.DrawText(n, new Point(Math.Max(0, Math.Min(w - n.Width, x - n.Width / 2)), 0));
-        }
-    }
-
 }

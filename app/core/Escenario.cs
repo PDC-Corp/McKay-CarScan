@@ -189,7 +189,7 @@ namespace McKayCarScan
             if (datos.Modo == "antes")
             {
                 s.Children.Add(T("Todo con un botón", 25, Paleta.Texto, true)); var x = T("Lee el motor, los frenos, el tablero y las otras computadoras que contesten.", 15, "#D0DCE2", false); x.Margin = new Thickness(0, 7, 0, 12); s.Children.Add(x);
-                foreach (var q in new[] { "problema|Importante", "atencion|Para atender", "ok|Bien", "info|No se pudo leer" }) { var p = q.Split('|'); var f = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) }; bool v = p[0] == "info"; f.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = v ? null : Paleta.P(Color(p[0])), Stroke = v ? Paleta.P(Color(p[0])) : null, StrokeThickness = 1.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) }); f.Children.Add(T(p[1], 15, Paleta.Texto, false)); s.Children.Add(f); }
+                foreach (var q in new[] { "problema|Importante", "atencion|Para atender", "ok|Bien: lo dijo el auto", "dato|Solo el número, sin opinar", "info|No se pudo leer" }) { var p = q.Split('|'); var f = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) }; bool v = p[0] == "info"; f.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = v ? null : Paleta.P(Color(p[0])), Stroke = v ? Paleta.P(Color(p[0])) : null, StrokeThickness = 1.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) }); f.Children.Add(T(p[1], 15, Paleta.Texto, false)); s.Children.Add(f); }
                 var g = Boton("Revisar el auto", null, "BtnAcc"); g.HorizontalAlignment = HorizontalAlignment.Stretch; g.HorizontalContentAlignment = HorizontalAlignment.Center; g.Height = 50; g.FontSize = 18; g.Margin = new Thickness(0, 20, 0, 9); g.Click += delegate { if (Revisar != null) Revisar(this, EventArgs.Empty); }; s.Children.Add(g);
                 var z = T("La app solo lee: no cambia nada en el auto.", 14, Paleta.Mudo, false); s.Children.Add(z);
             }
@@ -234,7 +234,7 @@ namespace McKayCarScan
             foreach (var k in rv.Kms)
             {
                 if (k.Descartado || k.Lugar == "tablero" && !double.IsNaN(anotado) && k.Contra != "mas" && k.Contra != "menos") continue; max = Math.Max(max, k.Km); if (l.Count >= 5) continue;
-                l.Add(new object[] { k.Nombre.Replace(" (ABS)", ""), k.Km, k.Dudoso ? Paleta.Suave : k.Contra == "mas" ? Paleta.Rojo : k.Contra == "menos" ? Paleta.Ambar : k.Contra == "igual" ? Paleta.Verde : Paleta.Texto });
+                l.Add(new object[] { k.Nombre.Replace(" (ABS)", ""), k.Km, Paleta.Km(rv, k) });
             }
             foreach (var q in l)
             {

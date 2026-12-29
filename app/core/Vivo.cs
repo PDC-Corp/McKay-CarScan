@@ -13,27 +13,34 @@ namespace McKayCarScan
         public double Rpm = double.NaN, Temp = double.NaN, Vel = double.NaN;
         public bool Diesel;
         public bool EnMarcha { get { return Rpm > 300; } }
-        public bool Caliente { get { return Temp >= 70; } }
+        public bool Caliente { get { return Temp >= Limites.AguaCaliente; } }
         public bool Parado { get { return !(Vel > 0); } }
         public bool Ralenti { get { return EnMarcha && Parado && Rpm < 1800; } }
     }
 
     public class EstadoVivo
     {
-        public string Nivel = "info";       // ok / atencion / problema / info (no se opina)
-        public string Palabra = "";         // Normal / Raro / Mal / Frío...
+        public string Nivel = "info";       // atencion / dato (es lo que midió, sin opinar) / info (en este momento no dice nada)
+        public string Palabra = "";         // En rango / Fuera de rango / Frío...
         public string Motivo = "";
         public bool Sin;                    // en este momento el número no quiere decir nada: no se muestra
-        public double Desde = double.NaN, Hasta = double.NaN;      // la franja normal
+        public double Desde = double.NaN, Hasta = double.NaN;      // el rango de referencia, si tiene fuente
     }
 
-    // Desde dónde algo es raro o está mal. Los usan la revisión y los datos en vivo: un solo lugar para cambiarlos
+    // Los números de referencia, y de quién es cada uno (fuentes.tsv). Los usan la revisión y los datos en vivo: un solo lugar para cambiarlos.
+    // Regla: con uno de estos se avisa en amarillo como mucho. El verde y el rojo son solo para lo que dijo el auto, y lo que no tiene fuente va sin opinar
     public static class Limites
     {
-        // Peugeot y Citroën regulan el agua en 105 °C, y algunos Chevrolet y VW con turbo llegan a 110 antes de prender el electro
-        public const double TempAlta = 112, TempMala = 118;
-        // Los alternadores que maneja la computadora bajan a propósito hasta 12,3 V, y para recargar llegan a 15,2
-        public const double CargaMala = 12.0, CargaJusta = 13.0, CargaAlta = 15.0, CargaMuyAlta = 15.5;
+        public const double CargaMin = 13.7, CargaMax = 15.0;      // Hella: alternador a 2.000 vueltas y con las luces prendidas
+        public const double BateriaMin = 12.4;                     // VARTA y Hella: con menos que esto, en reposo, hay que cargarla
+        // Se mide con el contacto puesto, que ya baja la tensión: hay registros de autos sanos con 11,7 y 12,1 V. Recién abajo de esto se avisa
+        public const double BateriaConContacto = 11.5;
+        public const double Mezcla = 10;                           // General Motors, boletín 22-NA-056: de -10 a +10 %
+        public const double AguaCaliente = 70;                     // la ley de California: desde acá cuenta que el motor se calentó
+        // Sin fuente para cada motor: es un aviso de cuidado, por las dudas, y se dice que el límite es del tablero
+        public const double AguaCuidado = 118;
+        // Inspección de California: con menos, el auto puede no haber terminado de revisarse después de un borrado. 200 millas son 322 km
+        public const double Calentadas = 15, KmBorrado = 322, MinutosBorrado = 400;
     }
 
     public static class Vivo
@@ -63,7 +70,7 @@ namespace McKayCarScan
             {
                 case 0x05: return "Temperatura del motor"; case 0x42: return "Batería y carga"; case 0x0C: return "Vueltas del motor"; case 0x0D: return "Velocidad";
                 case 0x06: return "Mezcla: corrección del momento"; case 0x07: return "Mezcla: corrección aprendida"; case 0x08: return "Mezcla del otro banco: del momento"; case 0x09: return "Mezcla del otro banco: aprendida";
-                case 0x44: return "Mezcla que pide la computadora (lambda)"; case 0x0B: return "Vacío del múltiple (MAP)"; case 0x10: return "Aire que entra (MAF)"; case 0x0F: return "Temperatura del aire que entra";
+                case 0x44: return "Mezcla que pide la computadora (lambda)"; case 0x0B: return "Presión en el múltiple (MAP)"; case 0x10: return "Aire que entra (MAF)"; case 0x0F: return "Temperatura del aire que entra";
                 case 0x11: return "Mariposa"; case 0x49: return "Pedal del acelerador"; case 0x0E: return "Avance del encendido"; case 0x5C: return "Temperatura del aceite";
                 default: DefPid d; return Pids.Tabla.TryGetValue(pid, out d) ? d.Nombre : "Dato " + pid.ToString("X2");
             }
@@ -89,46 +96,33 @@ namespace McKayCarScan
             switch (pid)
             {
                 case 0x05:
-                    if (v >= Limites.TempMala) return E("problema", "Mal", "Está recalentado. Pará el motor y dejalo enfriar: puede ser falta de agua, el electroventilador o el termostato.", 80, 110);
-                    if (v >= Limites.TempAlta) return E("atencion", "Raro", "Está alta. Si no baja cuando prende el electroventilador, pará el motor.", 80, 110);
-                    if (v < 70) return E("info", c.EnMarcha ? "Calentando" : "Frío", c.EnMarcha ? "Todavía está frío. En unos 10 minutos tendría que llegar a la franja verde." : "El motor está frío.", 80, 110);
-                    return E("ok", "Normal", "En caliente, lo común es entre 80 y 105 °C. Algunos motores llegan a 110.", 80, 110);
+                    if (v >= Limites.AguaCuidado) return E("atencion", "Cuidado", "Es mucho. Pará el motor y dejalo enfriar, y no abras la tapa del agua en caliente.", no, no);
+                    if (v < Limites.AguaCaliente) return E("info", c.EnMarcha ? "Calentando" : "Frío", c.EnMarcha ? "Todavía no calentó." : "El motor está frío.", no, no);
+                    return E("dato", "", "Hasta cuánto es normal depende de cada motor. Si sube de más, avisa la luz del tablero.", no, no);
                 case 0x42:
-                    if (double.IsNaN(c.Rpm)) return E("info", "", "No se sabe si el motor está en marcha: no se puede opinar.", no, no);
-                    if (!c.EnMarcha) return v < 11.5 ? E("atencion", "Raro", "Es poco, aun con el contacto puesto: la batería puede estar gastada o descargada.", 12.2, 13) : v < 12.2 ? E("info", "Algo baja", "Con el contacto puesto un rato es común. Arrancá el motor para ver si carga.", 12.2, 13) : E("ok", "Normal", "Con el motor apagado, lo normal es más de 12,2 V.", 12.2, 13);
-                    if (v < Limites.CargaMala) return E("problema", "Mal", "No está cargando: puede ser el alternador o la correa.", 13, 15);
-                    if (v < Limites.CargaJusta) return (ultimos != null && ultimos.Count >= 5 ? E("atencion", "Raro", "Carga poco. Prendé las luces y el aire: tendría que subir. Algunos autos nuevos la bajan a propósito.", 13, 15) : E("info", "Sin confirmar", "Con una sola medida no alcanza: algunos autos bajan la carga a propósito.", 13, 15));
-                    if (v > Limites.CargaMuyAlta) return E("problema", "Mal", "Carga de más: puede ser el regulador del alternador.", 13, 15);
-                    if (v > Limites.CargaAlta) return E("atencion", "Raro", "Es alta. Algunos autos nuevos llegan a esto un rato para recargar; si queda fija, puede ser el regulador.", 13, 15);
-                    return E("ok", "Normal", "En marcha, lo normal es entre 13 y 15 V.", 13, 15);
+                    if (double.IsNaN(c.Rpm)) return E("info", "", "No se sabe si el motor está en marcha: no se puede comparar.", no, no);
+                    if (!c.EnMarcha) return v < Limites.BateriaConContacto ? E("atencion", "Baja", "VARTA pide cargarla con menos de 12,4 V. Puede estar descargada o gastada.", 12.4, 13.2) : v < Limites.BateriaMin ? E("dato", "", "VARTA pide cargarla con menos de 12,4 V, pero medida en reposo. Con el contacto puesto siempre baja un poco.", 12.4, 13.2) : E("dato", "En rango", "Más de 12,4 V, que es lo que pide VARTA para una batería en reposo.", 12.4, 13.2);
+                    if (v < Limites.BateriaMin) return ultimos != null && ultimos.Count >= 5 ? E("atencion", "Baja", "Es menos que una batería cargada y quieta (12,4 V): puede que el alternador no esté cargando.", 13.7, 15) : E("info", "Sin confirmar", "Con una sola medida no alcanza: algunos autos bajan la carga a propósito.", 13.7, 15);
+                    if (v < Limites.CargaMin) return E("dato", "", "Hella da de 13,7 a 15 V, medido a 2.000 vueltas. Regulando puede dar menos, y algunos autos la bajan a propósito.", 13.7, 15);
+                    if (v > Limites.CargaMax) return E("atencion", "Alta", "Hella pone el máximo en 15 V. Algunos autos llegan a eso un rato para recargar: si queda fija, que miren el regulador.", 13.7, 15);
+                    return E("dato", "En rango", "Hella da de 13,7 a 15 V con el motor en marcha.", 13.7, 15);
                 case 0x0C:
                     if (!c.EnMarcha) return E("info", "Apagado", "El motor está apagado.", no, no);
-                    if (!c.Parado) return E("info", "Andando", "El ralentí se mira con el auto parado.", no, no);
-                    if (double.IsNaN(c.Temp) || !c.Caliente) return E("info", "Frío", "En frío es normal que gire más rápido.", no, no);
-                    if (v >= 1800) return E("info", "Acelerado", "Soltá el acelerador para ver el ralentí.", 600, 1000);
-                    if (Vaiven(ultimos) > 220) return E("atencion", "Raro", "Parado, sube y baja unas " + Vaiven(ultimos).ToString("N0", ci) + " vueltas. Puede ser una entrada de aire, la mariposa sucia o una bujía.", 600, 1000);
-                    if (v < 550) return E("atencion", "Raro", "Gira muy lento: puede apagarse solo.", 600, 1000);
-                    if (v > 1150) return E("atencion", "Raro", "Gira rápido para estar parado y caliente. Con el aire prendido sube un poco; si no, puede entrar aire de más.", 600, 1000);
-                    return E("ok", "Normal", "Parado y caliente, lo normal es entre 600 y 1.000 vueltas, y que no suba y baje.", 600, 1000);
+                    if (!c.Parado) return E("dato", "Andando", "", no, no);
+                    if (double.IsNaN(c.Temp) || !c.Caliente) return E("dato", "Frío", "El motor todavía no calentó.", no, no);
+                    if (v >= 1800) return E("dato", "Acelerado", "", no, no);
+                    return E("dato", "", Vaiven(ultimos) > 0 ? "Parado y caliente. En el último rato varió unas " + Vaiven(ultimos).ToString("N0", ci) + " vueltas." : "Parado y caliente.", no, no);
                 case 0x06: case 0x07: case 0x08: case 0x09:
-                    double hasta = pid == 0x06 || pid == 0x08 ? 20 : 10;      // la del momento va y viene más que la aprendida
-                    if (c.Diesel) return E("info", "", "En los diésel no se usa para juzgar.", no, no);
+                    bool aprendida = pid == 0x07 || pid == 0x09; double hasta = aprendida ? Limites.Mezcla : no;      // el rango de GM es de la aprendida; la del momento va y viene
+                    if (c.Diesel) return E("info", "", "En los diésel no se usa.", no, no);
                     if (!c.EnMarcha) { var s = E("info", "", "Se mide con el motor en marcha.", -hasta, hasta); s.Sin = c.Rpm < 300; return s; }
                     if (Pids.Imposible(pid, v)) return E("info", "", "Este auto la da de una forma que la app todavía no entiende: ese número no sirve.", no, no);
-                    if (!c.Caliente) return E("info", "Frío", "Todavía no se puede juzgar: el motor está frío.", -hasta, hasta);
-                    if (pid == 0x06 || pid == 0x08) return Math.Abs(v) > 20 ? E("atencion", "Raro", "Va y viene todo el tiempo; que quede tan lejos de cero mucho rato no es normal.", -hasta, hasta) : E("ok", "Normal", "Va y viene todo el tiempo alrededor de cero.", -hasta, hasta);
-                    if (Math.Abs(v) > 25) return E("problema", "Mal", v > 0 ? "Agrega mucha nafta: entra aire de más, falta presión o hay un inyector tapado." : "Saca mucha nafta: un inyector que gotea, presión alta o un sensor que mide mal.", -hasta, hasta);
-                    if (Math.Abs(v) > 15) return E("atencion", "Raro", (v > 0 ? "Agrega nafta de más para compensar. Puede ser una entrada de aire o un sensor sucio." : "Saca nafta para compensar. Puede ser presión alta o un sensor que mide mal.") + " Si tiene GNC, medilo en nafta.", -hasta, hasta);
-                    if (Math.Abs(v) > 10) return E("info", "Algo corrida", "Un poco más de lo común. Con GNC es normal que se corra: medilo en nafta.", -hasta, hasta);
-                    return E("ok", "Normal", "Lo normal es que quede entre -10 y +10 %.", -hasta, hasta);
-                case 0x04: return c.Rpm < 300 ? new EstadoVivo { Sin = true, Motivo = "Se mide con el motor en marcha." } : new EstadoVivo();
-                case 0x0B:
-                    if (c.Diesel || !c.Ralenti || !c.Caliente) return E("info", "", c.Diesel ? "En los diésel no se usa para juzgar." : "Se juzga con el motor caliente, parado y regulando.", no, no);
-                    return v <= 50 ? E("ok", "Normal", "Regulando, lo común es entre 20 y 50.", 20, 50) : E("info", "Alto", "Poco vacío para estar regulando. En motores que manejan el aire con las válvulas (Peugeot y Citroën VTi, Fiat MultiAir) es normal; en los demás puede entrar aire de más o faltar compresión.", 20, 50);
-                case 0x5C:
-                    return v > 135 ? E("atencion", "Raro", "Muy caliente para el aceite.", 80, 125) : v < 70 ? E("info", "Calentando", "El aceite tarda más que el agua en calentarse.", 80, 125) : E("ok", "Normal", "Lo común en caliente es entre 80 y 125 °C.", 80, 125);
-                case 0x2F: return v < 10 ? E("info", "Bajo", "Queda poco combustible.", no, no) : new EstadoVivo();
-                default: return new EstadoVivo();
+                    if (!c.Caliente) return E("info", "Frío", "Todavía no se puede comparar: el motor está frío.", -hasta, hasta);
+                    if (!aprendida) return E("dato", "", "Va y viene todo el tiempo.", no, no);
+                    if (Math.Abs(v) > Limites.Mezcla) return E("atencion", "Fuera de rango", (v > 0 ? "Agrega nafta para compensar." : "Saca nafta para compensar.") + " GM da como normal hasta 10 % para cada lado, en sus motores. Si tiene GNC, medilo en nafta.", -hasta, hasta);
+                    return E("dato", "En rango", "GM da como normal hasta 10 % para cada lado, en sus motores.", -hasta, hasta);
+                case 0x04: return c.Rpm < 300 ? new EstadoVivo { Sin = true, Motivo = "Se mide con el motor en marcha." } : new EstadoVivo { Nivel = "dato" };
+                default: return new EstadoVivo { Nivel = "dato" };
             }
         }
 

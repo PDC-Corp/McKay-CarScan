@@ -108,6 +108,7 @@ namespace McKayCarScan
         public List<CodigoLeido> Codigos = new List<CodigoLeido>();
         public FotoFalla Foto;
         public double KmDesdeBorrado = double.NaN;
+        public string BorradoHace = "";      // «hace 14 km»: si las borraron hace poco, que no haya fallas ni luz no quiere decir que esté bien. Lo llena Evaluar
         public double KmConLuz = double.NaN;
         public double ArranquesDesdeBorrado = double.NaN;
         public double MinutosDesdeBorrado = double.NaN;
@@ -699,7 +700,7 @@ namespace McKayCarScan
             return res;
         }
 
-        static bool EsMala(Prueba06 p) { return !p.Pasa && !p.SinHacer || (p.EsConteoFallas && p.Valor >= Modo06.MuchasFallas); }
+        static bool EsMala(Prueba06 p) { return !p.Pasa && !p.SinHacer || (p.EsConteoFallas && p.Valor > 0); }
         static string Firma(List<Prueba06> l) { string s = ""; foreach (var p in l) s += p.Tid + ":" + (EsMala(p) ? "mal " : "bien "); return s; }
 
         List<Prueba06> LeerPruebas(int mid)
@@ -1395,9 +1396,9 @@ namespace McKayCarScan
         // Si con el motor en marcha dio poco, se mide varias veces y vale la más alta
         void MedirCarga(Revision rv)
         {
-            rv.MedidasCarga = 0; if (!rv.EnMarcha || double.IsNaN(rv.TensionBateria)) return; rv.MedidasCarga = 1; if (rv.TensionBateria >= Limites.CargaJusta) return;
+            rv.MedidasCarga = 0; if (!rv.EnMarcha || double.IsNaN(rv.TensionBateria)) return; rv.MedidasCarga = 1; if (rv.TensionBateria >= Limites.BateriaMin) return;
             var rep = elm.Canal as CanalRepetido; if (rep != null) { foreach (double x in rep.Cargas) { rv.MedidasCarga++; rv.TensionBateria = Math.Max(rv.TensionBateria, x); } return; }
-            for (int i = 0; i < 6 && rv.TensionBateria < Limites.CargaJusta; i++) { if (Virtual == null) Thread.Sleep(900); double b = MedirBateria(); if (double.IsNaN(b)) continue; rv.MedidasCarga++; rv.TensionBateria = Math.Max(rv.TensionBateria, b); }
+            for (int i = 0; i < 6 && rv.TensionBateria < Limites.BateriaMin; i++) { if (Virtual == null) Thread.Sleep(900); double b = MedirBateria(); if (double.IsNaN(b)) continue; rv.MedidasCarga++; rv.TensionBateria = Math.Max(rv.TensionBateria, b); }
         }
 
         public const string SigueApagado = "El motor sigue apagado. Arrancalo, dejalo regulando y probá de nuevo.";

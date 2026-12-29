@@ -189,7 +189,7 @@ namespace McKayCarScan
     public static class Informe
     {
         static string E(string s) { return System.Net.WebUtility.HtmlEncode(s ?? ""); }
-        static string Color(string nivel) { return nivel == "problema" ? "#C9281C" : nivel == "atencion" ? "#A66300" : nivel == "ok" ? "#137A57" : "#46545E"; }
+        static string Color(string nivel) { return nivel == "problema" ? "#C9281C" : nivel == "atencion" ? "#A66300" : nivel == "ok" ? "#137A57" : nivel == "dato" ? "#141B20" : "#46545E"; }
 
         // El informe: una sola hoja, blanca, para llevar o mandar. Lo técnico queda en la ficha de la app.
         // Al imprimir, lo escrito ocupa lo suyo y el auto se queda con el lugar que sobra: así entra siempre en una hoja
@@ -264,14 +264,17 @@ namespace McKayCarScan
             var l = new List<string[]>();      // id, título, valor, nivel, detalle
             string e = CortoErrores(rv, out nv);
             // Los km van primero: es lo que más cuesta saber de un usado
-            bool solo = rv.Km.Resultado == "nosesabe" && !double.IsNaN(rv.Km.Referencia);      // se sabe cuántos marca, pero no hay otra computadora con qué comparar
-            if (solo) l.Add(new[] { "km", "Kilómetros", rv.Km.Referencia.ToString("N0", ci) + " km", rv.Km.Nivel, rv.Kms.Exists(delegate(KmLeido k) { return !k.Descartado; }) ? "Lo dijo una sola computadora" : "Lo anotaste vos" }); else l.Add(new[] { "km", "Kilómetros", rv.Km.Resultado == "nosesabe" ? "No se sabe" : rv.Km.Corto, rv.Km.Nivel, double.IsNaN(rv.Km.Referencia) ? (rv.NoSeSabiaQueEra ? "Falta preguntarle" : "Ninguna computadora los dio") : rv.Km.Referencia.ToString("N0", ci) + " km" });
-            l.Add(new[] { "errores", "Fallas", e, nv, rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : "Motor" + (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Estado == "ok"; }) ? " y otras" : "") });
+            // El número va grande y lo que se sabe de él, abajo
+            bool hay = !double.IsNaN(rv.Km.Referencia), solo = rv.Km.Resultado == "nosesabe";
+            l.Add(new[] { "km", "Kilómetros", hay ? rv.Km.Referencia.ToString("N0", ci) + " km" : "No se sabe", solo ? hay ? "dato" : "info" : rv.Km.Nivel == "info" ? "dato" : rv.Km.Nivel,
+                !hay ? (rv.NoSeSabiaQueEra ? "Falta preguntarle" : "Ninguna computadora los dio") : !solo ? rv.Km.Linea : rv.Kms.FindAll(delegate(KmLeido k) { return !k.Descartado; }).Count > 1 ? "Falta anotar los del tablero" : rv.Kms.Exists(delegate(KmLeido k) { return !k.Descartado; }) ? "Lo dijo una sola computadora" : "Lo anotaste vos" });
+            bool recien = rv.BorradoHace.Length > 0; if (recien && nv == "ok") nv = "dato";      // recién borradas: que no haya no quiere decir que esté bien
+            l.Add(new[] { "errores", "Fallas", e, nv, recien && rv.Juntos().Count == 0 ? "Pero las borraron " + rv.BorradoHace : rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : "Motor" + (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Estado == "ok"; }) ? " y otras" : "") });
             var todas = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todas.Add(rv.Airbag);
             int si = 0, mal = 0; foreach (var m in todas) { if (m.Estado == "ok") si++; if (m.Errores.Count > 0 || Kilometros.OtroChasis(rv, m)) mal++; }
             bool grave = rv.Hallazgos.Exists(delegate(Hallazgo h) { return h.Nivel == "problema" && (h.Titulo.StartsWith("Frenos", StringComparison.Ordinal) || h.Titulo.StartsWith("Dirección", StringComparison.Ordinal) || h.Titulo.StartsWith("Airbag", StringComparison.Ordinal)); });
             l.Add(new[] { "computadoras", "Frenos y otras", si == 0 ? (rv.FaltaApagado ? "Falta leer" : "No se leyeron") : mal == 0 ? "Sin fallas" : grave ? "Con problemas" : "Para revisar", si == 0 ? "info" : grave ? "problema" : mal > 0 ? "atencion" : "ok", si == 0 ? (rv.FaltaApagado ? "Con el motor apagado" : "No contestaron") : Leidas(todas) });
-            l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : "ok", rv.Monitores != null && rv.Monitores.LuzFalla && rv.KmConLuz > 0 && rv.KmConLuz < 65535 ? "Hace " + rv.KmConLuz.ToString("N0", ci) + " km" : "Del motor" });
+            l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : recien ? "dato" : "ok", rv.Monitores != null && rv.Monitores.LuzFalla && rv.KmConLuz > 0 && rv.KmConLuz < 65535 ? "Hace " + rv.KmConLuz.ToString("N0", ci) + " km" : "Del motor" });
             string de, b = Reporte.BorradoCorto(rv, out nv, out de); l.Add(new[] { "borrado", "Borrado de fallas", b, nv, de });
             var v = Reporte.Tension(rv); if (v != null) l.Add(new[] { "bateria", rv.EnMarcha ? "Carga" : "Batería", v.Valor, v.Nivel, rv.EnMarcha ? "Con el motor en marcha" : "Con el motor apagado" }); else l.Add(new[] { "bateria", "Batería", "No se sabe", "info", "No llegó la tensión" });
             return l;
@@ -301,24 +304,20 @@ namespace McKayCarScan
                 else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) mas("Parece que borraron los errores o desconectaron la batería: preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar.");
                 else if (t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Los contadores del motor son nuevos: preguntá si le cambiaron la batería o borraron errores.");
                 else if (t.StartsWith("Hay errores perm", StringComparison.Ordinal)) mas("Tiene errores permanentes: borrarlos no alcanza, hay que arreglar la falla.");
-                else if (t.StartsWith("Motor recalentado", StringComparison.Ordinal)) mas("Está recalentado: no lo andes. Pará el motor, dejalo enfriar y no abras la tapa del agua en caliente.");
-                else if (t.StartsWith("Motor muy", StringComparison.Ordinal)) mas("Temperatura: que un mecánico mire el agua, el electroventilador y el termostato antes de andar.");
-                else if (t.StartsWith("El motor no llega", StringComparison.Ordinal)) mas("Que miren el termostato.");
+                else if (t.StartsWith("Motor muy", StringComparison.Ordinal)) mas("Estaba muy caliente: que un mecánico mire el agua, el electroventilador y el termostato antes de andar. No abras la tapa del agua en caliente.");
                 else if (t.StartsWith("Carga", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal)) mas("Que midan el alternador y la batería.");
                 else if (t.StartsWith("Batería", StringComparison.Ordinal)) mas("Que prueben la batería.");
                 else if (rv.Bateria != null && t == rv.Bateria.Titulo) mas("Que prueben la batería y los cables: al arrancar la tensión bajó de más.");
-                else if (t == "Muchos arranques para esos km") mas("Son muchos arranques para esos km: preguntá por qué.");
-                else if (t.StartsWith("Hay fallas de encendido", StringComparison.Ordinal)) mas("Fallas de encendido: que miren bujías, bobinas e inyectores.");
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) mas("Mezcla: que busquen entradas de aire y midan la presión de combustible. Si tiene GNC, probalo primero en nafta.");
                 else if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Quedó algo", StringComparison.Ordinal)) mas("Repetí la revisión: quedaron cosas sin leer.");
                 else if (t.StartsWith("Caja:", StringComparison.Ordinal)) mas("Caja: que la revise un especialista en cajas antes de comprar.");
-                else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea esos errores y diga qué son.");
-                else if (t.StartsWith("La luz de falla", StringComparison.Ordinal)) mas(t.Contains("estuvo") ? "La luz de falla estuvo prendida: preguntá qué le arreglaron." : "Tiene la luz de falla prendida: que un taller vea por qué antes de comprar.");
-                else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un taller los mire" + (rv.Monitores != null && rv.Monitores.LuzFalla ? "." : ", aunque la luz esté apagada."));
+                else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un mecánico lea esos errores y diga qué son.");
+                else if (t.StartsWith("La luz de falla", StringComparison.Ordinal)) mas(t.Contains("estuvo") ? "La luz de falla estuvo prendida: preguntá qué le arreglaron." : "Tiene la luz de falla prendida: que un mecánico vea por qué antes de comprar.");
+                else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un mecánico los mire" + (rv.Monitores != null && rv.Monitores.LuzFalla ? "." : ", aunque la luz esté apagada."));
                 else if (t.StartsWith("¿El tablero", StringComparison.Ordinal)) mas("Mirá si el tablero dice «km» o «mi».");
                 else if (t == rv.Km.Titulo) mas("Mirá de nuevo los km del tablero y preguntá por la diferencia.");
                 else if (t.StartsWith("Airbag", StringComparison.Ordinal)) mas("Airbag: que lo revise un especialista antes de comprar.");
-                else if (t.StartsWith("Frenos", StringComparison.Ordinal) || t.StartsWith("Dirección", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un taller lea y revise ese sistema.");
+                else if (t.StartsWith("Frenos", StringComparison.Ordinal) || t.StartsWith("Dirección", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un mecánico lea y revise ese sistema.");
             }
             foreach (var c in rv.Juntos()) if (c.Info != null && c.Info.Causas.Count > 0) mas(c.Codigo + ": " + SinParentesis(c.Info.Causas[0]) + (c.Info.Causas.Count > 1 ? " o " + SinParentesis(c.Info.Causas[1]) : "") + ".");
             if (l.Count == 0) mas("Probalo en la calle, en frío y en caliente, y que un mecánico lo mire en la fosa.");
@@ -416,7 +415,7 @@ namespace McKayCarScan
             sb.Append("<h2>Computadoras</h2><div class=\"dd\"><div>"); for (int i = 0; i < l.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, l[i]); } sb.Append("</div></div>"); if (so.Length > 0) sb.Append("<div class=\"nt\">").Append(E(so)).Append("</div>");
             var h = Reporte.Historia(rv); sb.Append("<h2>Historia del motor</h2><div class=\"dd\"><div>"); Grupo(sb, h[0]); Grupo(sb, h[2]); sb.Append("</div><div>"); Grupo(sb, h[1]); Grupo(sb, h[3]); sb.Append("</div></div>");
             var m = Reporte.Motor(rv); medio = (m.Count + 1) / 2;
-            if (m.Count > 0) { sb.Append("<h2>El motor al medirlo</h2><div class=\"dd\"><div>"); for (int i = 0; i < m.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, m[i]); } sb.Append("</div></div>"); string f = Reporte.FaltaMedir(rv); if (f.Length > 0) sb.Append("<div class=\"nt\">").Append(f == "frio" ? "El motor estaba frío: así no se puede juzgar la mezcla." : "Se leyó con el motor apagado: la mezcla, la carga y el ralentí no se midieron.").Append("</div>"); }
+            if (m.Count > 0) { sb.Append("<h2>El motor al medirlo</h2><div class=\"dd\"><div>"); for (int i = 0; i < m.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, m[i]); } sb.Append("</div></div>"); string f = Reporte.FaltaMedir(rv); if (f.Length > 0) sb.Append("<div class=\"nt\">").Append(f == "frio" ? "El motor estaba frío: así no se puede juzgar la mezcla." : "Se leyó con el motor apagado: la mezcla y la carga no se midieron.").Append("</div>"); }
             var no = rv.Lectura.Pasos.FindAll(delegate(PasoLectura p) { return p.Estado == "noinforma" || p.Estado == "fallo"; });
             if (rv.Lectura.Terminada && no.Count > 0 && primero.Length < 500) {      // si arriba ya va qué preguntar, no entra; lo que faltó está en la primera hoja
                 sb.Append("<h2>Qué no se pudo saber</h2><ul>"); foreach (var p in no) sb.Append("<li><b>").Append(E(p.Nombre)).Append(".</b> ").Append(E(Corta(p.Detalle.Length > 0 ? p.Detalle : "Este auto no lo informa.", 170))).Append("</li>"); sb.Append("</ul>"); }

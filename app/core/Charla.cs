@@ -47,7 +47,7 @@ namespace McKayCarScan
         // Por si algún texto trae el chasis entero: quedan los primeros 10 lugares
         public static string Tapar(string s) { return Entero.Replace(s ?? "", delegate(Match m) { string x = m.Value; int letras = 0, nums = 0; foreach (char c in x) if (char.IsDigit(c)) nums++; else letras++; return letras >= 3 && nums >= 3 ? x.Substring(0, 10) + "0000000" : x; }); }
 
-        public static string Nivel(string n) { return n == "problema" ? "importante" : n == "atencion" ? "para atender" : n == "ok" ? "bien" : "no se sabe"; }
+        public static string Nivel(string n) { return n == "problema" ? "importante" : n == "atencion" ? "para atender" : n == "ok" ? "bien" : n == "dato" ? "medido, sin opinar" : "no se sabe"; }
 
         public static string De(Revision rv, string entendio, string dondeEsta)
         {

@@ -77,14 +77,14 @@ namespace McKayCarScan
 
         static GrupoInforme Fallas(Revision rv)
         {
-            var g = new GrupoInforme { Id = "fallas", Titulo = "Fallas que guardó el motor" }; var no = new List<string>();
-            foreach (var x in new[] { new[] { "Guardado", "Guardadas", "los errores guardados" }, new[] { "Pendiente", "Por aparecer", "los errores pendientes" }, new[] { "Permanente", "Permanentes", "los errores permanentes" } })
+            var g = new GrupoInforme { Id = "fallas", Titulo = "Fallas que guardó el motor" }; var no = new List<string>(); bool recien = rv.BorradoHace.Length > 0;
+            foreach (var x in new[] { new[] { "Guardado", "Guardadas", "los errores guardados" }, new[] { "Pendiente", "Vistas una sola vez", "los errores pendientes" }, new[] { "Permanente", "Permanentes", "los errores permanentes" } })
             {
                 string l = Lista(rv, x[0]);
-                if (l.Length > 0) { bool grave = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == x[0] && (x[0] == "Permanente" || (x[0] == "Guardado" && c.Info != null && c.Info.Gravedad == "problema")); }); Poner(g, x[1], l, x[0] == "Pendiente" ? "Las vio una vez y todavía no las confirmó." : x[0] == "Permanente" ? "No se pueden borrar con un escáner." : "", grave ? "problema" : "atencion"); }
+                if (l.Length > 0) { bool grave = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == x[0] && Evaluador.NivelDe(c, rv) == "problema"; }); Poner(g, x[1], l, x[0] == "Pendiente" ? "El motor todavía no las confirmó." : x[0] == "Permanente" ? "No se pueden borrar con un escáner." : "", grave ? "problema" : "atencion"); }
                 else if (rv.FaltaLeer.Contains(x[2])) Poner(g, x[1], "No se pudo leer", "", "atencion");
                 else if (x[0] == "Permanente" && rv.NoSoportado.Contains("Errores permanentes")) no.Add("las fallas permanentes (es lo normal acá: solo las exigen en Estados Unidos)");
-                else Poner(g, x[1], "Ninguna", "", "ok");
+                else Poner(g, x[1], "Ninguna", x[0] == "Guardado" && recien ? "Pero las borraron " + rv.BorradoHace + "." : "", recien ? "dato" : "ok");
             }
             // La lista propia de la marca: puede tener una falla que la común no muestra
             if (rv.MotorPropio != null)
@@ -101,9 +101,9 @@ namespace McKayCarScan
                 Poner(g, "Foto del momento de la falla", rv.Foto.CodigoQueLaProvoco, Mayus(Y(d)) + (d.Count > 0 ? "." : ""), "atencion");
             }
             else if (rv.Codigos.Count > 0) Poner(g, "Foto del momento de la falla", "No guardó ninguna", "", "info");
-            if (rv.Monitores == null) Poner(g, "Luz de falla", "No se pudo leer", "", "atencion"); else Poner(g, "Luz de falla", rv.Monitores.LuzFalla ? "Prendida" : "Apagada", "", rv.Monitores.LuzFalla ? "problema" : "ok");
+            if (rv.Monitores == null) Poner(g, "Luz de falla", "No se pudo leer", "", "atencion"); else Poner(g, "Luz de falla", rv.Monitores.LuzFalla ? "Prendida" : "Apagada", "", rv.Monitores.LuzFalla ? "problema" : recien ? "dato" : "ok");
             if (rv.KmConLuz >= 65535) Poner(g, "Km andados con la luz prendida", "En el máximo", "Ese contador llegó al tope, o este auto no lo usa.", "info");
-            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", "Se cuentan desde el último borrado.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : "ok");
+            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", "Se cuentan desde el último borrado.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : recien ? "dato" : "ok");
             else no.Add("los km andados con la luz prendida");
             if (!double.IsNaN(rv.MinutosConLuz) && rv.MinutosConLuz > 0) Poner(g, "Tiempo con la luz prendida", Tiempo(rv.MinutosConLuz), "", "atencion");
             Cerrar(g, no, "Este motor no informa "); return g;
@@ -118,34 +118,34 @@ namespace McKayCarScan
         }
         static string Tiempo(double min) { return min >= 120 ? N(Math.Round(min / 60)) + " horas" : N(min) + (min == 1 ? " minuto" : " minutos"); }
 
-        // «Hace poco», en una palabra. nivel: el mismo que ya decidió el resultado
+        // Cuándo fue el último borrado, en un cuadro: el número si el motor lo lleva, y abajo si llama la atención. nivel: el mismo que ya decidió el resultado
         public static string BorradoCorto(Revision rv, out string nivel, out string detalle)
         {
-            nivel = "info"; detalle = "Este motor no dice cuándo"; bool km = !double.IsNaN(rv.KmDesdeBorrado) && rv.KmDesdeBorrado < 65535; if (km) detalle = "Hace " + N(rv.KmDesdeBorrado) + " km";
+            nivel = "info"; detalle = "Este motor no dice cuándo"; bool km = !double.IsNaN(rv.KmDesdeBorrado) && rv.KmDesdeBorrado < 65535; string hace = km ? "Hace " + N(rv.KmDesdeBorrado) + " km" : "";
             foreach (var h in rv.Hallazgos)
             {
-                if (h.Titulo.StartsWith("Parece que borraron", StringComparison.Ordinal)) { nivel = h.Nivel; return "Reciente"; }
-                if (h.Titulo.StartsWith("Ojo con los contadores", StringComparison.Ordinal)) { nivel = h.Nivel; return "Puede ser"; }
+                bool si = h.Titulo.StartsWith("Parece que borraron", StringComparison.Ordinal); if (!si && !h.Titulo.StartsWith("Ojo con los contadores", StringComparison.Ordinal)) continue;
+                nivel = h.Nivel; detalle = si ? "Parece reciente" : "Puede ser reciente"; return km ? hace : si ? "Reciente" : "Puede ser";
             }
-            if (rv.Monitores == null || rv.Monitores.Lista.Count == 0) { if (km) { nivel = "ok"; return "Sin señales"; } return "No se sabe"; }
-            int faltan = rv.Monitores.Incompletos; if (faltan >= 2) { if (!km) detalle = faltan + " pruebas sin terminar"; nivel = "atencion"; return "No se sabe"; }
-            // Que las pruebas estén hechas no dice cuándo las borraron: sin los km, los arranques o el tiempo, no hay con qué dar un verde
-            if (!km && !(rv.ArranquesDesdeBorrado >= 20) && !(rv.MinutosDesdeBorrado >= 300)) { detalle = "Este motor no dice cuándo"; return "No se sabe"; }
-            if (!km) detalle = rv.ArranquesDesdeBorrado >= 20 ? "Arrancó " + (rv.ArranquesDesdeBorrado >= 255 ? "más de 255" : N(rv.ArranquesDesdeBorrado)) + " veces desde entonces" : Tiempo(rv.MinutosDesdeBorrado) + " de motor desde entonces";
-            nivel = "ok"; return "Sin señales";
+            if (km) { nivel = "dato"; detalle = "Sin señales de que sea reciente"; return hace; }
+            // Que las pruebas estén hechas no dice cuándo las borraron: sin los km, los arranques o el tiempo, no se sabe
+            if (rv.ArranquesDesdeBorrado >= Limites.Calentadas || rv.MinutosDesdeBorrado >= Limites.MinutosBorrado) { nivel = "dato"; detalle = rv.ArranquesDesdeBorrado >= Limites.Calentadas ? "El motor se calentó " + (rv.ArranquesDesdeBorrado >= 255 ? "255 veces o más" : N(rv.ArranquesDesdeBorrado) + " veces") : Tiempo(rv.MinutosDesdeBorrado) + " de motor desde entonces"; return "No es reciente"; }
+            int faltan = rv.Monitores == null ? 0 : rv.Monitores.Incompletos; if (faltan >= 2) { nivel = "atencion"; detalle = faltan + " pruebas sin terminar"; }
+            return "No se sabe";
         }
 
         static GrupoInforme Borrado(Revision rv)
         {
-            var g = new GrupoInforme { Id = "borrado", Titulo = "Último borrado de fallas" }; var no = new List<string>(); string nv, de; string corto = BorradoCorto(rv, out nv, out de);
-            Poner(g, "¿Las borraron hace poco?", corto == "Reciente" ? "Parece que sí" : corto, "", nv);
-            if (double.IsNaN(rv.KmDesdeBorrado)) no.Add("cuántos km pasaron"); else if (rv.KmDesdeBorrado >= 65535) Poner(g, "Km desde entonces", "En el máximo", "Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", "info"); else Poner(g, "Km desde entonces", N(rv.KmDesdeBorrado) + " km", "", rv.KmDesdeBorrado < 200 ? "atencion" : "ok");
-            if (double.IsNaN(rv.ArranquesDesdeBorrado)) no.Add("cuántos arranques van"); else Poner(g, "Arranques en caliente desde entonces", rv.ArranquesDesdeBorrado >= 255 ? "255 o más" : N(rv.ArranquesDesdeBorrado), "", rv.ArranquesDesdeBorrado < 20 ? "atencion" : "ok");
-            if (double.IsNaN(rv.MinutosDesdeBorrado)) no.Add("cuánto tiempo pasó"); else Poner(g, "Tiempo de motor desde entonces", rv.MinutosDesdeBorrado >= 65535 ? "1.092 horas o más" : Tiempo(rv.MinutosDesdeBorrado), "", rv.MinutosDesdeBorrado < 300 ? "atencion" : "ok");
+            var g = new GrupoInforme { Id = "borrado", Titulo = "Último borrado de fallas" }; var no = new List<string>(); string nv, de; BorradoCorto(rv, out nv, out de); bool recien = rv.BorradoHace.Length > 0;
+            Poner(g, "¿Las borraron hace poco?", de == "Parece reciente" ? "Parece que sí" : de == "Puede ser reciente" ? "Puede ser" : nv == "dato" ? "Sin señales" : "No se sabe", "", nv);
+            if (double.IsNaN(rv.KmDesdeBorrado)) no.Add("cuántos km pasaron"); else if (rv.KmDesdeBorrado >= 65535) Poner(g, "Km desde entonces", "En el máximo", "Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", "info"); else Poner(g, "Km desde entonces", N(rv.KmDesdeBorrado) + " km", rv.KmDesdeBorrado < Limites.KmBorrado ? "En California la inspección pide 322 km o más." : "", rv.KmDesdeBorrado < Limites.KmBorrado ? "atencion" : "dato");
+            if (double.IsNaN(rv.ArranquesDesdeBorrado)) no.Add("cuántas veces se calentó"); else Poner(g, "Veces que arrancó frío y se calentó", rv.ArranquesDesdeBorrado >= 255 ? "255 o más" : N(rv.ArranquesDesdeBorrado), rv.ArranquesDesdeBorrado < Limites.Calentadas ? "En California la inspección pide 15 o más." : "", rv.ArranquesDesdeBorrado < Limites.Calentadas ? "atencion" : "dato");
+            if (double.IsNaN(rv.MinutosDesdeBorrado)) no.Add("cuánto tiempo pasó"); else Poner(g, "Tiempo de motor desde entonces", rv.MinutosDesdeBorrado >= 65535 ? "1.092 horas o más" : Tiempo(rv.MinutosDesdeBorrado), "", rv.MinutosDesdeBorrado < Limites.MinutosBorrado ? "atencion" : "dato");
             if (rv.Monitores != null && rv.Monitores.Lista.Count > 0)
             {
-                int t = rv.Monitores.Lista.Count, f = rv.Monitores.Incompletos; var l = new List<string>(); foreach (var m in rv.Monitores.Lista) if (!m.Completo) l.Add(m.Nombre.ToLowerInvariant().Replace("evap", "EVAP").Replace("dpf", "DPF").Replace("nox / scr", "NOx / SCR").Replace("nmhc", "NMHC"));
-                Poner(g, "Pruebas que se hace el motor", f == 0 ? "Las " + t + " terminadas" : (t - f) + " de " + t + " terminadas", f == 0 ? "Al borrar las fallas vuelven a empezar. Están todas hechas: si las borraron, no fue recién." : (f == 1 ? "Falta: " : "Faltan: ") + Y(l) + "." + (f == 1 ? " Una sola no alcanza para sospechar." : " Al borrar las fallas vuelven a empezar, y tardan varios días de uso."), f <= 1 ? "ok" : "atencion");
+                int t = rv.Monitores.Lista.FindAll(delegate(Monitor x) { return !x.Continuo; }).Count, f = rv.Monitores.Incompletos; var l = new List<string>(); foreach (var m in rv.Monitores.Lista) if (!m.Completo && !m.Continuo) l.Add(m.Nombre.ToLowerInvariant().Replace("evap", "EVAP").Replace("dpf", "DPF").Replace("nox / scr", "NOx / SCR").Replace("nmhc", "NMHC"));
+                bool viejo = Evaluador.BorradoViejo(rv);
+                if (t > 0) Poner(g, "Pruebas que se hace el motor", f == 0 ? "Las " + t + " terminadas" : (t - f) + " de " + t + " terminadas", f == 0 ? "Al borrar las fallas vuelven a empezar. Están todas hechas: si las borraron, no fue recién." : (f == 1 ? "Falta: " : "Faltan: ") + Y(l) + "." + (f == 1 ? " Una sola no alcanza para sospechar." : viejo ? " El borrado fue hace mucho: no es por eso." : " Al borrar las fallas vuelven a empezar, y tardan varios días de uso."), f == 0 ? recien ? "dato" : "ok" : f == 1 || viejo ? "dato" : "atencion");
             }
             else no.Add("sus pruebas propias");
             Cerrar(g, no, no.Count == 3 && !no.Contains("sus pruebas propias") ? "Este motor no informa cuándo se borraron: ni " : "Este motor no informa "); if (no.Count == 3 && !no.Contains("sus pruebas propias")) g.Pie = "Este motor no informa cuándo se borraron: no lleva la cuenta de los km, los arranques ni el tiempo.";
@@ -155,9 +155,9 @@ namespace McKayCarScan
         static GrupoInforme Uso(Revision rv)
         {
             var g = new GrupoInforme { Id = "uso", Titulo = "Uso del motor" }; var no = new List<string>(); double km = rv.Km == null ? double.NaN : rv.Km.Referencia;
-            if (double.IsNaN(rv.HorasMotor)) no.Add("las horas de motor"); else Poner(g, "Horas de motor", N(rv.HorasMotor) + " horas", "", "info");
-            if (!double.IsNaN(rv.HorasMotor) && rv.HorasMotor >= 100 && km > 1000) Poner(g, "Velocidad promedio de toda su vida", N(km / rv.HorasMotor) + " km/h", "Es una cuenta: km dividido por horas de motor.", km / rv.HorasMotor < 8 ? "atencion" : "info");
-            if (rv.ArranquesComo == "leido") Poner(g, "Arranques en toda su vida", N(rv.Arranques), double.IsNaN(rv.JuicioArranques.KmPor) ? "" : rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", Es) + " km por arranque.", rv.JuicioArranques.Nivel == "atencion" ? "atencion" : "info"); else no.Add("cuántas veces arrancó");
+            if (double.IsNaN(rv.HorasMotor)) no.Add("las horas de motor"); else Poner(g, "Horas de motor", N(rv.HorasMotor) + " horas", "", "dato");
+            if (!double.IsNaN(rv.HorasMotor) && rv.HorasMotor >= 100 && km > 1000) Poner(g, "Velocidad promedio de toda su vida", N(km / rv.HorasMotor) + " km/h", "Es una cuenta: km dividido por horas de motor.", "dato");
+            if (rv.ArranquesComo == "leido") Poner(g, "Arranques en toda su vida", N(rv.Arranques), double.IsNaN(rv.JuicioArranques.KmPor) ? "" : rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", Es) + " km por arranque.", "dato"); else no.Add("cuántas veces arrancó");
             if (rv.Corriente != DateTime.MinValue) Poner(g, "Con corriente, sin cortes, desde", rv.Corriente.ToString("dd/MM/yyyy", Es), "Antes de ese día se quedó sin batería o la desconectaron. A probar: sale de un reloj que el auto manda por la red.", "info");
             Cerrar(g, no, no.Count == 2 ? "Este motor no informa " : "No informa "); return g;
         }
@@ -187,19 +187,20 @@ namespace McKayCarScan
                 if (!double.IsNaN(rv.MezclaB1)) r.Add(Mezcla(rv.MezclaB1, double.IsNaN(rv.MezclaB2) ? "Mezcla de aire y nafta" : "Mezcla, primera fila de cilindros")); else if (rv.MezclaPorque.Length > 0) r.Add(new Renglon { Nombre = "Mezcla de aire y nafta", Tipo = "mezcla", Valor = "Sin medir", Nota = rv.MezclaPorque + ".", Sabe = false });
                 if (!double.IsNaN(rv.MezclaB2)) r.Add(Mezcla(rv.MezclaB2, "Mezcla, segunda fila de cilindros"));
             }
-            foreach (int pid in new[] { 0x0B, 0x04, 0x10, 0x0F, 0x11, 0x0E, 0x5C, 0x2F, 0x46 })
+            // La mariposa, el avance, el aire y la presión del múltiple no dicen nada si no se sabe cuánto es lo de ese motor: quedan en «Ver lo técnico»
+            foreach (int pid in new[] { 0x2F, 0x46 })
             { double v = Valor(rv, pid); if (double.IsNaN(v) || Pids.Imposible(pid, v) || (pid == 0x2F && v <= 0)) continue; r.Add(DeVivo(pid, v, Vivo.Nombre(pid), c)); }
             return r;
         }
         static Renglon DeVivo(int pid, double v, string nombre, ContextoVivo c, bool varias = false)
         {
             var e = Vivo.Juzgar(pid, v, varias ? new[] { v, v, v, v, v } : null, c); DefPid d; string u = Pids.Tabla.TryGetValue(pid, out d) ? d.Unidad : ""; bool deci = pid == 0x42;
-            return new Renglon { Nombre = nombre, Tipo = pid.ToString("X2"), Valor = (Math.Abs(v) < 0.5 && !deci ? 0 : v).ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "ok" ? "Normal" : e.Nivel == "info" ? (pid == 0x0C ? "" : e.Palabra) : e.Motivo };
+            return new Renglon { Nombre = nombre, Tipo = pid.ToString("X2"), Valor = (Math.Abs(v) < 0.5 && !deci ? 0 : v).ToString(deci ? "N1" : "N0", Es) + (u.Length > 0 ? " " + u : ""), Nivel = e.Nivel, Nota = e.Nivel == "atencion" ? e.Motivo : pid == 0x42 && e.Palabra == "En rango" ? (c.EnMarcha ? "Hella: de 13,7 a 15 V" : "VARTA: 12,4 V o más") : pid == 0x0C || e.Nivel == "dato" ? "" : e.Palabra };
         }
         static Renglon Mezcla(double v, string nombre)
         {
             double a = Math.Abs(v); string que = v > 0 ? "agrega nafta" : "saca nafta";
-            return new Renglon { Nombre = nombre, Tipo = "mezcla", Valor = v.ToString("+0;-0;0", Es) + " %", Nivel = a > 25 ? "problema" : a > 15 ? "atencion" : a > 10 ? "info" : "ok", Nota = a > 15 ? "Corrige de más: " + que + " para compensar." : a > 10 ? "Algo corrida: " + que + "." : "Normal" };
+            return new Renglon { Nombre = nombre, Tipo = "mezcla", Valor = v.ToString("+0;-0;0", Es) + " %", Nivel = a > Limites.Mezcla ? "atencion" : "dato", Nota = a > Limites.Mezcla ? "Fuera del rango de GM (10 %): " + que + " para compensar." : "En el rango de GM (10 %)" };
         }
         // Qué falta para que el informe esté completo. "": nada
         public static string FaltaMedir(Revision rv)

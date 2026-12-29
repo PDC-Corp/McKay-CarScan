@@ -172,6 +172,7 @@ namespace McKayCarScan
     {
         public string Nombre;
         public bool Completo;
+        public bool Continuo;      // se controla todo el tiempo mientras anda
     }
 
     public class EstadoMonitores
@@ -180,7 +181,8 @@ namespace McKayCarScan
         public int CantidadCodigos;
         public bool Diesel;
         public List<Monitor> Lista = new List<Monitor>();
-        public int Incompletos { get { int n = 0; foreach (var m in Lista) if (!m.Completo) n++; return n; } }
+        // Los de todo el tiempo no cuentan: tampoco los mira la inspección de California. En un Palio 2017 «Componentes» no figuró terminado en ninguna de las cinco lecturas
+        public int Incompletos { get { int n = 0; foreach (var m in Lista) if (!m.Completo && Array.IndexOf(Continuos, m.Nombre) < 0) n++; return n; } }
 
         static readonly string[] Continuos = { "Fallas de encendido", "Sistema de combustible", "Componentes" };
         static readonly string[] Nafta = { "Catalizador", "Catalizador calefaccionado", "Sistema de evaporación (EVAP)", "Aire secundario", "Aire acondicionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "EGR / VVT" };
@@ -207,7 +209,7 @@ namespace McKayCarScan
             e.CantidadCodigos = d[0] & 0x7F;
             e.Diesel = (d[1] & 0x08) != 0;
             for (int i = 0; i < 3; i++)
-                if ((d[1] & (1 << i)) != 0) e.Lista.Add(new Monitor { Nombre = Continuos[i], Completo = (d[1] & (1 << (i + 4))) == 0 });
+                if ((d[1] & (1 << i)) != 0) e.Lista.Add(new Monitor { Nombre = Continuos[i], Completo = (d[1] & (1 << (i + 4))) == 0, Continuo = true });
             var nombres = e.Diesel ? NombresDiesel : Nafta;
             for (int i = 0; i < 8; i++)
             {

@@ -48,22 +48,36 @@ namespace McKayCarScan
 
     public class JuicioKm
     {
-        // coincide · nocoincide (sospechoso) · revisar · nosesabe
+        // coincide · parecidos (hasta 3 % de diferencia: ni acusa ni confirma) · nocoincide (sospechoso) · revisar · nosesabe
         public string Resultado = "nosesabe";
         public string Nivel = "info";
         public string Titulo = "", Detalle = "", Certeza = "sindato", Porque = "";
         public double Referencia = double.NaN;      // contra qué se comparó
         public string DelTablero = "";              // "anotado", "leido" o "" (lo que se sabe salió de otra computadora)
+        public double Diferencia = double.NaN;      // con la que más se aleja, cuando coinciden o se parecen
+        public double Otro = double.NaN;            // lo que tiene guardado la que no coincide
         public bool EnMillas;                       // lo anotado parece estar en millas
         public string DeDonde = "";                 // "el tablero que anotaste", "el tablero"
+        // Abajo del número, en el cuadro de los km
+        public string Linea
+        {
+            get
+            {
+                var ci = new CultureInfo("es-AR"); string dif = Diferencia >= 1 ? Diferencia.ToString("N0", ci) + " km de diferencia" : "";
+                return Resultado == "coincide" ? "Coinciden" + (dif.Length > 0 && Diferencia <= Kilometros.Justo ? ", " + dif : "") : Resultado == "parecidos" ? dif : Resultado == "nocoincide" && !double.IsNaN(Otro) ? "No coinciden: hay " + Otro.ToString("N0", ci) : Corto;
+            }
+        }
         public List<string> Avisos = new List<string>();     // otras cosas que llaman la atención
-        public string Corto { get { return Resultado == "coincide" ? "Coinciden" : Resultado == "nocoincide" ? "No coinciden" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
+        public string Corto { get { return Resultado == "coincide" ? "Coinciden" : Resultado == "nocoincide" ? "No coinciden" : Resultado == "parecidos" ? "Parecidos" : Resultado == "revisar" ? "Para revisar" : "No se puede saber"; } }
     }
 
     public static class Kilometros
     {
         const double Milla = 1.609344;
+        // Desde cuánto se sospecha: cada computadora cuenta por su lado, y para no acusar a nadie de más se deja aire
         public static double Margen(double km) { return Math.Max(500, km * 0.03); }
+        // Hasta acá es el mismo número: la que guarda con menos detalle lo hace de a 26 km. Con más diferencia no se dice que coinciden
+        public const double Justo = 100;
         static CultureInfo ci = new CultureInfo("es-AR");
         static string N(double k) { return k.ToString("N0", ci) + " km"; }
 
@@ -122,12 +136,12 @@ namespace McKayCarScan
                 if (k == tablero && double.IsNaN(anotado)) { k.Contra = "igual"; continue; }      // es la referencia
                 if (k.EsDeAntes) { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "igual"; continue; }
                 if (!Igual(k.Km, r) && EsMilla(k.Km, r) && !k.Millas) { k.Dijo = k.Km; k.Km *= Milla; k.Millas = true; k.Nota = "Estaba en millas"; }
-                k.Contra = Igual(k.Km, r) ? "igual" : k.Km > r ? "mas" : "menos";
+                k.Contra = Igual(k.Km, r) ? (Math.Abs(k.Km - r) <= Justo ? "igual" : "casi") : k.Km > r ? "mas" : "menos";
                 // Si el mismo lugar dio dos números, vale el que más llama la atención
                 KmLeido otro;
                 if (!porLugar.TryGetValue(k.Lugar, out otro) || Orden(k.Contra) > Orden(otro.Contra)) porLugar[k.Lugar] = k;
             }
-            foreach (var k in lecturas) if (porLugar.ContainsKey(k.Lugar) && porLugar[k.Lugar] == k) (k.Contra == "igual" ? igual : k.Contra == "mas" ? mas : menos).Add(k);
+            foreach (var k in lecturas) if (porLugar.ContainsKey(k.Lugar) && porLugar[k.Lugar] == k) (k.Contra == "igual" || k.Contra == "casi" ? igual : k.Contra == "mas" ? mas : menos).Add(k);
 
             // 3. Cuentas que no pueden dar: el motor contó más km desde el último borrado que los que tiene el auto
             string imposible = "";
@@ -144,6 +158,7 @@ namespace McKayCarScan
                 // La misma computadora no cuenta dos veces: vale su contador y, si no, lo que más km tenga
                 mas.RemoveAll(delegate(KmLeido k) { return k.EsDeAntes && mas.Exists(delegate(KmLeido o) { return o != k && o.Computadora == k.Computadora && (!o.EsDeAntes || o.Km > k.Km || (o.Km == k.Km && o.Lugar == "ultimouso")); }); });
                 foreach (var k in mas) if (k.Km > max) { max = k.Km; peor = k; }
+                if (peor != null) j.Otro = max;
                 bool otroAuto = mas.Count == 1 && imposible.Length == 0 && ChasisDeOtro(rv, peor.Computadora);
                 // En Ford los frenos, la dirección y la carrocería pueden copiar el número del tablero: que coincidan no lo confirma
                 bool confirma = igual.Exists(delegate(KmLeido k) { return !DelTablero(k) && (rv.Familia != "ford" || k.Lugar == "motor" || k.Lugar == "caja"); });
@@ -170,10 +185,19 @@ namespace McKayCarScan
             else if (igual.Exists(delegate(KmLeido k) { return !DelTablero(k); }))
             {
                 igual.RemoveAll(DelTablero);      // el tablero no se confirma a sí mismo
+                var casi = igual.FindAll(delegate(KmLeido x) { return x.Contra == "casi"; }); string otras = "";
+                foreach (var x in casi) otras += (otras.Length > 0 ? "; " : "") + Articulo(x.Lugar) + (Uno(new List<KmLeido> { x }) ? " tiene " : " tienen ") + N(x.Km) + ", " + N(Math.Abs(x.Km - r)) + (x.Km > r ? " más" : " menos");
+                foreach (var x in igual) j.Diferencia = double.IsNaN(j.Diferencia) ? Math.Abs(x.Km - r) : Math.Max(j.Diferencia, Math.Abs(x.Km - r));
+                if (casi.Count == igual.Count)
+                    Poner(j, "parecidos", "info", "Los km se parecen, pero no son iguales", char.ToUpper(j.DeDonde[0]) + j.DeDonde.Substring(1) + (double.IsNaN(anotado) ? " es " : " son ") + N(r) + ", y " + otras + ". Puede ser que cada computadora cuente a su manera, o una pieza cambiada. No alcanza para decir que los tocaron, ni para confirmarlos.", igual.Count >= 2 ? "probable" : Certeza(rv, igual, menos), "Ninguna computadora tiene justo el número del tablero.");
+                else
+                {
+                igual.RemoveAll(casi.Contains);
                 string donde = Lista(igual);
-                Poner(j, "coincide", "ok", "Los km coinciden", char.ToUpper(donde[0]) + donde.Substring(1) + (Uno(igual) ? " dice" : " dicen") + " lo mismo que el tablero (" + N(r) + ")." + (menos.Count > 0 ? " " + Mayus(Lista(menos)) + (Uno(menos) ? " marca" : " marcan") + " menos: suele ser una pieza cambiada." : "") + " No prueba que nadie los haya tocado, pero es buena señal.",
+                Poner(j, "coincide", "ok", "Los km coinciden", char.ToUpper(donde[0]) + donde.Substring(1) + (Uno(igual) ? " dice" : " dicen") + " lo mismo que el tablero (" + N(r) + (Lejos(igual, r) >= 1 ? ", con hasta " + N(Lejos(igual, r)) + " de diferencia" : "") + ")." + (otras.Length > 0 ? " En cambio " + otras + ": puede contar a su manera, o ser una pieza cambiada." : "") + (menos.Count > 0 ? " " + Mayus(Lista(menos)) + (Uno(menos) ? " marca" : " marcan") + " menos: suele ser una pieza cambiada." : "") + " No prueba que nadie los haya tocado, pero es buena señal.",
                     igual.Count >= 2 ? "probable" : Certeza(rv, igual, menos), igual.Count >= 2 ? "Lo dicen " + igual.Count + " computadoras, además del tablero." : "Lo dice una sola computadora además del tablero." + (rv.Familia == "ford" && igual[0].Lugar != "motor" ? " En Ford algunas copian los km del tablero." : ""));
                 if (rv.Familia == "ford" && !igual.Exists(delegate(KmLeido k) { return k.Lugar == "motor" || k.Lugar == "caja"; })) j.Certeza = "dudoso";
+                }
             }
             else if (menos.Count > 0)
                 Poner(j, "revisar", "atencion", "Hay computadoras con menos km que el tablero", Mayus(Lista(menos)) + (Uno(menos) ? " tiene guardados " : " tienen guardados hasta ") + N(Max(menos)) + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ". Suele ser una pieza cambiada. No indica que hayan bajado los km, pero tampoco sirve para confirmarlos.", "dudoso", "Ninguna computadora coincide con el tablero.");
@@ -188,23 +212,8 @@ namespace McKayCarScan
                 j.Avisos.Add("Anotaste " + N(anotado) + ", pero " + DiceElTablero(tablero) + N(tablero.Km) + ". Fijate si lo escribiste bien.");
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) { j.Avisos.Add("La computadora " + Del(k.Lugar) + " dijo un número distinto cada vez: no se tuvo en cuenta."); break; }
 
-            // 4. Horas de motor contra km
-            double km = !double.IsNaN(r) ? r : Max(lecturas), horas = rv.HorasMotor;
-            if (!double.IsNaN(horas) && horas >= 100 && km > 1000)
-            {
-                double prom = km / horas;
-                if (prom < 8 && Peso(j) < 2) Poner(j, "revisar", "atencion", "Pocos km para tantas horas de motor", string.Format(ci, "El motor tiene {0:N0} horas de marcha y son {1}: daría un promedio de {2:N0} km/h, muy bajo. Puede ser un auto que estuvo mucho parado en marcha, o que tenga más km que los que muestra.", horas, N(km), prom), "dudoso", "Sale de una cuenta: km dividido por las horas de motor.");
-                else if (prom < 8) j.Avisos.Add(string.Format(ci, "El motor tiene {0:N0} horas de marcha: daría un promedio de {1:N0} km/h, muy bajo. Puede ser un auto que estuvo mucho parado en marcha, o que tenga más km que los que muestra.", horas, prom));
-                else if (prom > 110) j.Avisos.Add(string.Format(ci, "El motor cuenta solo {0:N0} horas de marcha, pocas para esos km. Puede que hayan cambiado la computadora del motor.", horas));
-            }
-
-            // 4b. Arranques del motor contra km
-            var arr = rv.JuicioArranques = Arranques.Juzgar(rv);
-            if (arr.Zona == "pocos")
-            {
-                if (Peso(j) < 2) Poner(j, "revisar", "atencion", "Muchos arranques para esos km", arr.Titulo + ". " + arr.Detalle, "dudoso", "Sale de una cuenta: km dividido por los arranques del motor.");
-                else j.Avisos.Add(arr.Titulo + ": son muchos para esos km.");
-            }
+            // 4. Arranques: la cuenta se muestra aparte y no opina. Las horas de motor, igual: cuánto es poco o mucho no lo dice nadie
+            rv.JuicioArranques = Arranques.Juzgar(rv);
 
             // 5. La misma patente o el mismo chasis, la vez anterior
             if (rv.KmAntes > 0 && !double.IsNaN(r) && r < rv.KmAntes - 10)
@@ -242,6 +251,7 @@ namespace McKayCarScan
             for (int i = 0; i < n.Count; i++) s += (i == 0 ? "" : i == n.Count - 1 ? " y " : ", ") + n[i];
             return s;
         }
+        static double Lejos(List<KmLeido> l, double r) { double m = 0; foreach (var k in l) m = Math.Max(m, Math.Abs(k.Km - r)); return m; }
         static double Max(List<KmLeido> l) { double m = double.NaN; foreach (var k in l) if (!k.Dudoso && !(k.Km <= m)) m = k.Km; return m; }
         static string Certeza(Revision rv, List<KmLeido> a, List<KmLeido> menos)
         {
@@ -284,7 +294,7 @@ namespace McKayCarScan
                 Poner(j, "revisar", "atencion", "Las computadoras no tienen los mismos km", "La que más tiene dice " + N(max) + " y la que menos, " + N(min) + ". El tablero tendría que marcar cerca de " + N(max) + ": si marca bastante menos, desconfiá.", "probable", "Lo dicen las computadoras del auto; falta compararlo con el tablero.");
                 return;
             }
-            foreach (var k in v) k.Contra = "igual";
+            foreach (var k in v) k.Contra = max - k.Km <= Justo ? "igual" : "casi";
             string raro = "";
             foreach (var k in l) if (k.EsDeAntes && !k.Dudoso && k.Km > max + Margen(max)) { k.Contra = "mas"; if (raro.Length == 0 && k.Certeza != "dudoso") raro = k.Lugar == "falla" ? FallaCon(k).TrimEnd(',') : "Los frenos anotaron " + N(k.Km) + " la última vez que se limpiaron solos"; }
             if (raro.Length == 0 && rv.KmDesdeBorrado > max + Margen(max) && rv.KmDesdeBorrado < 65535) raro = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de errores";
@@ -295,7 +305,8 @@ namespace McKayCarScan
                 Poner(j, "revisar", "atencion", "Hay algo que no cuadra en los km", raro + ", y " + Lista(v) + (Uno(v) ? " tiene" : " tienen") + " guardados " + N(max) + ". Puede ser una pieza cambiada o km tocados. Anotá los km del tablero para comparar.", "probable", "Sale de comparar datos que dio el auto; falta el tablero.");
                 return;
             }
-            Poner(j, "nosesabe", "info", "El auto tiene guardados " + N(max), "Lo " + (Uno(v) ? "dice " : "dicen ") + Lista(v) + ". Anotá los km del tablero para saber si coinciden.", v.Count > 1 ? "probable" : v[0].Certeza, "Falta anotar los km del tablero para comparar.");
+            if (max - min > Justo) Poner(j, "nosesabe", "info", "El auto tiene guardados entre " + N(min).Replace(" km", "") + " y " + N(max), "Las computadoras no tienen justo el mismo número: " + N(max - min) + " de diferencia entre la que más tiene y la que menos. Puede ser que cada una cuente a su manera, o una pieza cambiada. Anotá los km del tablero para comparar.", "probable", "Falta anotar los km del tablero para comparar.");
+            else Poner(j, "nosesabe", "info", "El auto tiene guardados " + N(max), "Lo " + (Uno(v) ? "dice " : "dicen ") + Lista(v) + ". Anotá los km del tablero para saber si coinciden.", v.Count > 1 ? "probable" : v[0].Certeza, "Falta anotar los km del tablero para comparar.");
         }
 
         static void SoloTablero(Revision rv, JuicioKm j, KmLeido tablero, double anotado)
@@ -304,7 +315,7 @@ namespace McKayCarScan
             if (tablero != null && tablero.Lugar == "tablero" && tablero.Ecu == "7C3:F1")
                 Poner(j, "nosesabe", "info", "Los km están guardados solo en el tablero", "El tablero tiene guardados " + N(tablero.Km) + (double.IsNaN(anotado) ? ". Eso solo no prueba" : Math.Abs(tablero.Km - anotado) <= 5 ? ", igual que lo que muestra. Que coincidan no prueba" : ", y anotaste " + N(anotado) + ". Eso no prueba") + " que sean los reales: es la misma computadora la que los guarda y la que los muestra. En este modelo no encontramos otra que los tenga.", "sindato", "Hacen falta por lo menos dos computadoras, y en este auto los km salen todos de una.");
             else if (tablero != null)
-                Poner(j, "nosesabe", "info", tablero.Lugar == "red" ? "El auto manda sus km: " + N(tablero.Km) : "Solo se leyeron los km del tablero", (tablero.Lugar == "red" ? "Es el número del tablero, que pasa solo por la red del auto: " : "El tablero dice ") + N(tablero.Km) + (double.IsNaN(anotado) ? "" : ", como anotaste") + ". " + (rv.KmSinLeer.Count > 0 ? "Los " + ListaLugares(rv.KmSinLeer) + " no llegaron bien" : "Ninguna otra computadora los informó") + ", así que no hay con qué compararlos.", "sindato", "Hacen falta por lo menos dos computadoras.");
+                Poner(j, "nosesabe", "info", tablero.Lugar == "red" ? "El auto manda sus km: " + N(tablero.Km) : "Solo se leyeron los km del tablero", (tablero.Lugar == "red" ? "Es el número del tablero, que pasa solo por la red del auto: " : "El tablero dice ") + N(tablero.Km) + (double.IsNaN(anotado) ? "" : Math.Abs(tablero.Km - anotado) <= Justo ? ", como anotaste" : ", y anotaste " + N(anotado)) + ". " + (rv.KmSinLeer.Count > 0 ? "Los " + ListaLugares(rv.KmSinLeer) + " no llegaron bien" : "Ninguna otra computadora los informó") + ", así que no hay con qué compararlos.", "sindato", "Hacen falta por lo menos dos computadoras.");
             else Nada(rv, j);
         }
 
