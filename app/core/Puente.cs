@@ -928,11 +928,11 @@ namespace McKayCarScan
                 if (EsAirbag(pide) && enMarcha != false) { R("D", pide, contesta, "no se le preguntó", d[2], "solo con el motor apagado"); continue; }
                 if (!Lista()) { if (lector.AdaptadorNoPuede) break; continue; }
                 Estado.Hechas++; string como = "22F190"; var ms = lector.Pedir(como, contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0;
-                if (!esta && Familia == "psa" && LectorModulos.EsKwp(pide))
+                if (ms.Count == 0 && Familia == "psa" && LectorModulos.EsKwp(pide))
                 {
-                    // En los Peugeot y Citroën de antes, estas hablan otro idioma: se prueba así, y si no, saludándola
-                    como = "2180"; ms = lector.Pedir(como, contesta); esta = ms.Count > 0 || elm.UltimaNegada; lector.MotorApagado = enMarcha == false;
-                    if (!esta && lector.Saludar()) { esta = true; solas.Add(pide); ms = lector.Pedir(como, contesta); }
+                    // En los Peugeot y Citroën de antes, estas hablan otro idioma: se prueba así, y si no, saludándola. Hay motores que dicen que no a todo hasta que se los saluda
+                    como = "2180"; ms = lector.Pedir(como, contesta); esta |= ms.Count > 0 || elm.UltimaNegada; lector.MotorApagado = enMarcha == false;
+                    if (ms.Count == 0 && lector.Saludar()) { esta = true; solas.Add(pide); ms = lector.Pedir(como, contesta); }
                 }
                 if (esta) { Esta(d[0], d[1], d[2]); vivas[pide] = como; }
                 R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", d[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), como.Length / 2) + (como == "2180" ? " · " + DePsa(como, ms[0].Datos) : "") + (solas.Contains(pide) ? " · contesta después de saludarla: «a " + pide + " sola»" : "") : esta ? Motivo(elm.UltimoMotivo) : "");
