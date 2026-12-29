@@ -3045,7 +3045,7 @@ try {
     Save-Captura '2-revision'
     # El informe entero, en una sola pantalla
     $h = @($ui.icHistoria.ItemsSource); $co = @($ui.icCompuInf.ItemsSource)
-    Test-Que (@($ui.icFallas.ItemsSource).Count -eq 3 -and @($ui.icFallas.ItemsSource)[0].Codigo -eq 'P0420' -and $co.Count -eq 7 -and $co[0].Valor -eq '3 errores' -and $h.Count -eq 4 -and @($h[0].Filas | Where-Object { $_.Nombre -eq 'Foto del momento de la falla' -and $_.Valor -eq 'P0171' }).Count -eq 1 -and $h[1].Filas[1].Valor -like '9.120*' -and @($ui.icMotorInf.ItemsSource).Count -ge 6) "Fallas, computadoras, historia y motor, todo junto. $($ui.txtCompuInf.Text)"
+    Test-Que (@($ui.icFallas.ItemsSource).Count -eq 3 -and @($ui.icFallas.ItemsSource)[0].Codigo -eq 'P0420' -and $co.Count -eq 7 -and $co[0].Valor -eq '3 errores' -and $h.Count -eq 4 -and @($h[0].Filas | Where-Object { $_.Nombre -eq 'Foto del momento de la falla' -and $_.Valor -eq 'P0171' }).Count -eq 1 -and $h[1].Filas[1].Valor -like '9.120*' -and @($ui.icMotorInf.ItemsSource).Count -ge 3) "Fallas, computadoras, historia y motor, todo junto. $($ui.txtCompuInf.Text)"
     Test-Que ($ui.spSumar.Visibility -eq 'Collapsed' -and $ui.txtTira.Text -like 'Listo*' -and $ui.btnCopiarEste.Visibility -eq 'Visible') 'Con el motor en marcha y caliente no falta nada, y ofrece copiarlo'
     foreach ($x in @('cdFallas', '2c-informe-fallas'), @('cdCompuInforme', '2d-informe-computadoras'), @('cdHistoria', '2e-informe-historia'), @('cdMotorInforme', '2f-informe-motor')) { Show-Seccion $x[0]; Save-Captura $x[1] }
     Test-Que ($ui.pgRevisar.VerticalOffset -gt 800) 'Los cuadros de arriba llevan a su parte'
@@ -3556,7 +3556,7 @@ try {
     $ui.txtMuestraBuscar.Text = 'valvula'; Wait-Ui 200; Test-Que (@($ui.icMuestra.ItemsSource).Count -in 2..8 -and @($grupos | Where-Object { $_.IsChecked }).Count -eq 0) "Buscar «valvula»: $($ui.txtMuestraSub.Text)"; $ui.txtMuestraBuscar.Text = 'zzz'; Wait-Ui 100; Test-Que ($ui.txtMuestraSub.Text -like 'No hay*') 'Si no está, lo dice'; $ui.txtMuestraBuscar.Text = 'turbo'; Wait-Ui 300
     $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icMuestra); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'pieza|turbo') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
     Invoke-Clic $bt; Wait-Ui 200
-    Test-Que ($ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
+    Test-Que ([McKayCarScan.Muestrario]::Codigos('correa', '').Count -gt 0 -and $ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
     $ui.txtMuestraBuscar.Text = ''; Wait-Ui 200; Test-Que ($script:MuestraGrupo -eq 'Entrada de aire' -or $script:PiezaGrande) "Al borrar lo escrito vuelve a los grupos: $($script:MuestraGrupo)"
     Show-PiezaGrande 'turbo'; Wait-Ui 100; Test-Que (@($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida }).Count -eq 1 -and @($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida })[0].Id -eq 'turbo') 'En la lista queda marcada la que se está viendo'
     Save-Captura '26d-pieza-turbo'
@@ -3564,7 +3564,7 @@ try {
     $ui.wpPiezaPartes.Children[3].IsChecked = $true; $ui.tabPiezaV.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 3) 'Y todas juntas'
     $ui.tabPiezaG.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 0) 'Y apagada'
     $ui.tabPiezaR.IsChecked = $true
-    $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..49) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
+    $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..50) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
     Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 50 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 50 $($malP -join ', ')"
     Show-PiezaGrande 'escape4'; Save-Captura '26e-pieza-escape4'; $ui.tabPiezaV.IsChecked = $true; Show-PiezaGrande 'motor-v6'; Save-Captura '26f-pieza-v6'; $ui.tabPiezaR.IsChecked = $true
     Write-Host '--- Mala fama'

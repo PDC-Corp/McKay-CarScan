@@ -335,9 +335,9 @@ namespace McKayCarScan
             if (rv.EsVirtual) sb.Append(rv.EsRegistro ? "LECTURA GUARDADA\n" : "PRUEBA: AUTO VIRTUAL\n");
             sb.Append(Titulo(rv)).Append(rv.Patente.Length > 0 ? " - " + rv.Patente : "").Append('\n');
             sb.Append("Resultado: ").Append(rv.ResultadoTexto).Append('\n');
-            sb.Append("Km: ").Append(double.IsNaN(rv.Km.Referencia) ? (rv.NoSeSabiaQueEra ? "falta preguntarle" : "no los informa") : rv.Km.Referencia.ToString("N0", ci) + " (" + rv.Km.Corto.ToLowerInvariant() + ")").Append('\n');
+            sb.Append("Km: ").Append(double.IsNaN(rv.Km.Referencia) ? (rv.NoSeSabiaQueEra ? "falta preguntarle" : "no los informa") : rv.Km.Referencia.ToString("N0", ci) + " (" + (rv.Km.Resultado == "nosesabe" ? Cuadros(rv)[0][4].ToLowerInvariant() : rv.Km.Linea.Length > 0 ? rv.Km.Linea.Substring(0, 1).ToLowerInvariant() + rv.Km.Linea.Substring(1) : rv.Km.Corto.ToLowerInvariant()) + ")").Append('\n');
             var j = rv.Juntos();
-            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "Fallas: no se pudieron leer" : "Fallas: ninguna");
+            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "Fallas: no se pudieron leer" : "Fallas: ninguna" + (rv.BorradoHace.Length > 0 ? ", pero las borraron " + rv.BorradoHace : ""));
             else
             {
                 sb.Append("Fallas:");
