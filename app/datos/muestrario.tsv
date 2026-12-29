@@ -7,7 +7,8 @@ Motores	motor-l5-diesel	5 cilindros, diésel	Como el 3.2 de la Ranger.
 Motores	motor-l6	6 cilindros en línea, nafta	Como los de algunos BMW.
 Motores	motor-v6	6 cilindros en V, nafta	Dos filas de tres cilindros. El número de cada uno cambia según la marca.
 Motores	motor-v6-diesel	6 cilindros en V, diésel	Como el de la Amarok V6. El número de cada cilindro cambia según la marca.
-Adentro del motor	distribucion	Distribución	Coordina las válvulas con los pistones, con una correa o una cadena.
+Adentro del motor	distribucion	Distribución con cadena	Coordina las válvulas con los pistones. En otros motores lo hace una correa.
+Adentro del motor	correa	Distribución con correa	Hace lo mismo que la cadena, pero es de goma: hay que cambiarla cada tanto.
 Adentro del motor	aceite	Aceite del motor	Lubrica las partes que se mueven. Sin presión de aceite, el motor se arruina.
 Adentro del motor	refrigeracion	Refrigeración	Mantiene el motor a la temperatura justa.
 Adentro del motor	detonacion	Sensor de detonación	Escucha si el motor pistonea, para corregirlo.

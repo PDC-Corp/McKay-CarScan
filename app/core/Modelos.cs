@@ -15,7 +15,7 @@ namespace McKayCarScan
     {
         public string Marca, Modelo, Anios, Nombre, Combustible, Disposicion, Carroceria;
         public int Cilindros;
-        public bool Turbo;
+        public bool Turbo, Incierto;      // Incierto: la fuente no lo dice claro, falta confirmarlo
         public string Texto { get { return string.Format("{0} {1} · {2} cilindros{3}{4}", Nombre, Combustible == "diesel" ? "diésel" : "nafta", Cilindros, Disposicion == "V" ? " en V" : Disposicion == "boxer" ? " bóxer" : " en línea", Turbo ? " · turbo" : ""); } }
     }
 
@@ -80,7 +80,7 @@ namespace McKayCarScan
                     var p = l.Split('\t');
                     if (p.Length < 9 || l.StartsWith("#")) continue;
                     int c; int.TryParse(p[5], out c);
-                    motores.Add(new MotorModelo { Marca = p[0], Modelo = p[1], Anios = p[2], Nombre = p[3], Combustible = p[4], Cilindros = c, Disposicion = p[6], Turbo = p[7] == "si", Carroceria = p[8] });
+                    motores.Add(new MotorModelo { Marca = p[0], Modelo = p[1], Anios = p[2], Nombre = p[3], Combustible = p[4], Cilindros = c, Disposicion = p[6], Turbo = p[7] == "si", Carroceria = p[8], Incierto = p.Length > 9 && p[9].StartsWith("INCIERTO", StringComparison.Ordinal) });
                 }
             foreach (var p in patrones) SumarSinMotores(p.Marca, p.Modelo, p.Carroceria);
             f = Path.Combine(carpeta, "cual-es.tsv");
@@ -125,6 +125,9 @@ namespace McKayCarScan
             foreach (var m in motores) if (string.Equals(m.Marca, marca, StringComparison.OrdinalIgnoreCase) && string.Equals(m.Modelo, modelo, StringComparison.OrdinalIgnoreCase)) r.Add(m);
             return r;
         }
+
+        // Un motor de la lista que falta confirmar. texto: como lo muestra la app
+        public static bool SinConfirmar(string marca, string modelo, string texto) { return MotoresDe(marca, modelo).Exists(delegate(MotorModelo m) { return m.Incierto && m.Texto == texto; }); }
 
         public static bool AnioEn(string anios, int anio)
         {

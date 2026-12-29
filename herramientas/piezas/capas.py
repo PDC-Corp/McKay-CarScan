@@ -14,6 +14,7 @@ P['escape1']=('piezas2.py','escape1',['s11','c1'],{}); P['escape2']=('piezas.py'
 P['escapey']=('piezas2.py','escapeY',['s11','s21','c1','s12'],{}); P['escape4']=('piezas2.py','escape4',['s11','c1','s12','s21','c2','s22'],{})
 for a in 'sonda catalizador'.split(): P[a]=('piezas2.py',a,['todo'],{})
 for a,b in (('caja','cajag'),('airbag','airbag'),('direccion','direccion'),('tablero','tablero')): P[a]=('piezas2.py',b,['todo'],{})
+P['correa']=('piezas3.py','correa',['correa'],{})
 P['freno']=('piezas.py','freno',['todo'],{}); P['bateria']=('piezas.py','bateria',['todo'],{})
 P['tanque']=('piezas2.py','tanque',['vapores','bomba','nivel'],{}); P['red']=('piezas2.py','red',['computadora','cable'],{})
 for a in 'inyector bombaalta precalentador detonacion pedal abs ecu encendido alternador arranque'.split(): P[a]=('piezas3.py',a,['todo'],{})
@@ -93,7 +94,7 @@ def recorte(base,o,f):
     c=np.where(a[...,None]>0,(t-b*(1-a[...,None]))/np.maximum(a[...,None],.02),0); im=np.dstack([np.clip(c,0,1),a]); im=(im*255+.5).astype(np.uint8); im[im[...,3]==0]=0; guardar(f,im); return x0,y0,x1-x0,y1-y0
 def hacer(pieza,sal,tmp):
     t0=time.time(); partes=P[pieza][2]; gris=P[pieza][3].get('EST','3'*len(partes)); fb='%s/%s.png'%(tmp,pieza); sl=()
-    if len(partes)>1: g0,_=pintar(pieza,gris,fb,None,(),True); g1,_=pintar(pieza,'1'*len(partes),fb,None,(),True); sl=[i for i,(a,b) in enumerate(zip(g0,g1)) if a!=b]
+    if len(partes)>1 or pieza=='correa': g0,_=pintar(pieza,gris,fb,None,(),True); g1,_=pintar(pieza,'1'*len(partes),fb,None,(),True); sl=[i for i,(a,b) in enumerate(zip(g0,g1)) if a!=b]
     antes,_=pintar(pieza,gris,fb,None,sl)
     B=np.clip(armar(fb),0,1); q=(B*255+.5).astype(np.uint8); cv2.imwrite('%s/%s.jpg'%(sal,pieza),q,[cv2.IMWRITE_JPEG_QUALITY,90]); B8=q.astype(np.float32)/255; L=[]
     for i,p in enumerate(partes):

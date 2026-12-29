@@ -717,7 +717,6 @@
                 <StackPanel x:Name="cdArranques" Margin="0,20,0,0" MaxWidth="860" HorizontalAlignment="Left" Visibility="Collapsed">
                   <TextBlock x:Name="txtArrTitulo" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
                   <TextBlock x:Name="txtArrDetalle" TextWrapping="Wrap" Foreground="{{INK2}}" Margin="0,3,0,0"/>
-                  <ContentControl x:Name="ccArranques" Focusable="False" Margin="0,14,0,0"/>
                   <Button x:Name="btnArrFicha" Style="{StaticResource LinkFicha}" Content="Arranques: ¿de dónde sale?" Tag="arranque:contador" HorizontalAlignment="Left" Margin="-6,6,0,0"/>
                 </StackPanel>
               </StackPanel>
@@ -781,10 +780,10 @@
             <ContentControl x:Name="cdFicha" Style="{StaticResource Card}" Margin="0,20,0,0">
               <StackPanel>
                 <TextBlock Text="Datos del auto" Style="{StaticResource H2}"/>
-                <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="Lo que el auto dice de sí mismo."/>
+                <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="Abajo de cada uno dice de dónde sale."/>
                 <ItemsControl x:Name="icFicha" Focusable="False" Margin="0,14,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="200" Aire="24" AireV="12" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Nombre}" Foreground="{{MUTE}}" FontSize="14"/><TextBlock Text="{Binding Valor}" TextWrapping="Wrap" FontSize="15" FontWeight="Medium" Margin="0,1,0,0"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+                  <ItemsControl.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Nombre}" Foreground="{{MUTE}}" FontSize="14"/><TextBlock Text="{Binding Valor}" TextWrapping="Wrap" FontSize="15" FontWeight="Medium" Margin="0,1,0,0"/><TextBlock Text="{Binding De}" Visibility="{Binding VerDe}" Foreground="{{SOFT}}" FontSize="13" TextWrapping="Wrap" Margin="0,1,0,0"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
             </ContentControl>
@@ -1291,7 +1290,7 @@
             <c:Cabecera Minimo="300">
               <StackPanel>
                 <TextBlock x:Name="txtVivoTitulo" Text="Datos en vivo" Style="{StaticResource H1}"/>
-                <TextBlock Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap" Text="Lo que mide el motor ahora. La franja verde es lo normal."/>
+                <TextBlock Foreground="{{INK2}}" FontSize="15" Margin="0,5,0,0" TextWrapping="Wrap" Text="Lo que mide el motor ahora. Si un fabricante publicó un rango, se ve atrás de la línea."/>
               </StackPanel>
               <WrapPanel x:Name="wpVivoBotones" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="-8,2,0,0">
                 <Button x:Name="btnBateria" Style="{StaticResource BtnG}" Margin="8,0,0,8" ToolTip="Mide cuánto cae la tensión cuando le das arranque">

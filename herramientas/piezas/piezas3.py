@@ -188,8 +188,8 @@ elif que=='encendido':
     c_=bpy.data.curves.new('ch','CURVE'); c_.dimensions='3D'; c_.bevel_depth=.011; s=c_.splines.new('POLY'); s.points.add(4)
     for q,v in zip(s.points,((2.62,0,.01),(2.645,.01,.035),(2.665,-.01,-.02),(2.69,.01,.02),(2.71,0,0))): q.co=(*v,1)
     o=bpy.data.objects.new('ch',c_); col.objects.link(o); c_.materials.append(ch); cenv,cam=(0,0,.1),(-66,22)
-elif que=='distribucion':
-    ks,kc,kl_,kg_=est; yl,zl=.78,1.15; xf=-1.55; FA=ALM; RO=ALM if ks in(0,3) else tk(ks,(.5,.52,.55),.7,.8,.35)
+elif que in ('distribucion','correa'):      # la misma distribución, con cadena o con correa dentada
+    CO=que=='correa'; ks,kc,kl_,kg_=(3,est[0],3,3) if CO else est; yl,zl=.78,1.15; xf=-1.55; FA=ALM; RO=ALM if ks in(0,3) else tk(ks,(.5,.52,.55),.7,.8,.35)
     for s in (-1,1):
         cilx(.12,xf,2.6,'leva',ALM,s*yl,zl)
         for i in range(4):
@@ -207,12 +207,23 @@ elif que=='distribucion':
     P=arco(-yl,zl,.66,-98,0)+arco(yl,zl,.66,0,98)+arco(0,-1.55,.35,98,262); Q=P+[P[0]]; T_=[0]
     for u,v in zip(Q,Q[1:]): T_.append(T_[-1]+math.dist(u,v))
     e1,e2=(ACE,FOR) if kc in(0,3) else (tk(kc,(.5,.53,.57),.9,.8,.3),tk(kc,(.3,.3,.32),.5,.8,.4)); n_=2*int(T_[-1]/.22)
+    if CO:
+        GO=mat('goma',(.075,.08,.088),0,.55,coat=.15) if kc in(0,3) else tk(kc,(.22,.22,.23),.9,.2,.5); LO=mat('lomo',(.17,.18,.19),0,.6) if kc in(0,3) else GO; R_=[]
+        for i in range(len(P)):
+            u,v=P[i-1],P[(i+1)%len(P)]; dy,dz=v[0]-u[0],v[1]-u[1]; l_=math.hypot(dy,dz); ny,nz=-dz/l_,dy/l_; y,z=P[i]; R_.append([Vector((xf+.27+x,y+ny*o_,z+nz*o_)) for x,o_ in ((-.19,-.012),(.19,-.012),(.19,.052),(-.19,.052))])
+        malla(R_+[R_[0]],'correa',GO,0,True,False); n_=2*int(T_[-1]/.13)
     for j in range(n_):
         d=T_[-1]*j/n_; h=max(i for i in range(len(P)) if T_[i]<=d+1e-9); u,v=Q[h],Q[h+1]; f=(d-T_[h])/max(1e-6,T_[h+1]-T_[h]); y=u[0]+(v[0]-u[0])*f; z=u[1]+(v[1]-u[1])*f; an=math.atan2(v[0]-u[0],v[1]-u[1]); M=Tr((xf+.27,y,z))@Rx(-math.degrees(an))
+        if CO:
+            if j%2==0: prisma([(.008,-.036),(.058,-.022),(.058,.022),(.008,.036)],-.185,.185,'diente',GO,M,.006,1)
+            else: prisma([(-.056,-.012),(-.050,-.012),(-.050,.012),(-.056,.012)],-.13,.13,'marca',LO,M,0,1)
+            continue
         for s in ((-.075,.075) if j%2 else (-.045,.045)): prisma([(-.045,-.085),(.045,-.085),(.045,.085),(-.045,.085)],s-.012,s+.012,'esl',e1 if j%2 else e2,M,.004,1)
         cilx(.035,-.09,.09,'rod',ACE,0,.055,M,14,bis=0)
     GU=mat('gui',(.10,.11,.125),0,.4,coat=.3)
-    for s in (-1,1):
+    if CO:      # en vez de las guías de la cadena, el rodillo que la tensa
+        cilx(.27,xf+.07,xf+.47,'tensor',ALM,-1.19,-.39); cilx(.10,xf+.02,xf+.52,'eje',ACE,-1.19,-.39)
+    for s in (() if CO else (-1,1)):
         p0,p1=(s*1.30,.75),(s*.52,-1.25); W_=[]
         for i in range(13): t=i/12; y=p0[0]+(p1[0]-p0[0])*t; z=p0[1]+(p1[1]-p0[1])*t; W_.append((y,z))
         prisma([(y+s*.06,z) for y,z in W_]+[(y+s*(.16+.05*math.sin(math.pi*i/12)),z) for i,(y,z) in reversed(list(enumerate(W_)))],xf+.17,xf+.37,'guia',GU,None,.01)

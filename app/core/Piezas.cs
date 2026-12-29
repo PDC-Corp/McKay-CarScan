@@ -196,7 +196,7 @@ namespace McKayCarScan
         {
             {"motor","Motor"},{"escape","Escape"},{"sonda","Sonda lambda"},{"catalizador","Catalizador"},{"dpf","Filtro de partículas"},{"scr","Escape con urea (diésel)"},{"egr","Válvula EGR"},
             {"admision","Entrada de aire"},{"turbo","Turbo"},{"inyeccion","Inyección"},{"inyector","Inyector"},{"bombaalta","Regulador y bomba de alta presión"},{"encendido","Bobina y bujía"},{"precalentador","Bujías de precalentamiento"},
-            {"detonacion","Sensor de detonación"},{"distribucion","Distribución"},{"refrigeracion","Refrigeración"},{"aceite","Aceite del motor"},{"tanque","Tanque de combustible"},{"airesec","Aire secundario"},
+            {"detonacion","Sensor de detonación"},{"distribucion","Distribución"},{"correa","Correa de distribución"},{"refrigeracion","Refrigeración"},{"aceite","Aceite del motor"},{"tanque","Tanque de combustible"},{"airesec","Aire secundario"},
             {"bateria","Batería"},{"alternador","Alternador"},{"arranque","Arranque"},{"hibrido","Parte eléctrica del híbrido"},{"caja","Caja"},{"abs","Módulo del ABS"},{"freno","Sensor de rueda (ABS)"},
             {"direccion","Dirección asistida"},{"airbag","Airbag del conductor"},{"puerta","Puerta"},{"aire","Aire acondicionado"},{"red","Comunicación entre computadoras"},{"ecu","Computadora del motor"},{"pedal","Pedal del acelerador"},{"tablero","Km del tablero"}
         };
@@ -207,7 +207,7 @@ namespace McKayCarScan
         {
             {"egr","valvula:Válvula|enfriador:Enfriador"},{"turbo","turbo:Turbo|valvula:Control de presión|sensor:Sensor de presión"},
             {"admision","caudal:Medidor de aire (MAF)|temperatura:Sensor de temperatura del aire|mariposa:Mariposa|presion:Sensor de presión (MAP)|multiple:Múltiple"},
-            {"distribucion","variador:Variador de levas|cadena:Cadena o correa|levas:Sensor de levas|ciguenal:Sensor del cigüeñal"},
+            {"distribucion","variador:Variador de levas|cadena:Cadena o correa|levas:Sensor de levas|ciguenal:Sensor del cigüeñal"},{"correa","correa:Correa"},
             {"refrigeracion","agua:Agua del motor|sensor:Sensor de temperatura|termostato:Termostato|ventilador:Electroventilador"},
             {"aceite","aceite:Aceite|bomba:Bomba|sensor:Sensor"},{"tanque","vapores:Vapores (EVAP)|bomba:Bomba de combustible|nivel:Medidor de nivel"},
             {"airesec","bomba:Bomba|valvula:Válvula"},{"aire","compresor:Compresor|sensor:Sensor de presión"},{"dpf","filtro:Filtro|sensor:Sensor de presión"},
