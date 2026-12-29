@@ -2491,7 +2491,7 @@ function Set-ModoAutos([bool]$Copiar) {
 function Open-CopiarYa([string]$Id) { Show-Pagina 'navCopiar'; Open-Copiar $Id }
 foreach ($x in 'btnCopiarEste', 'btnCopiarConectado') { $ui[$x].Add_Click({ if (-not $script:Tarea) { Save-Datos $false; Open-CopiarYa '' } }) }
 function Show-AvisoVi([string]$Texto, [bool]$Bien = $true) { Set-Texto $ui.txtViAviso $Texto; $ui.txtViAviso.Foreground = New-Pincel $(if ($Bien) { $Pal.OK } else { $Pal.WARN }) }
-function Get-KmTexto([string]$Km) { $n = $Km -replace '\D', ''; if ($n) { "$(([long]$n).ToString('N0', $Es)) km" } else { '' } }
+function Get-KmTexto([string]$Km) { $n = $Km -replace '\D', ''; if ($n -and $n.Length -le 9) { "$(([long]$n).ToString('N0', $Es)) km" } else { '' } }      # un número imposible, mal tipeado, no se muestra
 function ConvertTo-CompuVi($c) {
     $sin = $c.Estado -eq 'nollega'
     [pscustomobject]@{ Nombre = $c.Nombre; Estado = "  $($c.Titulo)"; Tinta = $TintaCopia[$c.Estado]; Pct = $(if ($sin) { '' } else { "$([McKayCarScan.AutosCopiados]::Entero($c.Porcentaje)) %" }); Copiada = $c.ParteCopiada; Callada = $(if ($c.Estado -eq 'callada' -and $c.ParteCallada -lt 0.03) { 0.03 } else { $c.ParteCallada }); Detalle = $c.Detalle; VerDetalle = $(if ($c.Detalle) { 'Visible' } else { 'Collapsed' }) }
@@ -3954,6 +3954,7 @@ try {
         else { $a = New-Object System.Windows.Input.KeyEventArgs([System.Windows.Input.Keyboard]::PrimaryDevice, [System.Windows.PresentationSource]::FromVisual($Win), 0, [System.Windows.Input.Key]::Space); $a.RoutedEvent = [System.Windows.UIElement]::PreviewKeyDownEvent; $Win.RaiseEvent($a) }
         Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1) "Se saltea con: $q"
     }
+    Test-Que ((Get-KmTexto ('9' * 60)) -eq '' -and (Get-KmTexto '120.926') -eq '120.926 km' -and (Get-KmTexto 'no sé') -eq '') 'Un número de km imposible no rompe la pantalla de las copias'
     $tenia = Test-Path $SinEntrada; $ui.chkEntrada.IsChecked = $false; Invoke-Clic $ui.chkEntrada; Test-Que (Test-Path $SinEntrada) 'En Ajustes se puede sacar la entrada'
     $ui.chkEntrada.IsChecked = $true; Invoke-Clic $ui.chkEntrada; Test-Que (-not (Test-Path $SinEntrada)) 'Y volver a ponerla'; if ($tenia) { [IO.File]::WriteAllText($SinEntrada, '') }
     if ($env:CARSCAN_ROMPER) { . $env:CARSCAN_ROMPER }
