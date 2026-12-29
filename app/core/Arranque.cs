@@ -47,7 +47,7 @@ namespace McKayCarScan
                 return j;
             }
             string v = rv.Arranques.ToString("N0", ci), nota = " Este contador no debería borrarse junto con los errores, pero vuelve a cero si reprograman la computadora y, en algunos autos, al desconectar la batería.";
-            j.Titulo = "El motor arrancó " + v + (rv.Arranques == 1 ? " vez" : " veces"); j.Certeza = "probable"; j.Porque = "Lo contó la computadora del motor y lo dijo dos veces igual.";
+            j.Titulo = "El motor arrancó " + v + (rv.Arranques == 1 ? " vez" : " veces"); j.Certeza = "probable"; j.Porque = rv.ArranquesDe == "psa" ? "Lo contó la computadora del motor, en el idioma de la marca, y lo dijo dos veces igual." : "Lo contó la computadora del motor y lo dijo dos veces igual.";
             // Desde el último borrado arrancó más veces que en toda la vida: el contador volvió a empezar
             if (rv.ArranquesDesdeBorrado > rv.Arranques && rv.ArranquesDesdeBorrado <= 255) { j.Zona = "muchos"; j.Certeza = "dudoso"; j.Porque = "Los contadores del motor no coinciden entre sí."; j.Detalle = "Son menos que los que cuenta desde el último borrado de errores (" + rv.ArranquesDesdeBorrado.ToString("N0", ci) + "): ese contador volvió a empezar y no sirve para comparar con los km."; return j; }
             double km = rv.Km.Referencia;

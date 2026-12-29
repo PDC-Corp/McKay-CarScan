@@ -364,7 +364,8 @@ namespace McKayCarScan
                 // Tres al hilo sin una palabra: no está, o habla de otra forma
                 if (i == 2 && !hablo) break;
             }
-            if (!hablo && familia == "psa" && LectorModulos.EsKwp(a.Pide) && LeerUnaKwp(p, a, lector)) return;
+            // También si a la forma nueva dijo que no: el motor de un C3 hablaba solo la de la marca
+            if ((!hablo || (datos == 0 && p.Falto.Count == 0)) && familia == "psa" && LectorModulos.EsKwp(a.Pide) && LeerUnaKwp(p, a, lector)) return;
             foreach (var pedido in new[] { "1902FF", "19020D" })
             {
                 foreach (var m in Preguntar(p, pedido, "sus errores", false, lector, a.Contesta))
@@ -400,12 +401,17 @@ namespace McKayCarScan
         bool LeerUnaKwp(ParteLeida p, AQuien a, LectorModulos lector)
         {
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("2180")) return false;
-            bool hablo = false; int errores = -1;
+            bool hablo = false, dijoNo = false; int errores = -1;
             for (int vuelta = 0; vuelta < 2 && !hablo; vuelta++)
             {
-                if (vuelta == 1 && !((rep == null || rep.Tiene("81")) && lector.Saludar()) && !elm.UltimaNegada) return false;
-                foreach (var pedido in new[] { "2180", "21FE" }) { hablo |= Preguntar(p, pedido, "su identificación " + pedido.Substring(2), false, lector, a.Contesta).Count > 0 || elm.UltimaNegada; if (!hablo) break; }
+                if (vuelta == 1 && !((rep == null || rep.Tiene("81")) && lector.Saludar()) && !elm.UltimaNegada) { if (dijoNo) break; return false; }
+                foreach (var pedido in new[] { "2180", "21FE" })
+                {
+                    bool dio = Preguntar(p, pedido, "su identificación " + pedido.Substring(2), false, lector, a.Contesta).Count > 0; dijoNo |= elm.UltimaNegada;
+                    hablo |= dio || (vuelta == 1 && elm.UltimaNegada); if (!hablo) break;      // un «no» antes del saludo no cuenta: hay computadoras que recién contestan después
+                }
             }
+            hablo |= dijoNo;
             if (!hablo) return false;
             foreach (var m in Preguntar(p, "17FF00", "sus errores", false, lector, a.Contesta)) { var l = LectorModulos.ErroresKwp(m.Datos); if (l != null) errores = l.Count; }
             var mas = new List<string>(); if (errores > 0) { mas.Add("2187"); for (int i = 1; i <= Math.Min(errores, 4); i++) mas.Add("2187" + i.ToString("X2")); }
@@ -518,8 +524,8 @@ namespace McKayCarScan
             {
                 r("Fecha: " + rv.Fecha.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + (rv.EsSimulado ? " · AUTO VIRTUAL, datos simulados" : ""));
                 r("Auto: " + (rv.Auto.Reconocido ? rv.Auto.Titulo : (rv.Marca + " " + rv.AnioModelo).Trim() + " (modelo sin reconocer)"));
-                r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinEscrito ? " (lo escribió la persona: el auto no lo dio)" : "") + (rv.VinDudoso ? " (dudoso)" : ""));
-                r("Modelo y motor: " + (rv.Auto.Reconocido ? rv.Auto.Marca + " " + rv.Auto.Modelo + " (" + (rv.Auto.Como == "elegido por vos" ? "lo confirmó la persona" : rv.Auto.Como == "por el VIN" ? "por el chasis" : "por el chasis, sin confirmar") + ")" : "sin confirmar") + " · motor: " + (rv.Auto.Motor.Length > 0 ? rv.Auto.Motor : rv.Auto.MotoresPosibles.Count > 0 ? "sin confirmar, puede ser " + string.Join(" / ", rv.Auto.MotoresPosibles.ToArray()) : "sin confirmar"));
+                r("Chasis: " + (rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : rv.Vin.Length > 0 ? "llegó incompleto" : "no llegó") + (rv.VinEscrito ? " (lo escribió la persona: el auto no lo dio)" : "") + (rv.VinDudoso ? " (dudoso)" : "") + (rv.VinDe.Length > 0 ? " (salió de " + rv.VinDe + ")" : ""));
+                r("Modelo y motor: " + (rv.Auto.Reconocido ? rv.Auto.Marca + " " + rv.Auto.Modelo + " (" + (rv.Auto.Como == "elegido por vos" ? "lo confirmó la persona" : rv.Auto.Como == "por el VIN" ? "por el chasis" : rv.Auto.Como.StartsWith("por el programa", StringComparison.Ordinal) ? "por el programa del motor, sin confirmar" : rv.Auto.Como.StartsWith("por sus comp", StringComparison.Ordinal) ? "por el número de pieza de sus computadoras, sin confirmar" : "por el chasis, sin confirmar") + ")" : "sin confirmar") + " · motor: " + (rv.Auto.Motor.Length > 0 ? rv.Auto.Motor + (rv.Auto.MotorComo.Length > 0 ? " (" + rv.Auto.MotorComo + ")" : "") : rv.Auto.MotoresPosibles.Count > 0 ? "sin confirmar, puede ser " + string.Join(" / ", rv.Auto.MotoresPosibles.ToArray()) : "sin confirmar"));
                 r("Usa (lo dice la persona): " + (rv.Usa.Length > 0 ? rv.Usa : "no lo dijo"));
                 r("Km del tablero (los anota la persona): " + (rv.KmTablero.Length > 0 ? rv.KmTablero : "no los anotó"));
                 r("Motor al leer: " + rv.MotorAlLeer);
@@ -534,11 +540,13 @@ namespace McKayCarScan
                 if (rv.KmSinLeer.Count > 0) r("Km que no llegaron: " + string.Join(", ", rv.KmSinLeer.ToArray()));
                 foreach (var x in rv.Juntos()) r("Error " + x.Codigo + " · " + x.DondeTexto + " · " + x.ComoTexto + " · " + x.Titulo);
                 foreach (var m in rv.Modulos) r("Computadora " + m.Nombre + ": " + m.Estado + " · " + m.Detalle);
+                if (rv.MotorPropio != null) r("Motor, en el idioma de la marca: " + rv.MotorPropio.Estado + " · " + rv.MotorPropio.Errores.Count + " en su lista propia" + (rv.MotorPropio.Pieza != null ? " · " + rv.MotorPropio.Pieza.Computadora : "") + (rv.CajaManual ? " · caja manual" : ""));
                 if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle);
                 if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
                 foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
                 if (rv.JuicioArranques.Titulo.Length > 0) r("Arranques: " + rv.JuicioArranques.Titulo);
             }
+            if (rv != null && rv.Corriente != DateTime.MinValue) r("Con corriente, sin cortes, desde (a probar): " + rv.Corriente.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
             if (c != null)
             {
                 r("LECTURA COMPLETA: " + c.Titulo + (c.Corte.Length > 0 ? " · " + c.Corte : "") + " · " + c.Bien + " de " + c.Pedidos + " pedidos bien · " + c.Danadas + " respuestas dañadas · el adaptador se reinició " + c.Reinicios + " veces");

@@ -99,7 +99,8 @@ namespace McKayCarScan
         static bool EsDe(Campana c, AutoReconocido a) { return Igual(a.Marca, c.Marca) && Array.Exists(c.Modelos, delegate(string m) { return Igual(m, a.Modelo); }); }
         static bool NoEsSeguro(AutoReconocido a) { return a.Como.IndexOf("probable", StringComparison.OrdinalIgnoreCase) >= 0; }
         static int AnioDe(Revision rv) { int n; return int.TryParse(rv.AnioModelo, out n) ? n : 0; }
-        static string Junta(List<string> l) { return l.Count == 0 ? "" : "Solo si " + (l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]) + "."; }
+        static string Junta(List<string> l) { return l.Count == 0 ? "" : "Le toca solo si " + Unir(l) + "."; }
+        static string Unir(List<string> l) { return (l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]); }
 
         public static List<AvisoModelo> DeCampanas(Revision rv)
         {
@@ -155,8 +156,10 @@ namespace McKayCarScan
                 var si = new List<string>();
                 if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
                 if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= Catalogo.UltimoAnio ? " en adelante" : ""));
-                if (!seguro) si.Add(x.Falla.SoloSi.Length > 0 ? x.Falla.SoloSi.TrimEnd('.') : "es: " + x.Version.Replace(", todos", ""));
-                r.Add(new AvisoModelo { Tipo = "fama", Id = x.Id, Titulo = x.Corta, Texto = x.Falla.Falla, Condicion = Junta(si), Porque = x.Falla.Mirar, Quien = x.Falla.Quien + ".", Boton = "Ver qué mirar", Ir = x.Etiqueta, Orden = si.Count == 0 ? 0 : 1 });
+                // «Solo si es el 1.4 turbo» no decía si ese es el que falla o el que conviene: ahora dice de cuál es el problema
+                string de = seguro ? "" : "El problema es de: " + (x.Falla.De.Length > 0 ? x.Falla.De : x.Version.Replace(", todos", "")) + ". Falta saber si este es ese.";
+                string cond = (de + (si.Count > 0 ? " Fijate si " + Unir(si) + "." : "")).Trim();
+                r.Add(new AvisoModelo { Tipo = "fama", Id = x.Id, Titulo = x.Corta, Texto = x.Falla.Falla, Condicion = cond, Porque = x.Falla.Mirar, Quien = x.Falla.Quien + ".", Boton = "Ver qué mirar", Ir = x.Etiqueta, Orden = cond.Length == 0 ? 0 : 1 });
             }
             r.Sort(delegate(AvisoModelo p, AvisoModelo q) { return p.Orden != q.Orden ? p.Orden.CompareTo(q.Orden) : string.CompareOrdinal(p.Id, q.Id); });
             return r;

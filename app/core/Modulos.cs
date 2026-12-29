@@ -71,7 +71,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            direcciones.Clear(); kms.Clear();
+            direcciones.Clear(); kms.Clear(); PiezasPsa.Cargar(carpeta);
             string f = Path.Combine(carpeta, "computadoras.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -155,9 +155,10 @@ namespace McKayCarScan
         public string Codigo;        // "C0035"
         public int TipoFalla;        // el tercer número: qué clase de falla es
         public int Estado;
-        public bool Ahora { get { return (Estado & 0x01) != 0; } }
+        public bool Ahora { get { return (Estado & 0x01) != 0 && !Paso; } }
         public bool Confirmado { get { return (Estado & 0x08) != 0; } }
-        public string Cuando { get { string k = Detalle; return Ahora ? "Está pasando ahora" + (k.Length > 0 ? "; quedó guardado " + k : "") : (Confirmado ? "Quedó guardado" : k.Length > 0 ? "Pendiente," : "Pendiente") + (k.Length > 0 ? " " + k : ""); } }
+        public bool Paso;                       // la computadora dice que está pasando, pero lo que se midió dice que no
+        public string Cuando { get { string k = Detalle; return Paso ? "Quedó guardado" + (k.Length > 0 ? " " + k : "") : Ahora ? "Está pasando ahora" + (k.Length > 0 ? "; quedó guardado " + k : "") : (Confirmado ? "Quedó guardado" : k.Length > 0 ? "Pendiente," : "Pendiente") + (k.Length > 0 ? " " + k : ""); } }
         // Lo que algunas marcas anotan junto con cada falla (ver DetalleFalla)
         public byte[] Id;                       // los tres números con los que la computadora la nombra
         public double Km = double.NaN;          // cuántos km tenía el auto
@@ -233,6 +234,12 @@ namespace McKayCarScan
         public string Nota = "";      // algo más que dijo de sí misma: cuándo la programaron
         public bool FaltoSaludo;     // no contestó, y no se la saludó porque el motor no estaba apagado
         public List<ErrorModulo> Errores = new List<ErrorModulo>();
+        internal ModuloLeido Clon() { return (ModuloLeido)MemberwiseClone(); }
+        public string Numero = ""; public PiezaPsa Pieza;      // el número de pieza y qué es, si está en la tabla (Peugeot y Citroën)
+        public DateTime De = DateTime.MinValue;                // se leyó en una revisión anterior del mismo auto. MinValue: en esta
+        public int Arranques = -1;                             // cuántas veces arrancó, según el motor en el idioma de la marca. -1: no lo dio
+        public bool CajaManual;                                // el motor dice que el auto es de caja manual
+        public byte[] Condiciones;                             // en qué momento apareció la primera falla (21 87 01)
     }
 
     // El tercer número de un error moderno: la clase de falla (norma SAE J2012-DA / ISO 15031-6)
@@ -636,7 +643,8 @@ namespace McKayCarScan
                 var l = LeerErrores(d.Contesta, out negada, out m2);
                 mal |= m2;
                 if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; return r; }
-                if (negada) { r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle los errores."; return r; }
+                // «No entiendo» a la forma nueva: puede que hable solo la de la marca. Pasó con el motor de un C3
+                if (negada) { if (EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r; r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle los errores."; return r; }
             }
             if (!hablo && EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r;
             if (!errores) r.Estado = hablo ? "nosesabe" : "nocontesta";
@@ -644,26 +652,52 @@ namespace McKayCarScan
             else { r.Estado = "nocontesta"; r.Detalle = r.FaltoSaludo ? "No contestó. " + ApagarElMotor : "No contesta: puede que este auto no la tenga o que hable de otra forma."; }
             return r;
         }
-        public const string ApagarElMotor = "Con el motor apagado y el contacto puesto se le puede preguntar de otra forma: revisá de nuevo así.";
+        public const string ApagarElMotor = "Con el motor apagado y el contacto puesto se le puede preguntar de otra forma.";
 
         // Peugeot y Citroën hasta cerca de 2017. Primero sin saludarla, y si no dice nada, con el saludo. Falso: tampoco habla así
         bool LeerKwp(DireccionModulo d, bool errores, ModuloLeido r)
         {
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.Tiene("2180")) return false;      // las lecturas de antes no lo preguntaban
-            bool igual, negada, mal; bool hablo = Dato("2180", d.Contesta, out igual) != null || elm.UltimaNegada;
-            if (!hablo)
+            bool igual, negada, mal; var d80 = Dato("2180", d.Contesta, out igual); bool dijoNo = d80 == null && elm.UltimaNegada;
+            if (d80 == null)
             {
+                // Sin el saludo hay computadoras que dicen que no a todo: el motor de un C3
                 if (!MotorApagado) { r.FaltoSaludo = rep == null; return false; }
                 if (rep != null && !rep.Tiene("81")) return false;
-                if (!Saludar() && !elm.UltimaNegada) return false;
-                Dato("2180", d.Contesta, out igual);      // el número de pieza: queda en el archivo de la lectura
+                if (!Saludar() && !elm.UltimaNegada && !dijoNo) return false;
+                d80 = Dato("2180", d.Contesta, out igual);
             }
+            Identificar(d, r, d80);
             r.Kwp = true; r.Estado = "nosesabe"; if (!errores) return true;
             var l = LeerErrores(d.Contesta, "17FF00", out negada, out mal);
             if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
             else { r.Fallo = !negada; r.Detalle = negada ? "Contesta, pero la app todavía no sabe leerle los errores." : "Contesta, pero los errores no llegaron bien."; }
             return true;
         }
+
+        // Qué pieza es: con eso se sabe de qué auto, qué motor lleva y dónde cuenta los arranques
+        void Identificar(DireccionModulo d, ModuloLeido r, byte[] d80)
+        {
+            var rep = elm.Canal as CanalRepetido; bool igual; r.Numero = PiezasPsa.Numero(d80); r.Pieza = PiezasPsa.De(d.Tipo, d80, null); if (r.Pieza != null || (rep != null && !rep.Tiene("21FE"))) return;
+            r.Pieza = PiezasPsa.De(d.Tipo, d80, Dato("21FE", d.Contesta, out igual));
+        }
+
+        // El motor de un Peugeot o Citroën, en el idioma de la marca: su propia lista de fallas (la de la norma puede estar vacía y esta no), en qué momento apareció la primera y cuántas veces
+        // arrancó. Solo con el motor apagado, porque hay que saludarlo. null: no se le pudo preguntar así
+        public ModuloLeido LeerMotorPropio(DireccionModulo d)
+        {
+            var r = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id }; bool igual;
+            if (!EsKwp(d.Pide) || !Entrar(d.Pide, d.Contesta) || !LeerKwp(d, true, r)) return null;
+            var rep = elm.Canal as CanalRepetido;
+            if (r.Errores.Count > 0 && (rep == null || rep.Tiene("218701"))) r.Condiciones = Dato("218701", d.Contesta, out igual);
+            // Qué caja lleva, en los dos motores donde se comprobó con un auto de verdad (un C3 y un 208, los dos manuales)
+            int en = r.Pieza == null ? 0 : r.Pieza.Computadora == "V345" ? 22 : r.Pieza.Computadora == "ME749_EC5" ? 24 : 0;
+            if (en > 0 && (rep == null || rep.Tiene("21A0"))) { var x = Dato("21A0", d.Contesta, out igual); if (igual && x.Length == en) { byte c = x[en == 22 ? 11 : 12]; r.CajaManual = c == 0xFD || (en == 24 && c == 0xFE); } }
+            if (r.Pieza != null && r.Pieza.PideArranques.Length > 0 && (rep == null || rep.Tiene(r.Pieza.PideArranques))) { int a = PiezasPsa.Arranques(r.Pieza, Uno(r.Pieza.PideArranques, d.Contesta)), b = PiezasPsa.Arranques(r.Pieza, Uno(r.Pieza.PideArranques, d.Contesta)); if (a == b) r.Arranques = a; }
+            return r;
+        }
+        // Los Fiat con el motor en la línea vieja, después de empezarle la charla a él solo. null: no contestó
+        public List<ErrorModulo> FallasPropias(string contesta, string pedido) { bool negada, mal; return LeerErrores(contesta, pedido, out negada, out mal); }
 
         // De cada falla, con cuántos km y cuándo quedó guardada. Si la primera no lo dice, no se insiste
         public void Detallar(List<ErrorModulo> l, string contesta, string familia)
@@ -681,7 +715,7 @@ namespace McKayCarScan
             }
         }
 
-        static string TextoVin(byte[] d)
+        internal static string TextoVin(byte[] d)
         {
             var sb = new StringBuilder();
             foreach (byte b in d) if (b > 32 && b < 127) sb.Append((char)b);

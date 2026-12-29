@@ -157,10 +157,10 @@ namespace McKayCarScan
             foreach (var c in rv.Codigos)
             {
                 if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.Familia);
-                if (c.Tipo == "Guardado") guardados++;
+                if (c.Tipo == "Guardado" || c.Tipo == CodigoLeido.DeLaMarca) guardados++;
                 else if (c.Tipo == "Pendiente") pendientes++;
                 else permanentes++;
-                if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente") graves++;
+                if (c.Info != null && c.Info.Gravedad == "problema" && c.Tipo != "Pendiente" && c.Tipo != CodigoLeido.DeLaMarca) graves++;
             }
             if (rv.FaltaLeer.Count > 0)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Esta lectura no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
@@ -183,7 +183,7 @@ namespace McKayCarScan
                     h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format("Tiene {0} de falla", Cant(unicos.Count, "código", "códigos")), Detalle = det });
                 }
                 else if (guardados > 0)
-                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardado{1}", Cant(guardados, "error", "errores"), guardados > 1 ? "s" : ""), Detalle = det });
+                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardado{1}", Cant(guardados, "error", "errores"), guardados > 1 ? "s" : ""), Detalle = det + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca; }) ? ". Está en la lista propia del motor, que la lectura común no muestra. No se sabe si está pasando ahora." + Tanque(rv) : "") });
                 else
                     h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} pendiente{1}", Cant(pendientes, "error", "errores"), pendientes > 1 ? "s" : ""), Detalle = "Un error pendiente es una falla que el auto vio una vez y todavía no confirmó. " + det });
             }
@@ -204,7 +204,7 @@ namespace McKayCarScan
             int incompletos = rv.Monitores == null ? 0 : rv.Monitores.Incompletos;
             if (incompletos >= 2) pistas.Add(string.Format("{0} autochequeos sin terminar", incompletos));
             if (pistas.Count >= 2 || (pistas.Count == 1 && incompletos >= 3))
-                h.Add(new Hallazgo { Nivel = permanentes > 0 ? "problema" : "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué y, si podés, volvé a revisarlo después de unos días de uso." });
+                h.Add(new Hallazgo { Nivel = permanentes > 0 ? "problema" : "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar." });
             else if (pistas.Count == 1)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Ojo con los contadores", Detalle = "Lo que se ve: " + pistas[0] + ". Solo esto no alcanza para decir que borraron errores, pero conviene preguntar." });
             // 65.535 es el máximo, pero muchos Renault, Dacia, Jeep y Honda lo ponen siempre: solo, no dice nada
@@ -214,7 +214,15 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = "No hay señales de borrado reciente", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran los errores.", rv.KmDesdeBorrado) });
 
             if (rv.Monitores != null && rv.Monitores.Lista.Count > 0 && incompletos <= 1)
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos completos", Detalle = incompletos == 0 ? "El auto terminó todos sus autochequeos de emisiones." : "Solo falta un autochequeo, es normal." });
+            {
+                string cual = ""; foreach (var m in rv.Monitores.Lista) if (!m.Completo) cual = m.Nombre.ToLowerInvariant();
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = incompletos == 0 ? "Autochequeos completos" : "Autochequeos: falta uno", Detalle = incompletos == 0 ? "El auto terminó todos sus autochequeos de emisiones." : "Terminó todos menos uno: " + cual + ". Uno solo no alcanza para pensar que borraron errores." });
+            }
+
+            // El reloj que cuenta desde que la carrocería se quedó sin corriente. Es un dato para preguntar: puede ser nada más que un cambio de batería
+            double dias = rv.Corriente == DateTime.MinValue ? double.NaN : (rv.Fecha - rv.Corriente).TotalDays;
+            if (dias <= 90)
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "Se quedó sin corriente hasta el " + rv.Corriente.ToString("dd/MM/yyyy", ci), Detalle = "Volvió a tener cerca de las " + rv.Corriente.ToString("HH:mm", ci) + ". Puede ser que le cambiaron o desconectaron la batería. No es una falla: preguntá qué le hicieron ese día.", Certeza = "dudoso", Porque = "Sale de un reloj que el auto manda por la red. Todavía no se comprobó con un auto donde se sepa el día.", Ficha = "red:psa:552" });
 
             // 4. Kilómetros: lo que guarda cada computadora contra el tablero
             Kilometros.Juzgar(rv);
@@ -227,6 +235,14 @@ namespace McKayCarScan
             // 4b. Las demás computadoras: errores y chasis
             AgregarModulos(rv, h);
 
+            // El auto avisa por la red que una computadora guarda fallas, y esa no se pudo leer
+            if (rv.Red != null) foreach (var d in rv.Red.Datos)
+            {
+                if (d.Senal.Dato != "diagnostic_memory_state" || !(d.Valor > 0) || d.Cambio) continue; string tipo = d.Id == "788" ? "motor" : d.Id == "78D" ? "frenos" : d.Id == "795" ? "direccion" : d.Id == "792" ? "carroceria" : ""; if (tipo.Length == 0) continue;
+                if (tipo == "motor" ? rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Motor"; }) || (rv.MotorPropio != null && rv.MotorPropio.Estado == "ok") : rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == tipo && m.Estado == "ok"; })) continue;
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El auto avisa que hay una falla guardada en " + Kilometros.Articulo(tipo), Detalle = "Lo avisa por la red, pero no se pudo leer cuál es." + (tipo != "carroceria" && !rv.EsRegistro ? " Se lee con el motor apagado y el contacto puesto." : ""), Certeza = "probable", Porque = "Un C3 con una falla guardada avisaba esto mismo, y un 208 sin fallas no.", Ficha = d.Senal.Ficha });
+            }
+
             // 5. Batería y temperatura
             if (!double.IsNaN(rv.TensionBateria))
             {
@@ -234,14 +250,16 @@ namespace McKayCarScan
                 bool enMarcha = !double.IsNaN(rpm) && rpm > 300;
                 bool noSeSabe = double.IsNaN(rpm);
                 double v = rv.TensionBateria;
-                if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Lo común es entre 13,5 y 14,8 V. Algunos autos nuevos bajan la carga a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: si no sube de 13 V, no está cargando. No lo compres sin que midan el alternador." });
+                if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta && !rv.EsCargaSegura) h.Add(new Hallazgo { Nivel = "info", Titulo = string.Format(ci, "Carga sin confirmar ({0:N1} V)", v), Detalle = "Se midió " + (rv.MedidasCarga < 2 ? "una sola vez" : rv.MedidasCarga + " veces") + ": no alcanza para saber si carga bien. Hay autos que bajan la carga a propósito." });
+                else if (enMarcha && v >= Limites.CargaMala && v < Limites.CargaJusta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Carga justa con el motor en marcha ({0:N1} V)", v), Detalle = "Se midió " + rv.MedidasCarga + " veces y no pasó de ahí. Lo común es entre 13,5 y 14,8 V, pero algunos autos nuevos la bajan a propósito cuando la batería está llena. Prendé las luces y el aire, y medí de nuevo: si carga bien, tiene que subir." });
                 else if (enMarcha && v < Limites.CargaMala) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Carga baja con el motor en marcha ({0:N1} V)", v), Detalle = "Con el motor en marcha tendría que haber entre 13,5 y 14,8 V. Puede ser el alternador o la batería." });
                 else if (enMarcha && v > Limites.CargaAlta && v <= Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Tensión alta ({0:N1} V)", v), Detalle = "Algunos autos nuevos llegan a esto un rato para recargar la batería. Medí de nuevo en unos minutos: si queda fija, puede ser el regulador del alternador." });
                 else if (enMarcha && v > Limites.CargaMuyAlta) h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format(ci, "Tensión muy alta ({0:N1} V)", v), Detalle = "Puede ser el regulador del alternador." });
                 // Para leer el auto hay que poner el contacto, y eso ya le baja la tensión: hay registros reales con 11,7 y 12,1 V que no son una falla
                 else if (!enMarcha && v < 11.5) h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Batería baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Es poco, aun con el contacto puesto. Puede estar gastada o descargada: fijate si arranca con fuerza." });
                 else if (!enMarcha && v < 12.2) h.Add(new Hallazgo { Nivel = "info", Titulo = string.Format(ci, "Batería algo baja ({0:N1} V)", v), Detalle = (noSeSabe ? "No se sabe si el motor estaba en marcha. " : "") + "Con el contacto puesto un rato es común y no alcanza para decir que esté mal. Arrancá el motor y revisá de nuevo: ahí se ve si carga." });
-                else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería bien ({0:N1} V)", v), Detalle = enMarcha ? "El alternador está cargando." : noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado." });
+                else if (enMarcha) h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Carga normal ({0:N1} V)", v), Detalle = "El alternador está cargando. Cómo está la batería se ve en la prueba de arranque." });
+                else h.Add(new Hallazgo { Nivel = "ok", Titulo = string.Format(ci, "Batería con buena tensión ({0:N1} V)", v), Detalle = noSeSabe ? "No se sabe si el motor estaba en marcha: el auto no informó las vueltas." : "Medido con el motor apagado. Si aguanta el arranque se ve en la prueba de batería." });
             }
             if (rv.Bateria != null) h.Add(new Hallazgo { Nivel = rv.Bateria.Nivel, Titulo = rv.Bateria.Titulo, Detalle = rv.Bateria.Detalle, Certeza = rv.Bateria.Certeza, Porque = rv.Bateria.Porque, Ficha = "arranque:bateria" });
             double temp = Valor(rv, 0x05);
@@ -274,7 +292,9 @@ namespace McKayCarScan
             string peor = "ok";
             foreach (var x in h) if (Peso(x.Nivel) > Peso(peor)) peor = x.Nivel;
             rv.Resultado = peor;
-            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: la lectura está incompleta" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : "No se encontraron problemas";
+            // Sin nada para mirar, se dice hasta dónde se miró: con el motor apagado, o con computadoras sin leer, no es lo mismo
+            string sin = !rv.EnMarcha ? "Sin fallas guardadas: falta medir con el motor prendido" : rv.FaltaApagado ? "Sin fallas en lo que se leyó: faltan las computadoras que se leen con el motor apagado" : !rv.Completo ? "Sin fallas en lo que se leyó: igual conviene que lo vea un mecánico antes de comprar" : "No se encontraron problemas";
+            rv.ResultadoTexto = peor == "problema" ? "Tiene problemas: revisalo con un mecánico antes de comprar" : peor == "atencion" ? (rv.RegistroIncompleto ? "No se puede saber: la lectura está incompleta" : rv.FaltaLeer.Count > 0 || SoloFalto(h) ? "No se pudo saber todo: repetí la revisión" : "Hay cosas para preguntar o revisar") : sin;
             // A igual gravedad queda el orden en que se miraron: List.Sort no lo respeta
             var orden = new List<Hallazgo>();
             for (int p = 3; p >= 0; p--) foreach (var x in h) if (Peso(x.Nivel) == p) orden.Add(x);
@@ -286,6 +306,8 @@ namespace McKayCarScan
             var todos = new List<ModuloLeido>(rv.Modulos);
             if (rv.Airbag != null) todos.Add(rv.Airbag);
             int bien = 0; var nombres = new List<string>();
+            // La carrocería de un Palio decía «tensión de la batería, está pasando ahora» con 12,5 y 14,3 V medidos: vale lo medido
+            foreach (var m in todos) foreach (var e in m.Errores) if (e.Codigo == "B1005" && e.Info != null && e.Info.Familia == "fiat50") e.Paso = rv.TensionBateria >= 12 && rv.TensionBateria <= Limites.CargaAlta;
             var fallaron = new List<string>();
             foreach (var m in todos) if (m.Fallo) fallaron.Add("los errores de " + m.EnTexto);
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) fallaron.Add("los km de " + Kilometros.Articulo(k.Lugar));
@@ -314,6 +336,8 @@ namespace McKayCarScan
             }
             if (bien > 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = bien == 1 ? "Otra computadora sin errores" : bien + " computadoras más, sin errores", Detalle = "Contestaron que no tienen ninguno: " + string.Join(", ", nombres.ToArray()) + ".", Certeza = "probable", Porque = "Contestaron que no tienen errores, dos veces.", Ficha = "norma:Errores de cada computadora (ISO 14229)" });
+            if (rv.VinOtro.Length == 17 && rv.VinEscrito && rv.VinOtro != rv.Vin)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El auto dice otro número de chasis", Detalle = "Anotaste " + rv.Vin + ", y el auto dice " + rv.VinOtro + " (salió de " + rv.VinDe + "). Puede ser un error al escribirlo, o una computadora de otro auto. Compará los dos con la cédula y con el grabado.", Certeza = "probable", Porque = "Lo dio el auto.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
             var otro = new List<string>();
             foreach (var m in todos) if (Kilometros.OtroChasis(rv, m)) otro.Add(m.EnTexto);
             if (otro.Count > 0 && Kilometros.MotorDeOtro(rv))
@@ -385,13 +409,26 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite: " + string.Join(", ", noPasan.ToArray()) + "."
                     + (marcados.Count > 0 ? " Coincide con " + (marcados.Count == 1 ? "el código " : "los códigos ") + string.Join(", ", marcados.ToArray()) + "." : "")
                     + (sinMarcar == 0 ? "" : marcados.Count > 0 ? " Lo demás todavía no lo marcó como error." : " Todavía no lo marcó como error, pero si sigue así va a aparecer después de algunos días de uso.") });
-            // El calentador de la sonda, si el auto no lo marcó como error, no es un hallazgo: queda anotado en la ficha técnica
+            // El calentador de la sonda, si el auto no lo marcó como error, no cambia el resultado: es un dato para el mecánico, con el límite del propio auto. En un 208 dio así en las cuatro lecturas
             int calentadores = calienta.Count;
+            if (calentadores > 0)
+            {
+                var l = new List<string>(); foreach (var p in lista) if (SoloFicha(p, codigos)) { string x = p.Nombre.Replace("Calentador de la s", "S") + string.Format(ci, ": dio {0:0.###} y su límite es de {1:0.###} a {2:0.###}", p.Valor, p.Min, p.Max); if (!l.Contains(x)) l.Add(x); }
+                h.Add(new Hallazgo { Nivel = "info", Titulo = CalentadorAfuera, Detalle = "Lo midió el auto y le dio fuera de su propio límite, pero no lo marcó como falla. Mostráselo al mecánico. " + string.Join(". ", l.ToArray()) + "." });
+            }
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)
-                h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: hay que usarlo unos días y volver a revisar." });
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: se hacen solos después de unos días de uso." });
             else if (peorCil == "ok" && noPasan.Count == 0 && calentadores == 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") + (cuentas.Length > 0 ? " Contó algunas fallas de encendido sueltas (" + cuentas + "): tan pocas son normales." : "") });
+        }
+
+        public const string CalentadorAfuera = "Calentador de sonda fuera de su límite";
+        // El motor guarda una falla del medidor de nafta: lo que dice el tanque en este momento va al lado, sin decir que está bien
+        static string Tanque(Revision rv)
+        {
+            if (rv.Red == null || !rv.Codigos.Exists(delegate(CodigoLeido c) { return string.CompareOrdinal(c.Codigo, "P0460") >= 0 && string.CompareOrdinal(c.Codigo, "P0464") <= 0; })) return "";
+            var d = rv.Red.Datos.Find(delegate(DatoRed x) { return x.Id == "612" && x.Senal.Unidad == "L"; }); return d == null ? "" : " En ese momento el auto decía que tenía " + d.Texto + " de nafta: fijate si coincide con la aguja.";
         }
 
         // Lo único que hay para avisar es que algo no se pudo leer

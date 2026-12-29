@@ -173,6 +173,21 @@ namespace McKayCarScan
         public bool Confirmada { get { return Senal.Certeza == "probable" && !OtraRed; } }
     }
 
+    // El reloj que la carrocería de los Peugeot y Citroën manda por la red (mensaje 552): cuenta desde la última vez que se quedó sin corriente y volvió. Segundos, y en la primera
+    // generación también días y años (PSA-RE). En un 208 siguió contando con el auto dormido, y en un C3 las dos escuchas dieron el mismo segundo de arranque
+    public static class RelojPsa
+    {
+        // Cuántos segundos lleva. NaN: no lo trae, o dice «no lo sé»
+        public static double Segundos(CapturaRed c)
+        {
+            double no = double.NaN; var m = c == null || c.Red != "500" ? null : c.De("552"); if (m == null || m.Ultimo == null) return no; var d = m.Ultimo; double seg;
+            if (m.Largo == 5) { int s = d[0] << 12 | d[1] << 4 | d[2] >> 4, dias = (d[2] & 15) << 8 | d[3]; if (s >= 86400 || dias == 4095 || d[4] == 255) return no; seg = s + (dias + d[4] * 365.25) * 86400; }
+            else if (m.Largo == 8) { double t = d[0] * 16777216.0 + d[1] * 65536 + d[2] * 256 + d[3]; if (t >= 4294967294.0 || t <= 0) return no; seg = t / 10; }
+            else return no;
+            return seg < 60 || seg > 86400.0 * 365 * 25 ? no : seg;
+        }
+    }
+
     // Peugeot y Citroën tienen dos generaciones de red. Unos mensajes se vieron en un auto de la primera (un 207 de 2008) y otros en uno de la segunda (un 208 de 2016): cada dato
     // vale como confirmado solo en los autos de la generación donde se vio. Cuál tiene cada modelo lo anota PSA-RE; de los que no se sabe seguro, se dice «a probar»
     public static class RedPsa
@@ -186,11 +201,14 @@ namespace McKayCarScan
             return false;
         }
         // Si el dato se vio en un auto con la misma red que este. De los que no se sabe cuál usan, tiene que haberse visto en las dos
-        public static bool Visto(SenalRed s, string modelo, int anio)
+        public static bool Visto(SenalRed s, string modelo, int anio) { return Visto(s, modelo, anio, 0); }
+        public static bool Visto(SenalRed s, string modelo, int anio, int gen)
         {
             bool en1 = s.Visto.IndexOf("Peugeot 207", StringComparison.Ordinal) >= 0, en2 = s.Visto.IndexOf("Peugeot 208", StringComparison.Ordinal) >= 0;
-            return EsPrimera(modelo, anio) ? en1 : EsComo208(modelo, anio) ? en2 : en1 && en2;
+            return gen == 1 || (gen == 0 && EsPrimera(modelo, anio)) ? en1 : EsComo208(modelo, anio) ? en2 : en1 && en2;
         }
+        // Cuál es, mirando lo que manda y no el modelo: el 552 de la primera trae 5 bytes (un reloj) y el de la segunda 8 (el reloj y los km). 0: no se oyó
+        public static int Generacion(CapturaRed c) { var m = c == null ? null : c.De("552"); return m == null ? 0 : m.Largo == 5 ? 1 : m.Largo == 8 ? 2 : 0; }
         public static bool EsPrimera(string modelo, int anio)
         {
             foreach (var x in Primera) { var p = x.Split('|'); if (p[0] == modelo) return anio >= int.Parse(p[1], CultureInfo.InvariantCulture) && anio <= int.Parse(p[2], CultureInfo.InvariantCulture); }
@@ -270,8 +288,10 @@ namespace McKayCarScan
         public static List<DatoRed> Traducir(CapturaRed c, string familia, string modelo, int anio)
         {
             var l = Traducir(c, familia); if (familia != "psa") return l;
-            if (RedPsa.EsPrimera(modelo, anio)) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2010"; }); else if (modelo.Length > 0) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2004"; });
-            foreach (var d in l) d.OtraRed = !RedPsa.Visto(d.Senal, modelo, anio);
+            // Manda lo que se oyó. En un C3 sin año se usó la tabla de los autos nuevos, y decía «Motor: apagado» con el motor en marcha
+            int gen = RedPsa.Generacion(c); bool primera = gen == 1 || (gen == 0 && RedPsa.EsPrimera(modelo, anio));
+            if (primera) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2010"; }); else if (gen == 2 || modelo.Length > 0) l.RemoveAll(delegate(DatoRed d) { return d.Senal.Solo == "2004"; });
+            foreach (var d in l) d.OtraRed = !RedPsa.Visto(d.Senal, modelo, anio, gen);
             return l;
         }
 
@@ -661,6 +681,14 @@ namespace McKayCarScan
             return e;
         }
 
+        static readonly string[] VistazoPsa = { "788", "78D", "792", "795", "412", "612", "5B2" };
+        // El chasis que se pasan entre ellas, en los Peugeot y Citroën. Se escucha aunque no se sepa la marca: si no es de esos, no aparece y listo
+        string OirChasis()
+        {
+            var ids = new List<string> { "4D2", "492", "4B2" }; var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("STFPA4D2,7FF")) return "";
+            var o = new Oyente(this); try { if (!o.Entrar(RedAuto.Por("500"))) return ""; return o.Estos(ids, EsStn && !OirComoElm ? 2300 : 1300).Chasis("psa"); } finally { o.Salir(); }
+        }
+
         // Unos segundos, solo los mensajes que traen los km en esta marca
         public EscuchaLeida EscucharKm(string familia)
         {
@@ -678,6 +706,8 @@ namespace McKayCarScan
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
             // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»
             var rep = elm.Canal as CanalRepetido; if (rep != null && EsStn && !OirComoElm && !ids.Exists(delegate(string x) { return rep.SeGrabo("STFPA" + x + ",7FF"); })) { e.Estado = "notiene"; return e; }
+            // En los mismos segundos, lo demás que sirve para revisarlo: si avisan que guardan fallas, la nafta y el medidor. Con un adaptador común se escucha de a uno, y no vale la espera
+            if (linea == "500" && e.Familia == "psa" && EsStn && !OirComoElm && (rep == null || rep.SeGrabo("STFPA788,7FF"))) ids.AddRange(VistazoPsa);
             var o = new Oyente(this);
             try
             {

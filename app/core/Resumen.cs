@@ -85,6 +85,8 @@ namespace McKayCarScan
             if (mon != null)
                 foreach (var m in mon.Lista)
                     if (Array.IndexOf(nombres, m.Nombre) >= 0) { tiene++; if (!m.Completo) faltan.Add(m.Nombre.ToLowerInvariant().Replace("evap", "EVAP").Replace("nox / scr", "NOx / SCR").Replace("dpf", "DPF").Replace("nmhc", "NMHC")); }
+            // «Componentes» se controla todo el tiempo mientras anda. En un Palio 2017 no figuró como terminado en ninguna de las cinco lecturas: solo ese no es algo pendiente
+            if (tiene > 1 && faltan.Count == 1 && faltan[0] == "componentes") faltan.Clear();
             if (tiene > 0 && faltan.Count == 0) { z.Nivel = "ok"; z.Detalle = bien; return; }
             z.SinChequear = true;
             z.Detalle = "No hay errores, pero " + (tiene == 0 ? "este auto no informa si lo chequeó" : "el auto todavía no terminó de chequear: " + string.Join(", ", faltan.ToArray()));
@@ -136,7 +138,7 @@ namespace McKayCarScan
             foreach (var c in rv.Codigos)
             {
                 string zona = c.Modulo == "Caja" ? "caja" : ZonaDeCodigo(c.Codigo);
-                string grav = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
+                string grav = c.Tipo == "Pendiente" || c.Tipo == CodigoLeido.DeLaMarca ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
                 string que = c.Codigo + (c.Info != null && c.Info.Titulo.Length > 0 ? " " + c.Info.Titulo : "");
                 Subir(z, zona, grav, que);
                 if (zona != "red" && ZonaDeCodigo(c.Codigo) == "red") Subir(z, "red", grav, que);   // lo informa la caja, pero es de comunicación
@@ -157,7 +159,9 @@ namespace McKayCarScan
                 if (h.Titulo.StartsWith("Carga baja") || h.Titulo.StartsWith("Carga justa") || h.Titulo.StartsWith("Tensión") || h.Titulo.StartsWith("Batería baja"))
                     Subir(z, "bateria", h.Nivel, h.Titulo);
                 if (h.Titulo.StartsWith("Batería algo baja")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
-                if (h.Titulo.StartsWith("Batería bien")) Subir(z, "bateria", "ok", h.Titulo);
+                if (h.Titulo.StartsWith("Carga sin confirmar")) { z["bateria"].SinChequear = true; z["bateria"].Detalle = h.Titulo + ". " + h.Detalle; }
+                if (h.Titulo.StartsWith("Batería con buena") || h.Titulo.StartsWith("Carga normal")) Subir(z, "bateria", "ok", h.Titulo);
+                if (h.Titulo == Evaluador.CalentadorAfuera && z["escape"].Nivel == "ok") { z["escape"].Nivel = "info"; z["escape"].SinChequear = true; z["escape"].Detalle = h.Titulo + ". " + h.Detalle; }
             }
             if (rv.Bateria != null && rv.Bateria.Nivel != "info") Subir(z, "bateria", rv.Bateria.Nivel, rv.Bateria.Titulo);
             var r = new List<ZonaAuto>(z.Values);
@@ -193,7 +197,7 @@ namespace McKayCarScan
                 bool falta = rv.FaltaLeer.Count > 0;
                 string nivel = falta ? "info" : "ok"; var vistos = new List<string>();
                 foreach (var c in rv.Codigos)
-                    if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
+                    if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = c.Tipo == "Pendiente" || c.Tipo == CodigoLeido.DeLaMarca ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion"; if (Peso(g) > Peso(nivel)) nivel = g; }
                 int n = vistos.Count;      // guardado y permanente es uno solo
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
                 l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });

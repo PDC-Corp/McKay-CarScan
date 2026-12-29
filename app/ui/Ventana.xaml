@@ -193,47 +193,49 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <!-- Un auto revisado: la foto, cómo salió, si los km coinciden y qué se puede hacer -->
+    <!-- Un auto del Historial, con todas sus lecturas: la foto, cómo salió, los km y qué se puede hacer. Chico, para que entren varios -->
     <DataTemplate x:Key="TplHistorial">
-      <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="14" Padding="18,6,18,16">
+      <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="12" Padding="13,4,13,11">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#141D24" Offset="0"/><GradientStop Color="#0B1116" Offset="1"/></LinearGradientBrush></Border.Background>
         <DockPanel>
-          <Grid DockPanel.Dock="Bottom" MinHeight="34">
+          <Grid DockPanel.Dock="Bottom" MinHeight="32" Margin="0,9,0,0">
             <DockPanel Visibility="{Binding VerBotones}">
-              <Grid DockPanel.Dock="Right" Margin="8,0,0,0">
-                <ToggleButton x:Name="tgMas" Style="{StaticResource BtnPuntitos}" Height="34" VerticalAlignment="Center" AutomationProperties.Name="Más opciones"/>
+              <Grid DockPanel.Dock="Right" Margin="6,0,0,0">
+                <ToggleButton x:Name="tgMas" Style="{StaticResource BtnPuntitos}" Height="32" VerticalAlignment="Center" AutomationProperties.Name="Más opciones"/>
                 <Popup IsOpen="{Binding IsChecked, ElementName=tgMas, Mode=TwoWay}" PlacementTarget="{Binding ElementName=tgMas}" Placement="Bottom" VerticalOffset="5" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
                   <Border Background="{{BTNH}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Padding="6">
                     <StackPanel MinWidth="190">
+                      <Button Style="{StaticResource BtnLink}" Content="{Binding ListaTexto}" Foreground="{{INK}}" Tag="{Binding Lista}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLista}"/>
                       <Button Style="{StaticResource BtnLink}" Content="Preguntarle a Claude" Foreground="{{INK}}" Tag="{Binding Claude}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
                       <Button Style="{StaticResource BtnLink}" Content="Anotar qué era al final" Foreground="{{INK}}" Tag="{Binding Final}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
-                      <Button Style="{StaticResource BtnLink}" Content="Abrir el informe" Foreground="{{INK}}" Tag="{Binding Abrir}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch"/>
-                      <Button Style="{StaticResource BtnLink}" Content="Archivo para mandar" Foreground="{{INK}}" Tag="{Binding Mandar}" ToolTip="{Binding AyudaMandar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerLectura}"/>
-                      <Button Style="{StaticResource BtnLink}" Content="Borrar" Foreground="{{BAD}}" Tag="{Binding Borrar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch"/>
+                      <Button Style="{StaticResource BtnLink}" Content="Abrir el informe" Foreground="{{INK}}" Tag="{Binding Abrir}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerUna}"/>
+                      <Button Style="{StaticResource BtnLink}" Content="Archivo para mandar" Foreground="{{INK}}" Tag="{Binding Mandar}" ToolTip="{Binding AyudaMandar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerMandar}"/>
+                      <Button Style="{StaticResource BtnLink}" Content="No es de este auto" Foreground="{{INK}}" Tag="{Binding Sacar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerSacar}"/>
+                      <Button Style="{StaticResource BtnLink}" Content="Borrar" Foreground="{{BAD}}" Tag="{Binding Borrar}" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch" Visibility="{Binding VerUna}"/>
                     </StackPanel>
                   </Border>
                 </Popup>
               </Grid>
-              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" MinWidth="60" Height="34" VerticalAlignment="Center" Margin="10,0,0,0"/>
-              <TextBlock VerticalAlignment="Center" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"><Run Text="{Binding KmEtq, Mode=OneWay}"/><Run Text="{Binding KmCorto, Mode=OneWay}" Foreground="{Binding KmTinta, Mode=OneWay}"/></TextBlock>
+              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" MinWidth="54" Height="32" VerticalAlignment="Center" Margin="8,0,0,0"/>
+              <TextBlock Text="{Binding VecesTexto}" VerticalAlignment="Center" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <DockPanel Visibility="{Binding VerBorrar}">
-              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="No" Tag="bib|no|" Height="34" Margin="8,0,0,0"/>
-              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Sí, borrar" Foreground="{{BAD}}" Tag="{Binding BorrarSi}" Height="34"/>
-              <TextBlock Text="¿Borrarlo?" ToolTip="No se puede deshacer" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="No" Tag="bib|no|" Height="32" Margin="6,0,0,0"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Sí, borrar" Foreground="{{BAD}}" Tag="{Binding BorrarSi}" ToolTip="No se puede deshacer" Height="32"/>
+              <TextBlock Text="¿Borrar?" ToolTip="No se puede deshacer" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
           </Grid>
-          <Border DockPanel.Dock="Bottom" Height="1" Background="{{LINE}}" Margin="0,12,0,12"/>
-          <DockPanel DockPanel.Dock="Bottom" Margin="0,5,0,0">
-            <TextBlock DockPanel.Dock="Right" Text="{Binding Cuando}" FontSize="14" Foreground="{{MUTE}}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-            <Ellipse Width="9" Height="9" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,8,0"/>
-            <TextBlock Text="{Binding Salio}" ToolTip="{Binding Resultado}" Foreground="{Binding Tinta}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+          <TextBlock DockPanel.Dock="Bottom" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"><Run Text="{Binding KmEtq, Mode=OneWay}"/><Run Text="{Binding KmCorto, Mode=OneWay}" Foreground="{Binding KmTinta, Mode=OneWay}"/></TextBlock>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,3,0,0">
+            <Ellipse Width="8" Height="8" Fill="{Binding Tinta}" VerticalAlignment="Center" Margin="0,1,7,0"/>
+            <TextBlock Text="{Binding Salio}" ToolTip="{Binding Resultado}" Foreground="{Binding Tinta}" FontSize="14.5" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
           <DockPanel DockPanel.Dock="Bottom">
-            <TextBlock DockPanel.Dock="Right" Text="{Binding Patente}" FontSize="14" Foreground="{{MUTE}}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-            <TextBlock Text="{Binding Nombre}" ToolTip="{Binding Nombre}" FontSize="17.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Patente}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <TextBlock Text="{Binding Cuando}" FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
-          <Image Source="{Binding Foto}" Stretch="Uniform" Margin="10,0,10,4" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock DockPanel.Dock="Bottom" Text="{Binding Nombre}" ToolTip="{Binding Nombre}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <Image Source="{Binding Foto}" Stretch="Uniform" Height="92" Margin="4,2,4,4" RenderOptions.BitmapScalingMode="HighQuality"/>
         </DockPanel>
       </Border>
     </DataTemplate>
@@ -1379,9 +1381,23 @@
           </WrapPanel>
         </c:Cabecera>
         <ScrollViewer x:Name="cdHist" Grid.Row="1" Margin="0,18,-32,0" VerticalScrollBarVisibility="Auto">
-          <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False" Margin="0,0,32,26">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="330" Aire="20" AireV="20" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          </ItemsControl>
+          <StackPanel Margin="0,0,32,26">
+            <!-- Las lecturas de un solo auto -->
+            <DockPanel x:Name="spHistUno" Margin="0,0,0,14" Visibility="Collapsed">
+              <Button x:Name="btnHistTodos" DockPanel.Dock="Left" Style="{StaticResource BtnSm}" Content="Volver a todos" VerticalAlignment="Center" Margin="0,0,14,0"/>
+              <StackPanel VerticalAlignment="Center"><TextBlock x:Name="txtHistUno" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Text="Al abrir cualquiera, la app le suma lo que leyeron las otras."/></StackPanel>
+            </DockPanel>
+            <!-- Dos que podrían ser el mismo auto: con la duda, decide la persona -->
+            <Border x:Name="bxHistMismo" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="10" Padding="16,11,12,11" Margin="0,0,0,16" Visibility="Collapsed">
+              <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center"><Button x:Name="btnHistMismoSi" Style="{StaticResource BtnSm}" Content="Sí, juntarlos"/><Button x:Name="btnHistMismoNo" Style="{StaticResource BtnSm}" Content="No" Margin="8,0,0,0"/></WrapPanel>
+                <TextBlock x:Name="txtHistMismo" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/>
+              </DockPanel>
+            </Border>
+            <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="212" Aire="16" AireV="16" Maximo="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="cdLec" Grid.Row="1" Margin="0,18,-32,0" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
           <ItemsControl x:Name="lstLecturas" ItemTemplate="{StaticResource TplLectura}" Focusable="False" Margin="0,0,32,26"/>
@@ -1644,7 +1660,7 @@
               </ContentControl>
               <ContentControl Style="{StaticResource Card}">
                 <StackPanel>
-                  <TextBlock Text="Para la próxima vez que lo enchufes" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                  <TextBlock Text="Lo que no se copió" Style="{StaticResource H2}" Margin="0,0,0,8"/>
                   <TextBlock x:Name="txtViPendientes" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="23"/>
                 </StackPanel>
               </ContentControl>
@@ -1661,12 +1677,7 @@
             <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
               <StackPanel>
                 <TextBlock Text="Sus copias" Style="{StaticResource H2}"/>
-                <TextBlock x:Name="txtViCompara" Style="{StaticResource Mute}" FontSize="14.5" Margin="0,4,0,6"/>
-                <ItemsControl x:Name="icViCambios" Focusable="False">
-                  <ItemsControl.ItemTemplate><DataTemplate>
-                    <StackPanel Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Que, Mode=OneWay}" Foreground="{{ACC}}"/></TextBlock><TextBlock Text="{Binding Datos}" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
-                  </DataTemplate></ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <TextBlock x:Name="txtViCompara" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,4,0,6"/>
                 <ItemsControl x:Name="icViCopias" Focusable="False" Margin="0,4,0,0">
                   <ItemsControl.ItemTemplate><DataTemplate>
                     <DockPanel Margin="0,0,0,10">
@@ -1675,6 +1686,19 @@
                     </DockPanel>
                   </DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <WrapPanel Margin="-6,0,0,0">
+                  <Button x:Name="btnViTodas" Style="{StaticResource BtnLink}" Content="Ver todas" Margin="0,0,10,0" Visibility="Collapsed"/>
+                  <Button x:Name="btnViTecnico" Style="{StaticResource BtnLink}" Foreground="{{MUTE}}" Content="Ver lo técnico" Visibility="Collapsed"/>
+                </WrapPanel>
+                <!-- Las preguntas y los números crudos: sirven para estudiar el auto, no para leerlos -->
+                <StackPanel x:Name="spViTecnico" Margin="0,8,0,0" Visibility="Collapsed">
+                  <TextBlock x:Name="txtViTecnico" Style="{StaticResource Mute}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <ItemsControl x:Name="icViCambios" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                      <StackPanel Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Que, Mode=OneWay}" Foreground="{{ACC}}"/></TextBlock><TextBlock Text="{Binding Datos}" Style="{StaticResource Mute}" FontSize="13"/></StackPanel>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
               </StackPanel>
             </ContentControl>
             <WrapPanel Margin="-6,8,0,0">
@@ -1921,7 +1945,8 @@
                   </Border>
                   <TextBlock x:Name="txtFamaCorta" FontSize="24" FontWeight="SemiBold" Foreground="{{WARN}}" TextWrapping="Wrap"/>
                   <TextBlock x:Name="txtFamaFalla" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="21" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="txtFamaSolo" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  <TextBlock x:Name="txtFamaSolo" FontWeight="SemiBold" FontSize="16.5" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                  <TextBlock x:Name="txtFamaSoloPie" Foreground="{{INK2}}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                   <Border Height="1" Background="{{LINE}}" Margin="0,14,0,11"/>
                   <TextBlock Text="Qué mirar antes de comprarlo" FontSize="14" Foreground="{{MUTE}}"/>
                   <TextBlock x:Name="txtFamaMirar" FontSize="15" Foreground="{{INK2}}" TextWrapping="Wrap" LineHeight="21" Margin="0,3,0,0"/>

@@ -44,6 +44,7 @@ namespace McKayCarScan
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public bool Kwp;              // habla el idioma más viejo de Peugeot y Citroën: 81 y 82, 21 y 17
         public bool Saludo;           // y sin saludarla no contesta nada. Si pasan 5 segundos callados, hay que saludarla de nuevo
+        public bool DiceNo;           // antes de saludarla contesta, pero dice que no a todo
         public bool Hablando; public DateTime Hablo;
         public bool Cerrada;          // no contesta nada hasta que le piden abrir la charla (10 81)
         public bool SeNiega;          // y si se lo piden, dice que no
@@ -403,9 +404,10 @@ namespace McKayCarScan
                     a.Modulo("720", "728", m.Vin).Km("22404C", 3, 366410);
                     break;
                 case "c3":
-                    // Los mensajes son los que mandaba un Peugeot 207 de 2008 parado, con el contacto puesto (foro de Arduino, tema 387242). El chasis es inventado
+                    // Los mensajes son los que mandaba un Peugeot 207 de 2008 parado, con el contacto puesto (foro de Arduino, tema 387242). Lo demás, como contestó un C3 1.6 de verdad, con otros números: el chasis no lo
+                    // da nadie, pero se lo pasan por la red; el motor dice que no a todo hasta que lo saludan, y guarda una falla en su lista que la común no muestra. El final del chasis es inventado
                     a.Nombre = "Citroën C3 2016 (nafta)"; a.Stn = true; a.Voltaje = "12.4V"; a.Quieto = true;
-                    m = MotorBase("7E8"); m.Vin = "935SLYFZ0GB500123"; m.Calibracion = "9807000080";
+                    m = MotorBase("7E8"); m.Vin = ""; m.Calibracion = "9807000080";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x0C] = W(0); m.Pids[0x05] = B(61); m.Pids[0x0F] = B(61); m.Pids[0x04] = B(0); m.Pids[0x10] = W(0); m.Pids[0x1F] = W(0); m.Pids[0x42] = W(12400); m.Pids[0x31] = W(15300); m.Pids[0x30] = B(255);
                     a.Ecus.Add(m);
                     a.Manda("500", "412", 50, delegate(string x, int n) { return B(x == "manofreno" ? 0x30 : x == "freno" ? 0x38 : x == "reversa" ? 0x1C : 0x18, 0, 0, 0, 0, 0x3C, x == "puerta" ? 0x0A : x == "baul" ? 0x82 : 0x02, 0); });
@@ -415,12 +417,12 @@ namespace McKayCarScan
                     a.Manda("500", "432", 100, 0x81, 0x59, 0x48, 0xFE, 0x00, 0x00).Manda("500", "592", 500, 0, 0, 0).Manda("500", "2F5", 100, 0x5E, 0x00, 0x80).Manda("500", "50D", 200, 0, 0, 0, 0, 0, 0, 0);
                     a.Manda("500", "305", 10, delegate(string x, int n) { int g = x == "volante" ? 1800 : 3; return B(g >> 8, g & 255, 0, 0, 0, (n % 16) << 4, 0); });
                     a.Manda("500", "072", 10, delegate(string x, int n) { return B(0x02, 0x00, n & 255, 0x00, 0xFF - (n & 255)); });
-                    a.Manda("500", "552", 1000, delegate(string x, int n) { return B(0x00, 0x1B, 0x4C, n >> 8 & 255, n & 255); });      // un reloj, no los km
-                    // Es supuesto, y falta verlo en uno de verdad: que por esta red contesten el motor, los frenos y la dirección, en su idioma y después de saludarlos (PSA-RE)
-                    m2 = a.Modulo("6A8", "688", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98070000800003FFFFFFFFFF"); m2.Datos["21FE"] = Elm.Hex("0000000003011A0000014B0304141215FD00000101070001"); m2.Datos["21CF"] = Elm.Hex("0100000014121500000A01FF");
-                    m2 = a.Modulo("6AD", "68D", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98123456800009FFFFFFFFFF0102030400"); m2.Datos["21FE"] = Elm.Hex("0000000009010B0000010A0102141115FD00000101925263");
-                    m2 = a.Modulo("6B5", "695", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98224478800012FFFFFFFFFF0102000000"); m2.Datos["21FE"] = Elm.Hex("0000000012010C0000010A0102140915FD00000101224478");
-                    a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x59, 0x46, 0x5A, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
+                    a.Manda("500", "552", 1000, delegate(string x, int n) { int s = 43210 + n; return B(s >> 12 & 255, s >> 4 & 255, (s & 15) << 4, 0x14, 0x00); }).Manda("500", "788", 1000, 1, 0, 0, 0, 0, 0, 0);      // un reloj (20 días y 12 horas), no los km; y el motor avisando que guarda una falla
+                    // El motor, los frenos y la dirección contestan en el idioma de la marca y después de saludarlos. Los números de pieza son los de ese C3
+                    m2 = a.Modulo("6A8", "688", ""); m2.Kwp = m2.Saludo = m2.DiceNo = true; m2.Errores.Add("P0460-05"); m2.Datos["2180"] = Elm.Hex("98070000800003FFFFFFFFFF"); m2.Datos["21FE"] = Elm.Hex("0000000003011A0000014B0304140210FE02000002915970"); m2.Datos["21A0"] = Elm.Hex("03FFFFFFFFFFFFFFFFFFFFFFFDFFFFFFFFFFFF0E02000001");
+                    m2 = a.Modulo("6AD", "68D", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("96653758800009FFFFFFFFFF0102030400"); m2.Datos["21FE"] = Elm.Hex("0000000009010B0000010A0104140210FD00000101925263");
+                    m2 = a.Modulo("6B5", "695", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("96845864800013FFFFFFFFFF0102000000"); m2.Datos["21FE"] = Elm.Hex("0000000013010C0000010A0112140210FD00000101224478");
+                    a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x4E, 0x46, 0x50, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
                     break;
                 case "palio":
                 case "palio-km":
@@ -620,9 +622,10 @@ namespace McKayCarScan
             if (m.Kwp)
             {
                 bool abierta = !m.Saludo || (m.Hablando && (DateTime.UtcNow - m.Hablo).TotalSeconds < 5);
-                if (c != "81" && !abierta) return solos + "NO DATA\r\r>";
-                m.Hablo = DateTime.UtcNow; m.Hablando = c != "82";
-                if (c == "81") { m.Saludos++; r = B(0xC1, 0xD0, 0x8F); }
+                if (c != "81" && !abierta && !m.DiceNo) return solos + "NO DATA\r\r>";
+                if (abierta || c == "81") { m.Hablo = DateTime.UtcNow; m.Hablando = c != "82"; }
+                if (!abierta && c != "81") r = B(0x7F, p[0], 0x11);
+                else if (c == "81") { m.Saludos++; r = B(0xC1, 0xD0, 0x8F); }
                 else if (c == "82") { m.Chaus++; r = B(0xC2); }
                 else if (c == "17FF00") { var l = new List<byte> { 0x57, (byte)m.Errores.Count }; foreach (var e in m.Errores) { var g = e.Split('-'); l.AddRange(DtcBytes(g[0])); l.Add(Convert.ToByte(g[1], 16)); } r = l.ToArray(); }
                 else if (m.Datos.ContainsKey(c)) { r = Unir(Elm.Sub(p, 0, Math.Min(2, p.Length)), m.Datos[c]); r[0] += 0x40; }

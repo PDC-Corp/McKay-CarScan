@@ -302,7 +302,7 @@ namespace McKayCarScan
         {
             // En estos Fiat ya se le preguntó al motor y a la carrocería: el número está nada más que en el tablero (Palio 2017, buscado en 247 datos)
             if (tablero != null && tablero.Lugar == "tablero" && tablero.Ecu == "7C3:F1")
-                Poner(j, "nosesabe", "info", "Los km están guardados solo en el tablero", "El tablero tiene guardados " + N(tablero.Km) + (double.IsNaN(anotado) ? ". Eso solo no prueba" : Math.Abs(tablero.Km - anotado) <= 5 ? ", igual que lo que muestra. Que coincidan no prueba" : ", y anotaste " + N(anotado) + ". Eso no prueba") + " que sean los reales: es la misma computadora la que los guarda y la que los muestra. En este modelo no encontramos otra que los tenga, así que mirá los papeles y el desgaste.", "sindato", "Hacen falta por lo menos dos computadoras, y en este auto los km salen todos de una.");
+                Poner(j, "nosesabe", "info", "Los km están guardados solo en el tablero", "El tablero tiene guardados " + N(tablero.Km) + (double.IsNaN(anotado) ? ". Eso solo no prueba" : Math.Abs(tablero.Km - anotado) <= 5 ? ", igual que lo que muestra. Que coincidan no prueba" : ", y anotaste " + N(anotado) + ". Eso no prueba") + " que sean los reales: es la misma computadora la que los guarda y la que los muestra. En este modelo no encontramos otra que los tenga.", "sindato", "Hacen falta por lo menos dos computadoras, y en este auto los km salen todos de una.");
             else if (tablero != null)
                 Poner(j, "nosesabe", "info", tablero.Lugar == "red" ? "El auto manda sus km: " + N(tablero.Km) : "Solo se leyeron los km del tablero", (tablero.Lugar == "red" ? "Es el número del tablero, que pasa solo por la red del auto: " : "El tablero dice ") + N(tablero.Km) + (double.IsNaN(anotado) ? "" : ", como anotaste") + ". " + (rv.KmSinLeer.Count > 0 ? "Los " + ListaLugares(rv.KmSinLeer) + " no llegaron bien" : "Ninguna otra computadora los informó") + ", así que no hay con qué compararlos.", "sindato", "Hacen falta por lo menos dos computadoras.");
             else Nada(rv, j);
@@ -317,7 +317,7 @@ namespace McKayCarScan
             string por = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : "Se les preguntó a las computadoras que conocemos y ninguna los dio.";
             // Todavía no se le preguntó a nadie: no se puede decir que el auto no los informe
             if (rv.NoSeSabiaQueEra) { string q = rv.EsRegistro ? "Cuando se guardó esta lectura no se sabía qué auto era, y sin eso la app no sabe cómo preguntárselos." : Obd.NoSeSabeLaMarca; Poner(j, "nosesabe", "info", "Falta preguntarle los km", rv.EsRegistro ? q : q + " Mientras tanto, mirá el tablero.", "sindato", q); return; }
-            Poner(j, "nosesabe", "info", "Este auto no informa los km", por + " Es común. Preguntalos y mirá el tablero.", "sindato", por);
+            Poner(j, "nosesabe", "info", "Ninguna computadora dio los km", por + " Es común. Preguntalos y mirá el tablero.", "sindato", por);
         }
     }
 

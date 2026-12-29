@@ -761,6 +761,13 @@ namespace McKayCarScan
         public void IrAlMotorPrendido() { if (marcha == null || enMarcha) return; enMarcha = true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (n < k.Value.Count) van[k.Key] = marcha[k.Key] = Math.Max(n, k.Value.Count - 8); } }      // lo último que se midió: con el motor más caliente
         // ¿Se preguntó esto con el motor en marcha? Fuera de esa parte no importa: siempre sí
         public bool VioEnMarcha(string pedido) { if (!enMarcha) return true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (k.Key.EndsWith("|" + pedido, StringComparison.Ordinal) && k.Value.Count > n) return true; } return false; }
+        // La tensión, cada vez que se midió con el motor en marcha
+        public readonly List<double> Cargas = new List<double>(); bool gira;
+        void AnotarCarga(string clave, string t)
+        {
+            if (clave.EndsWith("|010C", StringComparison.Ordinal)) { if (t.IndexOf("41", StringComparison.Ordinal) >= 0) gira = Gira(t); return; }
+            double v; if (gira && clave.EndsWith("|ATRV", StringComparison.Ordinal) && double.TryParse(t.Replace("V", "").Trim('\r', '\n', ' ', '>'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !Pids.Imposible(0x42, v)) Cargas.Add(v);
+        }
         static bool Gira(string t) { var m = System.Text.RegularExpressions.Regex.Match(t, "41 ?0C ?([0-9A-F]{2}) ?([0-9A-F]{2})"); return m.Success && (Convert.ToInt32(m.Groups[1].Value, 16) * 256 + Convert.ToInt32(m.Groups[2].Value, 16)) / 4 > 300; }
 
         static void Sumar(Dictionary<string, List<Respuesta>> d, string k, Respuesta r)
@@ -797,6 +804,7 @@ namespace McKayCarScan
                 else if (signo[0] == '<' && r != null)
                 {
                     r.Texto += texto; r.Termino |= signo == "<";      // una respuesta lenta puede venir en partes
+                    if (signo == "<") AnotarCarga(clave, r.Texto);
                     if (marcha != null || !clave.EndsWith("|010C", StringComparison.Ordinal) || r.Texto.IndexOf("41", StringComparison.Ordinal) < 0) continue;
                     // Se revisó con el motor apagado y después se lo arrancó
                     if (!Gira(r.Texto)) { apagado = true; continue; }

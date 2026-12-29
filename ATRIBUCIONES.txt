@@ -48,6 +48,8 @@ en la línea vieja lo midió 407canim: https://github.com/torzilla0/407canim. Se
 solo ese dato.
 Los errores de la carrocería de los Fiat Palio y parecidos
 (app\datos\codigos-fiat50.tsv) salen de PSA-RE, con los textos escritos de nuevo.
+También los números de pieza de las computadoras de Peugeot y Citroën, de qué autos son y
+dónde guardan los arranques (app\datos\psa-piezas.tsv).
 
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE

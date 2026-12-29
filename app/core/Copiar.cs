@@ -33,6 +33,7 @@ namespace McKayCarScan
         public const int HorasParaSeguir = 24;
 
         // id: el auto guardado, por su carpeta. "": es nuevo
+        public bool SeguirLaCopia;      // a la última le faltó la parte con el motor prendido, y la persona tocó «Seguir»
         public Tarea CopiarAuto(string id, string nombre, string nafta)
         {
             var st = new EstadoCopia(); Copiando = st;
@@ -49,7 +50,7 @@ namespace McKayCarScan
                     AutoCopiado a = AutosCopiados.Buscar(id); if (a == null) a = AutosCopiados.Crear(nombre, rv.Auto.Reconocido ? rv.Auto.Marca : rv.Marca, rv.Auto.Modelo, rv.Auto.Reconocido ? rv.Auto.Anio : rv.AnioModelo);
                     AutosCopiados.Poner(a, rv, Obd.Elm.EsCan); a.Guardar(); st.Auto = a.Id; string familia = a.Familia.Length > 0 ? a.Familia : FamiliaDelAuto, linea = a.Linea;
                     // Si la última quedó a medias hace poco, se sigue esa: no se pregunta de nuevo lo que ya contestó
-                    var c = a.Ultima; st.Sigue = c != null && !c.Termino && c.Lecturas.Count > 0 && Math.Abs((DateTime.Now - c.Fecha).TotalHours) < HorasParaSeguir;
+                    var c = a.Ultima; st.Sigue = c != null && (!c.Termino || (SeguirLaCopia && c.Momentos.IndexOf("en marcha", StringComparison.Ordinal) < 0)) && c.Lecturas.Count > 0 && Math.Abs((DateTime.Now - c.Fecha).TotalHours) < HorasParaSeguir;
                     if (st.Sigue) { if (a.Copias.Count > 1) st.Anterior = a.Copias[1].Nombre; }
                     else
                     {
@@ -87,6 +88,7 @@ namespace McKayCarScan
                         Registrador.Nota("COPIAR: empieza" + (st.Sigue ? ", sigue una que quedó a medias" : "")); avisar("Mirando que el auto esté parado...", 0); mirar();
                         var co = NuevoCorredor(st.Puente, rv); co.UnaVez = true; co.Familia = familia; co.Cortar = cortar; co.Avisar = avisar; co.Cuidar(true); c.Antes = double.IsNaN(c.Antes) ? co.Tension : c.Antes;
                         if (co.EnMarcha == true) corte = Correr(co, "pedir apagar\n");
+                        if (corte.Length == 0 && co.EnMarcha == false) CompletarInforme(rv, false, avisar);
 
                         // 1. Lo que da el motor por la norma, y lo que se dicen las computadoras entre ellas
                         st.Fase = 0; bool entera = Completa != null && Completa.Corte.Length == 0 && Completa.Escucha != null;
@@ -128,6 +130,7 @@ namespace McKayCarScan
                                 string medir = "a motor\nrepetir {0} 1 " + EnMarcha() + "\n"; corte = Correr(co, string.Format(medir, 6));
                                 for (int v = 1; v <= PlanCopia.VueltasEnMarcha && corte.Length == 0; v++) { string que = suyas(v); if (que.Length > 0) corte = Correr(co, que + string.Format(medir, 3)); }
                                 if (corte.Length == 0) corte = Correr(co, "a motor\n? 03 07\nvoltaje\nescuchar\n"); mirar(); c.Momentos = Momentos(c, va);
+                                CompletarInforme(rv, true, avisar); mirar();
                             }
                         }
                         if (!double.IsNaN(co.Tension)) c.Despues = co.Tension;

@@ -1201,7 +1201,7 @@ namespace McKayCarScan
                             anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
                             string dijo = sb.ToString(); st.Ultima = bz.Responder(n, dijo); PreguntasAMemoria(n, texto, dijo); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
                             if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
-                            CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
+                            SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
                             if (st.Corte.Length > 0) throw new FrenoPuente(st.Corte);
                             if (st.Cerrar) break;
                         }

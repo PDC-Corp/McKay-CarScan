@@ -40,6 +40,8 @@ namespace McKayCarScan
     {
         public readonly List<Intercambio> Todo = new List<Intercambio>();
         public readonly List<double> Tensiones = new List<double>();
+        readonly List<KeyValuePair<DateTime, double>> cargas = new List<KeyValuePair<DateTime, double>>(); string motorAhora = "";      // la tensión, cada vez que se midió con el motor en marcha
+        public List<double> CargasDesde(DateTime d) { var l = new List<double>(); foreach (var x in cargas) if (x.Key >= d) l.Add(x.Value); return l; }
         public string Archivo = "", Version = ""; public bool Simulada; public DateTime Empezo = DateTime.MinValue, Termino = DateTime.MinValue;
         public bool Revisada;            // tiene la revisión entera
 
@@ -80,7 +82,7 @@ namespace McKayCarScan
             Action cerrar = delegate
             {
                 string r = crudo.ToString(); crudo.Length = 0; if (cmd.Length == 0) return; string c = cmd; cmd = "";
-                if (va == null) { g.DelAdaptador(c, r, e); return; }
+                if (va == null) { g.motorAhora = motor; g.DelAdaptador(c, r, e, g.Termino); return; }
                 va.Tardo = Math.Max(0, fin - desde); va.Crudo = r.Trim('\r', '\n', ' ').Replace("\r", " / ");
                 bool sinSaber = e.Prot == 0; if (sinSaber) { e.Prot = PorLaForma(r); if (e.Prot == 0) { va = null; return; } if (va.Linea.Length == 0) va.Linea = NombreLinea(e.Prot); }      // mientras el adaptador busca la línea, se la conoce por cómo viene la respuesta
                 g.Separar(va, r, termino, elm, e, ref principal, ref motor); va = null; if (sinSaber) e.Prot = 0;
@@ -138,11 +140,11 @@ namespace McKayCarScan
             else if (c == "ATAR" || c.StartsWith("ATCF7", StringComparison.Ordinal) || c.StartsWith("ATCF6", StringComparison.Ordinal) || c.StartsWith("ATCF1", StringComparison.Ordinal)) e.Cra = "";
         }
 
-        void DelAdaptador(string c, string r, Estado e)
+        void DelAdaptador(string c, string r, Estado e, DateTime cuando)
         {
             r = r.Trim('\r', '\n', ' ');
             if (c == "ATDPN") { int n; string x = r.TrimStart('A'); if (e.Linea.Length == 0 && x.Length == 1 && int.TryParse(x, out n)) e.Prot = n; }
-            else if (c == "ATRV") { double v; if (double.TryParse(r.TrimEnd('V', 'v'), NumberStyles.Float, Inv, out v) && v > 5 && v < 20) Tensiones.Add(v); }
+            else if (c == "ATRV") { double v; if (double.TryParse(r.TrimEnd('V', 'v'), NumberStyles.Float, Inv, out v) && v > 5 && v < 20) { Tensiones.Add(v); if (motorAhora == "marcha") cargas.Add(new KeyValuePair<DateTime, double>(cuando, v)); } }
         }
 
         static readonly string[] NoContesta = { "NO DATA", "UNABLE TO CONNECT", "BUS INIT", "ERROR", "BUS ERROR", "FB ERROR" };

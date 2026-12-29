@@ -97,7 +97,7 @@ namespace McKayCarScan
                     if (double.IsNaN(c.Rpm)) return E("info", "", "No se sabe si el motor está en marcha: no se puede opinar.", no, no);
                     if (!c.EnMarcha) return v < 11.5 ? E("atencion", "Raro", "Es poco, aun con el contacto puesto: la batería puede estar gastada o descargada.", 12.2, 13) : v < 12.2 ? E("info", "Algo baja", "Con el contacto puesto un rato es común. Arrancá el motor para ver si carga.", 12.2, 13) : E("ok", "Normal", "Con el motor apagado, lo normal es más de 12,2 V.", 12.2, 13);
                     if (v < Limites.CargaMala) return E("problema", "Mal", "No está cargando: puede ser el alternador o la correa.", 13, 15);
-                    if (v < Limites.CargaJusta) return E("atencion", "Raro", "Carga poco. Prendé las luces y el aire: tendría que subir. Algunos autos nuevos la bajan a propósito.", 13, 15);
+                    if (v < Limites.CargaJusta) return (ultimos != null && ultimos.Count >= 5 ? E("atencion", "Raro", "Carga poco. Prendé las luces y el aire: tendría que subir. Algunos autos nuevos la bajan a propósito.", 13, 15) : E("info", "Sin confirmar", "Con una sola medida no alcanza: algunos autos bajan la carga a propósito.", 13, 15));
                     if (v > Limites.CargaMuyAlta) return E("problema", "Mal", "Carga de más: puede ser el regulador del alternador.", 13, 15);
                     if (v > Limites.CargaAlta) return E("atencion", "Raro", "Es alta. Algunos autos nuevos llegan a esto un rato para recargar; si queda fija, puede ser el regulador.", 13, 15);
                     return E("ok", "Normal", "En marcha, lo normal es entre 13 y 15 V.", 13, 15);

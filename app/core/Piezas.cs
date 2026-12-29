@@ -84,7 +84,7 @@ namespace McKayCarScan
 
         static string NivelDe(CodigoLeido c)
         {
-            return c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
+            return c.Tipo == "Pendiente" || c.Tipo == CodigoLeido.DeLaMarca ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
         }
 
         // El color de cada código en toda la app (la lista, las piezas y el informe): el peor de los lugares donde apareció, con el mismo criterio que las zonas del auto

@@ -31,7 +31,7 @@ namespace McKayCarScan
             public string LeerHastaPrompt(int ms) { return c.LeerHastaPrompt(ms); }
         }
 
-        static Obd Conectar(AutoVirtual a, out Espia e) { e = new Espia(a); var o = new Obd(e); o.Conectar(null); return o; }
+        internal static Obd Conectar(AutoVirtual a, out Espia e) { e = new Espia(a); var o = new Obd(e); o.Conectar(null); return o; }
         static string V(EscuchaLeida e, string dato) { foreach (var d in e.Datos) if (d.Senal.Dato == dato) return d.Texto; return "-"; }
         static string Num(double n) { return double.IsNaN(n) ? "-" : n.ToString("0.###", CultureInfo.InvariantCulture); }
 
@@ -70,7 +70,7 @@ namespace McKayCarScan
             string v = V(e, "engine_coolant_temperature") + " " + V(e, "powertrain_state_cabin_side") + " " + V(e, "fuel_level") + " " + V(e, "parking_brake_switch") + " " + V(e, "driver_door") + " " + V(e, "low_beam_state") + " " + V(e, "mil_lamp_steady_request") + " " + V(e, "battery_state_of_charge");
             Ver(v == "21 °C - 27,0 L Puesto Cerrada Apagadas Apagada -", "C3 traducido: " + v);
             Ver(e.Km.Count == 0 && V(e, "odometer") == "-", "C3: el reloj no son km");
-            Ver(e.Chasis == a.Ecus[0].Vin, "C3: chasis de la red «" + e.Chasis + "»");
+            Ver(e.Chasis == "935SLNFP0GB500123", "C3: chasis de la red «" + e.Chasis + "»");
             // Mientras escucha no sale nada para el auto: solo comandos del adaptador
             var malos = x.Mandado.GetRange(desde, x.Mandado.Count - desde).FindAll(delegate(string c) { return !c.StartsWith("AT", StringComparison.Ordinal) && !c.StartsWith("ST", StringComparison.Ordinal) && c != "(espacio)" && c != "0100"; });
             int cien = x.Mandado.GetRange(desde, x.Mandado.Count - desde).FindAll(delegate(string c) { return c == "0100"; }).Count;
@@ -273,7 +273,7 @@ namespace McKayCarScan
             foreach (var x in new[] { "C3|2016|si", "208|2016|no", "2008|2016|no", "207|2012|no", "408|2015|si", "C4 Lounge|2016|no", "|0|no" }) { var p = x.Split('|'); Ver(RedPsa.EsPrimera(p[0], int.Parse(p[1])) == (p[2] == "si"), "generación de " + x); }
             foreach (var x in new[] { "936CLYFZ0GB012345|208|4|14", "|C3|11|40" })
             {
-                var p = x.Split('|'); var a = AutoVirtual.Crear("c3"); if (p[0].Length > 0) a.Ecus[0].Vin = p[0]; Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); var es = o.Escuchar("psa", null, null); es.Es(rv);
+                var p = x.Split('|'); var a = AutoVirtual.Crear("c3"); if (p[0].Length > 0) { a.Ecus[0].Vin = p[0]; a.Red.RemoveAll(delegate(MensajeVirtual r) { return r.Id == "552"; }); a.Manda("500", "552", 1000, 0, 1, 2, 3, 1, 0xD8, 0x5E, 0); } Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", ""); var es = o.Escuchar("psa", null, null); es.Es(rv);
                 int si = es.Datos.FindAll(delegate(DatoRed d) { return d.Confirmada; }).Count; Ver(rv.Auto.Modelo == p[1] && si > int.Parse(p[2]) && si < int.Parse(p[3]) && es.Datos.Count > 20, "lo que se oye en un " + p[1] + ": " + rv.Auto.Titulo + ", " + si + " de " + es.Datos.Count + " sin «a probar»");
             }
             // Lo guardado se vuelve a abrir igual
@@ -338,7 +338,7 @@ namespace McKayCarScan
                 Ver(rv.Auto.Titulo == "Fiat Palio" && rv.Auto.Como.EndsWith("(probable)", StringComparison.Ordinal) && !rv.NoSeSabiaQueEra, "Palio sin chasis: " + rv.Auto.Titulo + " " + rv.Auto.Como);
                 var t = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "tablero"; }); var c = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "carroceria"; });
                 Ver(t != null && t.Estado == "ok" && t.Errores.Count == 0 && t.Nota == "Programada el 05/04/2016", "Palio, tablero: " + (t == null ? "no" : t.Estado + " " + t.Detalle + " " + t.Nota));
-                Ver(c != null && c.Estado == "ok" && c.Errores.Count == 3 && c.Errores.TrueForAll(delegate(ErrorModulo x) { return x.Ahora && x.Info.Conocido; }) && c.Errores[0].Info.Titulo == "Luz de la patente", "Palio, carrocería: " + (c == null ? "no" : c.Estado + " " + c.Detalle));
+                Ver(c != null && c.Estado == "ok" && c.Errores.Count == 3 && c.Errores.TrueForAll(delegate(ErrorModulo x) { return (x.Ahora || x.Codigo == "B1005") && x.Info.Conocido; }) && c.Errores[0].Info.Titulo == "Luz de la patente", "Palio, carrocería: " + (c == null ? "no" : c.Estado + " " + c.Detalle));
                 Ver(rv.Kms.Count == 1 && rv.Kms[0].Lugar == "tablero" && rv.Kms[0].Km == 156635 && rv.Km.Resultado == "nosesabe" && rv.Km.Titulo == "Los km están guardados solo en el tablero", "Palio, km: " + rv.Kms.Count + " " + rv.Km.Titulo);
                 Ver(rv.Hallazgos.Exists(delegate(Hallazgo x) { return x.Titulo == "Mirá la luz del airbag"; }) && rv.Resultado != "problema" && rv.Lectura.Paso("computadoras").Estado == "ok", "Palio: " + rv.Resultado + " " + rv.Lectura.Paso("computadoras").Detalle);
                 Ver(rv.Auto.Anio == "" && rv.Auto.AnioImagen == 2017 && rv.SinRevisarTexto == "No se pudo revisar: frenos y airbag.", "Palio: " + rv.Auto.AnioImagen + " " + rv.SinRevisarTexto);

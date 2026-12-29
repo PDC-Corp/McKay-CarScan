@@ -73,7 +73,7 @@ namespace McKayCarScan
         }
 
         // ---- Mientras lee: qué parte se está leyendo. «Leído» no quiere decir que esté bien: eso se sabe al final ----
-        static readonly string[][] DePaso = { new[] { "bateria", "bateria" }, new[] { "motor", "luz,guardados,pendientes,permanentes" }, new[] { "tanque", "contadores" }, new[] { "escape", "km,autochequeos" }, new[] { "refrigeracion", "motor" }, new[] { "frenos", "computadoras" }, new[] { "tablero", "computadoras" } };
+        static readonly string[][] DePaso = { new[] { "bateria", "bateria", "bateria" }, new[] { "motor", "luz,guardados,pendientes,permanentes", "luz,guardados,pendientes" }, new[] { "tanque", "contadores", "contadores" }, new[] { "escape", "km,autochequeos", "autochequeos" }, new[] { "refrigeracion", "motor", "motor" }, new[] { "frenos", "computadoras", "@frenos" }, new[] { "tablero", "computadoras", "@tablero" } };
         static readonly string[][] Renglones = { new[] { "Conexión y chasis", "conexion,chasis" }, new[] { "Batería", "bateria" }, new[] { "Fallas del motor", "luz,guardados,pendientes,permanentes" }, new[] { "Contadores y autochequeos", "contadores,km,autochequeos" }, new[] { "Temperatura y sensores", "motor" }, new[] { "Frenos, tablero y otras", "computadoras" } };
         static string Como(CalidadLectura q, string ids)
         {
@@ -91,9 +91,16 @@ namespace McKayCarScan
             foreach (var x in DePaso)
             {
                 var t = r.Buscar(x[0]); string c = Como(q, x[1]);
-                t.Nivel = c == "listo" ? "leido" : c == "ahora" ? "leyendo" : "info"; t.Estado = c == "listo" ? "Leído" : c == "ahora" ? "Leyendo..." : c == "mal" ? "No se pudo leer" : "Falta leer"; t.Bien.Apagada = t.Nivel == "info";
+                // «Leído» solo si llegó un dato. Terminar de preguntar no alcanza: en un C3 decía «Leído» en los frenos y en el tablero, y no habían contestado
+                string que = c == "listo" ? QueDio(q, x[2]) : "";
+                t.Nivel = c == "listo" ? (que == "Leído" ? "leido" : "info") : c == "ahora" ? "leyendo" : "info"; t.Estado = c == "listo" ? que : c == "ahora" ? "Leyendo..." : c == "mal" ? "No se pudo leer" : "Falta leer"; t.Bien.Apagada = t.Nivel == "info";
             }
             return r;
+        }
+        static string QueDio(CalidadLectura q, string ids)
+        {
+            if (ids[0] == '@') { string p = q.Parte(ids.Substring(1)); return p.Length > 0 ? p : "No contestó"; }
+            foreach (var id in ids.Split(',')) { var p = q.Paso(id); if (p != null && (p.Estado == "ok" || p.Estado == "dudoso")) return "Leído"; } return "No lo informa";
         }
         // La que se está leyendo; mientras se conecta, ninguna
         public Tarjeta Ahora { get { return Tarjetas.Find(delegate(Tarjeta t) { return t.Nivel == "leyendo"; }); } }
@@ -111,8 +118,10 @@ namespace McKayCarScan
                 PiezaVista p = piezas.Find(delegate(PiezaVista x) { return x.Codigos.Contains(j.Codigo); }); string n; if (!niveles.TryGetValue(j.Codigo, out n)) n = "atencion"; if (p != null) usadas.Add(p);
                 var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver todo: causas y síntomas" : "Ver el código" };
                 c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, rv.Familia) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
-                c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : "");
+                c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : j.SoloMarca ? " (guardado)" : "");
                 c.Texto = j.Info == null || !j.Info.Conocido ? "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
+                if (j.SoloMarca && j.Codigo == "P0460" && rv.Familia == "psa") c.Texto = "Al motor no le llega bien el nivel de nafta. Puede ser el medidor del tanque, el cable o el dato que le pasa otra computadora.";      // así la llama la tabla de ese motor
+                if (j.SoloMarca) c.Texto += " La guarda el motor en su propia lista: no se sabe si está pasando ahora.";
                 c.Mecanico = j.Info == null ? "" : Frases(j.Info.Mecanico, 190);
                 var rueda = j.Info == null ? Match.Empty : Regex.Match(j.Info.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); if (rueda.Success) { c.Rueda = rueda.Value.Substring(6); if (c.Rueda.EndsWith("derecha", StringComparison.Ordinal)) c.Texto += " Está del otro lado del que se ve."; }
                 r.Sumar(p != null ? TarjetaDe(p.Id) : DeLugar(j), c, p);
@@ -174,26 +183,28 @@ namespace McKayCarScan
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == x; }); if (z == null || Buscar(x) == null && z.Nivel != "ok") continue; var t = Traer(x); if (t.Cosas.Count > 0) continue;
                 bool luz = Peso(z.Nivel) > 1;      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
-                t.Nivel = z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? "Sin fallas" : luz ? "Luz prendida" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
-                Contar(t, luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
+                t.Nivel = z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? x == "airbag" ? "Sin avisos" : "Sin fallas" : luz ? "Luz prendida" : z.Detalle.StartsWith(Evaluador.CalentadorAfuera, StringComparison.Ordinal) ? "Un dato afuera" : x == "caja" && rv.CajaManual ? "Es manual" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
+                // Las fallas que guardó están en otra tarjeta: no se dice que su computadora no tiene ninguna
+                bool deOtra = x == "motor" && z.Nivel == "ok" && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Motor"; }); if (deOtra) t.Estado = "Nada del motor";
+                Contar(t, deOtra ? "Lo que guardó su computadora es de otra parte del auto: está en su tarjeta." : luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
             }
             foreach (var x in new[] { "frenos", "direccion" })
             {
                 var m = rv.Modulos.Find(delegate(ModuloLeido y) { return y.Tipo == x; }); bool bien = m != null && m.Estado == "ok" && m.Errores.Count == 0; if (x == "direccion" && !bien) continue; var t = Traer(x); if (t.Cosas.Count > 0) continue;
-                t.Nivel = bien ? "ok" : "info"; t.Estado = bien ? "Sin fallas" : m != null && m.Contesto ? "Contesta, sin leer" : m != null && m.Estado == "nocontesta" ? "No contestó" : "No se pudo leer";
-                var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "frenos"; }); Contar(t, bien ? "Su computadora contestó que no tiene fallas." : (z != null && z.Nivel == "info" && z.Detalle.Length > 0 ? Punto(z.Detalle) : "Su computadora no contestó.") + " No quiere decir que estén mal: probalos.");
+                t.Nivel = bien ? "ok" : "info"; t.Estado = bien ? "Sin avisos" : m != null && m.FaltoSaludo ? "Falta leer" : m != null && m.Contesto ? "Contesta, sin leer" : m != null && m.Estado == "nocontesta" ? "No contestó" : "No se pudo leer";
+                var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "frenos"; }); Contar(t, bien ? "Su computadora contestó que no tiene fallas." + (x == "frenos" ? " No mide las pastillas, los discos ni el líquido: hacelos mirar." : "") : m != null && m.FaltoSaludo ? LectorModulos.ApagarElMotor : (z != null && z.Nivel == "info" && z.Detalle.Length > 0 ? Punto(z.Detalle) : "Su computadora no contestó.") + " No quiere decir que estén mal: probalos.");
             }
             var agua = Buscar("refrigeracion"); double temp = double.NaN; foreach (var v in rv.Instantaneos) if (v.Pid == 0x05) temp = v.Valor;
             if (agua.Cosas.Count == 0)
             {
-                bool normal = temp >= 75 && temp < Limites.TempAlta; agua.Nivel = normal ? "ok" : "info";
-                agua.Estado = double.IsNaN(temp) ? "No se midió" : temp.ToString("N0", Es) + " °C, " + (normal ? "normal" : temp < 75 ? "frío" : "alta"); Contar(agua, double.IsNaN(temp) ? "El auto no informó la temperatura del motor." : normal ? "El motor trabaja a la temperatura que corresponde." : "Con el motor sin calentar no se puede saber si la refrigeración está bien. En caliente, lo común es entre 80 y 105 °C.");
+                bool normal = temp >= 75 && temp <= 105; agua.Nivel = normal ? "ok" : "info";
+                agua.Estado = double.IsNaN(temp) ? "No se midió" : temp.ToString("N0", Es) + " °C, " + (normal ? "normal" : temp < 75 ? "frío" : temp < Limites.TempAlta ? "algo alta" : "alta"); Contar(agua, double.IsNaN(temp) ? "El auto no informó la temperatura del motor." : normal ? "El motor trabaja a la temperatura que corresponde." : temp > 105 ? "Lo común en caliente es entre 80 y 105 °C, y algunos motores llegan a 110. Mirá que no siga subiendo y que prenda el electroventilador." : "Con el motor sin calentar no se puede saber si la refrigeración está bien. En caliente, lo común es entre 80 y 105 °C.");
             }
             var bat = Buscar("bateria"); if (bat.Cosas.Count == 0)
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "bateria"; }); double v = rv.TensionBateria; bool bien = z != null && z.Nivel == "ok"; bat.Nivel = bien ? "ok" : "info";
-                bat.Estado = double.IsNaN(v) ? "No se midió" : v.ToString("N1", Es) + " V" + (bien ? ", bien" : "");
-                var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return y.Titulo.StartsWith("Batería", StringComparison.Ordinal); }); Contar(bat, h != null ? Frases(h.Titulo + ". " + h.Detalle, 260) : double.IsNaN(v) ? "El auto no informó la tensión." : "Se midió " + v.ToString("N1", Es) + " V.");
+                bat.Estado = double.IsNaN(v) ? "No se midió" : v.ToString("N1", Es) + " V" + (bien ? rv.EnMarcha ? ", normal" : ", bien" : "");
+                var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return y.Titulo.StartsWith("Batería", StringComparison.Ordinal) || y.Titulo.StartsWith("Carga", StringComparison.Ordinal); }); Contar(bat, h != null ? Frases(h.Titulo + ". " + h.Detalle, 260) : double.IsNaN(v) ? "El auto no informó la tensión." : "Se midió " + v.ToString("N1", Es) + " V.");
             }
         }
         static void Contar(Tarjeta t, string texto) { t.Bien.Nivel = t.Nivel; t.Bien.Sub = t.Estado; t.Bien.Texto = Punto(texto); t.Bien.Apagada = t.Nivel == "info" && t.Estado.StartsWith("No ", StringComparison.Ordinal); }

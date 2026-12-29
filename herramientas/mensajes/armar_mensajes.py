@@ -36,7 +36,7 @@ S=[
  ('348','MIL_LAMP_STEADY_REQUEST','Luz de falla del motor','estado','0=Apagada;1=Prendida (antes de arrancar es normal)',''),
  ('488','COOLANT_TEMPERATURE_ALERT','Aviso de temperatura del motor','aviso','0=Sin aviso;1=!Temperatura alta',''),
  ('588','OIL_PRESSURE_ALERT_LAMP','Aviso de presión de aceite','aviso','0=Sin aviso;1=!Presión baja (con el motor apagado es normal)',''),
- ('412','FUEL_GAUGE_DIAGNOSTIC','Medidor de nafta','aviso','0=Bien;1=!Da un valor que no sirve;2=!En corto;3=!Cable cortado',''),
+ ('412','FUEL_GAUGE_DIAGNOSTIC','Medidor de nafta','aviso','0=No avisa nada;1=!Da un valor que no sirve;2=!En corto;3=!Cable cortado',''),
  ('4C8','CRASH_DETECTED_SINCE_LAST_POWER_UP','Choque desde que se puso el contacto','aviso','0=No;1=!Sí',''),
  ('612','FUEL_LEVEL','Combustible en el tanque','estado','','255'),
  ('412','FUEL_LOW','Reserva de combustible','estado','0=No;1=Sí',''),
@@ -89,8 +89,8 @@ una('AEE2010.full','552','ODOMETER','Km que manda la computadora de carrocería'
 una('AEE2010.full','572','BELT_BUCKLE_DRIVER','Cinturón del conductor','estado','1=Desabrochado;2=Abrochado','','1:8')
 una('AEE2010.full','572','POWERTRAIN_STATE_CABIN_SIDE','Motor','estado','0=Apagado;1=Arrancando;2=En marcha;3=Parado por el Start-Stop','','1:8')
 una('AEE2010.full','5B2','OUTSIDE_AIR_TEMPERATURE','Temperatura de afuera','estado',nada='255,0',largo='2:8')
-# Cada computadora avisa sola si tiene fallas guardadas: 0 es que no. En el 208 las cuatro dijeron 0. Falta verlo en un auto con una falla
-for i,q,l in (('788','el motor','8'),('78D','el ABS','8'),('792','la carrocería','8'),('795','la dirección','6'),('789','la caja automática','8')):
+# Cada computadora avisa sola si tiene fallas guardadas: 0 es que no. En el 208 las cuatro dijeron 0. Un C3 1.6 con una falla en el motor mandó 1 en el 788, con 7 bytes
+for i,q,l in (('788','el motor','7:8'),('78D','el ABS','7:8'),('792','la carrocería','7:8'),('795','la dirección','6'),('789','la caja automática','8')):
     una('AEE2010.full',i,'DIAGNOSTIC_MEMORY_STATE','Fallas guardadas en '+q,'estado','0=Dice que no tiene;*=Dice que tiene alguna',largo=l)
 una('AEE2010.full','54E','TOTAL_MILEAGE','Km que manda la computadora de carrocería','km',nada='16777215')
 una('AEE2004.ev','5B2','SERVICE_DUE','Service','aviso','0=No está vencido;1=!Vencido')

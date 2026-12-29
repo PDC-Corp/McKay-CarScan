@@ -1,3 +1,18 @@
+0.29.0
+- La app ya no da por bueno lo que no sabe. «Leído» sale solo si la computadora contestó. Con el motor apagado dice «Sin fallas guardadas» y que falta medir con el motor prendido. El verde queda para lo que dijo el auto.
+- Peugeot y Citroën: lee también la lista de fallas propia del motor. En un C3 la lista común estaba vacía y en esta había una guardada.
+- Busca el chasis sola: si el motor no lo da, lo escucha en lo que se pasan las computadoras o se lo pregunta de otra forma. Dice de dónde salió, y avisa si no es el que anotaste.
+- El motor ya no viene elegido: arranca en «No sé cuál motor tiene». Si lo dice el auto, vale eso y te avisa.
+- Una sola visita alcanza: «Copiar el auto» también completa el informe con el motor prendido. Si empezaste con el motor en marcha, te pide apagarlo para leer lo que falta.
+- Si revisás de nuevo el mismo auto, no se pierde lo que ya se había leído, y dice a qué hora fue.
+- Lo que mide Claude con el motor en marcha entra en el resultado.
+- Muestra más cosas que el auto ya decía: cuántas veces arrancó (en algunos Peugeot), si la caja es manual, los calentadores de las sondas fuera de su límite y desde cuándo tiene corriente sin cortes (a probar).
+- La carga del alternador se mide varias veces antes de decir que es poca.
+- Historial: cuadros más chicos y uno solo por auto, con todas sus lecturas adentro. Al abrir una se suma lo que leyeron las otras. Con la duda, te pregunta si son el mismo.
+- «Mala fama» dice de cuál es el problema: «El problema es de: 1.4 turbo».
+- «Copiar el auto»: las copias más simples; los números crudos quedan en «Ver lo técnico».
+- Si el auto no contesta, dice qué hacer en vez de un código.
+
 0.28.1
 - «Preguntarle a Claude» y «Aprender con Claude» abren siempre el programa de Claude, nunca internet. Sin un chat elegido, abren uno nuevo.
 - Si Claude estaba cerrado, o no está en la computadora, la app lo dice.
