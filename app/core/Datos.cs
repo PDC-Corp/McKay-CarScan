@@ -203,7 +203,7 @@ namespace McKayCarScan
             // 3. ¿Borraron los errores hace poco? Los límites son los de la inspección de California (ver Limites)
             int incompletos = rv.Monitores == null ? 0 : rv.Monitores.Incompletos;
             if (pistas.Count >= 2 || (pistas.Count == 1 && incompletos >= 3 && !BorradoViejo(rv)))
-                h.Add(new Hallazgo { Nivel = permanentes > 0 ? "problema" : "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar." });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar." });
             else if (pistas.Count == 1)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Ojo con los contadores", Detalle = "Lo que se ve: " + pistas[0] + ". Solo esto no alcanza para decir que borraron errores, pero conviene preguntar." });
             // 65.535 es el máximo, pero muchos Renault, Dacia, Jeep y Honda lo ponen siempre: solo, no dice nada
