@@ -530,7 +530,7 @@ namespace McKayCarScan
         public string LecturaRuta { get { return lecturaRuta; } }
         public string GuardarRegistro(string carpeta)
         {
-            if (Registrador.Vacio) throw new Exception("Todavía no hay nada para guardar: primero tocá Conectar.");
+            if (Registrador.Vacio) throw new Exception("Todavía no hay nada para guardar: primero tocá «Revisar el auto».");
             return GuardarEn(carpeta, true);
         }
         string GuardarEn(string carpeta, bool porPedido)

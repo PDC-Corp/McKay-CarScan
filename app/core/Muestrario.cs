@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - Pantalla «Piezas»: todas las imágenes de piezas que tiene la app, sin que haga falta un auto.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// Es solo un muestrario: el color lo elige la persona. Lo que avisa un auto se ve en «Revisar auto usado» (Piezas.cs).
+// Es solo un muestrario: el color lo elige la persona. Lo que avisa un auto se ve en «Revisar el auto» (Piezas.cs).
 
 using System;
 using System.Collections.Generic;

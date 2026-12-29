@@ -1974,7 +1974,7 @@
                 </ItemsControl>
               </StackPanel>
             </ContentControl>
-            <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. El punto es solo para ubicarse. No cambia lo que dice «Revisar auto usado» y no reemplaza a un mecánico."/>
+            <TextBlock Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,16,0,26" Text="Es la fama del modelo, no de un auto en particular: puede andar bien. El punto es solo para ubicarse. No cambia lo que dice «Revisar el auto» y no reemplaza a un mecánico."/>
           </StackPanel>
         </ScrollViewer>
       </Grid>

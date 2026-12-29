@@ -686,7 +686,9 @@ namespace McKayCarScan
         string OirChasis()
         {
             var ids = new List<string> { "4D2", "492", "4B2" }; var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("STFPA4D2,7FF")) return "";
-            var o = new Oyente(this); try { if (!o.Entrar(RedAuto.Por("500"))) return ""; return o.Estos(ids, EsStn && !OirComoElm ? 2300 : 1300).Chasis("psa"); } finally { o.Salir(); }
+            var o = new Oyente(this); try { if (!o.Entrar(RedAuto.Por("500"))) return ""; var c = o.Estos(ids, EsStn && !OirComoElm ? 2300 : 1300); string v = c.Chasis("psa");
+                // Se oyó algún pedazo y falta otro: una vuelta más
+                if (v.Length == 0 && ids.Exists(delegate(string x) { return c.De(x) != null; })) v = o.Estos(ids, EsStn && !OirComoElm ? 3500 : 2000).Chasis("psa"); return v; } finally { o.Salir(); }
         }
 
         // Unos segundos, solo los mensajes que traen los km en esta marca
