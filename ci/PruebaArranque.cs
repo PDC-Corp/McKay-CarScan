@@ -67,19 +67,20 @@ namespace McKayCarScan
             ver(Leer("sano", 1000, "0900", "NO DATA\r\r>").ArranquesComo == "noinforma", "no sabe qué informa");
             ver(Leer("sano", 1000, "0900", "CAN ERROR\r\r>").ArranquesComo == "fallo", "no llegó la lista");
             // 3. Contra los km
-            foreach (var c in new[] { "11930 87420 255", "61000 87420 255", "35000 87420 255", "900 87420 100", "100 87420 50", "100 1200 50", "40 87420 210" })
+            foreach (var c in new[] { "11930 87420 255", "61000 87420 255", "35000 87420 255", "900 87420 100", "100 87420 50", "100 1200 50" })
             {
                 var q = c.Split(' '); var rv = Con(double.Parse(q[0]), double.Parse(q[1]), double.Parse(q[2]));
                 // muchos o pocos, la cuenta se muestra y no cambia lo que se dice de los km
                 ver(rv.JuicioArranques.Nivel == "info" && Math.Abs(rv.JuicioArranques.KmPor - double.Parse(q[1]) / double.Parse(q[0])) < 0.001 && rv.Km.Resultado == "nosesabe" && !rv.Km.Detalle.Contains("arranc"), c + ": " + rv.JuicioArranques.Nivel + " " + rv.JuicioArranques.KmPor + " " + rv.Km.Resultado);
             }
+            var men = Con(40, 87420, 210); ver(double.IsNaN(men.JuicioArranques.KmPor) && men.JuicioArranques.Certeza == "dudoso" && men.Km.Resultado == "nosesabe", "menos arranques que desde el borrado: el contador volvió a empezar");
             var sin = Con(5000, double.NaN, double.NaN); ver(double.IsNaN(sin.JuicioArranques.KmPor) && sin.JuicioArranques.Detalle.Contains("Anotá"), "sin km no compara");
             // 4. La batería, con curvas hechas a mano
             var n = double.NaN;
             ver(Curva(12.5, new[] { 9.4, 10.6, 10.8, 10.7, 10.9 }, 14.1, true).Nivel == "dato", "buena, con el golpe del principio");
             ver(Curva(12.5, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Nivel == "atencion", "gastada");
             var ju = Curva(12.5, new[] { 9.6, 9.8, 9.9, 9.8 }, 14.1, true); ver(ju.Nivel == "dato" && ju.Titulo.Contains("9,8 V") && ju.Detalle.Contains("9,6 V"), "cerca del mínimo: se dice el número, " + ju.Titulo);
-            ver(Curva(11.6, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Titulo.Contains("ya estaba baja"), "descargada no es gastada");
+            ver(Curva(11.4, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Titulo.Contains("ya estaba baja") && Curva(11.6, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Detalle.Contains("o descargada"), "descargada no es gastada");
             ver(Curva(12.5, new[] { 9.0 }, 14.1, true).Nivel == "info", "una sola medición no alcanza");
             ver(Curva(12.5, new double[0], n, false).Titulo.Contains("ningún arranque"), "no le dieron arranque");
             ver(Curva(12.5, new double[0], 14.0, true).Titulo.Contains("no se llegó"), "arrancó sin verse la caída");

@@ -324,7 +324,8 @@ Test-Que ($er -like 'El motor está en marcha*') "No lee el airbag con el motor 
 $rv = (Read-Auto 'focus' '235.804').R; $rv.Patente = 'AAA111'; $rv.Fecha = (Get-Date).AddDays(-30); [McKayCarScan.MemoriaKm]::Guardar($rv)
 $rv = (Read-Auto 'focus' '180.000').R
 Test-Que ($rv.Km.Titulo -eq 'El auto volvió con menos km' -and $rv.Km.Resultado -eq 'nocoincide') "Avisa si vuelve con menos km: $($rv.Km.Detalle)"
-$rv = (Read-Auto 'focus' '236.500').R; Test-Que ($rv.Km.Resultado -eq 'coincide') 'Y si vuelve con más, está bien'
+$rv = (Read-Auto 'focus' '235.880').R; Test-Que ($rv.Km.Resultado -eq 'coincide') 'Y si vuelve con más, está bien'
+$rv = (Read-Auto 'focus' '236.500').R; Test-Que ($rv.Km.Resultado -eq 'parecidos' -and $rv.Km.Linea -like '69* km de diferencia') "Con casi 700 km de diferencia no dice que coinciden: $($rv.Km.Linea)"
 [McKayCarScan.Historial]::IncluirVirtuales = $false; [McKayCarScan.MemoriaKm]::Archivo = Join-Path $env:TEMP 'carscan-km2.tsv'
 Test-Que ([math]::Round([McKayCarScan.Obd]::Horas([byte[]](1, 0, 0x36, 0xEE, 0x80, 0, 0, 0, 0))) -eq 1000 -and [double]::IsNaN([McKayCarScan.Obd]::Horas([byte[]](0, 0, 0x36, 0xEE, 0x80))) -and [double]::IsNaN([McKayCarScan.Obd]::Horas([byte[]](1, 255, 255, 255, 255)))) 'Horas de motor: hace la cuenta y descarta lo que no es un dato'
 # El registro guarda y repite también esta parte, con el chasis tapado
