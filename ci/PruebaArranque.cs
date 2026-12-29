@@ -67,17 +67,18 @@ namespace McKayCarScan
             ver(Leer("sano", 1000, "0900", "NO DATA\r\r>").ArranquesComo == "noinforma", "no sabe qué informa");
             ver(Leer("sano", 1000, "0900", "CAN ERROR\r\r>").ArranquesComo == "fallo", "no llegó la lista");
             // 3. Contra los km
-            foreach (var c in new[] { "11930 87420 255 comun nosesabe", "61000 87420 255 pocos revisar", "35000 87420 255 justo nosesabe", "900 87420 100 muchos nosesabe", "100 87420 50 muchos nosesabe", "100 1200 50 comun nosesabe", "40 87420 210 muchos nosesabe" })
+            foreach (var c in new[] { "11930 87420 255", "61000 87420 255", "35000 87420 255", "900 87420 100", "100 87420 50", "100 1200 50", "40 87420 210" })
             {
                 var q = c.Split(' '); var rv = Con(double.Parse(q[0]), double.Parse(q[1]), double.Parse(q[2]));
-                ver(rv.JuicioArranques.Zona == q[3] && rv.Km.Resultado == q[4], c + ": " + rv.JuicioArranques.Zona + " " + rv.Km.Resultado);
+                // muchos o pocos, la cuenta se muestra y no cambia lo que se dice de los km
+                ver(rv.JuicioArranques.Nivel == "info" && Math.Abs(rv.JuicioArranques.KmPor - double.Parse(q[1]) / double.Parse(q[0])) < 0.001 && rv.Km.Resultado == "nosesabe" && !rv.Km.Detalle.Contains("arranc"), c + ": " + rv.JuicioArranques.Nivel + " " + rv.JuicioArranques.KmPor + " " + rv.Km.Resultado);
             }
             var sin = Con(5000, double.NaN, double.NaN); ver(double.IsNaN(sin.JuicioArranques.KmPor) && sin.JuicioArranques.Detalle.Contains("Anotá"), "sin km no compara");
             // 4. La batería, con curvas hechas a mano
             var n = double.NaN;
-            ver(Curva(12.5, new[] { 9.4, 10.6, 10.8, 10.7, 10.9 }, 14.1, true).Nivel == "ok", "buena, con el golpe del principio");
+            ver(Curva(12.5, new[] { 9.4, 10.6, 10.8, 10.7, 10.9 }, 14.1, true).Nivel == "dato", "buena, con el golpe del principio");
             ver(Curva(12.5, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Nivel == "atencion", "gastada");
-            ver(Curva(12.5, new[] { 9.6, 9.8, 9.9, 9.8 }, 14.1, true).Titulo.Contains("justo"), "justa");
+            var ju = Curva(12.5, new[] { 9.6, 9.8, 9.9, 9.8 }, 14.1, true); ver(ju.Nivel == "dato" && ju.Titulo.Contains("9,8 V") && ju.Detalle.Contains("9,6 V"), "cerca del mínimo: se dice el número, " + ju.Titulo);
             ver(Curva(11.6, new[] { 8.0, 8.9, 9.1, 9.0 }, 14.1, true).Titulo.Contains("ya estaba baja"), "descargada no es gastada");
             ver(Curva(12.5, new[] { 9.0 }, 14.1, true).Nivel == "info", "una sola medición no alcanza");
             ver(Curva(12.5, new double[0], n, false).Titulo.Contains("ningún arranque"), "no le dieron arranque");
@@ -87,7 +88,7 @@ namespace McKayCarScan
             foreach (var t in new[] { "12.4V", "12.4", " 9.8V " }) ver(!double.IsNaN(Bateria.DeTexto(t)), "lee " + t);
             foreach (var t in new[] { "", "?", "124V", "1.4V", "LV RESET", "12.V.4", null }) ver(double.IsNaN(Bateria.DeTexto(t)), "no usa " + t);
             // 5. La prueba entera, con autos virtuales
-            var b = Batear("sano", 12.5, 10.7, false); ver(b.Nivel == "ok" && b.EnMarcha && b.LecturasAbajo >= 5 && b.Despues > 13, "virtual buena: " + b.Titulo + " " + b.LecturasAbajo + " " + b.Despues);
+            var b = Batear("sano", 12.5, 10.7, false); ver(b.Nivel == "dato" && b.EnMarcha && b.LecturasAbajo >= 5 && b.Despues > 13, "virtual buena: " + b.Titulo + " " + b.LecturasAbajo + " " + b.Despues);
             b = Batear("versa", 12.5, 8.6, false); ver(b.Nivel == "atencion" && b.Sostenida < 9.6 && b.EnMarcha, "virtual gastada: " + b.Titulo);
             b = Batear("viejo", 12.4, 7, true); ver(b.SeApago && !b.SeCorto && b.Nivel == "atencion", "el adaptador se reinicia: " + b.Titulo);
             return mal;

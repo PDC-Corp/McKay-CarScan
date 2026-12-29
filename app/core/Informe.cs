@@ -265,9 +265,9 @@ namespace McKayCarScan
             string e = CortoErrores(rv, out nv);
             // Los km van primero: es lo que más cuesta saber de un usado
             // El número va grande y lo que se sabe de él, abajo
-            bool hay = !double.IsNaN(rv.Km.Referencia), solo = rv.Km.Resultado == "nosesabe";
-            l.Add(new[] { "km", "Kilómetros", hay ? rv.Km.Referencia.ToString("N0", ci) + " km" : "No se sabe", solo ? hay ? "dato" : "info" : rv.Km.Nivel == "info" ? "dato" : rv.Km.Nivel,
-                !hay ? (rv.NoSeSabiaQueEra ? "Falta preguntarle" : "Ninguna computadora los dio") : !solo ? rv.Km.Linea : rv.Kms.FindAll(delegate(KmLeido k) { return !k.Descartado; }).Count > 1 ? "Falta anotar los del tablero" : rv.Kms.Exists(delegate(KmLeido k) { return !k.Descartado; }) ? "Lo dijo una sola computadora" : "Lo anotaste vos" });
+            bool hay = !double.IsNaN(rv.Km.Referencia), solo = rv.Km.Resultado == "nosesabe", dijo = rv.Kms.Exists(delegate(KmLeido k) { return !k.Descartado; });
+            l.Add(new[] { "km", "Kilómetros", hay ? rv.Km.Referencia.ToString("N0", ci) + " km" : "No se sabe", solo ? hay && dijo ? "dato" : "info" : rv.Km.Nivel == "info" ? "dato" : rv.Km.Nivel,
+                !hay ? (rv.NoSeSabiaQueEra ? "Falta preguntarle" : "Ninguna computadora los dio") : !solo ? rv.Km.Linea : rv.Kms.FindAll(delegate(KmLeido k) { return !k.Descartado; }).Count > 1 ? "Falta anotar los del tablero" : dijo ? "Lo dijo una sola computadora" : "Lo anotaste vos" });
             bool recien = rv.BorradoHace.Length > 0; if (recien && nv == "ok") nv = "dato";      // recién borradas: que no haya no quiere decir que esté bien
             l.Add(new[] { "errores", "Fallas", e, nv, recien && rv.Juntos().Count == 0 ? "Pero las borraron " + rv.BorradoHace : rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : "Motor" + (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Estado == "ok"; }) ? " y otras" : "") });
             var todas = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todas.Add(rv.Airbag);

@@ -295,7 +295,7 @@ foreach ($c in @('fiesta', '', 'nocoincide', 'problema'), @('fiesta', '45.377', 
 # Las tarjetas de «Revisar el auto»: lo que no se pudo leer nunca va en verde, y lo que hay para mirar está en el orden en que importa
 foreach ($id in 'sano', 'fiesta', 'usada', 'focus', 'viejo', 'fallas', 'versa', 'parcial', 'noconfiable', 'piezas', 'c3', 'palio', '208') {
     $rv = (Read-Auto $id).R; if (-not $rv) { Test-Que $false "Tarjetas de «$id»: no se pudo revisar"; continue }
-    $re = [McKayCarScan.Repaso]::De($rv); $peso = @{ problema = 3; atencion = 2; ok = 1; info = 0 }; $mal = @()
+    $re = [McKayCarScan.Repaso]::De($rv); $peso = @{ problema = 3; atencion = 2; ok = 1; dato = 1; info = 0 }; $mal = @()
     if (@($re.Tarjetas | Where-Object { $_.Fija }).Count -ne 7) { $mal += 'faltan tarjetas' }
     foreach ($t in $re.Tarjetas) {
         if (-not $t.Nombre -or -not $t.Estado) { $mal += "$($t.Id) sin texto" }
@@ -490,9 +490,9 @@ $c = New-Object McKayCarScan.CanalArranque('sano'); $o = New-Object McKayCarScan
 $c.Tension = '14.1V'; $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.TensionBateria -eq 14.1 -and $rv.Resultado -eq 'ok') "Mide la batería de nuevo al revisar ($($rv.TensionBateria) V, $($rv.ResultadoTexto))"
 $c.Tension = '12.7V'; $rv = $o.Revisar($null, '', '')
-Test-Que ($rv.Resultado -eq 'atencion' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga justa*' }).Count -eq 1) 'Con 12,7 V en marcha avisa, pero no lo da por roto (hay autos nuevos que cargan así)'
+Test-Que ($rv.Resultado -eq 'ok' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga del alternador*' -and $_.Nivel -eq 'dato' }).Count -eq 1) 'Con 12,7 V regulando muestra el número y no opina (hay autos nuevos que cargan así)'
 $c.Tension = '11.8V'; $rv = $o.Revisar($null, '', '')
-Test-Que ($rv.Resultado -eq 'problema' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga baja*' }).Count -eq 1) 'Si de verdad no carga con el motor en marcha, lo sigue avisando'
+Test-Que ($rv.Resultado -eq 'atencion' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Carga baja*' -and $_.Detalle -like '*VARTA*' }).Count -eq 1) 'Si de verdad no carga con el motor en marcha, lo avisa y dice de dónde sale el límite'
 foreach ($auto in 'fallas', 'viejo', 'sano') { foreach ($aviso in $true, $false) { foreach ($en in '0902', '0101', '03', '010C') {
     $c = New-Object McKayCarScan.CanalArranque($auto); $c.ConAviso = $aviso; $c.Tension = '14.1V'
     $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $c.ReiniciaEn = $en
@@ -774,12 +774,12 @@ $o = New-Object McKayCarScan.Obd($c); $o.Conectar($null); $rv = $o.Revisar($null
 $cil = 0; $fc = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
 Test-Que ($rv.Vin.StartsWith('5FNRL6H8') -and $rv.Odometro -eq 43830 -and $cil -eq 6 -and (@(1..6 | ForEach-Object { $fc[$_] }) -join ' ') -eq '5 1 1 1 2 3') "Honda Odyssey 2023 real: lee chasis, $($rv.Odometro) km y las fallas de los $cil cilindros"
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encendido*' }).Count -eq 0) 'Honda: unas pocas fallas sueltas no dan alarma'
-Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Autochequeos detallados bien' -and $_.Detalle -like '*cilindro 1: 5*son normales*' }).Count -eq 1) 'Honda: igual cuenta cuántas hubo'
-Test-Que (@([McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06).Values | Where-Object { $_ -ne 'ok' }).Count -eq 0) 'Honda: el dibujo del motor no marca ningún cilindro'
+Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'El motor contó fallas de encendido' -and $_.Nivel -eq 'dato' -and $_.Detalle -like '*1: 5*No las marcó como falla*' }).Count -eq 1) 'Honda: igual cuenta cuántas hubo'
+Test-Que (@([McKayCarScan.Resumen]::NivelPorCilindro($rv).Values | Where-Object { $_ -ne 'dato' }).Count -eq 0) 'Honda: en el dibujo van en blanco, ni bien ni mal: el motor las contó y no las marcó'
 Test-Que ($rv.FaltaLeer -contains 'la luz de falla' -and $rv.Resultado -ne 'ok') 'Honda: como no se grabó la luz de falla, no da verde'
-foreach ($x in @(0, 9, 'ok'), @(0, 10, 'atencion'), @(0, 49, 'atencion'), @(0, 50, 'problema'), @(9, 0, 'ok'), @(10, 0, 'atencion'), @(30, 0, 'problema')) { Test-Que ([McKayCarScan.Modo06]::NivelFallas($x[0], $x[1]) -eq $x[2]) "Fallas de encendido: promedio $($x[0]), último recorrido $($x[1]) -> $($x[2])" }
+Test-Que (@([McKayCarScan.Modo06].GetMethods() | Where-Object Name -eq 'NivelFallas').Count -eq 0) 'Cuántas fallas de encendido son muchas lo dice el motor, no la app'
 # Mezcla: el auto «fallas» la tiene mal, pero en frío no se puede juzgar
-$mezcla = { param($r) @($r.Hallazgos | Where-Object { $_.Titulo -like 'La computadora * mucho combustible*' }).Count }
+$mezcla = { param($r) @($r.Hallazgos | Where-Object { $_.Titulo -like 'La computadora * nafta (*' -or $_.Titulo -like 'La computadora * gasoil (*' }).Count }
 $rv = Test-Lento 'fallas' $true $null $null ''
 Test-Que ((& $mezcla $rv) -eq 1 -and [math]::Abs($rv.MezclaB1 - 33) -lt 5) "Con el motor caliente avisa la mezcla ($([math]::Round($rv.MezclaB1)) %)"
 $rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
@@ -808,7 +808,7 @@ $mal = @(foreach ($x in '8AGSB19N000000000,2005,Corsa;8AGSC195000000000,2012,Cla
     $q = $x.Split(','); $a = [McKayCarScan.Modelos]::Reconocer($q[0], '', '', $q[1], '', 0); if ($a.Modelo -ne $q[2] -or $a.Como -notlike 'por el VIN*') { "$($q[0].TrimEnd('0')) -> $($a.Titulo)" } })
 Test-Que ($mal.Count -eq 0) "Reconoce los modelos más vistos por el principio del chasis $($mal -join ', ')"
 # Batería con el contacto puesto y el motor apagado
-foreach ($x in @('12.4V', 'ok'), @('12.1V', 'info'), @('11.7V', 'info'), @('11.3V', 'atencion')) {
+foreach ($x in @('12.4V', 'dato'), @('12.1V', 'dato'), @('11.7V', 'dato'), @('11.3V', 'atencion')) {
     $rv = Test-Lento 'sano' $true $null @{ 'ATRV' = $x[0]; '0142' = 'NO DATA'; '010C' = '7E8 04 41 0C 00 00' } ''
     $h = @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Batería*' })
     Test-Que ($h.Count -eq 1 -and $h[0].Nivel -eq $x[1]) "Contacto puesto, $($x[0]) -> $($h[0].Titulo) ($($h[0].Nivel))"

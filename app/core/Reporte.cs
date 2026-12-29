@@ -103,7 +103,7 @@ namespace McKayCarScan
             else if (rv.Codigos.Count > 0) Poner(g, "Foto del momento de la falla", "No guardó ninguna", "", "info");
             if (rv.Monitores == null) Poner(g, "Luz de falla", "No se pudo leer", "", "atencion"); else Poner(g, "Luz de falla", rv.Monitores.LuzFalla ? "Prendida" : "Apagada", "", rv.Monitores.LuzFalla ? "problema" : recien ? "dato" : "ok");
             if (rv.KmConLuz >= 65535) Poner(g, "Km andados con la luz prendida", "En el máximo", "Ese contador llegó al tope, o este auto no lo usa.", "info");
-            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", "Se cuentan desde el último borrado.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : recien ? "dato" : "ok");
+            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", "Son los de la última vez que se prendió: si se vuelve a prender, empieza de cero.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : recien ? "dato" : "ok");
             else no.Add("los km andados con la luz prendida");
             if (!double.IsNaN(rv.MinutosConLuz) && rv.MinutosConLuz > 0) Poner(g, "Tiempo con la luz prendida", Tiempo(rv.MinutosConLuz), "", "atencion");
             Cerrar(g, no, "Este motor no informa "); return g;

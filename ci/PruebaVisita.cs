@@ -95,11 +95,13 @@ namespace McKayCarScan
         static void Carga()
         {
             Func<double, int, Revision> con = delegate(double v, int n) { var rv = new Revision { TensionBateria = v, MedidasCarga = n }; rv.Instantaneos.Add(Pids.Decodificar(0x0C, Rpm(800), "")); Evaluador.Evaluar(rv); return rv; };
-            var a = con(12.8, 1); Que(H(a, "Carga sin confirmar") != null && H(a, "Carga sin confirmar").Nivel == "info" && Reporte.Tension(a).Nivel == "info", "una sola medida no alcanza: " + Titulos(a));
-            a = con(12.8, 6); Que(H(a, "Carga justa") != null && H(a, "Carga justa").Nivel == "atencion" && !H(a, "Carga justa").Detalle.Contains("No lo compres") && Reporte.Tension(a).Nivel == "atencion", "varias sí: " + Titulos(a));
-            a = con(14.1, 1); Que(H(a, "Carga normal") != null && H(a, "Batería") == null, "en marcha se mide la carga, no la batería: " + Titulos(a));
+            var a = con(12.8, 1); Que(H(a, "Carga del alternador: 12,8 V") != null && H(a, "Carga del alternador").Nivel == "dato" && Reporte.Tension(a).Nivel == "dato", "regulando, 12,8 V es un número y nada más: " + Titulos(a));
+            a = con(12.1, 1); Que(!a.Hallazgos.Exists(delegate(Hallazgo y) { return y.Nivel == "atencion" || y.Nivel == "problema"; }) && Reporte.Tension(a).Nivel != "atencion", "una sola medida no alcanza: " + Titulos(a));
+            a = con(12.1, 6); Que(H(a, "Carga baja con el motor en marcha (12,1 V)") != null && H(a, "Carga baja").Nivel == "atencion" && H(a, "Carga baja").Detalle.Contains("VARTA") && Reporte.Tension(a).Nivel == "atencion", "varias sí: " + Titulos(a));
+            a = con(15.4, 1); Que(H(a, "Tensión alta (15,4 V)") != null && H(a, "Tensión alta").Nivel == "atencion", "arriba de lo que da Hella: " + Titulos(a));
+            a = con(14.1, 1); Que(H(a, "Carga del alternador: 14,1 V") != null && H(a, "Carga del alternador").Nivel == "dato" && H(a, "Batería") == null, "en marcha se mide la carga, no la batería: " + Titulos(a));
             // Con el auto enchufado se mide varias veces sola
-            var x = Auto("sano", 800); x.Voltaje = "12.8V"; PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(x, out e); var r = o.Revisar(null, "", ""); Que(r.MedidasCarga >= 5 && H(r, "Carga justa") != null, "la mide de nuevo: " + r.MedidasCarga);
+            var x = Auto("sano", 800); x.Voltaje = "12.1V"; PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(x, out e); var r = o.Revisar(null, "", ""); Que(r.MedidasCarga >= 5 && H(r, "Carga baja con el motor en marcha") != null, "la mide de nuevo: " + r.MedidasCarga);
         }
 
         static void Motores()
@@ -139,7 +141,7 @@ namespace McKayCarScan
             for (int i = 0; i < 8; i++) { q("010C", "7E8 04 41 0C 0C 80"); q("0103", "7E8 04 41 03 02 00"); q("0105", "7E8 03 41 05 82"); q("0107", "7E8 03 41 07 94"); q("0106", "7E8 03 41 06 " + (0x86 + i % 3).ToString("X2")); q("ATRV", "14.2V"); }
             var g = Cinta.DeTexto(b.ToString(), ""); var rv = new Revision { TensionBateria = 12.3, Combustible = "Nafta" }; rv.Fecha = new DateTime(2026, 12, 25, 21, 12, 0); rv.Instantaneos.Add(Pids.Decodificar(0x0C, Rpm(0), "")); Evaluador.Evaluar(rv); string antes = rv.Resultado;
             bool si = Juntar.DeLaCharla(rv, g, rv.Fecha); Evaluador.Evaluar(rv);
-            Que(antes == "ok" && si && rv.EnMarcha && rv.MezclaB1 > 20 && rv.MezclaB1 < 22 && rv.MedidasMezcla == 8 && rv.TensionBateria == 14.2 && rv.TensionApagado == 12.3 && rv.Resultado == "atencion" && H(rv, "La computadora agrega mucho combustible") != null, "lo medido en la charla: " + si + " " + rv.MezclaB1 + " (" + rv.MedidasMezcla + ") " + rv.TensionBateria + " " + Titulos(rv));
+            Que(antes == "ok" && si && rv.EnMarcha && rv.MezclaB1 > 20 && rv.MezclaB1 < 22 && rv.MedidasMezcla == 8 && rv.TensionBateria == 14.2 && rv.TensionApagado == 12.3 && rv.Resultado == "atencion" && H(rv, "La computadora agrega nafta (+21 %, banco 1)") != null, "lo medido en la charla: " + si + " " + rv.MezclaB1 + " (" + rv.MedidasMezcla + ") " + rv.TensionBateria + " " + Titulos(rv));
             // En frío no se juzga
             g = Cinta.DeTexto(b.ToString().Replace("41 05 82", "41 05 40"), ""); rv = new Revision { TensionBateria = 12.3 }; rv.Instantaneos.Add(Pids.Decodificar(0x0C, Rpm(0), "")); Juntar.DeLaCharla(rv, g, DateTime.MinValue); Evaluador.Evaluar(rv); Que(double.IsNaN(rv.MezclaB1) && H(rv, "La computadora agrega") == null, "en frío no se juzga");
         }

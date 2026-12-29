@@ -196,9 +196,9 @@ namespace McKayCarScan
 
             // 2. Luz de falla
             if (rv.Monitores != null && rv.Monitores.LuzFalla)
-                h.Add(new Hallazgo { Nivel = "problema", Titulo = "La luz de falla del motor está prendida", Detalle = double.IsNaN(rv.KmConLuz) ? "El auto pide revisión." : rv.KmConLuz < 1 ? "Se prendió hace muy poco (todavía no anduvo ni 1 km con la luz prendida)." : string.Format(ci, "Lleva {0:N0} km prendida.", rv.KmConLuz) });
-            else if (!double.IsNaN(rv.KmConLuz) && rv.KmConLuz > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "La luz de falla estuvo prendida", Detalle = string.Format(ci, "El auto anduvo {0:N0} km con la luz de falla prendida desde el último borrado.", rv.KmConLuz) });
+                h.Add(new Hallazgo { Nivel = "problema", Titulo = "La luz de falla del motor está prendida", Detalle = double.IsNaN(rv.KmConLuz) ? "El auto pide revisión." : rv.KmConLuz >= 65535 ? "El contador de km con la luz prendida está en el máximo." : rv.KmConLuz < 1 ? "Se prendió hace muy poco (todavía no anduvo ni 1 km con la luz prendida)." : string.Format(ci, "Lleva {0:N0} km prendida.", rv.KmConLuz) });
+            else if (rv.KmConLuz > 0 && rv.KmConLuz < 65535)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "La luz de falla estuvo prendida", Detalle = string.Format(ci, "La última vez que se prendió, el auto anduvo {0:N0} km con la luz de falla prendida.", rv.KmConLuz) });
 
             // 3. ¿Borraron los errores hace poco? Los límites son los de la inspección de California (ver Limites)
             int incompletos = rv.Monitores == null ? 0 : rv.Monitores.Incompletos;
@@ -338,7 +338,7 @@ namespace McKayCarScan
             if (otro.Count > 0 && Kilometros.MotorDeOtro(rv))
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El chasis que da el motor no es el de las otras computadoras", Detalle = "Las demás coinciden entre ellas: puede que la cambiada sea la del motor. Compará el número de chasis con la cédula y con el grabado del auto.", Certeza = "probable", Porque = "Cada computadora dio su número de chasis, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
             else if (otro.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Hay una computadora con el chasis de otro auto", Detalle = "No es el de este auto: " + string.Join(", ", otro.ToArray()) + ". Suele ser una pieza usada, puesta después de un choque, un robo o una rotura. Preguntá qué pasó, y compará el chasis con la cédula y con el grabado del auto.", Certeza = "probable", Porque = "El número de chasis lo dio esa computadora, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Hay una computadora con el chasis de otro auto", Detalle = "No es el de este auto: " + string.Join(", ", otro.ToArray()) + ". Puede ser una pieza usada, puesta después de una rotura o un choque. Preguntá qué pasó, y compará el chasis con la cédula y con el grabado del auto.", Certeza = "probable", Porque = "El número de chasis lo dio esa computadora, dos veces igual.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
         }
 
         public static void AgregarMezcla(List<Hallazgo> h, double total, string banco, CultureInfo ci) { AgregarMezcla(h, total, banco, ci, null); }
@@ -387,7 +387,6 @@ namespace McKayCarScan
             if (lista == null || lista.Count == 0) return;
             var calienta = new List<int>();
             var cilindros = new SortedDictionary<int, double>();
-            string peorCil = "ok";
             var noPasan = new List<string>(); var marcados = new List<string>(); int sinMarcar = 0;
             int sinHacer = 0;
             foreach (var p in lista)
