@@ -1,4 +1,4 @@
-﻿// MCKAY CARSCAN - Prueba de la 0.29: sin dato no hay verde, la lista propia del motor, el chasis buscado solo, y que en una sola visita no se pierda nada.
+﻿// MCKAY CARSCAN - Prueba de la 0.29 y la 0.30: sin dato no hay verde, la lista propia del motor, el chasis buscado solo, y que en una sola visita no se pierda nada.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE). Solo para las pruebas: no va en la app.
 using System;
 using System.Collections.Generic;
@@ -23,9 +23,9 @@ namespace McKayCarScan
         public static string Todo(string carpeta, string app)
         {
             mal.Clear(); Directory.CreateDirectory(carpeta); string elegidos = Modelos.ArchivoElegidos; Modelos.ArchivoElegidos = Path.Combine(carpeta, "autos.tsv"); if (File.Exists(Modelos.ArchivoElegidos)) File.Delete(Modelos.ArchivoElegidos);
-            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
+            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta, Color, Kms, Numeros }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
             foreach (var p in new Action<string>[] { Antes, Charla, PorAuto, Copiar }) try { p(carpeta); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
-            Frases(app); Modelos.ArchivoElegidos = elegidos; return string.Join("; ", mal.ToArray());
+            Frases(app); Fuentes(app); Modelos.ArchivoElegidos = elegidos; return string.Join("; ", mal.ToArray());
         }
 
         // Las computadoras de un 208 de verdad y tres de las que llevan los C3
@@ -178,6 +178,84 @@ namespace McKayCarScan
                 Que(!antes && s.Copiando.Termino && s.Ultima.EnMarcha && !double.IsNaN(s.Ultima.TensionApagado) && s.Ultima.Codigos.Exists(delegate(CodigoLeido c) { return c.Codigo == "P0460"; }), "al copiar, el informe suma lo del motor prendido: " + s.Ultima.EnMarcha + " " + s.Copiando.Corte); s.Desconectar();
             }
             finally { Historial.Carpeta = era; AutosCopiados.Carpeta = autos; AutosCopiados.ArchivoClave = clave; Sesion.CarpetaCopias = null; }
+        }
+
+        // ---- La regla de la 0.30: verde o rojo solo si lo dijo el auto; con fuente, amarillo como mucho; sin fuente, el número solo ----
+        static Revision Con(int rpm, Action<Revision> pone, params string[] codigos)
+        {
+            var rv = new Revision { Monitores = EstadoMonitores.Desde(new byte[] { 0, 7, 0x61, 0 }) }; rv.Instantaneos.Add(Pids.Decodificar(0x0C, Rpm(rpm), ""));
+            foreach (var c in codigos) rv.Codigos.Add(new CodigoLeido { Codigo = c.Split('|')[0], Tipo = c.Split('|')[1], Modulo = "Motor", Ecu = "7E8" });
+            if (pone != null) pone(rv); Evaluador.Evaluar(rv); return rv;
+        }
+        static string[] Cuadro(Revision rv, string id) { return Informe.Cuadros(rv).Find(delegate(string[] x) { return x[0] == id; }); }
+        static Renglon Fila(Revision rv, string grupo, string nombre) { var g = Reporte.Historia(rv).Find(delegate(GrupoInforme x) { return x.Id == grupo; }); return g == null ? null : g.Filas.Find(delegate(Renglon x) { return x.Nombre == nombre; }); }
+
+        static void Color()
+        {
+            // Recién borradas: que no haya fallas no va en verde en ningún lado
+            foreach (var x in new[] { "14 200 9000 si", "9000 14 9000 si", "9000 200 399 si", "322 15 400 no", "9120 210 16000 no" })
+            {
+                var q = x.Split(' '); var rv = Con(800, delegate(Revision r) { r.KmDesdeBorrado = double.Parse(q[0]); r.ArranquesDesdeBorrado = double.Parse(q[1]); r.MinutosDesdeBorrado = double.Parse(q[2]); });
+                bool hace = q[3] == "si"; string e = Cuadro(rv, "errores")[3], l = Cuadro(rv, "luz")[3]; var m = Repaso.De(rv).Buscar("motor");
+                Que((rv.BorradoHace.Length > 0) == hace && e == (hace ? "dato" : "ok") && l == e && (m.Nivel == "ok") != hace && Fila(rv, "fallas", "Guardadas").Nivel == e, "borrado " + x + ": " + rv.BorradoHace + " / " + e + " " + l + " " + m.Nivel);
+            }
+            // El rojo de una falla lo decide el auto, no una lista de palabras
+            var a = Con(800, null, "P0420|Guardado"); Que(a.Resultado == "atencion" && Evaluador.NivelDe(a.Codigos[0], a) == "atencion", "guardada, con la luz apagada: " + a.Resultado);
+            a = Con(800, delegate(Revision r) { r.Monitores = EstadoMonitores.Desde(new byte[] { 0x81, 7, 0x61, 0 }); }, "P0420|Guardado", "P0300|Pendiente"); Que(a.Resultado == "problema" && Evaluador.NivelDe(a.Codigos[0], a) == "problema" && Evaluador.NivelDe(a.Codigos[1], a) == "atencion", "con la luz prendida: " + a.Resultado);
+            a = Con(800, null, "P0420|Permanente"); Que(Evaluador.NivelDe(a.Codigos[0], a) == "problema", "permanente");
+            // Una falla guardada que se volvió a ver en el último viaje no está «sin confirmar»
+            a = Con(800, null, "P0444|Guardado", "P0444|Pendiente", "P0113|Pendiente"); Que(Fila(a, "fallas", "Vistas una sola vez").Valor == "P0113" && Fila(a, "fallas", "Guardadas").Nota.Contains("la misma"), "guardada y pendiente a la vez: " + Fila(a, "fallas", "Vistas una sola vez").Valor + " " + Fila(a, "fallas", "Guardadas").Nota);
+            a = Con(800, delegate(Revision r) { r.NoSoportado.Add("Errores pendientes"); }); Que(Fila(a, "fallas", "Vistas una sola vez") == null, "si no las informa, no dice que no hay");
+            // El contador de la luz lleno no es un número
+            a = Con(800, delegate(Revision r) { r.KmConLuz = 65535; }); Que(H(a, "La luz de falla estuvo prendida") == null, "contador lleno: " + Titulos(a));
+            // Las fallas de encendido se muestran; si el motor no las marcó, sin opinar
+            var m6 = new List<Prueba06>(); foreach (int c in new[] { 1, 2 }) m6.AddRange(Modo06.Desde(new byte[] { 0x46, (byte)(0xA1 + c), 0x0B, 0x24, 0, (byte)(c == 2 ? 60 : 0), 0, 0, 0xFF, 0xFF }));
+            a = Con(800, delegate(Revision r) { r.Modo06 = m6; }); var n = Resumen.NivelPorCilindro(a); Que(n.Count == 2 && n[1] == "ok" && n[2] == "dato" && H(a, "El motor contó fallas de encendido") != null && a.Resultado == "ok", "60 fallas sin marcar: " + n.Count + " " + a.Resultado + " " + Titulos(a));
+            a = Con(800, delegate(Revision r) { r.Modo06 = m6; }, "P0302|Pendiente"); Que(Resumen.NivelPorCilindro(a)[2] == "atencion", "marcadas por el motor");
+        }
+
+        static void Kms()
+        {
+            Func<double, double, Revision> de = delegate(double anotado, double motor) { var rv = new Revision { KmTablero = anotado.ToString("0", CultureInfo.InvariantCulture), Monitores = EstadoMonitores.Desde(new byte[] { 0, 7, 0x61, 0 }) }; rv.Kms.Add(new KmLeido { Lugar = "motor", Km = motor, Certeza = "probable" }); Evaluador.Evaluar(rv); return rv; };
+            foreach (var x in new[] { "235800 235804 coincide ok", "235800 235700 coincide ok", "235800 229000 parecidos dato", "235800 180000 revisar atencion", "98000 148250 nocoincide problema" })
+            {
+                var q = x.Split(' '); var rv = de(double.Parse(q[0]), double.Parse(q[1])); var c = Cuadro(rv, "km"); string col = Paleta.Km(rv, rv.Kms[0]);
+                Que(rv.Km.Resultado == q[2] && c[3] == q[3] && c[2].StartsWith(double.Parse(q[0]).ToString("N0", new CultureInfo("es-AR")), StringComparison.Ordinal) && (col == Paleta.Verde) == (q[2] == "coincide"), "km " + x + ": " + rv.Km.Resultado + " " + c[3] + " " + c[2] + " " + c[4] + " " + col);
+                if (q[2] == "parecidos") Que(c[4].Contains("6.800 km de diferencia"), "dice cuánta diferencia hay: " + c[4]);
+            }
+            // Un km de hace tiempo (una falla guardada, la última limpieza de los frenos) no confirma los de hoy: ni verde ni «coinciden»
+            var v = new Revision { KmTablero = "87450" }; v.Kms.Add(new KmLeido { Lugar = "ultimouso", Km = 87102, Certeza = "probable" }); Evaluador.Evaluar(v);
+            Que(v.Km.Resultado != "coincide" && Paleta.Km(v, v.Kms[0]) != Paleta.Verde, "la última limpieza no confirma: " + v.Km.Resultado);
+            // Ni las horas ni los arranques cambian lo que se dice de los km
+            foreach (double h in new[] { 300.0, 90000.0 }) { var rv = new Revision { KmTablero = "100000", HorasMotor = h, Arranques = 60000, ArranquesComo = "leido" }; Evaluador.Evaluar(rv); Que(rv.Km.Resultado == "nosesabe" && rv.Km.Nivel == "info" && Cuadro(rv, "km")[3] == "info", "horas y arranques: " + rv.Km.Titulo); }
+        }
+
+        static void Numeros()
+        {
+            var c = new ContextoVivo { Rpm = 800, Temp = 95, Vel = 0 }; var ult = new List<double> { 800, 1100, 700, 1000, 760, 820 };
+            foreach (var x in new[] { new[] { 0x05, 108.0 }, new[] { 0x05, 80.0 }, new[] { 0x0C, 800.0 }, new[] { 0x0C, 1400.0 }, new[] { 0x0B, 60.0 }, new[] { 0x5C, 125.0 }, new[] { 0x11, 14.0 }, new[] { 0x06, 9.0 } })
+            { var e = Vivo.Juzgar((int)x[0], x[1], ult, c); Que(e.Nivel == "dato", "sin fuente, el número solo: " + ((int)x[0]).ToString("X2") + " " + x[1] + " " + e.Nivel + " " + e.Palabra); }
+            foreach (var x in new[] { new[] { 0x42, 14.1, 0 }, new[] { 0x42, 15.4, 1 }, new[] { 0x42, 12.9, 0 }, new[] { 0x07, 9.0, 0 }, new[] { 0x07, 12.0, 1 }, new[] { 0x05, 119.0, 1 } })
+            { var e = Vivo.Juzgar((int)x[0], x[1], ult, c); Que(e.Nivel == (x[2] > 0 ? "atencion" : "dato") && e.Palabra != "Normal" && e.Palabra != "Mal", "con fuente, amarillo como mucho: " + ((int)x[0]).ToString("X2") + " " + x[1] + " " + e.Nivel + " " + e.Palabra); }
+        }
+
+        // Cada referencia, con su fuente; y ninguna de las que se sacaron
+        static void Fuentes(string app)
+        {
+            var ids = new List<string>(); foreach (var l in File.ReadAllLines(Path.Combine(app, "datos\\fuentes.tsv"), Encoding.UTF8)) if (l.Length > 0 && l[0] != '#') ids.Add(l.Split('\t')[0]);
+            Que(!ids.Contains("taller"), "«estándar de taller» no es una fuente"); foreach (var x in new[] { "bosch", "varta", "hella", "gm-mezcla", "california", "epa", "peugeot-manual" }) Que(ids.Contains(x), "falta la fuente " + x);
+            foreach (var x in new[] { "regla:bateria", "regla:mezcla", "regla:borrado", "arranque:bateria" }) { var f = Fichas.De(x); Que(f != null && f.Fuentes.Count > 0, "sin fuente: " + x); }
+            Que(Fichas.De("codigo:P0420").Porque.Contains("lo escribimos nosotros"), "las causas de un código no son de la norma");
+            // Las correas: el plazo, solo si es de ese modelo; y el dibujo, una correa
+            foreach (var x in MalaFama.Todos)
+            {
+                if (!x.Falla.Id.StartsWith("correa", StringComparison.Ordinal)) continue; string t = x.Falla.Mirar; bool plazo = System.Text.RegularExpressions.Regex.IsMatch(t, @"\d\d\.000 km o \d+ años");
+                Que(x.Falla.Imagen == "correa", "dibujo de " + x.Id + ": " + x.Falla.Imagen); Que(plazo || t.Contains("no lo encontramos"), "plazo de " + x.Id + ": " + t); if (x.Falla.Id == "correa-citroen" || x.Falla.Id == "correa-ds" || x.Falla.Id == "correa-chevrolet" || x.Falla.Id == "correa-seca-208") Que(!plazo, "plazo prestado en " + x.Id);
+            }
+            foreach (var x in new[] { "core\\Datos.cs|estándar de taller|Dificultad", "core\\Vivo.cs|\"Normal\"|\"Mal\"|ralentí", "core\\Resumen.cs|\"Normal\"", "McKayCarScan.ps1|Dificultad|Arreglo:", "ui\\Ventana.xaml|Causas más comunes|ReglaArranques" })
+            {
+                var p = x.Split('|'); string t = File.ReadAllText(Path.Combine(app, p[0]), Encoding.UTF8); for (int i = 1; i < p.Length; i++) if (t.IndexOf(p[i], StringComparison.Ordinal) >= 0) mal.Add("volvió «" + p[i] + "» en " + p[0]);
+            }
         }
 
         // Frases que ya se sacaron una vez y volvieron. Cada auto se lee una sola vez: nada manda a volver otro día

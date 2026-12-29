@@ -129,7 +129,7 @@ namespace McKayCarScan
         // Diferencia entre lo más alto y lo más bajo de las últimas mediciones, sin contar la peor de cada lado
         static double Vaiven(IList<double> h)
         {
-            // Solo las últimas seguidas en ralentí: si venía acelerado o recién arranca, no cuenta como que sube y baja
+            // Solo las últimas seguidas en marcha lenta: si venía acelerado o recién arranca, no cuenta como que sube y baja
             const int Acomodarse = 5, Minimo = 12;
             if (h == null) return 0;
             int desde = h.Count;
