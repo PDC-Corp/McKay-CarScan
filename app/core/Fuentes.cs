@@ -94,6 +94,7 @@ namespace McKayCarScan
             f.Id = "codigo:" + codigo;
             f.Certeza = n == 3 ? "seguro" : n == 2 ? "probable" : "dudoso";
             f.Porque = n == 3 ? "Es un código de la norma, igual en todas las marcas, y lo confirmaron otras fuentes." : n == 2 ? "Es un código de la norma, igual en todas las marcas. Otra lista dice lo mismo." : "Lo encontramos en una sola lista. Confirmalo con el manual del auto.";
+            if (i.Causas.Count > 0) f.Porque += " Eso vale para lo que significa. Lo que puede ser y lo que se puede notar lo escribimos nosotros, en general y para cualquier auto: es una guía para preguntar.";
             Sumar(f, "obdex", "norma", n >= 2 ? "dtc-database" : "", n == 3 ? "caruspex" : "");
             return f;
         }

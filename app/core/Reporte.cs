@@ -111,7 +111,7 @@ namespace McKayCarScan
             else if (rv.Codigos.Count > 0) Poner(g, "Foto del momento de la falla", "No guardó ninguna", "", "info");
             if (rv.Monitores == null) Poner(g, "Luz de falla", "No se pudo leer", "", "atencion"); else Poner(g, "Luz de falla", rv.Monitores.LuzFalla ? "Prendida" : "Apagada", "", rv.Monitores.LuzFalla ? "problema" : recien ? "dato" : "ok");
             if (rv.KmConLuz >= 65535) Poner(g, "Km andados con la luz prendida", "En el máximo", "Ese contador llegó al tope, o este auto no lo usa.", "info");
-            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", "Son los de la última vez que se prendió: si se vuelve a prender, empieza de cero.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : recien ? "dato" : "ok");
+            else if (!double.IsNaN(rv.KmConLuz)) Poner(g, "Km andados con la luz prendida", N(rv.KmConLuz) + " km", !(rv.KmConLuz > 0) ? "" : "Son los de la última vez que se prendió: si se vuelve a prender, empieza de cero.", rv.KmConLuz > 0 ? rv.Monitores != null && rv.Monitores.LuzFalla ? "problema" : "atencion" : recien ? "dato" : "ok");
             else no.Add("los km andados con la luz prendida");
             if (!double.IsNaN(rv.MinutosConLuz) && rv.MinutosConLuz > 0) Poner(g, "Tiempo con la luz prendida", Tiempo(rv.MinutosConLuz), "", "atencion");
             Cerrar(g, no, "Este motor no informa "); return g;
@@ -153,7 +153,7 @@ namespace McKayCarScan
             {
                 int t = rv.Monitores.Lista.FindAll(delegate(Monitor x) { return !x.Continuo; }).Count, f = rv.Monitores.Incompletos; var l = new List<string>(); foreach (var m in rv.Monitores.Lista) if (!m.Completo && !m.Continuo) l.Add(m.Nombre.ToLowerInvariant().Replace("evap", "EVAP").Replace("dpf", "DPF").Replace("nox / scr", "NOx / SCR").Replace("nmhc", "NMHC"));
                 bool viejo = Evaluador.BorradoViejo(rv);
-                if (t > 0) Poner(g, "Pruebas que se hace el motor", f == 0 ? "Las " + t + " terminadas" : (t - f) + " de " + t + " terminadas", f == 0 ? "Al borrar las fallas vuelven a empezar. Están todas hechas: si las borraron, no fue recién." : (f == 1 ? "Falta: " : "Faltan: ") + Y(l) + "." + (f == 1 ? " Una sola no alcanza para sospechar." : viejo ? " El borrado fue hace mucho: no es por eso." : " Al borrar las fallas vuelven a empezar, y tardan varios días de uso."), f == 0 ? recien ? "dato" : "ok" : f == 1 || viejo ? "dato" : "atencion");
+                if (t > 0) Poner(g, "Pruebas que se hace el motor", f == 0 ? "Las " + t + " terminadas" : (t - f) + " de " + t + " terminadas", f == 0 ? "Al borrar las fallas vuelven a empezar. Están todas hechas: si las borraron, después anduvo lo suficiente para hacerlas de nuevo." : (f == 1 ? "Falta: " : "Faltan: ") + Y(l) + "." + (f == 1 ? " Una sola no alcanza para sospechar." : viejo ? " El borrado fue hace mucho: no es por eso." : " Al borrar las fallas vuelven a empezar, y tardan varios días de uso."), f == 0 ? recien ? "dato" : "ok" : f == 1 || viejo ? "dato" : "atencion");
             }
             else no.Add("sus pruebas propias");
             Cerrar(g, no, no.Count == 3 && !no.Contains("sus pruebas propias") ? "Este motor no informa cuándo se borraron: ni " : "Este motor no informa "); if (no.Count == 3 && !no.Contains("sus pruebas propias")) g.Pie = "Este motor no informa cuándo se borraron: no lleva la cuenta de los km, los arranques ni el tiempo.";
