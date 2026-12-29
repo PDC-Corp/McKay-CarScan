@@ -29,7 +29,8 @@ tenerlo enchufado. Se puede copiar antes o después de revisarlo.
 PARA SABER MÁS DEL AUTO
 Está todo en el informe. Arriba se ve el auto con una tarjeta por parte: tocá una y
 una línea te lleva al lugar, con la pieza grande, qué tiene y qué decirle al mecánico.
-Rojo es importante, amarillo para atender, verde está bien y gris no se pudo leer.
+Rojo y verde, solo lo que dijo el auto: que falla o que está bien. Amarillo, para atender.
+Blanco es lo que se midió, sin opinar. Gris, lo que no se pudo leer.
 Más abajo está cada parte con su detalle:
 - "Historia del motor": las fallas que guardó, si las borraron hace poco, las horas,
   los arranques y el service. Lo que ese motor no informa, se dice.

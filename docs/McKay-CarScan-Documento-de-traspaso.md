@@ -485,4 +485,16 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Una sola visita:** `Obd.LeerApagado` (se empezó en marcha), `Sesion.CompletarInforme` (al copiar) y `Juntar.cs`: `Conservar` (dos conexiones del mismo auto) y `DeLaCharla` (lo que midió Claude, con las reglas de siempre: 70 °C, regulando y varias medidas).
   - **Historial por auto** (`HistorialPorAuto`): se juntan solos por el chasis, la patente, o el programa del motor el mismo día. Lo demás se pregunta y queda en `mismo-auto.tsv`, al lado del Historial. No se borra ninguna lectura.
   - **El C3 de prueba** ahora contesta como el de verdad. **`ci/PruebaVisita.cs`** prueba todo lo de arriba y busca frases que no tienen que volver.
+- **0.30.0 — De dónde sale cada color y cada número (rama `lista-0.30`, sale de `lista-0.29`):**
+  - **Pedido del dueño (29/12):** nada de «estándar de taller»; si se usa un límite, que tenga fuente, y un plazo solo si es de ese modelo.
+  - **Regla:** verde o rojo solo si lo dijo el auto; con fuente, amarillo como mucho; sin fuente, el número solo. Nivel nuevo **`dato`**: se midió y la app no opina (blanco, punto lleno). Pesa cero en todos lados.
+  - **`Limites` (`Vivo.cs`):** carga 13,7 a 15 V (Hella), batería 12,4 V (VARTA), 9,6 V arrancando (Bosch), mezcla ±10 % (GM, 22-NA-056), 15 calentadas y 322 km (California), 400 minutos (CARB). `AguaCuidado` (118 °C) **no tiene fuente**: es un aviso de cuidado. Cada una está en `fuentes.tsv` y se ve con «¿De dónde sale?».
+  - **`Evaluador.NivelDe`:** una falla es roja si es permanente o si está guardada con la luz prendida. Antes lo decidía una lista de palabras del título.
+  - **`Revision.BorradoHace`:** con las fallas recién borradas, ni «Sin fallas» ni la luz apagada van en verde.
+  - **Km:** `Justo` (100 km) para «coincide»; hasta el margen de antes, `parecidos`. Los km de otro momento (`EsDeAntes`: una falla guardada, la última limpieza de los frenos) no confirman: van en blanco. Los arranques y las horas no tocan el resultado.
+  - **Modo 06:** el límite es el del propio motor. Las fallas de encendido se muestran, y van en amarillo solo si hay un código P0300 a P0312 (`Modo06.LoMarco`).
+  - **Una falla guardada que además está pendiente** se volvió a ver en el último viaje: no va en «Vistas una sola vez».
+  - **Causas de los códigos (`detalle.tsv`):** las escribió este proyecto, en general. La app lo dice en la pantalla y en la ficha.
+  - **Correas de «Mala fama»:** el dibujo sale de `herramientas/piezas/capas.py correa`. Plazo solo en el 208 1.2 (manual de Peugeot Argentina) y en los Ford (Ford Argentina). De C3, DS 3, Chevrolet y 208 con correa seca no se encontró.
+  - **Pruebas:** `PruebaVisita` (`Color`, `Kms`, `Numeros` y `Fuentes`).
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

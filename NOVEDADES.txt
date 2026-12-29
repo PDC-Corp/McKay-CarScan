@@ -1,3 +1,18 @@
+0.30.0
+- Colores: verde y rojo salen solo de lo que dijo el auto. Lo que se midió y no tiene con qué compararse va en blanco: el número, sin opinar.
+- Si borraron las fallas hace poco, «Sin fallas» ya no va en verde: dice cuántos km hace.
+- Kilómetros: el número va grande, y abajo cuánta diferencia hay. «Coinciden» solo si es hasta 100 km. Si se parecen pero no son iguales, lo dice. Los km de hace tiempo no confirman los de hoy.
+- Los arranques y las horas de motor se muestran, y ya no cambian lo que se dice de los km.
+- Batería, carga del alternador y mezcla: cada rango dice de quién es (Bosch, VARTA, Hella, General Motors). Se sacó el «estándar de taller».
+- Temperatura del motor, marcha lenta, aceite y presión del múltiple: el número solo. No encontramos un límite que valga para todos los motores.
+- Borrado reciente: usa la regla de la inspección de California (15 calentadas o 322 km).
+- Fallas de encendido: se muestra cuántas contó el motor. En amarillo solo si él las marcó.
+- Códigos de falla: «Qué puede ser» en vez de «Causas más comunes», y avisa que es una guía para cualquier auto. Se sacó «Arreglo: fácil».
+- Mala fama: el plazo de la correa sale solo si es de ese modelo, con la fuente. Donde no lo encontramos, lo dice. La correa ahora tiene su dibujo: antes se veía una cadena.
+- Datos del auto: abajo de cada uno dice de dónde sale. Los motores sin confirmar lo avisan.
+- «Km andados con la luz prendida»: son los de la última vez que se prendió, no los de siempre.
+- Claude, en la charla, tampoco puede decir que un número es «normal» sin contar de dónde sale.
+
 0.29.0
 - La app ya no da por bueno lo que no sabe. «Leído» sale solo si la computadora contestó. Con el motor apagado dice «Sin fallas guardadas» y que falta medir con el motor prendido. El verde queda para lo que dijo el auto.
 - Peugeot y Citroën: lee también la lista de fallas propia del motor. En un C3 la lista común estaba vacía y en esta había una guardada.

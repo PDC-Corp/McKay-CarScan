@@ -170,7 +170,7 @@ namespace McKayCarScan
         {
             var t = Buscar("tablero"); var k = rv.Km; bool hay = rv.Kms.Exists(delegate(KmLeido x) { return !x.Descartado; }); string pantalla = "";
             double a = McKayCarScan.Kilometros.Anotados(rv.KmTablero); if (!double.IsNaN(a)) pantalla = a.ToString("N0", Es); else foreach (var x in rv.Kms) if (x.Lugar == "tablero" && !x.Descartado && !x.Dudoso) pantalla = x.Km.ToString("N0", Es);
-            t.Estado = k.Resultado != "nosesabe" ? k.Corto : pantalla.Length > 0 ? pantalla + " km" : !double.IsNaN(k.Referencia) ? k.Referencia.ToString("N0", Es) + " km" : "No se sabe"; t.Nivel = Peso(k.Nivel) > 0 ? k.Nivel : pantalla.Length > 0 || !double.IsNaN(k.Referencia) ? "dato" : "info";
+            t.Estado = k.Resultado != "nosesabe" ? k.Corto : pantalla.Length > 0 ? pantalla + " km" : !double.IsNaN(k.Referencia) ? k.Referencia.ToString("N0", Es) + " km" : "No se sabe"; t.Nivel = Peso(k.Nivel) > 0 ? k.Nivel : hay ? "dato" : "info";      // lo que se anotó a mano no lo dijo el auto
             var c = new Cosa { Nivel = k.Nivel, Titulo = "Kilómetros", Sub = k.Titulo, Texto = Frases(k.Detalle, 330), EnPantalla = pantalla, Km = hay ? rv : null, Ir = "sec|cdKmInforme", IrTexto = "Ver más de los km", Imagen = "tablero", Apagada = !hay && pantalla.Length == 0 };
             if (Peso(k.Nivel) < 2) { t.Bien = c; return; }
             c.Km = rv; c.De = t; c.Partes = new List<ParteVista> { new ParteVista { Id = "todo", Nivel = k.Nivel } }; t.Cosas.Add(c);

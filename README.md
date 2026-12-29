@@ -24,9 +24,9 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Colores que no engañan**: rojo es importante, ámbar para atender, verde el auto lo controló y dio bien, y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve una silueta de su forma, nunca otro auto.
+- **Colores que no engañan**: rojo y verde salen solo de lo que dijo el auto, ámbar es para atender, blanco es lo que se midió (sin opinar) y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve una silueta de su forma, nunca otro auto.
 - **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Códigos de falla», las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
-- **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
+- **Datos en vivo con su fuente**: si un fabricante publicó un rango (batería, carga, mezcla), se ve atrás de la línea y dice de quién es. Si no lo encontramos, sale el número solo.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
