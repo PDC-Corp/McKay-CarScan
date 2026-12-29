@@ -319,7 +319,7 @@ namespace McKayCarScan
                 else if (t.StartsWith("Airbag", StringComparison.Ordinal)) mas("Airbag: que lo revise un especialista antes de comprar.");
                 else if (t.StartsWith("Frenos", StringComparison.Ordinal) || t.StartsWith("Dirección", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un mecánico lea y revise ese sistema.");
             }
-            foreach (var c in rv.Juntos()) if (c.Info != null && c.Info.Causas.Count > 0) mas(c.Codigo + ": " + SinParentesis(c.Info.Causas[0]) + (c.Info.Causas.Count > 1 ? " o " + SinParentesis(c.Info.Causas[1]) : "") + ".");
+            foreach (var c in rv.Juntos()) if (c.Info != null && c.Info.Causas.Count > 0) mas(c.Codigo + ": puede ser " + SinParentesis(c.Info.Causas[0]) + (c.Info.Causas.Count > 1 ? " o " + SinParentesis(c.Info.Causas[1]) : "") + ".");
             if (l.Count == 0) mas("Probalo en la calle, en frío y en caliente, y que un mecánico lo mire en la fosa.");
             return l;
         }
@@ -372,7 +372,7 @@ namespace McKayCarScan
             var tabla = new StringBuilder();
             if (rv.KmTablero.Length > 0) { double an = Kilometros.Anotados(rv.KmTablero); Fila(tabla, "Tablero (anotado)", double.IsNaN(an) ? rv.KmTablero : an.ToString("N0", ci) + " km"); }
             if (rv.ArranquesComo == "leido") Fila(tabla, "Arranques del motor", rv.Arranques.ToString("N0", ci) + (double.IsNaN(rv.JuicioArranques.KmPor) ? "" : " (" + rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", ci) + " km cada uno)"));
-            foreach (var k in rv.Kms) { if (k.Descartado || lugares.Contains(k.Lugar) || lugares.Count >= 6) continue; lugares.Add(k.Lugar); Fila(tabla, k.Nombre, k.Km.ToString("N0", ci) + " km" + (k.Dudoso ? " (dudoso)" : k.Contra == "mas" ? " (más)" : k.Contra == "menos" ? " (menos)" : "")); }
+            foreach (var k in rv.Kms) { if (k.Descartado || lugares.Contains(k.Lugar) || lugares.Count >= 6) continue; lugares.Add(k.Lugar); Fila(tabla, k.Nombre, k.Km.ToString("N0", ci) + " km" + (k.Dudoso ? " (dudoso)" : k.Contra == "mas" ? " (más)" : k.Contra == "menos" ? " (menos)" : k.Contra == "antes" ? " (de antes)" : "")); }
             string t = tabla.Length > 0 ? "<table style=\"margin-top:11px\">" + tabla + "</table>" : "";
             sb.Append("</div>" + (t.Length > 0 ? "<div>" + t + "</div>" : "") + "</div>");
 

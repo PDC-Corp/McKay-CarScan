@@ -192,7 +192,7 @@ namespace McKayCarScan
                     h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} pendiente{1}", Cant(pendientes, "error", "errores"), pendientes > 1 ? "s" : ""), Detalle = "Un error pendiente es una falla que el auto vio una vez y todavía no confirmó. " + det });
             }
             if (permanentes > 0)
-                h.Add(new Hallazgo { Nivel = "problema", Titulo = "Hay errores permanentes", Detalle = "Un error permanente no se puede borrar con un escáner: se va solo cuando el auto comprueba que la falla se arregló. Si el resto está limpio, puede que hayan borrado los errores para mostrarlo sano." });
+                h.Add(new Hallazgo { Nivel = "problema", Titulo = "Hay errores permanentes", Detalle = "Un error permanente no se puede borrar con un escáner: se va solo cuando el auto comprueba que la falla se arregló. Si el resto está limpio, es que borraron los errores: pudo ser después de un arreglo o para mostrarlo sano. Preguntá." });
 
             // 2. Luz de falla
             if (rv.Monitores != null && rv.Monitores.LuzFalla)

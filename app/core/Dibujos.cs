@@ -417,7 +417,7 @@ namespace McKayCarScan
             foreach (var k in filas)
             {
                 string col = Paleta.Km(rv, k); double dif = Math.Abs(k.Km - rv.Km.Referencia);
-                string nota = k.Dudoso ? "Dijo otra cosa cada vez" : k.Contra == "mas" ? "Tiene más km que el tablero" : k.Contra == "menos" ? "Tiene menos km" : k.Contra == "casi" ? dif.ToString("N0", ci) + " km de diferencia" : k.Millas ? k.Nota : "";
+                string nota = k.Dudoso ? "Dijo otra cosa cada vez" : k.Contra == "mas" ? "Tiene más km que el tablero" : k.Contra == "menos" ? "Tiene menos km" : k.Contra == "antes" ? "Es de antes: no confirma los de hoy" : k.Contra == "casi" ? dif.ToString("N0", ci) + " km de diferencia" : k.Millas ? k.Nota : "";
                 Barra(g, f++, k.Nombre, k.Km, max, rv.Km.Referencia, col, nota, ci);
             }
             return g;

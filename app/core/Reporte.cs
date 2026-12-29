@@ -66,9 +66,16 @@ namespace McKayCarScan
             var r = new List<GrupoInforme>(); r.Add(Fallas(rv)); r.Add(Borrado(rv)); r.Add(Uso(rv)); r.Add(Service(rv)); return r;
         }
 
-        static string Lista(Revision rv, string tipo)
+        static string Lista(Revision rv, string tipo) { return Lista(rv, tipo, false); }
+        // Las del último viaje pueden ser las mismas que ya están guardadas: «repetidas», solo esas; si no, solo las nuevas
+        static string Lista(Revision rv, string tipo, bool repetidas)
         {
-            var l = new List<string>(); foreach (var c in rv.Codigos) if (c.Tipo == tipo && !l.Contains(c.Codigo)) l.Add(c.Codigo);
+            var l = new List<string>();
+            foreach (var c in rv.Codigos)
+            {
+                bool ya = tipo == "Pendiente" && rv.Codigos.Exists(delegate(CodigoLeido y) { return y.Tipo == "Guardado" && y.Codigo == c.Codigo && y.Modulo == c.Modulo; });
+                if (c.Tipo == tipo && ya == repetidas && !l.Contains(c.Codigo)) l.Add(c.Codigo);
+            }
             return l.Count > 5 ? string.Join(", ", l.GetRange(0, 5).ToArray()) + " y " + (l.Count - 5) + " más" : string.Join(", ", l.ToArray());
         }
         static void Poner(GrupoInforme g, string nombre, string valor, string nota, string nivel) { g.Filas.Add(new Renglon { Nombre = nombre, Valor = valor, Nota = nota, Nivel = nivel }); }
@@ -80,11 +87,12 @@ namespace McKayCarScan
             var g = new GrupoInforme { Id = "fallas", Titulo = "Fallas que guardó el motor" }; var no = new List<string>(); bool recien = rv.BorradoHace.Length > 0;
             foreach (var x in new[] { new[] { "Guardado", "Guardadas", "los errores guardados" }, new[] { "Pendiente", "Vistas una sola vez", "los errores pendientes" }, new[] { "Permanente", "Permanentes", "los errores permanentes" } })
             {
-                string l = Lista(rv, x[0]);
-                if (l.Length > 0) { bool grave = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == x[0] && Evaluador.NivelDe(c, rv) == "problema"; }); Poner(g, x[1], l, x[0] == "Pendiente" ? "El motor todavía no las confirmó." : x[0] == "Permanente" ? "No se pueden borrar con un escáner." : "", grave ? "problema" : "atencion"); }
+                string l = Lista(rv, x[0]), otra = x[0] == "Guardado" ? Lista(rv, "Pendiente", true) : "";
+                if (l.Length > 0) { bool grave = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == x[0] && Evaluador.NivelDe(c, rv) == "problema"; }); Poner(g, x[1], l, x[0] == "Pendiente" ? "El motor todavía no las confirmó." : x[0] == "Permanente" ? "No se pueden borrar con un escáner." : otra.Length > 0 ? "En el último viaje volvió a ver " + (otra == l ? l.IndexOf(',') > 0 ? "todas" : "la misma" : otra) + "." : "", grave ? "problema" : "atencion"); }
                 else if (rv.FaltaLeer.Contains(x[2])) Poner(g, x[1], "No se pudo leer", "", "atencion");
                 else if (x[0] == "Permanente" && rv.NoSoportado.Contains("Errores permanentes")) no.Add("las fallas permanentes (es lo normal acá: solo las exigen en Estados Unidos)");
-                else Poner(g, x[1], "Ninguna", x[0] == "Guardado" && recien ? "Pero las borraron " + rv.BorradoHace + "." : "", recien ? "dato" : "ok");
+                else if (x[0] == "Pendiente" && rv.NoSoportado.Contains("Errores pendientes")) no.Add("las que vio una sola vez");      // no lo informa: no es que no haya
+                else Poner(g, x[1], x[0] == "Pendiente" && Lista(rv, "Pendiente", true).Length > 0 ? "Ninguna más" : "Ninguna", x[0] == "Guardado" && recien ? "Pero las borraron " + rv.BorradoHace + "." : "", recien ? "dato" : "ok");
             }
             // La lista propia de la marca: puede tener una falla que la común no muestra
             if (rv.MotorPropio != null)

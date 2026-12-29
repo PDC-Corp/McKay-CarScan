@@ -134,7 +134,7 @@ namespace McKayCarScan
             {
                 if (k.Dudoso || double.IsNaN(r)) continue;
                 if (k == tablero && double.IsNaN(anotado)) { k.Contra = "igual"; continue; }      // es la referencia
-                if (k.EsDeAntes) { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "igual"; continue; }
+                if (k.EsDeAntes) { if (k.Km > r + Margen(r)) { k.Contra = "mas"; mas.Add(k); } else k.Contra = "antes"; continue; }      // un km de hace tiempo no confirma los de hoy
                 if (!Igual(k.Km, r) && EsMilla(k.Km, r) && !k.Millas) { k.Dijo = k.Km; k.Km *= Milla; k.Millas = true; k.Nota = "Estaba en millas"; }
                 k.Contra = Igual(k.Km, r) ? (Math.Abs(k.Km - r) <= Justo ? "igual" : "casi") : k.Km > r ? "mas" : "menos";
                 // Si el mismo lugar dio dos números, vale el que más llama la atención
@@ -194,13 +194,13 @@ namespace McKayCarScan
                 {
                 igual.RemoveAll(casi.Contains);
                 string donde = Lista(igual);
-                Poner(j, "coincide", "ok", "Los km coinciden", char.ToUpper(donde[0]) + donde.Substring(1) + (Uno(igual) ? " dice" : " dicen") + " lo mismo que el tablero (" + N(r) + (Lejos(igual, r) >= 1 ? ", con hasta " + N(Lejos(igual, r)) + " de diferencia" : "") + ")." + (otras.Length > 0 ? " En cambio " + otras + ": puede contar a su manera, o ser una pieza cambiada." : "") + (menos.Count > 0 ? " " + Mayus(Lista(menos)) + (Uno(menos) ? " marca" : " marcan") + " menos: suele ser una pieza cambiada." : "") + " No prueba que nadie los haya tocado, pero es buena señal.",
+                Poner(j, "coincide", "ok", "Los km coinciden", char.ToUpper(donde[0]) + donde.Substring(1) + (Uno(igual) ? " dice" : " dicen") + " lo mismo que el tablero (" + N(r) + (Lejos(igual, r) >= 1 ? ", con hasta " + N(Lejos(igual, r)) + " de diferencia" : "") + ")." + (otras.Length > 0 ? " En cambio " + otras + ": puede contar a su manera, o ser una pieza cambiada." : "") + (menos.Count > 0 ? " " + Mayus(Lista(menos)) + (Uno(menos) ? " marca" : " marcan") + " menos: puede ser una pieza cambiada." : "") + " No prueba que nadie los haya tocado, pero es buena señal.",
                     igual.Count >= 2 ? "probable" : Certeza(rv, igual, menos), igual.Count >= 2 ? "Lo dicen " + igual.Count + " computadoras, además del tablero." : "Lo dice una sola computadora además del tablero." + (rv.Familia == "ford" && igual[0].Lugar != "motor" ? " En Ford algunas copian los km del tablero." : ""));
                 if (rv.Familia == "ford" && !igual.Exists(delegate(KmLeido k) { return k.Lugar == "motor" || k.Lugar == "caja"; })) j.Certeza = "dudoso";
                 }
             }
             else if (menos.Count > 0)
-                Poner(j, "revisar", "atencion", "Hay computadoras con menos km que el tablero", Mayus(Lista(menos)) + (Uno(menos) ? " tiene guardados " : " tienen guardados hasta ") + N(Max(menos)) + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ". Suele ser una pieza cambiada. No indica que hayan bajado los km, pero tampoco sirve para confirmarlos.", "dudoso", "Ninguna computadora coincide con el tablero.");
+                Poner(j, "revisar", "atencion", "Hay computadoras con menos km que el tablero", Mayus(Lista(menos)) + (Uno(menos) ? " tiene guardados " : " tienen guardados hasta ") + N(Max(menos)) + " y " + j.DeDonde + " " + (double.IsNaN(anotado) ? "es " : "son ") + N(r) + ". Puede ser una pieza cambiada. No indica que hayan bajado los km, pero tampoco sirve para confirmarlos.", "dudoso", "Ninguna computadora coincide con el tablero.");
             else SoloTablero(rv, j, tablero, anotado);
 
             if (rv.KmTablero.Trim().Length > 0 && double.IsNaN(anotado)) j.Avisos.Add("No se entendió lo que anotaste en km: escribí solo el número.");

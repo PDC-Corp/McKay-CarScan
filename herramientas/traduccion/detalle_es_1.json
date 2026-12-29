@@ -1825,7 +1825,7 @@
  {
   "code": "P0505",
   "titulo": "Sistema de control de ralentí",
-  "que_es": "La computadora controla las vueltas del motor en ralentí (en autos viejos con una válvula de ralentí; en los modernos, con la mariposa electrónica). Este código indica que no logra mantener el ralentí pedido. Lo más común es suciedad en la mariposa o en la válvula de ralentí, o entradas de aire.",
+  "que_es": "La computadora controla las vueltas del motor en ralentí (en autos viejos con una válvula de ralentí; en los modernos, con la mariposa electrónica). Este código indica que no logra mantener el ralentí pedido. Puede ser suciedad en la mariposa o en la válvula de ralentí, o entradas de aire.",
   "causas": [
    "Cuerpo de mariposa o válvula de ralentí sucio o engomado",
    "Entrada de aire (mangueras, junta de admisión, ventilación del cárter)",
