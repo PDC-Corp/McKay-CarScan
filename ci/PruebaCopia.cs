@@ -75,7 +75,7 @@ namespace McKayCarScan
         {
             Revision rv; var s = Abrir(id, out rv); var t = s.CopiarAuto("", "Mi auto secreto", "Medio tanque"); t.Esperar(240000); var st = s.Copiando; var a = AutosCopiados.Buscar(st.Auto); s.Desconectar();
             Ver(t.Terminada && t.Error == null && st.Termino && a != null, id + ": " + t.Error + " " + st.Corte); if (a == null || a.Ultima == null) return; var c = a.Ultima;
-            Ver(a.Prueba && a.Nombre == "Mi auto secreto" && a.Id == "Mi auto secreto" && c.Termino && c.Km == "156635" && c.Nafta == "Medio tanque" && c.Momentos.Contains("en contacto") && c.Momentos.Contains("en marcha") && c.Errores.Contains("los mismos"), id + ": el acta: " + c.Momentos + " / " + c.Errores);
+            Ver(a.Prueba && a.Nombre == "Mi auto secreto" && a.Id == "Mi auto secreto" && c.Termino && c.Km == "156635" && c.Nafta == "Medio tanque" && c.Momentos.Contains("en contacto") && c.Momentos.Contains("en marcha") && c.Errores.Contains("las mismas"), id + ": el acta: " + c.Momentos + " / " + c.Errores);
             Ver(a.Porcentaje >= alMenos && a.Porcentaje <= 100 && Math.Abs(a.Porcentaje - st.Porcentaje) < 0.5, id + ": " + a.Porcentaje + " contra " + st.Porcentaje); foreach (var x in copiadas) { var y = a.Compus.Find(delegate(CompuCopiada z) { return z.Tipo == x; }); Ver(y != null && y.Estado == "copiada", id + ": " + x + " " + (y == null ? "no está" : y.Estado + ", " + y.Detalle)); }
             foreach (var x in a.Compus) Ver(x.Copiadas + x.Calladas <= x.Total && x.Copiadas >= 0, id + ": las cuentas de " + x.Tipo);
             if (id == "palio")

@@ -882,7 +882,7 @@
           <StackPanel x:Name="bxLectura" Margin="0,18,0,0" Visibility="Collapsed">
             <Border x:Name="bdLectura" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,18,0,0">
               <DockPanel>
-                <Button x:Name="btnLecturaDetalle" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver el detalle" VerticalAlignment="Top"/>
+                <Button x:Name="btnLecturaDetalle" DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver los pasos" VerticalAlignment="Top"/>
                 <TextBlock x:Name="txtLecturaIco" Style="{StaticResource Ico}" FontSize="20" Margin="0,2,12,0" VerticalAlignment="Top"/>
                 <StackPanel Margin="0,0,20,0">
                   <TextBlock x:Name="txtLecturaTitulo" Style="{StaticResource H2}"/>

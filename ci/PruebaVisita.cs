@@ -241,7 +241,7 @@ namespace McKayCarScan
             if (pone != null) pone(rv); Evaluador.Evaluar(rv); return rv;
         }
         static string[] Cuadro(Revision rv, string id) { return Informe.Cuadros(rv).Find(delegate(string[] x) { return x[0] == id; }); }
-        static Renglon Fila(Revision rv, string grupo, string nombre) { var g = Reporte.Historia(rv).Find(delegate(GrupoInforme x) { return x.Id == grupo; }); return g == null ? null : g.Filas.Find(delegate(Renglon x) { return x.Nombre == nombre; }); }
+        static Renglon Fila(Revision rv, string grupo, string nombre) { var g = Reporte.Historia(rv).Find(delegate(GrupoInforme x) { return x.Id == grupo; }); return g == null ? null : g.Filas.Find(delegate(Renglon x) { return x.Nombre == nombre || x.Nombre.StartsWith(nombre + ", ", StringComparison.Ordinal) || x.Nombre.StartsWith(nombre + " y ", StringComparison.Ordinal); }); }
 
         static void Color()
         {

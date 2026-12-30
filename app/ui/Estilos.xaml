@@ -442,7 +442,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="t_bg" Background="Transparent" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="6" Height="36" Padding="15,0">
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="{StaticResource BBorde}" BorderThickness="1" CornerRadius="10" Height="36" Padding="15,0">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
