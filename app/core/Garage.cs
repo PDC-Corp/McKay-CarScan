@@ -100,13 +100,13 @@ namespace McKayCarScan
             return o;
         }
 
-        // Cuando no se sabe qué auto es: el contorno en líneas, sobre un cuerpo oscuro
-        public static int[] Silueta(byte[] lineas, byte[] recorte)
+        // Cuando no se sabe qué auto es: el símbolo de la app, con luz propia
+        public static int[] Simbolo(byte[] lineas, byte[] recorte)
         {
             var o = new int[W * H];
             for (int i = 0; i < o.Length; i++)
             {
-                double l = S(.05, .85, lineas[i] / 255.0), a = 1 - (1 - l) * (1 - recorte[i] / 255.0 * .86); if (a < .004) continue;
+                double l = lineas[i] / 255.0 * .92, a = recorte[i] / 255.0 * .82; if (a < .004) continue;
                 int A = (int)(a * 255 + .5); double f = .02 * a; o[i] = A << 24 | Math.Min(A, (int)((l * .90 + f) * 255 + .5)) << 16 | Math.Min(A, (int)((l * .95 + f) * 255 + .5)) << 8 | Math.Min(A, (int)((l * .98 + f) * 255 + .5));
             }
             return o;
@@ -187,14 +187,14 @@ namespace McKayCarScan
         public static AutoEnGarage Armar(AutoImagen im)
         {
             var m = MedidasAuto.De(im); if (m == null) return null;
-            string b = Path.Combine(Path.GetDirectoryName(im.Archivo), Path.GetFileNameWithoutExtension(im.Archivo)); int W = CuentasGarage.W, H = CuentasGarage.H; bool sil = Imagenes.EsSilueta(im.Id);
+            string b = Path.Combine(Path.GetDirectoryName(im.Archivo), Path.GetFileNameWithoutExtension(im.Archivo)); int W = CuentasGarage.W, H = CuentasGarage.H; bool sim = Imagenes.EsSimbolo(im.Id);
             var re = Bytes(Leer(b + "-m.png", PixelFormats.Gray8, W, H), 1); if (re == null) return null;
             int[] c;
-            if (sil) { var l = Bytes(Leer(b + "-d.jpg", PixelFormats.Gray8, W, H), 1); if (l == null) return null; c = CuentasGarage.Silueta(l, re); }
+            if (sim) { var l = Bytes(Leer(b + "-d.jpg", PixelFormats.Gray8, W, H), 1); if (l == null) return null; c = CuentasGarage.Simbolo(l, re); }
             else { var f = Bytes(Leer(im.Archivo, PixelFormats.Bgr32, W, H), 4); if (f == null) return null; c = CuentasGarage.Cuerpo(f, re, Bytes(Leer(b + "-v.png", PixelFormats.Gray8, 320, 180), 1), m.Luz); }
             var a = new AutoEnGarage { Id = im.Id, M = m, Cuerpo = Hacer(c, W, H), Piso = Hacer(CuentasGarage.Piso(c, m.Apoyos), CuentasGarage.MW, CuentasGarage.MH), Puntos = im.Lugares };
-            a.Ruedas = new BitmapSource[2]; a.Lugares = new Rect[2];
-            for (int i = 0; i < 2; i++) { int x, y, w, h; var p = CuentasGarage.Rueda(c, m.Ruedas[i], out x, out y, out w, out h); a.Ruedas[i] = Hacer(p, w, h); a.Lugares[i] = new Rect(x, y, w, h); }
+            int nr = sim ? 0 : 2; a.Ruedas = new BitmapSource[nr]; a.Lugares = new Rect[nr];      // el símbolo no tiene ruedas
+            for (int i = 0; i < nr; i++) { int x, y, w, h; var p = CuentasGarage.Rueda(c, m.Ruedas[i], out x, out y, out w, out h); a.Ruedas[i] = Hacer(p, w, h); a.Lugares[i] = new Rect(x, y, w, h); }
             return a;
         }
     }
@@ -212,6 +212,9 @@ namespace McKayCarScan
         public static readonly DependencyProperty ArribaProperty = DependencyProperty.Register("Arriba", typeof(double), typeof(Garage), new FrameworkPropertyMetadata(132.0, delegate(DependencyObject o, DependencyPropertyChangedEventArgs e) { ((Garage)o).Acomodar(); }));
         public double Arriba { get { return (double)GetValue(ArribaProperty); } set { SetValue(ArribaProperty, value); } }      // lo que ocupan las barras de arriba
         public double Menu = 226;      // y el menú
+        // En Inicio el auto va más arriba, para que abajo entren «Tus autos». Hasta donde da la imagen
+        double subir; public double Subir { get { return subir; } set { if (Math.Abs(value - subir) < .5) return; subir = value; Acomodar(); } }
+        public double PisoPortada { get { return EnPantalla(0, 241 + (rp[0][1] + rp[0][3]) * 700.0 / 1280).Y; } }      // dónde pisa la camioneta, en la ventana
 
         readonly Canvas mundo = new Canvas { Width = DW, Height = DH }, plano = new Canvas { Width = DW, Height = DH }, camioneta = new Canvas { Width = 700, Height = 437.5 }, autos = new Canvas { Width = DW, Height = DH };
         readonly ScaleTransform escala = new ScaleTransform(1, 1); readonly TranslateTransform lugar = new TranslateTransform(); readonly MatrixTransform camara = new MatrixTransform();
@@ -307,7 +310,7 @@ namespace McKayCarScan
         {
             double w = ActualWidth, h = ActualHeight; if (w < 10 || h < 10) return; var c = Contenido;
             double s = Math.Max(Math.Max(c.Width / (DW - 226), c.Height / (DH - 132)), Math.Max(w / DW, h / DH)); escala.ScaleX = escala.ScaleY = s; lugar.X = w - DW * s;
-            lugar.Y = Math.Max(h - DH * s, Math.Min(0, c.Top + c.Height * .49 - 430 * s)); carteles.InvalidateVisual();
+            lugar.Y = Math.Max(h - DH * s, Math.Min(0, c.Top + c.Height * .49 - 430 * s - subir)); carteles.InvalidateVisual();
         }
 
         static void Ver(UIElement e, bool si) { if (e != null) e.Visibility = si ? Visibility.Visible : Visibility.Collapsed; }

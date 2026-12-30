@@ -104,7 +104,7 @@ $claude.Add_Tick({ if ($Ses.Claude.Abierta) { $script:ClN++; try { [IO.File]::Wr
 $total += Invoke-Azar 170 $Largo; $claude.Stop(); Write-Va 'con Claude'; Stop-Todo; $ses0 = $Ses.Claude.Estado.Respuestas
 Connect-Virtual 'fiesta'; Test-Que ($script:Revision -and $script:Revision.Auto.Titulo -like 'Ford Fiesta*') "Después de $($script:ClN) pedidos de Claude en el medio, la app lee igual"; Hide-Claude
 # Un lectura guardada, que contesta distinto que un auto
-Show-Pagina 'navInicio'; $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $reg; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $total += Invoke-Azar 120 $Largo; Stop-Todo
+Start-Todo $false @('registro', $reg); Wait-Tarea 60; $total += Invoke-Azar 120 $Largo; Stop-Todo
 foreach ($r in $script:Rotas.Values) { Write-Host "  ROTA $r" }
 Test-Que ($script:Rotas.Count -eq 0) "Con $total toques al azar no se rompe nada ($($script:Tocados.Count) botones y casillas distintos)"
 $sinTocar = @($ui.Keys | Where-Object { $ui[$_] -is [System.Windows.Controls.Primitives.ButtonBase] -and -not $script:Tocados.ContainsKey($_) -and $_ -notin 'btnMin', 'btnCerrar' })

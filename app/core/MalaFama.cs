@@ -87,7 +87,7 @@ namespace McKayCarScan
         }
 
         // Para cada año, la imagen que la app le pone a ese auto. Se usa la que más se repite, si es justo ese modelo de esos años y cubre al menos un tercio.
-        // Si no, la del mismo modelo con los años más cercanos (y la pantalla lo dice). La silueta, solo si de ese modelo no hay ninguna: nunca otro auto
+        // Si no, la del mismo modelo con los años más cercanos (y la pantalla lo dice). El símbolo, solo si de ese modelo no hay ninguna: nunca otro auto
         static string ImagenDe(AutoFama x)
         {
             var veces = new Dictionary<string, int>(); string mejor = "";
@@ -100,7 +100,7 @@ namespace McKayCarScan
             }
             if (mejor.Length > 0 && veces[mejor] * 3 >= x.Hasta - x.Desde + 1) return mejor;
             string cerca = mejor.Length > 0 ? mejor : Imagenes.MasCercana(x.Marca, x.Modelo, (x.Desde + x.Hasta) / 2, x.Carroceria);
-            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.Silueta(x.Carroceria);
+            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.SinModelo;
         }
 
         public static AutoFama Buscar(string id) { return lista.Find(delegate(AutoFama x) { return x.Id == id; }); }

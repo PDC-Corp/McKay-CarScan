@@ -313,6 +313,7 @@ namespace McKayCarScan
         // ---- Lo que se dibuja ----------------------------------------------------------------------------------------
         List<Carta> Trazadas()
         {
+            if (Imagenes.EsSimbolo(auto.Id)) return new List<Carta>();      // sin la foto de ese auto no hay un lugar para marcar
             var l = puestas.FindAll(delegate(Carta c) { return c.T != elegida && c.T.Cosas.Count > 0; }); var s = puestas.Find(delegate(Carta c) { return c.T == elegida; }); if (s != null) l.Add(s); return l;      // la elegida, arriba de todas
         }
         static List<Point> Camino(Carta c, double arriba)

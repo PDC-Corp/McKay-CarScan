@@ -24,7 +24,7 @@ Step 'entrada' {
 }
 Step 'inicio' { Save-Captura 'a1-inicio'; $ui.pgInicio.ScrollToEnd(); Save-Captura 'a2-inicio-abajo'; $ui.pgInicio.ScrollToHome(); foreach ($n in 'navRevisar', 'navErrores', 'navVivo') { Show-Pagina $n; Save-Captura "a5-nada-$n" } }
 Step 'corolla' {
-    Show-Pagina 'navInicio'; $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'fallas' })[0]; Invoke-Clic $ui.btnConectar
+    Invoke-Cargar 'prueba' 'fallas'
     for ($i = 0; $i -lt 300 -and $ui.spInicioLee.Visibility -ne 'Visible'; $i++) { Wait-Ui 20 }; Wait-Ui 500; $script:SinEspera = $true; Save-Captura 'b0-leyendo'; $script:SinEspera = $false; Wait-Tarea 60
     Save-Captura 'b1-resultado'
     foreach ($n in 1..5) { $ui.pgRevisar.ScrollToVerticalOffset(620 * $n); Save-Captura "b2-resultado-$n" }
@@ -78,8 +78,9 @@ Step 'consultar' {
 }
 Step 'otras' {
     # Lo que no se ve en un recorrido común: conectar de otra forma, no encontrar el adaptador, buscar un código a mano, de dónde sale un dato
-    Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToVerticalOffset(250); foreach ($x in 'rbPuerto', 'rbWifi', 'rbVirtual', 'rbRegistro') { $ui[$x].IsChecked = $true; Save-Captura "o1-$x" }
-    $ui.rbRegistro.IsChecked = $true; Invoke-Clic $ui.btnConectar; Wait-Ui 800; $ui.pgInicio.ScrollToHome(); Save-Captura 'o2-conectar-error'; $ui.rbAuto.IsChecked = $true
+    Show-Pagina 'navInicio'; Invoke-Clic $ui.btnAdaptador; foreach ($x in 'rbAuto', 'rbPuerto', 'rbWifi') { $ui[$x].IsChecked = $true; Save-Captura "o1-$x" }; $ui.rbAuto.IsChecked = $true; Invoke-Clic $ui.btnAyuda; Save-Captura 'o1-ayuda'; Show-Cuadro ''
+    Invoke-Clic $ui.btnCargarVirtual; Wait-Ui 200; Save-Captura 'o1-elegir-auto'; Hide-ElegirAuto
+    Start-Todo $false @('registro', (Join-Path $AppDir 'version.txt')); Wait-Tarea 30; Save-Captura 'o2-conectar-error'
     [McKayCarScan.Historial]::IncluirVirtuales = $false; Show-Pagina 'navHistorial'; Save-Captura 'o3-historial-vacio'
     foreach ($n in 'navRevisar', 'navErrores', 'navVivo') { Show-Pagina $n; Save-Captura "o4-sinauto-$n" }
     Show-Pagina 'navAutos'; $ui.txtAutosBuscar.Text = 'toyota'; Wait-Ui 900; Save-Captura 'o5-buscar-autos'; $ui.txtAutosBuscar.Text = ''

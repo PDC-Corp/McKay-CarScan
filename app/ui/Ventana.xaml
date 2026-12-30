@@ -276,10 +276,10 @@
       <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="12" Padding="12,13,14,14">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F2141D24" Offset="0"/><GradientStop Color="#F20B1116" Offset="1"/></LinearGradientBrush></Border.Background>
         <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="0.72*" MaxWidth="168"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Image Source="{Binding Foto}" Stretch="Uniform" MaxHeight="96" VerticalAlignment="Center" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="0.56*" MaxWidth="168"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Image Source="{Binding Foto}" Stretch="Uniform" MaxHeight="96" VerticalAlignment="Center" Margin="0,0,13,0" RenderOptions.BitmapScalingMode="HighQuality"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="{Binding Nombre}" ToolTip="{Binding FechaTexto}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Nombre}" ToolTip="{Binding NombreFecha}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             <TextBlock Text="{Binding KmMio}" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
             <TextBlock Text="{Binding Salio}" ToolTip="{Binding Resultado}" FontSize="14" FontWeight="Medium" Foreground="{Binding Tinta}" TextTrimming="CharacterEllipsis"/>
             <WrapPanel Margin="0,10,0,-6">
@@ -1968,7 +1968,7 @@
                 </StackPanel>
               </Border>
             </c:ConPanel>
-            <TextBlock x:Name="txtFamaSilueta" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <TextBlock x:Name="txtFamaImagen" Foreground="{{SOFT}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
             <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
               <StackPanel>
                 <TextBlock Text="Quién lo cuenta" Style="{StaticResource H2}"/>
@@ -2227,7 +2227,7 @@
               <TextBlock x:Name="txtElegirSinMios" Style="{StaticResource Mute}" FontSize="14.5" TextWrapping="Wrap" Margin="0,5,0,4" Text="Todavía no copiaste ninguno. Con el auto enchufado, tocá «Copiar el auto»."/>
               <ItemsControl x:Name="icElegirMios" ItemTemplate="{StaticResource TplElegir}" Focusable="False" Margin="-9,6,-9,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="196" Aire="6" AireV="6" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
               <TextBlock Text="De prueba" Style="{StaticResource H2}" Margin="0,18,0,0"/>
-              <TextBlock Style="{StaticResource Mute}" FontSize="14.5" Margin="0,3,0,0" Text="Son inventados: sirven para ver cómo anda la app."/>
+              <TextBlock Style="{StaticResource Mute}" FontSize="14.5" Margin="0,3,0,0" Text="Para ver cómo anda la app."/>
               <ItemsControl x:Name="icElegirPrueba" ItemTemplate="{StaticResource TplElegir}" Focusable="False" Margin="-9,6,-9,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="196" Aire="6" AireV="6" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
             </StackPanel>
           </ScrollViewer>
