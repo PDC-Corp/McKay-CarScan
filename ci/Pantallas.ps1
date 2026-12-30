@@ -1077,6 +1077,22 @@ try {
     Connect-Virtual 'fiesta'; Wait-Ui 1200; Update-InformeClaude; Test-Que ($Ses.Claude.Informe -like '*AL FINAL ERA: habían cambiado la computadora*' -and $ui.txtAlFinal.Text -eq '') 'La vez siguiente, Claude ve lo que se anotó la anterior'
     Show-Pagina 'navAjustes'; Wait-Ui 200; $ui.cdMemoria.BringIntoView(); Save-Captura '37c-memoria'; Test-Que ($ui.txtMemoria.Text -like '1 auto · 2 veces · 1 con lo que era al final*') "En Ajustes dice cuánto hay: $($ui.txtMemoria.Text)"; Invoke-Clic $ui.btnMemoria; Invoke-Clic $ui.btnHistMemoria
     $Ses.CharlaCerrar(3000); [McKayCarScan.Historial]::IncluirVirtuales = $x; [McKayCarScan.Memoria]::IncluirVirtuales = $false; Invoke-Clic $ui.btnDesconectar
+    Write-Host '--- Copia de seguridad'
+    $ArchivoRespaldo = Join-Path $Capturas 'ultima-copia.txt'; $zi = Join-Path $Capturas 'copia-de-todo.zip'; Remove-Item $ArchivoRespaldo, $zi -ErrorAction SilentlyContinue; $ma = [McKayCarScan.MemoriaKm]::Archivo; [McKayCarScan.MemoriaKm]::Archivo = Join-Path $Capturas 'km.tsv'
+    $le = Join-Path ([McKayCarScan.Lecturas]::Carpeta) '2026-01-02 10.00 Para la copia.txt'; New-Item -ItemType Directory (Split-Path $le) -Force | Out-Null; [IO.File]::WriteAllText($le, 'una lectura')
+    Show-Pagina 'navInicio'; Show-Pagina 'navAjustes'; Wait-Ui 200; Test-Que ($ui.txtRespaldo.Text -like 'Hoy hay: *lectura*Todavía no hiciste ninguna copia.' -and $ui.btnRespaldo.IsEnabled -and $ui.btnRecuperar.IsEnabled -and -not $ui.wpRecuperar.IsVisible) "Dice qué hay para guardar: $($ui.txtRespaldo.Text)"
+    Start-Respaldo $zi; $x = $ui.btnRespaldo.IsEnabled; Wait-Tarea 60; $ui.cdRespaldo.BringIntoView(); Test-Que (-not $x -and (Test-Path $zi) -and $ui.txtRespaldoFin.Text -like 'Listo: la copia está guardada y comprobada*' -and $ui.txtRespaldo.Text -like '*Última copia: *' -and $ui.btnRespaldo.IsEnabled) "Guarda todo en un archivo: $($ui.txtRespaldoFin.Text)"; Save-Captura '37d-copia-de-todo'
+    Remove-Item -LiteralPath $le; $an = [IO.File]::ReadAllText((Join-Path ([McKayCarScan.Historial]::Carpeta) 'historial.tsv')); Show-Recuperar $zi; Wait-Ui 150; $ui.cdRespaldo.BringIntoView(); Test-Que ($ui.wpRecuperar.IsVisible -and $ui.txtRespaldoFin.Text -like 'Es la copia del *No se borra ni se cambia nada*') "Antes de recuperar dice qué trae: $($ui.txtRespaldoFin.Text)"; Save-Captura '37e-recuperar'
+    Invoke-Clic $ui.btnRecuperarNo; Test-Que (-not $ui.wpRecuperar.IsVisible -and -not (Test-Path -LiteralPath $le)) 'Con «No», no toca nada'; Show-Recuperar $zi; Invoke-Clic $ui.btnRecuperarSi; Wait-Tarea 60
+    Test-Que ((Test-Path -LiteralPath $le) -and [IO.File]::ReadAllText($le) -eq 'una lectura' -and $ui.txtRespaldoFin.Text -like 'Listo: ya está todo*' -and [IO.File]::ReadAllText((Join-Path ([McKayCarScan.Historial]::Carpeta) 'historial.tsv')) -eq $an) "Vuelve lo que faltaba, y lo demás queda igual: $($ui.txtRespaldoFin.Text)"
+    Show-Recuperar $zi; Invoke-Clic $ui.btnRecuperarSi; Wait-Tarea 60; $x = $ui.txtRespaldoFin.Text; Show-Recuperar $le; Test-Que ($x -like 'No hacía falta*' -and $ui.txtRespaldoFin.Text -like 'Ese archivo no es una copia*No se tocó nada.' -and -not $ui.wpRecuperar.IsVisible) "La segunda vez no suma nada, y otro archivo no sirve: $($ui.txtRespaldoFin.Text)"
+    Remove-Item -LiteralPath $le; Show-RespaldoFin ''; [McKayCarScan.MemoriaKm]::Archivo = $ma
+    # Windows ve el adaptador y no le dio un puerto. Solo donde no hay ningún puerto: si hay, los prueba de verdad
+    if (@([McKayCarScan.Sesion]::Puertos()).Count -eq 0) {
+        [McKayCarScan.UsbSinPuerto]::Fingido = 'VID_0403&PID_6015'; Show-Pagina 'navInicio'; Start-Conexion 'usb' ''; Wait-Tarea 40; Test-Que ($ui.txtConError.Text -like 'Windows ve el adaptador, pero le falta el driver*' -and $ui.btnDriver.IsVisible) "Dice que falta el driver y da la página: $($ui.txtConError.Text)"; Save-Captura '37f-driver'
+        [McKayCarScan.UsbSinPuerto]::Fingido = 'VID_046D&PID_C52B'; Start-Conexion 'usb' ''; Wait-Tarea 40; Test-Que ($ui.txtConError.Text -like 'Windows no ve ningún adaptador*' -and -not $ui.btnDriver.IsVisible) 'Si no es eso, no ofrece el driver'; [McKayCarScan.UsbSinPuerto]::Fingido = ''; $ui.bxConError.Visibility = 'Collapsed'
+    }
+
     Write-Host '--- Autos virtuales'
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navCopiar'; Wait-Ui 400
     $fin = (Get-Date).AddSeconds(60); while ($script:ViTrayendo -and (Get-Date) -lt $fin) { Wait-Ui 100 }      # si había lecturas de autos de verdad, las usa
