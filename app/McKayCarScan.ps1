@@ -200,6 +200,7 @@ $script:MasSolo = $false      # se abrió solo: se cierra solo al salir
 function Update-NavOcultos { foreach ($x in 'navOir', 'navPuente') { $ui[$x].Visibility = if ($ui[$x].IsChecked -or ($x -eq 'navPuente' -and $script:PuAbierta)) { 'Visible' } else { 'Collapsed' } } }
 $ui.btnMas.Add_Click({ $script:MasSolo = $false; Set-Mas ($ui.spMas.Visibility -ne 'Visible'); if ($ui.spMas.Visibility -eq 'Visible') { $ui.spMas.UpdateLayout(); $ui.navErrores.BringIntoView() } })
 foreach ($n in $Navs) {
+    $ui[$n].Add_Click({ if ($script:ClTapa -and (Test-Claude)) { Hide-Claude } })      # en una ventana muy angosta el panel de Claude ocupa todo: al elegir otra pantalla, se corre
     $ui[$n].Add_Checked({
         param($s)
         Update-NavOcultos
@@ -512,7 +513,7 @@ function Start-Conexion([string]$modo, [string]$destino) {
         if ($t.Cancelada) { Show-Cortado; return }
         if ($t.Error) {
             $ui.txtConPaso.Text = ''
-            $ui.txtConError.Text = $t.Error; $script:LuegoCopiar = $null
+            $ui.txtConError.Text = $t.Error; $script:LuegoCopiar = $null; $script:DriverDe = if ($modo -eq 'wifi') { $null } else { [McKayCarScan.UsbSinPuerto]::Ultimo }; Set-Ver $ui.btnDriver ([bool]($script:DriverDe -and $script:DriverDe.Enlace))
             $ui.bxConError.Visibility = 'Visible'
         } else {
             $ui.txtConPaso.Text = 'Conectado.'
@@ -525,6 +526,7 @@ function Start-Conexion([string]$modo, [string]$destino) {
     }
     $script:Tarea.Corta = $true; $ui.btnCortar.IsEnabled = $true; $ui.btnCortar.Visibility = 'Visible'; Update-Tira
 }
+$ui.btnDriver.Add_Click({ if ($script:DriverDe -and $script:DriverDe.Enlace) { Start-Process $script:DriverDe.Enlace } })
 $ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision; Update-Ultimos })
 # Si se desenchufó el adaptador, se desconecta sola y lo dice. Aunque lo hayan vuelto a enchufar, hay que conectar de nuevo
 function Test-Desenchufado {
@@ -1657,10 +1659,11 @@ function Get-LeemeCharla {
 }
 function Open-Charla { if ($script:PuAbierta -or $Ses.Claude.Abierta) { return }; $script:ClHuella = ''; Update-InformeClaude; $Ses.CharlaAbrir($CarpetaPuente, (Get-LeemeCharla)); $script:ClVuelta = -1 }
 function Test-Claude { $ui.gdClaude.Visibility -eq 'Visible' }
-# Al costado si hay lugar para las dos cosas; con la ventana chica, por arriba de la pantalla
+# Al costado, y la pantalla se achica. Si es angosta, el panel también cede; y si no hay lugar para las dos cosas, ocupa todo: a medias tapaba el título y los botones
 function Set-LugarClaude {
     $w = $Win.Content.ActualWidth; if ($w -lt 100) { return }
-    $cabe = $w - 226 - $ui.gdClaude.Width -ge 636; [System.Windows.Controls.Grid]::SetColumn($ui.gdClaude, $(if ($cabe) { 2 } else { 1 })); $ui.gdClaude.HorizontalAlignment = if ($cabe) { 'Stretch' } else { 'Right' }
+    $queda = $w - 226; $ancho = if ($queda - 372 -ge 636) { 372 } else { 330 }; $cabe = $queda - $ancho -ge 400
+    $script:ClTapa = -not $cabe; [System.Windows.Controls.Grid]::SetColumn($ui.gdClaude, $(if ($cabe) { 2 } else { 1 })); $ui.gdClaude.HorizontalAlignment = 'Stretch'; $ui.gdClaude.Width = if ($cabe) { $ancho } else { [double]::NaN }
     $t = if ($w -lt 1080) { 'Claude' } else { 'Preguntarle a Claude' }; if ($ui.txtClaudeBtn.Text -ne $t) { $ui.txtClaudeBtn.Text = $t }
 }
 $Win.Content.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-LugarClaude } })
@@ -3172,7 +3175,7 @@ try {
     Invoke-Clic $ui.btnAyuda; Test-Que ($ui.bxAyuda.IsVisible -and -not $ui.bxAdaptador.IsVisible) 'La ayuda cierra el otro cuadro'; Save-Captura '0b-ayuda'
     Send-Escape; Test-Que (-not $ui.bxAyuda.IsVisible) 'Y se cierra con Escape'
     $ui.rbAuto.IsChecked = $true; Test-Que ($ui.txtBtnAdaptador.Text -eq 'Adaptador' -and $ui.txtSinAutos.IsVisible -and -not $ui.btnVerTodos.IsVisible) 'Sin ninguno revisado, «Tus autos» dice qué va a haber ahí'
-    Invoke-Clic $ui.btnCargarVirtual; Wait-Ui 200; $l = @($ui.icElegirPrueba.ItemsSource); Test-Que ($ui.bxElegirAuto.IsVisible -and $l.Count -eq 7 -and $ui.txtElegirSinMios.IsVisible -and @($l | Where-Object { $_.Foto -and $_.Titulo -match ' \d{4}$' -and $_.Pie -and $_.Tiene }).Count -eq 7 -and $l[1].Tiene -like 'Tiene 3 fallas:*P0420*Luz de falla prendida') "Para elegir hay 7 de prueba, con su foto y qué tiene cada uno: $(@($l | ForEach-Object Titulo) -join ', ')"; Save-Captura '0d-elegir-auto'
+    Invoke-Clic $ui.btnCargarVirtual; Wait-Ui 200; $l = @($ui.icElegirPrueba.ItemsSource); Test-Que ($ui.bxElegirAuto.IsVisible -and $l.Count -eq 8 -and $ui.txtElegirSinMios.IsVisible -and @($l | Where-Object { $_.Foto -and $_.Titulo -match ' \d{4}$' -and $_.Pie -and $_.Tiene }).Count -eq 8 -and $l[1].Tiene -like 'Tiene 3 fallas:*P0420*Luz de falla prendida') "Para elegir hay 7 de prueba, con su foto y qué tiene cada uno: $(@($l | ForEach-Object Titulo) -join ', ')"; Save-Captura '0d-elegir-auto'
     Send-Escape; Test-Que (-not $ui.bxElegirAuto.IsVisible -and -not $script:Tarea) 'Con Escape se cierra sin cargar nada'
 
     Write-Host '--- Auto con fallas (Corolla)'
@@ -4082,7 +4085,8 @@ try {
     $habia = Get-Chat; Invoke-Clic $ui.btnClCual; $ui.txtClChat.Text = 'https://otra.pagina/x'; Invoke-Clic $ui.btnClChat; $x = $ui.txtClCualAyuda.Text; $ui.txtClChat.Text = 'https://claude.ai/chat/01a25ffd-0000-7192-91d2-000000000002'; Invoke-Clic $ui.btnClChat; $y = Get-Chat; $ui.txtClChat.Text = ''; Invoke-Clic $ui.btnClChat; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }
     Test-Que ($x -like 'Ese enlace no es*' -and $y -like '*claude.ai/chat/01a25ffd*' -and ($habia -or -not (Get-Chat))) 'Se puede elegir qué chat se abre'; Save-Captura '36e-opciones'; Invoke-Clic $ui.btnClMas
     # Con la ventana chica va por arriba, y con lugar, al costado
-    $aw = $Win.Width; $mw = $Win.MinWidth; $Win.MinWidth = 600; $Win.Width = 1000; Wait-Ui 400; $x = [System.Windows.Controls.Grid]::GetColumn($ui.gdClaude); $p = $ui.gdPaginas.ActualWidth; $y = Get-BordeDerecho $ui.btnClMandar; Test-Que ($x -eq 1 -and $p -gt 700 -and $y -le $Win.Content.ActualWidth -and $ui.txtClaudeBtn.Text -eq 'Claude') "Con la ventana chica va por arriba ($([int]$p))"; $Win.Width = $aw; $Win.MinWidth = $mw; Wait-Ui 300
+    $aw = $Win.Width; $mw = $Win.MinWidth; $Win.MinWidth = 600; $Win.Width = 1000; Wait-Ui 400; $x = [System.Windows.Controls.Grid]::GetColumn($ui.gdClaude); $p = $ui.gdPaginas.ActualWidth; $y = Get-BordeDerecho $ui.btnClMandar; Test-Que ($x -eq 2 -and $p -ge 400 -and $p -lt 500 -and $y -le $Win.Content.ActualWidth -and $ui.txtClaudeBtn.Text -eq 'Claude') "Con la ventana angosta, la pantalla se achica y no queda tapada ($([int]$p))"; Save-Captura '36g-angosta'
+    $Win.Width = 760; Wait-Ui 400; Test-Que ([System.Windows.Controls.Grid]::GetColumn($ui.gdClaude) -eq 1 -and [Math]::Abs($ui.gdClaude.ActualWidth - $ui.gdPaginas.ActualWidth) -lt 60 -and (Get-BordeDerecho $ui.btnClEsconder) -le $Win.Content.ActualWidth) "Y si no hay lugar, el panel ocupa todo ($([int]$ui.gdClaude.ActualWidth))"; $Win.Width = $aw; $Win.MinWidth = $mw; Wait-Ui 300
     # Sobre algo guardado, sin el auto
     Invoke-Clic $ui.btnClEsconder; $x = [McKayCarScan.Historial]::IncluirVirtuales; [McKayCarScan.Historial]::IncluirVirtuales = $true; Connect-Virtual 'fiesta'; Invoke-Clic $ui.btnDesconectar; Wait-Ui 300; [McKayCarScan.Historial]::IncluirVirtuales = $x; $l = @([McKayCarScan.Historial]::Leer() | Where-Object { $_.HayLectura })
     if ($l.Count) { Invoke-Biblioteca 'claude' $l[0].Archivo; Wait-Tarea 60; Wait-Ui 1300; Test-Que ((Test-Claude) -and $ui.txtClSobre.Text -like '*lectura guardada*' -and $Ses.Claude.Informe -like '*lectura guardada*') "Desde el Historial: $($ui.txtClSobre.Text)"

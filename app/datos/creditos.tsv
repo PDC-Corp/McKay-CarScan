@@ -4,6 +4,10 @@ La app	McKay CarScan	Idea, diseño y programa: PDC. Es software libre: se puede 
 Los km y las computadoras	OBDb	Km que guarda cada computadora y en qué dirección contesta, con datos que mandaron dueños de autos reales.	CC BY-SA 4.0	https://github.com/OBDb
 Los km y las computadoras	opendbc (comma.ai)	En qué dirección contesta cada computadora, visto en miles de autos.	MIT	https://github.com/commaai/opendbc
 Los km y las computadoras	arduino-psa-diag	Computadoras de Peugeot y Citroën.	GPL-3.0	https://github.com/ludwig-v/arduino-psa-diag
+Los km y las computadoras	PSA-RE	Los mensajes que se mandan solas las computadoras de Peugeot y Citroën, y los códigos de Fiat de la red de 50.	Apache 2.0	https://github.com/prototux/PSA-RE
+Los km y las computadoras	Caruspex	Cómo se les pregunta a los Volkswagen de algunos años y a los Chevrolet.	MIT	https://github.com/SenseiIssei/Caruspex
+Los km y las computadoras	gocan	Cómo contestan las computadoras de Chevrolet.	MIT	https://github.com/roffe/gocan
+Los km y las computadoras	DDT4All	Cómo se les pregunta a los Renault y a los Nissan.	GPL-3.0	https://github.com/cedricp/ddt4all
 Los km y las computadoras	obd2-reader	Solo para comparar direcciones.	MIT	https://github.com/CalmAussie/obd2-reader
 Los códigos de falla	OBDex	Los códigos de la norma. Traducidos al español para esta app.	CC0 1.0	https://github.com/foerbsnavi/OBDex
 Los códigos de falla	Caruspex	Los códigos propios de cada marca, sacados de los boletines que las marcas presentan en EE.UU.	MIT	https://github.com/SenseiIssei/Caruspex

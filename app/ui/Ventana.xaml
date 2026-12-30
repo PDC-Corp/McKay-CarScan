@@ -503,7 +503,10 @@
               <Border x:Name="bxConError" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#F20D1318" BorderBrush="{{BAD}}" BorderThickness="1" CornerRadius="8" Padding="14,11" Visibility="Collapsed">
                 <DockPanel>
                   <TextBlock Style="{StaticResource Ico}" Text="&#xEA39;" Foreground="{{BAD}}" VerticalAlignment="Top" Margin="0,1,10,0"/>
-                  <TextBlock x:Name="txtConError" Foreground="{{INK}}" FontSize="14.5" LineHeight="20" TextWrapping="Wrap"/>
+                  <StackPanel>
+                    <TextBlock x:Name="txtConError" Foreground="{{INK}}" FontSize="14.5" LineHeight="20" TextWrapping="Wrap"/>
+                    <Button x:Name="btnDriver" Style="{StaticResource Btn}" Content="Abrir la página del driver" HorizontalAlignment="Left" Margin="0,10,0,2" Visibility="Collapsed"/>
+                  </StackPanel>
                 </DockPanel>
               </Border>
             </StackPanel>
@@ -631,7 +634,7 @@
                 <TextBlock x:Name="txtResQue" Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                 <DockPanel x:Name="bxResSin" Margin="0,7,0,0" HorizontalAlignment="Left"><TextBlock Style="{StaticResource Ico}" Text="&#xE946;" FontSize="15" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,8,0"/><TextBlock x:Name="txtResSin" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap"/></DockPanel>
               </StackPanel>
-              <StackPanel x:Name="wpResBotones" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
+              <WrapPanel x:Name="wpResBotones" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
                 <Button x:Name="btnPdf" Style="{StaticResource BtnAcc}" Margin="0,0,8,8">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE749;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="Guardar PDF" VerticalAlignment="Center"/></StackPanel>
                 </Button>
@@ -641,7 +644,7 @@
                 <Button x:Name="btnCopiarEste" Style="{StaticResource Btn}" Margin="0,0,0,8">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE923;" FontSize="16" Foreground="{{LEE}}" Margin="0,0,8,0"/><TextBlock Text="Copiar este auto" VerticalAlignment="Center"/></StackPanel>
                 </Button>
-              </StackPanel>
+              </WrapPanel>
             </c:Cabecera>
             <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0">
               <ItemsControl x:Name="icCuadros" ItemTemplate="{StaticResource TplCuadro}" Focusable="False">

@@ -393,6 +393,9 @@ Test-Que (-not $r -and $c.Pruebas.Count -eq 2 -and $q[0].PorQueNo($l) -like 'Otr
 $c = New-Object McKayCarScan.CompuFalsa
 $r = $c.Buscar($q, '', 0, @())
 Test-Que (-not $r -and $q[0].PorQueNo((New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]')) -like 'Windows no ve*driver*') 'Sin puertos: avisa que falta el driver'
+$sin = New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]'; $US = [McKayCarScan.UsbSinPuerto]; $US::Fingido = 'VID_0403&PID_6015'
+$m1 = $q[0].PorQueNo($sin); $e1 = $US::Ultimo.Enlace; $pu = New-Object McKayCarScan.PuertoCom; $pu.Nombre = 'COM3'; $pu.Tipo = 'Usb'; $con = New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]'; $con.Add($pu); $m2 = $q[0].PorQueNo($con); $US::Fingido = 'VID_046D&PID_C52B'; $m3 = $q[0].PorQueNo($sin); $US::Fingido = ''
+Test-Que ($m1 -like 'Windows ve el adaptador, pero le falta el driver*FTDI*' -and $e1 -eq 'https://ftdichip.com/drivers/vcp-drivers/' -and $m2 -notlike '*falta el driver*' -and $m3 -like 'Windows no ve*') "Si Windows ve el USB sin puerto, lo dice y da el enlace; si no, no: $m1"
 
 Write-Host '== 2e. Un puerto COM de verdad'
 [McKayCarScan.AdaptadorRecordado]::Archivo = Join-Path $env:TEMP 'carscan-prueba-adaptador.txt'
