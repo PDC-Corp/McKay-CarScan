@@ -1072,9 +1072,14 @@ namespace McKayCarScan
         public void LeerApagado(Revision rv, Action<string, int> avisar)
         {
             if (avisar == null) avisar = delegate { };
-            if (!elm.EsCan && !EsRegistro) AdaptadorSucio = true; AsegurarAdaptador(); avisar("Mirando si el motor está apagado...", 90); if (!EstaApagado()) throw new Exception(SigueEnMarcha);
+            if (!elm.EsCan && !EsRegistro) AdaptadorSucio = true; AsegurarAdaptador(); avisar("Mirando si el motor está apagado...", 90); var llave = LlaveVirtual(false);
+            try
+            {
+            ExigirApagado();
             var antes = (Revision)rv.MemberwiseCopia(); antes.Modulos = new List<ModuloLeido>(rv.Modulos); antes.Kms = new List<KmLeido>(rv.Kms); antes.Codigos = new List<CodigoLeido>(rv.Codigos); antes.Lectura = rv.Lectura;
             VolverAPreguntar(rv, avisar); LeerAirbagSolo(rv, avisar, true); Juntar.Conservar(rv, antes); CerrarModulos(rv, rv.Lectura); avisar("Armando el resultado...", 99); Evaluador.Evaluar(rv);
+            }
+            finally { LlaveVirtual(llave); }
         }
 
         void LeerCambiosKm(Revision rv, LectorModulos lector, DireccionModulo d)
@@ -1185,6 +1190,12 @@ namespace McKayCarScan
             try { rv.Airbag = LeerAirbag(marca, avisar); } catch (Exception) { }      // es un agregado: si no se pudo, la revisión vale igual
         }
 
+        // ¿Se sabe por dónde preguntarle al airbag de este auto? Si no, no tiene sentido pedir que apaguen el motor
+        public bool PuedeAirbag(Revision rv)
+        {
+            string f = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);      // no le pregunta nada al auto: la ventana lo mira seguido
+            return ModulosDb.De(f).Exists(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
+        }
         // Los errores del airbag, con el auto parado y el motor apagado. Solo se lee
         public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
         {
@@ -1192,10 +1203,13 @@ namespace McKayCarScan
             if (no.Length > 0) throw new Exception(no);
             var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
             if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
+            var llave = LlaveVirtual(false);
+            try
+            {
             var rpm = LeerPidMotor(0x0C);
             if (rpm != null && !(rpm.Valor > 0)) rpm = LeerPidMotor(0x0C);      // dos veces: un solo cero mal leído no alcanza
-            if (rpm == null) throw new Exception("No se pudo saber si el motor está apagado. Dejá el contacto puesto y el motor apagado, y probá de nuevo.");
-            if (rpm.Valor > 0) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y probá de nuevo.");
+            if (rpm == null) throw new Exception(NoContestaAhora);
+            if (rpm.Valor > 0) throw new Exception(SigueEnMarcha);
             if (avisar != null) avisar("Leyendo las fallas del airbag...", 40);
             var lector = new LectorModulos(this);
             try
@@ -1206,6 +1220,8 @@ namespace McKayCarScan
                 return m;
             }
             finally { lector.Salir(); }      // si no se pudo dejar como estaba, queda anotado y lo próximo que se pida lo arregla primero
+            }
+            finally { LlaveVirtual(llave); }
         }
 
         // Cómo salió la última revisión, paso por paso (se va llenando mientras lee)
@@ -1432,13 +1448,13 @@ namespace McKayCarScan
         {
             if (avisar == null) avisar = delegate { };
             var rep = elm.Canal as CanalRepetido; if (rep != null) rep.IrAlMotorPrendido(); else if (!elm.EsCan) AdaptadorSucio = true;      // en la línea vieja, el arranque suele cortar la charla: se saluda de nuevo
-            AsegurarAdaptador();
+            AsegurarAdaptador(); LlaveVirtual(true);
             var q = rv.Lectura; var antes = (Revision)rv.MemberwiseCopia(); elm.Pedidos = new List<PedidoHecho>();
             try
             {
                 avisar("Mirando si el motor está en marcha...", 5);
                 int si = 0, no = 0; for (int i = 0; i < 4 && si < 2 && no < 2; i++) { var r = LeerPidMotor(0x0C); if (r != null) { if (r.Valor > 300) si++; else no++; } else if (rep == null) AdaptadorSucio = true; }
-                if (si < 2) throw new Exception(no > 0 ? SigueApagado : "No se pudo saber si el motor está en marcha. Probá de nuevo.");
+                if (si < 2) throw new Exception(no > 0 ? SigueApagado : NoContestaAhora);
                 avisar("Buscando si apareció alguna falla...", 20);
                 var mon = LeerMonitores(); var l = new List<CodigoLeido>(LeerCodigos("03", "Guardado")); l.AddRange(LeerCodigos("07", "Pendiente"));
                 // Solo si llegó todo bien: si no, vale lo de recién

@@ -164,7 +164,7 @@ function Set-AltoGarage {
 }
 $ui.gdPaginas.Add_SizeChanged({ Set-AltoGarage; Update-Garage })
 $ui.bxTira.Add_SizeChanged({ if ($PaginasGarage.ContainsKey($script:GaPagina)) { $ui.gaFondo.Arriba = 46 + $ui.bxTira.ActualHeight } })
-if (-not $Prueba) { [McKayCarScan.Obd]::EsperaContacto = 240 }      # si falta poner el contacto, sigue buscando hasta cuatro minutos: se puede cortar
+if (-not $Prueba) { [McKayCarScan.Obd]::EsperaContacto = 240; [McKayCarScan.Obd]::EsperaLlave = 120 }      # si falta poner el contacto, sigue buscando hasta cuatro minutos: se puede cortar
 $InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
@@ -258,6 +258,8 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
     $Barra.Visibility = 'Visible'; $Barra.Value = 0
     Set-Ocupado $true
 }
+# Un paso suelto, con el auto ya conectado: mientras espera el contacto se puede cortar, y el informe queda como estaba
+function Set-SoloPaso { if ($script:Tarea) { $script:Tarea.Corta = $true; $script:Tarea.SoloPaso = $true; Update-Tira } }
 function Set-Ocupado([bool]$Si) {
     foreach ($b in 'btnConectar', 'btnCargarVirtual', 'btnAdaptador', 'btnOtraVezSi', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnElegirModelo', 'btnCopiarInicio', 'btnCopiarConectado', 'btnCopiarEste', 'btnSumarMotor', 'btnAirbag', 'btnOir', 'btnPu', 'btnCoEmpezar', 'btnCoSeguir', 'btnViUsar', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si }
     Update-Logo; Update-Tira
@@ -421,6 +423,8 @@ $ui.btnOtroAuto.Add_Click({
 # --- Los dos pasos: contacto y motor prendido. Dice en cuál está y qué falta -----------------------------------
 $script:TiraIr = ''
 $PaginasTira = 'navInicio', 'navRevisar', 'navErrores', 'navOir', 'navVivo'      # «Aprender con Claude» tiene sus propios pasos
+# El airbag de este auto todavía no se leyó, y se puede preguntar
+function Test-FaltaAirbag($rv) { [bool]($rv -and -not $rv.Airbag -and -not $rv.AirbagNoLlega -and -not $rv.ModulosFallo -and $Ses.Obd -and -not $Ses.Obd.EsRegistro -and $rv.Modulos.Count -and $Ses.Obd.PuedeAirbag($rv)) }
 function Update-Tira {
     $o = $Ses.Obd; $con = [bool]($o -and $o.Conectado); $rv = if ($con) { $script:Revision } else { $null }
     $ver = -not ($con -and $o.EsRegistro) -and @($PaginasTira | Where-Object { $ui[$_].IsChecked }).Count
@@ -435,16 +439,19 @@ function Update-Tira {
         $ui["icPaso$n"].Text = if ($hecho[$i]) { [string][char]0x2713 } else { "$n" }; $ui["icPaso$n"].Foreground = New-Pincel $tinta
         $ui["txtPaso$n"].Foreground = New-Pincel $(if ($hecho[$i]) { $Pal.INK2 } else { $tinta }); $ui["txtPaso$n"].FontWeight = if ($i -eq $toca) { 'SemiBold' } else { 'Normal' }
     }
+    $sinAirbag = Test-FaltaAirbag $rv
     $corta = [bool]($script:Tarea -and $script:Tarea.Corta); $sinContacto = $corta -and $script:Tarea.T.FaltaContacto
     $q = if ($corta -and $script:Tarea.T.Cancelada) { 'Cortando...', '', '' }
         elseif ($sinContacto) { 'Poné el contacto: sigo sola.', 'Cortar', 'cortar' }
-        elseif ($script:Tarea -and $con) { 'Leyendo el auto: no apagues el contacto.', $(if ($corta) { 'Cortar' } else { '' }), 'cortar' }
+        elseif ($script:Tarea -and $con) { 'Leyendo el auto: no apagues el contacto.', $(if ($corta -and -not $script:Tarea.SoloPaso) { 'Cortar' } else { '' }), 'cortar' }
         elseif ($script:Tarea) { 'Buscando el auto...', $(if ($corta) { 'Cortar' } else { '' }), 'cortar' }
         elseif (-not $con) { 'Poné el contacto, sin arrancar.', $(if ($ui.navInicio.IsChecked) { '' } else { 'Revisar el auto' }), 'conectar' }
         elseif ($apagar) { 'Falta: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'apagado' }
         elseif ($toca -eq 0) { 'Falta leer el auto.', 'Revisar', 'revisar' }
+        elseif ($toca -eq 1 -and $sinAirbag) { 'Falta el airbag: se lee antes de arrancar.', 'Leer el airbag', 'airbag' }
         elseif ($toca -eq 1) { 'Falta: arrancá el motor, sin mover el auto.', 'Ya lo arranqué', 'motor' }
-        elseif ($falta -eq 'frio') { 'La mezcla se mide en caliente: dejalo unos minutos.', 'Medir de nuevo', 'motor' }
+        elseif ($falta -eq 'frio' -and -not $rv.EsSimulado) { 'La mezcla se mide en caliente: dejalo unos minutos.', 'Medir de nuevo', 'motor' }
+        elseif ($sinAirbag) { if ($rv.EsSimulado) { 'Falta el airbag.', 'Leer el airbag', 'airbag' } else { 'Falta el airbag: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'airbag' } }
         else { 'Listo: terminó la lectura.', '', '' }
     $ui.txtTira.Foreground = New-Pincel $(if ($sinContacto) { $Pal.WARN } else { $Pal.INK2 }); $ui.btnTira.IsEnabled = -not $script:Tarea -or $corta; $ui.btnTira.ToolTip = if ($corta) { 'También con la tecla Escape' } else { $null }
     $ui.txtTira.Text = $q[0]; $ui.btnTira.Content = $q[1]; $script:TiraIr = $q[2]; $ui.btnTira.Visibility = if ($q[1]) { 'Visible' } else { 'Collapsed' }
@@ -456,7 +463,7 @@ function Stop-Lectura {
 }
 function Show-Cortado { $script:LuegoCopiar = $null; $script:LuegoPuente = $null; $script:AlInforme = $false; $Ses.Desconectar(); Show-Pagina 'navInicio'; $ui.txtConPaso.Text = 'Cortado. Cuando quieras, empezá de nuevo.'; Update-EstadoAuto; Reset-TarjetaRegistro; Update-Ultimos; $ui.pgInicio.ScrollToHome() }
 $ui.btnCortar.Add_Click({ [void](Stop-Lectura) })
-$ui.btnTira.Add_Click({ switch ($script:TiraIr) { 'cortar' { [void](Stop-Lectura) } 'conectar' { Start-Todo $false } 'revisar' { Show-Pagina 'navRevisar'; Start-Revision } 'motor' { Show-Seccion 'cdMotorInforme'; Start-SumarMotor }; 'apagado' { Start-LeerApagado } } })
+$ui.btnTira.Add_Click({ switch ($script:TiraIr) { 'cortar' { [void](Stop-Lectura) } 'conectar' { Start-Todo $false } 'revisar' { Show-Pagina 'navRevisar'; Start-Revision } 'motor' { Show-Seccion 'cdMotorInforme'; Start-SumarMotor }; 'apagado' { Start-LeerApagado } 'airbag' { Start-Airbag $true } } })
 $ui.btnConTecnico.Add_Click({ $si = $ui.txtConDetalle.Visibility -eq 'Collapsed'; $ui.txtConDetalle.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnConTecnico.Content = if ($si) { 'Ocultar lo técnico' } else { 'Ver lo técnico' } })
 # Los dos botones de Inicio hacen lo mismo al principio: conectan y leen todo. «Copiar» sigue con la copia; si no, se abre el informe
 # Elegido: sin adaptador, un auto virtual o una lectura guardada (@('virtual', id) o @('registro', archivo))
@@ -708,7 +715,7 @@ function Show-Informe($rv) {
     $ui.txtCompuInf.Text = "$(if ($si -eq 1) { 'Se leyó 1' } else { "Se leyeron $si" }) de $($l.Count)$(if ($con -eq 1) { ', y una tiene algo para revisar' } elseif ($con) { ", y $con tienen algo para revisar" } else { ', sin fallas' }). $([McKayCarScan.Reporte]::SobreLasQueNo($rv, $l))".TrimEnd()
     $ui.icCompuInf.ItemsSource = @(foreach ($f in $l) { ConvertTo-RenglonCompu $f $rv })
     if (-not $script:AirbagMal) { $ui.txtAirbag.Visibility = 'Collapsed' }
-    Set-Ver $ui.spAirbagInf ([bool](-not $rv.Airbag -and -not $rv.AirbagNoLlega -and $Ses.Obd -and -not $Ses.Obd.EsRegistro -and $rv.Modulos.Count))
+    Set-Ver $ui.spAirbagInf (Test-FaltaAirbag $rv)
     # Historia del motor
     $ui.icHistoria.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Historia($rv)) { ConvertTo-Grupo $g })
     # El motor en este momento
@@ -733,6 +740,7 @@ function Start-SumarMotor {
         if ($t.Error) { Set-Texto $ui.txtSumarMal $t.Error; return }
         Show-Revision $t.Resultado; $ui.txtRevPaso.Text = "Se sumó lo del motor prendido, a las $($t.Resultado.SumoMotor.ToString('HH:mm'))."
     }
+    Set-SoloPaso
 }
 $ui.btnSumarMotor.Add_Click({ Start-SumarMotor })
 # Al revés: se revisó con el motor en marcha y ya lo apagó. Se les pregunta a las que faltaban y se suma al mismo informe
@@ -745,22 +753,25 @@ function Start-LeerApagado {
         if ($t.Error) { $ui.txtRevPaso.Text = $t.Error; return }
         Show-Revision $t.Resultado; $ui.txtRevPaso.Text = 'Se sumó lo que se lee con el motor apagado.'
     }
+    Set-SoloPaso
 }
 $ui.btnKmInfAnotar.Add_Click({ $ui.cdDatos.BringIntoView(); [void]$ui.txtKm.Focus() })
 # --- El airbag: se lee aparte, con el motor apagado -------------------------------------------------------------
 function Set-TextoAirbag([string]$Texto, [string]$N) { $ui.txtAirbag.Text = $Texto; $ui.txtAirbag.Foreground = New-Pincel (Get-Nivel $N).Tinta; $ui.txtAirbag.Visibility = 'Visible' }
 $script:AirbagMal = $false
-$ui.btnAirbag.Add_Click({
+function Start-Airbag([bool]$DeArriba) {
     if (-not $Ses.Obd -or -not $script:Revision -or $script:Tarea) { return }
-    Stop-Vivo
-    $script:AirbagMal = $false
-    Set-TextoAirbag 'Leyendo...' 'info'
-    Start-Tarea ($Ses.LeerAirbag()) $ui.txtAirbag $ui.pbAirbag {
+    if ($DeArriba) { Show-Pagina 'navRevisar'; $ui.pgRevisar.ScrollToHome() }
+    Stop-Vivo; $script:AirbagMal = $false; $script:AirbagArriba = $DeArriba
+    if (-not $DeArriba) { Set-TextoAirbag 'Leyendo...' 'info' }
+    Start-Tarea ($Ses.LeerAirbag()) $(if ($DeArriba) { $ui.txtRevPaso } else { $ui.txtAirbag }) $(if ($DeArriba) { $ui.pbRev } else { $ui.pbAirbag }) {
         param($t)
-        if ($t.Error) { $script:AirbagMal = $true; Set-TextoAirbag $t.Error 'atencion'; return }
-        Show-Revision $Ses.Ultima
+        if ($t.Error) { if ($script:AirbagArriba) { $ui.txtRevPaso.Text = $t.Error } else { $script:AirbagMal = $true; Set-TextoAirbag $t.Error 'atencion' }; return }
+        Show-Revision $Ses.Ultima; if ($script:AirbagArriba) { $ui.txtRevPaso.Text = 'Se sumó el airbag.' }
     }
-})
+    Set-SoloPaso
+}
+$ui.btnAirbag.Add_Click({ Start-Airbag $false })
 # --- Escuchar lo que las computadoras se dicen entre ellas, y enseñarle a la app lo que todavía no conoce ------------
 $script:OirMal = ''; $script:OirVerCrudo = $false; $script:AprPaso = 0
 foreach ($a in [McKayCarScan.AccionAuto]::Lista) { $i = New-Object System.Windows.Controls.ComboBoxItem; $i.Content = $a.Nombre; $i.Tag = $a.Id; [void]$ui.cbAprender.Items.Add($i) }

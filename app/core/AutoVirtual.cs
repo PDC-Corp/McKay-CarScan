@@ -100,6 +100,9 @@ namespace McKayCarScan
         public List<ModuloVirtual> Modulos = new List<ModuloVirtual>();
         public List<MensajeVirtual> Red = new List<MensajeVirtual>();      // lo que pasa por los contactos 6 y 14
         public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
+        public bool Obedece = true;          // la app le apaga y le prende el motor. false: en las pruebas, para que se porte como un auto de verdad
+        bool? motor;                         // null: como viene
+        public bool? Motor(bool? prendido) { var antes = motor; if (Obedece) motor = prendido; return antes; }      // devuelve cómo estaba
         public string StnFalla = "";         // para las pruebas: «filtros» o «stm» no conoce ese comando; «mudo» lo acepta y no muestra nada
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
         public bool SinContacto;             // giraron la llave para atrás: se apagó todo menos el adaptador
@@ -751,7 +754,7 @@ namespace McKayCarScan
         string Tension()
         {
             double s = (DateTime.UtcNow - inicio).TotalSeconds - arranque;
-            if (double.IsNaN(s) || s > 25) { arranque = double.NaN; return Voltaje; }
+            if (double.IsNaN(s) || s > 25) { arranque = double.NaN; double t; double.TryParse(Voltaje.TrimEnd('V'), NumberStyles.Float, CultureInfo.InvariantCulture, out t); return motor == false && t > 13 ? VoltReposo.ToString("0.0", CultureInfo.InvariantCulture) + "V" : motor == true && t < 13 ? "14.1V" : Voltaje; }
             double carga; double.TryParse(Voltaje.TrimEnd('V'), NumberStyles.Float, CultureInfo.InvariantCulture, out carga); if (carga < 13) carga = 14.1;
             if (s > 0.3 && SeApagaAlArrancar && !seApago) { seApago = true; return "LV RESET\r\rELM327 v1.5"; }
             double v = s < 0 ? VoltReposo : s < 0.08 ? VoltArranque - 1.1 : s < 1.1 ? VoltArranque + 0.25 * Math.Sin(s * 38) : Math.Min(carga, VoltReposo + (s - 1.1) * 1.6);
@@ -761,6 +764,9 @@ namespace McKayCarScan
         byte[] Variar(int pid, byte[] d)
         {
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
+            if (motor == false && (pid == 0x0C || pid == 0x0D || pid == 0x04)) return new byte[d.Length];
+            // Uno que está parado, recién arrancado: regulando y caliente
+            if (motor == true && Ecus[0].Pids[0x0C][0] == 0) { if (pid == 0x0C) return W(3400); if (pid == 0x05) return B(128); if (pid == 0x04) return B(70); if (pid == 0x03) return B(2, 0); if (pid == 0x42) return W(14100); }
             if (Quieto && (pid != 0x0C || double.IsNaN(arranque))) return d;
             if (pid == 0x0D) vecesVelocidad++;
             double vel = vecesVelocidad < 40 ? 0 : Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);

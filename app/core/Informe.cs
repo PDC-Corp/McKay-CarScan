@@ -697,6 +697,7 @@ namespace McKayCarScan
                 ExigirAdaptador(); Energia.NoSuspender(); var rv = Ultima; if (rv == null) throw new Exception("Primero revisá el auto.");
                 lock (this)
                 {
+                    Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
                     Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); });
                     if (!Obd.EsRegistro) { Registrador.Nota("Se sumó lo del motor prendido: " + rv.Resultado); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro(); }
                     try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }
@@ -804,6 +805,7 @@ namespace McKayCarScan
                 if (rv == null) throw new Exception("Primero hacé la revisión.");
                 lock (this)
                 {
+                    Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
                     var m = Obd.LeerAirbag(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca, delegate(string s, int p) { t.Avisar(s, p); });
                     rv.Airbag = m;
                     if (!Obd.EsRegistro) Registrador.Nota("Airbag: " + m.Estado + " · " + m.Detalle);
