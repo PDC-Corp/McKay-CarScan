@@ -63,7 +63,7 @@ def lista():
         for l in open(A+t,encoding='utf-8-sig'):
             p=l.split('\t')
             if len(p)>=7 and p[0][0]!='#' and os.path.exists(A+d+'/'+p[0]+'.jpg'): o.append((p[0],A+d+'/'+p[0],q.get(p[0],'')or next((v for k,v in FORMA.items() if p[0].startswith(k)),'pickupchica' if p[0].startswith(('pickup-chica','pickup-compacta')) else 'pickup' if p[0].startswith('pickup') else 'suv' if p[0].startswith(('suv','todo')) else 'sedan' if p[0].startswith('sedan') else 'hatchback')))
-    for k,f in (('sin-modelo','sedan'),('sin-modelo-hatchback','hatchback'),('sin-modelo-suv','suv'),('sin-modelo-pickup','pickup'),('sin-modelo-pickupchica','pickupchica'),('sin-modelo-utilitario','utilitario')): o.append((k,A+'autos/'+k,f))
+    # el renglón «sin-modelo» (el símbolo de la app) está puesto a mano al final de garage.tsv
     return o
 if __name__=='__main__':
     hojas=sys.argv[1] if len(sys.argv)>1 else ''; T=['# McKay CarScan - dónde están las ruedas de cada auto, para mostrarlo en el garage. Lo hace herramientas/autos/ruedas.py. En píxeles de la foto (1280 x 720)','# id\tllanta de adelante x,y,rx,ry\tllanta de atrás\tapoyos: adelante del otro lado, adelante, atrás\tdesde,hasta\tmetros de ancho\tluz']; pag=[]; n=0; flojas=[]
