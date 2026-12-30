@@ -44,13 +44,14 @@ namespace McKayCarScan
         static int Peso(string n) { return n == "problema" ? 3 : n == "atencion" ? 2 : n == "ok" ? 1 : 0; }
 
         static readonly string[][] Fijas = { new[] { "refrigeracion", "Refrigeración", "refrigeracion" }, new[] { "motor", "Motor", "motor-l4" }, new[] { "bateria", "Batería", "bateria" }, new[] { "frenos", "Frenos", "freno" }, new[] { "tablero", "Km del tablero", "tablero" }, new[] { "escape", "Escape", "escape2" }, new[] { "tanque", "Tanque", "tanque" } };
-        static readonly string[][] Otras = { new[] { "direccion", "Dirección", "direccion" }, new[] { "caja", "Caja", "caja" }, new[] { "airbag", "Airbag", "airbag" }, new[] { "carroceria", "Carrocería", "puerta" }, new[] { "red", "Computadoras", "red" } };
+        static readonly string[][] Otras = { new[] { "direccion", "Dirección", "direccion" }, new[] { "caja", "Caja", "caja" }, new[] { "airbag", "Airbag", "airbag" }, new[] { "luces", "Luces", "optica" }, new[] { "carroceria", "Carrocería", "ecu" }, new[] { "red", "Computadoras", "red" } };
         // En qué tarjeta va cada pieza; la que no está acá es del motor
         static readonly Dictionary<string, string> DePieza = new Dictionary<string, string>
         {
             { "refrigeracion", "refrigeracion" }, { "bateria", "bateria" }, { "alternador", "bateria" }, { "abs", "frenos" }, { "freno", "frenos" }, { "tablero", "tablero" }, { "tanque", "tanque" },
             { "escape", "escape" }, { "sonda", "escape" }, { "catalizador", "escape" }, { "dpf", "escape" }, { "scr", "escape" }, { "caja", "caja" }, { "direccion", "direccion" }, { "airbag", "airbag" },
-            { "puerta", "carroceria" }, { "aire", "carroceria" }, { "eje", "carroceria" }, { "red", "red" }
+            { "puerta", "carroceria" }, { "aire", "carroceria" }, { "eje", "carroceria" }, { "red", "red" },
+            { "optica", "luces" }, { "antiniebla", "luces" }, { "farotrasero", "luces" }, { "luzpatente", "luces" }
         };
 
         static Repaso Vacio(string modo)
@@ -117,14 +118,16 @@ namespace McKayCarScan
             {
                 PiezaVista p = piezas.Find(delegate(PiezaVista x) { return x.Codigos.Contains(j.Codigo); }); string n; if (!niveles.TryGetValue(j.Codigo, out n)) n = "atencion"; if (p != null) usadas.Add(p);
                 var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver todo: causas y síntomas" : "Ver el código" };
-                c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, rv.Familia) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
+                c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, Piezas.Familia(j, rv)) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
                 c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : j.SoloMarca ? " (guardado)" : "");
                 c.Texto = j.Info == null || !j.Info.Conocido ? "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
                 if (j.SoloMarca && j.Codigo == "P0460" && rv.Familia == "psa") c.Texto = "Al motor no le llega bien el nivel de nafta. Puede ser el medidor del tanque, el cable o el dato que le pasa otra computadora.";      // así la llama la tabla de ese motor
                 if (j.SoloMarca) c.Texto += " La guarda el motor en su propia lista: no se sabe si está pasando ahora.";
                 c.Mecanico = j.Info == null ? "" : Frases(j.Info.Mecanico, 190);
                 var rueda = j.Info == null ? Match.Empty : Regex.Match(j.Info.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); if (rueda.Success) { c.Rueda = rueda.Value.Substring(6); if (c.Rueda.EndsWith("derecha", StringComparison.Ordinal)) c.Texto += " Está del otro lado del que se ve."; }
-                r.Sumar(p != null ? TarjetaDe(p.Id) : DeLugar(j), c, p);
+                string va = p != null ? TarjetaDe(p.Id) : DeLugar(j);
+                if (va == "luces") { c.Rueda = p != null && (p.Id == "farotrasero" || p.Id == "luzpatente") || p == null && Atras.IsMatch(j.Info.Titulo) ? "atras" : "adelante"; c.Titulo = Prolijo(j.Info.Titulo); }      // el código dice cuál es y de qué lado
+                r.Sumar(va, c, p); if (va == "luces" && p == null && c.Rueda == "atras") c.Imagen = "farotrasero";
             }
             // 2. Los avisos que no son un código: cada uno en su lugar, y si no tiene uno, en «Computadoras»
             foreach (var h in rv.Hallazgos)
@@ -212,8 +215,12 @@ namespace McKayCarScan
         // ---- Nombres --------------------------------------------------------------------------------------------------
         static bool Empieza(string t, params string[] con) { foreach (var c in con) if (t.StartsWith(c, StringComparison.Ordinal)) return true; return false; }
         public static string TarjetaDe(string pieza) { string t; return DePieza.TryGetValue(pieza, out t) ? t : "motor"; }
+        // Las luces de afuera: las nombra el título del código. Las de adentro, el baúl y las puertas quedan en «Carrocería»
+        static readonly Regex Luces = new Regex("^(Circuito de (la )?)?(Tercera luz|Luz|Luces|Faro) (?!de techo|del baúl|de las puertas|interior|de falla|indicadora|del alternador|de regener|de toma)", RegexOptions.IgnoreCase), Atras = new Regex("freno|tras|patente", RegexOptions.IgnoreCase);
+        static string Prolijo(string t) { t = Regex.Replace(t, "^(Circuito|Control) de(l| la| las| los)? ", ""); return char.ToUpper(t[0], Es) + t.Substring(1); }
         static string DeLugar(CodigoJunto j)
         {
+            if (j.Info != null && (j.Codigo[0] == 'B' || j.Codigo[0] == 'C') && Luces.IsMatch(j.Info.Titulo)) return "luces";
             if (j.Info != null && j.Info.Titulo.IndexOf("airbag", StringComparison.OrdinalIgnoreCase) >= 0) return "airbag";
             string d = j.Donde.Count > 0 ? j.Donde[0].ToLowerInvariant() : "motor";
             if (d.StartsWith("motor", StringComparison.Ordinal) || d.StartsWith("caja", StringComparison.Ordinal)) { string z = Resumen.ZonaDeCodigo(j.Codigo); return z == "motor" && d.StartsWith("caja", StringComparison.Ordinal) ? "caja" : z; }

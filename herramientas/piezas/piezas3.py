@@ -355,4 +355,59 @@ elif que=='puerta':             # cerradura, levantavidrios
     tubo([(-2.55,.0,.05),(-2.15,0,.0),(-1.75,-.02,-.10),(-1.0,-.05,-.25),(-.48,-.05,-.42)],.035,'maz',NEG); tubo([(-1.2,-.05,-.20),(-.2,-.06,-.05),(.8,-.06,-.12),(1.28,-.04,-.14)],.028,'maz2',NEG)
     for z in (.12,-.85): caja3(Tr((-2.05,.05,z)),.20,.16,.24,'bis',ALM,.03)
     info=[(1,kc,L_@Vector((0,0,.4))),(2,kl,MM@Vector((0,0,-.4)))]; cenv,cam=(0,0,.1),(-70,14)
+elif que in ('optica','farotrasero','luzpatente','antiniebla'):      # las luces: el faro de adelante, el de atrás, la que alumbra la patente y la de niebla
+    VL=rayos('lente',(.55,.74,.95),.42,.030,1.7,.9,.30); CA=GL(.55,.03); Q=Rz(90); f=lambda L_:[(-x,z) for x,z in L_]; AT=Rx(90)      # AT: el eje de la luz mira para adelante
+    esp=lambda q: ALU if q in(0,3) else tk(q,(.80,.82,.85),.42,1,.25); foco=lambda q: mat('foco%d'%q,(.86,.90,.94),0,.08,(.75,.82,.90),.10,.8) if q in(0,3) else brillo(q)
+    def lampara(M,q,h=.34,r=.10):      # la lamparita: base de metal y ampolla
+        torno([(0,-.20),(r*1.25,-.20),(r*1.25,.02),(0,.02)],'casq',INOX,M,40,.01); torno([(r*.85,.02),(r*.95,.06),(r,.14),(r,h-.08),(r*.72,h),(r*.35,h+.035),(0,h+.045)],'amp',foco(q),M,48)
+    def cuenco(M,q,R_,h,r0=.13,luz=.62):      # el espejo de atrás, con su lamparita y el borde que se prende
+        torno([(r0,0),(r0+(R_-r0)*.42,h*.13),(r0+(R_-r0)*.74,h*.42),(r0+(R_-r0)*.93,h*.76),(R_,h)],'espejo',esp(q),M,120).modifiers.new('s','SOLIDIFY').thickness=.018; lampara(M,q,h*luz,min(.11,R_*.22)); aro(M,R_,brillo(q),.022,h)
+    def rayo(M,q,r0,r1,l):             # la luz que sale, solo si se prende
+        ch=rayos('haz%d'%random.randrange(10**6),(.45,.65,.9) if q in(0,3) else CE[q],.02 if q in(0,3) else .22,.004 if q in(0,3) else .07,1.2,1.0,.0); malla([[M@Vector(((r0+(r1-r0)*u)*math.cos(2*math.pi*w_/72),(r0+(r1-r0)*u)*math.sin(2*math.pi*w_/72),l*u)) for w_ in range(72)] for u in (0,.33,.66,1)],'haz',ch)
+    def redondo(L_,veces=3):           # las esquinas, redondeadas
+        for _ in range(veces): L_=[p for u,v in zip(L_,L_[1:]+L_[:1]) for p in ((u[0]*.75+v[0]*.25,u[1]*.75+v[1]*.25),(u[0]*.25+v[0]*.75,u[1]*.25+v[1]*.75))]
+        return L_
+    if que=='optica':
+        kb,ka_,kg_,kp_=est; B_=[(-2.10,.02),(-1.98,-.52),(-1.55,-.80),(.95,-.78),(1.55,-.52),(2.00,.02),(2.42,.86),(1.75,.96),(.30,.82),(-1.30,.52),(-1.95,.30)]; B_=redondo([(x*1.04,z*1.06) for x,z in B_])
+        prisma(f(B_),-.10,.95,'caja',CA,Q,.10,5); prisma(f([(x*1.02,z*1.03) for x,z in B_]),-.17,-.10,'lente',VL,Q,.05,4); marco([Vector((x*1.03,-.16,z*1.05)) for x,z in B_+[B_[0]]],.045,NEG); prisma(f([(x*.95,z*.92) for x,z in B_]),.62,.67,'fondo',mat('bis',(.05,.055,.065),0,.35,coat=.4),Q,.03)
+        cuenco(Tr((.72,.42,.0))@AT,kb,.60,.52); torx([(.0,0),(.0,.33),(.10,.33),(.16,.24),(.19,0)],'lupa',rayos('lup',(.6,.8,1),.5,.05,1.5,1.0,.4) if kb in(0,3) else rayos('lup2',CE[kb],.8,.35,1.2,2.2,.1),Tr((.72,.06,.0))@Rz(-90),seg=90)
+        cuenco(Tr((-.66,.42,-.12))@AT,ka_,.52,.50); cuenco(Tr((1.62,.36,.42))@Rz(16)@AT,kg_,.27,.34,.08)
+        ti=[Vector((x,-.02,z)) for x,z in ((-1.86,.02),(-1.80,-.40),(-1.45,-.62),(-.6,-.64),(.3,-.64),(1.0,-.62),(1.40,-.42))]
+        for i in range(13):
+            t=i/12*(len(ti)-1); h=min(int(t),len(ti)-2); p=ti[h].lerp(ti[h+1],t-h); torno([(0,-.05),(.062,-.05),(.062,.02),(0,.045)],'led',foco(kp_),Tr(p)@AT,28,.008); torno([(.066,-.02),(.090,-.02),(.090,.03),(.066,.03)],'arl',esp(kp_),Tr(p)@AT,28,0,True)
+        tubo([tuple(p+Vector((0,.05,0))) for p in ti],.085,'guia',esp(kp_))
+        for x,z in ((-1.72,.50),(1.95,1.06),(.4,-.94)): caja3(Tr((x,.55,z)),.34,.10,.30,'oreja',ALM,.03); torno([(0,0),(.07,0),(.07,.07),(0,.07)],'t',ACE,Tr((x,.50,z))@AT,6,.01)
+        torno([(0,0),(.36,0),(.36,.14),(.30,.20),(0,.20)],'tapa',NEG,Tr((.72,.93,.0))@Rx(-90),60,.03); torno([(0,0),(.33,0),(.33,.14),(.27,.20),(0,.20)],'tapa',NEG,Tr((-.66,.93,-.12))@Rx(-90),60,.03)
+        ficha(Tr((-1.35,1.05,-.25))@Rx(-90)); cenv,cam=(.15,0,.05),(-68,13)
+        info=[(1,kb,Vector((.72,0,.6))),(2,ka_,Vector((-.66,0,.4))),(3,kg_,Vector((1.62,0,.7))),(4,kp_,Vector((-.6,0,-.7)))]
+    elif que=='farotrasero':
+        kf,kg_,kp_,kr=est; B_=[(-1.02,-1.62),(.62,-1.72),(.98,-1.20),(1.10,-.10),(1.04,1.10),(.72,1.72),(-.30,1.80),(-.78,1.10),(-1.05,.0)]; B_=redondo([(x*1.05,z*1.04) for x,z in B_])
+        prisma(f(B_),-.06,.80,'caja',CA,Q,.10,5); prisma(f([(x*1.02,z*1.01) for x,z in B_]),-.14,-.06,'lente',VL,Q,.05,4); marco([Vector((x*1.03,-.12,z*1.02)) for x,z in B_+[B_[0]]],.045,NEG); prisma(f([(x*.94,z*.95) for x,z in B_]),.48,.53,'fondo',mat('bis',(.05,.055,.065),0,.35,coat=.4),Q,.03)
+        for (x,z,sx,sz),q in (((.16,1.20,1.30,.92),kf),((.10,.36,1.72,.62),kg_),((.06,-.36,1.78,.62),kr),((-.06,-1.14,1.52,.78),kp_)):
+            M=Tr((x,.40,z)); caja3(M,sx,.05,sz,'plano',esp(q),.02); marco([M@Vector((a*sx/2,-.30,b*sz/2)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))],.026,brillo(q))
+            for a,b,w_,h_ in ((0,1,sx,.05),(0,-1,sx,.05),(1,0,.05,sz),(-1,0,.05,sz)): caja3(M@Tr((a*sx/2,-.13,b*sz/2)),w_,.32,h_,'pared',esp(q),.012)
+            for i in range(int(sx/.13)): caja3(M@Tr((-sx/2+.07+i*.13,-.035,0)),.045,.05,sz-.08,'nervio',esp(q),.012)
+            lampara(M@Tr((0,-.02,0))@AT,q,.32,.13)
+        for x,z in ((-.62,1.50),(1.16,.55),(-1.12,-1.05)): caja3(Tr((x,.42,z)),.30,.10,.30,'oreja',ALM,.03); torno([(0,0),(.07,0),(.07,.07),(0,.07)],'t',ACE,Tr((x,.37,z))@AT,6,.01)
+        ficha(Tr((.2,.92,-.3))@Rx(-90)); cenv,cam=(0,0,.05),(-62,12)
+        info=[(1,kf,Vector((.2,0,1.8))),(2,kg_,Vector((.1,0,.5))),(3,kp_,Vector((0,0,-1.4))),(4,kr,Vector((0,0,-.4)))]
+    elif que=='luzpatente':
+        CH=mat('chapa',(.62,.65,.68),1,.42); prisma([(-.62,-1.02),(-.62,.14)][:0]+[(-1.72,-1.10),(1.72,-1.10),(1.72,.02),(-1.72,.02)],-.04,.04,'patente',CH,Tr((0,.10,-.12))@Q,.02,3); marco([Vector((x,.045,z)) for x,z in ((-1.64,-1.14),(1.64,-1.14),(1.64,-.18),(-1.64,-.18),(-1.64,-1.14))],.020,OSC)
+        for i,x in enumerate((-1.22,-.80,.0-.02,.40,.82,1.24)):      # los lugares de las letras, sin letras
+            if i==2: x=-.38
+            caja3(Tr((x,.05,-.66)),.28,.03,.60,'signo',mat('sig',(.09,.10,.12),0,.5),.05)
+        for x in (-1.45,1.45): torno([(0,0),(.055,0),(.055,.05),(0,.05)],'t',ACE,Tr((x,.05,-.25))@AT,24,.01)
+        caja3(Tr((0,.42,.72)),3.9,.10,1.15,'paragolpe',GL(.7,.035),.05); caja3(Tr((0,.16,.60)),1.30,.62,.36,'cuerpo',CA,.10); caja3(Tr((0,.16,.80)),1.38,.68,.07,'tapa',NEG,.03); marco([Vector((x,y,.42)) for x,y in ((-.60,-.12),(.60,-.12),(.60,.44),(-.60,.44),(-.60,-.12))],.026,brillo(k))
+        caja3(Tr((0,.16,.74)),1.10,.46,.05,'espejo',esp(k),.02); MS=Tr((-.36,.16,.60))@Ry(90); torno([(0,-.04),(.10,-.04),(.10,.06),(0,.06)],'casq',INOX,MS,40,.01); torno([(.10,.06),(.115,.12),(.115,.60),(.10,.66),(0,.66)],'amp',foco(k),MS,48); torno([(0,.66),(.10,.66),(.10,.76),(0,.76)],'casq',INOX,MS,40,.01)
+        ch=rayos('haz',(.45,.65,.9) if k in(0,3) else CE[k],.02 if k in(0,3) else .26,.004 if k in(0,3) else .10,1.1,1.0,.0); malla([[Vector((sx*a,.14+sy*b,z)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))] for sx,sy,z in ((.56,.20,.40),(1.05,.26,-.45),(1.55,.32,-1.25))],'haz',ch,0,True,False)
+        if k not in(0,3): prisma([(-1.60,-1.10),(1.60,-1.10),(1.60,-.20),(-1.60,-.20)],-.004,.004,'reflejo',rayos('rfl',CE[k],.10,.16,1.0,1.2,.0),Tr((0,.03,0))@Q,0)
+        else: prisma([(-1.60,-1.10),(1.60,-1.10),(1.60,-.20),(-1.60,-.20)],-.004,.004,'reflejo',rayos('rfl',(.4,.6,.8),.01,.001,1.0,.3,.0),Tr((0,.03,0))@Q,0)
+        cable([(.62,.40,.72),(.95,.62,.86),(1.45,.66,1.05),(1.9,.66,1.10)],.04); cenv,cam=(0,0,-.18),(-64,12)
+    else:                           # antiniebla
+        M=Tr((0,.35,0))@AT; cuenco(M,k,1.02,.74,.17,.55); torno([(1.03,.74),(1.10,.74),(1.10,-.02),(.80,-.30),(.30,-.42),(0,-.42)],'casco',CA,M,130); torno([(0,.98),(.55,.94),(.90,.84),(1.05,.74),(1.05,.70),(.90,.80),(.55,.90),(0,.94)],'vidrio',VL,M,130); torno([(1.02,.66),(1.15,.66),(1.15,.84),(1.02,.84)],'cerco',NEG,M,130,.02,True)
+        for i in range(9): x=-.80+i*.20; h=math.sqrt(max(.01,.92**2-x*x)); caja3(M@Tr((x,0,.90-.16*(x*x))),.030,2*h*.92,.030,'estria',ALM,.008)
+        for s in (-1,1): caja3(Tr((s*1.22,.52,0)),.12,.42,.62,'sop',ALM,.03); torno([(0,0),(.09,0),(.09,.08),(0,.08)],'t',ACE,Tr((s*1.29,.52,0))@Ry(90*s),6,.01)
+        caja3(Tr((0,.62,-1.30)),2.60,.40,.10,'pie',ALM,.03)
+        for s in (-1,1): caja3(Tr((s*1.22,.62,-.80)),.12,.34,1.0,'pata',ALM,.03)
+        torno([(0,0),(.30,0),(.30,.22),(.20,.34),(0,.34)],'cul',NEG,Tr((0,.77,0))@Rx(-90),60,.03); cable([(0,1.10,0),(.05,1.35,-.05),(.45,1.5,-.35),(1.0,1.5,-.75)],.05); cenv,cam=(0,0,-.12),(-64,12)
 exec(_p2[_p2.index("S_=src[A:B]"):])

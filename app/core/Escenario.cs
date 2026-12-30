@@ -24,15 +24,21 @@ namespace McKayCarScan
         static readonly Dictionary<string, Point> Comunes = new Dictionary<string, Point>
         {
             { "refrigeracion", new Point(0.135, 0.52) }, { "motor", new Point(0.354, 0.43) }, { "bateria", new Point(0.489, 0.42) }, { "direccion", new Point(0.489, 0.55) }, { "caja", new Point(0.497, 0.63) }, { "frenos", new Point(0.55, 0.79) },
-            { "tablero", new Point(0.594, 0.35) }, { "airbag", new Point(0.69, 0.39) }, { "escape", new Point(0.70, 0.80) }, { "red", new Point(0.735, 0.49) }, { "carroceria", new Point(0.81, 0.54) }, { "tanque", new Point(0.862, 0.61) }
+            { "tablero", new Point(0.594, 0.35) }, { "airbag", new Point(0.69, 0.39) }, { "escape", new Point(0.70, 0.80) }, { "red", new Point(0.735, 0.49) }, { "carroceria", new Point(0.81, 0.54) }, { "tanque", new Point(0.862, 0.61) }, { "luces", new Point(0.40, 0.52) }
         };
         static Point Rueda(double[] r) { return new Point(r[0] / 1280, r[1] / 720); }
         public static Point De(AutoImagen im, string cual) { return De(im, cual, ""); }
+        // De las luces no hay medidas: van con la parte que sí las tiene y está al lado. rueda: «atras» o «adelante»
         // rueda: «delantera izquierda»... La foto muestra el costado izquierdo: de las del otro lado se ve solo dónde apoya la de adelante
         public static Point De(AutoImagen im, string cual, string rueda)
         {
             var c = Imagenes.Contorno(im.Id); var k = c.Cuerpo; double[] l, m; Point p; var med = MedidasAuto.De(im); var comun = new Point(k.X + Comunes[cual].X * k.Width, k.Y + Comunes[cual].Y * k.Height);
             if (cual == "frenos" && med != null && med.Ruedas.Length > 1) return rueda == "delantera derecha" ? new Point(med.Apoyos[0].X / 1280, med.Apoyos[0].Y / 720 - 0.05) : rueda.StartsWith("trasera", StringComparison.Ordinal) ? Rueda(med.Ruedas[1]) : Rueda(med.Ruedas[0]);
+            if (cual == "luces")
+            {
+                if (rueda == "atras") { p = De(im, "tanque"); return new Point(p.X + 0.02, p.Y - 0.09); }
+                Point a = De(im, "motor"), b = De(im, "frenos"); return new Point(a.X + 0.48 * (b.X - a.X), a.Y + 0.28 * (b.Y - a.Y));
+            }
             string id = cual == "tablero" || cual == "direccion" || cual == "airbag" || cual == "carroceria" ? "c-" + cual : cual;
             if (!im.Lugares.TryGetValue(id, out l)) return im.Puntos.TryGetValue(cual, out p) && cual != "escape" ? p : cual == "escape" ? Abajo(c, comun) : comun;
             if (cual == "motor" && im.Lugares.TryGetValue("c-motor", out m)) return new Point((l[0] + m[0]) / 2, (l[1] + m[1]) / 2);      // arriba del capó

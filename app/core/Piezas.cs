@@ -74,6 +74,9 @@ namespace McKayCarScan
             return null;
         }
 
+        // La carrocería de los Fiat tiene su propia tabla: el código lleva dicha su familia
+        public static string Familia(CodigoJunto j, Revision rv) { return j.Info != null && j.Info.Familia.Length > 0 ? j.Info.Familia : rv.Familia; }
+
         // ---- Lo que dijo el auto ---------------------------------------------------------------------------
         class Aviso { public string Pieza, Parte, Nivel, Texto, Codigo = "", Titulo = "", Donde = ""; }
         static int Peso(string n) { return n == "problema" ? 3 : n == "atencion" ? 2 : n == "ok" ? 1 : 0; }
@@ -101,7 +104,7 @@ namespace McKayCarScan
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var j in rv.Juntos())
             {
-                var p = DeCodigo(j.Codigo, rv.Familia);
+                var p = DeCodigo(j.Codigo, Familia(j, rv));
                 string t = j.Codigo + " · " + j.Titulo + " (" + j.ComoTexto.ToLowerInvariant() + ")";
                 if (p == null) { r.Sueltos.Add(t); continue; }
                 r.Avisos.Add(new Aviso { Pieza = p[0], Parte = p[1], Nivel = nivel[j.Codigo], Texto = t, Codigo = j.Codigo, Titulo = j.Info.Titulo, Donde = j.DondeTexto });
@@ -198,7 +201,8 @@ namespace McKayCarScan
             {"admision","Entrada de aire"},{"turbo","Turbo"},{"inyeccion","Inyección"},{"inyector","Inyector"},{"bombaalta","Regulador y bomba de alta presión"},{"encendido","Bobina y bujía"},{"precalentador","Bujías de precalentamiento"},
             {"detonacion","Sensor de detonación"},{"distribucion","Distribución"},{"correa","Correa de distribución"},{"refrigeracion","Refrigeración"},{"aceite","Aceite del motor"},{"tanque","Tanque de combustible"},{"airesec","Aire secundario"},
             {"bateria","Batería"},{"alternador","Alternador"},{"arranque","Arranque"},{"hibrido","Parte eléctrica del híbrido"},{"caja","Caja"},{"abs","Módulo del ABS"},{"freno","Sensor de rueda (ABS)"},
-            {"direccion","Dirección asistida"},{"airbag","Airbag del conductor"},{"puerta","Puerta"},{"aire","Aire acondicionado"},{"red","Comunicación entre computadoras"},{"ecu","Computadora del motor"},{"pedal","Pedal del acelerador"},{"tablero","Km del tablero"}
+            {"direccion","Dirección asistida"},{"airbag","Airbag del conductor"},{"puerta","Puerta"},{"aire","Aire acondicionado"},{"red","Comunicación entre computadoras"},{"ecu","Computadora del motor"},{"pedal","Pedal del acelerador"},{"tablero","Km del tablero"},
+            {"optica","Faro delantero"},{"farotrasero","Faro trasero"},{"luzpatente","Luz de la patente"},{"antiniebla","Antiniebla"}
         };
         public static string Titulo(string pieza) { string t; return Titulos.TryGetValue(pieza, out t) ? t : pieza; }
 
@@ -212,7 +216,8 @@ namespace McKayCarScan
             {"aceite","aceite:Aceite|bomba:Bomba|sensor:Sensor"},{"tanque","vapores:Vapores (EVAP)|bomba:Bomba de combustible|nivel:Medidor de nivel"},
             {"airesec","bomba:Bomba|valvula:Válvula"},{"aire","compresor:Compresor|sensor:Sensor de presión"},{"dpf","filtro:Filtro|sensor:Sensor de presión"},
             {"scr","catalizador:Catalizador|urea:Urea|nox:Sensor de NOx"},{"hibrido","bateria:Batería grande|motor:Motor eléctrico e inversor"},{"puerta","cerradura:Cerradura|vidrio:Levantavidrios"},
-            {"red","computadora:La que no contesta|cable:Cableado de la red"}
+            {"red","computadora:La que no contesta|cable:Cableado de la red"},
+            {"optica","baja:Luz baja|alta:Luz alta|giro:Giro|posicion:Luz de posición"},{"farotrasero","freno:Luz de freno|giro:Giro|posicion:Luz de posición|reversa:Marcha atrás"}
         };
 
         // Todas las piezas de las que el auto dijo algo. Primero las que fallan
@@ -286,7 +291,7 @@ namespace McKayCarScan
 
         static void Pintar(PiezaVista v, List<Aviso> l)
         {
-            foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "*" || a.Parte == p.Id) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
+            foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "*" || ("+" + a.Parte + "+").Contains("+" + p.Id + "+")) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
         }
 
         // Sin nada para señalar no hay dibujo

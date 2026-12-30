@@ -15,6 +15,8 @@ P['escapey']=('piezas2.py','escapeY',['s11','s21','c1','s12'],{}); P['escape4']=
 for a in 'sonda catalizador'.split(): P[a]=('piezas2.py',a,['todo'],{})
 for a,b in (('caja','cajag'),('airbag','airbag'),('direccion','direccion'),('tablero','tablero')): P[a]=('piezas2.py',b,['todo'],{})
 P['correa']=('piezas3.py','correa',['correa'],{})
+P['optica']=('piezas3.py','optica',['baja','alta','giro','posicion'],{}); P['farotrasero']=('piezas3.py','farotrasero',['freno','giro','posicion','reversa'],{})
+for a in 'luzpatente antiniebla'.split(): P[a]=('piezas3.py',a,['todo'],{})
 P['freno']=('piezas.py','freno',['todo'],{}); P['bateria']=('piezas.py','bateria',['todo'],{})
 P['tanque']=('piezas2.py','tanque',['vapores','bomba','nivel'],{}); P['red']=('piezas2.py','red',['computadora','cable'],{})
 for a in 'inyector bombaalta precalentador detonacion pedal abs ecu encendido alternador arranque'.split(): P[a]=('piezas3.py',a,['todo'],{})
