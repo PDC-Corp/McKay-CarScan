@@ -117,6 +117,17 @@ namespace McKayCarScan
                 if (da != va) mal.Add("VW " + caso + ": " + da); if (t.Mal.Count > 0) mal.Add("VW " + caso + ": " + string.Join(" | ", t.Mal.ToArray())); if (t.Cerrado != t.Abierto) mal.Add("VW " + caso + ": abrió " + t.Abierto + " y cerró " + t.Cerrado); if (caso == "sin abrir" && t.Sesiones > 0) mal.Add("VW: abrió sin hacer falta"); if (o.LeerPidMotor(0x05) == null) mal.Add("VW " + caso + ": después el motor no contesta");
                 if (caso == "tablero") { var km = rv.Kms.Find(delegate(KmLeido x) { return x.Lugar == "tablero"; }); if (km == null || km.Km != 87420 || km.Certeza != "dudoso") mal.Add("VW, km del tablero: " + (km == null ? "no están" : km.Km.ToString())); }
             }
+            // --- Un minuto del motor
+            double seg = Obd.SegundosMinuto; Obd.SegundosMinuto = 2;
+            try
+            {
+                a = AutoVirtual.Crear("sano"); a.Motor(true); rv = Leer(a, null, out c, out o); a.Motor(true); c.Mandado.Clear(); var mi = o.GrabarMinuto(rv, null, null); string ids = ""; foreach (var s in mi.Series) ids += s.Id + " "; if (ids != "rpm temp carga mezcla ") mal.Add("minuto: " + ids); if (PruebaModulos.NoEsLeer(c.Mandado).Length > 0) mal.Add("minuto: no es leer");
+                var v2 = MinutoMotor.De(mi.ATexto()); if (v2 == null || v2.Series.Count != mi.Series.Count || v2.Series[0].Puntos.Count != mi.Series[0].Puntos.Count || v2.Series[0].Texto != mi.Series[0].Texto) mal.Add("minuto: no vuelve igual"); if (mi.Series[0].Puntos.Count < 20) mal.Add("minuto: pocos puntos, " + mi.Series[0].Puntos.Count);
+                a.Motor(false); try { o.GrabarMinuto(rv, null, null); mal.Add("minuto: grabó con el motor apagado"); } catch (Exception ex) { if (ex.Message != Obd.SigueApagado) mal.Add("minuto apagado: " + ex.Message); }
+                a = AutoVirtual.Crear("sano"); a.Motor(true); int n = 0; bool c2 = false; rv = Leer(a, delegate(string p, string r) { return p == "010D" && ++n > 0 && c2 ? "7E8 03 41 0D 14\r\r>" : r; }, out c, out o); c2 = true; try { o.GrabarMinuto(rv, null, null); mal.Add("minuto: grabó andando"); } catch (Exception ex) { if (ex.Message != Obd.SeMovioGrabando) mal.Add("minuto andando: " + ex.Message); }
+                foreach (var x in new[] { "", "hola", "2026-12-30 14:20;60", "2026-12-30 14:20;60;rpm=", "2026-12-30 14:20;60;nada=1:2" }) if (MinutoMotor.De(x) != null) mal.Add("minuto: tomó por bueno «" + x + "»");
+            }
+            finally { Obd.SegundosMinuto = seg; }
             return string.Join("; ", mal.ToArray());
         }
     }

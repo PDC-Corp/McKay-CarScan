@@ -114,7 +114,8 @@ namespace McKayCarScan
                 if (d == null) return f;
                 f.Titulo = ModulosDb.Nombre(d.Tipo) + ": dónde contesta (" + d.Pide + ")"; f.Certeza = d.Certeza;
                 f.Porque = d.Autos >= 3 ? "Contestó ahí en " + d.Autos + " modelos y años de autos reales de la marca." : d.Autos > 0 ? "Contestó ahí en muy pocos autos reales grabados." : "Lo dicen otros programas, pero no encontramos ningún auto real grabado.";
-                Sumar(f, d.Fuentes.Split(' ')); Sumar(f, "uds");
+                if (d.Idioma.Length > 0) { var i = IdiomasDb.Uno(d.Familia, d.Idioma); f.Porque = "Idioma nuevo (" + (i == null ? d.Familia : i.Nombre) + "): está publicado y otros lo probaron en autos de verdad. Esta app todavía no leyó ninguno así: tomalo como a probar."; }
+                Sumar(f, d.Fuentes.Split(' ')); if (d.Idioma.Length > 0) { if (d.Idioma == "gmlan") Sumar(f, "gmw3110", "gocan", "caruspex"); return f; } Sumar(f, "uds");
                 return f;
             }
             if (p[0] == "km")

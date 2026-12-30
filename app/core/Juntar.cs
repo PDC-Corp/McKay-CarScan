@@ -223,6 +223,23 @@ namespace McKayCarScan
                 }
             });
         }
+        // Lo tocó la persona: las que no contestaron, en el otro idioma de su marca (ver Idiomas.cs)
+        public Tarea ProbarIdioma()
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                ExigirAdaptador(); Energia.NoSuspender(); var rv = Ultima; if (rv == null) throw new Exception("Primero revisá el auto.");
+                lock (this)
+                {
+                    Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
+                    var i = Obd.FaltaProbar(rv); Registrador.Nota("Se prueba otro idioma, porque la persona lo pidió: " + (i == null ? "" : i.Id));
+                    Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); });
+                    Registrador.Nota("Se probó otro idioma: " + rv.Resultado); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro();
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch { }
+                    return rv;
+                }
+            });
+        }
         // Copiar lee todo, también con el motor prendido: con eso el informe también queda completo
         void CompletarInforme(Revision rv, bool enMarcha, Action<string, int> avisar)
         {

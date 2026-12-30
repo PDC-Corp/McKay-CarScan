@@ -34,3 +34,10 @@ gm-mezcla	General Motors, boletín 22-NA-056	https://static.nhtsa.gov/odi/tsbs/2
 california	Inspección de California (BAR y CARB)	https://www.bar.ca.gov/arsc/newsletters/newsletter/fall-2019/permanent-diagnostic-trouble-codes		2026-12-29	Texto público	Cuánto tiene que andar un auto después de un borrado para que la inspección valga.
 epa	Norma de Estados Unidos para la inspección (40 CFR 51.357)	https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-51/subpart-S/section-51.357		2026-12-29	Texto legal público	Cuántas pruebas sin terminar se aceptan.
 peugeot-manual	Manual del Peugeot 208, Peugeot Argentina	https://www.peugeot.com.ar/content/dam/peugeot/argentina/b2c/our-range/nouvelle-208/fichas-tecnicas/Manual_Nuevo_208.pdf		2026-12-29		Cada cuánto pide cambiar la correa de distribución.
+gmw3110	Norma de General Motors para hablar con sus computadoras (GMW3110, 2010)	https://www.docdroid.net/file/download/zTNov8C/gmw3110-2010.pdf	2010	2026-12-30		Cómo se le piden las fallas a una computadora de Chevrolet, y entre qué números contestan.
+gocan	gocan (Joakim Karlsson)	https://github.com/roffe/gocan	e0a004e	2026-12-30	MIT	Cómo se piden las fallas en el idioma de General Motors y qué quiere decir su estado.
+caruspex	Caruspex	https://github.com/SenseiIssei/Caruspex	0ab6787	2026-12-30	MIT	Cómo hablan los Volkswagen de 2004 a 2012 y los General Motors. Trae una charla real con un Audi A4 y un vLinker FS.
+openobd	OpenOBD, la lectura de una camioneta GM	https://github.com/Ohio15/OpenOBD/pull/6		2026-10-04		Lo que contestaron los frenos y la carrocería de una camioneta de General Motors.
+gmlan11	Lista de computadoras de General Motors (mattatcha)	https://github.com/mattatcha/gmlan/blob/master/GMLAN_11bit.h		2026-12-08		En qué número contesta cada computadora de General Motors.
+pcmhacking	Foro pcmhacking.net	https://pcmhacking.net/forums/viewtopic.php?t=7951		2026-12-30		En qué número contesta cada computadora de General Motors, contado por gente que las leyó.
+ddt4all	DDT4All	https://github.com/cedricp/ddt4all	ebcdaf1	2026-12-20	GPL-3.0	Cómo hablan los Renault viejos y en qué número contesta cada computadora.

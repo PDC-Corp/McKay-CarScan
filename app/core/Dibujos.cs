@@ -506,6 +506,28 @@ namespace McKayCarScan
         }
     }
 
+    // Un dato durante un minuto. Solo la línea y sus números: no lleva colores de bien o mal, porque no hay con qué compararlo
+    public class GraficoMinuto : FrameworkElement
+    {
+        readonly SerieMinuto s; readonly double dura;
+        public GraficoMinuto(SerieMinuto s, double dura) { this.s = s; this.dura = Math.Max(1, dura); Height = 92; SnapsToDevicePixels = true; ToolTip = s.Nombre + ", durante un minuto"; }
+        // La escala no se achica de más: si no, un motor parejo parecería que tiembla
+        public static double[] Escala(SerieMinuto s)
+        {
+            double piso = s.Id == "rpm" ? 400 : s.Id == "temp" ? 20 : 20, a = s.Min, b = s.Max; if (s.Id == "mezcla") { a = Math.Min(a, -10); b = Math.Max(b, 10); } double falta = piso - (b - a); if (falta > 0) { a -= falta / 2; b += falta / 2; } else { double m = (b - a) * 0.08; a -= m; b += m; }
+            if (s.Id != "mezcla" && s.Id != "temp" && a < 0) { b -= a; a = 0; } return new[] { a, b };
+        }
+        protected override void OnRender(DrawingContext dc)
+        {
+            double w = ActualWidth, h = Height - 18; if (w < 60 || s.Puntos.Count < 2) return; var e = Escala(s); Func<double, double> Y = delegate(double v) { return 3 + (h - 6) * (1 - (v - e[0]) / (e[1] - e[0])); };
+            dc.DrawRoundedRectangle(Paleta.P(Paleta.Linea, 0.28), null, new Rect(0, 0, w, h), 6, 6);
+            if (s.Id == "mezcla") dc.DrawLine(new Pen(Paleta.P(Paleta.Mudo, 0.6), 1), new Point(0, Y(0)), new Point(w, Y(0)));
+            var g = new StreamGeometry(); using (var c = g.Open()) for (int i = 0; i < s.Puntos.Count; i++) { var p = new Point(Math.Max(0, Math.Min(w, s.Puntos[i].Key / dura * w)), Y(s.Puntos[i].Value)); if (i == 0) c.BeginFigure(p, false, false); else c.LineTo(p, true, true); } g.Freeze();
+            dc.DrawGeometry(null, new Pen(Paleta.P(Paleta.Texto), 1.8) { LineJoin = PenLineJoin.Round }, g);
+            var a = Paleta.T("0 s", 12.5, Paleta.Mudo, false); var b = Paleta.T(dura.ToString("0", CultureInfo.InvariantCulture) + " s", 12.5, Paleta.Mudo, false); dc.DrawText(a, new Point(0, h + 2)); dc.DrawText(b, new Point(w - b.Width, h + 2));
+        }
+    }
+
     // ---------------------------------------------------------------- Dato en vivo ----
     // La línea de los últimos dos minutos, con el rango de referencia pintado atrás, si lo hay
     public class GraficoBanda : FrameworkElement

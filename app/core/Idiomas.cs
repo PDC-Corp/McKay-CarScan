@@ -52,7 +52,7 @@ namespace McKayCarScan
     {
         // Lo puso la persona, tocando el botón. Sin esto no se le abre la charla a nadie
         public bool Permiso;
-        public const string OtroIdioma = "Está, pero habla otro idioma.";
+        public const string OtroIdioma = "Está, pero habla otro idioma.", OtraEnSuLugar = "En ese lugar contesta otra computadora.";
 
         static ModuloLeido Empezar(DireccionModulo d) { return new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id, Estado = "nocontesta", Detalle = "No contesta: puede que este auto no la tenga o que hable de otra forma." }; }
         ModuloLeido NoSePudo(ModuloLeido r) { r.Estado = "noleido"; r.Fallo = !AdaptadorNoPuede; r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se le pudo preguntar: el adaptador no contestó bien."; return r; }
@@ -90,7 +90,7 @@ namespace McKayCarScan
             if (!hablo) return r;
             string es = dijo != null && seguro && dijo.Length == 1 ? EsGm(dijo[0]) : "";
             // Dice que es otra: no se la llama con un nombre que no es, ni se le sigue preguntando
-            if (dijo == null ? d.Tipo == "direccion" : es != d.Tipo) { Con(r, d, null); r.Estado = "nocontesta"; r.Vin = ""; r.Detalle = "En ese lugar contesta otra computadora."; return r; }
+            if (dijo == null ? d.Tipo == "direccion" : es != d.Tipo) { Con(r, d, null); r.Estado = "nocontesta"; r.Vin = ""; r.Detalle = OtraEnSuLugar; r.Idioma = ""; return r; }
             bool ocupada; var l = FallasGm(d, out ocupada); Con(r, d, l);
             if (l == null && ocupada && !MotorApagado) { r.FaltoSaludo = true; r.Detalle = "Contesta, pero con el motor apagado."; }
             return r;
@@ -262,12 +262,13 @@ namespace McKayCarScan
 
     public partial class Obd
     {
-        // La marca tiene otro idioma, hay computadoras que no contestaron y a ninguna se le preguntó así: vale la pena ofrecerlo
+        // La marca tiene otro idioma, y el tablero o los frenos no contestaron: vale la pena ofrecerlo. Si la que falta es otra, lo más probable es que ese auto no la tenga
+        public static bool OfrecerEnVirtual;      // para las pruebas: los autos virtuales no hablan otro idioma
         public Idioma FaltaProbar(Revision rv)
         {
-            if (rv == null || rv.IdiomaProbado || EsRegistro || rv.EsRegistro || rv.ModulosFallo || rv.Familia.Length == 0 || elm == null) return null;
+            if (rv == null || rv.IdiomaProbado || (elm.Canal.EsVirtual && !OfrecerEnVirtual) || EsRegistro || rv.EsRegistro || rv.ModulosFallo || rv.Familia.Length == 0) return null;
             foreach (var i in IdiomasDb.Siguen(rv.Familia, elm))
-                if (i.Saluda && i.En.Exists(delegate(DireccionModulo d) { return !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == d.Tipo && m.Estado == "ok"; }); })) return i;
+                if (i.Saluda && i.En.Exists(delegate(DireccionModulo d) { return (d.Tipo == "tablero" || d.Tipo == "frenos") && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == d.Tipo && m.Estado == "ok"; }); })) return i;
             return null;
         }
 
@@ -299,7 +300,7 @@ namespace McKayCarScan
                 }
                 finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
                 avisar("Mirando que no haya quedado nada...", 90); var nuevas = FallasDelMotor(); nuevas.RemoveAll(antes.Contains);
-                if (rv.IdiomaNota.Length == 0) rv.IdiomaNota = contestaron == 0 ? "Se probó otro idioma (" + idioma.Nombre + ") y tampoco contestaron." : "";
+                if (rv.IdiomaNota.Length == 0 && contestaron == 0) rv.IdiomaNota = "Se probó otro idioma (" + idioma.Nombre + ") y tampoco contestaron.";
                 if (nuevas.Count > 0) rv.IdiomaNota = (rv.IdiomaNota + " Al preguntarles, el motor guardó " + string.Join(", ", nuevas.ToArray()) + ". Puede ser por haberles preguntado, y no una falla del auto.").Trim();
                 if (contestaron > 0) { rv.ModulosPorque = ""; } CerrarModulos(rv, rv.Lectura); avisar("Armando el resultado...", 97); Evaluador.Evaluar(rv);
             }

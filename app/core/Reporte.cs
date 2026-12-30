@@ -9,7 +9,7 @@ using System.Globalization;
 namespace McKayCarScan
 {
     // Sabe = false: el auto no lo da, o no se pudo leer
-    public class Renglon { public string Nombre = "", Valor = "", Nota = "", Nivel = "info", Ficha = "", Tipo = ""; public bool Sabe = true; public double Parte = double.NaN; }      // Parte: en qué lugar de su límite cayó, de 0 a 1
+    public class Renglon { public string Nombre = "", Valor = "", Nota = "", Nivel = "info", Ficha = "", Tipo = "", Marca = ""; public bool Sabe = true; public double Parte = double.NaN; }      // Parte: en qué lugar de su límite cayó, de 0 a 1
     public class GrupoInforme { public string Id = "", Titulo = "", Pie = ""; public readonly List<Renglon> Filas = new List<Renglon>(); }
 
     public static class Reporte
@@ -30,7 +30,7 @@ namespace McKayCarScan
             {
                 string nombre = ModulosDb.Nombre(tipo); ModuloLeido m = tipo == "airbag" ? rv.Airbag : null; if (m == null) m = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == tipo && x.Contesto; }) ?? rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == tipo; });
                 var n = mapa.Find(delegate(NodoMapa x) { return !usados.Contains(x) && (m != null && m.Contesto ? x.Direccion == m.Ecu : x.Nombre == nombre); });
-                var f = new Renglon { Nombre = nombre, Tipo = tipo }; r.Add(f);
+                var f = new Renglon { Nombre = nombre, Tipo = tipo }; r.Add(f); if (m != null && m.Contesto && m.Idioma.Length > 0) f.Marca = "Idioma nuevo: " + m.IdiomaNombre;
                 if (n != null)
                 {
                     usados.Add(n); f.Nivel = n.Nivel; int co = n.Detalle.IndexOf(" · ", StringComparison.Ordinal); f.Valor = co < 0 ? n.Detalle : n.Detalle.Substring(0, co); string resto = co < 0 ? "" : n.Detalle.Substring(co + 3); f.Ficha = m != null ? m.Ficha : "norma:Computadoras que contestan a la norma OBD-II"; var l = new List<string>(); int van = 0;
@@ -45,7 +45,7 @@ namespace McKayCarScan
                 else if (tipo == "airbag" && m == null && !rv.AirbagNoLlega && rv.Modulos.Count > 0) { f.Valor = rv.EsRegistro ? "No se le preguntó" : "Falta leerlo"; f.Nota = rv.EsRegistro ? "" : "Se lee con el motor apagado y el contacto puesto."; }
                 else if (m == null) { f.Valor = "No se llega"; }
                 else if (m.Fallo) { f.Valor = "No se pudo leer"; f.Nota = m.Detalle; f.Nivel = "atencion"; }
-                else { f.Valor = "No contestó"; f.Nota = m.FaltoSaludo ? LectorModulos.ApagarElMotor : ""; }
+                else { f.Valor = "No contestó"; f.Nota = m.FaltoSaludo ? LectorModulos.ApagarElMotor : m.Detalle == LectorModulos.OtraEnSuLugar ? m.Detalle : ""; }
                 string sola = DiceSola(rv, tipo); if (sola.Length > 0) f.Nota = (f.Nota + " " + sola).Trim();
             }
             // Las que contestaron y no son de las de siempre
@@ -58,7 +58,7 @@ namespace McKayCarScan
         {
             bool calla = l.Exists(delegate(Renglon f) { return f.Valor == "No contestó" && f.Tipo != "caja"; }), lejos = l.Exists(delegate(Renglon f) { return f.Valor == "No se llega"; });
             if (rv.Modulos.Count == 0) return rv.ModulosPorque;
-            return (calla ? "Si una no contesta, puede que este auto no la tenga o que hable de otra forma: no es una falla." : "") + (lejos ? (calla ? " " : "") + (rv.ModulosNota.Length > 0 || rv.Familia == "psa" ? "A las que dicen «No se llega», con esta conexión la app no puede preguntarles." : "A las que dicen «No se llega», la app todavía no sabe preguntarles en este auto.") : "");
+            return (rv.IdiomaNota.Length > 0 ? rv.IdiomaNota + " " : "") + (calla ? rv.IdiomaProbado ? "Si una no contesta, puede que este auto no la tenga: no es una falla." : "Si una no contesta, puede que este auto no la tenga o que hable de otra forma: no es una falla." : "") + (lejos ? (calla ? " " : "") + (rv.ModulosNota.Length > 0 || rv.Familia == "psa" ? "A las que dicen «No se llega», con esta conexión la app no puede preguntarles." : "A las que dicen «No se llega», la app todavía no sabe preguntarles en este auto.") : "");
         }
 
         // Fallas · último borrado · uso · service: lo que se le pregunta a cualquier usado

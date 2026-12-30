@@ -159,6 +159,7 @@ namespace McKayCarScan
         public List<PiezaPsa> PiezasPsa { get { var l = new List<PiezaPsa>(); if (MotorPropio != null) l.Add(MotorPropio.Pieza); foreach (var m in Modulos) l.Add(m.Pieza); l.RemoveAll(delegate(PiezaPsa p) { return p == null; }); return l; } }
         // Quedó algo que solo se lee con el motor apagado y el contacto puesto. En una lectura guardada ya no se puede
         public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
+        public MinutoMotor Minuto;                                // un minuto del motor quieto y regulando. null: no se grabó
         public bool IdiomaProbado;                                // ya se probó con otro idioma: no se ofrece de nuevo
         public string IdiomaNota = "";                            // qué pasó al probarlo
         public ModuloLeido Airbag;                                // solo si se tocó el botón

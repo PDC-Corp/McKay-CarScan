@@ -158,6 +158,7 @@
           <TextBlock Grid.Column="1" Text="{Binding Valor}" Foreground="{Binding TintaValor}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Right" MaxWidth="210"/>
         </Grid>
         <TextBlock Text="{Binding Nota}" Visibility="{Binding VerNota}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="18,2,0,0"/>
+        <Border Visibility="{Binding VerMarca}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="9" Padding="9,1,9,2" Margin="18,5,0,2" HorizontalAlignment="Left" ToolTip="Se leyó de una forma que la app estrena. Está a probar: si ves algo raro, contalo."><TextBlock Text="{Binding Marca}" FontSize="12.5" FontWeight="SemiBold" Foreground="{{INK2}}"/></Border>
         <Button Style="{StaticResource LinkFicha}" Content="¿De dónde sale?" Tag="{Binding Ficha}" Visibility="{Binding VerFicha}" HorizontalAlignment="Left" Margin="12,0,0,0"/>
       </StackPanel>
     </DataTemplate>
@@ -720,6 +721,17 @@
                   <TextBlock x:Name="txtAirbag" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
                   <ProgressBar x:Name="pbAirbag" Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
                 </StackPanel>
+                <StackPanel x:Name="spIdioma" Margin="0,18,0,0" Visibility="Collapsed">
+                  <TextBlock x:Name="txtIdiomaTitulo" Text="Se puede probar otro idioma" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="txtIdiomaQue" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,4,0,0" MaxWidth="760" HorizontalAlignment="Left"/>
+                  <WrapPanel Margin="0,10,0,0">
+                    <Button x:Name="btnIdioma" Style="{StaticResource Btn}" Content="Probar otro idioma" Margin="0,0,10,0"/>
+                    <Button x:Name="btnIdiomaNo" Style="{StaticResource BtnLink}" Content="Ahora no"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="txtIdiomaPaso" Style="{StaticResource Mute}" Margin="0,8,0,0"/>
+                  <ProgressBar x:Name="pbIdioma" Width="320" HorizontalAlignment="Left" Margin="0,7,0,0" Maximum="100" Visibility="Collapsed"/>
+                  <TextBlock x:Name="txtIdiomaMal" Foreground="{{WARN}}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                </StackPanel>
               </StackPanel>
             </ContentControl>
             <ContentControl x:Name="cdHallazgos" Style="{StaticResource Card}" Margin="0,20,0,0">
@@ -774,6 +786,15 @@
                 <ItemsControl x:Name="icMotorInf" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,20,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="0" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
+                <StackPanel x:Name="spMinuto" Margin="0,12,0,0" Visibility="Collapsed">
+                  <TextBlock Text="Un minuto del motor" FontSize="15.5" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="txtMinuto" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
+                  <c:Rejilla x:Name="grMinuto" Minimo="330" Aire="40" AireV="18" Maximo="2" Margin="0,14,0,0"/>
+                  <Button x:Name="btnMinuto" Style="{StaticResource Btn}" Content="Grabar un minuto" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                  <TextBlock x:Name="txtMinutoPaso" Style="{StaticResource Mute}" Margin="0,8,0,0"/>
+                  <ProgressBar x:Name="pbMinuto" Width="320" HorizontalAlignment="Left" Margin="0,7,0,0" Maximum="100" Visibility="Collapsed"/>
+                  <TextBlock x:Name="txtMinutoMal" Foreground="{{WARN}}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                </StackPanel>
                 <StackPanel x:Name="spSonda" Margin="0,12,0,0" Visibility="Collapsed">
                   <TextBlock Text="Sonda y catalizador, contra su límite" FontSize="15.5" FontWeight="SemiBold"/>
                   <ItemsControl x:Name="icSonda" Focusable="False" Margin="0,12,0,0">

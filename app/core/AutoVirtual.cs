@@ -104,7 +104,7 @@ namespace McKayCarScan
         public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
         public bool Obedece = true;          // la app le apaga y le prende el motor. false: en las pruebas, para que se porte como un auto de verdad
         bool? motor;                         // null: como viene
-        public bool? Motor(bool? prendido) { var antes = motor; if (Obedece) motor = prendido; return antes; }      // devuelve cómo estaba
+        public bool? Motor(bool? prendido) { vecesVelocidad = 0; var antes = motor; if (Obedece) motor = prendido; return antes; }      // devuelve cómo estaba
         public string StnFalla = "";         // para las pruebas: «filtros» o «stm» no conoce ese comando; «mudo» lo acepta y no muestra nada
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
         public bool SinContacto;             // giraron la llave para atrás: se apagó todo menos el adaptador
