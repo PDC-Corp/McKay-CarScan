@@ -106,7 +106,8 @@ namespace McKayCarScan
                 if (m.Estado == "ok" || Mando(c, "10C0", "1081") || k.Abierto > 0) mal.Add(q + "abrió la charla sin permiso (" + Cods(m) + ")"); if (!calla && (m.Estado != "nosesabe" || m.Detalle != LectorModulos.OtroIdioma)) mal.Add(q + "no dice que habla otro idioma: " + m.Estado + ", " + m.Detalle);
                 if (o.FaltaProbar(rv) == null) { mal.Add(q + "no lo ofrece"); continue; }
                 c.Mandado.Clear(); o.ProbarIdioma(rv, null); m = De(rv, "frenos"); if (Cods(m) != "ok/kwpcan/C1035" || k.Abierto < 1 || k.Cerrado != k.Abierto) mal.Add(q + Cods(m) + ", abrió " + k.Abierto + " y cerró " + k.Cerrado);
-                if (o.FaltaProbar(rv) != null) mal.Add(q + "lo ofrece de nuevo"); if (Mando(c, "ATSH752")) mal.Add(q + "le habló al airbag"); if (o.LeerPidMotor(0x05) == null) mal.Add(q + "después el motor no contesta");
+                if (o.FaltaProbar(rv) != null) mal.Add(q + "lo ofrece de nuevo"); if (Mando(c, "ATSH752")) mal.Add(q + "le habló al airbag");
+                foreach (var s in c.Mandado) if (!s.StartsWith("AT", StringComparison.Ordinal) && !s.StartsWith("01", StringComparison.Ordinal) && Array.IndexOf(new[] { "03", "07", "10C0", "1081", "2180", "17FF00", "" }, s) < 0) mal.Add(q + "le mandó " + s); if (o.LeerPidMotor(0x05) == null) mal.Add(q + "después el motor no contesta");
             }
             // El que contesta sin abrir nada se lee en la revisión, solo
             { var k = new Kwp { Abre = "" }; rv = Leer(Uno("93YBSR7RHEJ123456"), k.Contestar, out c, out o); if (Cods(De(rv, "frenos")) != "ok/kwpcan/C1035" || PruebaModulos.NoEsLeer(c.Mandado).Length > 0) mal.Add("Renault sin charla: " + Cods(De(rv, "frenos")) + " " + PruebaModulos.NoEsLeer(c.Mandado)); }

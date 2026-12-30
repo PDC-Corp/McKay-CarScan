@@ -26,6 +26,8 @@ namespace McKayCarScan
                 if (c == "STP33" || c == "ATSPB") en50 = true; else if (c.StartsWith("STP3", StringComparison.Ordinal) || c.StartsWith("ATSP", StringComparison.Ordinal) || c == "ATD" || c == "ATZ") en50 = false;
                 // Abrir la charla común, nada más que al tablero y a la carrocería de los Fiat, y por la red de 50
                 if (c == "1081") { if (!en50 || aQuien != "7B0" || (ext != "85" && ext != "04")) return m + " a " + aQuien + ":" + ext; continue; }
+                // Las fallas de un Chevrolet, en su idioma: solo esa lista, y solo a esas cinco
+                if (c == "A98112" || c == "03A9811200000000") { if (Array.IndexOf(new[] { "241", "242", "243", "247", "24C" }, aQuien) < 0) return m + " a " + aQuien; continue; }
                 // El saludo y la despedida, nada más que a las cuatro de Peugeot y Citroën
                 if (c == "81" || c == "82") { if (Array.IndexOf(new[] { "6A8", "6A9", "6AD", "6B5" }, aQuien) < 0) return m + " a " + aQuien; continue; }
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal)) { foreach (var x in DelAdaptador) if (c.StartsWith(x, StringComparison.Ordinal)) ok = true; if (c.StartsWith("ATCSM", StringComparison.Ordinal)) ok = c == "ATCSM1"; if (c.StartsWith("ATPP", StringComparison.Ordinal)) ok = c == "ATPPS"; if (c.StartsWith("ATWM", StringComparison.Ordinal)) ok = c.Length == 12 && c.StartsWith("ATWM81", StringComparison.Ordinal) && c.EndsWith("F13E", StringComparison.Ordinal); }

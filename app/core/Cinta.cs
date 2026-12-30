@@ -56,8 +56,8 @@ namespace McKayCarScan
         // Cómo está puesto el adaptador en cada momento: de eso depende a quién va la pregunta
         class Estado
         {
-            public int Prot; public string Cab = "", Ext = "", Cp = "", Cra = "", Linea = ""; public bool Sola;
-            public void DeCero() { Cab = Ext = Cp = Cra = ""; Sola = false; }
+            public int Prot; public string Cab = "", Ext = "", Cp = "", Cra = "", Linea = ""; public bool Sola, Suelto;
+            public void DeCero() { Cab = Ext = Cp = Cra = ""; Sola = Suelto = false; }
             public string Pide { get { return Cab.Length == 0 ? "" : Ext.Length > 0 ? Cab + ":" + Ext : Cab; } }
             public string Espera { get { if (Cab.Length == 0) return ""; if (Cra.Length > 0) return Cra + (Ext.Length > 0 ? ":F1" : ""); return GuionPuente.ConQueContesta(Pide); } }
         }
@@ -107,6 +107,7 @@ namespace McKayCarScan
                 if (cual.Length == 0) { continue; }      // el espacio con el que se frena una escucha
                 cerrar(); va = null; cmd = cual; termino = false; desde = fin = seg;
                 DateTime ahora = hora == DateTime.MinValue ? hora : hora.AddSeconds(Math.Max(0, seg - base0)); if (ahora > g.Termino) g.Termino = ahora;
+                if (e.Suelto && Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal)) { cmd = ""; continue; }      // tramas sueltas de un idioma nuevo (ver Idiomas.cs): no son una pregunta como las demás
                 bool saludo = cual == "ATFI" || cual == "ATSI";
                 if (saludo ? e.Cab.Length > 0 : Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal))
                     va = new Intercambio { Archivo = archivo, Renglon = renglon, Seg = seg, Hora = ahora, Linea = e.Linea.Length > 0 ? e.Linea : NombreLinea(e.Prot), Pide = e.Pide, Contesta = e.Espera, Pedido = saludo ? "saludo" : cual, Motor = motor };
@@ -134,6 +135,7 @@ namespace McKayCarScan
                 string h = c.Substring(4); bool largo = (e.Prot == 7 || e.Prot == 9) && h.Length == 6;
                 e.Cab = h == "7DF" || h == "DB33F1" || h == "C233F1" || h == "6833F1" || h == "686AF1" || h == "616AF1" ? "" : largo ? (e.Cp.Length > 0 ? e.Cp : "18") + h : h;
             }
+            else if (c == "ATCAF0" || c == "ATCAF1") e.Suelto = c == "ATCAF0";
             else if (c.StartsWith("ATCEA", StringComparison.Ordinal)) e.Ext = c.Substring(5);
             else if (c.StartsWith("ATCP", StringComparison.Ordinal)) e.Cp = c.Substring(4);
             else if (c.StartsWith("ATCRA", StringComparison.Ordinal)) e.Cra = c.Substring(5);
