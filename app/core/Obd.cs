@@ -279,7 +279,7 @@ namespace McKayCarScan
             avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
             var desde = System.Diagnostics.Stopwatch.StartNew();
             List<string> r;
-            // Con el contacto puesto casi todos contestan enseguida: si a los 5 segundos no pasó nada, se avisa sin dejar de buscar
+            // Con el contacto puesto, un 208 y un C3 contestaron en 0,14 s y un Palio en 5,2. Sin contacto, el adaptador se rinde a los 7: recién ahí se avisa, sin dejar de buscar
             bool buscando = EsperaContacto > 0;
             using (new Timer(delegate { if (buscando) { FaltaContacto = true; avisar(PoneContacto, 25); } }, null, AvisoContacto, Timeout.Infinite)) { r = elm.Comando("0100", 15000); buscando = false; }
             bool ok = Contesto(r);
@@ -324,7 +324,7 @@ namespace McKayCarScan
         // Si el auto no contesta, cuántos segundos se lo sigue buscando antes de decir que no. 0: no se espera
         public static int EsperaContacto = 0;      // la ventana lo pone en 240
         public const string PoneContacto = "Poné el contacto. Cuando lo pongas, sigo sola.";
-        public static int AvisoContacto = 5000;
+        public static int AvisoContacto = 8000;      // para los adaptadores que tardan más en rendirse
         public volatile bool FaltaContacto;      // el adaptador anda y el auto todavía no contestó
         bool Probar(int protocolo, ref List<string> r)
         {

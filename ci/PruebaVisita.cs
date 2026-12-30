@@ -122,7 +122,7 @@ namespace McKayCarScan
         // Tocó «Revisar» sin poner el contacto: se avisa, se sigue buscando, y cuando lo pone arranca sola. Un solo toque
         static void SinPonerElContacto()
         {
-            int e = Obd.EsperaContacto, v = Obd.AvisoContacto; Obd.EsperaContacto = 25; Obd.AvisoContacto = 40;
+            int e = Obd.EsperaContacto, v = Obd.AvisoContacto; Que(e == 0 && v >= 7500, "el Palio tardó 5,2 s en contestar con el contacto puesto: no se avisa antes: " + v); Obd.EsperaContacto = 25; Obd.AvisoContacto = 40;
             try
             {
                 foreach (string id in new[] { "sano", "viejo" })

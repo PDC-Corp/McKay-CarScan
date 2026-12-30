@@ -273,7 +273,7 @@ $Reloj.Add_Tick({
     # El adaptador anda y el auto no contesta: se dice bien grande, y no hay que tocar nada. Cuando ponen el contacto, sigue
     if ($t.Corta -and [bool]$t.SinContacto -ne $t.T.FaltaContacto) {
         $t.SinContacto = $t.T.FaltaContacto; Update-Tira
-        if (-not ($Ses.Obd -and $Ses.Obd.Conectado)) { $ui.txtInicioTitulo.Text = if ($t.SinContacto) { 'Poné el contacto' } else { $InicioTitulo }; $ui.txtInicioTexto.Text = if ($t.SinContacto) { 'El adaptador anda, pero el auto no contesta. Cuando lo pongas sigo sola: no hace falta tocar nada.' } else { $InicioTexto } }
+        if (-not ($Ses.Obd -and $Ses.Obd.Conectado)) { $ui.txtInicioTitulo.Text = if ($t.SinContacto) { 'Poné el contacto' } else { $InicioTitulo }; $ui.txtInicioTexto.Text = if ($t.SinContacto) { 'El auto todavía no contesta. Cuando lo pongas sigo sola: no hace falta tocar nada. Si ya está puesto, esperá: sigo probando.' } else { $InicioTexto } }
     }
     if ($t.Bateria) { Show-BateriaMidiendo $t.T }
     if ($t.T.Terminada) {
@@ -338,7 +338,8 @@ function Show-ElegirAuto {
         $ui.icElegirPrueba.ItemsSource = @(foreach ($a in [McKayCarScan.AutoVirtual]::Lista) {
             $t, $que = $a[1] -split ' · ', 2; $t = ($t -replace ' \(.*$', '') -replace '^VW ', 'Volkswagen '; $x = New-Object McKayCarScan.AutoReconocido
             if ($t -match '^(\S+) (.+) (\d{4})$') { $x.Marca = $Matches[1]; $x.Modelo = $Matches[2]; $x.Anio = $Matches[3] }
-            [pscustomobject]@{ Etiqueta = "cargar|prueba|$($a[0])"; Foto = [McKayCarScan.Imagenes]::Miniatura([McKayCarScan.Imagenes]::De($x, '')); Titulo = $t; Pie = "$($que.Substring(0, 1).ToUpper())$($que.Substring(1))" }
+            $f = ''; foreach ($k in '', 'hatchback', 'sedan') { if (-not $f -or [McKayCarScan.Imagenes]::EsSimbolo($f)) { $x.Carroceria = $k; $f = [McKayCarScan.Imagenes]::De($x, $k) } }      # hay modelos con y sin baúl
+            [pscustomobject]@{ Etiqueta = "cargar|prueba|$($a[0])"; Foto = [McKayCarScan.Imagenes]::Miniatura($f); Titulo = $t; Pie = "$($que.Substring(0, 1).ToUpper())$($que.Substring(1))" }
         })
     }
     Set-Ver $ui.txtElegirSinMios (-not $mios.Count); $ui.svElegirAuto.ScrollToTop(); $ui.bxElegirAuto.Visibility = 'Visible'
