@@ -245,6 +245,8 @@ namespace McKayCarScan
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El auto avisa que hay una falla guardada en " + Kilometros.Articulo(tipo), Detalle = "Lo avisa por la red, pero no se pudo leer cuál es." + (tipo != "carroceria" && !rv.EsRegistro ? " Se lee con el motor apagado y el contacto puesto." : ""), Certeza = "probable", Porque = "Un C3 con una falla guardada avisaba esto mismo, y un 208 sin fallas no.", Ficha = d.Senal.Ficha });
             }
 
+            AvisosRed.Agregar(rv, h);
+
             // 5. Batería y temperatura
             if (!double.IsNaN(rv.TensionBateria))
             {
@@ -419,7 +421,7 @@ namespace McKayCarScan
             if (calentadores > 0)
             {
                 var l = new List<string>(); foreach (var p in lista) if (SoloFicha(p, codigos)) { string x = p.Nombre.Replace("Calentador de la s", "S") + string.Format(ci, ": dio {0:0.###} y su límite es de {1:0.###} a {2:0.###}", p.Valor, p.Min, p.Max); if (!l.Contains(x)) l.Add(x); }
-                h.Add(new Hallazgo { Nivel = "info", Titulo = CalentadorAfuera, Detalle = "Lo midió el auto y le dio fuera de su propio límite, pero no lo marcó como falla. Mostráselo al mecánico. " + string.Join(". ", l.ToArray()) + "." });
+                h.Add(new Hallazgo { Nivel = "info", Titulo = CalentadorAfuera, Detalle = "Lo midió el auto y le dio fuera de su propio límite, pero no lo marcó como falla. No sabemos bien qué mide esa prueba, y en un 208 cambió sola en un minuto y medio: es un dato para mostrarle al mecánico, no una falla. " + string.Join(". ", l.ToArray()) + ".", Certeza = "dudoso", Porque = "El número lo dio el auto. Qué quiere decir esa prueba en esta marca no lo encontramos en ninguna fuente." });
             }
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)

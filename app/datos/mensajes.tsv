@@ -9,6 +9,7 @@ psa	500	50D	1:8	abs_fault_lamp_request	0|1@0	1	0			0=Apagada;1=!El ABS pide pren
 psa	500	50D	2:8	rear_left_wheel_speed_sensor_fault	15|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera izquierda	
 psa	500	50D	4:8	rear_right_wheel_speed_sensor_fault	31|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Sensor de la rueda trasera derecha	
 psa	500	34D	1:8	asr_esp_fault_lamp_request	4|1@0	1	0			0=Apagada;1=!Pide prenderla	aviso	dudoso		psa-re	Luz del control de estabilidad	
+psa	500	348	6:8	engine_degraded_mode	47|2@0	1	0			0=No;1=!Limita la potencia;2=!Limita la potencia;3=!Está puesto	aviso	probable	Peugeot 207 2008	psa-re	Modo de emergencia del motor	
 psa	500	348	7:8	mil_lamp_steady_request	50|1@0	1	0			0=Apagada;1=Prendida (antes de arrancar es normal)	estado	probable	Peugeot 207 2008 y Peugeot 208 2016	psa-re	Luz de falla del motor	
 psa	500	488	4:8	coolant_temperature_alert	27|1@0	1	0			0=Sin aviso;1=!Temperatura alta	aviso	probable	Peugeot 207 2008	psa-re	Aviso de temperatura del motor	
 psa	500	588	3:8	oil_pressure_alert_lamp	16|1@0	1	0			0=Sin aviso;1=!Presión baja (con el motor apagado es normal)	aviso	dudoso		psa-re	Aviso de presión de aceite	
@@ -52,6 +53,12 @@ psa	500	792	7:8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice q
 psa	500	795	6	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la dirección	
 psa	500	789	8	diagnostic_memory_state	7|8@0	1	0			0=Dice que no tiene;*=Dice que tiene alguna	estado	dudoso		psa-re	Fallas guardadas en la caja automática	
 psa	500	54E	8	total_mileage	31|24@0	0.1	0	km	16777215		km	dudoso		psa-re	Km que manda la computadora de carrocería	2010
+psa	500	495	2:8	eps_warning_lamp_state	9|2@0	1	0			0=Apagada;1=!Pide prender la roja;2=!Pide prender la naranja;3=!Pide prenderla	aviso	dudoso		psa-re	Luz de la dirección	2004
+psa	500	495	2:8	eps_warning_lamp_state_2	15|2@0	1	0			0=Apagada;1=!Pide prender la roja;2=!Pide prender la naranja	aviso	dudoso		psa-re	Luz de la dirección	2010
+psa	500	612	3:8	low_beam_left_fault	22|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Luz baja izquierda	2010
+psa	500	612	3:8	low_beam_right_fault	23|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Luz baja derecha	2010
+psa	500	612	3:8	high_beam_left_fault	20|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Luz alta izquierda	2010
+psa	500	612	3:8	high_beam_right_fault	21|1@0	1	0			0=Bien;1=!Con falla	aviso	dudoso		psa-re	Luz alta derecha	2010
 psa	500	5B2	8	service_due	40|1@0	1	0			0=No está vencido;1=!Vencido	aviso	dudoso		psa-re	Service	2004
 fiat	50	0DD	7	rpm	55|8@0	32	0	rpm			vivo	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Vueltas del motor	
 fiat	50	0DD	7	refrigerante	23|8@0	1	-40	°C	255,0		estado	dudoso	Fiat Punto 188 1.2	punto-188-bcan	Temperatura del refrigerante	

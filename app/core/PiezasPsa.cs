@@ -50,6 +50,14 @@ namespace McKayCarScan
             int n = 0; for (int i = 0; i < p.Cuantos; i++) n = n * 256 + d[p.Desde + i]; return n;
         }
 
+        // Cuándo cargaron el programa del motor por última vez: día, mes y año, en el mismo lugar en las seis computadoras de motor donde PSA-RE lo dice. En un 208 y un C3 dio una fecha posible
+        static readonly string[] DiceFecha = { "EDC16C3", "EDC17CP42", "ME749_EC5", "V344", "V345", "V46" };
+        public static DateTime Programada(PiezaPsa p, byte[] dFE)
+        {
+            if (p == null || dFE == null || dFE.Length != 24 || Array.IndexOf(DiceFecha, p.Computadora) < 0) return DateTime.MinValue; DateTime f;
+            return DateTime.TryParseExact(dFE[13].ToString("00") + dFE[14].ToString("00") + "20" + dFE[15].ToString("00"), "ddMMyyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out f) && f <= DateTime.Now ? f : DateTime.MinValue;
+        }
+
         // Los autos que tienen en común todas las piezas que se reconocieron
         public static List<string> Autos(IEnumerable<PiezaPsa> piezas)
         {

@@ -232,6 +232,7 @@ namespace McKayCarScan
         public bool Contesto { get { return Estado == "ok" || Estado == "nosesabe"; } }
         public bool Kwp;             // contestó en el idioma más viejo de Peugeot y Citroën
         public string Nota = "";      // algo más que dijo de sí misma: cuándo la programaron
+        public DateTime Programada = DateTime.MinValue;      // lo mismo, del motor. MinValue: no lo dijo
         public bool FaltoSaludo;     // no contestó, y no se la saludó porque el motor no estaba apagado
         public List<ErrorModulo> Errores = new List<ErrorModulo>();
         internal ModuloLeido Clon() { return (ModuloLeido)MemberwiseClone(); }
@@ -690,6 +691,7 @@ namespace McKayCarScan
             if (!EsKwp(d.Pide) || !Entrar(d.Pide, d.Contesta) || !LeerKwp(d, true, r)) return null;
             var rep = elm.Canal as CanalRepetido;
             if (r.Errores.Count > 0 && (rep == null || rep.Tiene("218701"))) r.Condiciones = Dato("218701", d.Contesta, out igual);
+            if (r.Pieza != null && (rep == null || rep.Tiene("21FE"))) r.Programada = PiezasPsa.Programada(r.Pieza, Dato("21FE", d.Contesta, out igual));
             // Qué caja lleva, en los dos motores donde se comprobó con un auto de verdad (un C3 y un 208, los dos manuales)
             int en = r.Pieza == null ? 0 : r.Pieza.Computadora == "V345" ? 22 : r.Pieza.Computadora == "ME749_EC5" ? 24 : 0;
             if (en > 0 && (rep == null || rep.Tiene("21A0"))) { var x = Dato("21A0", d.Contesta, out igual); if (igual && x.Length == en) { byte c = x[en == 22 ? 11 : 12]; r.CajaManual = c == 0xFD || (en == 24 && c == 0xFE); } }
@@ -698,6 +700,9 @@ namespace McKayCarScan
         }
         // Los Fiat con el motor en la línea vieja, después de empezarle la charla a él solo. null: no contestó
         public List<ErrorModulo> FallasPropias(string contesta, string pedido) { bool negada, mal; return LeerErrores(contesta, pedido, out negada, out mal); }
+
+        // Cuándo programaron el motor de un Fiat de línea vieja (1A 99, año, mes y día), con la misma charla. Con dos respuestas iguales
+        public DateTime FechaPropia(string contesta) { bool igual; DateTime f; var x = Dato("1A99", contesta, out igual); return igual && FechaBcd(x, out f) ? f : DateTime.MinValue; }
 
         // De cada falla, con cuántos km y cuándo quedó guardada. Si la primera no lo dice, no se insiste
         public void Detallar(List<ErrorModulo> l, string contesta, string familia)

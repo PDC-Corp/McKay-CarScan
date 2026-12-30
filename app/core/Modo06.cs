@@ -19,6 +19,8 @@ namespace McKayCarScan
         public string Nombre = "";
         public string Detalle = "";
         public int Cilindro;          // 1..12 en las pruebas de fallas de encendido (0 si no es de un cilindro)
+        public bool SinMaximo, SinMinimo;      // el auto puso el tope de la escala: no le puso límite de ese lado
+        public string Unidad = "";
         public bool EsConteoFallas;   // TID 0B/0C de los cilindros: cuántas fallas de encendido hubo
     }
 
@@ -109,6 +111,7 @@ namespace McKayCarScan
                 string unidad = un.Unidad;
                 var p = new Prueba06 { Mid = mid, Tid = tid, Uas = uas, Valor = v * un.Escala + un.Suma, Min = mn * un.Escala + un.Suma, Max = mx * un.Escala + un.Suma, Pasa = v >= mn && v <= mx, Nombre = NombreMid(mid) };
                 if (mid >= 0xA2 && mid <= 0xAD) p.Cilindro = mid - 0xA1;
+                p.Unidad = unidad; p.SinMaximo = d[i + 7] == (conSigno ? 0x7F : 0xFF) && d[i + 8] == 0xFF; p.SinMinimo = conSigno ? d[i + 5] == 0x80 && d[i + 6] == 0 : d[i + 5] == 0 && d[i + 6] == 0;
                 // Según la norma, después de borrar los errores todo queda en cero hasta que la prueba se hace. No es que haya dado bien.
                 p.SinHacer = d[i + 3] == 0 && d[i + 4] == 0 && d[i + 5] == 0 && d[i + 6] == 0 && d[i + 7] == 0 && d[i + 8] == 0;
                 if ((mid >= 0xA1 && mid <= 0xAD) && (tid == 0x0B || tid == 0x0C)) p.EsConteoFallas = true;
@@ -132,6 +135,21 @@ namespace McKayCarScan
             }
             return r;
         }
+
+        // Las que dicen algo de la sonda de adelante y del catalizador, con el límite que trae el propio auto. El 09 y el 0A los define la norma (SAE J1979): cuánto tarda la sonda entre un cambio y
+        // otro, y en ir y volver. Los del catalizador son de cada marca: se muestra el número tal cual. Sin un límite de verdad no se muestra nada
+        public static List<Prueba06> ContraSuLimite(List<Prueba06> l)
+        {
+            return l.FindAll(delegate(Prueba06 p) { return !p.SinHacer && !p.EsConteoFallas && !(p.SinMaximo && p.SinMinimo) && (((p.Mid == 0x01 || p.Mid == 0x05) && (p.Tid == 0x09 || p.Tid == 0x0A) && p.Unidad == "ms" && !p.SinMaximo) || (p.Mid >= 0x21 && p.Mid <= 0x24)); });
+        }
+        public static string NombreCorto(Prueba06 p, bool dos)
+        {
+            string banco = !dos ? "" : p.Mid == 0x01 || p.Mid == 0x21 ? ", primera fila" : p.Mid == 0x05 || p.Mid == 0x22 ? ", segunda fila" : "";
+            return p.Mid >= 0x21 ? "Catalizador" + banco : (p.Tid == 0x0A ? "Sonda de adelante: ida y vuelta" : "Sonda de adelante: entre cambios") + banco;
+        }
+        // Los tiempos, en segundos
+        public static string Numero(Prueba06 p, double v) { var ci = new CultureInfo("es-AR"); return p.Unidad == "ms" ? (v / 1000).ToString("0.00", ci) + " s" : v.ToString(Math.Abs(v) >= 100 ? "0" : "0.###", ci) + (p.Unidad.Length > 0 ? " " + p.Unidad : ""); }
+        public static string Tope(Prueba06 p) { return p.SinMaximo ? "mínimo " + Numero(p, p.Min) : p.SinMinimo ? "máximo " + Numero(p, p.Max) : "de " + Numero(p, p.Min) + " a " + Numero(p, p.Max); }
 
         static double Num(byte a, byte b, bool conSigno)
         {

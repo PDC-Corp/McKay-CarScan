@@ -284,6 +284,7 @@ namespace McKayCarScan
             var m = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "frenos"; }); string valor, nivel, de;
             if (m != null && m.Errores.Count > 0) { var h = rv.Hallazgos.Find(delegate(Hallazgo x) { return x.Titulo.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); }); valor = m.Errores.Count == 1 ? "1 falla" : m.Errores.Count + " fallas"; nivel = h == null ? "atencion" : h.Nivel; de = "En su computadora"; }
             else if (m != null && m.Estado == "ok" && Kilometros.OtroChasis(rv, m)) { valor = "Para revisar"; nivel = "atencion"; de = "Su computadora es de otro auto"; }
+            else if (AvisosRed.Prendidos(rv).Exists(delegate(DatoRed x) { return AvisosRed.De(x) == "frenos"; })) { valor = "Para mirar"; nivel = "atencion"; de = "El auto avisa algo"; }
             else if (m != null && m.Estado == "ok") { valor = "Sin fallas"; nivel = "ok"; de = "En su computadora"; }
             else if (m != null && m.FaltoSaludo || m == null && rv.FaltaApagado) { valor = "Falta leer"; nivel = "info"; de = "Con el motor apagado"; }
             else { valor = "No se leyeron"; nivel = "info"; de = m == null ? "No se llega a su computadora" : m.Contesto ? "Contesta, pero no se pudo leer" : "No contestaron"; }
@@ -670,8 +671,9 @@ namespace McKayCarScan
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
-                    if (Escucha != null && rv.Red == null) McKayCarScan.Obd.PonerRed(rv, Escucha);
-                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha)) Evaluador.Evaluar(rv); }
+                    // Una copia o una lectura donde se escuchó todo: lo que se dijeron las computadoras también es del informe
+                    if (Escucha == null && gr != null && gr.TieneEscuchaEntera) try { var oi = Obd.Escuchar(rv.Familia, null, null); if (oi.Estado == "ok") Escucha = oi; } catch (Exception) { }
+                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); bool red = McKayCarScan.Obd.PonerRed(rv, Escucha); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha) || red) Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) SumarLoDeAntes(rv);
                     Ultima = rv;
                     var cods = new List<string>();

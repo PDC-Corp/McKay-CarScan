@@ -173,6 +173,48 @@ namespace McKayCarScan
         public bool Confirmada { get { return Senal.Certeza == "probable" && !OtraRed; } }
     }
 
+    // Lo que el auto avisa solo, por la red. Aparece solo si avisa: que no avise no quiere decir que ande (un auto sin sensor de pastillas también diría «bien»). Los lugares salen de una base
+    // (PSA-RE) y todavía no se vio ninguno prendido en un auto de verdad: va «a probar» y en amarillo, nunca en rojo
+    public static class AvisosRed
+    {
+        // dato · tarjeta · solo con el motor en marcha (antes de arrancar es normal) · título · qué hacer
+        static readonly string[][] Tabla = {
+            new[] { "worn_brake_pads_indicator", "frenos", "", "El auto avisa que las pastillas de freno están gastadas", "Lo dice el sensor de las pastillas. Pedí que las miren." },
+            new[] { "brake_fluid_level_alert", "frenos", "", "El auto avisa que falta líquido de frenos", "Mirá el depósito antes de salir a probarlo." },
+            new[] { "abs_fault_lamp_request", "frenos", "x", "El ABS pide prender su luz", "Fijate si la luz del ABS está prendida en el tablero." },
+            new[] { "asr_esp_fault_lamp_request", "frenos", "x", "El control de estabilidad pide prender su luz", "Fijate si está prendida en el tablero." },
+            new[] { "rear_left_wheel_speed_sensor_fault", "frenos", "", "Un sensor de rueda avisa una falla: trasera izquierda", "Es el que usa el ABS." },
+            new[] { "rear_right_wheel_speed_sensor_fault", "frenos", "", "Un sensor de rueda avisa una falla: trasera derecha", "Es el que usa el ABS." },
+            new[] { "coolant_temperature_alert", "refrigeracion", "x", "El auto avisa que el motor está muy caliente", "Apagalo y dejalo enfriar antes de seguir." },
+            new[] { "oil_pressure_alert_lamp", "motor", "x", "El auto avisa poca presión de aceite", "Apagá el motor y mirá el nivel antes de seguir." },
+            new[] { "engine_degraded_mode", "motor", "x", "El motor está en modo de emergencia", "Se limita la potencia para cuidarse. Fijate qué falla tiene guardada." },
+            new[] { "eps_warning_lamp_state", "direccion", "x", "La dirección pide prender su luz", "Fijate si está prendida en el tablero, y si el volante está duro." },
+            new[] { "eps_warning_lamp_state_2", "direccion", "x", "La dirección pide prender su luz", "Fijate si está prendida en el tablero, y si el volante está duro." },
+            new[] { "fuel_gauge_diagnostic", "tanque", "", "El medidor de nafta avisa una falla", "Lo que marca la aguja puede no ser cierto." },
+            new[] { "low_beam_left_fault", "luces", "", "El auto avisa que falla la luz baja izquierda", "Prendela y fijate si anda." },
+            new[] { "low_beam_right_fault", "luces", "", "El auto avisa que falla la luz baja derecha", "Prendela y fijate si anda." },
+            new[] { "high_beam_left_fault", "luces", "", "El auto avisa que falla la luz alta izquierda", "Prendela y fijate si anda." },
+            new[] { "high_beam_right_fault", "luces", "", "El auto avisa que falla la luz alta derecha", "Prendela y fijate si anda." }
+        };
+        static string[] De(string dato) { return Array.Find(Tabla, delegate(string[] x) { return x[0] == dato; }); }
+        public static string De(DatoRed d) { var x = De(d.Senal.Dato); return x == null ? "" : x[1]; }
+        // En qué tarjeta va. "": no es uno de estos
+        public static string Tarjeta(string titulo) { var x = Array.Find(Tabla, delegate(string[] y) { return y[3] == titulo; }); return x == null ? "" : x[1]; }
+
+        // Con el motor en marcha: lo que dijo la misma red en ese momento, y si no se oyó, lo que se leyó
+        static bool Andando(Revision rv) { var r = rv.Red.Datos.Find(delegate(DatoRed d) { return d.Senal.Dato == "engine_speed" || d.Senal.Dato == "rpm"; }); return r != null ? r.Valor > 300 : rv.EnMarcha; }
+        public static List<DatoRed> Prendidos(Revision rv)
+        {
+            var l = new List<DatoRed>(); if (rv == null || rv.Red == null || rv.Red.De != DateTime.MinValue) return l; bool anda = Andando(rv);      // los de otro día no son de hoy
+            foreach (var d in rv.Red.Datos) { var x = d.Avisa && d.Senal.Grupo == "aviso" ? De(d.Senal.Dato) : null; if (x != null && (x[2].Length == 0 || anda) && !l.Exists(delegate(DatoRed o) { return De(o.Senal.Dato)[3] == x[3]; })) l.Add(d); }
+            return l;
+        }
+        public static void Agregar(Revision rv, List<Hallazgo> h)
+        {
+            foreach (var d in Prendidos(rv)) { var x = De(d.Senal.Dato); h.Add(new Hallazgo { Nivel = "atencion", Titulo = x[3], Detalle = x[4] + " Lo mandó una computadora del auto por la red. A probar: la app todavía no lo comprobó en un auto con ese problema.", Certeza = "dudoso", Porque = "Sale de la base PSA-RE, y todavía no se vio en un auto que lo tuviera.", Ficha = d.Senal.Ficha }); }
+        }
+    }
+
     // El reloj que la carrocería de los Peugeot y Citroën manda por la red (mensaje 552): cuenta desde la última vez que se quedó sin corriente y volvió. Segundos, y en la primera
     // generación también días y años (PSA-RE). En un 208 siguió contando con el auto dormido, y en un C3 las dos escuchas dieron el mismo segundo de arranque
     public static class RelojPsa
@@ -318,6 +360,7 @@ namespace McKayCarScan
             Familia = f; Modelo = rv.Auto.Modelo; int.TryParse(rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo, out Anio);
         }
         public bool Entera;                          // se escuchó toda la línea, no solo los mensajes de los km
+        public DateTime De = DateTime.MinValue;      // se oyó en una revisión anterior del mismo auto. MinValue: en esta
         public readonly List<CapturaRed> Capturas = new List<CapturaRed>();      // una por cada línea donde se oyó algo
         public CapturaRed Principal { get { CapturaRed m = null; foreach (var c in Capturas) if (m == null || c.Mensajes.Count > m.Mensajes.Count) m = c; return m; } }
 
@@ -682,6 +725,8 @@ namespace McKayCarScan
         }
 
         static readonly string[] VistazoPsa = { "788", "78D", "792", "795", "412", "612", "5B2" };
+        // Lo que avisan solas: frenos, motor, aceite y dirección
+        static readonly string[] AvisosPsa = { "50D", "348", "488", "588", "495", "208" };
         // El chasis que se pasan entre ellas, en los Peugeot y Citroën. Se escucha aunque no se sepa la marca: si no es de esos, no aparece y listo
         string OirChasis()
         {
@@ -709,7 +754,7 @@ namespace McKayCarScan
             // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»
             var rep = elm.Canal as CanalRepetido; if (rep != null && EsStn && !OirComoElm && !ids.Exists(delegate(string x) { return rep.SeGrabo("STFPA" + x + ",7FF"); })) { e.Estado = "notiene"; return e; }
             // En los mismos segundos, lo demás que sirve para revisarlo: si avisan que guardan fallas, la nafta y el medidor. Con un adaptador común se escucha de a uno, y no vale la espera
-            if (linea == "500" && e.Familia == "psa" && EsStn && !OirComoElm && (rep == null || rep.SeGrabo("STFPA788,7FF"))) ids.AddRange(VistazoPsa);
+            if (linea == "500" && e.Familia == "psa" && EsStn && !OirComoElm && (rep == null || rep.SeGrabo("STFPA788,7FF"))) { ids.AddRange(VistazoPsa); if (rep == null || rep.SeGrabo("STFPA50D,7FF")) ids.AddRange(AvisosPsa); }
             var o = new Oyente(this);
             try
             {
@@ -750,10 +795,10 @@ namespace McKayCarScan
         public EscuchaLeida EscuchaDelAuto { get { if (Escucha != null) Escucha.Es(Ultima); return Escucha; } }
         void OlvidarEscucha() { Escucha = null; Aprende = null; Aprendido.Clear(); }
 
-        // Los km que el auto manda solo entran en la cuenta, si no se los había dado ya la computadora del tablero
+        // Lo que se oyó queda con la revisión. Los km que el auto manda solo entran en la cuenta, si no se los había dado ya la computadora del tablero
         void SumarKmOidos(Revision rv, EscuchaLeida e)
         {
-            if (rv == null || e == null || !McKayCarScan.Obd.SumarKmDeLaRed(rv, e)) return;
+            if (rv == null || e == null) return; bool red = McKayCarScan.Obd.PonerRed(rv, e), km = McKayCarScan.Obd.SumarKmDeLaRed(rv, e); if (!red && !km) return;
             Evaluador.Evaluar(rv);
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
         }
@@ -766,6 +811,7 @@ namespace McKayCarScan
                 Energia.NoSuspender();
                 lock (this)
                 {
+                    if (Obd.EsRegistro && Escucha != null && Escucha.Entera && Escucha.Estado == "ok") return Escucha;      // al abrirla ya se oyó todo lo que trae
                     if (!Obd.EsRegistro) Registrador.Nota("ESCUCHAR: empieza");
                     var e = Obd.Escuchar(FamiliaDelAuto, delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); });
                     Escucha = e; Aprende = null;

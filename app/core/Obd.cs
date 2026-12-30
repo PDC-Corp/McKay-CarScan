@@ -823,10 +823,12 @@ namespace McKayCarScan
         }
 
         // Lo que se oyó en unos segundos: queda con la revisión, y de ahí sale desde cuándo cuenta el reloj
-        public static void PonerRed(Revision rv, EscuchaLeida e)
+        // Falso: no se oyó nada, o ya tenía más
+        public static bool PonerRed(Revision rv, EscuchaLeida e)
         {
-            if (rv == null || e == null || e.Estado != "ok") return; rv.Red = e; e.Es(rv); if (e.Familia != "psa") return;
+            if (rv == null || e == null || e.Estado != "ok" || rv.Red == e || (rv.Red != null && rv.Red.De == DateTime.MinValue && rv.Red.Distintos > e.Distintos)) return false; rv.Red = e; e.Es(rv); if (e.Familia != "psa") return true;
             foreach (var c in e.Capturas) { double s = RelojPsa.Segundos(c); if (double.IsNaN(s)) continue; rv.CorrienteSeg = s; rv.CorrienteEn = rv.EsRegistro ? DateTime.MinValue : DateTime.Now; break; }
+            return true;
         }
 
         internal bool Oyo50;      // en esta conexión se oyó la red de 50: recién ahí se puede hablar por ella
@@ -1047,7 +1049,7 @@ namespace McKayCarScan
                 if (sola && rv.Familia == "fiat" && (reg == null || reg.Tiene("1800FF00")))
                 {
                     var l = lector.FallasPropias(EcuMotor, "1800FF00");
-                    if (l != null) { rv.MotorPropio = new ModuloLeido { Tipo = "motor", Ecu = EcuMotor, Estado = "ok", Kwp = true, Errores = l }; SumarPropias(rv, rv.MotorPropio, "fiat"); }
+                    if (l != null) { rv.MotorPropio = new ModuloLeido { Tipo = "motor", Ecu = EcuMotor, Estado = "ok", Kwp = true, Errores = l }; if (reg == null || reg.Tiene("1A99")) rv.MotorPropio.Programada = lector.FechaPropia(EcuMotor); SumarPropias(rv, rv.MotorPropio, "fiat"); }
                 }
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
             }
@@ -1463,6 +1465,7 @@ namespace McKayCarScan
                 if (!antes.EnMarcha) rv.TensionApagado = antes.TensionBateria;
                 LeerAhora(rv, q);
                 if (!rv.EnMarcha) throw new Exception(SigueApagado);
+                if (rv.Familia == "psa") try { avisar("Oyendo si alguna computadora avisa algo...", 90); var oi = EscucharKm(rv.Familia); if (oi.Estado == "ok" && (rep == null || rep.SeGrabo("STFPA50D,7FF"))) PonerRed(rv, oi); } catch (AdaptadorMudo) { throw; } catch { }      // el aceite, el ABS y la dirección solo dicen algo con el motor en marcha
             }
             catch { rv.VolverA(antes); throw; }
             finally { elm.Pedidos = null; }

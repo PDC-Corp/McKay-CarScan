@@ -46,7 +46,7 @@ namespace McKayCarScan
             // Los km de otro día son otros: solo los del mismo
             if (rv.Fecha.Date == antes.Fecha.Date) foreach (var k in antes.Kms) if (!k.Descartado && !k.Dudoso && !rv.Kms.Exists(delegate(KmLeido x) { return x.Lugar == k.Lugar && x.De == k.De && !x.Descartado; })) { rv.Kms.Add(k); rv.KmSinLeer.Remove(k.Lugar); algo = true; }
             if (rv.CambiosKm == null && antes.CambiosKm != null) { rv.CambiosKm = antes.CambiosKm; algo = true; }
-            if (rv.Red == null && antes.Red != null) { rv.Red = antes.Red; rv.CorrienteSeg = antes.CorrienteSeg; rv.CorrienteEn = antes.CorrienteEn == DateTime.MinValue ? antes.Fecha : antes.CorrienteEn; algo = true; }
+            if (rv.Red == null && antes.Red != null) { rv.Red = antes.Red; if (rv.Fecha.Date != antes.Fecha.Date && rv.Red.De == DateTime.MinValue) rv.Red.De = antes.Fecha; rv.CorrienteSeg = antes.CorrienteSeg; rv.CorrienteEn = antes.CorrienteEn == DateTime.MinValue ? antes.Fecha : antes.CorrienteEn; algo = true; }
             if (double.IsNaN(rv.HorasMotor) && !double.IsNaN(antes.HorasMotor)) { rv.HorasMotor = antes.HorasMotor; algo = true; }
             if (rv.Foto == null && antes.Foto != null && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Codigo == antes.Foto.CodigoQueLaProvoco; })) { rv.Foto = antes.Foto; algo = true; }
             // Lo del motor prendido: si esta es en contacto y la otra lo midió, vale lo que midió la otra
