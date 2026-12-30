@@ -1,3 +1,13 @@
+0.33.0
+- Si una computadora no contesta de la forma de siempre, la app prueba el idioma de esa marca, en un orden fijo para cada una. Lo leído así lleva el cartel «Idioma nuevo», y está a probar.
+- Chevrolet: ahora lee también los frenos, la dirección, el tablero, la carrocería y, con el botón, el airbag. Va solo, sin pedirle nada al auto.
+- Renault y Nissan: a las que no contestan les pregunta como a los más viejos.
+- Renault, Nissan y Volkswagen de algunos años necesitan que se les abra una charla. Eso no pasa nunca solo: aparece «Probar otro idioma», con la explicación, y lo decidís vos. Con el motor apagado. Al airbag no se le abre.
+- Después de probar, mira si el motor guardó alguna falla nueva y te lo dice.
+- Si una computadora está pero no se la entiende, dice «Está, pero habla otro idioma».
+- Las fallas de los frenos de un Chevrolet dicen la rueda según General Motors. Con la lista general se nombraba otra.
+- «Un minuto del motor»: quieto y regulando, graba las vueltas, la temperatura, la carga y la mezcla, y queda dibujado en el informe. Muestra lo que hizo, sin decir si está bien o mal.
+
 0.32.1
 - Al abrir la app, «Adaptador» y «?» aparecen junto con lo demás, cuando la camioneta ya paró. Antes estaban desde el principio.
 

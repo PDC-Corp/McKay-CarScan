@@ -48,6 +48,11 @@ Si la marca llamó a revisar ese modelo, un renglón lo dice. Más abajo, en est
   todo lo que se midió, para el mecánico.
 - El airbag se lee con el contacto puesto y el motor apagado. Donde está comprobado a
   quién preguntarle se lee solo; si no, está el botón "Leer el airbag".
+- Si una computadora no contesta, la app prueba el idioma de esa marca. Si para eso hay que
+  pedirle que abra una charla, aparece el botón "Probar otro idioma": lo decidís vos, con
+  el motor apagado. Lo que se lee así dice "Idioma nuevo".
+- "Un minuto del motor": con el auto quieto y regulando, graba cómo se mueven las vueltas,
+  la temperatura, la carga y la mezcla, y lo deja dibujado.
 - Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
   cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
 - Lo que dice "a probar" todavía no se confirmó en un auto de verdad.

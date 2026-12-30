@@ -51,6 +51,16 @@ Los errores de la carrocería de los Fiat Palio y parecidos
 También los números de pieza de las computadoras de Peugeot y Citroën, de qué autos son y
 dónde guardan los arranques (app\datos\psa-piezas.tsv).
 
+LOS IDIOMAS DE CADA MARCA (app\datos\idiomas.tsv y app\core\Idiomas.cs)
+Volkswagen (TP 2.0) y las fallas de Chevrolet: Caruspex,
+https://github.com/SenseiIssei/Caruspex (MIT, Copyright (c) 2026 SenseiIssei).
+Chevrolet: gocan, https://github.com/roffe/gocan (MIT, Copyright (c) 2026 Joakim Karlsson).
+Renault y Nissan: DDT4All, https://github.com/cedricp/ddt4all (GPL-3.0), y opendbc (MIT).
+El código es propio; de ahí salen qué se pregunta, cómo contesta y en qué dirección.
+El texto de la licencia MIT está en este mismo archivo.
+Qué quiere decir cada código de los frenos de Chevrolet (app\datos\codigos-gmlan.tsv):
+boletines de General Motors publicados por la NHTSA (EE.UU.).
+
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE
 Copyright 2020 Jason "prototux" F. Licencia Apache 2.0: el texto completo está en

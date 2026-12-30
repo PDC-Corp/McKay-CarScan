@@ -3930,6 +3930,21 @@ try {
     Test-Que ($Ses.Aprende.Completo -and $Ses.Aprende.Acerto -and $Ses.Aprendido.Count -eq 1 -and $ui.spAprendio.Visibility -eq 'Visible') "Aprendió: $($ui.txtAprendioTitulo.Text) $($ui.txtAprendioDetalle.Text) · $($ui.txtAprendioCambios.Text -replace "`n", ' · ')"
     $ui.cdAprender.BringIntoView(); Save-Captura '33c-aprendio'
     Connect-Virtual 'cruze'; Test-Que (@($script:Revision.Kms | Where-Object { $_.Lugar -eq 'red' }).Count -eq 1 -and $script:Revision.Km.Titulo -like 'El auto manda sus km*') "Si los km pasan solos por la red, los toma de ahí al revisar: $($script:Revision.Km.Titulo)"
+    # Los idiomas nuevos se reconocen: el cartel, la rueda que dice General Motors y de dónde sale
+    Show-Seccion 'cdCompuInforme'; $x = @($ui.icCompuInf.ItemsSource); $fr = @($x | Where-Object { $_.Nombre -like 'Frenos*' })[0]; Test-Que (@($x | Where-Object { $_.VerMarca -eq 'Visible' -and $_.Marca -eq 'Idioma nuevo: Chevrolet' }).Count -ge 4 -and $fr.Nota -like '*C0035 · Sensor de velocidad de la rueda delantera izquierda*') "Chevrolet en su idioma: $($fr.Marca), $($fr.Nota -replace "`n", ' / ')"; Save-Captura '25f-idioma-nuevo'
+    Test-Que (@($x | Where-Object { $_.Nombre -eq 'Motor' })[0].VerMarca -eq 'Collapsed') 'El que contesta como siempre no lleva cartel'
+    # Un minuto del motor
+    [McKayCarScan.Obd]::SegundosMinuto = 3; Start-SumarMotor; Wait-Tarea 40; $rv = $script:Revision; Show-Seccion 'cdMotorInforme'; Test-Que ($rv.EnMarcha -and $ui.spMinuto.IsVisible -and $ui.btnMinuto.IsVisible -and -not $rv.Minuto) "Con el motor en marcha se puede grabar un minuto ($($ui.txtSumarMal.Text))"
+    Start-Minuto; Wait-Tarea 40; Test-Que ($script:Revision.Minuto -and $ui.grMinuto.Children.Count -eq $script:Revision.Minuto.Series.Count -and $ui.grMinuto.Children.Count -ge 3) "Un minuto del motor: $($script:Revision.Minuto.Resumen) $($ui.txtMinutoMal.Text)"; $ui.spMinuto.BringIntoView(); Wait-Ui 200; Save-Captura '25g-minuto'
+    # Vuelve a verse sin el auto
+    $g = $script:Revision.Minuto.Resumen; $t = $Ses.Registrador.Texto(0); Test-Que ($t -like '*# MINUTO: *' -and $t -like '*IDIOMA NUEVO: gmlan*' -and [McKayCarScan.MinutoMotor]::De([regex]::Match($t, '# MINUTO: (.+)').Groups[1].Value).Resumen -eq $g) 'El minuto y el idioma quedan en la lectura guardada'
+    [McKayCarScan.Obd]::SegundosMinuto = 60
+    # Otro idioma: se ofrece, se explica, y con «Ahora no» no insiste
+    [McKayCarScan.Obd]::OfrecerEnVirtual = $true; Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $av.Modulos.RemoveAll([Predicate[McKayCarScan.ModuloVirtual]] { param($m) $m.Pide -in '713', '714', '715' }) | Out-Null; $Ses.OlvidarLoDeHoy(); $null = Invoke-Revision '' ''
+    Show-Seccion 'cdFallas'; Test-Que ($ui.spIdioma.IsVisible -and $ui.txtIdiomaQue.Text -like '*Los Volkswagen de algunos años*' -and $ui.txtIdiomaQue.Text -like '*no borra ni cambia nada*') "Ofrece otro idioma y lo explica: $($ui.txtIdiomaQue.Text)"; $ui.spIdioma.BringIntoView(); Wait-Ui 200; Save-Captura '25h-otro-idioma'
+    Invoke-Clic $ui.btnIdioma; Wait-Tarea 40; Test-Que (-not $ui.spIdioma.IsVisible -and $script:Revision.IdiomaNota -like 'Se probó otro idioma*') "Lo prueba una sola vez: $($script:Revision.IdiomaNota) $($ui.txtIdiomaMal.Text)"
+    $null = Invoke-Revision '' ''; Show-Seccion 'cdFallas'; $o1 = $ui.spIdioma.IsVisible; Invoke-Clic $ui.btnIdiomaNo; Test-Que ($o1 -and -not $ui.spIdioma.IsVisible -and $ui.txtTira.Text -notlike '*otro idioma*') 'Con «Ahora no», no insiste'
+    [McKayCarScan.Obd]::OfrecerEnVirtual = $false
     Write-Host '--- Aprender con Claude'
     Remove-Item -LiteralPath $CarpetaPuente -Recurse -Force -ErrorAction SilentlyContinue
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navPuente'; Test-Que ($ui.btnPuConectar.Visibility -eq 'Visible' -and $ui.btnPu.Visibility -eq 'Collapsed' -and $ui.cdPuListas.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Collapsed' -and $ui.cdPuDice.Visibility -eq 'Collapsed' -and $ui.bxTira.Visibility -eq 'Collapsed' -and @($ui.icPuPasos.ItemsSource)[0].Letra -eq $Pal.INK) 'Sin conectar solo ofrece ir a conectar, y muestra los pasos con el primero marcado'

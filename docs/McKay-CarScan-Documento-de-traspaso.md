@@ -515,4 +515,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - `Menu.cs`, `RielMenu`: la luz del menú. Respeta si Windows tiene las animaciones apagadas.
   - Pruebas nuevas: `ci/PruebaInforme.cs`.
 - **0.32.1:** `spInicioArriba` («Adaptador» y «?») entra al final de los textos en la entrada (`Set-Entrada`). Lo que se sume a Inicio hay que agregarlo ahí, o se ve desde el primer cuadro.
+- **0.33.0 — Idiomas por marca y un minuto del motor (rama `lista-0.33`, sale de `lista-0.32`):**
+  - **Idiomas:** todo está en `docs/Idiomas-por-marca.md`: el orden por marca, las reglas, qué quedó afuera y cómo reconocerlo. Los que no piden abrir nada van en `Obd.PreguntarModulos`; los otros, solo con `Obd.ProbarIdioma`, que lo dispara el botón «Probar otro idioma» (`spIdioma`). Falta verlos en un auto de verdad.
+  - `Elm.Suelta`: manda una trama y frena al adaptador apenas llega algo que hay que confirmar. TP 2.0 da unas 100 milésimas.
+  - `DireccionModulo.Idioma`, `ModuloLeido.Idioma` y `Renglon.Marca`: de ahí sale el cartel «Idioma nuevo».
+  - El Cruze virtual habla GMLAN, con una falla guardada en los frenos. Los otros idiomas tienen su computadora de mentira en `ci/PruebaIdiomas.cs`; la de TP 2.0 contesta lo mismo que el ABS de un Audi A4 leído con un vLinker FS.
+  - `Cinta.cs`: las tramas sueltas (entre `ATCAF0` y `ATCAF1`) no cuentan como preguntas.
+  - **Un minuto del motor (`Minuto.cs`):** `010C`, `04`, `05`, `06` y `07` durante 60 segundos. Queda en la lectura en un renglón `# MINUTO:`, y de ahí se vuelve a dibujar. No opina: no hay una fuente que diga cuánto puede moverse cada motor.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
