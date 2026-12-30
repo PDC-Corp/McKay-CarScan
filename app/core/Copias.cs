@@ -392,6 +392,21 @@ namespace McKayCarScan
             if (rv.Auto.Forma.Length > 0) a.Forma = rv.Auto.Forma; if (rv.Auto.AnioImagen > 0) a.AnioFoto = rv.Auto.AnioImagen.ToString(Inv);
         }
 
+        // Al abrir la copia, la app puede saber más que el día que se hizo: el motor, el año o el chasis. Se corrige solo lo que dice el auto, y nada más que si sigue siendo el mismo modelo.
+        // Un C3 quedó copiado como 1.4 porque así se lo eligió, y su computadora dice que es el 1.6. Verdadero: cambió algo
+        public static bool Corregir(AutoCopiado a, Revision rv)
+        {
+            if (a == null || rv == null || a.Prueba || !rv.Auto.Reconocido || rv.Auto.Marca != a.Marca || rv.Auto.Modelo != a.Modelo || !Directory.Exists(a.Carpeta)) return false; bool algo = false;
+            if (rv.Auto.MotorComo.Length > 0 && rv.Auto.Motor.Length > 0 && rv.Auto.Motor != a.Motor) { a.Motor = rv.Auto.Motor; algo = true; }
+            if (rv.Vin.Length == 17 && !rv.VinEscrito && !rv.VinDudoso)
+            {
+                if (a.Chasis.Length == 0) { a.Chasis = rv.Vin.Substring(0, 10); algo = true; }
+                if (a.Anio.Length == 0 && rv.AnioModelo.Length > 0 && rv.Vin.StartsWith(a.Chasis, StringComparison.Ordinal)) { a.Anio = rv.AnioModelo; algo = true; }
+            }
+            if (algo) try { a.Guardar(); EscribirResumen(a); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return algo;
+        }
+
         // Para saber si es el mismo auto sin guardar su chasis: una cuenta con una clave que queda solo en esta compu. Sola no dice nada de nadie
         public static string ArchivoClave = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "huella.key");
         internal static string HuellaDe(string vin)

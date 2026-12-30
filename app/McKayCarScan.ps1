@@ -1603,7 +1603,7 @@ $ui.btnPuLista.Add_Click({
 # --- La Memoria: todo lo que se hizo con cada auto (ver Memoria.cs). Se guarda sola ---------------------------------------
 $MemoriaTraida = Join-Path $Datos 'memoria-traida.txt'; $script:MeHuella = ''; $script:IrAlFinal = $false
 try { [McKayCarScan.Memoria]::Leeme = [IO.File]::ReadAllText((Join-Path $AppDir 'datos\memoria-leeme.txt')) } catch { }
-if (-not $Prueba) { [McKayCarScan.Memoria]::TraerSola($CarpetaPuente, $MemoriaTraida) }      # lo que ya había, una sola vez
+if (-not $Prueba) { $Ses.MemoriaAlDia($CarpetaPuente, $MemoriaTraida) }      # lo que ya había, una sola vez, y los informes de versiones anteriores (ver Ordenar.cs)
 # Lo que cambia cuando cambia algo de la revisión
 function Get-HuellaRevision { $rv = $Ses.Ultima; if (-not $rv) { return '' }; "$($rv.GetHashCode())|$($rv.Kms.Count)|$($rv.Codigos.Count)|$($rv.Modulos.Count)|$($rv.Instantaneos.Count)|$($rv.Hallazgos.Count)|$($rv.Pruebas.Count)|$([bool]$rv.Airbag)|$($rv.KmTablero)|$($rv.Usa)|$($rv.Notas)|$($rv.Patente)|$($rv.Auto.Titulo)|$($rv.Auto.Motor)|$($rv.Vin)|$([bool]$Ses.Completa)|$([bool]$Ses.Escucha)" }
 function Update-Memoria {

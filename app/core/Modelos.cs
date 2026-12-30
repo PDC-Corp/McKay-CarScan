@@ -251,11 +251,13 @@ namespace McKayCarScan
 
         [ThreadStatic] public static bool SinRecientes;     // lo elegido para el auto que está abierto no vale para las lecturas que se miran en segundo plano
         [ThreadStatic] public static bool SinElegidos;      // la autorrevisión no mira lo que eligió la persona
+        [ThreadStatic] static string[] deEsteHilo;          // la Memoria vuelve a abrir lecturas de fondo: de cada una ya se sabe qué auto es
+        public static void ElegirAca(string marca, string modelo, string motor, string forma) { deEsteHilo = string.IsNullOrEmpty(marca) || string.IsNullOrEmpty(modelo) ? null : new[] { marca, modelo, motor ?? "", CarroceriaDe(marca, modelo), forma ?? "" }; }
         static string[] BuscarElegido(string vin, string patente)
         {
             if (SinElegidos) return null;
-            if (ChasisTapado(vin)) return SinRecientes ? null : elegidoDeRegistro;
-            if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return SinRecientes ? null : elegidoSinClave;
+            if (ChasisTapado(vin)) return SinRecientes ? deEsteHilo : elegidoDeRegistro;
+            if (Clave(vin).Length == 0 && Clave(patente).Length == 0) return SinRecientes ? deEsteHilo : elegidoSinClave;
             string kv = Clave(vin), kp = Clave(patente);
             return kv.Length > 0 ? BuscarEn(kv) : BuscarEn("P:" + kp);
         }

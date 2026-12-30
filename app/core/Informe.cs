@@ -586,13 +586,16 @@ namespace McKayCarScan
             }
             return Tarea.Iniciar(delegate(Tarea t)
             {
+                Conectando = true;
                 Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual");
                 Corte.Mirar(delegate { return t.Cancelada; });
                 try { return ConectarCanal(t, modo, destino); }
                 catch (Exception ex) { Corte.Soltar(); Registrador.Nota("NO CONECTÓ: " + ex.Message); CopiarRegistro(); throw; }
+                finally { Conectando = false; }
             });
         }
 
+        volatile bool Conectando;
         Obd ConectarCanal(Tarea t, string modo, string destino)
         {
             ICanal canal;
@@ -667,17 +670,15 @@ namespace McKayCarScan
                         rv.Juntadas = SumarOtras(rv, b, delegate(string s, int p) { t.Avisar(s, p); }); Evaluador.Evaluar(rv);
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) { rv.Fecha = x.Fecha; Evaluador.Evaluar(rv); } }      // es de ese día, no de hoy
-                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(deQuien); if (de != null) rv.MotorProgramado = de.MotorProgramado; } McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; DeQuienEs(rv, deQuien); var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
                     // Una lectura donde después se probó otro idioma, o que siguió con el motor prendido: se ve como quedó
-                    var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayOtroIdioma) try { Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
-                    if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
-                    if (gr != null && gr.Minuto.Length > 0) rv.Minuto = MinutoMotor.De(gr.Minuto);
+                    ComoQuedo(Obd, rv, delegate(string s, int p) { t.Avisar(s, p); });
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
                     // Una copia o una lectura donde se escuchó todo: lo que se dijeron las computadoras también es del informe
-                    if (Escucha == null && gr != null && gr.TieneEscuchaEntera) try { var oi = Obd.Escuchar(rv.Familia, null, null); if (oi.Estado == "ok") Escucha = oi; } catch (Exception) { }
-                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); bool red = McKayCarScan.Obd.PonerRed(rv, Escucha); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha) || red) Evaluador.Evaluar(rv); }
+                    if (Escucha == null) Escucha = OirLoGuardado(Obd, rv);
+                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); if (LoOido(rv, Escucha)) Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) SumarLoDeAntes(rv);
                     Ultima = rv;
                     var cods = new List<string>();
@@ -686,13 +687,34 @@ namespace McKayCarScan
                     Completa = null;
                     if (!Obd.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null, Escucha, Aprendido); CopiarRegistro(); }
                     if (b != null) { UltimoInforme = b.Archivo; return rv; }
-                    if (copia != null) return rv;
+                    if (copia != null) { AutosCopiados.Corregir(deQuien, rv); return rv; }
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
                     return rv;
                 }
             });
+        }
+
+        // Una lectura guardada o una copia se ve como quedó al final: con el otro idioma que se probó, lo del motor prendido y el minuto que se grabó. Lo usa también la Memoria (Ordenar.cs)
+        internal static void ComoQuedo(Obd o, Revision rv, Action<string, int> avisar)
+        {
+            var gr = o.Elm.Canal as CanalRepetido; if (gr == null) return;
+            if (gr.HayOtroIdioma) try { o.ProbarIdioma(rv, avisar); } catch (Exception) { }
+            if (gr.HayMotorPrendido && !rv.EnMarcha) try { o.SumarMotor(rv, avisar); } catch (Exception) { }
+            if (gr.Minuto.Length > 0) rv.Minuto = MinutoMotor.De(gr.Minuto);
+        }
+        // Si se escuchó todo, lo que se dijeron las computadoras. null: no se escuchó
+        internal static EscuchaLeida OirLoGuardado(Obd o, Revision rv)
+        {
+            var gr = o.Elm.Canal as CanalRepetido; if (gr == null || !gr.TieneEscuchaEntera) return null;
+            try { var oi = o.Escuchar(rv.Familia, null, null); return oi.Estado == "ok" ? oi : null; } catch (Exception) { return null; }
+        }
+        // Lo que se sabe del auto copiado y no está en su lectura
+        internal static void DeQuienEs(Revision rv, AutoCopiado a)
+        {
+            if (a == null) return; rv.AnioCopia = a.Anio; rv.CuentaService = a.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(a); if (de != null) rv.MotorProgramado = de.MotorProgramado; }
+            McKayCarScan.Obd.Reconocer(rv); if (a.Usa.Length > 0) rv.Usa = a.Usa;
         }
 
         // Ya se revisó en contacto y ahora el motor está en marcha: se mide lo que falta y se suma a la misma revisión
