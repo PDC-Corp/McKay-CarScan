@@ -188,6 +188,27 @@ namespace McKayCarScan
         readonly DateTime inicio = DateTime.UtcNow;
 
         // Los que se ofrecen en la pantalla de inicio
+        // Qué tiene este auto de prueba: sale de lo mismo que va a contestar, así nunca dice otra cosa que el informe
+        public string QueTiene()
+        {
+            var l = new List<string>(); bool luz = false; double borrado = double.NaN; string familia = ModulosDb.Familia((Nombre ?? "").Replace("VW ", "Volkswagen ").Split(' ')[0]);
+            foreach (var e in Ecus) { foreach (var x in new[] { e.Guardados, e.Pendientes, e.Permanentes }) foreach (var c in x) Copiado(l, c, familia); byte[] d; if (e.Pids.TryGetValue(1, out d) && d.Length > 0 && (d[0] & 0x80) != 0) luz = true; if (double.IsNaN(borrado) && e.Pids.TryGetValue(0x31, out d) && d.Length == 2) borrado = d[0] * 256 + d[1]; }
+            foreach (var m in Modulos) foreach (var c in m.Errores) Copiado(l, c.Split('-')[0], familia);
+            return Lista_(l, luz, borrado < Limites.KmBorrado ? "Le borraron las fallas hace " + borrado.ToString("N0", CultureInfo.GetCultureInfo("es-AR")) + " km" : "");
+        }
+        static void Copiado(List<string> l, string codigo, string familia) { var i = CodigosDb.Buscar(codigo, familia); string x = codigo + (i != null && i.Conocido ? " · " + i.Titulo : ""); if (!l.Exists(delegate(string y) { return y.StartsWith(codigo, StringComparison.Ordinal); })) l.Add(x); }
+        static string Lista_(List<string> l, bool luz, string mas)
+        {
+            int n = l.Count; if (n > 10) { l.RemoveRange(10, n - 10); l.Add("y " + (n - 10) + " más"); }
+            if (n == 0) l.Add("Sin fallas"); else l.Insert(0, n == 1 ? "Tiene 1 falla:" : "Tiene " + n + " fallas:"); if (luz) l.Add("Luz de falla prendida"); if (mas.Length > 0) l.Add(mas); return string.Join("\n", l.ToArray());
+        }
+        // Lo mismo, de uno copiado: las fallas que dieron todas sus computadoras
+        public static string QueTiene(AutoCopiado a)
+        {
+            var l = new List<string>(); foreach (var x in a.Mejores.Values) { if (x.Caso != Caso.Contesto) continue; var k = AutosCopiados.CodigosDe(x); if (k != null) foreach (var c in k) Copiado(l, c, Array.IndexOf(new[] { "7B0:04", "7C0:F1" }, x.Contesta) >= 0 && a.Familia == "fiat" ? "fiat50" : a.Familia); }
+            if (l.Count == 0) return "Sin fallas en lo que contestó"; return Lista_(l, false, "");
+        }
+
         public static readonly string[][] Lista =
         {
             new[] { "sano", "VW Gol Trend 2015 (nafta) · sin fallas" },

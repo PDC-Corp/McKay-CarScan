@@ -294,7 +294,7 @@
     </DataTemplate>
     <!-- Un auto para cargar sin enchufar nada: se toca y listo -->
     <DataTemplate x:Key="TplElegir">
-      <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Etiqueta}" Cursor="Hand" Padding="11,8,11,12" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}">
+      <Button Template="{StaticResource TarjetaTocable}" Tag="{Binding Etiqueta}" Cursor="Hand" Padding="11,8,11,12" Foreground="{{INK}}" AutomationProperties.Name="{Binding Titulo}" ToolTip="{Binding Tiene}" ToolTipService.InitialShowDelay="250" ToolTipService.ShowDuration="30000">
         <StackPanel>
           <Image Source="{Binding Foto}" Stretch="Uniform" Height="104" Margin="6,2,6,6" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock Text="{Binding Titulo}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -2267,8 +2267,8 @@
             </StackPanel>
           </DockPanel>
           <DockPanel DockPanel.Dock="Bottom" Margin="-6,10,0,0"><Button x:Name="btnElegirRegistro" Style="{StaticResource BtnLink}" Content="Abrir una lectura guardada en un archivo" HorizontalAlignment="Left"/></DockPanel>
-          <ScrollViewer x:Name="svElegirAuto" VerticalScrollBarVisibility="Auto" Margin="0,14,-16,0">
-            <StackPanel Margin="0,0,20,0">
+          <ScrollViewer x:Name="svElegirAuto" VerticalScrollBarVisibility="Auto" Margin="-10,14,-16,0">
+            <StackPanel Margin="10,0,20,0">
               <TextBlock Text="Los que copiaste" Style="{StaticResource H2}"/>
               <TextBlock x:Name="txtElegirSinMios" Style="{StaticResource Mute}" FontSize="14.5" TextWrapping="Wrap" Margin="0,5,0,4" Text="Todavía no copiaste ninguno. Con el auto enchufado, tocá «Copiar el auto»."/>
               <ItemsControl x:Name="icElegirMios" ItemTemplate="{StaticResource TplElegir}" Focusable="False" Margin="-9,6,-9,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="196" Aire="6" AireV="6" Maximo="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>

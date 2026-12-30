@@ -340,14 +340,14 @@ function Show-ElegirAuto {
     $mios = @([McKayCarScan.AutosCopiados]::Todos() | Where-Object { $_.ParaUsar } | Sort-Object { $_.Ultima.Fecha } -Descending)
     $ui.icElegirMios.ItemsSource = @(foreach ($a in $mios) {
         $km = Get-KmTexto $a.Ultima.Km
-        [pscustomobject]@{ Etiqueta = "cargar|copia|$($a.Id)"; Foto = [McKayCarScan.Imagenes]::Miniatura([McKayCarScan.Holograma]::De($a)); Titulo = $(if ($a.Nombre) { $a.Nombre } else { $a.Titulo }); Pie = (@($km, $a.Ultima.Fecha.ToString('dd/MM/yyyy')) | Where-Object { $_ }) -join ' · ' }
+        [pscustomobject]@{ Tiene = [McKayCarScan.AutoVirtual]::QueTiene($a); Etiqueta = "cargar|copia|$($a.Id)"; Foto = [McKayCarScan.Imagenes]::Miniatura([McKayCarScan.Holograma]::De($a)); Titulo = $(if ($a.Nombre) { $a.Nombre } else { $a.Titulo }); Pie = (@($km, $a.Ultima.Fecha.ToString('dd/MM/yyyy')) | Where-Object { $_ }) -join ' · ' }
     })
     if (-not $ui.icElegirPrueba.ItemsSource) {
         $ui.icElegirPrueba.ItemsSource = @(foreach ($a in [McKayCarScan.AutoVirtual]::Lista) {
             $t, $que = $a[1] -split ' · ', 2; $t = ($t -replace ' \(.*$', '') -replace '^VW ', 'Volkswagen '; $x = New-Object McKayCarScan.AutoReconocido
             if ($t -match '^(\S+) (.+) (\d{4})$') { $x.Marca = $Matches[1]; $x.Modelo = $Matches[2]; $x.Anio = $Matches[3] }
             $f = ''; foreach ($k in '', 'hatchback', 'sedan') { if (-not $f -or [McKayCarScan.Imagenes]::EsSimbolo($f)) { $x.Carroceria = $k; $f = [McKayCarScan.Imagenes]::De($x, $k) } }      # hay modelos con y sin baúl
-            [pscustomobject]@{ Etiqueta = "cargar|prueba|$($a[0])"; Foto = [McKayCarScan.Imagenes]::Miniatura($f); Titulo = $t; Pie = "$($que.Substring(0, 1).ToUpper())$($que.Substring(1))" }
+            [pscustomobject]@{ Tiene = [McKayCarScan.AutoVirtual]::Crear($a[0]).QueTiene(); Etiqueta = "cargar|prueba|$($a[0])"; Foto = [McKayCarScan.Imagenes]::Miniatura($f); Titulo = $t; Pie = "$($que.Substring(0, 1).ToUpper())$($que.Substring(1))" }
         })
     }
     Set-Ver $ui.txtElegirSinMios (-not $mios.Count); $ui.svElegirAuto.ScrollToTop(); $ui.bxElegirAuto.Visibility = 'Visible'
@@ -374,7 +374,6 @@ function Update-EstadoAuto {
         }
         $ui.btnEstadoAuto.ToolTip = if ($o.EsVirtual) { 'No hay un auto enchufado' } else { "Conectado por $($o.Elm.Canal.Descripcion)" }
         $ui.txtConTitulo.Text = if ($o.EsCopia) { 'Auto virtual' } elseif ($o.EsRegistro) { 'Lectura abierta' } else { 'Conectado con el auto' }
-        $ui.bxModoPrueba.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConVirtual.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConAviso.Text = $o.AvisoAdaptador
         $ui.txtConAviso.Visibility = if ($o.AvisoAdaptador) { 'Visible' } else { 'Collapsed' }
@@ -403,7 +402,6 @@ function Update-EstadoAuto {
         $ui.txtAdaptador.Text = 'Adaptador: no hay ninguno conectado.'
         $ui.bxConectado.Visibility = 'Collapsed'
         $ui.btnDesconectar.Visibility = 'Collapsed'
-        $rvP = $script:Revision; $ui.bxModoPrueba.Visibility = if ($rvP -and $rvP.EsVirtual) { 'Visible' } else { 'Collapsed' }      # los datos siguen a la vista
     }
     # Arriba del menú, la foto del auto que se está mirando
     $foto = if ($o -and $o.Conectado -and $script:Revision) { [McKayCarScan.Imagenes]::Miniatura((Get-Forma $script:Revision)) } else { $null }
@@ -433,6 +431,10 @@ $PaginasTira = 'navInicio', 'navRevisar', 'navErrores', 'navOir', 'navVivo'     
 function Test-FaltaAirbag($rv) { [bool]($rv -and -not $rv.Airbag -and -not $rv.AirbagNoLlega -and -not $rv.ModulosFallo -and $Ses.Obd -and -not $Ses.Obd.EsRegistro -and $rv.Modulos.Count -and $Ses.Obd.PuedeAirbag($rv)) }
 function Update-Tira {
     $o = $Ses.Obd; $con = [bool]($o -and $o.Conectado); $rv = if ($con) { $script:Revision } else { $null }
+    # En Inicio, sin auto, lo de enchufar lo dice el texto del medio: a la izquierda y arriba no se repite
+    $solo = -not $con -and -not $script:Tarea -and $ui.navInicio.IsChecked; foreach ($x in 'elAutoPunto', 'txtAutoSub') { Set-Ver $ui[$x] (-not $solo) }
+    # Sin auto conectado, el cartel de auto virtual va solo donde se siguen viendo sus datos
+    Set-Ver $ui.bxModoPrueba ([bool]$(if ($con) { $o.EsVirtual } else { $script:Revision -and $script:Revision.EsVirtual -and -not $ui.navInicio.IsChecked -and @($PaginasTira | Where-Object { $ui[$_].IsChecked }).Count }))
     $ver = -not ($con -and $o.EsRegistro) -and @($PaginasTira | Where-Object { $ui[$_].IsChecked }).Count
     $ui.bxTira.Visibility = if ($ver) { 'Visible' } else { 'Collapsed' }
     if (-not $ver) { return }
@@ -451,7 +453,8 @@ function Update-Tira {
         elseif ($sinContacto) { 'Poné el contacto: sigo sola.', 'Cortar', 'cortar' }
         elseif ($script:Tarea -and $con) { 'Leyendo el auto: no apagues el contacto.', $(if ($corta -and -not $script:Tarea.SoloPaso) { 'Cortar' } else { '' }), 'cortar' }
         elseif ($script:Tarea) { 'Buscando el auto...', $(if ($corta) { 'Cortar' } else { '' }), 'cortar' }
-        elseif (-not $con) { 'Poné el contacto, sin arrancar.', $(if ($ui.navInicio.IsChecked) { '' } else { 'Revisar el auto' }), 'conectar' }
+        elseif ($solo) { '', '', '' }
+        elseif (-not $con) { 'Poné el contacto, sin arrancar.', 'Revisar el auto', 'conectar' }
         elseif ($apagar) { 'Falta: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'apagado' }
         elseif ($toca -eq 0) { 'Falta leer el auto.', 'Revisar', 'revisar' }
         elseif ($toca -eq 1 -and $sinAirbag) { 'Falta el airbag: se lee antes de arrancar.', 'Leer el airbag', 'airbag' }
