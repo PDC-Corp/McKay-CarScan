@@ -41,6 +41,7 @@ namespace McKayCarScan
                 rv.MotorPropio = De(rv, antes, antes.MotorPropio); rv.FaltaMotorPropio = false; algo = true; if (antes.CajaManual) rv.CajaManual = true;
                 foreach (var c in antes.Codigos) if (c.Tipo == CodigoLeido.DeLaMarca && !rv.Codigos.Exists(delegate(CodigoLeido x) { return x.Codigo == c.Codigo; })) rv.Codigos.Add(c);
             }
+            if (rv.MotorProgramado == DateTime.MinValue && antes.MotorProgramado != DateTime.MinValue) { rv.MotorProgramado = antes.MotorProgramado; algo = true; }
             if (rv.ArranquesComo != "leido" && antes.ArranquesComo == "leido") { rv.Arranques = antes.Arranques; rv.ArranquesComo = "leido"; rv.ArranquesDe = antes.ArranquesDe; algo = true; }
             if (rv.Vin.Length != 17 && antes.Vin.Length == 17 && !antes.VinDudoso) { rv.Vin = antes.Vin; rv.VinEscrito = antes.VinEscrito; rv.VinDe = antes.VinDe; rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); algo = true; }
             // Los km de otro día son otros: solo los del mismo

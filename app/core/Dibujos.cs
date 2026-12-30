@@ -402,6 +402,35 @@ namespace McKayCarScan
 
         // ---------------------------------------------------------------- Km por computadora ----
         // Una barra por lugar y una línea donde está el tablero: de un vistazo se ve cuál se sale
+        // Toda la vida del auto en una línea: de cero a los km de hoy, con la marca donde se borraron las fallas y el tramo con la luz prendida. null: el auto no guarda ninguno de los dos datos
+        public static FrameworkElement LineaKm(Revision rv)
+        {
+            double hoy = rv.Km == null ? double.NaN : rv.Km.Referencia, borrado = Reporte.BorradoEn(rv), luz = Reporte.LuzDesde(rv); if (double.IsNaN(borrado) && double.IsNaN(luz)) return null;
+            var ci = CultureInfo.GetCultureInfo("es-AR"); var sp = new StackPanel(); var g = new Grid { Height = 22 }; sp.Children.Add(g);
+            Func<double, double, UIElement, Grid> poner = delegate(double de, double a, UIElement x)
+            {
+                var c = new Grid(); foreach (double w in new[] { de, a - de, 1 - a }) c.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, w), GridUnitType.Star) }); Grid.SetColumn(x, 1); c.Children.Add(x); g.Children.Add(c); return c;
+            };
+            g.Children.Add(new Border { Height = 7, CornerRadius = new CornerRadius(3.5), VerticalAlignment = VerticalAlignment.Center, Background = Paleta.P(Paleta.Linea, 0.55) });
+            if (!double.IsNaN(luz)) poner(Math.Min(luz / hoy, 0.985), 1, new Border { Height = 7, MinWidth = 7, CornerRadius = new CornerRadius(3.5), VerticalAlignment = VerticalAlignment.Center, Background = Paleta.P(Paleta.Rojo) });
+            bool cerca = rv.BorradoHace.Length > 0; if (!double.IsNaN(borrado)) poner(0, Math.Max(0.006, Math.Min(0.994, borrado / hoy)), new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Right, Background = Paleta.P(cerca ? Paleta.Ambar : Paleta.Texto), CornerRadius = new CornerRadius(1.5) });
+            var pie = new DockPanel { Margin = new Thickness(0, 3, 0, 0) }; var der = T(hoy.ToString("N0", ci) + " km, hoy", 13.5, Paleta.Texto2, false); DockPanel.SetDock(der, Dock.Right); pie.Children.Add(der); pie.Children.Add(T("0 km", 13.5, Paleta.Suave, false)); sp.Children.Add(pie);
+            if (!double.IsNaN(luz)) sp.Children.Add(Clave(Paleta.Rojo, "Con la luz de falla prendida desde cerca de los " + luz.ToString("N0", ci) + " km"));
+            return sp;
+        }
+        static UIElement Clave(string color, string texto)
+        {
+            var d = new DockPanel { Margin = new Thickness(0, 5, 0, 0) }; d.Children.Add(new Border { Width = 14, Height = 5, CornerRadius = new CornerRadius(2.5), Background = Paleta.P(color), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 9, 0) }); var t = T(texto, 14, Paleta.Texto2, false); t.TextWrapping = TextWrapping.Wrap; d.Children.Add(t); return d;
+        }
+
+        // Lo que midió el auto adentro de su propio límite: la raya blanca es lo que dio, y la barra entera, hasta dónde lo deja llegar el auto
+        public static FrameworkElement EnSuLimite(double parte, bool pasa)
+        {
+            if (double.IsNaN(parte)) return null; double p = Math.Max(0.008, Math.Min(0.992, parte)); var g = new Grid { Height = 14 }; g.Children.Add(new Border { Height = 6, CornerRadius = new CornerRadius(3), VerticalAlignment = VerticalAlignment.Center, Background = Paleta.P(Paleta.Raya) });
+            var c = new Grid(); c.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(p, GridUnitType.Star) }); c.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - p, GridUnitType.Star) });
+            c.Children.Add(new Border { Height = 6, CornerRadius = new CornerRadius(3), VerticalAlignment = VerticalAlignment.Center, Background = Paleta.P(pasa ? Paleta.Linea : Paleta.Ambar, 0.6) }); c.Children.Add(new Border { Width = 3, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Right, Background = Paleta.P(pasa ? Paleta.Texto : Paleta.Ambar) }); g.Children.Add(c); return g;
+        }
+
         public static FrameworkElement BarrasKm(Revision rv)
         {
             var ci = CultureInfo.GetCultureInfo("es-AR");

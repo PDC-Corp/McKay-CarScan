@@ -134,6 +134,7 @@ namespace McKayCarScan
         public string ResultadoTexto = "";
         public List<string> NoSoportado = new List<string>();
         public List<Prueba06> Modo06 = new List<Prueba06>();
+        public DateTime MotorProgramado = DateTime.MinValue;      // cuándo le cargaron el programa por última vez, según la computadora del motor. MinValue: no lo dijo
         public bool EsVirtual;
         public List<string> FaltaLeer = new List<string>();   // lo que no se pudo saber de los errores: con algo acá nunca da verde
         public bool RegistroIncompleto;
@@ -948,7 +949,7 @@ namespace McKayCarScan
             if (probadas > 0) { if (!lector.Salir()) return 0; bool sabe; if (SeMueve(out sabe) || !sabe) return 0; }
             if (!EstaApagado()) { rv.FaltaMotorPropio = rep == null; return 0; }
             lector.MotorApagado = true; var m = lector.LeerMotorPropio(d); if (m == null) return 1;
-            rv.MotorPropio = m; rv.CajaManual = m.CajaManual; SumarPropias(rv, m, rv.Familia);
+            rv.MotorProgramado = m.Programada; rv.MotorPropio = m; rv.CajaManual = m.CajaManual; SumarPropias(rv, m, rv.Familia);
             if (m.Arranques > 0 && m.Arranques < 65535 && rv.ArranquesComo != "leido") { rv.Arranques = m.Arranques; rv.ArranquesComo = "leido"; rv.ArranquesDe = "psa"; }
             return 1;
         }
@@ -1049,8 +1050,9 @@ namespace McKayCarScan
                 if (sola && rv.Familia == "fiat" && (reg == null || reg.Tiene("1800FF00")))
                 {
                     var l = lector.FallasPropias(EcuMotor, "1800FF00");
-                    if (l != null) { rv.MotorPropio = new ModuloLeido { Tipo = "motor", Ecu = EcuMotor, Estado = "ok", Kwp = true, Errores = l }; if (reg == null || reg.Tiene("1A99")) rv.MotorPropio.Programada = lector.FechaPropia(EcuMotor); SumarPropias(rv, rv.MotorPropio, "fiat"); }
+                    if (l != null) { rv.MotorPropio = new ModuloLeido { Tipo = "motor", Ecu = EcuMotor, Estado = "ok", Kwp = true, Errores = l }; SumarPropias(rv, rv.MotorPropio, "fiat"); }
                 }
+                if (rv.Familia == "fiat" && (reg == null || reg.Tiene("1A99"))) rv.MotorProgramado = lector.FechaPropia(EcuMotor);
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
             }
             finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarle por los km, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }

@@ -383,6 +383,7 @@ namespace McKayCarScan
             var nivel = McKayCarScan.Piezas.Niveles(rv); var j = Fallas(rv, nivel); var lugares = new List<string>(); var hoja = Medir(rv);
             sb.Append("<div class=\"dos\"><div><h2>Kilómetros</h2><div>").Append(E(rv.Km.Titulo)).Append(rv.Km.Titulo.EndsWith("?", StringComparison.Ordinal) ? " " : ". ").Append(E(Oraciones(rv.Km.Detalle, 430))).Append("</div>");
             for (int i = 0; i < rv.Km.Avisos.Count && i < 2; i++) if (!rv.Km.Detalle.Contains(rv.Km.Avisos[i])) sb.Append("<div style=\"margin-top:3px\">• ").Append(E(Corta(rv.Km.Avisos[i], 190))).Append("</div>");
+            string bo = Reporte.BorradoFrase(rv); if (!double.IsNaN(Reporte.BorradoEn(rv))) sb.Append("<div style=\"margin-top:3px\">• ").Append(E(bo)).Append("</div>");
             var tabla = new StringBuilder();
             if (rv.KmTablero.Length > 0) { double an = Kilometros.Anotados(rv.KmTablero); Fila(tabla, "Tablero (anotado)", double.IsNaN(an) ? rv.KmTablero : an.ToString("N0", ci) + " km"); }
             if (rv.ArranquesComo == "leido") Fila(tabla, "Arranques del motor", rv.Arranques.ToString("N0", ci) + (double.IsNaN(rv.JuicioArranques.KmPor) ? "" : " (" + rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", ci) + " km cada uno)"));
@@ -427,8 +428,8 @@ namespace McKayCarScan
             sb.Append("<div class=\"una otra\"><div class=\"marca\"><b>El detalle</b><span>").Append(E(Titulo(rv) + (rv.Patente.Length > 0 ? " · " + rv.Patente : "") + " · " + rv.Fecha.ToString("dd/MM/yyyy HH:mm"))).Append("</span></div>").Append(primero);
             var l = Reporte.Computadoras(rv); string so = Reporte.SobreLasQueNo(rv, l); int medio = (l.Count + 1) / 2;
             sb.Append("<h2>Computadoras</h2><div class=\"dd\"><div>"); for (int i = 0; i < l.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, l[i]); } sb.Append("</div></div>"); if (so.Length > 0) sb.Append("<div class=\"nt\">").Append(E(so)).Append("</div>");
-            var h = Reporte.Historia(rv); sb.Append("<h2>Historia del motor</h2><div class=\"dd\"><div>"); Grupo(sb, h[0]); Grupo(sb, h[2]); sb.Append("</div><div>"); Grupo(sb, h[1]); Grupo(sb, h[3]); sb.Append("</div></div>");
-            var m = Reporte.Motor(rv); medio = (m.Count + 1) / 2;
+            var h = Reporte.Historia(rv); sb.Append("<h2>Historia del motor</h2><div class=\"dd\"><div>"); Grupo(sb, h[0]); Grupo(sb, h[2]); sb.Append("</div><div>"); Grupo(sb, h[1]); Grupo(sb, h[3]); if (h.Count > 4) Grupo(sb, h[4]); sb.Append("</div></div>");
+            var m = Reporte.Motor(rv); m.AddRange(Reporte.Sonda(rv)); medio = (m.Count + 1) / 2;
             if (m.Count > 0) { sb.Append("<h2>El motor al medirlo</h2><div class=\"dd\"><div>"); for (int i = 0; i < m.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, m[i]); } sb.Append("</div></div>"); string f = Reporte.FaltaMedir(rv); if (f.Length > 0) sb.Append("<div class=\"nt\">").Append(f == "frio" ? "El motor estaba frío: así no se puede juzgar la mezcla." : "Se leyó con el motor apagado: la mezcla y la carga no se midieron.").Append("</div>"); }
             var no = rv.Lectura.Pasos.FindAll(delegate(PasoLectura p) { return p.Estado == "noinforma" || p.Estado == "fallo"; });
             if (rv.Lectura.Terminada && no.Count > 0 && primero.Length < 500) {      // si arriba ya va qué preguntar, no entra; lo que faltó está en la primera hoja
@@ -665,7 +666,7 @@ namespace McKayCarScan
                         rv.Juntadas = SumarOtras(rv, b, delegate(string s, int p) { t.Avisar(s, p); }); Evaluador.Evaluar(rv);
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) { rv.Fecha = x.Fecha; Evaluador.Evaluar(rv); } }      // es de ese día, no de hoy
-                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(deQuien); if (de != null) rv.MotorProgramado = de.MotorProgramado; } McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
                     // Una lectura que después siguió con el motor prendido: se ve como quedó
                     var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }

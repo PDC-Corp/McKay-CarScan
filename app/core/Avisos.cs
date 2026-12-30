@@ -119,11 +119,11 @@ namespace McKayCarScan
                 porChasis.Add(c.Grupo);
                 r.Add(Nuevo(c, Junta(si), "El chasis de este auto está entre los números del aviso. No todos los de ahí tienen la falla: confirmalo.", si.Count == 0 ? 0 : 1));
             }
-            // Sin números de chasis para comparar: alcanza con el modelo y los años, y se dice
+            // Sin números de chasis para comparar: alcanza con el modelo y los años, y se dice. Del mismo llamado puede haber dos avisos: se muestra uno, el oficial
+            var deModelo = campanas.FindAll(delegate(Campana c) { return !porChasis.Contains(c.Grupo) && !(c.Rangos.Count > 0 && sirve) && rv.Auto.Reconocido && EsDe(c, rv.Auto) && (anio == 0 || (anio >= c.Desde && anio <= c.Hasta)); });
             foreach (var c in campanas)
             {
-                if (porChasis.Contains(c.Grupo) || (c.Rangos.Count > 0 && sirve) || !rv.Auto.Reconocido || !EsDe(c, rv.Auto)) continue;
-                if (anio > 0 && (anio < c.Desde || anio > c.Hasta)) continue;
+                if (!deModelo.Contains(c) || (!c.Oficial && deModelo.Exists(delegate(Campana o) { return o != c && o.Grupo == c.Grupo && o.Oficial && o.SoloSi == c.SoloSi; }))) continue;
                 var si = new List<string>();
                 if (NoEsSeguro(rv.Auto)) si.Add("el modelo es " + rv.Auto.Modelo);
                 if (anio == 0) si.Add("es de " + c.Anios);
@@ -139,6 +139,13 @@ namespace McKayCarScan
             string quien = c.Oficial ? "Aviso oficial" : "Aviso de la marca, copiado por la prensa";
             return new AvisoModelo { Tipo = "campana", Id = c.Id, Titulo = c.Corta, Texto = c.Falla, Condicion = condicion, Porque = porque, Orden = orden,
                 Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = c.Consulta.Length > 0 ? "Consultar en " + c.Marca : "", Ir2 = c.Consulta };
+        }
+
+        // El renglón de arriba de todo. Es del modelo y no de este auto: por eso no lleva color. "": la marca no llamó a revisar nada
+        public static string Llamado(List<AvisoModelo> l)
+        {
+            if (l.Count == 0) return ""; var n = new List<string>(); foreach (var x in l) { string t = char.ToLower(x.Titulo[0]) + x.Titulo.Substring(1); if (!n.Contains(t)) n.Add(t); }
+            return "La marca llamó a revisar este modelo: " + (n.Count > 2 ? n[0] + ", " + n[1] + " y " + (n.Count - 2) + " más" : string.Join(" y ", n.ToArray())) + ". Preguntá si ya se lo hicieron.";
         }
 
         // La mala fama del modelo. Si el motor leído o elegido no es el que falla, no se avisa. Si no se sabe, se dice «solo si»
