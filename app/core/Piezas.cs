@@ -69,6 +69,7 @@ namespace McKayCarScan
         public static string[] DeCodigo(string codigo, string familia)
         {
             string[] r;
+            if (CodigosDb.PropioDelIdioma(codigo, familia)) return tabla.TryGetValue(familia + "|" + codigo, out r) ? r : null;
             if (tabla.TryGetValue(codigo, out r)) return r;
             if (!string.IsNullOrEmpty(familia) && !CodigosDb.EsDeLaNorma(codigo) && tabla.TryGetValue(familia + "|" + codigo, out r)) return r;
             return null;

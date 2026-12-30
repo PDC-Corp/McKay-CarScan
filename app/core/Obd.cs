@@ -934,7 +934,7 @@ namespace McKayCarScan
                     if (m.Errores.Count > 0) lector.Detallar(m.Errores, d.Contesta, rv.Familia);
                     if (rv.Familia == "psa" && !m.Contesto && !m.Fallo && !LectorModulos.EsKwp(d.Pide)) m.Detalle = ModulosDb.NoLlega;
                     if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
-                    foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
+                    foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, m.Idioma.Length > 0 ? m.Idioma : rv.Familia);
                     rv.Modulos.Add(m);
                     if (m.Contesto && !m.Kwp) foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
                     if (m.Contesto && tipo == "tablero" && rv.Familia == "renault" && Array.IndexOf(CambiosDeKm.Modelos, rv.Auto.Modelo) >= 0) LeerCambiosKm(rv, lector, d);
@@ -1239,7 +1239,7 @@ namespace McKayCarScan
             {
                 var m = lector.Leer(d, true);
                 if (lector.AdaptadorNoPuede) throw new Exception("Este adaptador no puede preguntarle al airbag: le faltan comandos (pasa con los clones baratos).");
-                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, familia);
+                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, m.Idioma.Length > 0 ? m.Idioma : familia);
                 return m;
             }
             finally { lector.Salir(); }      // si no se pudo dejar como estaba, queda anotado y lo próximo que se pida lo arregla primero

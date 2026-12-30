@@ -1,4 +1,4 @@
-# McKay CarScan - qué pieza y qué parte nombra cada código. Armado con herramientas/piezas/armar_piezas.py (no editar a mano).
+﻿# McKay CarScan - qué pieza y qué parte nombra cada código. Armado con herramientas/piezas/armar_piezas.py (no editar a mano).
 # Solo están los códigos cuyo título nombra la pieza. «marca|código»: propios de una marca. «*»: el sistema entero.
 # codigo	pieza	parte
 B0001	airbag	todo
@@ -4452,3 +4452,7 @@ fiat50|B1027	puerta	cerradura
 fiat50|B1029	puerta	cerradura
 fiat50|B102A	puerta	cerradura
 fiat50|B102C	puerta	cerradura
+gmlan|C0035	freno	todo
+gmlan|C0040	freno	todo
+gmlan|C0045	freno	todo
+gmlan|C0050	freno	todo

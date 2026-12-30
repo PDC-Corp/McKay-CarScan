@@ -1,0 +1,7 @@
+﻿# McKay CarScan - códigos de chasis y carrocería que en Chevrolet, leídos en su idioma (ver idiomas.tsv), quieren decir otra cosa que en la norma de ahora.
+# Solo los que dicen dos boletines distintos de la propia General Motors (static.nhtsa.gov/odi/tsbs). Los demás se muestran sin explicación: con la lista de la norma se nombraría otra rueda.
+# familia	codigo	titulo	gravedad	certeza	confirmado	boletines
+gmlan	C0035	Sensor de velocidad de la rueda delantera izquierda	atencion	probable	marca	10038468 10165139
+gmlan	C0040	Sensor de velocidad de la rueda delantera derecha	atencion	probable	marca	10038468 10165139
+gmlan	C0045	Sensor de velocidad de la rueda trasera izquierda	atencion	probable	marca	10038468 10165139 10137396
+gmlan	C0050	Sensor de velocidad de la rueda trasera derecha	atencion	probable	marca	10038468 10137396

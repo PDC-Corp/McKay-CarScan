@@ -80,7 +80,7 @@ namespace McKayCarScan
             if (!i.Conocido)
             {
                 f.Id = "desconocido:" + codigo; f.Certeza = "sindato";
-                f.Porque = "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
+                f.Porque = CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
                 return f;
             }
             if (i.Familia == "fiat50")

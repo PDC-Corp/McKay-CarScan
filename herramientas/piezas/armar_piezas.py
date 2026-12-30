@@ -144,7 +144,7 @@ def buscar(cod,tit):
         l=re.findall(r'(?<![a-z])([a-g])(?:/([a-g]))?(?![a-z])',t); l={y for x in l for y in x if y}-({'a'} if len(l)>1 and False else set())
         return ('admision','mariposa') if l and l<=set('ab') else ('pedal','todo') if l and l<=set('de') else ('','')
     return p,q
-MARCA=[p for p in (l.rstrip('\n').split('\t') for l in open(os.path.join(D,'codigos-marca.tsv'),encoding='utf-8-sig') if l[0]!='#') if p[1] not in ('P3175','P3182','P1CEA','P1CEB','P1958','P1613')]
+MARCA=[p for p in (l.rstrip('\n').split('\t') for f in ('codigos-marca.tsv','codigos-gmlan.tsv') for l in open(os.path.join(D,f),encoding='utf-8-sig') if l[0]!='#') if p[1] not in ('P3175','P3182','P1CEA','P1CEB','P1958','P1613')]
 # Las luces y la carrocería, código por código: son pocos y el título ya dice qué luz es. «+»: nombra dos a la vez
 LUCES={k:v.split() for l,v in {
  'B0228 fiat50|B100D':'antiniebla todo','B0231 fiat50|B1009 fiat50|B100A':'optica posicion','B0810 B0811 fiat50|B101C':'optica baja','B0820 B0821 fiat50|B100F fca|B1632 fca|B1636 vw|C1283':'optica alta',

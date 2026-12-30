@@ -292,7 +292,7 @@ namespace McKayCarScan
                         if (n > 1) { if (!lector.Salir()) break; if (!EstaApagado()) { rv.IdiomaNota = SigueEnMarcha; break; } }
                         lector.MotorApagado = lector.Permiso = true; var x = lector.Leer(d, true); if (lector.AdaptadorNoPuede) { rv.IdiomaNota = "Este adaptador no puede hablar ese idioma."; break; }
                         if (!x.Contesto) { calladas++; continue; }
-                        contestaron++; foreach (var e in x.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
+                        contestaron++; foreach (var e in x.Errores) e.Info = CodigosDb.Buscar(e.Codigo, x.Idioma);
                         if (ya != null) rv.Modulos.Remove(ya); rv.Modulos.Add(x);
                         if (!double.IsNaN(lector.KmCanal) && !HayKmDelTablero(rv)) rv.Kms.Add(new KmLeido { Lugar = "tablero", Ecu = d.Contesta, Km = lector.KmCanal, Dijo = lector.KmCanal, Certeza = "dudoso", Ficha = d.Id, Nota = "Lo da de a 10 km, y falta confirmarlo con otro auto" });
                         lector.KmCanal = double.NaN;

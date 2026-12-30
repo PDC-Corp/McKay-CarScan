@@ -73,7 +73,7 @@ namespace McKayCarScan
                     var p = l.Split('\t'); InfoCodigo i;
                     if (p.Length > 1 && !p[0].StartsWith("#", StringComparison.Ordinal) && tabla.TryGetValue(p[0], out i)) i.Frase = p[1];
                 }
-            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv"));
+            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarMarcas(Path.Combine(carpeta, "codigos-gmlan.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv"));
         }
 
         // Los de la carrocería de los Fiat que se lee por la red de 50 (Palio, Siena): son otros que los de los Fiat nuevos, y van con su propia familia
@@ -104,10 +104,19 @@ namespace McKayCarScan
         public static InfoCodigo Buscar(string codigo, string familia)
         {
             InfoCodigo i;
+            if (PropioDelIdioma(codigo, familia))
+            {
+                if (marcas.TryGetValue(familia + "|" + codigo, out i) || (familia == "gmlan" && marcas.TryGetValue("gm|" + codigo, out i))) return i;
+                i = SinExplicacion(codigo); i.Familia = familia; return i;
+            }
+            if (familia == "gmlan") familia = "gm";
             if (!string.IsNullOrEmpty(familia) && !tabla.ContainsKey(codigo) && marcas.TryGetValue(familia + "|" + codigo, out i)) return i;
             return Buscar(codigo);
         }
 
+        // Una falla de chasis o de carrocería leída en el idioma de la marca: el número puede querer decir otra cosa que en la norma. En Chevrolet, C0040 es el sensor de una rueda, y en la norma, el pedal
+        // de freno. Si la marca no lo dice, va sin explicación. familia es el idioma (gmlan, kwpcan, lineak, tp20). Los del motor (P) y los de la red (U) son los de siempre
+        public static bool PropioDelIdioma(string codigo, string familia) { return (familia == "gmlan" || familia == "kwpcan" || familia == "lineak" || familia == "tp20") && codigo.Length > 0 && codigo[0] != 'P' && codigo[0] != 'U'; }
         public static bool EsDeLaNorma(string codigo) { return tabla.ContainsKey(codigo); }
         public static IEnumerable<InfoCodigo> DeMarcas { get { return marcas.Values; } }
 
@@ -121,10 +130,14 @@ namespace McKayCarScan
         public static InfoCodigo Buscar(string codigo)
         {
             InfoCodigo i;
-            if (tabla.TryGetValue(codigo, out i)) return i;
+            return tabla.TryGetValue(codigo, out i) ? i : SinExplicacion(codigo);
+        }
+        static InfoCodigo SinExplicacion(string codigo)
+        {
             var n = new InfoCodigo { Codigo = codigo, Conocido = false };
             char t = codigo.Length > 0 ? codigo[0] : 'P';
             char d1 = codigo.Length > 1 ? codigo[1] : '0';
+            if (char.IsDigit(t)) { n.Titulo = "Código propio de Volkswagen"; n.QueEs = "No tenemos la explicación y preferimos no inventarla. Es un número propio de la marca: un mecánico con el escáner de Volkswagen puede decir qué es."; n.Gravedad = "atencion"; return n; }
             bool fabricante = d1 == '1' || (d1 == '2' && t != 'P') || (t == 'P' && d1 == '3' && codigo.Length > 2 && codigo[2] <= '3');
             string sistema = t == 'P' ? "motor o caja" : t == 'C' ? "chasis (frenos, ABS, dirección o suspensión)" : t == 'B' ? "carrocería (airbag, cierre, luces, confort)" : "red de comunicación entre módulos";
             n.Titulo = fabricante
