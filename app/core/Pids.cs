@@ -67,7 +67,7 @@ namespace McKayCarScan
             D(0x2D, "Error de la EGR", "%", 1, d => (d[0] - 128) * 100.0 / 128, "Escape", 0, -100, 100);
             D(0x2F, "Nivel de combustible", "%", 1, d => d[0] * 100.0 / 255, "Combustible", 0, 0, 100);
             D(0x30, "Arranques en caliente desde el último borrado", "", 1, d => d[0], "Contadores", 0, 0, 255);
-            D(0x31, "Km desde el último borrado de errores", "km", 2, d => AB(d), "Contadores", 0, 0, 65535);
+            D(0x31, "Km desde el último borrado de fallas", "km", 2, d => AB(d), "Contadores", 0, 0, 65535);
             D(0x33, "Presión atmosférica", "kPa", 1, d => d[0], "Aire", 0, 0, 120);
             D(0x3C, "Temperatura del catalizador (banco 1)", "°C", 2, d => AB(d) / 10.0 - 40, "Escape", 0, 0, 1000);
             D(0x42, "Tensión de la computadora (batería)", "V", 2, d => AB(d) / 1000.0, "Eléctrico", 1, 8, 16);
@@ -77,7 +77,7 @@ namespace McKayCarScan
             D(0x46, "Temperatura ambiente", "°C", 1, d => d[0] - 40, "Aire", 0, -20, 60);
             D(0x49, "Posición del acelerador", "%", 1, d => d[0] * 100.0 / 255, "Motor", 0, 0, 100);
             D(0x4D, "Minutos con la luz de falla prendida", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
-            D(0x4E, "Minutos desde el último borrado de errores", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
+            D(0x4E, "Minutos desde el último borrado de fallas", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
             D(0x5C, "Temperatura del aceite", "°C", 1, d => d[0] - 40, "Motor", 0, -40, 160);
             D(0x5E, "Consumo de combustible", "L/h", 2, d => AB(d) / 20.0, "Combustible", 1, 0, 50);
             D(0x62, "Torque real", "%", 1, d => d[0] - 125, "Motor", 0, -125, 130);

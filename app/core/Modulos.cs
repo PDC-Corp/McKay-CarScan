@@ -391,8 +391,8 @@ namespace McKayCarScan
             r.Kwp = true; r.Estado = "nosesabe"; bool igual, negada, mal;
             DateTime f; var x = Dato("1A99", d.Contesta, out igual); if (igual && FechaBcd(x, out f)) r.Nota = "Programada el " + f.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             var l = LeerErrores(d.Contesta, "1800FF00", out negada, out mal);
-            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
-            else { r.Fallo = mal && !negada; r.Detalle = r.Fallo ? "Contesta, pero los errores no llegaron bien." : "Contesta, pero la app todavía no sabe leerle los errores."; }
+            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; }
+            else { r.Fallo = mal && !negada; r.Detalle = r.Fallo ? "Contesta, pero las fallas no llegaron bien." : "Contesta, pero la app todavía no sabe leerle las fallas."; }
             return r;
         }
         // 20 16 04 05: 5 de abril de 2016
@@ -642,13 +642,13 @@ namespace McKayCarScan
                 bool negada, m2;
                 var l = LeerErrores(d.Contesta, out negada, out m2);
                 mal |= m2;
-                if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; return r; }
+                if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return r; }
                 // «No entiendo» a la forma nueva: puede que hable solo la de la marca. Pasó con el motor de un C3
-                if (negada) { if (EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r; r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle los errores."; return r; }
+                if (negada) { if (EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r; r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle las fallas."; return r; }
             }
             if (!hablo && EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r;
             if (!errores) r.Estado = hablo ? "nosesabe" : "nocontesta";
-            else if (hablo || mal) { r.Estado = "nosesabe"; r.Fallo = true; r.Detalle = hablo ? "Contesta, pero los errores no llegaron bien." : "No se entendió lo que contestó."; }
+            else if (hablo || mal) { r.Estado = "nosesabe"; r.Fallo = true; r.Detalle = hablo ? "Contesta, pero las fallas no llegaron bien." : "No se entendió lo que contestó."; }
             else { r.Estado = "nocontesta"; r.Detalle = r.FaltoSaludo ? "No contestó. " + ApagarElMotor : "No contesta: puede que este auto no la tenga o que hable de otra forma."; }
             return r;
         }
@@ -670,8 +670,8 @@ namespace McKayCarScan
             Identificar(d, r, d80);
             r.Kwp = true; r.Estado = "nosesabe"; if (!errores) return true;
             var l = LeerErrores(d.Contesta, "17FF00", out negada, out mal);
-            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin errores" : l.Count == 1 ? "1 error" : l.Count + " errores"; }
-            else { r.Fallo = !negada; r.Detalle = negada ? "Contesta, pero la app todavía no sabe leerle los errores." : "Contesta, pero los errores no llegaron bien."; }
+            if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; }
+            else { r.Fallo = !negada; r.Detalle = negada ? "Contesta, pero la app todavía no sabe leerle las fallas." : "Contesta, pero las fallas no llegaron bien."; }
             return true;
         }
 

@@ -147,7 +147,7 @@ namespace McKayCarScan
             string imposible = "";
             if (!double.IsNaN(r))
             {
-                if (rv.KmDesdeBorrado > r + Margen(r) && rv.KmDesdeBorrado < 65535) imposible = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de errores: son más km que los que tiene el auto.";
+                if (rv.KmDesdeBorrado > r + Margen(r) && rv.KmDesdeBorrado < 65535) imposible = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de fallas: son más km que los que tiene el auto.";
                 else if (rv.KmConLuz > r + Margen(r) && rv.KmConLuz < 65535) imposible = "El motor dice que anduvo " + N(rv.KmConLuz) + " con la luz de falla prendida: son más km que los que tiene el auto.";
             }
 
@@ -297,7 +297,7 @@ namespace McKayCarScan
             foreach (var k in v) k.Contra = max - k.Km <= Justo ? "igual" : "casi";
             string raro = "";
             foreach (var k in l) if (k.EsDeAntes && !k.Dudoso && k.Km > max + Margen(max)) { k.Contra = "mas"; if (raro.Length == 0 && k.Certeza != "dudoso") raro = k.Lugar == "falla" ? FallaCon(k).TrimEnd(',') : "Los frenos anotaron " + N(k.Km) + " la última vez que se limpiaron solos"; }
-            if (raro.Length == 0 && rv.KmDesdeBorrado > max + Margen(max) && rv.KmDesdeBorrado < 65535) raro = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de errores";
+            if (raro.Length == 0 && rv.KmDesdeBorrado > max + Margen(max) && rv.KmDesdeBorrado < 65535) raro = "El motor dice que anduvo " + N(rv.KmDesdeBorrado) + " desde el último borrado de fallas";
             if (raro.Length == 0 && rv.KmConLuz > max + Margen(max) && rv.KmConLuz < 65535) raro = "El motor dice que anduvo " + N(rv.KmConLuz) + " con la luz de falla prendida";
             if (raro.Length == 0 && rv.KmAntes > max + Margen(max)) raro = "El " + rv.KmAntesFecha.ToString("dd/MM/yyyy") + " el tablero de este auto marcaba " + N(rv.KmAntes);
             if (raro.Length > 0)

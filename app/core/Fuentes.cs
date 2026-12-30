@@ -169,7 +169,7 @@ namespace McKayCarScan
                 bool bat = p.Length > 1 && p[1] == "bateria";
                 f.Titulo = bat ? "Batería al arrancar" : "Arranques del motor (09 08)"; f.Certeza = "probable";
                 f.Porque = bat ? "La tensión la mide el adaptador, que puede errar unas décimas. El mínimo de 9,6 V mientras gira el burro es de una hoja técnica de Bosch. Con frío baja un poco: 9,4 V a 10 °C."
-                    : "El dato es de la norma y lo da la computadora del motor. La ley de California obliga a no borrarlo al borrar los errores; vuelve a cero si reprograman la computadora y, en autos de antes de 2019, puede perderse al desconectar la batería. Acá nadie lo exige: muchos autos no lo informan. Los km por arranque son una cuenta: no se sabe cuánto es lo normal, por eso la app no opina.";
+                    : "El dato es de la norma y lo da la computadora del motor. La ley de California obliga a no borrarlo al borrar las fallas; vuelve a cero si reprograman la computadora y, en autos de antes de 2019, puede perderse al desconectar la batería. Acá nadie lo exige: muchos autos no lo informan. Los km por arranque son una cuenta: no se sabe cuánto es lo normal, por eso la app no opina.";
                 Sumar(f, bat ? "bosch" : "norma", bat ? "" : "carb");
                 return f;
             }

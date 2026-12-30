@@ -54,7 +54,7 @@ namespace McKayCarScan
             Que(rv.Vin == "935SLNFP0GB500123" && rv.VinDe.Contains("se pasan") && rv.Auto.Titulo == "Citroën C3 2016" && !rv.VinEscrito, "C3: encuentra el chasis solo: «" + rv.Vin + "» " + rv.VinDe + " " + rv.Auto.Titulo);
             Que(rv.Auto.Motor.Contains("EC5") && rv.Auto.MotorComo == "por el chasis", "C3: el motor lo dice el auto: " + rv.Auto.Motor);
             Que(rv.MotorPropio != null && rv.MotorPropio.Estado == "ok" && rv.Codigos.Count == 1 && rv.Codigos[0].Codigo == "P0460" && rv.Codigos[0].Tipo == CodigoLeido.DeLaMarca, "C3: la falla que la lista común no muestra: " + rv.Codigos.Count);
-            Que(rv.Resultado == "atencion" && H(rv, "1 error guardado") != null && H(rv, "1 error guardado").Detalle.Contains("No se sabe si está pasando ahora") && H(rv, "Sin errores") == null, "C3: lo dice sin exagerar: " + Titulos(rv));
+            Que(rv.Resultado == "atencion" && H(rv, "1 falla guardada") != null && H(rv, "1 falla guardada").Detalle.Contains("No se sabe si está pasando ahora") && H(rv, "Sin fallas") == null, "C3: lo dice sin exagerar: " + Titulos(rv));
             Que(rv.CajaManual && !Reporte.Computadoras(rv).Exists(delegate(Renglon f) { return f.Tipo == "caja"; }), "C3: la caja manual no es una computadora que falte");
             Que((DateTime.Now - rv.Corriente).TotalDays > 20 && (DateTime.Now - rv.Corriente).TotalDays < 21 && H(rv, "Se quedó sin corriente hasta") != null && H(rv, "Se quedó sin corriente hasta").Nivel == "info", "C3: cuándo volvió la corriente: " + rv.Corriente);
             var re = Repaso.De(rv); Que(re.Buscar("tanque").Estado == "1 falla" && re.Buscar("motor").Estado == "Nada del motor" && re.Buscar("frenos").Bien.Texto.Contains("pastillas"), "C3: las tarjetas: " + re.Buscar("tanque").Estado + " / " + re.Buscar("motor").Estado);
@@ -258,7 +258,7 @@ namespace McKayCarScan
             a = Con(800, null, "P0420|Permanente"); Que(Evaluador.NivelDe(a.Codigos[0], a) == "problema", "permanente");
             // Una falla guardada que se volvió a ver en el último viaje no está «sin confirmar»
             a = Con(800, null, "P0444|Guardado", "P0444|Pendiente", "P0113|Pendiente"); Que(Fila(a, "fallas", "Vistas una sola vez").Valor == "P0113" && Fila(a, "fallas", "Guardadas").Nota.Contains("la misma"), "guardada y pendiente a la vez: " + Fila(a, "fallas", "Vistas una sola vez").Valor + " " + Fila(a, "fallas", "Guardadas").Nota);
-            a = Con(800, delegate(Revision r) { r.NoSoportado.Add("Errores pendientes"); }); Que(Fila(a, "fallas", "Vistas una sola vez") == null, "si no las informa, no dice que no hay");
+            a = Con(800, delegate(Revision r) { r.NoSoportado.Add("Fallas pendientes"); }); Que(Fila(a, "fallas", "Vistas una sola vez") == null, "si no las informa, no dice que no hay");
             // El contador de la luz lleno no es un número
             a = Con(800, delegate(Revision r) { r.KmConLuz = 65535; }); Que(H(a, "La luz de falla estuvo prendida") == null, "contador lleno: " + Titulos(a));
             // Las fallas de encendido se muestran; si el motor no las marcó, sin opinar

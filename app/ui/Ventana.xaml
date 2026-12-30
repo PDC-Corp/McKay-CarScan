@@ -216,8 +216,10 @@
                   </Border>
                 </Popup>
               </Grid>
-              <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="Ver" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" MinWidth="54" Height="32" VerticalAlignment="Center" Margin="8,0,0,0"/>
-              <TextBlock Text="{Binding VecesTexto}" VerticalAlignment="Center" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource BtnSm}" Content="{Binding VerTexto}" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" Padding="9,0" Height="32" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource BtnSm}" Content="Usarlo" Tag="{Binding Usar}" ToolTip="{Binding AyudaUsar}" Visibility="{Binding VerUsar}" Padding="9,0" Height="32" VerticalAlignment="Center" Margin="6,0,0,0"/>
+              </StackPanel>
             </DockPanel>
             <DockPanel Visibility="{Binding VerBorrar}">
               <Button DockPanel.Dock="Right" Style="{StaticResource BtnSm}" Content="No" Tag="bib|no|" Height="32" Margin="6,0,0,0"/>
@@ -232,7 +234,7 @@
           </DockPanel>
           <DockPanel DockPanel.Dock="Bottom">
             <TextBlock DockPanel.Dock="Right" Text="{Binding Patente}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-            <TextBlock Text="{Binding Cuando}" FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock FontSize="13.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Cuando, Mode=OneWay}"/><Run Text="{Binding VecesCorto, Mode=OneWay}"/></TextBlock>
           </DockPanel>
           <TextBlock DockPanel.Dock="Bottom" Text="{Binding Nombre}" ToolTip="{Binding Nombre}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
           <Image Source="{Binding Foto}" Stretch="Uniform" Height="92" Margin="4,2,4,4" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -284,7 +286,7 @@
             <TextBlock Text="{Binding Salio}" ToolTip="{Binding Resultado}" FontSize="14" FontWeight="Medium" Foreground="{Binding Tinta}" TextTrimming="CharacterEllipsis"/>
             <WrapPanel Margin="0,10,0,-6">
               <Button Style="{StaticResource BtnAcc}" Height="32" FontSize="14" Padding="11,0" Content="{Binding VerTexto}" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" Margin="0,0,8,6"/>
-              <Button Style="{StaticResource BtnSm}" Height="32" FontSize="14" Padding="11,0" Content="Usarlo" Tag="{Binding Usar}" ToolTip="Lo carga como si estuviera enchufado" Visibility="{Binding VerUsar}" Margin="0,0,0,6"/>
+              <Button Style="{StaticResource BtnSm}" Height="32" FontSize="14" Padding="11,0" Content="Usarlo" Tag="{Binding Usar}" ToolTip="{Binding AyudaUsar}" Visibility="{Binding VerUsar}" Margin="0,0,0,6"/>
             </WrapPanel>
           </StackPanel>
         </Grid>
@@ -609,7 +611,7 @@
         <StackPanel x:Name="spRevisar" Margin="34,26,34,26">
           <StackPanel x:Name="spRevTitulo" Margin="0,0,0,18">
             <TextBlock Text="Revisar el auto" Style="{StaticResource H1}"/>
-            <TextBlock x:Name="txtRevSub" Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,6,0,0" Text="Con un solo botón lee todo lo que informa el auto y arma el informe: fallas, kilómetros, cada computadora, si borraron los errores hace poco y cómo está el motor."/>
+            <TextBlock x:Name="txtRevSub" Foreground="{{INK2}}" FontSize="15.5" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,6,0,0" Text="Con un solo botón lee todo lo que informa el auto y arma el informe: fallas, kilómetros, cada computadora, si borraron las fallas hace poco y cómo está el motor."/>
           </StackPanel>
 
           <StackPanel x:Name="spResultado" Visibility="Collapsed">
@@ -743,7 +745,7 @@
                 </ItemsControl>
                 <StackPanel x:Name="spAirbagInf" Visibility="Collapsed">
                   <Button x:Name="btnAirbag" Style="{StaticResource Btn}" Content="Leer el airbag" HorizontalAlignment="Left" Margin="0,4,0,0"/>
-                  <TextBlock Style="{StaticResource Mute}" FontSize="13.5" Margin="0,6,0,0" Text="Con el auto parado, el contacto puesto y el motor apagado. La app solo lee los errores; no borra ni prueba nada."/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="13.5" Margin="0,6,0,0" Text="Con el auto parado, el contacto puesto y el motor apagado. La app solo lee las fallas; no borra ni prueba nada."/>
                   <TextBlock x:Name="txtAirbag" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
                   <ProgressBar x:Name="pbAirbag" Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
                 </StackPanel>
@@ -981,7 +983,7 @@
                   <ContentControl Style="{StaticResource Card}">
                     <StackPanel>
                       <TextBlock Text="Autochequeos de emisiones" Style="{StaticResource H2}"/>
-                      <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="Si varios están sin terminar, puede que hayan borrado los errores o desconectado la batería hace poco."/>
+                      <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="Si varios están sin terminar, puede que hayan borrado las fallas o desconectado la batería hace poco."/>
                       <ItemsControl x:Name="icMonitores" Margin="0,10,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
@@ -1019,7 +1021,7 @@
         <c:Cabecera Minimo="260">
           <StackPanel>
             <TextBlock Text="Códigos de falla" Style="{StaticResource H1}"/>
-            <TextBlock x:Name="txtErrSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0" Text="Los errores que guardaron las computadoras del auto, explicados en criollo."/>
+            <TextBlock x:Name="txtErrSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,5,0,0" Text="Las fallas que guardaron las computadoras del auto, explicados en criollo."/>
             <ProgressBar x:Name="pbErr" Margin="0,9,0,0" Maximum="100" Visibility="Collapsed"/>
           </StackPanel>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,2,0,0">
@@ -1410,7 +1412,7 @@
               </DockPanel>
             </Border>
             <ItemsControl x:Name="lstHistorial" ItemTemplate="{StaticResource TplHistorial}" Focusable="False">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="212" Aire="16" AireV="16" Maximo="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="222" Aire="16" AireV="16" Maximo="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>

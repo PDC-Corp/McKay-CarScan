@@ -167,11 +167,11 @@ namespace McKayCarScan
                 else permanentes++;
             }
             if (rv.FaltaLeer.Count > 0)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Esta lectura no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan errores no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene errores (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.RegistroIncompleto ? "Esta lectura no tiene la revisión completa" : "No se pudo leer todo lo importante", Detalle = "Faltó leer: " + string.Join(", ", rv.FaltaLeer.ToArray()) + ". " + (rv.RegistroIncompleto ? "Cuando se grabó no se le preguntó al auto. Que acá no aparezcan fallas no quiere decir que no los tenga." : (rv.Codigos.Count == 0 && rv.Monitores != null && rv.Monitores.CantidadCodigos > 0 ? "El auto avisa que tiene fallas (" + rv.Monitores.CantidadCodigos + "), pero no dijo cuáles. " : "") + "Que no aparezcan no quiere decir que el auto no los tenga. Hacé la revisión de nuevo, y si sigue igual guardá el registro.") });
             if (rv.Codigos.Count == 0)
             {
                 if (rv.FaltaLeer.Count == 0)
-                    h.Add(new Hallazgo { Nivel = rv.BorradoHace.Length > 0 ? "dato" : "ok", Titulo = "Sin errores guardados", Detalle = (rv.BorradoHace.Length > 0 ? "Pero las borraron " + rv.BorradoHace + ": puede que todavía no hayan vuelto a aparecer." : "El auto no informó errores.") + (rv.NoSoportado.Contains("Errores pendientes") ? " No informa los pendientes (los que vio una sola vez)." : "") + (rv.NoSoportado.Contains("Errores permanentes") ? " No informa los permanentes, es normal en muchos autos vendidos acá." : "") });
+                    h.Add(new Hallazgo { Nivel = rv.PuedeBorrado ? "dato" : "ok", Titulo = SinGuardadas, Detalle = (rv.PuedeBorrado ? rv.BorradoTexto + ": puede que todavía no hayan vuelto a aparecer." : "Le preguntamos al motor y contestó que no tiene ninguna.") + (rv.NoSoportado.Contains("Fallas pendientes") ? " No informa las pendientes (las que vio una sola vez)." : "") + (rv.NoSoportado.Contains("Fallas permanentes") ? " No informa las permanentes, es normal en muchos autos vendidos acá." : "") });
             }
             else
             {
@@ -184,15 +184,15 @@ namespace McKayCarScan
                 {
                     var unicos = new HashSet<string>();
                     foreach (var c in rv.Codigos) unicos.Add(c.Codigo);
-                    h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format("Tiene {0} de falla", Cant(unicos.Count, "código", "códigos")), Detalle = det });
+                    h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format("Tiene {0}", Cant(unicos.Count, "falla", "fallas")), Detalle = det });
                 }
                 else if (guardados > 0)
-                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardado{1}", Cant(guardados, "error", "errores"), guardados > 1 ? "s" : ""), Detalle = det + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca; }) ? ". Está en la lista propia del motor, que la lectura común no muestra. No se sabe si está pasando ahora." + Tanque(rv) : "") });
+                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardada{1}", Cant(guardados, "falla", "fallas"), guardados > 1 ? "s" : ""), Detalle = det + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca; }) ? ". Está en la lista propia del motor, que la lectura común no muestra. No se sabe si está pasando ahora." + Tanque(rv) : "") });
                 else
-                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} pendiente{1}", Cant(pendientes, "error", "errores"), pendientes > 1 ? "s" : ""), Detalle = "Un error pendiente es una falla que el auto vio una vez y todavía no confirmó. " + det });
+                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} pendiente{1}", Cant(pendientes, "falla", "fallas"), pendientes > 1 ? "s" : ""), Detalle = "Pendiente es la que el auto vio una vez y todavía no confirmó. " + det });
             }
             if (permanentes > 0)
-                h.Add(new Hallazgo { Nivel = "problema", Titulo = "Hay errores permanentes", Detalle = "Un error permanente no se puede borrar con un escáner: se va solo cuando el auto comprueba que la falla se arregló. Si el resto está limpio, es que borraron los errores: pudo ser después de un arreglo o para mostrarlo sano. Preguntá." });
+                h.Add(new Hallazgo { Nivel = "problema", Titulo = "Hay fallas permanentes", Detalle = "Una falla permanente no se puede borrar con un escáner: se va solo cuando el auto comprueba que la falla se arregló. Si el resto está limpio, es que borraron las fallas: pudo ser después de un arreglo o para mostrarlo sano. Preguntá." });
 
             // 2. Luz de falla
             if (rv.Monitores != null && rv.Monitores.LuzFalla)
@@ -202,20 +202,23 @@ namespace McKayCarScan
 
             // 3. ¿Borraron los errores hace poco? Los límites son los de la inspección de California (ver Limites)
             int incompletos = rv.Monitores == null ? 0 : rv.Monitores.Incompletos;
-            if (pistas.Count >= 2 || (pistas.Count == 1 && incompletos >= 3 && !BorradoViejo(rv)))
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Parece que borraron los errores hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar." });
+            if (pistas.Count >= 2)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Parece que borraron las fallas hace poco", Detalle = "Lo que se ve: " + string.Join(", ", pistas.ToArray()) + ". Puede ser porque arreglaron algo o desconectaron la batería, pero también para esconder una falla. Preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar." });
+            // Lo único que se ve son las pruebas sin terminar: también pasa al desconectar la batería, y este motor no lleva la cuenta
+            else if (rv.BorradoDudoso)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Puede que hayan borrado las fallas hace poco", Detalle = "Lo que se ve: " + pistas[0] + ". Vuelven a empezar cuando se borran las fallas o se desconecta la batería, y se terminan andando." + (double.IsNaN(rv.KmDesdeBorrado) || rv.KmDesdeBorrado >= 65535 ? " Este auto no dice hace cuántos km fue." : "") + " Preguntá si hicieron algo de eso, y por qué." });
             else if (pistas.Count == 1)
-                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Ojo con los contadores", Detalle = "Lo que se ve: " + pistas[0] + ". Solo esto no alcanza para decir que borraron errores, pero conviene preguntar." });
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Ojo con los contadores", Detalle = "Lo que se ve: " + pistas[0] + ". Solo esto no alcanza para decir que borraron fallas, pero conviene preguntar." });
             // 65.535 es el máximo, pero muchos Renault, Dacia, Jeep y Honda lo ponen siempre: solo, no dice nada
             else if (rv.KmDesdeBorrado >= 65535 && double.IsNaN(rv.ArranquesDesdeBorrado) && double.IsNaN(rv.MinutosDesdeBorrado))
-                h.Add(new Hallazgo { Nivel = "info", Titulo = "No se sabe si borraron los errores", Detalle = "El contador de km desde el último borrado está en el máximo. Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", Certeza = "sindato", Porque = "Ese contador no sirve en este auto." });
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "No se sabe si borraron las fallas", Detalle = "El contador de km desde el último borrado está en el máximo. Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", Certeza = "sindato", Porque = "Ese contador no sirve en este auto." });
             else if (!double.IsNaN(rv.KmDesdeBorrado))
-                h.Add(new Hallazgo { Nivel = "dato", Titulo = "No hay señales de borrado reciente", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran los errores.", rv.KmDesdeBorrado) });
+                h.Add(new Hallazgo { Nivel = "dato", Titulo = "No hay señales de borrado reciente", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran las fallas.", rv.KmDesdeBorrado) });
 
-            if (rv.Monitores != null && rv.Monitores.Lista.Count > 0 && incompletos <= 1 && rv.BorradoHace.Length == 0)
+            if (rv.Monitores != null && rv.Monitores.Lista.Count > 0 && incompletos <= 1 && !rv.PuedeBorrado)
             {
                 string cual = ""; foreach (var m in rv.Monitores.Lista) if (!m.Completo && !m.Continuo) cual = m.Nombre.ToLowerInvariant();
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = incompletos == 0 ? "Autochequeos completos" : "Autochequeos: falta uno", Detalle = incompletos == 0 ? "El auto terminó todos sus autochequeos de emisiones." : "Terminó todos menos uno: " + cual + ". Uno solo no alcanza para pensar que borraron errores." });
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = incompletos == 0 ? "Autochequeos completos" : "Autochequeos: falta uno", Detalle = incompletos == 0 ? "El auto terminó todos sus autochequeos de emisiones." : "Terminó todos menos uno: " + cual + ". Uno solo no alcanza para pensar que borraron fallas." });
             }
 
             // El reloj que cuenta desde que la carrocería se quedó sin corriente. Es un dato para preguntar: puede ser nada más que un cambio de batería
@@ -304,7 +307,7 @@ namespace McKayCarScan
             // La carrocería de un Palio decía «tensión de la batería, está pasando ahora» con 12,5 y 14,3 V medidos: vale lo medido
             foreach (var m in todos) foreach (var e in m.Errores) if (e.Codigo == "B1005" && e.Info != null && e.Info.Familia == "fiat50") e.Paso = rv.TensionBateria >= 12 && rv.TensionBateria <= Limites.CargaMax;
             var fallaron = new List<string>();
-            foreach (var m in todos) if (m.Fallo) fallaron.Add("los errores de " + m.EnTexto);
+            foreach (var m in todos) if (m.Fallo) fallaron.Add("las fallas de " + m.EnTexto);
             foreach (var k in rv.Kms) if (k.Dudoso && !k.Descartado) fallaron.Add("los km de " + Kilometros.Articulo(k.Lugar));
             foreach (var k in rv.KmSinLeer) if (!fallaron.Contains("los km de " + Kilometros.Articulo(k))) fallaron.Add("los km de " + Kilometros.Articulo(k));
             if (rv.ModulosFallo || fallaron.Count > 0)
@@ -325,12 +328,12 @@ namespace McKayCarScan
                 var ab = m.Errores.Find(delegate(ErrorModulo e) { return e.Codigo == "U1726" && e.Info != null && e.Info.Familia == "fiat50"; });
                 if (ab != null) h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Mirá la luz del airbag", Detalle = "La carrocería dice que no puede hablar con la computadora del airbag (U1726, " + ab.Cuando.ToLowerInvariant() + "). " + ab.Info.Frase, Certeza = "dudoso", Porque = "Lo dijo la carrocería, y falta confirmarlo mirando la luz.", Ficha = "marca:fiat50:U1726" });
                 bool seguridad = m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag";
-                h.Add(new Hallazgo { Nivel = (seguridad || m.Tipo == "caja") && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "error", "errores"),
+                h.Add(new Hallazgo { Nivel = (seguridad || m.Tipo == "caja") && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "falla", "fallas"),
                     Detalle = string.Join(". ", l.ToArray()) + (m.Errores.Count > l.Count ? ". Y " + (m.Errores.Count - l.Count) + " más" : "") + "." + (red ? " Son avisos de comunicación entre computadoras: muchas veces quedan de una batería baja o desconectada." : ahora ? "" : m.Tipo == "frenos" ? " No está pasando ahora, pero con el auto parado algunas fallas del ABS no se ven: andá unas cuadras y fijate si se prende la luz de ABS." : " No está pasando ahora: puede ser algo viejo que nunca se borró."),
                     Certeza = m.Certeza == "dudoso" ? "dudoso" : "probable", Porque = "Lo dio esa computadora y se leyó dos veces igual.", Ficha = m.Ficha });
             }
             if (bien > 0)
-                h.Add(new Hallazgo { Nivel = "ok", Titulo = bien == 1 ? "Otra computadora sin errores" : bien + " computadoras más, sin errores", Detalle = "Contestaron que no tienen ninguno: " + string.Join(", ", nombres.ToArray()) + ".", Certeza = "probable", Porque = "Contestaron que no tienen errores, dos veces.", Ficha = "norma:Errores de cada computadora (ISO 14229)" });
+                h.Add(new Hallazgo { Nivel = "ok", Titulo = bien == 1 ? "Otra computadora sin fallas" : bien + " computadoras más, sin fallas", Detalle = "Contestaron que no tienen ninguna: " + string.Join(", ", nombres.ToArray()) + ".", Certeza = "probable", Porque = "Contestaron que no tienen fallas, dos veces.", Ficha = "norma:Fallas de cada computadora (ISO 14229)" });
             if (rv.VinOtro.Length == 17 && rv.VinEscrito && rv.VinOtro != rv.Vin)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = "El auto dice otro número de chasis", Detalle = "Anotaste " + rv.Vin + ", y el auto dice " + rv.VinOtro + " (salió de " + rv.VinDe + "). Puede ser un error al escribirlo, o una computadora de otro auto. Compará los dos con la cédula y con el grabado.", Certeza = "probable", Porque = "Lo dio el auto.", Ficha = "norma:Número de chasis de cada computadora (22 F190)" });
             var otro = new List<string>();
@@ -355,12 +358,12 @@ namespace McKayCarScan
         // Lo que hace pensar que borraron los errores hace poco, y desde cuándo. Con menos de esto, en California la inspección no vale: el auto puede no haber terminado de revisarse
         static List<string> PistasDeBorrado(Revision rv, CultureInfo ci)
         {
-            var l = new List<string>(); rv.BorradoHace = "";
-            if (rv.KmDesdeBorrado < Limites.KmBorrado) { l.Add(string.Format(ci, "hace solo {0:N0} km que se borraron los errores", rv.KmDesdeBorrado)); rv.BorradoHace = string.Format(ci, "hace {0:N0} km", rv.KmDesdeBorrado); }
+            var l = new List<string>(); rv.BorradoHace = ""; rv.BorradoDudoso = false;
+            if (rv.KmDesdeBorrado < Limites.KmBorrado) { l.Add(string.Format(ci, "hace solo {0:N0} km que se borraron las fallas", rv.KmDesdeBorrado)); rv.BorradoHace = string.Format(ci, "hace {0:N0} km", rv.KmDesdeBorrado); }
             if (rv.ArranquesDesdeBorrado < Limites.Calentadas) { l.Add(string.Format(ci, "el motor se calentó solo {0:N0} {1} desde el borrado", rv.ArranquesDesdeBorrado, rv.ArranquesDesdeBorrado == 1 ? "vez" : "veces")); if (rv.BorradoHace.Length == 0) rv.BorradoHace = "hace poco"; }
             if (rv.MinutosDesdeBorrado < Limites.MinutosBorrado) { l.Add(string.Format(ci, "solo {0:N0} minutos de motor desde el borrado", rv.MinutosDesdeBorrado)); if (rv.BorradoHace.Length == 0) rv.BorradoHace = "hace poco"; }
             // Dos o más sin terminar: con eso la norma de Estados Unidos (40 CFR 51.357) no toma la inspección. Si un contador dice que el borrado fue hace mucho, no son una pista
-            int n = rv.Monitores == null ? 0 : rv.Monitores.Incompletos; if (n >= 2 && !BorradoViejo(rv)) { l.Add(string.Format("{0} autochequeos sin terminar", n)); if (l.Count > 1 && rv.BorradoHace.Length == 0) rv.BorradoHace = "hace poco"; }
+            int n = rv.Monitores == null ? 0 : rv.Monitores.Incompletos; if (n >= 2 && !BorradoViejo(rv)) { l.Add(string.Format("{0} autochequeos sin terminar", n)); if (l.Count == 1) rv.BorradoDudoso = true; else if (rv.BorradoHace.Length == 0) rv.BorradoHace = "hace poco"; }
             return l;
         }
 
@@ -410,8 +413,8 @@ namespace McKayCarScan
             if (noPasan.Count > 0)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = noPasan.Count == 1 ? "Un autochequeo no pasa: " + noPasan[0] : noPasan.Count + " autochequeos no pasan", Detalle = "El auto midió y le dio fuera del límite: " + string.Join(", ", noPasan.ToArray()) + "."
                     + (marcados.Count > 0 ? " Coincide con " + (marcados.Count == 1 ? "el código " : "los códigos ") + string.Join(", ", marcados.ToArray()) + "." : "")
-                    + (sinMarcar == 0 ? "" : marcados.Count > 0 ? " Lo demás todavía no lo marcó como error." : " Todavía no lo marcó como error, pero si sigue así va a aparecer después de algunos días de uso.") });
-            // El calentador de la sonda, si el auto no lo marcó como error, no cambia el resultado: es un dato para el mecánico, con el límite del propio auto. En un 208 dio así en las cuatro lecturas
+                    + (sinMarcar == 0 ? "" : marcados.Count > 0 ? " Lo demás todavía no lo marcó como falla." : " Todavía no lo marcó como falla, pero si sigue así va a aparecer después de algunos días de uso.") });
+            // El calentador de la sonda, si el auto no lo marcó como falla, no cambia el resultado: es un dato para el mecánico, con el límite del propio auto. En un 208 dio así en las cuatro lecturas
             int calentadores = calienta.Count;
             if (calentadores > 0)
             {
@@ -420,11 +423,12 @@ namespace McKayCarScan
             }
             int hechas = lista.Count - sinHacer;
             if (hechas == 0)
-                h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron los errores o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: se hacen solos después de unos días de uso." });
+                h.Add(new Hallazgo { Nivel = "info", Titulo = "Los autochequeos detallados todavía no se hicieron", Detalle = "El auto informa " + (sinHacer == 1 ? "una prueba" : sinHacer + " pruebas") + ", pero sin resultado. Pasa cuando se borraron las fallas o se desconectó la batería hace poco. No quiere decir que esté bien ni mal: se hacen solos después de unos días de uso." });
             else if (noPasan.Count == 0 && calentadores == 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = "Autochequeos detallados bien", Detalle = (hechas == 1 ? "La prueba que hizo el auto da" : string.Format("Las {0} pruebas que hizo el auto (fallas de encendido, catalizador, sondas y otras) dan", hechas)) + " dentro del límite." + (sinHacer > 0 ? " Todavía " + (sinHacer == 1 ? "falta hacer una." : "faltan hacer " + sinHacer + ".") : "") });
         }
 
+        public const string SinGuardadas = "El motor no tiene fallas guardadas";      // habla solo del motor: las otras computadoras pueden tener
         public const string CalentadorAfuera = "Calentador de sonda fuera de su límite";
         // El motor guarda una falla del medidor de nafta: lo que dice el tanque en este momento va al lado, sin decir que está bien
         static string Tanque(Revision rv)
@@ -445,10 +449,10 @@ namespace McKayCarScan
                 string t = x.Titulo, paso = "", ficha = "norma:Dato de la norma OBD-II";
                 x.Certeza = "seguro"; x.Porque = "Lo dio el auto, con un dato que es igual en todas las marcas.";
                 if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Esta lectura", StringComparison.Ordinal)) { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó."; ficha = ""; }
-                else if (t.StartsWith("Sin errores", StringComparison.Ordinal) || t.StartsWith("Tiene ", StringComparison.Ordinal) || t.Contains(" guardado") || t.Contains(" pendiente") || t.StartsWith("Hay errores perm", StringComparison.Ordinal)) { paso = "guardados"; ficha = "norma:Errores del motor (modos 03, 07 y 0A)"; if (rv.Codigos.Count > 0) x.Porque = "Lo dio el motor y se leyó dos veces igual."; }
+                else if (t == SinGuardadas || t.StartsWith("Tiene ", StringComparison.Ordinal) || t.Contains(" guardada") || t.Contains(" pendiente") || t.StartsWith("Hay fallas perm", StringComparison.Ordinal)) { paso = "guardados"; ficha = "norma:Fallas del motor (modos 03, 07 y 0A)"; if (rv.Codigos.Count > 0) x.Porque = "Lo dio el motor y se leyó dos veces igual."; }
                 else if (t.StartsWith("La luz", StringComparison.Ordinal)) { paso = "luz"; ficha = "norma:Luz de falla (01 01)"; }
                 else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) { x.Certeza = "probable"; x.Porque = "Es lo que sugieren varios contadores juntos, no algo que diga el auto."; ficha = "regla:borrado"; }
-                else if (t.StartsWith("Ojo con", StringComparison.Ordinal)) { x.Certeza = "dudoso"; x.Porque = "Hay una sola pista."; ficha = "regla:borrado"; }
+                else if (t.StartsWith("Ojo con", StringComparison.Ordinal) || t.StartsWith("Puede que hayan borrado", StringComparison.Ordinal)) { x.Certeza = "dudoso"; x.Porque = "Hay una sola pista."; ficha = "regla:borrado"; }
                 else if (t.StartsWith("No hay señales de borrado", StringComparison.Ordinal)) paso = "contadores";
                 else if (t.StartsWith("Autochequeos completos", StringComparison.Ordinal)) paso = "luz";
                 else if (t.StartsWith("El motor contó", StringComparison.Ordinal)) x.Porque = "Lo contó el motor.";
@@ -460,7 +464,7 @@ namespace McKayCarScan
                 x.Ficha = ficha;
                 if (paso.Length == 0) continue;
                 var p = rv.Lectura.Paso(paso);
-                if (p != null && p.Estado == "dudoso") { x.Certeza = "dudoso"; x.Porque = "Ese dato llegó con fallas en la conexión: repetí la revisión."; }
+                if (p != null && p.Estado == "dudoso") { x.Certeza = "dudoso"; x.Porque = "Ese dato llegó con errores en la conexión: repetí la revisión."; }
                 else if (p != null && p.Estado == "fallo") { x.Certeza = "sindato"; x.Porque = "Ese dato no llegó bien."; }
             }
         }

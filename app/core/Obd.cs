@@ -108,6 +108,9 @@ namespace McKayCarScan
         public List<CodigoLeido> Codigos = new List<CodigoLeido>();
         public FotoFalla Foto;
         public double KmDesdeBorrado = double.NaN;
+        public bool BorradoDudoso;           // lo único que se ve son pruebas del motor sin terminar: puede ser un borrado o una batería desconectada
+        public bool PuedeBorrado { get { return BorradoHace.Length > 0 || BorradoDudoso; } }      // en los dos casos, que no haya fallas no va en verde
+        public string BorradoTexto { get { return BorradoHace.Length > 0 ? "Pero las borraron " + BorradoHace : BorradoDudoso ? "Puede que las hayan borrado hace poco" : ""; } }
         public string BorradoHace = "";      // «hace 14 km»: si las borraron hace poco, que no haya fallas ni luz no quiere decir que esté bien. Lo llena Evaluar
         public double KmConLuz = double.NaN;
         public double ArranquesDesdeBorrado = double.NaN;
@@ -561,10 +564,10 @@ namespace McKayCarScan
             if (EcuMotor.Length == 0) f.Add("la computadora del motor (no se la encontró)");
             int guardados = 0;
             foreach (var c in codigos) if (c.Tipo == "Guardado") guardados++;
-            if (NoSeGrabo("03") || FaltaAlgo("03", mon) || (guardados == 0 && mon != null && mon.CantidadCodigos > 0)) f.Add("los errores guardados");
-            if (NoSeGrabo("07") || FaltaAlgo("07", mon)) f.Add("los errores pendientes");
+            if (NoSeGrabo("03") || FaltaAlgo("03", mon) || (guardados == 0 && mon != null && mon.CantidadCodigos > 0)) f.Add("las fallas guardadas");
+            if (NoSeGrabo("07") || FaltaAlgo("07", mon)) f.Add("las fallas pendientes");
             // Muchos autos no tienen los permanentes: solo cuenta si se cortó, no si dijo que no los tiene
-            if (!NoSeGrabo("0A") && lecturas.ContainsKey("0A") && (ComoSalio("0A") == Lectura.Fallo || Incompleta("0A"))) f.Add("los errores permanentes");
+            if (!NoSeGrabo("0A") && lecturas.ContainsKey("0A") && (ComoSalio("0A") == Lectura.Fallo || Incompleta("0A"))) f.Add("las fallas permanentes");
             if (NoSeGrabo("0101") || mon == null) f.Add("la luz de falla");
             return f;
         }
@@ -1193,7 +1196,7 @@ namespace McKayCarScan
             if (rpm != null && !(rpm.Valor > 0)) rpm = LeerPidMotor(0x0C);      // dos veces: un solo cero mal leído no alcanza
             if (rpm == null) throw new Exception("No se pudo saber si el motor está apagado. Dejá el contacto puesto y el motor apagado, y probá de nuevo.");
             if (rpm.Valor > 0) throw new Exception("El motor está en marcha. Apagalo, dejá el contacto puesto y probá de nuevo.");
-            if (avisar != null) avisar("Leyendo los errores del airbag...", 40);
+            if (avisar != null) avisar("Leyendo las fallas del airbag...", 40);
             var lector = new LectorModulos(this);
             try
             {
@@ -1285,22 +1288,22 @@ namespace McKayCarScan
             Cerrar(q, "luz", i0);
             if (rv.Monitores == null) q.Poner("luz", "fallo", "No se sabe si está prendida. Miralo en el tablero.");
 
-            avisar("Buscando errores guardados...", 32);
+            avisar("Buscando fallas guardadas...", 32);
             q.Poner("guardados", "encurso", "");
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("03", "Guardado"));
             Cerrar(q, "guardados", i0);
-            avisar("Buscando errores pendientes...", 42);
+            avisar("Buscando fallas pendientes...", 42);
             q.Poner("pendientes", "encurso", "");
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("07", "Pendiente"));
             Cerrar(q, "pendientes", i0);
-            avisar("Buscando errores permanentes (no se pueden borrar)...", 52);
+            avisar("Buscando fallas permanentes (no se pueden borrar)...", 52);
             q.Poner("permanentes", "encurso", "");
             i0 = elm.Pedidos.Count;
             rv.Codigos.AddRange(LeerCodigos("0A", "Permanente"));
             Cerrar(q, "permanentes", i0);
-            if (q.Paso("permanentes").Estado == "noinforma") q.Poner("permanentes", "noinforma", "Es normal: solo se los exigen a los autos de Estados Unidos, desde 2010.");
+            if (q.Paso("permanentes").Estado == "noinforma") q.Poner("permanentes", "noinforma", "Es normal: solo se las exigen a los autos de Estados Unidos, desde 2010.");
 
             // Se pregunta de nuevo por la luz: si ya no contesta (se cortó el contacto), que no haya errores no quiere decir nada
             bool alguno = ComoSalio("03") != Lectura.Leida || ComoSalio("07") != Lectura.Leida || Incompleta("03") || Incompleta("07");
@@ -1310,21 +1313,21 @@ namespace McKayCarScan
             if (rv.Monitores != null && despues == null) rv.FaltaLeer.Remove("la luz de falla");
             int cant = rv.Monitores == null ? 0 : rv.Monitores.CantidadCodigos;
             string parte = "Llegó una parte: puede haber más.";
-            if (rv.FaltaLeer.Contains("los errores guardados"))
+            if (rv.FaltaLeer.Contains("las fallas guardadas"))
             {
                 bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Guardado"; });
-                q.Poner("guardados", hay ? "dudoso" : "fallo", NoSeGrabo("03") ? "Esta lectura no los tiene." : hay ? parte : cant > 0 ? "El auto avisa que tiene " + cant + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
+                q.Poner("guardados", hay ? "dudoso" : "fallo", NoSeGrabo("03") ? "Esta lectura no las tiene." : hay ? parte : cant > 0 ? "El auto avisa que tiene " + cant + ", pero no dijo cuáles." : "No llegaron. Puede haber fallas que no estás viendo.");
             }
             else if (q.Paso("guardados").Estado != "ok") q.Poner("guardados", "ok", ComoSalio("03") == Lectura.Nada ? "El auto no tiene ninguno." : "Costó, pero llegó bien.");
-            if (rv.FaltaLeer.Contains("los errores pendientes"))
+            if (rv.FaltaLeer.Contains("las fallas pendientes"))
             {
                 bool hay = rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == "Pendiente"; });
-                q.Poner("pendientes", hay ? "dudoso" : "fallo", NoSeGrabo("07") ? "Esta lectura no los tiene." : hay ? parte : "No llegaron. Puede haber una falla nueva que no estás viendo.");
+                q.Poner("pendientes", hay ? "dudoso" : "fallo", NoSeGrabo("07") ? "Esta lectura no las tiene." : hay ? parte : "No llegaron. Puede haber una falla nueva que no estás viendo.");
             }
-            if (rv.FaltaLeer.Contains("los errores permanentes")) q.Poner("permanentes", "fallo", "No llegaron. Sirven para saber si borraron los errores.");
+            if (rv.FaltaLeer.Contains("las fallas permanentes")) q.Poner("permanentes", "fallo", "No llegaron. Sirven para saber si borraron las fallas.");
             rv.RegistroIncompleto = NoSeGrabo("03") || NoSeGrabo("07") || NoSeGrabo("0101");
-            if (ComoSalio("07") == Lectura.Nada) rv.NoSoportado.Add("Errores pendientes");
-            if (ComoSalio("0A") == Lectura.Nada) rv.NoSoportado.Add("Errores permanentes");
+            if (ComoSalio("07") == Lectura.Nada) rv.NoSoportado.Add("Fallas pendientes");
+            if (ComoSalio("0A") == Lectura.Nada) rv.NoSoportado.Add("Fallas permanentes");
 
             avisar("Leyendo los contadores desde el último borrado...", 62);
             q.Poner("contadores", "encurso", "");

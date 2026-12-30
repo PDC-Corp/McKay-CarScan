@@ -268,23 +268,35 @@ namespace McKayCarScan
             bool hay = !double.IsNaN(rv.Km.Referencia), solo = rv.Km.Resultado == "nosesabe", dijo = rv.Kms.Exists(delegate(KmLeido k) { return !k.Descartado; });
             l.Add(new[] { "km", "Kilómetros", hay ? rv.Km.Referencia.ToString("N0", ci) + " km" : "No se sabe", solo ? hay && dijo ? "dato" : "info" : rv.Km.Nivel == "info" ? "dato" : rv.Km.Nivel,
                 !hay ? (rv.NoSeSabiaQueEra ? "Falta preguntarle" : "Ninguna computadora los dio") : !solo ? rv.Km.Linea : rv.Kms.FindAll(delegate(KmLeido k) { return !k.Descartado; }).Count > 1 ? "Falta anotar los del tablero" : dijo ? "Lo dijo una sola computadora" : "Lo anotaste vos" });
-            bool recien = rv.BorradoHace.Length > 0; if (recien && nv == "ok") nv = "dato";      // recién borradas: que no haya no quiere decir que esté bien
-            l.Add(new[] { "errores", "Fallas", e, nv, recien && rv.Juntos().Count == 0 ? "Pero las borraron " + rv.BorradoHace : rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : "Motor" + (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Estado == "ok"; }) ? " y otras" : "") });
-            var todas = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todas.Add(rv.Airbag);
-            int si = 0, mal = 0; foreach (var m in todas) { if (m.Estado == "ok") si++; if (m.Errores.Count > 0 || Kilometros.OtroChasis(rv, m)) mal++; }
-            bool grave = rv.Hallazgos.Exists(delegate(Hallazgo h) { return h.Nivel == "problema" && (h.Titulo.StartsWith("Frenos", StringComparison.Ordinal) || h.Titulo.StartsWith("Dirección", StringComparison.Ordinal) || h.Titulo.StartsWith("Airbag", StringComparison.Ordinal)); });
-            l.Add(new[] { "computadoras", "Frenos y otras", si == 0 ? (rv.FaltaApagado ? "Falta leer" : "No se leyeron") : mal == 0 ? "Sin fallas" : grave ? "Con problemas" : "Para revisar", si == 0 ? "info" : grave ? "problema" : mal > 0 ? "atencion" : "ok", si == 0 ? (rv.FaltaApagado ? "Con el motor apagado" : "No contestaron") : Leidas(todas) });
+            bool recien = rv.PuedeBorrado; if (recien && nv == "ok") nv = "dato";      // recién borradas: que no haya no quiere decir que esté bien
+            l.Add(new[] { "errores", "Fallas", e, nv, recien && rv.Juntos().Count == 0 ? rv.BorradoTexto : rv.FaltaLeer.Count > 0 ? "Quedó algo sin leer" : DondeFallas(rv) });
+            l.Add(Frenos(rv));
             l.Add(new[] { "luz", "Luz de falla", rv.Monitores == null ? "No se sabe" : rv.Monitores.LuzFalla ? "Prendida" : "Apagada", rv.Monitores == null ? "atencion" : rv.Monitores.LuzFalla ? "problema" : recien ? "dato" : "ok", rv.Monitores != null && rv.Monitores.LuzFalla && rv.KmConLuz > 0 && rv.KmConLuz < 65535 ? "Hace " + rv.KmConLuz.ToString("N0", ci) + " km" : "Del motor" });
             string de, b = Reporte.BorradoCorto(rv, out nv, out de); l.Add(new[] { "borrado", "Borrado de fallas", b, nv, de });
+            if (recien) { var x = l[l.Count - 1]; l.RemoveAt(l.Count - 1); l.Insert(1, x); }      // si parece que las borraron, va al lado de los km
             var v = Reporte.Tension(rv); if (v != null) l.Add(new[] { "bateria", rv.EnMarcha ? "Carga" : "Batería", v.Valor, v.Nivel, rv.EnMarcha ? "Con el motor en marcha" : "Con el motor apagado" }); else l.Add(new[] { "bateria", "Batería", "No se sabe", "info", "No llegó la tensión" });
             return l;
         }
 
-        // «Frenos y dirección», o cuántas si son más de dos
-        static string Leidas(List<ModuloLeido> todas)
+        // Solo los frenos: antes este cuadro hablaba por cualquier computadora que hubiera contestado, y podía decir «Sin fallas» sin haberlos leído
+        static string[] Frenos(Revision rv)
         {
-            var l = new List<string>(); foreach (var m in todas) if (m.Estado == "ok" && !l.Contains(m.Nombre)) l.Add(m.Nombre); if (l.Count > 2) return l.Count + " computadoras leídas";
-            for (int i = 0; i < l.Count; i++) { int k = l[i].IndexOf(" (", StringComparison.Ordinal); if (k > 0) l[i] = l[i].Substring(0, k); if (i > 0) l[i] = l[i].ToLowerInvariant(); } return string.Join(" y ", l.ToArray());
+            var m = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == "frenos"; }); string valor, nivel, de;
+            if (m != null && m.Errores.Count > 0) { var h = rv.Hallazgos.Find(delegate(Hallazgo x) { return x.Titulo.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); }); valor = m.Errores.Count == 1 ? "1 falla" : m.Errores.Count + " fallas"; nivel = h == null ? "atencion" : h.Nivel; de = "En su computadora"; }
+            else if (m != null && m.Estado == "ok" && Kilometros.OtroChasis(rv, m)) { valor = "Para revisar"; nivel = "atencion"; de = "Su computadora es de otro auto"; }
+            else if (m != null && m.Estado == "ok") { valor = "Sin fallas"; nivel = "ok"; de = "En su computadora"; }
+            else if (m != null && m.FaltoSaludo || m == null && rv.FaltaApagado) { valor = "Falta leer"; nivel = "info"; de = "Con el motor apagado"; }
+            else { valor = "No se leyeron"; nivel = "info"; de = m == null ? "No se llega a su computadora" : m.Contesto ? "Contesta, pero no se pudo leer" : "No contestaron"; }
+            return new[] { "computadoras", "Frenos", valor, nivel, de };
+        }
+        // En qué computadoras están las fallas. Sin ninguna, en cuáles se miró
+        static string DondeFallas(Revision rv)
+        {
+            var l = new List<string>(); var j = rv.Juntos(); var todas = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todas.Add(rv.Airbag);
+            if (j.Count > 0) { foreach (var c in j) foreach (var d in c.Donde) if (!l.Contains(d)) l.Add(d); }
+            else { l.Add("Motor"); foreach (var m in todas) if (m.Estado == "ok" && !l.Contains(m.Nombre)) l.Add(m.Nombre); }
+            if (l.Count > 2) return "En " + l.Count + " computadoras";
+            for (int k = 0; k < l.Count; k++) { int p = l[k].IndexOf(" (", StringComparison.Ordinal); if (p > 0) l[k] = l[k].Substring(0, p); if (k > 0) l[k] = l[k].ToLowerInvariant(); } return string.Join(" y ", l.ToArray());
         }
 
         // Lo que hay que mirar o preguntar, en pocas palabras y sin repetir
@@ -301,9 +313,10 @@ namespace McKayCarScan
                 else if (t.StartsWith("Una computadora", StringComparison.Ordinal) || t.StartsWith("Hay computadoras", StringComparison.Ordinal) || t.StartsWith("Las computadoras", StringComparison.Ordinal)) mas("Preguntá si cambiaron alguna computadora o el tablero, y por qué.");
                 else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá cuándo y por qué la cambiaron, y compará el chasis con la cédula y con el grabado.");
                 else if (t.StartsWith("El chasis que da el motor", StringComparison.Ordinal)) mas("Compará el número de chasis con la cédula y con el grabado del auto.");
-                else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) mas("Parece que borraron los errores o desconectaron la batería: preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar.");
-                else if (t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Los contadores del motor son nuevos: preguntá si le cambiaron la batería o borraron errores.");
-                else if (t.StartsWith("Hay errores perm", StringComparison.Ordinal)) mas("Tiene errores permanentes: borrarlos no alcanza, hay que arreglar la falla.");
+                else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) mas("Parece que borraron las fallas o desconectaron la batería: preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar.");
+                else if (t.StartsWith("Puede que hayan borrado", StringComparison.Ordinal)) mas("Puede que hayan borrado las fallas: preguntá si lo hicieron o si desconectaron la batería, y por qué.");
+                else if (t.StartsWith("Ojo con", StringComparison.Ordinal)) mas("Los contadores del motor son nuevos: preguntá si le cambiaron la batería o borraron fallas.");
+                else if (t.StartsWith("Hay fallas perm", StringComparison.Ordinal)) mas("Tiene fallas permanentes: borrarlas no alcanza, hay que arreglar la falla.");
                 else if (t.StartsWith("Motor muy", StringComparison.Ordinal)) mas("Estaba muy caliente: que un mecánico mire el agua, el electroventilador y el termostato antes de andar. No abras la tapa del agua en caliente.");
                 else if (t.StartsWith("Carga", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal)) mas("Que midan el alternador y la batería.");
                 else if (t.StartsWith("Batería", StringComparison.Ordinal)) mas("Que prueben la batería.");
@@ -311,7 +324,7 @@ namespace McKayCarScan
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) mas("Mezcla: que busquen entradas de aire y midan la presión de combustible. Si tiene GNC, probalo primero en nafta.");
                 else if (t.StartsWith("No se pudo leer", StringComparison.Ordinal) || t.StartsWith("Quedó algo", StringComparison.Ordinal)) mas("Repetí la revisión: quedaron cosas sin leer.");
                 else if (t.StartsWith("Caja:", StringComparison.Ordinal)) mas("Caja: que la revise un especialista en cajas antes de comprar.");
-                else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un mecánico lea esos errores y diga qué son.");
+                else if (t.StartsWith("Motor:", StringComparison.Ordinal) || t.StartsWith("Tablero:", StringComparison.Ordinal) || t.StartsWith("Carrocería:", StringComparison.Ordinal)) mas(t.Substring(0, t.IndexOf(':')) + ": que un mecánico lea esas fallas y diga qué son.");
                 else if (t.StartsWith("La luz de falla", StringComparison.Ordinal)) mas(t.Contains("estuvo") ? "La luz de falla estuvo prendida: preguntá qué le arreglaron." : "Tiene la luz de falla prendida: que un mecánico vea por qué antes de comprar.");
                 else if (t.Contains("no pasa")) mas("Hay chequeos del auto que dan mal: que un mecánico los mire" + (rv.Monitores != null && rv.Monitores.LuzFalla ? "." : ", aunque la luz esté apagada."));
                 else if (t.StartsWith("¿El tablero", StringComparison.Ordinal)) mas("Mirá si el tablero dice «km» o «mi».");
@@ -337,7 +350,7 @@ namespace McKayCarScan
             sb.Append("Resultado: ").Append(rv.ResultadoTexto).Append('\n');
             sb.Append("Km: ").Append(double.IsNaN(rv.Km.Referencia) ? (rv.NoSeSabiaQueEra ? "falta preguntarle" : "no los informa") : rv.Km.Referencia.ToString("N0", ci) + " (" + (rv.Km.Resultado == "nosesabe" ? Cuadros(rv)[0][4].ToLowerInvariant() : rv.Km.Linea.Length > 0 ? rv.Km.Linea.Substring(0, 1).ToLowerInvariant() + rv.Km.Linea.Substring(1) : rv.Km.Corto.ToLowerInvariant()) + ")").Append('\n');
             var j = rv.Juntos();
-            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "Fallas: no se pudieron leer" : "Fallas: ninguna" + (rv.BorradoHace.Length > 0 ? ", pero las borraron " + rv.BorradoHace : ""));
+            if (j.Count == 0) sb.Append(rv.FaltaLeer.Count > 0 ? "Fallas: no se pudieron leer" : "Fallas: ninguna" + (rv.PuedeBorrado ? ". " + rv.BorradoTexto : ""));
             else
             {
                 sb.Append("Fallas:");
@@ -812,13 +825,13 @@ namespace McKayCarScan
                 ExigirAdaptador();
                 lock (this)
                 {
-                    if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene los errores: cuando se grabó no se le preguntó al auto.");
+                    if (Obd.NoSeGrabo("03") || Obd.NoSeGrabo("07")) throw new Exception("Esta lectura no tiene las fallas: cuando se grabó no se le preguntó al auto.");
                     var l = new List<CodigoLeido>();
-                    t.Avisar("Buscando errores guardados...", 20);
+                    t.Avisar("Buscando fallas guardadas...", 20);
                     l.AddRange(Obd.LeerCodigos("03", "Guardado"));
-                    t.Avisar("Buscando errores pendientes...", 55);
+                    t.Avisar("Buscando fallas pendientes...", 55);
                     l.AddRange(Obd.LeerCodigos("07", "Pendiente"));
-                    t.Avisar("Buscando errores permanentes...", 85);
+                    t.Avisar("Buscando fallas permanentes...", 85);
                     l.AddRange(Obd.LeerCodigos("0A", "Permanente"));
                     if (Ultima != null) foreach (var c in l) if (!c.Info.Conocido) c.Info = CodigosDb.Buscar(c.Codigo, Ultima.Familia);
                     var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);

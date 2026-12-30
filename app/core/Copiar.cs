@@ -182,7 +182,7 @@ namespace McKayCarScan
             var p = new Dictionary<string, Intercambio>(); var u = new Dictionary<string, Intercambio>(); if (g == null) return "";
             foreach (var x in g.Todo) if (x.Caso == Caso.Contesto && (x.Pedido == "03" || x.Pedido == "07" || x.Pedido == "1800FF00" || x.Pedido == "17FF00" || x.Pedido == "1902FF")) { if (!p.ContainsKey(x.Clave)) p[x.Clave] = x; u[x.Clave] = x; }
             var cambio = new List<string>(); int veces = 0; foreach (var k in p) { if (u[k.Key] == k.Value) continue; veces++; if (Codigos(k.Value) != Codigos(u[k.Key])) { string n = AutosCopiados.NombreDe(k.Value.Contesta); if (!cambio.Contains(n)) cambio.Add(n); } }
-            if (veces == 0) return ""; return cambio.Count == 0 ? "Los errores guardados son los mismos antes y después de copiar." : "Los errores guardados cambiaron mientras se copiaba, en: " + string.Join(", ", cambio.ToArray()) + ".";
+            if (veces == 0) return ""; return cambio.Count == 0 ? "Las fallas guardadas son las mismas antes y después de copiar." : "Las fallas guardadas cambiaron mientras se copiaba, en: " + string.Join(", ", cambio.ToArray()) + ".";
         }
         // Solo qué errores son. El número que dice cómo está cada uno puede cambiar solo
         static string Codigos(Intercambio x)

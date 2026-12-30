@@ -132,6 +132,10 @@ namespace McKayCarScan
         public static void NoSon(AutoHistorial a, AutoHistorial b) { Anotar("no", a.Clave, b.Clave); }
         public static void Separar(string archivo) { Anotar("solo", Path.GetFileName(archivo), DateTime.Now.ToString("o")); }
 
+        // ¿Esa copia es de este auto? 1: la persona dijo que sí · -1: que no · 0: no se preguntó. Manda lo último que dijo
+        public static int DijoCopia(AutoHistorial a, string copia) { int n = 0; foreach (var x in LeerAnotado()) if ((x[0] == "copia" || x[0] == "nocopia") && string.Equals(x[2], copia, StringComparison.OrdinalIgnoreCase) && Tiene(a, x[1])) n = x[0] == "copia" ? 1 : -1; return n; }
+        public static void AnotarCopia(AutoHistorial a, string copia, bool es) { Anotar(es ? "copia" : "nocopia", a.Clave, copia); }
+
         static bool ChocaCon(AutoHistorial a, EntradaHistorial e)
         {
             string v = Entero(e.Vin), p = Pat(e.Patente); foreach (var x in a.Veces) { string v2 = Entero(x.Vin), p2 = Pat(x.Patente); if (v.Length > 0 && v2.Length > 0 && v != v2) return true; if (!(v.Length > 0 && v == v2) && p.Length > 0 && p2.Length > 0 && p != p2) return true; } return false;

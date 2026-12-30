@@ -99,4 +99,4 @@ Step 'grande' {
     Show-Pagina 'navVivo'; Invoke-Clic $ui.btnVivo; Wait-Ui 3000; Save-Captura 'n-navVivo'; Invoke-Clic $ui.btnVivo
     Set-Tam 1240 760
 }
-Write-Host "Errores en segundo plano: $($Error.Count)"; $Error | Select-Object -First 25 | ForEach-Object { Write-Host "  ERR $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
+Write-Host "Fallas en segundo plano: $($Error.Count)"; $Error | Select-Object -First 25 | ForEach-Object { Write-Host "  ERR $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }

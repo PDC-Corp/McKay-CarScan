@@ -557,7 +557,7 @@ namespace McKayCarScan
                 int n = d[9] * 65536 + d[10] * 256 + d[11]; if (n == 0 || n == 0xFFFFFF) return "la última vez que la programaron: sin km anotados (a probar)";
                 return "la última vez que la programaron: fecha " + x.Substring(12, 6) + ", " + (n * 0.064).ToString("N0", Ci) + " km, o " + n.ToString("N0", Ci) + " si no lleva la cuenta (a probar)";
             }
-            return pedido.StartsWith("2187", StringComparison.Ordinal) && d.Length >= 5 ? "en qué momento apareció el error " + Pids.Dtc(d[3], d[4]) + " (a probar)" : "";
+            return pedido.StartsWith("2187", StringComparison.Ordinal) && d.Length >= 5 ? "en qué momento apareció la falla " + Pids.Dtc(d[3], d[4]) + " (a probar)" : "";
         }
 
         // Qué quiere decir, si la app lo sabe. Así se ve qué lee bien, qué lee mal y qué no lee
@@ -574,17 +574,17 @@ namespace McKayCarScan
             else if (s == "03" || s == "07" || s == "0A")
             {
                 var c = new List<string>(); for (int i = elm.EsCan ? 2 : 1; i + 1 < d.Length; i += 2) if (d[i] != 0 || d[i + 1] != 0) c.Add(Pids.Dtc(d[i], d[i + 1]));
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else if ((s == "18" || s == "17") && d.Length >= 2)
             {
                 var c = new List<string>(); for (int i = 2; i + 2 < d.Length; i += 3) c.Add(Pids.Dtc(d[i], d[i + 1]) + " (" + d[i + 2].ToString("X2") + ")");
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else if (pedido.StartsWith("1902", StringComparison.Ordinal) && d.Length >= 3)
             {
                 var c = new List<string>(); for (int i = 3; i + 3 < d.Length; i += 4) c.Add(Pids.Dtc(d[i], d[i + 1]) + "-" + d[i + 2].ToString("X2") + " (" + d[i + 3].ToString("X2") + ")");
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else
             {
@@ -721,7 +721,7 @@ namespace McKayCarScan
                     if (pide.Length > 0 && EsAirbag(pide))
                     {
                         if (enMarcha != false) { R("X", pide, "es el airbag: solo con el motor apagado"); return; }
-                        if (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string x) { return !Tranquila(x); })) { R("X", pide, "es el airbag: solo se le pregunta quién es (22F1xx, 1Axx) y sus errores (19), de a una"); return; }
+                        if (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string x) { return !Tranquila(x); })) { R("X", pide, "es el airbag: solo se le pregunta quién es (22F1xx, 1Axx) y sus fallas (19), de a una"); return; }
                     }
                     if (GuionPuente.Es50(pide) && !Puede50()) return;
                     if (!Lista()) return;

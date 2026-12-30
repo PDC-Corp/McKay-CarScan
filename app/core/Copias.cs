@@ -419,17 +419,38 @@ namespace McKayCarScan
             return r;
         }
 
-        // La copia que se puede usar del auto de una revisión guardada. Por el chasis; si alguno no lo dio, por el nombre, y solo si hay una sola. null: no hay
-        public static AutoCopiado DelHistorial(string vin, string titulo)
+        // La copia de ese auto del Historial. Es la suya si coincide el chasis, si tienen el mismo programa en el motor y son del mismo día, o si lo dijo la persona.
+        // «duda»: se llama igual y nada la contradice, pero puede ser otro del mismo modelo. Se pregunta: antes alcanzaba con el nombre, y a otro Palio 2017 le abría esta copia
+        public static AutoCopiado DelHistorial(AutoHistorial h, List<AutoCopiado> todas, out AutoCopiado duda)
         {
-            string h = (vin ?? "").Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? HuellaDe(vin) : ""; var r = new List<AutoCopiado>();
-            foreach (var a in Todos())
+            duda = null; var r = new List<AutoCopiado>();
+            foreach (var a in todas ?? Todos())
             {
-                if (a.ParaUsar == null || a.Prueba && !Historial.IncluirVirtuales) continue; if (h.Length > 0 && a.Huella == h) return a;
-                if ((h.Length > 0 && a.Huella.Length > 0) || a.Modelo.Length == 0 || string.IsNullOrEmpty(titulo)) continue;
-                string t = a.Marca + " " + a.Modelo; if (titulo == t || titulo == t + " " + a.Anio || (a.Anio.Length == 0 && titulo.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) && titulo.Length == t.Length + 5)) r.Add(a);
+                if (a.ParaUsar == null || a.Prueba && !Historial.IncluirVirtuales) continue;
+                int dijo = HistorialPorAuto.DijoCopia(h, a.Id); if (dijo > 0) return a; if (dijo < 0) continue;
+                bool es = false, otro = false, nombre = false; string programa = null;
+                foreach (var e in h.Veces)
+                {
+                    string v = (e.Vin ?? "").Length == 17 && !e.Vin.EndsWith("0000000", StringComparison.Ordinal) ? HuellaDe(e.Vin) : "";
+                    if (v.Length > 0 && a.Huella.Length > 0) { if (v == a.Huella) es = true; else otro = true; continue; }
+                    if (a.Chasis.Length > 0 && (e.Vin ?? "").Length == 17 && e.Vin.Substring(0, 10) != a.Chasis) { otro = true; continue; }
+                    if (SeLlama(a, e.Modelo)) nombre = true;
+                    if (es || !a.Copias.Exists(delegate(CopiaAuto x) { return x.Fecha.Date == e.Fecha.Date; })) continue;
+                    if (programa == null) programa = ProgramaDe(a); if (programa.Length > 0 && programa == HistorialPorAuto.Programa(e)) es = true;
+                }
+                if (otro) continue; if (es) return a; if (nombre) r.Add(a);
             }
-            return r.Count == 1 ? r[0] : null;
+            if (r.Count == 1) duda = r[0]; return null;
+        }
+        static bool SeLlama(AutoCopiado a, string titulo)
+        {
+            if (a.Modelo.Length == 0 || string.IsNullOrEmpty(titulo)) return false; string t = a.Marca + " " + a.Modelo;
+            return titulo == t || titulo == t + " " + a.Anio || (a.Anio.Length == 0 && titulo.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) && titulo.Length == t.Length + 5);
+        }
+        static string ProgramaDe(AutoCopiado a)
+        {
+            foreach (var c in a.Copias) foreach (var g in c.Cintas) foreach (var x in g.Todo) if (x.Pedido == "0904" && x.Caso == Caso.Contesto) { string p = ""; foreach (byte b in x.Dato) if (b > 32 && b < 127) p += (char)b; if (p.Length > 0) return p; }
+            return "";
         }
 
         public static string Renombrar(AutoCopiado a, string nombre)
@@ -646,7 +667,7 @@ namespace McKayCarScan
         public static string Lleva(AutoCopiado a)
         {
             int n = 0; foreach (var c in a.Copias) n += c.Lecturas.Count;
-            return "Lleva: qué auto es, " + (a.Copias.Count == 1 ? "su copia" : "sus " + a.Copias.Count + " copias") + " (" + (n == 1 ? "1 lectura" : n + " lecturas") + "), los km que anotaste, los errores y cada dato con su hora.\nNo lleva: el final del chasis, los números de serie que la app conoce, la patente, el nombre que le pusiste ni datos de las llaves.";
+            return "Lleva: qué auto es, " + (a.Copias.Count == 1 ? "su copia" : "sus " + a.Copias.Count + " copias") + " (" + (n == 1 ? "1 lectura" : n + " lecturas") + "), los km que anotaste, las fallas y cada dato con su hora.\nNo lleva: el final del chasis, los números de serie que la app conoce, la patente, el nombre que le pusiste ni datos de las llaves.";
         }
         public static string ArmarParaClaude(AutoCopiado a)
         {

@@ -188,10 +188,10 @@ namespace McKayCarScan
                 if (m.Estado == "ok" && m.Errores.Count == 0)
                 {
                     string pi = m.Tipo == "frenos" ? "abs" : m.Tipo == "direccion" || m.Tipo == "airbag" || m.Tipo == "caja" ? m.Tipo : "";
-                    if (pi.Length > 0) l.Add(new Aviso { Pieza = pi, Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene errores" });
+                    if (pi.Length > 0) l.Add(new Aviso { Pieza = pi, Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene fallas" });
                 }
             if (rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Caja", StringComparison.Ordinal); }) && !rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Caja"; }))
-                l.Add(new Aviso { Pieza = "caja", Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene errores" });
+                l.Add(new Aviso { Pieza = "caja", Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene fallas" });
         }
 
         // ---- De los avisos a las piezas ---------------------------------------------------------------------

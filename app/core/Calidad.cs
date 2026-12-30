@@ -28,9 +28,9 @@ namespace McKayCarScan
             Agregar("chasis", "Número de chasis", false);
             Agregar("bateria", "Batería", false);
             Agregar("luz", "Luz de falla", true);
-            Agregar("guardados", "Errores guardados", true);
-            Agregar("pendientes", "Errores pendientes", true);
-            Agregar("permanentes", "Errores permanentes", false);
+            Agregar("guardados", "Fallas guardadas", true);
+            Agregar("pendientes", "Fallas pendientes", true);
+            Agregar("permanentes", "Fallas permanentes", false);
             Agregar("contadores", "Contadores desde el último borrado", false);
             Agregar("km", "Km de la computadora", false);
             Agregar("autochequeos", "Autochequeos del motor", false);

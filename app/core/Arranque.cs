@@ -43,10 +43,10 @@ namespace McKayCarScan
                 j.Detalle = j.Estado == "noinforma" ? "Es común, sobre todo en autos de más de 10 años. No quiere decir nada malo." : j.Estado == "cero" ? "Tiene el contador, pero está en cero o lleno: no sirve para comparar." : j.Estado == "nosegrabo" ? "Cuando se grabó, la app todavía no lo preguntaba." : j.Estado == "" ? "" : "Cada vez que se preguntó contestó distinto, o la respuesta llegó cortada. Repetí la revisión.";
                 return j;
             }
-            string v = rv.Arranques.ToString("N0", ci), nota = " Este contador no debería borrarse junto con los errores, pero vuelve a cero si reprograman la computadora y, en algunos autos, al desconectar la batería.";
+            string v = rv.Arranques.ToString("N0", ci), nota = " Este contador no debería borrarse junto con las fallas, pero vuelve a cero si reprograman la computadora y, en algunos autos, al desconectar la batería.";
             j.Titulo = "El motor arrancó " + v + (rv.Arranques == 1 ? " vez" : " veces"); j.Certeza = "probable"; j.Porque = rv.ArranquesDe == "psa" ? "Lo contó la computadora del motor, en el idioma de la marca, y lo dijo dos veces igual." : "Lo contó la computadora del motor y lo dijo dos veces igual.";
             // Desde el último borrado arrancó más veces que en toda la vida: el contador volvió a empezar
-            if (rv.ArranquesDesdeBorrado > rv.Arranques && rv.ArranquesDesdeBorrado <= 255) { j.Certeza = "dudoso"; j.Porque = "Los contadores del motor no coinciden entre sí."; j.Detalle = "Son menos que los que cuenta desde el último borrado de errores (" + rv.ArranquesDesdeBorrado.ToString("N0", ci) + "): ese contador volvió a empezar y no sirve para comparar con los km."; return j; }
+            if (rv.ArranquesDesdeBorrado > rv.Arranques && rv.ArranquesDesdeBorrado <= 255) { j.Certeza = "dudoso"; j.Porque = "Los contadores del motor no coinciden entre sí."; j.Detalle = "Son menos que los que cuenta desde el último borrado de fallas (" + rv.ArranquesDesdeBorrado.ToString("N0", ci) + "): ese contador volvió a empezar y no sirve para comparar con los km."; return j; }
             double km = rv.Km.Referencia;
             if (double.IsNaN(km) || km < 1) { j.Detalle = "Anotá los km del tablero para saber cuántos km hizo por arranque." + nota; return j; }
             j.KmPor = km / rv.Arranques;

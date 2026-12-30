@@ -88,7 +88,7 @@ namespace McKayCarScan
             if (tiene > 1 && faltan.Count == 1 && faltan[0] == "componentes") faltan.Clear();
             if (tiene > 0 && faltan.Count == 0) { z.Nivel = "ok"; z.Detalle = bien; return; }
             z.SinChequear = true;
-            z.Detalle = "No hay errores, pero " + (tiene == 0 ? "este auto no informa si lo chequeó" : "el auto todavía no terminó de chequear: " + string.Join(", ", faltan.ToArray()));
+            z.Detalle = "No hay fallas, pero " + (tiene == 0 ? "este auto no informa si lo chequeó" : "el auto todavía no terminó de chequear: " + string.Join(", ", faltan.ToArray()));
         }
 
         public static List<ZonaAuto> Zonas(Revision rv)
@@ -103,18 +103,18 @@ namespace McKayCarScan
             bool hayMotor = rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Motor"); }) || rv.Monitores != null;
             bool hayCaja = rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Caja"); });
             bool falta = rv.FaltaLeer.Count > 0;   // sin haber leído los errores no se pinta nada de verde
-            if (falta) foreach (var id in new[] { "motor", "escape", "tanque", "red" }) z[id].Detalle = "No se pudieron leer todos los errores";
+            if (falta) foreach (var id in new[] { "motor", "escape", "tanque", "red" }) z[id].Detalle = "No se pudieron leer todas las fallas";
             if (hayMotor && !falta)
             {
-                SegunChequeos(z["motor"], rv.Monitores, "La computadora del motor contestó sin errores", "Fallas de encendido", "Sistema de combustible", "Componentes");
-                SegunChequeos(z["escape"], rv.Monitores, "Sin errores de sondas ni catalizador", "Catalizador", "Catalizador calefaccionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "Catalizador NMHC", "NOx / SCR (urea)", "Sensor de gases de escape", "Filtro de partículas (DPF)");
+                SegunChequeos(z["motor"], rv.Monitores, "La computadora del motor contestó sin fallas", "Fallas de encendido", "Sistema de combustible", "Componentes");
+                SegunChequeos(z["escape"], rv.Monitores, "Sin fallas de sondas ni catalizador", "Catalizador", "Catalizador calefaccionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "Catalizador NMHC", "NOx / SCR (urea)", "Sensor de gases de escape", "Filtro de partículas (DPF)");
                 if (rv.Monitores != null && rv.Monitores.Diesel) z["tanque"].Detalle = "Los diésel no suelen tener este sistema";
-                else SegunChequeos(z["tanque"], rv.Monitores, "Sin errores de EVAP", "Sistema de evaporación (EVAP)");
+                else SegunChequeos(z["tanque"], rv.Monitores, "Sin fallas de EVAP", "Sistema de evaporación (EVAP)");
                 // Solo se le pregunta al motor y a la caja: que ellos no se quejen no alcanza para decir que todo se comunica bien
                 z["red"].SinChequear = true;
-                z["red"].Detalle = "El motor" + (hayCaja ? " y la caja no informan" : " no informa") + " errores de comunicación";
+                z["red"].Detalle = "El motor" + (hayCaja ? " y la caja no informan" : " no informa") + " fallas de comunicación";
             }
-            if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin errores");
+            if (hayCaja && !falta) Subir(z, "caja", "ok", "La computadora de la caja contestó sin fallas");
             z["frenos"].Detalle = rv.ModulosPorque.Length > 0 ? rv.ModulosPorque : rv.ModulosNota.Length > 0 ? rv.ModulosNota : "La computadora de los frenos no contestó";
             z["airbag"].Detalle = rv.AirbagNoLlega ? "No se pudo leer: mirá su luz al poner el contacto. Tiene que prender unos segundos y apagarse" : "El airbag se lee aparte, con el motor apagado: tocá «Leer el airbag» en Computadoras";
             z["airbag"].SinChequear = true;
@@ -123,7 +123,7 @@ namespace McKayCarScan
             foreach (var m in otras)
             {
                 string zm = m.Tipo == "frenos" || m.Tipo == "direccion" ? "frenos" : m.Tipo == "airbag" ? "airbag" : m.Tipo == "caja" ? "caja" : "red";
-                if (m.Estado == "ok" && m.Errores.Count == 0 && m.Tipo != "tablero" && m.Tipo != "carroceria") Subir(z, zm, "ok", m.Nombre + ": contestó sin errores");
+                if (m.Estado == "ok" && m.Errores.Count == 0 && m.Tipo != "tablero" && m.Tipo != "carroceria") Subir(z, zm, "ok", m.Nombre + ": contestó sin fallas");
                 if (m.Estado == "nosesabe" && z[zm].Nivel == "info" && zm != "red") { z[zm].Detalle = m.Nombre + ": " + m.Detalle; z[zm].SinChequear = true; }
                 foreach (var e in m.Errores)
                 {
@@ -131,7 +131,7 @@ namespace McKayCarScan
                     Subir(z, e.Codigo[0] == 'U' ? "red" : zm, n, m.Nombre + ": " + e.Codigo + (e.Info != null && e.Info.Conocido ? " " + e.Info.Titulo : ""));
                 }
             }
-            if (hayCaja && falta) z["caja"].Detalle = "No se pudieron leer todos los errores";
+            if (hayCaja && falta) z["caja"].Detalle = "No se pudieron leer todas las fallas";
             if (!hayCaja && z["caja"].Nivel == "info" && !z["caja"].SinChequear) z["caja"].Detalle = "La caja no contestó (en muchos autos manuales no tiene computadora)";
 
             foreach (var c in rv.Codigos)
@@ -188,7 +188,7 @@ namespace McKayCarScan
                     if (c.Ecu == dir) { if (!vistos.Contains(c.Codigo)) vistos.Add(c.Codigo); string g = Evaluador.NivelDe(c, rv); if (Peso(g) > Peso(nivel)) nivel = g; }
                 int n = vistos.Count;      // guardado y permanente es uno solo
                 if (nombre == "Motor" && rv.Monitores != null && rv.Monitores.LuzFalla) nivel = "problema";
-                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin errores") : n + (n == 1 ? " error" : " errores") });
+                l.Add(new NodoMapa { Nombre = nombre, Direccion = dir, Nivel = nivel, Detalle = n == 0 ? (falta ? "No se pudo leer" : "Sin fallas") : n + (n == 1 ? " falla" : " fallas") });
             }
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
             foreach (var m in otras)
@@ -204,7 +204,7 @@ namespace McKayCarScan
                         if (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Ecu == m.Ecu && c.Codigo == e.Codigo; })) continue;
                         mas++; string g = e.Ahora && e.Codigo[0] != 'U' ? "problema" : "atencion"; if (Peso(g) > Peso(peor)) peor = g;
                     }
-                    if (mas > 0) { int n0 = 0; var vistos = new List<string>(); foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu && !vistos.Contains(c.Codigo)) { vistos.Add(c.Codigo); n0++; } ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " error" : " errores"); }
+                    if (mas > 0) { int n0 = 0; var vistos = new List<string>(); foreach (var c in rv.Codigos) if (c.Ecu == m.Ecu && !vistos.Contains(c.Codigo)) { vistos.Add(c.Codigo); n0++; } ya.Nivel = peor; ya.Detalle = (n0 + mas) + (n0 + mas == 1 ? " falla" : " fallas"); }
                     continue;
                 }
                 // Una lamparita quemada está pasando ahora, pero no es lo mismo que los frenos: donde se sabe qué tan grave es, vale eso

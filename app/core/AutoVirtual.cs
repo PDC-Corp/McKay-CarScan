@@ -189,7 +189,7 @@ namespace McKayCarScan
         {
             new[] { "sano", "VW Gol Trend 2015 (nafta) · sin fallas" },
             new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
-            new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
+            new[] { "borrado", "Toyota Hilux 2019 (diésel) · fallas recién borradas" },
             new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" },
             new[] { "c3", "Citroën C3 2016 (nafta) · con una falla guardada" },
@@ -200,7 +200,7 @@ namespace McKayCarScan
         {
             new[] { "focus", "Ford Focus 2012 (nafta) · los km coinciden en todas (caso real)" },
             new[] { "galaxy", "Ford Galaxy 2016 (diésel) · tablero en millas (caso real)" },
-            new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con errores de airbag" },
+            new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con fallas de airbag" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, y la red de 50 de un auto real" },
             new[] { "palio-km", "Fiat Palio inventado (nafta) · K-line, sin chasis ni programa conocido, y con km en el motor" },

@@ -152,7 +152,7 @@ namespace McKayCarScan
             // Una lectura de antes, que no tiene la escucha: lo dice, y no inventa
             var v = new Sesion(); v.Conectar("virtual", "c3").Esperar(60000); v.Revisar("", "", "").Esperar(60000); string f = v.GuardarRegistro(carpeta); v.Desconectar();
             v = new Sesion(); v.Conectar("registro", f).Esperar(60000); v.Revisar("", "", "").Esperar(60000); var q = v.Escuchar(); q.Esperar(60000);
-            foreach (var x in new[] { "frenos", "direccion" }) Ver(v.Ultima.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == x && m.Kwp && m.Estado == "ok" && m.Detalle == "Sin errores"; }), "C3 guardado y abierto de nuevo: " + x);
+            foreach (var x in new[] { "frenos", "direccion" }) Ver(v.Ultima.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == x && m.Kwp && m.Estado == "ok" && m.Detalle == "Sin fallas"; }), "C3 guardado y abierto de nuevo: " + x);
             Ver(v.Escucha != null && v.Escucha.Estado == "notiene", "lectura sin escucha: " + (v.Escucha == null ? q.Error : v.Escucha.Estado)); v.Desconectar();
         }
         static string Como(Sesion s)
@@ -347,7 +347,7 @@ namespace McKayCarScan
                 Ver(e.Mandado.IndexOf("STM") >= 0 && e.Mandado.IndexOf("STP33") > e.Mandado.IndexOf("STM"), "Palio: habló por la red de 50 antes de oírla"); Ver(o.LeerPidMotor(5) != null && !o.AdaptadorSucio, "Palio: el motor sigue contestando");
                 // Todo lo que guardan, sin lo de las llaves
                 e.Mandado.Clear(); var l = o.LeerCompleta("Fiat", 0, null, null, null); var p = l.Partes.Find(delegate(ParteLeida x) { return x.Nombre == "Tablero"; }); var q = l.Partes.Find(delegate(ParteLeida x) { return x.Nombre == "Carrocería"; });
-                Ver(p != null && p.Estado == "ok" && p.Detalle.Contains("Sin errores") && q != null && q.Estado == "ok" && q.Detalle.Contains("Tiene 3 errores"), "Palio, leer todo: " + (p == null ? "no" : p.Estado + " " + p.Detalle) + " / " + (q == null ? "no" : q.Estado + " " + q.Detalle));
+                Ver(p != null && p.Estado == "ok" && p.Detalle.Contains("Sin fallas") && q != null && q.Estado == "ok" && q.Detalle.Contains("Tiene 3 fallas"), "Palio, leer todo: " + (p == null ? "no" : p.Estado + " " + p.Detalle) + " / " + (q == null ? "no" : q.Estado + " " + q.Detalle));
                 raro = PruebaPuente.LoRaro(e.Mandado); Ver(raro == "" && !e.Mandado.Exists(delegate(string x) { return x.Contains("21A3") || x.Contains("21A4"); }), "Palio, leer todo: se mandó " + raro);
                 // Con el motor en marcha no se les pregunta nada, y se dice cómo
                 a = AutoVirtual.Crear("palio"); a.Ecus[0].Pids[0x0C] = new byte[] { 0x0F, 0xA0 }; o = Conectar(a, out e); rv = o.Revisar(null, "", "");

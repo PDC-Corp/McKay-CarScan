@@ -133,7 +133,7 @@ namespace McKayCarScan
             foreach (var h in rv.Hallazgos)
             {
                 if (Peso(h.Nivel) < 2 || h.Titulo == rv.Km.Titulo) continue; string t = h.Titulo;
-                if (Regex.IsMatch(t, "^(Tiene \\d+ códigos? de falla|\\d+ error(es)? (guardado|pendiente)s?|Hay errores permanentes|No se pudo leer|Quedó algo sin leer|Esta lectura no tiene|La luz de falla estuvo|Hay fallas de encendido|Un autochequeo no pasa|\\d+ autochequeos no pasan)")) continue;
+                if (Regex.IsMatch(t, "^(Tiene \\d+ fallas?|\\d+ fallas? (guardada|pendiente)s?|Hay fallas permanentes|No se pudo leer|Quedó algo sin leer|Esta lectura no tiene|La luz de falla estuvo|Hay fallas de encendido|Un autochequeo no pasa|\\d+ autochequeos no pasan)")) continue;
                 if (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Errores.Count > 0 && t.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); }) || rv.Airbag != null && t.StartsWith(rv.Airbag.Nombre + ": ", StringComparison.Ordinal)) continue;      // ya están, uno por uno
                 if (r.Tarjetas.Exists(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo.Length > 0 && h.Detalle.IndexOf("(" + c.Codigo, StringComparison.Ordinal) >= 0; }); })) continue;      // habla de un código que ya está
                 bool luz = t.StartsWith("La luz de falla del motor", StringComparison.Ordinal); if (luz && r.Buscar("motor").Cosas.Count + r.Buscar("escape").Cosas.Count + r.Buscar("tanque").Cosas.Count > 0) continue;
@@ -152,6 +152,8 @@ namespace McKayCarScan
                 if (t.Cosas.Count == 0) continue;
                 Ordenar(t.Cosas); t.Nivel = t.Cosas[0].Nivel; if (t.Id == "tablero" && t.Cosas[0].Km == null) t.Nombre = "Tablero";
                 if (t.Id != "tablero" || t.Cosas[0].Km == null) t.Estado = t.Cosas.Count > 1 ? t.Cosas.Count + (t.Cosas.TrueForAll(delegate(Cosa c) { return c.Codigo.Length > 0; }) ? " fallas" : " cosas") : t.Cosas[0].Codigo.Length > 0 ? "1 falla" : "Para mirar";
+                // La carrocería avisa que no puede hablar con el airbag: no es una falla que haya guardado el airbag
+                if (t.Id == "airbag" && t.Cosas.Count == 1 && t.Cosas[0].Codigo == "U1726") { bool ya = rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Errores.Exists(delegate(ErrorModulo e) { return e.Codigo == "U1726" && e.Ahora; }); }); t.Estado = ya ? "No se comunica" : "No se comunicó"; }
                 r.Cosas.AddRange(t.Cosas);
             }
             Ordenar(r.Cosas); var km = r.Cosas.Find(delegate(Cosa c) { return c.Km != null; }); if (km != null) { r.Cosas.Remove(km); r.Cosas.Insert(0, km); }     // los km, siempre primero
@@ -185,11 +187,11 @@ namespace McKayCarScan
             foreach (var x in new[] { "motor", "escape", "tanque", "caja", "airbag" })
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == x; }); if (z == null || Buscar(x) == null && z.Nivel != "ok") continue; var t = Traer(x); if (t.Cosas.Count > 0) continue;
-                bool luz = Peso(z.Nivel) > 1, recien = rv.BorradoHace.Length > 0 && z.Nivel == "ok" && x != "caja" && x != "airbag";      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
+                bool luz = Peso(z.Nivel) > 1, recien = rv.PuedeBorrado && z.Nivel == "ok" && x != "caja" && x != "airbag";      // lo único que tiene es la luz prendida, por algo que ya está en otra tarjeta
                 t.Nivel = recien ? "dato" : z.Nivel == "ok" ? "ok" : "info"; t.Estado = z.Nivel == "ok" ? x == "airbag" ? "Sin avisos" : "Sin fallas" : luz ? "Luz prendida" : z.Detalle.StartsWith(Evaluador.CalentadorAfuera, StringComparison.Ordinal) ? "Un dato afuera" : x == "caja" && rv.CajaManual ? "Es manual" : z.SinChequear ? "Sin chequear" : z.Detalle.StartsWith("Los diésel", StringComparison.Ordinal) ? "No lo mide" : "No se pudo leer";
                 // Las fallas que guardó están en otra tarjeta: no se dice que su computadora no tiene ninguna
                 bool deOtra = x == "motor" && z.Nivel == "ok" && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Motor"; }); if (deOtra) t.Estado = "Nada del motor";
-                Contar(t, deOtra ? "Lo que guardó su computadora es de otra parte del auto: está en su tarjeta." : luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : recien ? "No hay errores, pero las borraron " + rv.BorradoHace + ": puede que todavía no hayan vuelto a aparecer." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
+                Contar(t, deOtra ? "Lo que guardó su computadora es de otra parte del auto: está en su tarjeta." : luz ? "La luz de falla del tablero está prendida por lo que se ve en otra tarjeta." : recien ? "No hay fallas. " + rv.BorradoTexto + ": puede que todavía no hayan vuelto a aparecer." : z.Detalle.Length > 0 ? z.Detalle : "El auto no contestó por esta parte. No quiere decir que esté mal.");
             }
             foreach (var x in new[] { "frenos", "direccion" })
             {
