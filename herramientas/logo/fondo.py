@@ -4,7 +4,7 @@
 import os
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 app = sys.argv[1]
 W, H, ANCHO = 1280, 720, 900
@@ -22,6 +22,13 @@ d = os.path.join(app, 'datos', 'autos')
 foto = Image.fromarray((color * 255).round().astype(np.uint8))
 masc = Image.fromarray((corte * 255).round().astype(np.uint8))
 lin = Image.fromarray((np.clip(luz * corte, 0, 1) * 255 * .8).round().astype(np.uint8))
+# para el garage, lo de adentro del contorno, chico
+dentro = np.zeros((H, W), np.float32)
+for y in range(H):
+    x = np.where(corte[y] > .3)[0]
+    if len(x):
+        dentro[y, x[0]:x[-1] + 1] = 255
+Image.fromarray(dentro.astype(np.uint8)).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(4)).resize((320, 180), Image.LANCZOS).save(os.path.join(d, 'sin-modelo-v.png'), optimize=True)
 for n, im in (('sin-modelo.jpg', foto), ('sin-modelo-m.png', masc), ('sin-modelo-d.jpg', lin)):
     for sub, tam in (('', None), ('mini', (480, 270))):
         x = im if tam is None else im.resize(tam, Image.LANCZOS)

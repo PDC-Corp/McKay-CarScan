@@ -101,12 +101,12 @@ namespace McKayCarScan
         }
 
         // Cuando no se sabe qué auto es: el símbolo de la app, con luz propia
-        public static int[] Simbolo(byte[] lineas, byte[] recorte)
+        public static int[] Simbolo(byte[] lineas, byte[] recorte, byte[] cuerpo)
         {
             var o = new int[W * H];
             for (int i = 0; i < o.Length; i++)
             {
-                double l = lineas[i] / 255.0 * .92, a = recorte[i] / 255.0 * .82; if (a < .004) continue;
+                double l = lineas[i] / 255.0 * .92, a = 1 - (1 - recorte[i] / 255.0 * .82) * (1 - (cuerpo == null ? 0 : cuerpo[(i / W / 4) * 320 + i % W / 4] / 255.0 * .80)); if (a < .004) continue;      // atrás, oscuro: que no se vea el garage por la parrilla
                 int A = (int)(a * 255 + .5); double f = .02 * a; o[i] = A << 24 | Math.Min(A, (int)((l * .90 + f) * 255 + .5)) << 16 | Math.Min(A, (int)((l * .95 + f) * 255 + .5)) << 8 | Math.Min(A, (int)((l * .98 + f) * 255 + .5));
             }
             return o;
@@ -190,7 +190,7 @@ namespace McKayCarScan
             string b = Path.Combine(Path.GetDirectoryName(im.Archivo), Path.GetFileNameWithoutExtension(im.Archivo)); int W = CuentasGarage.W, H = CuentasGarage.H; bool sim = Imagenes.EsSimbolo(im.Id);
             var re = Bytes(Leer(b + "-m.png", PixelFormats.Gray8, W, H), 1); if (re == null) return null;
             int[] c;
-            if (sim) { var l = Bytes(Leer(b + "-d.jpg", PixelFormats.Gray8, W, H), 1); if (l == null) return null; c = CuentasGarage.Simbolo(l, re); }
+            if (sim) { var l = Bytes(Leer(b + "-d.jpg", PixelFormats.Gray8, W, H), 1); if (l == null) return null; c = CuentasGarage.Simbolo(l, re, Bytes(Leer(b + "-v.png", PixelFormats.Gray8, 320, 180), 1)); }
             else { var f = Bytes(Leer(im.Archivo, PixelFormats.Bgr32, W, H), 4); if (f == null) return null; c = CuentasGarage.Cuerpo(f, re, Bytes(Leer(b + "-v.png", PixelFormats.Gray8, 320, 180), 1), m.Luz); }
             var a = new AutoEnGarage { Id = im.Id, M = m, Cuerpo = Hacer(c, W, H), Piso = Hacer(CuentasGarage.Piso(c, m.Apoyos), CuentasGarage.MW, CuentasGarage.MH), Puntos = im.Lugares };
             int nr = sim ? 0 : 2; a.Ruedas = new BitmapSource[nr]; a.Lugares = new Rect[nr];      // el símbolo no tiene ruedas

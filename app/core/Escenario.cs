@@ -36,8 +36,8 @@ namespace McKayCarScan
             if (cual == "frenos" && med != null && med.Ruedas.Length > 1) return rueda == "delantera derecha" ? new Point(med.Apoyos[0].X / 1280, med.Apoyos[0].Y / 720 - 0.05) : rueda.StartsWith("trasera", StringComparison.Ordinal) ? Rueda(med.Ruedas[1]) : Rueda(med.Ruedas[0]);
             if (cual == "luces")
             {
-                if (rueda == "atras") { p = De(im, "tanque"); return new Point(p.X + 0.02, p.Y - 0.09); }
-                Point a = De(im, "motor"), b = De(im, "frenos"); return new Point(a.X + 0.48 * (b.X - a.X), a.Y + 0.28 * (b.Y - a.Y));
+                if (rueda == "atras") return new Point(k.X + 0.966 * k.Width, De(im, "tanque").Y - 0.095);
+                Point a = De(im, "motor"), b = De(im, "frenos"); return new Point(a.X + 0.48 * (b.X - a.X) - 0.02, a.Y + 0.28 * (b.Y - a.Y) - 0.015);
             }
             string id = cual == "tablero" || cual == "direccion" || cual == "airbag" || cual == "carroceria" ? "c-" + cual : cual;
             if (!im.Lugares.TryGetValue(id, out l)) return im.Puntos.TryGetValue(cual, out p) && cual != "escape" ? p : cual == "escape" ? Abajo(c, comun) : comun;
