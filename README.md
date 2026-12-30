@@ -25,7 +25,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **Colores que no engañan**: rojo y verde salen solo de lo que dijo el auto, ámbar es para atender, blanco es lo que se midió (sin opinar) y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve el símbolo de la app, nunca otro auto.
-- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Códigos de falla», las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Fallas», cada una marcada arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
 - **Datos en vivo con su fuente**: si un fabricante publicó un rango (batería, carga, mezcla), se ve atrás de la línea y dice de quién es. Si no lo encontramos, sale el número solo.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.
@@ -34,10 +34,10 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Mala fama**: 77 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
 - **Campañas de la marca**: compara el chasis con 69 llamados a revisión de Argentina (46 con números de chasis) y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Tampoco cambia el semáforo.
 - **Se actualiza con un botón** (en Ajustes): busca la versión nueva en las publicadas de este repositorio, comprueba que llegó entera y la instala. Si algo falla, vuelve a la anterior. Solo entra a internet cuando se toca el botón.
-- **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
+- **Lectura cuidada**: las fallas, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
-La app solo lee. No borra errores ni modifica el auto.
+La app solo lee. No borra fallas ni modifica el auto.
 
 ## Cómo está hecha
 

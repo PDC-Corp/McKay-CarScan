@@ -53,7 +53,7 @@ Más abajo está cada parte con su detalle:
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
 - Si el auto avisa que falla una luz, aparece la tarjeta "Luces" con cuál es. Si no está,
   es que no avisó nada: no quiere decir que anden todas.
-En "Más herramientas" están los códigos de falla, los datos en vivo, y para consultar los
+En "Más herramientas" están las fallas, los datos en vivo, y para consultar los
 autos, las piezas y la mala fama.
 
 APRENDER CON CLAUDE
@@ -98,7 +98,7 @@ QUÉ FALLA, PIEZA POR PIEZA
 
 PARA MIRAR LAS PIEZAS SIN CONECTAR NADA
 En "Piezas" están todas las imágenes. Tocá una para verla grande, prender cada
-parte y ver qué códigos de falla la prenden. Es un muestrario, no es de ningún auto.
+parte y ver qué fallas la prenden. Es un muestrario, no es de ningún auto.
 
 PARA SABER SI UN MODELO TIENE MALA FAMA
 En "Mala fama" están los autos con una falla que se repite: qué falla, qué mirar
@@ -130,7 +130,7 @@ Si todavía no está la imagen de un modelo, se ve el símbolo de la app: nunca 
 
 SIN AUTO
 En "Inicio" tocá "Cargar un auto virtual". Arriba están los que copiaste y abajo los de
-prueba: uno sano, uno con fallas, uno con los errores recién borrados, uno con los km que
+prueba: uno sano, uno con fallas, uno con las fallas recién borradas, uno con los km que
 no coinciden, un Nissan Versa con los datos que se leyeron de un auto real y un Vento con
 muchas fallas, para ver las piezas. Los de prueba no se guardan en el historial.
 Ahí también se abre una lectura guardada en un archivo.
@@ -147,7 +147,7 @@ contestado. Si el adaptador ni siquiera apareció, tocá "Guardar el archivo" en
 "Inicio".
 Para volver a ver una, tocá "Ver de nuevo".
 
-La app solo lee: no borra errores ni cambia nada en el auto.
+La app solo lee: no borra fallas ni cambia nada en el auto.
 Lo que muestra es lo que las computadoras del auto informan por OBD-II.
 No reemplaza la revisión de un mecánico.
 

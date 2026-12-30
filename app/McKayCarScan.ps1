@@ -1573,7 +1573,7 @@ $RelojMemoria = New-Object System.Windows.Threading.DispatcherTimer; $RelojMemor
 # No ocupa el adaptador: la app se usa igual con la charla abierta. Si Claude quiere preguntarle algo al auto, espera su turno
 $script:ClDibujo = New-Object McKayCarScan.DibujoPaso; $script:ClDibujo.Margin = '8'; $ui.bdClDibujo.Child = $script:ClDibujo
 $script:ClDe = $null; $script:ClVuelta = -1; $script:ClVistos = 0; $script:ClHabla = 0; $script:ClPidio = ''; $script:ClHuella = ''; $script:ClFui = $false; $script:ClAviso = ''; $script:ClIdeas = '-'; $script:ClAuto = ''; $script:ClMiro = [DateTime]::MinValue
-$NombrePagina = @{ navInicio = 'Inicio'; navRevisar = 'el informe del auto'; navCopiar = 'Copiar el auto'; navHistorial = 'el Historial'; navErrores = 'Códigos de falla'; navOir = 'Escuchar al auto'; navPuente = 'Aprender con Claude'; navVivo = 'Datos en vivo'; navAutos = 'Autos'; navPiezas = 'Piezas'; navFama = 'Mala fama'; navAjustes = 'Ajustes y créditos' }
+$NombrePagina = @{ navInicio = 'Inicio'; navRevisar = 'el informe del auto'; navCopiar = 'Copiar el auto'; navHistorial = 'el Historial'; navErrores = 'Fallas'; navOir = 'Escuchar al auto'; navPuente = 'Aprender con Claude'; navVivo = 'Datos en vivo'; navAutos = 'Autos'; navPiezas = 'Piezas'; navFama = 'Mala fama'; navAjustes = 'Ajustes y créditos' }
 function Get-Mirando {
     $n = @($Navs | Where-Object { $ui[$_].IsChecked })[0]; if (-not $n) { return '' }
     $mas = switch ($n) {
@@ -1717,8 +1717,8 @@ $RelojClaude = New-Object System.Windows.Threading.DispatcherTimer; $RelojClaude
 $Win.Add_Closed({ $RelojClaude.Stop(); $Ses.CharlaCerrar(1500) })
 
 
-# --- Códigos de falla ---------------------------------------------------------------------------------------
-# De la pieza al código: abre «Códigos de falla» parado en ese
+# --- Fallas ---------------------------------------------------------------------------------------
+# De la pieza al código: abre «Fallas» parado en ese
 function Show-CodigoDeLaRevision([string]$Codigo) {
     if (-not $script:Revision) { return }
     Show-Pagina 'navErrores'
@@ -2428,7 +2428,7 @@ function Update-PiezaGrande {
     $t = @('tabPiezaR', 'tabPiezaA', 'tabPiezaV', 'tabPiezaG' | Where-Object { $ui[$_].IsChecked })[0]
     $ui.ccPieza.Content = [McKayCarScan.Dibujos]::Pieza([McKayCarScan.Muestrario]::Armar($script:PiezaGrande, $script:PiezaParte, [string]$ui[$t].Tag), 1)
     $cod = @([McKayCarScan.Muestrario]::Codigos($script:PiezaGrande, $script:PiezaParte))
-    $ui.txtPiezaCodTit.Text = if ($cod.Count -eq 1) { 'La prende un solo código' } elseif ($cod.Count) { "La prenden $($cod.Count) códigos de falla. Por ejemplo:" } else { '' }
+    $ui.txtPiezaCodTit.Text = if ($cod.Count -eq 1) { 'La prende una sola falla' } elseif ($cod.Count) { "La prenden $($cod.Count) fallas. Por ejemplo:" } else { '' }
     $ui.txtPiezaCod.Text = (@($cod | Select-Object -First 4) | ForEach-Object { "$_ · $([McKayCarScan.CodigosDb]::Buscar($_).Titulo)" }) -join "`n"
     foreach ($x in 'txtPiezaCodTit', 'txtPiezaCod') { $ui[$x].Visibility = if ($cod.Count) { 'Visible' } else { 'Collapsed' } }
 }
@@ -2623,7 +2623,7 @@ function Show-Virtual([string]$Id) {
         if ($u) {
             Fila 'Km' $(if (Get-KmTexto $u.Km) { "$(Get-KmTexto $u.Km), los que marcaba el tablero" } else { 'No se anotaron' })
             Fila 'Motor' $a.Motor; Fila 'Usa' $a.Usa; Fila 'Nafta' $u.Nafta
-            Fila 'Fallas' $(if ($err.Count) { (@($err | ForEach-Object { "$($_.Nombre): $($_.Codigos -join ', ')" }) -join '. ') + '. Usalo como auto virtual para ver qué quieren decir.' } elseif ($sabe.Count) { "Ninguno en: $((@($sabe | ForEach-Object { $_.Nombre }) -join ', ').ToLower($Es))." } else { 'No se sabe' }) $(if ($err.Count) { $Pal.WARN } else { $Pal.INK2 })
+            Fila 'Fallas' $(if ($err.Count) { (@($err | ForEach-Object { "$($_.Nombre): $($_.Codigos -join ', ')" }) -join '. ') + '. Usalo como auto virtual para ver qué quieren decir.' } elseif ($sabe.Count) { "Ninguna en: $((@($sabe | ForEach-Object { $_.Nombre }) -join ', ').ToLower($Es))." } else { 'No se sabe' }) $(if ($err.Count) { $Pal.WARN } else { $Pal.INK2 })
             Fila 'Fechas' $a.FechasTexto $(if ($a.FechasNivel -eq 'atencion') { $Pal.WARN } else { $Pal.INK2 })
             Fila 'A probar' $a.CuentaTexto
             Fila 'Batería' $(if (-not [double]::IsNaN($u.Antes)) { "$($u.Antes.ToString('0.0', $Es)) V al empezar$(if (-not [double]::IsNaN($u.Despues)) { " y $($u.Despues.ToString('0.0', $Es)) V al terminar" })" })
