@@ -1,3 +1,6 @@
+0.32.1
+- Al abrir la app, «Adaptador» y «?» aparecen junto con lo demás, cuando la camioneta ya paró. Antes estaban desde el principio.
+
 0.32.0
 - «Fallas» dice en qué computadora están, y «Frenos» habla solo de los frenos: si no se leyeron, lo dice. Antes una falla de la carrocería aparecía como «Motor y otras».
 - «Usarlo» ya no abre la copia de otro auto del mismo modelo: solo la de ese auto. Con la duda, pregunta. También está en Historial, con «Ver informe».

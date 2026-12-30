@@ -514,4 +514,5 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - `Reporte.Corta`, `DeLasFallas` y `YaEsta`: qué se ve de entrada y qué queda en «Ver el detalle» (`spTecnico`). `Show-Seccion` lo abre si lo que se busca está ahí.
   - `Menu.cs`, `RielMenu`: la luz del menú. Respeta si Windows tiene las animaciones apagadas.
   - Pruebas nuevas: `ci/PruebaInforme.cs`.
+- **0.32.1:** `spInicioArriba` («Adaptador» y «?») entra al final de los textos en la entrada (`Set-Entrada`). Lo que se sume a Inicio hay que agregarlo ahí, o se ve desde el primer cuadro.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».
