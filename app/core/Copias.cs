@@ -419,6 +419,19 @@ namespace McKayCarScan
             return r;
         }
 
+        // La copia que se puede usar del auto de una revisión guardada. Por el chasis; si alguno no lo dio, por el nombre, y solo si hay una sola. null: no hay
+        public static AutoCopiado DelHistorial(string vin, string titulo)
+        {
+            string h = (vin ?? "").Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? HuellaDe(vin) : ""; var r = new List<AutoCopiado>();
+            foreach (var a in Todos())
+            {
+                if (a.ParaUsar == null) continue; if (h.Length > 0 && a.Huella == h) return a;
+                if ((h.Length > 0 && a.Huella.Length > 0) || a.Modelo.Length == 0 || string.IsNullOrEmpty(titulo)) continue;
+                string t = a.Marca + " " + a.Modelo; if (titulo == t || titulo == t + " " + a.Anio || (a.Anio.Length == 0 && titulo.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) && titulo.Length == t.Length + 5)) r.Add(a);
+            }
+            return r.Count == 1 ? r[0] : null;
+        }
+
         public static string Renombrar(AutoCopiado a, string nombre)
         {
             nombre = (nombre ?? "").Trim(); if (nombre.Length > 60) nombre = nombre.Substring(0, 60); a.Nombre = nombre; a.Guardar();

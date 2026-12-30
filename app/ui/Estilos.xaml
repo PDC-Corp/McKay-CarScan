@@ -448,6 +448,29 @@
       </Setter>
     </Style>
 
+    <!-- Un renglón de un menú donde se elige una cosa: la elegida lleva un tilde -->
+    <Style x:Key="Opcion" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{{INK}}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="t_bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="10,8,12,8">
+              <DockPanel><TextBlock x:Name="t_ok" Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="16" Foreground="{{OK}}" Width="28" VerticalAlignment="Top" Margin="0,2,0,0" Opacity="0"/><ContentPresenter VerticalAlignment="Center"/></DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{BTNH}}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t_bg" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="t_bg" Property="Background" Value="{{NAVP}}"/><Setter TargetName="t_ok" Property="Opacity" Value="1"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Planilla: tabla que se ordena tocando el título de la columna -->
     <Style x:Key="PlanillaTitulo" TargetType="DataGridColumnHeader">
       <Setter Property="Foreground" Value="{{MUTE}}"/>
