@@ -726,7 +726,7 @@ namespace McKayCarScan
 
         static readonly string[] VistazoPsa = { "788", "78D", "792", "795", "412", "612", "5B2" };
         // Lo que avisan solas: frenos, motor, aceite y dirección
-        static readonly string[] AvisosPsa = { "50D", "348", "488", "588", "495", "208" };
+        static readonly string[] AvisosPsa = { "50D", "348", "488", "588", "495" };
         // El chasis que se pasan entre ellas, en los Peugeot y Citroën. Se escucha aunque no se sepa la marca: si no es de esos, no aparece y listo
         string OirChasis()
         {

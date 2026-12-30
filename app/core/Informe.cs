@@ -229,7 +229,7 @@ namespace McKayCarScan
         {
             var j = Fallas(rv, McKayCarScan.Piezas.Niveles(rv)); var que = QueRevisar(rv); var lugares = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado && !lugares.Contains(k.Lugar) && lugares.Count < 6) lugares.Add(k.Lugar);
             var h = new Hoja { Codigos = rv.Bateria != null ? 8 : 9, Revisar = que.Count };
-            int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = Math.Min(2, rv.Km.Avisos.Count) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
+            int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = (Math.Min(2, rv.Km.Avisos.Count) + (double.IsNaN(Reporte.BorradoEn(rv)) ? 0 : 1)) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
             string km = rv.Km.Titulo + ". " + Oraciones(rv.Km.Detalle, 430);
             double fijo = 440 + (rv.SinRevisarTexto.Length > 0 ? 28 : 0) + (rv.EsVirtual ? 22 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
             for (; ; )
@@ -313,6 +313,7 @@ namespace McKayCarScan
                 if (t == "Los km no coinciden" || t == "El auto volvió con menos km") mas("Kilómetros: no coinciden. Pedí que te expliquen la diferencia.");
                 else if (t.StartsWith("Una computadora", StringComparison.Ordinal) || t.StartsWith("Hay computadoras", StringComparison.Ordinal) || t.StartsWith("Las computadoras", StringComparison.Ordinal)) mas("Preguntá si cambiaron alguna computadora o el tablero, y por qué.");
                 else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá cuándo y por qué la cambiaron, y compará el chasis con la cédula y con el grabado.");
+                else if (AvisosRed.Tarjeta(t).Length > 0) mas(t + " (a probar): que lo miren.");
                 else if (t.StartsWith("El chasis que da el motor", StringComparison.Ordinal)) mas("Compará el número de chasis con la cédula y con el grabado del auto.");
                 else if (t.StartsWith("Parece que borraron", StringComparison.Ordinal)) mas("Parece que borraron las fallas o desconectaron la batería: preguntá por qué, y que un mecánico lo ande y lo mire antes de comprar.");
                 else if (t.StartsWith("Puede que hayan borrado", StringComparison.Ordinal)) mas("Puede que hayan borrado las fallas: preguntá si lo hicieron o si desconectaron la batería, y por qué.");
