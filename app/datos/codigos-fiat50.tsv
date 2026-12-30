@@ -20,7 +20,7 @@ B1010	Relé del lavafaros	atencion
 B1011	Relé que alimenta los levantavidrios, el techo y los espejos	atencion		
 B1012	No hay comunicación con la alarma	atencion		
 B1014	Sensor de la alarma que avisa si levantan el auto	atencion		
-B1015	Luz de la patente	atencion	Fijate si prenden las lamparitas que alumbran la patente. En el Palio que se leyó había una quemada.	palio
+B1015	Luz de la patente	atencion	Fijate si prenden las lamparitas que alumbran la patente.	palio
 B1016	Luces de freno	problema	Que alguien mire atrás mientras pisás el freno.	
 B1017	Luz de techo de adelante	atencion		
 B1018	Luz de techo de atrás	atencion		

@@ -15,7 +15,7 @@ namespace McKayCarScan
     {
         public string Marca, Modelo, Anios, Nombre, Combustible, Disposicion, Carroceria;
         public int Cilindros;
-        public bool Turbo;
+        public bool Turbo, Incierto;      // Incierto: la fuente no lo dice claro, falta confirmarlo
         public string Texto { get { return string.Format("{0} {1} · {2} cilindros{3}{4}", Nombre, Combustible == "diesel" ? "diésel" : "nafta", Cilindros, Disposicion == "V" ? " en V" : Disposicion == "boxer" ? " bóxer" : " en línea", Turbo ? " · turbo" : ""); } }
     }
 
@@ -29,6 +29,8 @@ namespace McKayCarScan
         public bool EnV { get { return Disposicion == "V"; } }
         public string Disposicion = "";      // "linea", "V", "boxer" o "" (no se sabe)
         public string Como = "";             // "por el VIN", "elegido por vos", ...
+        public string MotorComo = "";        // "por el chasis" o "por su computadora": lo dijo el auto, y vale más que lo elegido a mano
+        public string MotorElegido = "";     // el que había elegido la persona, si el auto dice otro
         public string ComoCilindros = "";    // "informados por el motor", "según el modelo"
         public bool Reconocido { get { return Modelo.Length > 0; } }
         // «Ford (Brasil)» -> «Ford»
@@ -78,7 +80,7 @@ namespace McKayCarScan
                     var p = l.Split('\t');
                     if (p.Length < 9 || l.StartsWith("#")) continue;
                     int c; int.TryParse(p[5], out c);
-                    motores.Add(new MotorModelo { Marca = p[0], Modelo = p[1], Anios = p[2], Nombre = p[3], Combustible = p[4], Cilindros = c, Disposicion = p[6], Turbo = p[7] == "si", Carroceria = p[8] });
+                    motores.Add(new MotorModelo { Marca = p[0], Modelo = p[1], Anios = p[2], Nombre = p[3], Combustible = p[4], Cilindros = c, Disposicion = p[6], Turbo = p[7] == "si", Carroceria = p[8], Incierto = p.Length > 9 && p[9].StartsWith("INCIERTO", StringComparison.Ordinal) });
                 }
             foreach (var p in patrones) SumarSinMotores(p.Marca, p.Modelo, p.Carroceria);
             f = Path.Combine(carpeta, "cual-es.tsv");
@@ -124,6 +126,9 @@ namespace McKayCarScan
             return r;
         }
 
+        // Un motor de la lista que falta confirmar. texto: como lo muestra la app
+        public static bool SinConfirmar(string marca, string modelo, string texto) { return MotoresDe(marca, modelo).Exists(delegate(MotorModelo m) { return m.Incierto && m.Texto == texto; }); }
+
         public static bool AnioEn(string anios, int anio)
         {
             if (anio <= 0 || string.IsNullOrEmpty(anios)) return true;
@@ -137,7 +142,9 @@ namespace McKayCarScan
         // Reconoce el auto. combustible: "nafta"/"diesel"/""; cilindrosLeidos: los que informó el motor (modo 06) o 0
         public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos) { return Reconocer(vin, patente, marcaVin, anioVin, combustible, cilindrosLeidos, ""); }
         // programa: el de la computadora del motor. Cuando el auto no da su chasis es lo único que dice qué auto es
-        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos, string programa)
+        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos, string programa) { return Reconocer(vin, patente, marcaVin, anioVin, combustible, cilindrosLeidos, programa, null); }
+        // piezas: las computadoras que se reconocieron por su número de pieza (Peugeot y Citroën)
+        public static AutoReconocido Reconocer(string vin, string patente, string marcaVin, string anioVin, string combustible, int cilindrosLeidos, string programa, List<PiezaPsa> piezas)
         {
             var a = new AutoReconocido { Marca = marcaVin ?? "", Anio = anioVin ?? "" };
             int anio; int.TryParse(a.Anio, out anio);
@@ -170,6 +177,13 @@ namespace McKayCarScan
                 else if (programas.TryGetValue(programa.Trim(), out x)) { a.Marca = x[0]; a.Modelo = x[1]; a.Como = "por el programa (probable)"; }
                 if (a.Reconocido && programas.TryGetValue(programa.Trim(), out x) && x[1] == a.Modelo) int.TryParse(x[2], out a.AnioImagen);
             }
+            // 2c. Ni el chasis ni el programa: por el número de pieza de sus computadoras, si entre todas señalan un solo modelo
+            if (!a.Reconocido && piezas != null && piezas.Count > 0)
+            {
+                var de = PiezasPsa.Autos(piezas); if (de.Count == 1) { int e = de[0].IndexOf(' '); a.Marca = de[0].Substring(0, e); a.Modelo = de[0].Substring(e + 1); a.Como = "por sus computadoras (probable)"; }
+                // Varios modelos llevan las mismas: por lo menos se sabe la marca
+                else if (a.Marca.Length == 0 && de.Count > 1 && de.TrueForAll(delegate(string s) { return s.Split(' ')[0] == de[0].Split(' ')[0]; })) a.Marca = de[0].Split(' ')[0];
+            }
             // 3. Motor: de la tabla del modelo, filtrando por año, combustible y cilindros leídos
             if (a.Reconocido)
             {
@@ -181,9 +195,20 @@ namespace McKayCarScan
                     if (cilindrosLeidos > 0 && m.Cilindros != cilindrosLeidos) continue;
                     cand.Add(m);
                 }
-                // En los Peugeot y Citroën hechos en Brasil, las letras 6 a 8 del chasis dicen el motor. YFZ es el 1.5 (visto en un 208 de 2016)
-                if (vin != null && vin.Length == 17 && (vin.StartsWith("936", StringComparison.OrdinalIgnoreCase) || vin.StartsWith("935", StringComparison.OrdinalIgnoreCase)) && string.Equals(vin.Substring(5, 3), "YFZ", StringComparison.OrdinalIgnoreCase))
-                    { var solo = cand.FindAll(delegate(MotorModelo m) { return m.Nombre.StartsWith("1.5", StringComparison.Ordinal); }); if (solo.Count > 0) cand = solo; }
+                // En los Peugeot y Citroën hechos en Brasil, las letras 6 a 8 del chasis dicen el motor. YFZ es el 1.5 (visto en un 208 de 2016) y NFP el 1.6 16v EC5 (visto en un C3,
+                // y es lo mismo que dice el número de pieza de su computadora). Lo que dice el auto vale más que lo que se eligió a mano
+                string dice = "", comoDice = "";
+                if (vin != null && vin.Length == 17 && (vin.StartsWith("936", StringComparison.OrdinalIgnoreCase) || vin.StartsWith("935", StringComparison.OrdinalIgnoreCase))) { string t = vin.Substring(5, 3).ToUpperInvariant(); dice = t == "YFZ" ? "1.5" : t == "NFP" ? "EC5" : ""; if (dice.Length > 0) comoDice = "por el chasis"; }
+                if (dice.Length == 0 && piezas != null) foreach (var p in piezas) if (p.Tipo == "motor" && p.Motor.Length > 0) { dice = p.Motor; comoDice = "por su computadora"; }
+                if (dice.Length > 0)
+                {
+                    Predicate<MotorModelo> es = delegate(MotorModelo m) { return dice == "1.5" ? m.Nombre.StartsWith("1.5", StringComparison.Ordinal) : m.Nombre.IndexOf(dice, StringComparison.Ordinal) >= 0; };
+                    var solo = cand.FindAll(es);
+                    if (solo.Count > 0)
+                    {
+                        cand = solo; a.MotorComo = comoDice; if (a.Motor.Length > 0 && !solo.Exists(delegate(MotorModelo m) { return m.Texto == a.Motor || m.Nombre == a.Motor; })) { a.MotorElegido = a.Motor; a.Motor = ""; }
+                    }
+                }
                 if (a.Motor.Length > 0)
                 {
                     foreach (var m in MotoresDe(a.Marca, a.Modelo)) if (m.Texto == a.Motor || m.Nombre == a.Motor) { cand.Clear(); cand.Add(m); break; }
@@ -242,10 +267,13 @@ namespace McKayCarScan
             {
                 var p = l.Split('\t');
                 if (p.Length < 5) continue;
-                if (p[0] == clave) hallado = new[] { p[1], p[2], p[3], p[4], p.Length > 5 ? p[5] : "" };
+                if (p[0] == clave) hallado = new[] { p[1], p[2], p.Length > 6 ? p[3] : SinElDeSiempre(p[1], p[2], p[3]), p[4], p.Length > 5 ? p[5] : "" };
             }
             return hallado;
         }
+
+        // Hasta la 0.28 la lista de motores venía con el primero ya marcado: si quedó anotado ese, no se sabe si alguien lo eligió. Así salió un C3 1.6 como 1.4
+        static string SinElDeSiempre(string marca, string modelo, string motor) { var l = MotoresDe(marca, modelo); return l.Count > 1 && motor.Length > 0 && l[0].Texto == motor ? "" : motor; }
 
         // La persona eligió el modelo a mano: se guarda para este VIN (o patente si el auto no informa VIN)
         public static void Elegir(string vin, string patente, string marca, string modelo, string motor, string carroceria) { Elegir(vin, patente, marca, modelo, motor, carroceria, ""); }
@@ -262,7 +290,7 @@ namespace McKayCarScan
         static void Anotar(string k, string marca, string modelo, string motor, string carroceria, string forma)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ArchivoElegidos));
-            File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "", forma ?? "" }) + Environment.NewLine, new UTF8Encoding(false));
+            File.AppendAllText(ArchivoElegidos, string.Join("\t", new[] { k, marca, modelo, motor ?? "", carroceria ?? "", forma ?? "", "elegido" }) + Environment.NewLine, new UTF8Encoding(false));
         }
     }
 }

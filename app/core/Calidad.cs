@@ -28,9 +28,9 @@ namespace McKayCarScan
             Agregar("chasis", "Número de chasis", false);
             Agregar("bateria", "Batería", false);
             Agregar("luz", "Luz de falla", true);
-            Agregar("guardados", "Errores guardados", true);
-            Agregar("pendientes", "Errores pendientes", true);
-            Agregar("permanentes", "Errores permanentes", false);
+            Agregar("guardados", "Fallas guardadas", true);
+            Agregar("pendientes", "Fallas pendientes", true);
+            Agregar("permanentes", "Fallas permanentes", false);
             Agregar("contadores", "Contadores desde el último borrado", false);
             Agregar("km", "Km de la computadora", false);
             Agregar("autochequeos", "Autochequeos del motor", false);
@@ -48,6 +48,11 @@ namespace McKayCarScan
         {
             lock (pasos) foreach (var p in pasos) if (p.Id == id) { p.Estado = estado; p.Detalle = detalle ?? ""; }
         }
+
+        // Los frenos y el tablero se preguntan en el mismo paso: qué pasó con cada uno
+        readonly Dictionary<string, string> partes = new Dictionary<string, string>();
+        public void PonerParte(string id, string que) { lock (pasos) partes[id] = que; }
+        public string Parte(string id) { string x; lock (pasos) return partes.TryGetValue(id, out x) ? x : ""; }
 
         // La revisión se cortó: lo que se estaba leyendo falló y lo que faltaba no se leyó
         public void Cortar(string motivo)

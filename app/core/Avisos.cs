@@ -98,8 +98,9 @@ namespace McKayCarScan
         static bool Igual(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
         static bool EsDe(Campana c, AutoReconocido a) { return Igual(a.Marca, c.Marca) && Array.Exists(c.Modelos, delegate(string m) { return Igual(m, a.Modelo); }); }
         static bool NoEsSeguro(AutoReconocido a) { return a.Como.IndexOf("probable", StringComparison.OrdinalIgnoreCase) >= 0; }
-        static int AnioDe(Revision rv) { int n; return int.TryParse(rv.AnioModelo, out n) ? n : 0; }
-        static string Junta(List<string> l) { return l.Count == 0 ? "" : "Solo si " + (l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]) + "."; }
+        static int AnioDe(Revision rv) { int n; return int.TryParse(rv.AnioModelo, out n) || (rv.EsCopia && int.TryParse(rv.AnioCopia, out n)) ? n : 0; }      // en una copia sin chasis, el año que se anotó al copiarla
+        static string Junta(List<string> l) { return l.Count == 0 ? "" : "Le toca solo si " + Unir(l) + "."; }
+        static string Unir(List<string> l) { return (l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]); }
 
         public static List<AvisoModelo> DeCampanas(Revision rv)
         {
@@ -118,11 +119,11 @@ namespace McKayCarScan
                 porChasis.Add(c.Grupo);
                 r.Add(Nuevo(c, Junta(si), "El chasis de este auto está entre los números del aviso. No todos los de ahí tienen la falla: confirmalo.", si.Count == 0 ? 0 : 1));
             }
-            // Sin números de chasis para comparar: alcanza con el modelo y los años, y se dice
+            // Sin números de chasis para comparar: alcanza con el modelo y los años, y se dice. Del mismo llamado puede haber dos avisos: se muestra uno, el oficial
+            var deModelo = campanas.FindAll(delegate(Campana c) { return !porChasis.Contains(c.Grupo) && !(c.Rangos.Count > 0 && sirve) && rv.Auto.Reconocido && EsDe(c, rv.Auto) && (anio == 0 || (anio >= c.Desde && anio <= c.Hasta)); });
             foreach (var c in campanas)
             {
-                if (porChasis.Contains(c.Grupo) || (c.Rangos.Count > 0 && sirve) || !rv.Auto.Reconocido || !EsDe(c, rv.Auto)) continue;
-                if (anio > 0 && (anio < c.Desde || anio > c.Hasta)) continue;
+                if (!deModelo.Contains(c) || (!c.Oficial && deModelo.Exists(delegate(Campana o) { return o != c && o.Grupo == c.Grupo && o.Oficial && o.SoloSi == c.SoloSi; }))) continue;
                 var si = new List<string>();
                 if (NoEsSeguro(rv.Auto)) si.Add("el modelo es " + rv.Auto.Modelo);
                 if (anio == 0) si.Add("es de " + c.Anios);
@@ -140,6 +141,14 @@ namespace McKayCarScan
                 Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = c.Consulta.Length > 0 ? "Consultar en " + c.Marca : "", Ir2 = c.Consulta };
         }
 
+        // El renglón de arriba de todo. Es del modelo y no de este auto: por eso no lleva color. "": la marca no llamó a revisar nada
+        public static string Llamado(Revision rv) { return Llamado(DeCampanas(rv)); }
+        internal static string Llamado(List<AvisoModelo> l)
+        {
+            if (l.Count == 0) return ""; var n = new List<string>(); foreach (var x in l) { string t = char.ToLower(x.Titulo[0]) + x.Titulo.Substring(1); if (!n.Contains(t)) n.Add(t); }
+            return "La marca llamó a revisar este modelo: " + (n.Count > 2 ? n[0] + ", " + n[1] + " y " + (n.Count - 2) + " más" : string.Join(" y ", n.ToArray())) + ". Preguntá si ya se lo hicieron.";
+        }
+
         // La mala fama del modelo. Si el motor leído o elegido no es el que falla, no se avisa. Si no se sabe, se dice «solo si»
         public static List<AvisoModelo> DeFama(Revision rv)
         {
@@ -155,8 +164,10 @@ namespace McKayCarScan
                 var si = new List<string>();
                 if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
                 if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= Catalogo.UltimoAnio ? " en adelante" : ""));
-                if (!seguro) si.Add(x.Falla.SoloSi.Length > 0 ? x.Falla.SoloSi.TrimEnd('.') : "es: " + x.Version.Replace(", todos", ""));
-                r.Add(new AvisoModelo { Tipo = "fama", Id = x.Id, Titulo = x.Corta, Texto = x.Falla.Falla, Condicion = Junta(si), Porque = x.Falla.Mirar, Quien = x.Falla.Quien + ".", Boton = "Ver qué mirar", Ir = x.Etiqueta, Orden = si.Count == 0 ? 0 : 1 });
+                // «Solo si es el 1.4 turbo» no decía si ese es el que falla o el que conviene: ahora dice de cuál es el problema
+                string de = seguro ? "" : "El problema es de: " + (x.Falla.De.Length > 0 ? x.Falla.De : x.Version.Replace(", todos", "")) + ". Falta saber si este es ese.";
+                string cond = (de + (si.Count > 0 ? " Fijate si " + Unir(si) + "." : "")).Trim();
+                r.Add(new AvisoModelo { Tipo = "fama", Id = x.Id, Titulo = x.Corta, Texto = x.Falla.Falla, Condicion = cond, Porque = x.Falla.Mirar, Quien = x.Falla.Quien + ".", Boton = "Ver qué mirar", Ir = x.Etiqueta, Orden = cond.Length == 0 ? 0 : 1 });
             }
             r.Sort(delegate(AvisoModelo p, AvisoModelo q) { return p.Orden != q.Orden ? p.Orden.CompareTo(q.Orden) : string.CompareOrdinal(p.Id, q.Id); });
             return r;

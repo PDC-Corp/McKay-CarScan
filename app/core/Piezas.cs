@@ -69,10 +69,14 @@ namespace McKayCarScan
         public static string[] DeCodigo(string codigo, string familia)
         {
             string[] r;
+            if (CodigosDb.PropioDelIdioma(codigo, familia)) return tabla.TryGetValue(familia + "|" + codigo, out r) ? r : null;
             if (tabla.TryGetValue(codigo, out r)) return r;
             if (!string.IsNullOrEmpty(familia) && !CodigosDb.EsDeLaNorma(codigo) && tabla.TryGetValue(familia + "|" + codigo, out r)) return r;
             return null;
         }
+
+        // La carrocería de los Fiat tiene su propia tabla: el código lleva dicha su familia
+        public static string Familia(CodigoJunto j, Revision rv) { return j.Info != null && j.Info.Familia.Length > 0 ? j.Info.Familia : rv.Familia; }
 
         // ---- Lo que dijo el auto ---------------------------------------------------------------------------
         class Aviso { public string Pieza, Parte, Nivel, Texto, Codigo = "", Titulo = "", Donde = ""; }
@@ -82,17 +86,12 @@ namespace McKayCarScan
         // Los códigos que no señalan ninguna pieza de las que hay dibujadas (los llena Ver)
         class Cuenta { public List<Aviso> Avisos = new List<Aviso>(); public List<string> Sueltos = new List<string>(); }
 
-        static string NivelDe(CodigoLeido c)
-        {
-            return c.Tipo == "Pendiente" ? "atencion" : (c.Info != null && c.Info.Gravedad == "problema") || c.Tipo == "Permanente" ? "problema" : "atencion";
-        }
-
         // El color de cada código en toda la app (la lista, las piezas y el informe): el peor de los lugares donde apareció, con el mismo criterio que las zonas del auto
         public static Dictionary<string, string> Niveles(Revision rv) { return Niveles(rv, rv.Codigos); }
         public static Dictionary<string, string> Niveles(Revision rv, List<CodigoLeido> delMotor)
         {
             var nivel = new Dictionary<string, string>();
-            foreach (var c in delMotor) Peor(nivel, c.Codigo, NivelDe(c));
+            foreach (var c in delMotor) Peor(nivel, c.Codigo, Evaluador.NivelDe(c, rv));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
                 Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");
@@ -106,7 +105,7 @@ namespace McKayCarScan
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var j in rv.Juntos())
             {
-                var p = DeCodigo(j.Codigo, rv.Familia);
+                var p = DeCodigo(j.Codigo, Familia(j, rv));
                 string t = j.Codigo + " · " + j.Titulo + " (" + j.ComoTexto.ToLowerInvariant() + ")";
                 if (p == null) { r.Sueltos.Add(t); continue; }
                 r.Avisos.Add(new Aviso { Pieza = p[0], Parte = p[1], Nivel = nivel[j.Codigo], Texto = t, Codigo = j.Codigo, Titulo = j.Info.Titulo, Donde = j.DondeTexto });
@@ -121,27 +120,22 @@ namespace McKayCarScan
             }
             // 3. Fallas de encendido contadas en cada cilindro
             int cil; var cuenta = Resumen.FallasPorCilindro(rv.Modo06, out cil);
-            foreach (var kv in Resumen.NivelPorCilindro(rv.Modo06))
+            foreach (var kv in Resumen.NivelPorCilindro(rv))
             {
-                double v; bool hay = cuenta.TryGetValue(kv.Key, out v);
-                r.Avisos.Add(new Aviso { Pieza = "motor", Parte = "cil" + kv.Key, Nivel = kv.Value, Texto = kv.Value == "ok" ? "" : string.Format(Es, "Cilindro {0}: {1:N0} {2} de encendido en el último recorrido", kv.Key, hay ? v : 0, v == 1 ? "falla" : "fallas") + (kv.Value != "ok" && v < Modo06.MuchasFallas ? ", y se repite en los anteriores" : "") });
+                if (kv.Value == "dato") continue; double v; bool hay = cuenta.TryGetValue(kv.Key, out v);
+                r.Avisos.Add(new Aviso { Pieza = "motor", Parte = "cil" + kv.Key, Nivel = kv.Value, Texto = kv.Value == "ok" ? "" : string.Format(Es, "Cilindro {0}: {1:N0} {2} de encendido en el último recorrido", kv.Key, hay ? v : 0, v == 1 ? "falla" : "fallas") + (kv.Value != "ok" && !(v > 0) ? ", pero sí en los anteriores" : "") });
             }
             // 4. Lo que se midió: temperatura, batería y km
             foreach (var h in rv.Hallazgos)
             {
                 string t = h.Titulo;
-                if (t.StartsWith("Motor recalentado", StringComparison.Ordinal) || t.StartsWith("Motor muy caliente", StringComparison.Ordinal) || t.StartsWith("El motor no llega", StringComparison.Ordinal))
+                if (t.StartsWith("Motor muy caliente", StringComparison.Ordinal))
                     r.Avisos.Add(new Aviso { Pieza = "refrigeracion", Parte = "agua", Nivel = h.Nivel, Texto = "Medido: " + Minuscula(t) });
-                else if (t.StartsWith("Carga baja", StringComparison.Ordinal) || t.StartsWith("Carga justa", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal) || t.StartsWith("Batería baja", StringComparison.Ordinal))
+                else if (t.StartsWith("Carga baja", StringComparison.Ordinal) || t.StartsWith("Tensión", StringComparison.Ordinal) || t.StartsWith("Batería baja", StringComparison.Ordinal))
                     r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = h.Nivel, Texto = "Medido: " + Minuscula(t) });
-                else if (t.StartsWith("Batería bien", StringComparison.Ordinal)) r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = "ok", Texto = "Medido: " + Minuscula(t) });
                 else if (t.StartsWith("La computadora agrega", StringComparison.Ordinal) || t.StartsWith("La computadora saca", StringComparison.Ordinal)) r.Sueltos.Add(t);
             }
-            if (rv.Bateria != null && rv.Bateria.Nivel != "info") r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = rv.Bateria.Nivel, Texto = "Medido: " + Minuscula(rv.Bateria.Titulo) });
-            // Si el sensor de temperatura tiene una falla, lo que mide no sirve para decir que el agua está bien
-            bool sensorMal = r.Avisos.Exists(delegate(Aviso a) { return a.Pieza == "refrigeracion" && a.Parte == "sensor" && a.Nivel != "ok"; });
-            foreach (var v in rv.Instantaneos)
-                if (!sensorMal && v.Pid == 0x05 && v.Valor >= 75 && v.Valor < Limites.TempAlta) r.Avisos.Add(new Aviso { Pieza = "refrigeracion", Parte = "agua", Nivel = "ok", Texto = string.Format(Es, "Medido: el agua está a {0:N0} °C", v.Valor) });
+            if (rv.Bateria != null && rv.Bateria.Nivel == "atencion") r.Avisos.Add(new Aviso { Pieza = "bateria", Parte = "todo", Nivel = rv.Bateria.Nivel, Texto = "Medido: " + Minuscula(rv.Bateria.Titulo) });
             int punto = rv.Km.Detalle.IndexOf(". ", StringComparison.Ordinal); string km = rv.Km.Titulo + ". " + (punto > 0 ? rv.Km.Detalle.Substring(0, punto + 1) : rv.Km.Detalle);
             if (rv.Km.Resultado == "nocoincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = rv.Km.Nivel, Texto = km });
             else if (rv.Km.Resultado == "coincide") r.Avisos.Add(new Aviso { Pieza = "tablero", Parte = "todo", Nivel = "ok", Texto = km });
@@ -195,10 +189,10 @@ namespace McKayCarScan
                 if (m.Estado == "ok" && m.Errores.Count == 0)
                 {
                     string pi = m.Tipo == "frenos" ? "abs" : m.Tipo == "direccion" || m.Tipo == "airbag" || m.Tipo == "caja" ? m.Tipo : "";
-                    if (pi.Length > 0) l.Add(new Aviso { Pieza = pi, Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene errores" });
+                    if (pi.Length > 0) l.Add(new Aviso { Pieza = pi, Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene fallas" });
                 }
             if (rv.Computadoras.Exists(delegate(string s) { return s.EndsWith("Caja", StringComparison.Ordinal); }) && !rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Modulo == "Caja"; }))
-                l.Add(new Aviso { Pieza = "caja", Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene errores" });
+                l.Add(new Aviso { Pieza = "caja", Parte = "todo", Nivel = "ok", Texto = "Su computadora contestó que no tiene fallas" });
         }
 
         // ---- De los avisos a las piezas ---------------------------------------------------------------------
@@ -206,9 +200,10 @@ namespace McKayCarScan
         {
             {"motor","Motor"},{"escape","Escape"},{"sonda","Sonda lambda"},{"catalizador","Catalizador"},{"dpf","Filtro de partículas"},{"scr","Escape con urea (diésel)"},{"egr","Válvula EGR"},
             {"admision","Entrada de aire"},{"turbo","Turbo"},{"inyeccion","Inyección"},{"inyector","Inyector"},{"bombaalta","Regulador y bomba de alta presión"},{"encendido","Bobina y bujía"},{"precalentador","Bujías de precalentamiento"},
-            {"detonacion","Sensor de detonación"},{"distribucion","Distribución"},{"refrigeracion","Refrigeración"},{"aceite","Aceite del motor"},{"tanque","Tanque de combustible"},{"airesec","Aire secundario"},
+            {"detonacion","Sensor de detonación"},{"distribucion","Distribución"},{"correa","Correa de distribución"},{"refrigeracion","Refrigeración"},{"aceite","Aceite del motor"},{"tanque","Tanque de combustible"},{"airesec","Aire secundario"},
             {"bateria","Batería"},{"alternador","Alternador"},{"arranque","Arranque"},{"hibrido","Parte eléctrica del híbrido"},{"caja","Caja"},{"abs","Módulo del ABS"},{"freno","Sensor de rueda (ABS)"},
-            {"direccion","Dirección asistida"},{"airbag","Airbag del conductor"},{"puerta","Puerta"},{"aire","Aire acondicionado"},{"red","Comunicación entre computadoras"},{"ecu","Computadora del motor"},{"pedal","Pedal del acelerador"},{"tablero","Km del tablero"}
+            {"direccion","Dirección asistida"},{"airbag","Airbag del conductor"},{"puerta","Puerta"},{"aire","Aire acondicionado"},{"red","Comunicación entre computadoras"},{"ecu","Computadora del motor"},{"pedal","Pedal del acelerador"},{"tablero","Km del tablero"},
+            {"optica","Faro delantero"},{"farotrasero","Faro trasero"},{"luzpatente","Luz de la patente"},{"antiniebla","Antiniebla"}
         };
         public static string Titulo(string pieza) { string t; return Titulos.TryGetValue(pieza, out t) ? t : pieza; }
 
@@ -217,12 +212,13 @@ namespace McKayCarScan
         {
             {"egr","valvula:Válvula|enfriador:Enfriador"},{"turbo","turbo:Turbo|valvula:Control de presión|sensor:Sensor de presión"},
             {"admision","caudal:Medidor de aire (MAF)|temperatura:Sensor de temperatura del aire|mariposa:Mariposa|presion:Sensor de presión (MAP)|multiple:Múltiple"},
-            {"distribucion","variador:Variador de levas|cadena:Cadena o correa|levas:Sensor de levas|ciguenal:Sensor del cigüeñal"},
+            {"distribucion","variador:Variador de levas|cadena:Cadena o correa|levas:Sensor de levas|ciguenal:Sensor del cigüeñal"},{"correa","correa:Correa"},
             {"refrigeracion","agua:Agua del motor|sensor:Sensor de temperatura|termostato:Termostato|ventilador:Electroventilador"},
             {"aceite","aceite:Aceite|bomba:Bomba|sensor:Sensor"},{"tanque","vapores:Vapores (EVAP)|bomba:Bomba de combustible|nivel:Medidor de nivel"},
             {"airesec","bomba:Bomba|valvula:Válvula"},{"aire","compresor:Compresor|sensor:Sensor de presión"},{"dpf","filtro:Filtro|sensor:Sensor de presión"},
             {"scr","catalizador:Catalizador|urea:Urea|nox:Sensor de NOx"},{"hibrido","bateria:Batería grande|motor:Motor eléctrico e inversor"},{"puerta","cerradura:Cerradura|vidrio:Levantavidrios"},
-            {"red","computadora:La que no contesta|cable:Cableado de la red"}
+            {"red","computadora:La que no contesta|cable:Cableado de la red"},
+            {"optica","baja:Luz baja|alta:Luz alta|giro:Giro|posicion:Luz de posición"},{"farotrasero","freno:Luz de freno|giro:Giro|posicion:Luz de posición|reversa:Marcha atrás"}
         };
 
         // Todas las piezas de las que el auto dijo algo. Primero las que fallan
@@ -296,7 +292,7 @@ namespace McKayCarScan
 
         static void Pintar(PiezaVista v, List<Aviso> l)
         {
-            foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "*" || a.Parte == p.Id) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
+            foreach (var a in l) foreach (var p in v.Partes) if ((a.Parte == "*" || ("+" + a.Parte + "+").Contains("+" + p.Id + "+")) && Peso(a.Nivel) > Peso(p.Nivel)) p.Nivel = a.Nivel;
         }
 
         // Sin nada para señalar no hay dibujo

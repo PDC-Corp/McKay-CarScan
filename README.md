@@ -2,16 +2,18 @@
 
 Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarlos**. Le enchufás un adaptador OBD2 al auto y te dice en criollo si hay algo para preocuparse.
 
-- **Dos botones**: «Revisar el auto» conecta, lee todo y abre el informe; «Copiar el auto» lo guarda entero. El resto está en «Más herramientas».
+- **Dos botones**: «Revisar el auto» conecta, lee todo y abre el informe; «Copiar el auto» lo guarda entero. Si falta poner el contacto lo dice y sigue sola; se corta con un botón o con Escape. En «Tus autos» quedan los últimos, y «Cargar un auto virtual» abre los copiados y los de prueba.
 - **El informe en una sola pantalla**: el auto con su foto, una tarjeta por parte y una línea hasta el lugar donde está. Al tocar una se ve la pieza grande, qué tiene y qué decirle al mecánico. Abajo, las fallas una por una, kilómetros, las siete computadoras (también las que no contestaron), historia del motor y cómo está en ese momento. Lo que el auto no informa, se dice.
 - **Historia del motor**: fallas guardadas, por aparecer y permanentes, la foto del momento de la falla, si **borraron las fallas hace poco**, horas, arranques y service, según lo que dé cada motor.
 - **Contacto y después motor prendido**: primero se lee todo con el motor apagado; al arrancarlo se suma la mezcla, la carga y el ralentí al mismo informe.
 - **Kilómetros en varias computadoras**: motor, tablero, frenos y otras guardan los suyos. La app los compara entre sí y con el tablero. Dice «coinciden», «no coinciden» o «no se puede saber», y por qué. Nunca dice que los km son reales: eso no lo puede saber.
-- **Escuchar al auto**: las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot, Citroën y los Fiat como el Palio.
+- **Escuchar al auto** (en Ajustes; «Copiar el auto» ya lo hace solo): las computadoras se pasan datos todo el tiempo. La app los oye sin preguntar nada y traduce lo que conoce (puertas, luces, nafta, temperaturas). También se le puede enseñar: se hace algo en el auto y busca qué cambió. Por ahora, sobre todo en Peugeot, Citroën y los Fiat como el Palio.
 - **Autos virtuales**: copia un auto con todo lo que contesta, lo guarda y lo abre después como si estuviera enchufado. Un holograma muestra cuánto se pudo copiar de cada computadora. Solo lectura, y lo que no se preguntó figura como «no se sabe».
 - **Preguntarle a Claude**: un botón en todas las pantallas abre una charla al costado. Claude recibe lo que leyó la app, sin el chasis entero ni la patente, contesta ahí mismo y, con el auto enchufado, puede preguntarle algo más. Hace falta tener un chat de Claude abierto en la computadora, con permiso para ver la carpeta. Solo lectura.
 - **Memoria**: todo lo que se hace con cada auto queda guardado en la computadora, en una carpeta por auto: lectura, informe, charla con Claude y qué era al final. Sirve para comparar y corregir la app. Sin la patente y con el final del chasis tapado.
-- **Aprender con Claude**: Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Lo que tiene que hacer la persona sale en la pantalla, con un dibujo, y desde ahí también le escribe a Claude. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
+- **Aprender con Claude** (el botón está al terminar de copiar un auto): Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Lo que tiene que hacer la persona sale en la pantalla, con un dibujo, y desde ahí también le escribe a Claude. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
+- **Idiomas por marca**: si una computadora no contesta como dice la norma, se prueba el idioma de esa marca, en un orden fijo ([docs/Idiomas-por-marca.md](docs/Idiomas-por-marca.md)). Los que necesitan abrir una charla, solo si la persona lo pide. A probar.
+- **Un minuto del motor**: quieto y regulando, las vueltas, la temperatura, la carga y la mezcla quedan dibujadas en el informe, sin opinar.
 - **Km de cada falla**: en Volkswagen, Audi, Seat y Skoda, con cuántos km y qué día quedó guardada. Si una tiene más km que el tablero, avisa. En Renault, a probar.
 - **Arranques del motor**: cuántas veces arrancó en su vida, si el auto lo informa, y cuántos km da por arranque.
 - **Batería al arrancar**: mide cuánto cae la tensión mientras le das arranque.
@@ -21,12 +23,14 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
 - **Datos del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
-- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
+- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado. La sonda de adelante y el catalizador se ven al lado del límite que trae el propio auto.
+- **Lo que se dicen las computadoras**: en Peugeot y Citroën, si una avisa por la red (pastillas, líquido de frenos, ABS, aceite, dirección, una luz), sale en el informe, marcado «a probar». Si no avisa nada, no se dice que esté bien.
+- **Historia del auto**: cerca de qué km borraron las fallas, cuándo le cargaron el programa al motor y desde cuándo tiene corriente, si el auto lo guarda. Lo que no guarda, se dice.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
-- **Colores que no engañan**: rojo es importante, ámbar para atender, verde el auto lo controló y dio bien, y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve una silueta de su forma, nunca otro auto.
-- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Códigos de falla», las fallas marcadas arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
-- **Datos en vivo con lo normal marcado**: cada dato dice si está normal, raro o mal, y por qué.
+- **Colores que no engañan**: rojo y verde salen solo de lo que dijo el auto, ámbar es para atender, blanco es lo que se midió (sin opinar) y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve el símbolo de la app, nunca otro auto.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Fallas», cada una marcada arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
+- **Datos en vivo con su fuente**: si un fabricante publicó un rango (batería, carga, mezcla), se ve atrás de la línea y dice de quién es. Si no lo encontramos, sale el número solo.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
@@ -34,10 +38,10 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Mala fama**: 77 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
 - **Campañas de la marca**: compara el chasis con 69 llamados a revisión de Argentina (46 con números de chasis) y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Tampoco cambia el semáforo.
 - **Se actualiza con un botón** (en Ajustes): busca la versión nueva en las publicadas de este repositorio, comprueba que llegó entera y la instala. Si algo falla, vuelve a la anterior. Solo entra a internet cuando se toca el botón.
-- **Lectura cuidada**: los errores, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
+- **Lectura cuidada**: las fallas, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
 
-La app solo lee. No borra errores ni modifica el auto.
+La app solo lee. No borra fallas ni modifica el auto.
 
 ## Cómo está hecha
 
@@ -62,6 +66,7 @@ En la carpeta `docs/` está el documento de traspaso. Si venís a mirar el proye
 - Nissan Versa 2012 de los autos virtuales: datos de [ECU_Simulator](https://github.com/firmware-garage/ECU_Simulator) (MIT, ver `ATRIBUCIONES.txt`).
 - Km de cada computadora y pruebas con respuestas de autos reales: [OBDb](https://github.com/OBDb) (CC BY-SA 4.0). Conservan esa licencia `app/datos/kilometros.tsv`, `ci/datos/obdb-km.tsv` y `ci/datos/obdb-lecturas.tsv`.
 - Direcciones de las computadoras: OBDb y [opendbc](https://github.com/commaai/opendbc) (MIT).
+- Idiomas de cada marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) y [gocan](https://github.com/roffe/gocan) (MIT), [DDT4All](https://github.com/cedricp/ddt4all) (GPL-3.0) y opendbc (MIT). Ver `ATRIBUCIONES.txt`.
 - Lo que las computadoras del auto se mandan solas: [PSA-RE](https://github.com/prototux/PSA-RE) (Apache 2.0) para Peugeot y Citroën; opendbc, [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [punto-188-bcan](https://github.com/toufik97/punto-188-bcan) y [fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (MIT) para otras marcas. Ver `ATRIBUCIONES.txt`.
 - Códigos de marca: [Caruspex](https://github.com/SenseiIssei/Caruspex) (MIT), comparados con [dtc-database](https://github.com/Wal33D/dtc-database) (MIT). Ver `ATRIBUCIONES.txt`.
 - Prueba con un auto real completo: grabación de una Honda Odyssey 2023 de [wtfault-scanner](https://github.com/christianOrona/wtfault-scanner) (MIT o Apache 2.0, copyright (c) 2026 Christian Orona), en `ci/datos/honda-odyssey-2023.tsv`. Se usa solo en las pruebas, no va dentro de la app.

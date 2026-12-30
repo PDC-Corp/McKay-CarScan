@@ -24,15 +24,21 @@ namespace McKayCarScan
         static readonly Dictionary<string, Point> Comunes = new Dictionary<string, Point>
         {
             { "refrigeracion", new Point(0.135, 0.52) }, { "motor", new Point(0.354, 0.43) }, { "bateria", new Point(0.489, 0.42) }, { "direccion", new Point(0.489, 0.55) }, { "caja", new Point(0.497, 0.63) }, { "frenos", new Point(0.55, 0.79) },
-            { "tablero", new Point(0.594, 0.35) }, { "airbag", new Point(0.69, 0.39) }, { "escape", new Point(0.70, 0.80) }, { "red", new Point(0.735, 0.49) }, { "carroceria", new Point(0.81, 0.54) }, { "tanque", new Point(0.862, 0.61) }
+            { "tablero", new Point(0.594, 0.35) }, { "airbag", new Point(0.69, 0.39) }, { "escape", new Point(0.70, 0.80) }, { "red", new Point(0.735, 0.49) }, { "carroceria", new Point(0.81, 0.54) }, { "tanque", new Point(0.862, 0.61) }, { "luces", new Point(0.40, 0.52) }
         };
         static Point Rueda(double[] r) { return new Point(r[0] / 1280, r[1] / 720); }
         public static Point De(AutoImagen im, string cual) { return De(im, cual, ""); }
+        // De las luces no hay medidas: van con la parte que sí las tiene y está al lado. rueda: «atras» o «adelante»
         // rueda: «delantera izquierda»... La foto muestra el costado izquierdo: de las del otro lado se ve solo dónde apoya la de adelante
         public static Point De(AutoImagen im, string cual, string rueda)
         {
             var c = Imagenes.Contorno(im.Id); var k = c.Cuerpo; double[] l, m; Point p; var med = MedidasAuto.De(im); var comun = new Point(k.X + Comunes[cual].X * k.Width, k.Y + Comunes[cual].Y * k.Height);
             if (cual == "frenos" && med != null && med.Ruedas.Length > 1) return rueda == "delantera derecha" ? new Point(med.Apoyos[0].X / 1280, med.Apoyos[0].Y / 720 - 0.05) : rueda.StartsWith("trasera", StringComparison.Ordinal) ? Rueda(med.Ruedas[1]) : Rueda(med.Ruedas[0]);
+            if (cual == "luces")
+            {
+                if (rueda == "atras") return new Point(k.X + 0.966 * k.Width, De(im, "tanque").Y - 0.095);
+                Point a = De(im, "motor"), b = De(im, "frenos"); return new Point(a.X + 0.48 * (b.X - a.X) - 0.02, a.Y + 0.28 * (b.Y - a.Y) - 0.015);
+            }
             string id = cual == "tablero" || cual == "direccion" || cual == "airbag" || cual == "carroceria" ? "c-" + cual : cual;
             if (!im.Lugares.TryGetValue(id, out l)) return im.Puntos.TryGetValue(cual, out p) && cual != "escape" ? p : cual == "escape" ? Abajo(c, comun) : comun;
             if (cual == "motor" && im.Lugares.TryGetValue("c-motor", out m)) return new Point((l[0] + m[0]) / 2, (l[1] + m[1]) / 2);      // arriba del capó
@@ -189,7 +195,7 @@ namespace McKayCarScan
             if (datos.Modo == "antes")
             {
                 s.Children.Add(T("Todo con un botón", 25, Paleta.Texto, true)); var x = T("Lee el motor, los frenos, el tablero y las otras computadoras que contesten.", 15, "#D0DCE2", false); x.Margin = new Thickness(0, 7, 0, 12); s.Children.Add(x);
-                foreach (var q in new[] { "problema|Importante", "atencion|Para atender", "ok|Bien", "info|No se pudo leer" }) { var p = q.Split('|'); var f = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) }; bool v = p[0] == "info"; f.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = v ? null : Paleta.P(Color(p[0])), Stroke = v ? Paleta.P(Color(p[0])) : null, StrokeThickness = 1.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) }); f.Children.Add(T(p[1], 15, Paleta.Texto, false)); s.Children.Add(f); }
+                foreach (var q in new[] { "problema|Importante", "atencion|Para atender", "ok|Bien: lo dijo el auto", "dato|Solo el número, sin opinar", "info|No se pudo leer" }) { var p = q.Split('|'); var f = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) }; bool v = p[0] == "info"; f.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = v ? null : Paleta.P(Color(p[0])), Stroke = v ? Paleta.P(Color(p[0])) : null, StrokeThickness = 1.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) }); f.Children.Add(T(p[1], 15, Paleta.Texto, false)); s.Children.Add(f); }
                 var g = Boton("Revisar el auto", null, "BtnAcc"); g.HorizontalAlignment = HorizontalAlignment.Stretch; g.HorizontalContentAlignment = HorizontalAlignment.Center; g.Height = 50; g.FontSize = 18; g.Margin = new Thickness(0, 20, 0, 9); g.Click += delegate { if (Revisar != null) Revisar(this, EventArgs.Empty); }; s.Children.Add(g);
                 var z = T("La app solo lee: no cambia nada en el auto.", 14, Paleta.Mudo, false); s.Children.Add(z);
             }
@@ -234,7 +240,7 @@ namespace McKayCarScan
             foreach (var k in rv.Kms)
             {
                 if (k.Descartado || k.Lugar == "tablero" && !double.IsNaN(anotado) && k.Contra != "mas" && k.Contra != "menos") continue; max = Math.Max(max, k.Km); if (l.Count >= 5) continue;
-                l.Add(new object[] { k.Nombre.Replace(" (ABS)", ""), k.Km, k.Dudoso ? Paleta.Suave : k.Contra == "mas" ? Paleta.Rojo : k.Contra == "menos" ? Paleta.Ambar : k.Contra == "igual" ? Paleta.Verde : Paleta.Texto });
+                l.Add(new object[] { k.Nombre.Replace(" (ABS)", ""), k.Km, Paleta.Km(rv, k) });
             }
             foreach (var q in l)
             {
@@ -313,6 +319,7 @@ namespace McKayCarScan
         // ---- Lo que se dibuja ----------------------------------------------------------------------------------------
         List<Carta> Trazadas()
         {
+            if (Imagenes.EsSimbolo(auto.Id)) return new List<Carta>();      // sin la foto de ese auto no hay un lugar para marcar
             var l = puestas.FindAll(delegate(Carta c) { return c.T != elegida && c.T.Cosas.Count > 0; }); var s = puestas.Find(delegate(Carta c) { return c.T == elegida; }); if (s != null) l.Add(s); return l;      // la elegida, arriba de todas
         }
         static List<Point> Camino(Carta c, double arriba)

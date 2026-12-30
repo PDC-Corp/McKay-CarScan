@@ -37,7 +37,7 @@ def controlar(ruta,texto):
 
 # ---------- Los números de serie: tampoco ----------
 # Cada pieza tiene el suyo: es tan de ese auto como el chasis. Cuántos pares se dejan (lo demás va en 00) y qué es
-SERIES={('7B0:04','2128'):(2,'número de serie (no se guarda)'),('6AD','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6B5','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6A8','2182'):(4,'número de serie (no se guarda)'),('6A8','219A'):(2,'número de serie (no se guarda)')}
+SERIES={('7B0:04','2128'):(2,'número de serie (no se guarda)'),('6AD','2181'):(2,'puede ser el número de serie, con su fecha (no se guarda)'),('6AD','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6B5','2182'):(7,'fecha de fabricación y número de serie (el número no se guarda)'),('6A8','2182'):(4,'número de serie (no se guarda)'),('6A8','219A'):(2,'número de serie (no se guarda)')}
 def sin_serie(a,p,h):
     if p in('22F18C','22F18D','1A8C'): return h[:len(p)]+'00'*(len(h)//2-len(p)//2)
     x=SERIES.get((a,p)); return h if not x or not h else h[:x[0]*2]+'00'*(len(h)//2-x[0])

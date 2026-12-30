@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - Pantalla «Piezas»: todas las imágenes de piezas que tiene la app, sin que haga falta un auto.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// Es solo un muestrario: el color lo elige la persona. Lo que avisa un auto se ve en «Revisar auto usado» (Piezas.cs).
+// Es solo un muestrario: el color lo elige la persona. Lo que avisa un auto se ve en «Revisar el auto» (Piezas.cs).
 
 using System;
 using System.Collections.Generic;
@@ -84,6 +84,7 @@ namespace McKayCarScan
                 bool va;
                 if (id.StartsWith("motor-", StringComparison.Ordinal)) va = q[0] == "motor" && Es(x, q[1], parte);
                 else if (id.StartsWith("escape", StringComparison.Ordinal)) va = (q[0] == "sonda" || q[0] == "catalizador") && Es(x, q[1], parte);
+                else if (id == "correa") va = q[0] == "distribucion" && q[1] == "cadena";      // para el auto es lo mismo: nombra la distribución
                 else if (id == "inyector") va = q[0] == "inyeccion" && q[1].StartsWith("iny", StringComparison.Ordinal);
                 else if (id.StartsWith("inyeccion", StringComparison.Ordinal)) va = q[0] == "inyeccion" && Es(x, q[1], parte);
                 else va = q[0] == id && (x.Partes.Count == 1 || (parte.Length == 0 && q[1] == "*") || Es(x, q[1], parte));

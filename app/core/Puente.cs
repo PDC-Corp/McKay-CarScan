@@ -557,7 +557,7 @@ namespace McKayCarScan
                 int n = d[9] * 65536 + d[10] * 256 + d[11]; if (n == 0 || n == 0xFFFFFF) return "la última vez que la programaron: sin km anotados (a probar)";
                 return "la última vez que la programaron: fecha " + x.Substring(12, 6) + ", " + (n * 0.064).ToString("N0", Ci) + " km, o " + n.ToString("N0", Ci) + " si no lleva la cuenta (a probar)";
             }
-            return pedido.StartsWith("2187", StringComparison.Ordinal) && d.Length >= 5 ? "en qué momento apareció el error " + Pids.Dtc(d[3], d[4]) + " (a probar)" : "";
+            return pedido.StartsWith("2187", StringComparison.Ordinal) && d.Length >= 5 ? "en qué momento apareció la falla " + Pids.Dtc(d[3], d[4]) + " (a probar)" : "";
         }
 
         // Qué quiere decir, si la app lo sabe. Así se ve qué lee bien, qué lee mal y qué no lee
@@ -574,17 +574,17 @@ namespace McKayCarScan
             else if (s == "03" || s == "07" || s == "0A")
             {
                 var c = new List<string>(); for (int i = elm.EsCan ? 2 : 1; i + 1 < d.Length; i += 2) if (d[i] != 0 || d[i + 1] != 0) c.Add(Pids.Dtc(d[i], d[i + 1]));
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else if ((s == "18" || s == "17") && d.Length >= 2)
             {
                 var c = new List<string>(); for (int i = 2; i + 2 < d.Length; i += 3) c.Add(Pids.Dtc(d[i], d[i + 1]) + " (" + d[i + 2].ToString("X2") + ")");
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else if (pedido.StartsWith("1902", StringComparison.Ordinal) && d.Length >= 3)
             {
                 var c = new List<string>(); for (int i = 3; i + 3 < d.Length; i += 4) c.Add(Pids.Dtc(d[i], d[i + 1]) + "-" + d[i + 2].ToString("X2") + " (" + d[i + 3].ToString("X2") + ")");
-                l.Add(c.Count == 0 ? "sin errores" : string.Join(" ", c.ToArray()));
+                l.Add(c.Count == 0 ? "sin fallas" : string.Join(" ", c.ToArray()));
             }
             else
             {
@@ -721,7 +721,7 @@ namespace McKayCarScan
                     if (pide.Length > 0 && EsAirbag(pide))
                     {
                         if (enMarcha != false) { R("X", pide, "es el airbag: solo con el motor apagado"); return; }
-                        if (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string x) { return !Tranquila(x); })) { R("X", pide, "es el airbag: solo se le pregunta quién es (22F1xx, 1Axx) y sus errores (19), de a una"); return; }
+                        if (o.Tipo != "pregunta" || o.Pedidos.Exists(delegate(string x) { return !Tranquila(x); })) { R("X", pide, "es el airbag: solo se le pregunta quién es (22F1xx, 1Axx) y sus fallas (19), de a una"); return; }
                     }
                     if (GuionPuente.Es50(pide) && !Puede50()) return;
                     if (!Lista()) return;
@@ -928,11 +928,11 @@ namespace McKayCarScan
                 if (EsAirbag(pide) && enMarcha != false) { R("D", pide, contesta, "no se le preguntó", d[2], "solo con el motor apagado"); continue; }
                 if (!Lista()) { if (lector.AdaptadorNoPuede) break; continue; }
                 Estado.Hechas++; string como = "22F190"; var ms = lector.Pedir(como, contesta); bool esta = ms.Count > 0 || elm.UltimaNegada || elm.EcusPendientes.Count > 0;
-                if (!esta && Familia == "psa" && LectorModulos.EsKwp(pide))
+                if (ms.Count == 0 && Familia == "psa" && LectorModulos.EsKwp(pide))
                 {
-                    // En los Peugeot y Citroën de antes, estas hablan otro idioma: se prueba así, y si no, saludándola
-                    como = "2180"; ms = lector.Pedir(como, contesta); esta = ms.Count > 0 || elm.UltimaNegada; lector.MotorApagado = enMarcha == false;
-                    if (!esta && lector.Saludar()) { esta = true; solas.Add(pide); ms = lector.Pedir(como, contesta); }
+                    // En los Peugeot y Citroën de antes, estas hablan otro idioma: se prueba así, y si no, saludándola. Hay motores que dicen que no a todo hasta que se los saluda
+                    como = "2180"; ms = lector.Pedir(como, contesta); esta |= ms.Count > 0 || elm.UltimaNegada; lector.MotorApagado = enMarcha == false;
+                    if (ms.Count == 0 && lector.Saludar()) { esta = true; solas.Add(pide); ms = lector.Pedir(como, contesta); }
                 }
                 if (esta) { Esta(d[0], d[1], d[2]); vivas[pide] = como; }
                 R("D", pide, contesta, esta ? "está" : elm.UltimaLectura == Lectura.Nada ? "no contesta" : "no llegó bien", d[2], ms.Count > 0 ? Tapado(ms[0].Datos) + " " + Letras(Chasis.TaparBytes(ms[0].Datos, Vins), como.Length / 2) + (como == "2180" ? " · " + DePsa(como, ms[0].Datos) : "") + (solas.Contains(pide) ? " · contesta después de saludarla: «a " + pide + " sola»" : "") : esta ? Motivo(elm.UltimoMotivo) : "");
@@ -1201,7 +1201,7 @@ namespace McKayCarScan
                             anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
                             string dijo = sb.ToString(); st.Ultima = bz.Responder(n, dijo); PreguntasAMemoria(n, texto, dijo); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
                             if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
-                            CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
+                            SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
                             if (st.Corte.Length > 0) throw new FrenoPuente(st.Corte);
                             if (st.Cerrar) break;
                         }

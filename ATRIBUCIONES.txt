@@ -48,6 +48,18 @@ en la línea vieja lo midió 407canim: https://github.com/torzilla0/407canim. Se
 solo ese dato.
 Los errores de la carrocería de los Fiat Palio y parecidos
 (app\datos\codigos-fiat50.tsv) salen de PSA-RE, con los textos escritos de nuevo.
+También los números de pieza de las computadoras de Peugeot y Citroën, de qué autos son y
+dónde guardan los arranques (app\datos\psa-piezas.tsv).
+
+LOS IDIOMAS DE CADA MARCA (app\datos\idiomas.tsv y app\core\Idiomas.cs)
+Volkswagen (TP 2.0) y las fallas de Chevrolet: Caruspex,
+https://github.com/SenseiIssei/Caruspex (MIT, Copyright (c) 2026 SenseiIssei).
+Chevrolet: gocan, https://github.com/roffe/gocan (MIT, Copyright (c) 2026 Joakim Karlsson).
+Renault y Nissan: DDT4All, https://github.com/cedricp/ddt4all (GPL-3.0), y opendbc (MIT).
+El código es propio; de ahí salen qué se pregunta, cómo contesta y en qué dirección.
+El texto de la licencia MIT está en este mismo archivo.
+Qué quiere decir cada código de los frenos de Chevrolet (app\datos\codigos-gmlan.tsv):
+boletines de General Motors publicados por la NHTSA (EE.UU.).
 
 LO QUE LAS COMPUTADORAS DEL AUTO SE MANDAN SOLAS (app\datos\mensajes.tsv)
 Peugeot y Citroën: PSA-RE, https://github.com/prototux/PSA-RE
@@ -244,7 +256,7 @@ Toyota Corolla 2012  (sedan-corolla.jpg)
   el modelo 3D no se reparte).
   https://3dexport.com/es/3d-model-toyota-corolla-e140-sedan-112909
 
-IMÁGENES DE LAS PIEZAS (motor, escape, inyección, frenos...) Y SILUETA «SIN RECONOCER»
+IMÁGENES DE LAS PIEZAS (motor, escape, inyección, frenos...) Y SÍMBOLO «SIN IMAGEN»
 Son propias: los modelos 3D están hechos para esta app con los programas de
 herramientas/piezas y se dibujaron con Blender. Llevan la misma licencia GPL-3.0.
 Son de ejemplo: no copian la pieza de ninguna marca.

@@ -144,7 +144,13 @@ def buscar(cod,tit):
         l=re.findall(r'(?<![a-z])([a-g])(?:/([a-g]))?(?![a-z])',t); l={y for x in l for y in x if y}-({'a'} if len(l)>1 and False else set())
         return ('admision','mariposa') if l and l<=set('ab') else ('pedal','todo') if l and l<=set('de') else ('','')
     return p,q
-MARCA=[p for p in (l.rstrip('\n').split('\t') for l in open(os.path.join(D,'codigos-marca.tsv'),encoding='utf-8-sig') if l[0]!='#') if p[1] not in ('P3175','P3182','P1CEA','P1CEB','P1958','P1613')]
+MARCA=[p for p in (l.rstrip('\n').split('\t') for f in ('codigos-marca.tsv','codigos-gmlan.tsv') for l in open(os.path.join(D,f),encoding='utf-8-sig') if l[0]!='#') if p[1] not in ('P3175','P3182','P1CEA','P1CEB','P1958','P1613')]
+# Las luces y la carrocería, código por código: son pocos y el título ya dice qué luz es. «+»: nombra dos a la vez
+LUCES={k:v.split() for l,v in {
+ 'B0228 fiat50|B100D':'antiniebla todo','B0231 fiat50|B1009 fiat50|B100A':'optica posicion','B0810 B0811 fiat50|B101C':'optica baja','B0820 B0821 fiat50|B100F fca|B1632 fca|B1636 vw|C1283':'optica alta',
+ 'B0830 B0831 fiat50|B1007 fiat50|B1008 fiat50|B102D fiat50|B102E fca|B1007 fca|B1008':'optica giro','fca|B2834 fca|B2835 mercedes|B1783':'optica *',
+ 'B0235 B0850 B0851 fiat50|B1016 fiat50|B101B fca|B1783':'farotrasero freno','B0840 B0841':'farotrasero giro','B0237 fiat50|B100B':'farotrasero reversa','fca|B100A fca|B100B fca|B100C':'farotrasero freno+posicion','vw|B16D4 vw|B16D5 vw|B16D6 vw|B16D7':'farotrasero posicion',
+ 'B0239 B0860 fiat50|B1015':'luzpatente todo','fiat50|B1005':'bateria todo','fiat50|B1006':'tanque nivel','fiat50|B1020':'alternador todo','fiat50|B1027 fiat50|B1029 fiat50|B102A fiat50|B102C':'puerta cerradura'}.items() for k in l.split()}
 def subj(t): t=re.split(r'[:(]| - |/abierto| senal| rango| bajo$| alto$| intermitente| fuera| abierto| en corto| rendimiento| funcion|, ',llano(t))[0]; return re.sub(r'\b[a-g]\b|\d+','#',t).strip()
 if __name__=='__main__':
     g=collections.OrderedDict(); sal=[]
@@ -157,5 +163,7 @@ if __name__=='__main__':
     if '-v' in sys.argv:
         for k,v in g.items():
             print('##',k,sum(len(x) for x in v.values())); print(' ; '.join('%s%s %s'%(x[0],'+%d'%(len(x)-1) if len(x)>1 else '',s_[:64]) for s_,x in v.items()))
+    existe={c for c,_,_ in C}|{p[0]+'|'+p[1] for p in MARCA}|{'fiat50|'+l.split('\t')[0] for l in open(os.path.join(D,'codigos-fiat50.tsv'),encoding='utf-8-sig') if l[0]!='#'}; assert set(LUCES)<=existe,set(LUCES)-existe
+    sal=[l for l in sal if l.split('\t')[0] not in LUCES]+['\t'.join([k]+v) for k,v in LUCES.items()]; sal=[l for l in sal if '|' not in l.split('\t')[0]]+[l for l in sal if '|' in l.split('\t')[0]]
     with open(os.path.join(D,'piezas.tsv'),'w',encoding='utf-8',newline='\n') as f: f.write('# McKay CarScan - qué pieza y qué parte nombra cada código. Armado con herramientas/piezas/armar_piezas.py (no editar a mano).\n# Solo están los códigos cuyo título nombra la pieza. «marca|código»: propios de una marca. «*»: el sistema entero.\n# codigo\tpieza\tparte\n'+'\n'.join(sal)+'\n')
     print(len(sal),'códigos con pieza')

@@ -47,7 +47,7 @@ namespace McKayCarScan
         // Por si algún texto trae el chasis entero: quedan los primeros 10 lugares
         public static string Tapar(string s) { return Entero.Replace(s ?? "", delegate(Match m) { string x = m.Value; int letras = 0, nums = 0; foreach (char c in x) if (char.IsDigit(c)) nums++; else letras++; return letras >= 3 && nums >= 3 ? x.Substring(0, 10) + "0000000" : x; }); }
 
-        public static string Nivel(string n) { return n == "problema" ? "importante" : n == "atencion" ? "para atender" : n == "ok" ? "bien" : "no se sabe"; }
+        public static string Nivel(string n) { return n == "problema" ? "importante" : n == "atencion" ? "para atender" : n == "ok" ? "bien" : n == "dato" ? "medido, sin opinar" : "no se sabe"; }
 
         public static string De(Revision rv, string entendio, string dondeEsta)
         {
@@ -57,7 +57,7 @@ namespace McKayCarScan
             r(dondeEsta); r("");
             var re = Repaso.De(rv);
             r("LO QUE VE LA PERSONA EN LA PANTALLA");
-            r("Título: " + (re.Titulo.Length > 0 ? re.Titulo : "No se encontraron problemas") + (re.Tambien.Length > 0 ? " · " + re.Tambien : ""));
+            r("Título: " + (re.Titulo.Length > 0 ? re.Titulo : rv.ResultadoTexto) + (re.Tambien.Length > 0 ? " · " + re.Tambien : ""));
             if (rv.SinRevisarTexto.Length > 0) r(Uno(rv.SinRevisarTexto));
             int n = 0; foreach (var c in re.Cosas) { r(++n + ". [" + Nivel(c.Nivel) + "] " + Uno(c.Titulo) + (c.Codigo.Length > 0 ? " · código " + c.Codigo : "") + (c.De != null ? " · en " + c.De.Nombre : "") + ": " + Uno(c.Texto)); if (c.Mecanico.Length > 0) r("   Para el mecánico: " + Uno(c.Mecanico)); }
             foreach (var t in re.Tarjetas) r("Tarjeta " + t.Nombre + ": " + Uno(t.Estado) + " (" + Nivel(t.Nivel) + ")");
@@ -190,7 +190,7 @@ namespace McKayCarScan
                     Registrador.Nota("CHARLA CON CLAUDE: " + n); string corte = c.Correr(g); 
                     if (st.Corte.Length > 0) { st.Hablar("App", SinEmpezar(st.Corte)); st.Corte = ""; }
                     if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
-                    CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); return corte;
+                    SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); return corte;
                 }
                 finally { if (virt != null) virt.Auto.Quieto = quieto; }
             }

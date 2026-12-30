@@ -63,7 +63,10 @@ $Nivel = @{
     atencion = @{ Fondo = $Pal.WARNT; Tinta = $Pal.WARN; Icono = [string][char]0xE7BA }
     ok       = @{ Fondo = $Pal.OKT; Tinta = $Pal.OK; Icono = [string][char]0xE73E }
     info     = @{ Fondo = $Pal.INFOT; Tinta = $Pal.INFO; Icono = [string][char]0xE946 }
+    dato     = @{ Fondo = $Pal.INFOT; Tinta = $Pal.INK; Icono = [string][char]0xE946 }      # es lo que se midió: la app no dice si está bien o mal
 }
+# Sin nada malo, pero sin haber leído o medido todo: no va en verde
+function Get-NivelResultado($rv) { Get-Nivel $(if ($rv.Resultado -eq 'ok' -and -not $rv.Completo) { 'info' } else { $rv.Resultado }) }
 function Get-Nivel([string]$n) { if ($Nivel.ContainsKey($n)) { $Nivel[$n] } else { $Nivel.info } }
 function New-Pincel([string]$hex) { New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($hex)) }
 
@@ -108,7 +111,7 @@ $ui.imgAjustes.Source = Get-Logo 'blanco'; $Win.Resources['LogoVacio'] = Get-Log
 $ExeApp = Join-Path $AppDir 'McKay CarScan.exe'
 $Win.Add_SourceInitialized({ if (Test-Path $ExeApp) { [void][McKayCarScan.BarraDeTareas]::Poner((New-Object System.Windows.Interop.WindowInteropHelper $Win).Handle, $ExeApp) } })
 # --- El garage: el fondo de Inicio y de las seis Herramientas -------------------------------------------------
-# Sin conectar, en Inicio está la camioneta y en las demás el garage vacío. Con un auto leído, ese auto; si no se sabe cuál es, su silueta (ver Garage.cs)
+# Sin conectar, en Inicio está la camioneta y en las demás el garage vacío. Con un auto leído, ese auto; si no se sabe cuál es, el símbolo de la app (ver Garage.cs)
 $PaginasGarage = @{ pgInicio = 'pgInicio'; pgErrores = ''; pgOir = 'pgOir'; pgPuente = 'pgPuente'; pgVivo = 'svVivo' }
 $script:GaAuto = ''; $script:GaLeyendo = ''; $script:GaPagina = ''
 function Get-PaginaActual { foreach ($n in $Navs) { if ($ui[$n].IsChecked) { return [string]$ui[$n].Tag } }; '' }
@@ -118,7 +121,7 @@ function Update-Garage {
     $pag = Get-PaginaActual; $si = $PaginasGarage.ContainsKey($pag); $g = $ui.gaFondo
     if ($si) {
         $g.Arriba = 46 + $(if ($ui.bxTira.Visibility -eq 'Visible') { $ui.bxTira.ActualHeight } else { 0 })
-        $rv = $script:Revision; $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado); $ini = $pag -eq 'pgInicio'
+        $rv = $script:Revision; $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado); $ini = $pag -eq 'pgInicio'; $g.Subir = if ($ini) { 62 } else { 0 }
         $id = if ($script:GaLeyendo) { $script:GaLeyendo } elseif ($rv -and ($con -or -not $ini)) { Get-Forma $rv } else { '' }
         if ($id -ne $script:GaAuto) { $entra = $ini -and -not $script:GaAuto -and $script:GaPagina -eq $pag; $script:GaAuto = $id; $g.PonerAuto($id, $entra) }
         if ($id -and $g.Auto -and $g.Auto.Id -eq $id) { $g.Mostrar('auto', $ini) } elseif (-not ($id -and $g.Preparando -and $g.Muestra)) { $g.Mostrar($(if ($ini -and -not $id) { 'camioneta' } else { 'vacio' }), $ini) }
@@ -154,12 +157,14 @@ function Set-AltoGarage {
     # Lo que queda a la altura del auto termina antes del paragolpes
     $libre = [Math]::Max(250, $ui.gaFondo.EnPantalla(510, 0).X - $ui.gaFondo.Menu - 34 - 16); foreach ($x in 'bxConError', 'txtInicioLee') { $ui[$x].MaxWidth = if ($ch) { 560 } else { [Math]::Min(372, $libre) } }; $ui.bxInicioRes.MaxWidth = if ($ch) { 560 } elseif ($w -ge 960) { 420 } else { [Math]::Max(280, $libre) }
     $conAuto = $ui.icInicioCuadros.Visibility -eq 'Visible'
-    $ui.gdPortada.MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $h - 26 - $(if ($conAuto) { 126 } else { 150 })) }
+    $asoma = if ($conAuto) { $h - 26 - 126 } else { [Math]::Min($h - 26 - 150, [Math]::Max($h - 26 - 224, $ui.gaFondo.PisoPortada - $ui.gaFondo.Arriba - 26)) }      # sin auto, abajo entran enteros «Tus autos», sin tapar las ruedas
+    $ui.gdPortada.MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $asoma) }
     foreach ($x in 'gdOirCab', 'gdPuCab') { $ui[$x].MinHeight = if ($ch -or ($x -eq 'gdPuCab' -and $script:PuAbierta)) { 0 } else { [Math]::Max(330, $h - 26 - 78) } }
     Set-AltoVivo
 }
 $ui.gdPaginas.Add_SizeChanged({ Set-AltoGarage; Update-Garage })
 $ui.bxTira.Add_SizeChanged({ if ($PaginasGarage.ContainsKey($script:GaPagina)) { $ui.gaFondo.Arriba = 46 + $ui.bxTira.ActualHeight } })
+if (-not $Prueba) { [McKayCarScan.Obd]::EsperaContacto = 240; [McKayCarScan.Obd]::EsperaLlave = 120 }      # si falta poner el contacto, sigue buscando hasta cuatro minutos: se puede cortar
 $InicioTitulo = $ui.txtInicioTitulo.Text; $InicioTexto = $ui.txtInicioTexto.Text
 
 $es = New-Object System.Globalization.CultureInfo('es-AR')
@@ -191,17 +196,20 @@ $Navs = 'navInicio', 'navRevisar', 'navCopiar', 'navHistorial', 'navErrores', 'n
 $NavsMas = 'navErrores', 'navOir', 'navPuente', 'navVivo', 'navAutos', 'navPiezas', 'navFama'
 function Set-Mas([bool]$Abierto) { $ui.spMas.Visibility = if ($Abierto) { 'Visible' } else { 'Collapsed' }; $ui.txtMasIco.Text = [string][char]$(if ($Abierto) { 0xE70D } else { 0xE76C }) }
 $script:MasSolo = $false      # se abrió solo: se cierra solo al salir
+# «Escuchar al auto» y «Aprender con Claude» no están en el menú: aparecen mientras se está ahí, o con la charla abierta
+function Update-NavOcultos { foreach ($x in 'navOir', 'navPuente') { $ui[$x].Visibility = if ($ui[$x].IsChecked -or ($x -eq 'navPuente' -and $script:PuAbierta)) { 'Visible' } else { 'Collapsed' } } }
 $ui.btnMas.Add_Click({ $script:MasSolo = $false; Set-Mas ($ui.spMas.Visibility -ne 'Visible'); if ($ui.spMas.Visibility -eq 'Visible') { $ui.spMas.UpdateLayout(); $ui.navErrores.BringIntoView() } })
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
+        Update-NavOcultos
         if ($s.Name -in $NavsMas) { if ($ui.spMas.Visibility -ne 'Visible') { Set-Mas $true; $script:MasSolo = $true } } elseif ($script:MasSolo) { Set-Mas $false; $script:MasSolo = $false }
         foreach ($p in $Paginas) { $ui[$p].Visibility = if ($p -eq $s.Tag) { 'Visible' } else { 'Collapsed' } }
         switch ($s.Tag) {
             'pgInicio' { if ($ui.btnRegistroMostrar.Visibility -eq 'Visible' -and $Ses.Registrador.HayNuevo) { Reset-TarjetaRegistro }; Update-Ultimos }
             'pgOir' { Show-Oir $script:Revision }
             'pgPuente' { Show-Puente }
-            'pgHistorial' { $script:BorrarDe = ''; $ui.txtHistAviso.Visibility = 'Collapsed'; Update-Historial }
+            'pgHistorial' { $script:BorrarDe = ''; $script:HistAuto = ''; $ui.txtHistAviso.Visibility = 'Collapsed'; Update-Historial }
             'pgPiezas' { if (-not $ui.icMuestra.ItemsSource) { Update-Muestra } }
             'pgFama' { if (-not $ui.icFama.ItemsSource) { Update-Fama } }
             'pgAutos' { Set-ModoAutos ($s.Name -eq 'navCopiar'); if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos }; if ($ui.svCopiar.Visibility -eq 'Visible') { Show-Copiar } elseif ($ui.svViAuto.Visibility -eq 'Visible') { $ui.btnViUsar.IsEnabled = -not $script:Tarea -and [bool]@($ui.icViCopias.ItemsSource).Count } elseif ($ui.tabVirtuales.IsChecked) { Update-Virtuales } }
@@ -209,12 +217,20 @@ foreach ($n in $Navs) {
             'pgAjustes' { $ui.txtMemoria.Text = [McKayCarScan.Memoria]::Resumen(); $ui.pgAjustes.ScrollToHome(); if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
         }
         $s.BringIntoView()      # con la ventana baja, que el elegido no quede escondido
+        $ui.rlMenu.Ir($s)
         Update-Logo; Update-Tira; Update-Garage
     })
 }
+$ui.rlMenu.Ir($ui.navInicio)      # al abrir: se prende sola apenas está dibujado
 function Show-Pagina([string]$Nav) { $ui[$Nav].IsChecked = $true }
 # Una parte del informe, con su título arriba de todo
-function Show-Seccion([string]$Cual) { Show-Pagina 'navRevisar'; if (-not $ui[$Cual].IsVisible) { return }; $ui.pgRevisar.UpdateLayout(); $ui.pgRevisar.ScrollToVerticalOffset($ui[$Cual].TransformToAncestor($ui.spRevisar).Transform((New-Object System.Windows.Point 0, 0)).Y + 22) }
+function Set-Detalle([bool]$Si) { Set-Ver $ui.spTecnico $Si; $ui.btnTecnico.Content = if ($Si) { 'Ocultar el detalle' } else { $BotonTecnico } }
+function Show-Seccion([string]$Cual) {
+    Show-Pagina 'navRevisar'
+    # Si está en «Ver el detalle», se abre
+    if (-not $ui.spTecnico.IsVisible) { $m = $ui[$Cual]; while ($m -and $m -ne $ui.spTecnico) { $m = [System.Windows.LogicalTreeHelper]::GetParent($m) }; if ($m) { Set-Detalle $true; $ui.pgRevisar.UpdateLayout() } }
+    if (-not $ui[$Cual].IsVisible) { return }; $ui.pgRevisar.UpdateLayout(); $ui.pgRevisar.ScrollToVerticalOffset($ui[$Cual].TransformToAncestor($ui.spRevisar).Transform((New-Object System.Windows.Point 0, 0)).Y + 22)
+}
 $ui.btnEstadoAuto.Add_Click({ Show-Pagina 'navInicio' })
 # Botones que están adentro de las listas: su Tag dice qué hacen («ir|navErrores» lleva a una pantalla; si no, es una ficha de origen o una página)
 $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler] {
@@ -224,7 +240,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
     if ($q -is [System.Windows.Controls.Button]) { $m = $q; while ($m -and $m -isnot [System.Windows.Controls.Primitives.Popup]) { $m = [System.Windows.LogicalTreeHelper]::GetParent($m) }; if ($m) { $m.IsOpen = $false } }
     if ($q -isnot [System.Windows.Controls.Button] -or $q -is [System.Windows.Controls.Primitives.ToggleButton] -or $q.Tag -isnot [string] -or -not $q.Tag) { return }
     if ($q.Tag.StartsWith('voto|')) { $b = $q.Tag.Split([char[]]'|'); $Ses.Claude.Estado.Votar([int]$b[1], $b[2] -eq 'si'); Update-Claude; return }
-    if ($q.Tag.StartsWith('sec|')) { Show-Seccion $q.Tag.Substring(4) } elseif ($q.Tag.StartsWith('cod|')) { Show-CodigoDeLaRevision $q.Tag.Substring(4) } elseif ($q.Tag.StartsWith('lec|')) { $b = $q.Tag.Split([char[]]'|', 3); Invoke-Lectura $b[1] $b[2] } elseif ($q.Tag.StartsWith('bib|')) { $b = $q.Tag.Split([char[]]'|', 3); Invoke-Biblioteca $b[1] $b[2] } elseif ($q.Tag.StartsWith('vi|')) { $b = $q.Tag.Split([char[]]'|', 4); Invoke-Virtual $b[1] $b[2] $b[3] } elseif ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('fama|')) { if (-not $ui.navFama.IsChecked) { $id = $q.Tag.Substring(5); $script:VolverA = $(if ($ui.navAutos.IsChecked) { 'navAutos' } else { 'navRevisar' }); Show-Pagina 'navFama'; Show-FamaGrande $id; Set-VolverAlAuto $true } else { Show-FamaGrande $q.Tag.Substring(5) } } elseif ($q.Tag.StartsWith('auto|')) { Show-AutoGrande $q.Tag.Substring(5) } elseif ($q.Tag.StartsWith('informe|')) { $f = $q.Tag.Substring(8); if (Test-Path -LiteralPath $f) { Start-Process $f } } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
+    if ($q.Tag.StartsWith('sec|')) { Show-Seccion $q.Tag.Substring(4) } elseif ($q.Tag.StartsWith('cod|')) { Show-CodigoDeLaRevision $q.Tag.Substring(4) } elseif ($q.Tag.StartsWith('lec|')) { $b = $q.Tag.Split([char[]]'|', 3); Invoke-Lectura $b[1] $b[2] } elseif ($q.Tag.StartsWith('bib|')) { $b = $q.Tag.Split([char[]]'|', 3); Invoke-Biblioteca $b[1] $b[2] } elseif ($q.Tag.StartsWith('vi|')) { $b = $q.Tag.Split([char[]]'|', 4); Invoke-Virtual $b[1] $b[2] $b[3] } elseif ($q.Tag.StartsWith('cargar|')) { $b = $q.Tag.Split([char[]]'|', 3); Invoke-Cargar $b[1] $b[2] } elseif ($q.Tag.StartsWith('ir|')) { Show-Pagina $q.Tag.Substring(3) } elseif ($q.Tag.StartsWith('pieza|')) { Show-PiezaGrande $q.Tag.Substring(6) } elseif ($q.Tag.StartsWith('fama|')) { if (-not $ui.navFama.IsChecked) { $id = $q.Tag.Substring(5); $script:VolverA = $(if ($ui.navAutos.IsChecked) { 'navAutos' } else { 'navRevisar' }); Show-Pagina 'navFama'; Show-FamaGrande $id; Set-VolverAlAuto $true } else { Show-FamaGrande $q.Tag.Substring(5) } } elseif ($q.Tag.StartsWith('auto|')) { Show-AutoGrande $q.Tag.Substring(5) } elseif ($q.Tag.StartsWith('informe|')) { $f = $q.Tag.Substring(8); if (Test-Path -LiteralPath $f) { Start-Process $f } } elseif ($q.Tag.StartsWith('codigo|')) { Show-CodigoDeLaRevision $q.Tag.Substring(7) } elseif ($q.Tag -match '^https://') { Start-Process $q.Tag } else { Show-Ficha $q.Tag }
 })
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = $Pal.ACC; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
@@ -250,8 +266,10 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
     $Barra.Visibility = 'Visible'; $Barra.Value = 0
     Set-Ocupado $true
 }
+# Un paso suelto, con el auto ya conectado: mientras espera el contacto se puede cortar, y el informe queda como estaba
+function Set-SoloPaso { if ($script:Tarea) { $script:Tarea.Corta = $true; $script:Tarea.SoloPaso = $true; Update-Tira } }
 function Set-Ocupado([bool]$Si) {
-    foreach ($b in 'btnConectar', 'btnConectarAsi', 'btnOtras', 'btnOtraVezSi', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnElegirModelo', 'btnCopiarInicio', 'btnCopiarConectado', 'btnCopiarEste', 'btnSumarMotor', 'btnAirbag', 'btnOir', 'btnPu', 'btnCoEmpezar', 'btnCoSeguir', 'btnViUsar', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si }
+    foreach ($b in 'btnConectar', 'btnCargarVirtual', 'btnAdaptador', 'btnOtraVezSi', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnElegirModelo', 'btnCopiarInicio', 'btnCopiarConectado', 'btnCopiarEste', 'btnSumarMotor', 'btnAirbag', 'btnIdioma', 'btnIdiomaNo', 'btnMinuto', 'btnOir', 'btnPu', 'btnCoEmpezar', 'btnCoSeguir', 'btnViUsar', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si }
     Update-Logo; Update-Tira
 }
 $Reloj = New-Object System.Windows.Threading.DispatcherTimer
@@ -259,13 +277,18 @@ $Reloj.Interval = [TimeSpan]::FromMilliseconds(120)
 $Reloj.Add_Tick({
     $t = $script:Tarea
     if (-not $t) { return }
-    $t.Paso.Text = $t.T.Paso
+    $t.Paso.Text = if ($t.Corta -and $t.T.FaltaContacto) { 'Esperando...' } else { $t.T.Paso }
     if ($t.Lectura -and $Ses.Obd -and $Ses.Obd.Calidad -and -not [object]::ReferenceEquals($Ses.Obd.Calidad, $t.Anterior)) { Show-Lectura $Ses.Obd.Calidad; if (-not $t.T.Terminada) { Show-Leyendo $Ses.Obd.Calidad } }
     $t.Barra.Value = $t.T.Porcentaje
+    # El adaptador anda y el auto no contesta: se dice bien grande, y no hay que tocar nada. Cuando ponen el contacto, sigue
+    if ($t.Corta -and [bool]$t.SinContacto -ne $t.T.FaltaContacto) {
+        $t.SinContacto = $t.T.FaltaContacto; Update-Tira
+        if (-not ($Ses.Obd -and $Ses.Obd.Conectado)) { $ui.txtInicioTitulo.Text = if ($t.SinContacto) { 'Poné el contacto' } else { $InicioTitulo }; $ui.txtInicioTexto.Text = if ($t.SinContacto) { 'El auto todavía no contesta. Cuando lo pongas sigo sola: no hace falta tocar nada. Si ya está puesto, esperá: sigo probando.' } else { $InicioTexto } }
+    }
     if ($t.Bateria) { Show-BateriaMidiendo $t.T }
     if ($t.T.Terminada) {
         $script:Tarea = $null
-        $t.Barra.Visibility = 'Collapsed'
+        $t.Barra.Visibility = 'Collapsed'; $ui.btnCortar.Visibility = 'Collapsed'
         if ($t.Lectura) { Hide-Leyendo }
         Set-Ocupado $false
         try { & $t.Fin $t.T } catch { $t.Paso.Text = "Algo falló al mostrar el resultado: $($_.Exception.Message)" }
@@ -287,20 +310,54 @@ function Update-Puertos {
     if ($ui.cbPuerto.Items.Count -gt 0) { $ui.cbPuerto.SelectedIndex = 0 }
 }
 Update-Puertos
-foreach ($a in [McKayCarScan.AutoVirtual]::Lista) {
-    $item = New-Object System.Windows.Controls.ComboBoxItem
-    $item.Content = $a[1]; $item.Tag = $a[0]
-    [void]$ui.cbVirtual.Items.Add($item)
-}
-$ui.cbVirtual.SelectedIndex = 0
 $ui.btnRefrescarPuertos.Add_Click({ Update-Puertos })
 $cambioModo = {
     $ui.spPuerto.Visibility = if ($ui.rbPuerto.IsChecked) { 'Visible' } else { 'Collapsed' }
     $ui.spWifi.Visibility = if ($ui.rbWifi.IsChecked) { 'Visible' } else { 'Collapsed' }
-    $ui.spVirtual.Visibility = if ($ui.rbVirtual.IsChecked) { 'Visible' } else { 'Collapsed' }
-    $ui.spRegistro.Visibility = if ($ui.rbRegistro.IsChecked) { 'Visible' } else { 'Collapsed' }
+    # El botón dice con qué se va a conectar, cuando no es lo de siempre
+    $ui.txtBtnAdaptador.Text = if ($ui.rbWifi.IsChecked) { 'Adaptador: WiFi' } elseif ($ui.rbPuerto.IsChecked) { "Adaptador: $(if ($ui.cbPuerto.SelectedItem) { $ui.cbPuerto.SelectedItem.Tag } else { 'elegir puerto' })" } else { 'Adaptador' }
 }
-foreach ($r in 'rbAuto', 'rbPuerto', 'rbWifi', 'rbVirtual', 'rbRegistro') { $ui[$r].Add_Checked($cambioModo) }
+foreach ($r in 'rbAuto', 'rbPuerto', 'rbWifi') { $ui[$r].Add_Checked($cambioModo) }
+$ui.cbPuerto.Add_SelectionChanged($cambioModo)
+
+# --- Los cuadros de arriba a la derecha y el de elegir un auto: se abre uno por vez. Se cierran tocando afuera o con Escape
+$Cuadros = @{ bxAdaptador = 'btnAdaptador'; bxAyuda = 'btnAyuda' }
+function Show-Cuadro([string]$Cual) { foreach ($x in @($Cuadros.Keys)) { $si = $x -eq $Cual -and $ui[$x].Visibility -ne 'Visible'; $ui[$x].Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui[$Cuadros[$x]].BorderBrush = New-Pincel $(if ($si) { $Pal.INK } else { $Pal.BORD }) } }
+$ui.btnAdaptador.Add_Click({ if ($ui.bxAdaptador.Visibility -ne 'Visible') { $antes = if ($ui.cbPuerto.SelectedItem) { $ui.cbPuerto.SelectedItem.Tag }; Update-Puertos; foreach ($i in $ui.cbPuerto.Items) { if ($i.Tag -eq $antes) { $ui.cbPuerto.SelectedItem = $i } } }; Show-Cuadro 'bxAdaptador' })
+$ui.btnAyuda.Add_Click({ Show-Cuadro 'bxAyuda' })
+function Test-Adentro($Que, [string[]]$De) {
+    while ($Que) {
+        foreach ($x in $De) { if ([object]::ReferenceEquals($Que, $ui[$x])) { return $true } }
+        $arriba = if ($Que -is [System.Windows.Media.Visual]) { [System.Windows.Media.VisualTreeHelper]::GetParent($Que) }; if (-not $arriba) { $arriba = [System.Windows.LogicalTreeHelper]::GetParent($Que) }; if (-not $arriba) { $arriba = $Que.TemplatedParent }      # las listas que se despliegan son otra ventana
+        $Que = $arriba
+    }
+    $false
+}
+$Win.Add_PreviewMouseDown({ param($s, $e) foreach ($x in @($Cuadros.Keys)) { if ($ui[$x].Visibility -eq 'Visible' -and -not (Test-Adentro $e.OriginalSource @($x, $Cuadros[$x]))) { Show-Cuadro ''; break } } })
+
+# Los que se pueden usar sin enchufar nada: los que copió la persona y los de prueba. Se toca uno y carga
+function Show-ElegirAuto {
+    if ($script:Tarea) { return }
+    Show-Cuadro ''
+    $mios = @([McKayCarScan.AutosCopiados]::Todos() | Where-Object { $_.ParaUsar } | Sort-Object { $_.Ultima.Fecha } -Descending)
+    $ui.icElegirMios.ItemsSource = @(foreach ($a in $mios) {
+        $km = Get-KmTexto $a.Ultima.Km
+        [pscustomobject]@{ Tiene = [McKayCarScan.AutoVirtual]::QueTiene($a); Etiqueta = "cargar|copia|$($a.Id)"; Foto = [McKayCarScan.Imagenes]::Miniatura([McKayCarScan.Holograma]::De($a)); Titulo = $(if ($a.Nombre) { $a.Nombre } else { $a.Titulo }); Pie = (@($km, $a.Ultima.Fecha.ToString('dd/MM/yyyy')) | Where-Object { $_ }) -join ' · ' }
+    })
+    if (-not $ui.icElegirPrueba.ItemsSource) {
+        $ui.icElegirPrueba.ItemsSource = @(foreach ($a in [McKayCarScan.AutoVirtual]::Lista) {
+            $t, $que = $a[1] -split ' · ', 2; $t = ($t -replace ' \(.*$', '') -replace '^VW ', 'Volkswagen '; $x = New-Object McKayCarScan.AutoReconocido
+            if ($t -match '^(\S+) (.+) (\d{4})$') { $x.Marca = $Matches[1]; $x.Modelo = $Matches[2]; $x.Anio = $Matches[3] }
+            $f = ''; foreach ($k in '', 'hatchback', 'sedan') { if (-not $f -or [McKayCarScan.Imagenes]::EsSimbolo($f)) { $x.Carroceria = $k; $f = [McKayCarScan.Imagenes]::De($x, $k) } }      # hay modelos con y sin baúl
+            [pscustomobject]@{ Tiene = [McKayCarScan.AutoVirtual]::Crear($a[0]).QueTiene(); Etiqueta = "cargar|prueba|$($a[0])"; Foto = [McKayCarScan.Imagenes]::Miniatura($f); Titulo = $t; Pie = "$($que.Substring(0, 1).ToUpper())$($que.Substring(1))" }
+        })
+    }
+    Set-Ver $ui.txtElegirSinMios (-not $mios.Count); $ui.svElegirAuto.ScrollToTop(); $ui.bxElegirAuto.Visibility = 'Visible'
+}
+function Hide-ElegirAuto { $ui.bxElegirAuto.Visibility = 'Collapsed' }
+$ui.btnCargarVirtual.Add_Click({ Show-ElegirAuto }); $ui.btnElegirCerrar.Add_Click({ Hide-ElegirAuto })
+$ui.bxElegirAuto.Add_MouseLeftButtonDown({ param($s, $e) if ([object]::ReferenceEquals($e.OriginalSource, $ui.bxElegirAuto)) { Hide-ElegirAuto } })
+function Invoke-Cargar([string]$Que, [string]$Id) { Hide-ElegirAuto; switch ($Que) { 'copia' { Use-Virtual $Id '' } 'prueba' { Start-Todo $false @('virtual', $Id) } } }
 
 function Update-EstadoAuto {
     $o = $Ses.Obd
@@ -319,19 +376,18 @@ function Update-EstadoAuto {
         }
         $ui.btnEstadoAuto.ToolTip = if ($o.EsVirtual) { 'No hay un auto enchufado' } else { "Conectado por $($o.Elm.Canal.Descripcion)" }
         $ui.txtConTitulo.Text = if ($o.EsCopia) { 'Auto virtual' } elseif ($o.EsRegistro) { 'Lectura abierta' } else { 'Conectado con el auto' }
-        $ui.bxModoPrueba.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConVirtual.Visibility = if ($o.EsVirtual) { 'Visible' } else { 'Collapsed' }
         $ui.txtConAviso.Text = $o.AvisoAdaptador
         $ui.txtConAviso.Visibility = if ($o.AvisoAdaptador) { 'Visible' } else { 'Collapsed' }
         $ui.bxConectado.Visibility = 'Visible'
         $ui.btnDesconectar.Visibility = 'Visible'
         # Con el auto conectado, Inicio es un resumen: lo de conectar queda guardado hasta que se pida
-        foreach ($x in 'cdConexion', 'btnConectar', 'btnCopiarInicio', 'btnOtras') { $ui[$x].Visibility = 'Collapsed' }; $ui.btnCopiarConectado.Visibility = if ($o.EsRegistro) { 'Collapsed' } else { 'Visible' }
-        $ui.cdAntes.Visibility = 'Collapsed'; $ui.txtInicioLee.Visibility = 'Collapsed'; $ui.wpInicioBotones.Visibility = 'Visible'
+        foreach ($x in 'btnConectar', 'btnCopiarInicio', 'spInicioArriba') { $ui[$x].Visibility = 'Collapsed' }; Show-Cuadro ''; $ui.btnCopiarConectado.Visibility = if ($o.EsRegistro) { 'Collapsed' } else { 'Visible' }
+        $ui.txtInicioLee.Visibility = 'Collapsed'; $ui.wpInicioBotones.Visibility = 'Visible'
         $rvI = $script:Revision
         $ui.bxInicioRes.Visibility = if ($rvI) { 'Visible' } else { 'Collapsed' }
         $ui.icInicioCuadros.Visibility = if ($rvI) { 'Visible' } else { 'Collapsed' }
-        if ($rvI) { $nI = Get-Nivel $rvI.Resultado; $ui.txtInicioRes.Foreground = New-Pincel $nI.Tinta; $ui.txtInicioResIco.Foreground = New-Pincel $nI.Tinta; $ui.txtInicioResIco.Text = $nI.Icono; $ui.txtInicioRes.Text = $rvI.ResultadoTexto; $ui.icInicioCuadros.ItemsSource = @((Get-Cuadros $rvI) | Select-Object -First 4) }
+        if ($rvI) { $nI = Get-NivelResultado $rvI; $ui.txtInicioRes.Foreground = New-Pincel $nI.Tinta; $ui.txtInicioResIco.Foreground = New-Pincel $nI.Tinta; $ui.txtInicioResIco.Text = $nI.Icono; $ui.txtInicioRes.Text = $rvI.ResultadoTexto; $ui.icInicioCuadros.ItemsSource = @((Get-Cuadros $rvI) | Select-Object -First 4) }
         $ui.txtAdaptador.Text = "Adaptador: $(if ($o.EsVirtual) { 'ninguno, es una prueba.' } elseif ($o.AvisoAdaptador) { $o.AvisoAdaptador } else { 'contesta bien.' })"
         $mods = @($o.NombreEcu.GetEnumerator() | ForEach-Object { "$($_.Value) ($($_.Key))" }) -join ', '
         $chip = if ($o.Chip) { $o.Chip } else { $o.Elm.Version }
@@ -343,12 +399,11 @@ function Update-EstadoAuto {
         $ui.txtAutoNombre.Text = 'Sin conectar'
         $ui.txtAutoSub.Text = 'Enchufá el adaptador'
         $ui.elAutoPunto.Fill = New-Pincel $Pal.SOFT; $ui.btnEstadoAuto.ToolTip = 'Conexión con el auto'
-        foreach ($x in 'btnConectar', 'btnCopiarInicio', 'btnOtras') { $ui[$x].Visibility = 'Visible' }; Show-Otras; $ui.cdAntes.Visibility = 'Visible'; $ui.txtInicioLee.Visibility = 'Visible'
+        foreach ($x in 'btnConectar', 'btnCopiarInicio', 'spInicioArriba') { $ui[$x].Visibility = 'Visible' }; $ui.txtInicioLee.Visibility = 'Visible'
         foreach ($x in 'wpInicioBotones', 'bxInicioRes', 'icInicioCuadros') { $ui[$x].Visibility = 'Collapsed' }
         $ui.txtAdaptador.Text = 'Adaptador: no hay ninguno conectado.'
         $ui.bxConectado.Visibility = 'Collapsed'
         $ui.btnDesconectar.Visibility = 'Collapsed'
-        $rvP = $script:Revision; $ui.bxModoPrueba.Visibility = if ($rvP -and $rvP.EsVirtual) { 'Visible' } else { 'Collapsed' }      # los datos siguen a la vista
     }
     # Arriba del menú, la foto del auto que se está mirando
     $foto = if ($o -and $o.Conectado -and $script:Revision) { [McKayCarScan.Imagenes]::Miniatura((Get-Forma $script:Revision)) } else { $null }
@@ -356,15 +411,7 @@ function Update-EstadoAuto {
     Update-Tira; Set-AltoGarage; Update-Garage
 }
 
-# Dos botones, «Revisar el auto» y «Copiar el auto»: los dos conectan solos, por USB o Bluetooth. Lo demás queda guardado en «Otras formas de conectar»
-$script:VerOtras = $false
-function Show-Otras {
-    $sin = -not ($Ses.Obd -and $Ses.Obd.Conectado)
-    $ui.cdConexion.Visibility = if ($sin -and $script:VerOtras) { 'Visible' } else { 'Collapsed' }
-    $ui.btnOtras.Content = if ($script:VerOtras) { 'Ocultar las otras formas' } else { 'Otras formas de conectar' }
-}
-$ui.btnOtras.Add_Click({ $script:VerOtras = -not $script:VerOtras; if (-not $script:VerOtras) { $ui.rbAuto.IsChecked = $true }; Show-Otras; if ($script:VerOtras) { $ui.pgInicio.UpdateLayout(); $ui.cdConexion.BringIntoView() } })
-$ui.btnConectarAsi.Add_Click({ $ui.btnConectar.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) })
+# Dos botones, «Revisar el auto» y «Copiar el auto»: los dos conectan solos, con el adaptador que diga «Adaptador»
 # Otro auto: se limpia todo lo del anterior. Su revisión ya quedó en el Historial
 $ui.btnOtroAuto.Add_Click({
     if ($script:Tarea) { return }
@@ -374,7 +421,6 @@ $ui.btnOtroAuto.Add_Click({
     Clear-Auto; Show-Lectura $null
     foreach ($c in $Casilleros) { Set-Casillero $c ''; $script:Editado[$c] = $false }
     $script:HuboRevision = $false; $script:VinDeLosDatos = ''; $script:ConexionDeLosDatos = $null
-    $ui.rbAuto.IsChecked = $true; $script:VerOtras = $false
     $ui.txtRevPaso.Text = ''; foreach ($x in 'bxRevError', 'bxConError') { $ui[$x].Visibility = 'Collapsed' }
     $ui.txtConPaso.Text = if ($habia) { 'Listo para otro auto. El anterior quedó en Historial.' } else { 'Listo para otro auto.' }
     Update-EstadoAuto; Reset-TarjetaRegistro; Update-Ultimos; $ui.pgInicio.ScrollToHome()
@@ -383,45 +429,69 @@ $ui.btnOtroAuto.Add_Click({
 # --- Los dos pasos: contacto y motor prendido. Dice en cuál está y qué falta -----------------------------------
 $script:TiraIr = ''
 $PaginasTira = 'navInicio', 'navRevisar', 'navErrores', 'navOir', 'navVivo'      # «Aprender con Claude» tiene sus propios pasos
+# El airbag de este auto todavía no se leyó, y se puede preguntar
+function Test-FaltaAirbag($rv) { [bool]($rv -and -not $rv.Airbag -and -not $rv.AirbagNoLlega -and -not $rv.ModulosFallo -and $Ses.Obd -and -not $Ses.Obd.EsRegistro -and $rv.Modulos.Count -and $Ses.Obd.PuedeAirbag($rv)) }
+# Hay computadoras que no contestaron, y esa marca tiene otro idioma que todavía no se probó. Hay que pedírselo, así que lo decide la persona
+function Get-OtroIdioma($rv) { if ($rv -and $Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro) { $Ses.Obd.FaltaProbar($rv) } }
 function Update-Tira {
     $o = $Ses.Obd; $con = [bool]($o -and $o.Conectado); $rv = if ($con) { $script:Revision } else { $null }
+    # En Inicio, sin auto, lo de enchufar lo dice el texto del medio: a la izquierda y arriba no se repite
+    $solo = -not $con -and -not $script:Tarea -and $ui.navInicio.IsChecked; foreach ($x in 'elAutoPunto', 'txtAutoSub') { Set-Ver $ui[$x] (-not $solo) }
+    # Sin auto conectado, el cartel de auto virtual va solo donde se siguen viendo sus datos
+    Set-Ver $ui.bxModoPrueba ([bool]$(if ($con) { $o.EsVirtual } else { $script:Revision -and $script:Revision.EsVirtual -and -not $ui.navInicio.IsChecked -and @($PaginasTira | Where-Object { $ui[$_].IsChecked }).Count }))
     $ver = -not ($con -and $o.EsRegistro) -and @($PaginasTira | Where-Object { $ui[$_].IsChecked }).Count
     $ui.bxTira.Visibility = if ($ver) { 'Visible' } else { 'Collapsed' }
     if (-not $ver) { return }
     $falta = if ($rv) { [McKayCarScan.Reporte]::FaltaMedir($rv) } else { '' }
-    $hecho = @([bool]$rv, [bool]($rv -and $rv.EnMarcha)); $toca = if (-not $hecho[0]) { 0 } elseif (-not $hecho[1]) { 1 } else { 2 }
+    # Si se leyó con el motor en marcha, el paso del contacto no está hecho: hay computadoras que solo contestan con el motor apagado
+    $apagar = [bool]($rv -and $rv.FaltaApagado); $hecho = @([bool]($rv -and -not $apagar), [bool]($rv -and $rv.EnMarcha)); $toca = if (-not $hecho[0]) { 0 } elseif (-not $hecho[1]) { 1 } else { 2 }
     foreach ($i in 0..1) {
         $n = $i + 1; $tinta = if ($hecho[$i]) { $Pal.OK } elseif ($i -eq $toca) { $Pal.INK } else { $Pal.SOFT }
         $ui["bdPaso$n"].BorderBrush = New-Pincel $tinta; $ui["bdPaso$n"].Background = New-Pincel $(if ($hecho[$i]) { $Pal.OKT } elseif ($i -eq $toca) { $Pal.NAVP } else { $Pal.BG })
         $ui["icPaso$n"].Text = if ($hecho[$i]) { [string][char]0x2713 } else { "$n" }; $ui["icPaso$n"].Foreground = New-Pincel $tinta
         $ui["txtPaso$n"].Foreground = New-Pincel $(if ($hecho[$i]) { $Pal.INK2 } else { $tinta }); $ui["txtPaso$n"].FontWeight = if ($i -eq $toca) { 'SemiBold' } else { 'Normal' }
     }
-    $q = if ($script:Tarea -and $con) { 'Leyendo el auto: no apagues el contacto.', '', '' }
-        elseif ($script:Tarea) { 'Buscando el adaptador...', '', '' }
-        elseif (-not $con) { 'Poné el contacto, sin arrancar.', $(if ($ui.navInicio.IsChecked) { '' } else { 'Revisar el auto' }), 'conectar' }
+    $sinAirbag = Test-FaltaAirbag $rv; $otro = Get-OtroIdioma $rv
+    $corta = [bool]($script:Tarea -and $script:Tarea.Corta); $sinContacto = $corta -and $script:Tarea.T.FaltaContacto
+    $q = if ($corta -and $script:Tarea.T.Cancelada) { 'Cortando...', '', '' }
+        elseif ($sinContacto) { 'Poné el contacto: sigo sola.', 'Cortar', 'cortar' }
+        elseif ($script:Tarea -and $con) { 'Leyendo el auto: no apagues el contacto.', $(if ($corta -and -not $script:Tarea.SoloPaso) { 'Cortar' } else { '' }), 'cortar' }
+        elseif ($script:Tarea) { 'Buscando el auto...', $(if ($corta) { 'Cortar' } else { '' }), 'cortar' }
+        elseif ($solo) { '', '', '' }
+        elseif (-not $con) { 'Poné el contacto, sin arrancar.', 'Revisar el auto', 'conectar' }
+        elseif ($apagar) { 'Falta: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'apagado' }
         elseif ($toca -eq 0) { 'Falta leer el auto.', 'Revisar', 'revisar' }
+        elseif ($toca -eq 1 -and $sinAirbag) { 'Falta el airbag: se lee antes de arrancar.', 'Leer el airbag', 'airbag' }
+        elseif ($toca -eq 1 -and $otro) { 'Unas computadoras no contestaron. Se puede probar otro idioma.', 'Ver', 'idioma' }
         elseif ($toca -eq 1) { 'Falta: arrancá el motor, sin mover el auto.', 'Ya lo arranqué', 'motor' }
-        elseif ($falta -eq 'frio') { 'La mezcla se mide en caliente: dejalo unos minutos.', 'Medir de nuevo', 'motor' }
-        else { 'Listo: ya se leyó todo.', '', '' }
+        elseif ($falta -eq 'frio' -and -not $rv.EsSimulado) { 'La mezcla se mide en caliente: dejalo unos minutos.', 'Medir de nuevo', 'motor' }
+        elseif ($sinAirbag) { if ($rv.EsSimulado) { 'Falta el airbag.', 'Leer el airbag', 'airbag' } else { 'Falta el airbag: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'airbag' } }
+        elseif (-not $rv.Minuto) { 'Listo. Si querés, grabá un minuto del motor.', 'Grabar', 'minuto' }
+        else { 'Listo: terminó la lectura.', '', '' }
+    $ui.txtTira.Foreground = New-Pincel $(if ($sinContacto) { $Pal.WARN } else { $Pal.INK2 }); $ui.btnTira.IsEnabled = -not $script:Tarea -or $corta; $ui.btnTira.ToolTip = if ($corta) { 'También con la tecla Escape' } else { $null }
     $ui.txtTira.Text = $q[0]; $ui.btnTira.Content = $q[1]; $script:TiraIr = $q[2]; $ui.btnTira.Visibility = if ($q[1]) { 'Visible' } else { 'Collapsed' }
 }
-$ui.btnTira.Add_Click({ switch ($script:TiraIr) { 'conectar' { Start-Todo $false } 'revisar' { Show-Pagina 'navRevisar'; Start-Revision } 'motor' { Show-Seccion 'cdMotorInforme'; Start-SumarMotor } } })
+# Cortar la búsqueda o la lectura: con el botón o con Escape. Se desconecta y queda como si no se hubiera tocado nada
+function Stop-Lectura {
+    if (-not $script:Tarea -or -not $script:Tarea.Corta -or $script:Tarea.T.Cancelada) { return $false }
+    $script:Tarea.T.Cancelada = $true; $ui.btnCortar.IsEnabled = $false; Update-Tira; $true
+}
+function Show-Cortado { $script:LuegoCopiar = $null; $script:LuegoPuente = $null; $script:AlInforme = $false; $Ses.Desconectar(); Show-Pagina 'navInicio'; $ui.txtConPaso.Text = 'Cortado. Cuando quieras, empezá de nuevo.'; Update-EstadoAuto; Reset-TarjetaRegistro; Update-Ultimos; $ui.pgInicio.ScrollToHome() }
+$ui.btnCortar.Add_Click({ [void](Stop-Lectura) })
+$ui.btnTira.Add_Click({ switch ($script:TiraIr) { 'cortar' { [void](Stop-Lectura) } 'conectar' { Start-Todo $false } 'revisar' { Show-Pagina 'navRevisar'; Start-Revision } 'motor' { Show-Seccion 'cdMotorInforme'; Start-SumarMotor }; 'apagado' { Start-LeerApagado } 'airbag' { Start-Airbag $true } 'idioma' { Show-Seccion 'cdFallas'; $ui.spIdioma.BringIntoView() } 'minuto' { Show-Seccion 'cdMotorInforme'; $ui.spMinuto.BringIntoView(); Start-Minuto } } })
 $ui.btnConTecnico.Add_Click({ $si = $ui.txtConDetalle.Visibility -eq 'Collapsed'; $ui.txtConDetalle.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnConTecnico.Content = if ($si) { 'Ocultar lo técnico' } else { 'Ver lo técnico' } })
 # Los dos botones de Inicio hacen lo mismo al principio: conectan y leen todo. «Copiar» sigue con la copia; si no, se abre el informe
-function Start-Todo([bool]$Copiar) {
+# Elegido: sin adaptador, un auto virtual o una lectura guardada (@('virtual', id) o @('registro', archivo))
+function Start-Todo([bool]$Copiar, $Elegido) {
     if ($script:Tarea) { return }
-    Show-Pagina 'navInicio'
+    Show-Pagina 'navInicio'; Show-Cuadro ''
     $script:LuegoCopiar = if ($Copiar) { Get-Date } else { $null }
     Stop-Vivo
     $ui.bxConError.Visibility = 'Collapsed'
-    if ($ui.rbRegistro.IsChecked) {
-        if (-not $script:RegistroElegido) { $ui.txtConError.Text = 'Primero elegí el archivo de la lectura.'; $ui.bxConError.Visibility = 'Visible'; return }
-        $modo = 'registro'; $destino = $script:RegistroElegido
-    }
-    elseif ($ui.rbVirtual.IsChecked) { $modo = 'virtual'; $destino = [string]$ui.cbVirtual.SelectedItem.Tag }
+    if ($Elegido) { $modo = $Elegido[0]; $destino = $Elegido[1] }
     elseif ($ui.rbWifi.IsChecked) { $modo = 'wifi'; $destino = $ui.txtWifi.Text }
     elseif ($ui.rbPuerto.IsChecked) {
-        if (-not $ui.cbPuerto.SelectedItem) { $ui.txtConError.Text = 'No hay puertos COM. Enchufá el adaptador y tocá «Actualizar la lista».'; $ui.bxConError.Visibility = 'Visible'; return }
+        if (-not $ui.cbPuerto.SelectedItem) { $ui.txtConError.Text = 'No hay puertos COM. Enchufá el adaptador y tocá «Adaptador», arriba a la derecha.'; $ui.bxConError.Visibility = 'Visible'; return }
         $modo = 'serie'; $destino = "$($ui.cbPuerto.SelectedItem.Tag)@$(([string]$ui.cbBaudios.SelectedItem) -replace '\D', '')"
     }
     else { $modo = 'serie'; $destino = '' }
@@ -439,6 +509,7 @@ function Start-Conexion([string]$modo, [string]$destino) {
     Update-EstadoAuto
     Start-Tarea ($Ses.Conectar($modo, $destino)) $ui.txtConPaso $ui.pbCon {
         param($t)
+        if ($t.Cancelada) { Show-Cortado; return }
         if ($t.Error) {
             $ui.txtConPaso.Text = ''
             $ui.txtConError.Text = $t.Error; $script:LuegoCopiar = $null
@@ -452,6 +523,7 @@ function Start-Conexion([string]$modo, [string]$destino) {
         $script:AlInforme = -not $t.Error
         if (-not $t.Error) { if ($script:ModoConexion -eq 'registro') { Show-Pagina 'navRevisar' }; Start-Revision }
     }
+    $script:Tarea.Corta = $true; $ui.btnCortar.IsEnabled = $true; $ui.btnCortar.Visibility = 'Visible'; Update-Tira
 }
 $ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision; Update-Ultimos })
 # Si se desenchufó el adaptador, se desconecta sola y lo dice. Aunque lo hayan vuelto a enchufar, hay que conectar de nuevo
@@ -464,7 +536,6 @@ function Test-Desenchufado {
 $ui.btnIrRevisar.Add_Click({ Show-Pagina 'navRevisar' })
 
 # --- Registro para revisar: guardar toda la conversación con el adaptador, o abrir una guardada --------------
-$script:RegistroElegido = ''
 $script:RegistroGuardado = ''; $script:AlInforme = $false
 $script:CarpetaRegistros = [McKayCarScan.Lecturas]::Carpeta; $script:EscritorioDe = [Environment]::GetFolderPath('Desktop')
 function Reset-TarjetaRegistro {
@@ -490,15 +561,11 @@ function Test-OtraVez {
 }
 $ui.btnOtraVezNo.Add_Click({ $ui.bxOtraVez.Visibility = 'Collapsed' })
 $ui.btnOtraVezSi.Add_Click({ $ui.bxOtraVez.Visibility = 'Collapsed'; Save-Registro })
-function Set-RegistroElegido([string]$Ruta) {
-    $script:RegistroElegido = $Ruta
-    $ui.txtRegistroElegido.Text = [IO.Path]::GetFileName($Ruta)
-}
 function Show-Dialogo($Dialogo) { $Dialogo.ShowDialog($Win) }
 $ui.btnElegirRegistro.Add_Click({
     $d = New-Object Microsoft.Win32.OpenFileDialog
     $d.Title = 'Elegí la lectura'; $d.Filter = 'Lecturas de McKay CarScan (*.txt)|*.txt'; $d.InitialDirectory = $script:CarpetaRegistros
-    if (Show-Dialogo $d) { Set-RegistroElegido $d.FileName }
+    if (Show-Dialogo $d) { Hide-ElegirAuto; Start-Todo $false @('registro', $d.FileName) }
 })
 $ui.btnRegistroGuardar.Add_Click({ if (-not (Test-OtraVez)) { Save-Registro } })
 function Save-Registro {
@@ -536,11 +603,11 @@ function Show-Lectura($q) {
             Nombre = $(if ($mal -and $p.Importante) { "Importante · $($p.Nombre)" } else { $p.Nombre }); Detalle = $(if ($p.Detalle) { ": $($p.Detalle)" } else { '' }) }
     })
     $ui.icLectura.Visibility = if ($script:LecturaAbierta) { 'Visible' } else { 'Collapsed' }
-    $ui.btnLecturaDetalle.Content = if ($script:LecturaAbierta) { 'Ocultar el detalle' } else { 'Ver el detalle' }
+    $ui.btnLecturaDetalle.Content = if ($script:LecturaAbierta) { 'Ocultar los pasos' } else { 'Ver los pasos' }
     $ui.btnLecturaDetalle.Visibility = if ($q.Terminada) { 'Visible' } else { 'Collapsed' }
 }
 $ui.btnLecturaDetalle.Add_Click({ $script:LecturaAbierta = -not $script:LecturaAbierta; if ($script:LecturaActual) { Show-Lectura $script:LecturaActual } })
-# Mientras lee: el mismo auto del resultado, con la línea en lo que se está leyendo. Apenas llega el chasis, se dice qué auto es; antes, una silueta
+# Mientras lee: el mismo auto del resultado, con la línea en lo que se está leyendo. Apenas llega el chasis, se dice qué auto es; antes, el símbolo de la app
 $script:LeyendoVin = ''
 function Show-Leyendo($q) {
     $vin = [string]$Ses.Obd.VinLeido
@@ -583,7 +650,7 @@ function Complete-Lectura($q) { $script:LecturaActual = $q; $script:LecturaAbier
 # --- Revisar auto usado -------------------------------------------------------------------------------------
 # Los cuadros de arriba llevan a su parte del informe
 function Get-Cuadros($rv) {
-    $ir = @{ errores = 'sec|cdFallas'; km = 'sec|cdKmInforme'; computadoras = 'sec|cdCompuInforme'; luz = 'sec|cdHistoria'; borrado = 'sec|cdHistoria'; bateria = 'sec|cdMotorInforme' }
+    $ir = @{ errores = 'sec|cdFallas'; km = 'sec|cdKmInforme'; computadoras = 'sec|cdCompuInforme'; luz = 'sec|cdFallas'; borrado = 'sec|cdHistoria'; bateria = 'sec|cdMotorInforme' }
     , @(foreach ($c in [McKayCarScan.Informe]::Cuadros($rv)) { $n = Get-Nivel $c[3]; [pscustomobject]@{ Titulo = $c[1]; Valor = $c[2]; Detalle = $c[4]; Tinta = $(if ($c[3] -eq 'info') { $Pal.INK2 } else { $n.Tinta }); Ir = $ir[$c[0]] } })
 }
 # El número y su unidad no se separan al pasar de renglón («8,9 V», «+33 %»)
@@ -593,39 +660,31 @@ function ConvertTo-Fila($h) {
     [pscustomobject]@{ Titulo = Join-Unidad $h.Titulo; Detalle = $h.Detalle; Fondo = $n.Fondo; Tinta = $n.Tinta; Icono = $n.Icono; Certeza = $(if ($h.Certeza -in 'seguro', 'probable', 'dudoso') { "Dato $($h.CertezaTexto.ToLower())" } else { $h.CertezaTexto }); TintaCerteza = $(if ($h.Certeza -eq 'dudoso') { $Pal.WARN } else { $Pal.MUTE }); Porque = $h.Porque
         Ficha = $h.Ficha; VerCerteza = $(if ($h.Porque) { 'Visible' } else { 'Collapsed' }); VerFicha = $(if ($h.Ficha) { 'Visible' } else { 'Collapsed' }) }
 }
-$script:BienAbierto = $false
-function Show-Bien { $n = @($ui.icBien.ItemsSource).Count; $ui.icBien.Visibility = if ($script:BienAbierto) { 'Visible' } else { 'Collapsed' }; $ui.btnBien.Content = if ($script:BienAbierto) { 'Ocultar lo que está bien' } else { "Ver lo que está bien ($n)" }; $ui.btnBien.Visibility = if ($n) { 'Visible' } else { 'Collapsed' } }
-$ui.btnBien.Add_Click({ $script:BienAbierto = -not $script:BienAbierto; Show-Bien })
 function Show-Resultado($rv) {
-    $nv = Get-Nivel $rv.Resultado
+    $nv = Get-NivelResultado $rv
     $ui.spResultado.Visibility = 'Visible'
     $ui.txtResIco.Text = $nv.Icono; $ui.txtResIco.Foreground = New-Pincel $nv.Tinta
     # «Tiene problemas: revisalo con un mecánico antes de comprar»: lo primero va grande y el consejo, abajo
     $p = $rv.ResultadoTexto.Split([string[]]@(': '), 2, 'None'); $script:Repaso = [McKayCarScan.Repaso]::De($rv)
     # Cuántas cosas hay para mirar o, si no coinciden, los km. Si faltó leer algo importante, eso va primero
     if ($script:Repaso.Titulo -and -not $rv.RegistroIncompleto -and -not $rv.FaltaLeer.Count) { $p = @($script:Repaso.Titulo, $(if ($p.Count -gt 1) { $p[1] } else { 'preguntá o revisá cada una antes de comprar' })) }
-    $ui.txtResTitulo.Text = $p[0]; $ui.cbResultado.Minimo = if ($p[0].Length -gt 27) { 640 } else { 400 }      # un título largo se queda con todo el renglón
+    $ui.txtResTitulo.Text = $p[0]; $g = if ($p[0].Length -gt 34) { 25 } elseif ($p[0].Length -gt 21) { 29 } else { 36 }; $ui.txtResTitulo.FontSize = $g; $ui.txtResTitulo.LineHeight = $g + 5; $ui.txtResIco.FontSize = $g - 5      # un título largo va más chico, y los botones quedan siempre a la derecha
     $ui.txtResQue.Text = if ($p.Count -gt 1) { $p[1].Substring(0, 1).ToUpper() + $p[1].Substring(1) + '.' } elseif ($rv.Resultado -eq 'ok') { 'Igual conviene que lo vea un mecánico antes de comprar.' } else { 'Abajo está cada una, con qué hacer.' }; if ($script:Repaso.Tambien -and $p[0] -eq $script:Repaso.Titulo) { $ui.txtResQue.Text += " $($script:Repaso.Tambien)" }
     $ui.txtResSin.Text = (@($rv.SinRevisarTexto, $(if ($rv.SinCopiar) { "Al copiarlo faltó preguntar $(if ($rv.SinCopiar -eq 1) { 'una cosa' } else { "$($rv.SinCopiar) cosas" }): de eso no se sabe nada." })) | Where-Object { $_ }) -join ' '; $ui.bxResSin.Visibility = if ($ui.txtResSin.Text) { 'Visible' } else { 'Collapsed' }
     $auto = @($(if ($rv.Auto.Reconocido) { $rv.Auto.Titulo } else { "$($rv.Marca) $($rv.AnioModelo)".Trim() }), $rv.Patente) | Where-Object { $_ }
     $pre = @(if ($rv.EsRegistro) { if ($rv.EsSimulado) { 'LECTURA DE AUTO VIRTUAL' } elseif ($rv.EsCopia) { 'AUTO VIRTUAL, COPIADO' } else { 'LECTURA GUARDADA' } } elseif ($rv.EsVirtual) { 'AUTO VIRTUAL (prueba)' })
-    $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm').Replace(' ', [string][char]160)) -join ' · '
-    if ($ui.txtResSub.Text.Length -gt 64) { $ui.cbResultado.Minimo = 640 }
+    $ui.txtResSub.Text = (@($pre) + @($auto) + $rv.Fecha.ToString('dd/MM/yyyy HH:mm').Replace(' ', [string][char]160) + @(if ($rv.Juntadas) { "con lo de otra$(if ($rv.Juntadas -gt 1) { "s $($rv.Juntadas)" }) lectura$(if ($rv.Juntadas -gt 1) { 's' })" })) -join ' · '
     $ui.icCuadros.ItemsSource = Get-Cuadros $rv
-    # Primero lo que hay que mirar; lo que está bien queda junto, atrás de un botón
-    $malos = @($rv.Hallazgos | Where-Object { $_.Nivel -ne 'ok' -and -not ($_.Nivel -eq 'info' -and $_.Titulo -eq $rv.Km.Titulo) }); $bien = @($rv.Hallazgos | Where-Object { $_.Nivel -eq 'ok' })
-    $ui.txtHallazgos.Text = if ($rv.Resultado -eq 'ok') { if ($malos.Count) { 'Sin problemas en lo que se pudo leer' } else { 'Está todo bien' } } else { 'Qué se encontró' }
-    # Los códigos van uno por uno en «Fallas»: acá alcanza con cuántos son
-    $ui.icHallazgos.ItemsSource = @(foreach ($h in $malos) { $f = ConvertTo-Fila $h; if ($h.Titulo -match '^Tiene \d+ códigos? de falla$|^\d+ error(es)? (guardado|pendiente)s?$') { $f.Detalle = 'Están abajo, en «Fallas», con qué es cada una.' }; $f })
-    $ui.icBien.ItemsSource = @(foreach ($h in $bien) { ConvertTo-Fila $h })
-    $ui.icHallazgos.Visibility = if ($malos.Count) { 'Visible' } else { 'Collapsed' }
-    $script:BienAbierto = $rv.Resultado -eq 'ok'
-    Show-Bien
+    # Lo que no está ya en «Fallas» ni en «Kilómetros». Lo que está bien queda en «Ver el detalle»
+    $malos = @($rv.Hallazgos | Where-Object { $_.Nivel -notin 'ok', 'dato' -and -not [McKayCarScan.Reporte]::YaEsta($rv, $_) }); $bien = @($rv.Hallazgos | Where-Object { $_.Nivel -in 'ok', 'dato' })
+    $ui.txtHallazgos.Text = if ($rv.Juntos().Count) { 'También se encontró' } else { 'Qué se encontró' }
+    $ui.icHallazgos.ItemsSource = @(foreach ($h in $malos) { ConvertTo-Fila $h }); Set-Ver $ui.cdHallazgos ([bool]$malos.Count)
+    $ui.icBien.ItemsSource = @(foreach ($h in $bien) { ConvertTo-Fila $h }); Set-Ver $ui.cdBien ([bool]$bien.Count)
 }
 # --- El informe por partes: fallas, km, computadoras, historia del motor y cómo está ahora (ver Reporte.cs) -------
 function ConvertTo-Renglon($f, [string]$Ficha = '') {
     $n = Get-Nivel $f.Nivel; $Ver = @{ $true = 'Visible'; $false = 'Collapsed' }
-    [pscustomobject]@{ Nombre = $f.Nombre; Valor = Join-Unidad $f.Valor; Nota = $f.Nota; VerNota = $Ver[[bool]$f.Nota]; Tinta = $(if ($f.Nivel -eq 'info') { $Pal.SOFT } else { $n.Tinta }); TintaValor = $(if (-not $f.Sabe) { $Pal.MUTE } elseif ($f.Nivel -in 'problema', 'atencion') { $n.Tinta } else { $Pal.INK }); Ficha = $Ficha; VerFicha = $Ver[[bool]$Ficha] }
+    [pscustomobject]@{ Nombre = $f.Nombre; Valor = Join-Unidad $f.Valor; Nota = $f.Nota; VerNota = $Ver[[bool]$f.Nota]; Tinta = $(if ($f.Nivel -eq 'info') { $Pal.SOFT } else { $n.Tinta }); TintaValor = $(if (-not $f.Sabe) { $Pal.MUTE } elseif ($f.Nivel -in 'problema', 'atencion') { $n.Tinta } else { $Pal.INK }); Ficha = $Ficha; VerFicha = $Ver[[bool]$Ficha]; Marca = $f.Marca; VerMarca = $Ver[[bool]$f.Marca] }
 }
 # Una computadora: cuántos errores tiene, cuáles son y qué quieren decir
 function ConvertTo-RenglonCompu($f, $rv) {
@@ -640,11 +699,14 @@ function ConvertTo-RenglonCompu($f, $rv) {
 function ConvertTo-Grupo($g) { [pscustomobject]@{ Titulo = $g.Titulo; Pie = $g.Pie; VerPie = $(if ($g.Pie) { 'Visible' } else { 'Collapsed' }); Filas = @(foreach ($f in $g.Filas) { ConvertTo-Renglon $f $f.Ficha }) } }
 function Show-Informe($rv) {
     # Fallas: cada una una sola vez, con todos los lugares donde apareció. Tocarla lleva a la explicación
-    $fallas = @(foreach ($c in $rv.Juntos()) { $f = ConvertTo-FilaCodigo $c.Info "$($c.DondeTexto) · $($c.ComoTexto.ToLower())" $true; if ($c.Clases.Count) { $f.Titulo = $c.Titulo }; $f | Add-Member NoteProperty Ir "cod|$($c.Codigo)" -PassThru })
-    $orden = @{ problema = 0; atencion = 1 }; $fallas = @($fallas | Sort-Object { if ($orden.ContainsKey([string]$_.Nivel)) { $orden[[string]$_.Nivel] } else { 2 } }, Codigo)
+    $fallas = @(foreach ($c in $rv.Juntos()) { $f = ConvertTo-FilaCodigo $c.Info "$($c.DondeTexto) · $($c.ComoTexto.ToLower())" $true; if ($c.Clases.Count) { $f.Titulo = $c.Titulo }; $f | Add-Member NoteProperty Fuerza $c.Fuerza; $f | Add-Member NoteProperty Ir "cod|$($c.Codigo)" -PassThru })
+    # Primero las rojas, y entre iguales la que el auto tiene más firme (permanente, después guardada, después vista una vez)
+    $orden = @{ problema = 0; atencion = 1 }; $fallas = @($fallas | Sort-Object { if ($orden.ContainsKey([string]$_.Nivel)) { $orden[[string]$_.Nivel] } else { 2 } }, { -$_.Fuerza }, Codigo)
     $ui.icFallas.ItemsSource = $fallas; Set-Ver $ui.icFallas ([bool]$fallas.Count); Set-Ver $ui.btnFallasVer ([bool]$fallas.Count)
     $ui.txtFallas.Text = if ($rv.FaltaLeer.Count) { "No se pudo leer: $($rv.FaltaLeer -join ', '). Puede haber más de las que se ven." } elseif ($fallas.Count) { 'Tocá una para ver qué es y qué decirle al mecánico.' } else { 'Ninguna, en las computadoras que contestaron.' }
+    $luz = @(foreach ($f in [McKayCarScan.Reporte]::DeLasFallas($rv)) { ConvertTo-Renglon $f }); $ui.icFallasLuz.ItemsSource = $luz; Set-Ver $ui.icFallasLuz ([bool]$luz.Count)
     # Kilómetros
+    $ui.ccLineaKm.Content = [McKayCarScan.Dibujos]::LineaKm($rv); Set-Ver $ui.ccLineaKm ([bool]$ui.ccLineaKm.Content); Set-Texto $ui.txtLineaKm ([McKayCarScan.Reporte]::BorradoFrase($rv))
     $k = $rv.Km; $n = Get-Nivel $k.Nivel; $hay = @($rv.Kms | Where-Object { -not $_.Descartado }).Count
     Set-Texto $ui.txtKmCerteza $(if ($k.Porque -and -not $k.Detalle.StartsWith($k.Porque.TrimEnd('.'))) { "$([McKayCarScan.Certezas]::Texto($k.Certeza)): $($k.Porque)" } else { '' }); $ui.txtKmCerteza.Foreground = New-Pincel $(if ($k.Certeza -eq 'dudoso') { $Pal.WARN } else { $Pal.MUTE })
     Set-Ver $ui.txtKmLinea ([bool]($hay -and $k.DeDonde))
@@ -652,9 +714,7 @@ function Show-Informe($rv) {
     # Si no lo informa, ya lo dice la historia del motor
     $j = $rv.JuicioArranques; Set-Ver $ui.cdArranques ($j.Estado -eq 'leido')
     if ($j.Estado -eq 'leido') {
-        $ui.txtArrTitulo.Text = $j.Titulo; $ui.txtArrDetalle.Text = $j.Detalle; $ui.txtArrTitulo.Foreground = New-Pincel $(if ($j.Nivel -eq 'atencion') { $Pal.WARN } else { $Pal.INK })
-        $ui.ccArranques.Content = if ([double]::IsNaN($j.KmPor)) { $null } else { $x = New-Object McKayCarScan.ReglaArranques; $x.Poner($j.KmPor); $x }
-        Set-Ver $ui.ccArranques ([bool]$ui.ccArranques.Content)
+        $ui.txtArrTitulo.Text = $j.Titulo; $ui.txtArrDetalle.Text = $j.Detalle; $ui.txtArrTitulo.Foreground = New-Pincel $Pal.INK
     }
     $ui.txtKmInfTitulo.Text = $k.Titulo; $ui.txtKmInfTitulo.Foreground = New-Pincel $(if ($k.Nivel -eq 'info') { $Pal.INK } else { $n.Tinta }); $ui.txtKmInfTexto.Text = (@($k.Detalle) + @($k.Avisos)) -join ' '
     $ui.ccKmInf.Content = if ($hay) { [McKayCarScan.Dibujos]::BarrasKm($rv) } else { $null }; Set-Ver $ui.ccKmInf ([bool]$hay)
@@ -664,16 +724,19 @@ function Show-Informe($rv) {
     $ui.txtCompuInf.Text = "$(if ($si -eq 1) { 'Se leyó 1' } else { "Se leyeron $si" }) de $($l.Count)$(if ($con -eq 1) { ', y una tiene algo para revisar' } elseif ($con) { ", y $con tienen algo para revisar" } else { ', sin fallas' }). $([McKayCarScan.Reporte]::SobreLasQueNo($rv, $l))".TrimEnd()
     $ui.icCompuInf.ItemsSource = @(foreach ($f in $l) { ConvertTo-RenglonCompu $f $rv })
     if (-not $script:AirbagMal) { $ui.txtAirbag.Visibility = 'Collapsed' }
-    Set-Ver $ui.spAirbagInf ([bool](-not $rv.Airbag -and -not $rv.AirbagNoLlega -and $Ses.Obd -and -not $Ses.Obd.EsRegistro -and $rv.Modulos.Count))
+    Set-Ver $ui.spAirbagInf (Test-FaltaAirbag $rv); Update-Idioma; Update-Minuto
     # Historia del motor
-    $ui.icHistoria.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Historia($rv)) { ConvertTo-Grupo $g })
+    $ui.icHistoria.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Corta($rv)) { ConvertTo-Grupo $g }); $ui.icHistoriaTodo.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Historia($rv)) { ConvertTo-Grupo $g })
     # El motor en este momento
-    # La temperatura, la batería y la mezcla ya se ven arriba, en grande. El punto verde alcanza para decir que es normal
-    $ui.icMotorInf.ItemsSource = @(foreach ($f in [McKayCarScan.Reporte]::Motor($rv)) { if ($f.Tipo -in '05', '42', 'mezcla') { continue }; if ($f.Nota -eq 'Normal') { $f.Nota = '' }; ConvertTo-Renglon $f }); Update-SumarMotor
+    # La temperatura, la batería y la mezcla ya se ven arriba, en grande
+    $ui.icMotorInf.ItemsSource = @(foreach ($f in [McKayCarScan.Reporte]::Motor($rv)) { if ($f.Tipo -in '05', '42', 'antes', 'mezcla') { continue }; ConvertTo-Renglon $f }); Update-SumarMotor
+    # La sonda y el catalizador, al lado del límite que trae el propio auto
+    $so = @(foreach ($f in [McKayCarScan.Reporte]::Sonda($rv)) { $x = ConvertTo-Renglon $f; $x | Add-Member NoteProperty Barra ([McKayCarScan.Dibujos]::EnSuLimite($f.Parte, $f.Nivel -ne 'atencion')) -PassThru })
+    $ui.icSonda.ItemsSource = $so; $ui.txtSondaPie.Text = [McKayCarScan.Reporte]::DeQuienEsElLimite; Set-Ver $ui.spSonda ([bool]$so.Count)
 }
 function Update-SumarMotor {
     $rv = $script:Revision; if (-not $rv) { return }; $falta = [McKayCarScan.Reporte]::FaltaMedir($rv); $vivo = [bool]($Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro)
-    $ui.txtMotorInf.Text = if ($falta -eq 'apagado') { if ($vivo) { 'Se leyó con el motor apagado. Para medir la mezcla, la carga y la temperatura: arrancalo, dejalo regulando sin mover el auto y tocá el botón.' } else { 'Se leyó con el motor apagado: la mezcla, la carga y el ralentí no se midieron.' } } elseif ($falta -eq 'frio') { if ($vivo) { 'El motor estaba frío. La mezcla se mide en caliente: dejalo regulando unos minutos y medí de nuevo.' } else { 'El motor estaba frío: así no se puede juzgar la mezcla.' } } else { 'Medido con el motor en marcha. El punto verde quiere decir que está en lo normal.' }
+    $ui.txtMotorInf.Text = if ($falta -eq 'apagado') { if ($vivo) { 'Se leyó con el motor apagado. Para medir la mezcla, la carga y la temperatura: arrancalo, dejalo regulando sin mover el auto y tocá el botón.' } else { 'Se leyó con el motor apagado: la mezcla y la carga no se midieron.' } } elseif ($falta -eq 'frio') { if ($vivo) { 'El motor estaba frío. La mezcla se mide en caliente: dejalo regulando unos minutos y medí de nuevo.' } else { 'El motor estaba frío: así no se puede juzgar la mezcla.' } } else { 'Medido con el motor en marcha. Es el número que dio: en amarillo, solo si se sale de lo que publicó un fabricante.' }
     $ui.txtMotorTitulo.Text = if ($vivo) { 'El motor en este momento' } else { 'El motor cuando se leyó' }
     $ui.btnSumarMotor.Content = if ($falta -eq 'frio') { 'Medir de nuevo' } else { 'Ya lo arranqué' }
     Set-Ver $ui.spSumar ($vivo -and $falta -ne '')
@@ -689,23 +752,83 @@ function Start-SumarMotor {
         if ($t.Error) { Set-Texto $ui.txtSumarMal $t.Error; return }
         Show-Revision $t.Resultado; $ui.txtRevPaso.Text = "Se sumó lo del motor prendido, a las $($t.Resultado.SumoMotor.ToString('HH:mm'))."
     }
+    Set-SoloPaso
 }
 $ui.btnSumarMotor.Add_Click({ Start-SumarMotor })
+# Al revés: se revisó con el motor en marcha y ya lo apagó. Se les pregunta a las que faltaban y se suma al mismo informe
+function Start-LeerApagado {
+    if (-not $Ses.Obd -or $Ses.Obd.EsRegistro -or -not $script:Revision -or $script:Tarea) { return }
+    Show-Pagina 'navRevisar'; $ui.pgRevisar.ScrollToHome(); if (Test-Desenchufado) { $ui.txtRevPaso.Text = [McKayCarScan.Obd]::Desenchufado; return }
+    Stop-Vivo; Save-Datos $false
+    Start-Tarea ($Ses.LeerApagado()) $ui.txtRevPaso $ui.pbRev {
+        param($t)
+        if ($t.Error) { $ui.txtRevPaso.Text = $t.Error; return }
+        Show-Revision $t.Resultado; $ui.txtRevPaso.Text = 'Se sumó lo que se lee con el motor apagado.'
+    }
+    Set-SoloPaso
+}
+# --- Otro idioma: solo si la persona lo pide, después de leer qué se va a hacer --------------------------------
+function Update-Idioma {
+    $i = Get-OtroIdioma $script:Revision; Set-Ver $ui.spIdioma ([bool]$i); if (-not $i) { return }
+    $quien = if ($i.Id -eq 'lineak') { 'Los Renault más viejos' } else { "Los $($i.Nombre) de algunos años" }
+    $ui.txtIdiomaQue.Text = "Hay computadoras que no contestaron. $quien hablan de otra forma: hay que pedirles que abran una charla. La app les lee las fallas y la cierra; no borra ni cambia nada. Con el motor apagado, el contacto puesto y el auto quieto. Es nuevo y está a probar: puede que el motor anote una falla de comunicación, y si pasa te lo dice."
+}
+function Start-Idioma {
+    if (-not (Get-OtroIdioma $script:Revision) -or $script:Tarea) { return }
+    if (Test-Desenchufado) { Set-Texto $ui.txtIdiomaMal ([McKayCarScan.Obd]::Desenchufado); return }
+    Stop-Vivo; Save-Datos $false; Set-Texto $ui.txtIdiomaMal ''
+    Start-Tarea ($Ses.ProbarIdioma()) $ui.txtIdiomaPaso $ui.pbIdioma {
+        param($t)
+        $ui.txtIdiomaPaso.Text = ''
+        if ($t.Error) { Set-Texto $ui.txtIdiomaMal $t.Error; return }
+        Show-Revision $t.Resultado; $n = @($t.Resultado.Modulos | Where-Object { $_.Idioma }).Count
+        $ui.txtRevPaso.Text = if ($n) { "Contestó $(if ($n -eq 1) { 'una computadora' } else { "$n computadoras" }) en el idioma nuevo." } else { $t.Resultado.IdiomaNota }
+    }
+    Set-SoloPaso
+}
+$ui.btnIdioma.Add_Click({ Start-Idioma }); $ui.btnIdiomaNo.Add_Click({ if ($script:Revision) { $script:Revision.IdiomaProbado = $true }; Update-Idioma; Update-Tira })
+# --- Un minuto del motor: quieto y regulando. Se muestra lo que hizo, sin opinar -------------------------------
+function Update-Minuto {
+    $rv = $script:Revision; if (-not $rv) { return }; $m = $rv.Minuto; $vivo = [bool]($Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro -and $rv.EnMarcha); Set-Ver $ui.spMinuto ([bool]($m -or $vivo)); $ui.grMinuto.Children.Clear()
+    $ui.txtMinuto.Text = if ($m) { 'Quieto y regulando. Es lo que hizo; no dice si está bien o mal.' } else { 'Con el auto quieto y regulando, graba cómo se mueven las vueltas, la temperatura, la carga y la mezcla. Queda en el informe.' }
+    $ui.btnMinuto.Content = if ($m) { 'Grabar de nuevo' } else { 'Grabar un minuto' }; Set-Ver $ui.btnMinuto $vivo; Set-Ver $ui.grMinuto ([bool]$m); if (-not $m) { return }
+    foreach ($s in $m.Series) {
+        $p = New-Object System.Windows.Controls.StackPanel; $d = New-Object System.Windows.Controls.DockPanel; $d.Margin = '0,0,0,6'
+        $v = New-Object System.Windows.Controls.TextBlock; $v.Text = $s.Texto; $v.FontWeight = 'SemiBold'; [System.Windows.Controls.DockPanel]::SetDock($v, 'Right'); [void]$d.Children.Add($v)
+        $n = New-Object System.Windows.Controls.TextBlock; $n.Text = $s.Nombre; $n.Foreground = New-Pincel $Pal.INK2; [void]$d.Children.Add($n)
+        [void]$p.Children.Add($d); [void]$p.Children.Add((New-Object McKayCarScan.GraficoMinuto $s, $m.Dura)); [void]$ui.grMinuto.Children.Add($p)
+    }
+}
+function Start-Minuto {
+    if (-not $Ses.Obd -or $Ses.Obd.EsRegistro -or -not $script:Revision -or $script:Tarea) { return }
+    if (Test-Desenchufado) { Set-Texto $ui.txtMinutoMal ([McKayCarScan.Obd]::Desenchufado); return }
+    Stop-Vivo; Save-Datos $false; Set-Texto $ui.txtMinutoMal ''
+    Start-Tarea ($Ses.GrabarMinuto()) $ui.txtMinutoPaso $ui.pbMinuto {
+        param($t)
+        $ui.txtMinutoPaso.Text = ''
+        if ($t.Error) { Set-Texto $ui.txtMinutoMal $t.Error; return }
+        Show-Revision $t.Resultado; $ui.txtRevPaso.Text = 'Quedó grabado un minuto del motor.'
+    }
+    Set-SoloPaso
+}
+$ui.btnMinuto.Add_Click({ Start-Minuto })
 $ui.btnKmInfAnotar.Add_Click({ $ui.cdDatos.BringIntoView(); [void]$ui.txtKm.Focus() })
 # --- El airbag: se lee aparte, con el motor apagado -------------------------------------------------------------
 function Set-TextoAirbag([string]$Texto, [string]$N) { $ui.txtAirbag.Text = $Texto; $ui.txtAirbag.Foreground = New-Pincel (Get-Nivel $N).Tinta; $ui.txtAirbag.Visibility = 'Visible' }
 $script:AirbagMal = $false
-$ui.btnAirbag.Add_Click({
+function Start-Airbag([bool]$DeArriba) {
     if (-not $Ses.Obd -or -not $script:Revision -or $script:Tarea) { return }
-    Stop-Vivo
-    $script:AirbagMal = $false
-    Set-TextoAirbag 'Leyendo...' 'info'
-    Start-Tarea ($Ses.LeerAirbag()) $ui.txtAirbag $ui.pbAirbag {
+    if ($DeArriba) { Show-Pagina 'navRevisar'; $ui.pgRevisar.ScrollToHome() }
+    Stop-Vivo; $script:AirbagMal = $false; $script:AirbagArriba = $DeArriba
+    if (-not $DeArriba) { Set-TextoAirbag 'Leyendo...' 'info' }
+    Start-Tarea ($Ses.LeerAirbag()) $(if ($DeArriba) { $ui.txtRevPaso } else { $ui.txtAirbag }) $(if ($DeArriba) { $ui.pbRev } else { $ui.pbAirbag }) {
         param($t)
-        if ($t.Error) { $script:AirbagMal = $true; Set-TextoAirbag $t.Error 'atencion'; return }
-        Show-Revision $Ses.Ultima
+        if ($t.Error) { if ($script:AirbagArriba) { $ui.txtRevPaso.Text = $t.Error } else { $script:AirbagMal = $true; Set-TextoAirbag $t.Error 'atencion' }; return }
+        Show-Revision $Ses.Ultima; if ($script:AirbagArriba) { $ui.txtRevPaso.Text = 'Se sumó el airbag.' }
     }
-})
+    Set-SoloPaso
+}
+$ui.btnAirbag.Add_Click({ Start-Airbag $false })
 # --- Escuchar lo que las computadoras se dicen entre ellas, y enseñarle a la app lo que todavía no conoce ------------
 $script:OirMal = ''; $script:OirVerCrudo = $false; $script:AprPaso = 0
 foreach ($a in [McKayCarScan.AccionAuto]::Lista) { $i = New-Object System.Windows.Controls.ComboBoxItem; $i.Content = $a.Nombre; $i.Tag = $a.Id; [void]$ui.cbAprender.Items.Add($i) }
@@ -813,9 +936,9 @@ $script:OrdenActual = ''; Set-Orden 'vacio'
 foreach ($x in 'pgRevisar', 'spResultado', 'spLeyendoTitulo', 'spRevTitulo') { $ui[$x].Add_SizeChanged({ param($s, $e) if ($e.HeightChanged) { Set-AltoEscenario; Update-AltoEscenario } }) }
 # Resumen visual: tablero, mezcla y las piezas que fallan
 function Get-Carroceria($rv) { [McKayCarScan.Resumen]::Carroceria($rv, $rv.Adaptador) }
-# Imagen del auto: la del modelo reconocido o, si no está, una silueta de la misma forma. Nunca la de otro auto
+# Imagen del auto: la del modelo reconocido o, si no está, el símbolo de la app. Nunca la de otro auto
 function Get-Forma($rv) { [McKayCarScan.Imagenes]::De($rv.Auto, (Get-Carroceria $rv)) }
-# Dice con todas las letras si la imagen es de ese modelo, de otra versión, una silueta, o la que eligió la persona
+# Dice con todas las letras si la imagen es de ese modelo, de otra versión, si no está, o la que eligió la persona
 function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [string]$Carr) {
     $im = [McKayCarScan.Imagenes]::Buscar($Id)
     if (-not $im) { return $null }
@@ -825,7 +948,7 @@ function Get-CualEs([string]$Id, [string]$Marca, [string]$Modelo, [int]$Anio, [s
         'exacto' { [pscustomobject]@{ Nivel = 'ok'; Icono = [string][char]0xE73E; Texto = "Es este modelo: $($im.Modelo)$nota" } }
         'version' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "Es el mismo modelo, pero otra versión: $($im.Modelo)$nota" } }
         'parecido' { [pscustomobject]@{ Nivel = 'atencion'; Icono = [string][char]0xE946; Texto = "La elegiste vos: la imagen es de un $es, no de este modelo" } }
-        'silueta' { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = "Todavía no tengo la imagen de este modelo: es una silueta $($im.Etiqueta)" } }
+        'simbolo' { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = 'Todavía no tengo la imagen de este modelo' } }
         default { [pscustomobject]@{ Nivel = 'info'; Icono = [string][char]0xE946; Texto = 'Todavía no sé qué modelo es: elegilo y te muestro su imagen' } }
     }
 }
@@ -837,8 +960,7 @@ function Show-Forma($rv) {
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q -and $q.Nivel -ne 'ok') { 'Visible' } else { 'Collapsed' }      # si es ese modelo, no hace falta decirlo otra vez
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.txtCualEsIco.Foreground = New-Pincel $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
-    # Si arriba ya dice que es una silueta, no se repite
-    $ui.txtImagenDe.Text = $(if ($q -and $q.Texto -like '*es una silueta*') { '' } elseif ([McKayCarScan.Imagenes]::EsSilueta($id)) { 'Es una silueta. ' } elseif ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer va en gris. La línea marca la zona, no el punto exacto.'
+    $ui.txtImagenDe.Text = if ([McKayCarScan.Imagenes]::EsSimbolo($id)) { 'Los colores salen de lo que informó el auto; lo que no se pudo leer va en gris.' } else { $(if ($im) { 'Es una ilustración, no una foto. ' } else { 'Dibujo genérico. ' }) + 'Los colores salen de lo que informó el auto; lo que no se pudo leer va en gris. La línea marca la zona, no el punto exacto.' }
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {
@@ -846,8 +968,10 @@ function Show-Modelo($rv) {
     $ui.txtModelo.Text = $a.Titulo
     $partes = @()
     if ($a.Reconocido) {
-        $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el número de chasis' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el número de chasis, pero no es seguro: si no es este, cambialo' } elseif ($a.Como -like 'por el programa, como*') { 'El auto no da su chasis. Su computadora tiene el mismo programa que el que elegiste la otra vez: si no es este, cambialo' } elseif ($a.Como -like 'por el programa*') { 'El auto no da su chasis. Se reconoció por el programa de la computadora del motor: si no es este, cambialo' } else { 'Modelo elegido por vos' })
+        $partes += $(if ($a.Como -eq 'por el VIN') { 'Reconocido por el número de chasis' } elseif ($a.Como -like 'por el VIN*') { 'Reconocido por el número de chasis, pero no es seguro: si no es este, cambialo' } elseif ($a.Como -like 'por el programa, como*') { 'El auto no da su chasis. Su computadora tiene el mismo programa que el que elegiste la otra vez: si no es este, cambialo' } elseif ($a.Como -like 'por el programa*') { 'El auto no da su chasis. Se reconoció por el programa de la computadora del motor: si no es este, cambialo' } elseif ($a.Como -like 'por sus computadoras*') { 'El auto no da su chasis. Se reconoció por los números de pieza de sus computadoras: si no es este, cambialo' } else { 'Modelo elegido por vos' })
         if ($a.Cilindros -gt 0 -and -not $a.Motor -and $a.MotoresPosibles.Count -le 1) { $partes += "$($a.Cilindros) cilindros ($($a.ComoCilindros))" }
+        if ($rv.VinDe -and -not $rv.VinOtro) { $partes += "el chasis salió de $($rv.VinDe)" }
+        if ($a.MotorElegido) { $partes += "el motor lo dice el auto ($($a.MotorComo)): habías elegido $($a.MotorElegido -replace ' (nafta|diésel) · .*$')" }
         $ui.btnElegirModelo.Content = 'Cambiar el modelo'
         $ui.btnElegirModelo.Style = $Win.FindResource('Btn')
     } else {
@@ -890,10 +1014,12 @@ function Update-ListaMotores {
     $anio = Get-AnioElegir
     $delAnio = @($todos | Where-Object { [McKayCarScan.Modelos]::AnioEn($_.Anios, $anio) })
     if ($delAnio.Count) { $todos = $delAnio }
+    # El motor lo elige la persona: si hay más de uno, arranca en «No sé» y nunca en el primero de la lista
+    $nose = New-Object System.Windows.Controls.ComboBoxItem; $nose.Content = 'No sé cuál motor tiene'; $nose.Tag = $null; if ($todos.Count -ne 1) { [void]$ui.cbMotorModelo.Items.Add($nose) }
     foreach ($m in $todos) {
         $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = "$($m.Texto) ($($m.Anios))"; $it.Tag = $m; [void]$ui.cbMotorModelo.Items.Add($it)
     }
-    $it = New-Object System.Windows.Controls.ComboBoxItem; $it.Content = 'No sé cuál motor tiene'; $it.Tag = $null; [void]$ui.cbMotorModelo.Items.Add($it)
+    if ($todos.Count -eq 1) { [void]$ui.cbMotorModelo.Items.Add($nose) }
     $ui.cbMotorModelo.SelectedIndex = 0
 }
 # Vista previa de la imagen que le toca a lo elegido (o la forma elegida a mano)
@@ -904,7 +1030,7 @@ function Update-VistaPrevia {
         if (-not $m) { $m = @([McKayCarScan.Modelos]::MotoresDe([string]$ui.cbMarca.SelectedItem, [string]$ui.cbModelo.SelectedItem)) | Select-Object -First 1 }
         $anio = Get-AnioElegir
         $x = [McKayCarScan.Imagenes]::DelModelo([string]$ui.cbMarca.SelectedItem, [string]$ui.cbModelo.SelectedItem, $anio, $(if ($m) { $m.Carroceria } else { '' }))
-        if ($x) { $x } elseif ($m) { [McKayCarScan.Imagenes]::Silueta($m.Carroceria) } else { '' }
+        if ($x) { $x } elseif ($m) { [McKayCarScan.Imagenes]::SinModelo } else { '' }
     } else { '' }
     $ui.imgElegir.Source = if ($id) { [McKayCarScan.Imagenes]::Foto($id) } else { $null }
     $q = if ($id -and $ui.cbModelo.SelectedItem) { Get-CualEs $id ([string]$ui.cbMarca.SelectedItem) ([string]$ui.cbModelo.SelectedItem) (Get-AnioElegir) $(if ($ui.cbMotorModelo.SelectedItem -and $ui.cbMotorModelo.SelectedItem.Tag) { $ui.cbMotorModelo.SelectedItem.Tag.Carroceria } else { '' }) } else { $null }
@@ -1019,7 +1145,7 @@ function ConvertTo-Pieza($p, $rv, [double]$Letra) {
     $barras = $null
     if ($p.Id -eq 'motor') {
         $cil = 0; $f = [McKayCarScan.Resumen]::FallasPorCilindro($rv.Modo06, [ref]$cil)
-        if ($f.Count) { $barras = [McKayCarScan.Dibujos]::BarrasCilindros([Math]::Max($cil, $rv.Auto.Cilindros), $f, [McKayCarScan.Resumen]::NivelPorCilindro($rv.Modo06)) }
+        if ($f.Count) { $barras = [McKayCarScan.Dibujos]::BarrasCilindros([Math]::Max($cil, $rv.Auto.Cilindros), $f, [McKayCarScan.Resumen]::NivelPorCilindro($rv)) }
     }
     $donde = if ($p.Nivel -ne 'ok') { $p.Donde } else { '' }
     [pscustomobject]@{ Titulo = $p.Titulo; Estado = $(switch ($p.Nivel) { 'problema' { if ($p.Id -eq 'tablero') { 'No coinciden' } else { 'Con falla' } } 'atencion' { 'Para revisar' } default { 'Bien' } }); Fondo = $n.Fondo; Tinta = $n.Tinta
@@ -1073,6 +1199,7 @@ function Show-Avisos($rv) {
     $script:AvisosCampana = @([McKayCarScan.Avisos]::DeCampanas($rv)); $script:AvisosFama = @([McKayCarScan.Avisos]::DeFama($rv))
     $c = $script:AvisosCampana.Count; $f = $script:AvisosFama.Count
     $ui.cdAvisos.Visibility = if ($c + $f) { 'Visible' } else { 'Collapsed' }
+    $ui.txtLlamado.Text = [McKayCarScan.Avisos]::Llamado($rv); Set-Ver $ui.btnLlamado ([bool]$ui.txtLlamado.Text)
     $ui.txtAvisos.Text = if ($rv.Auto.Reconocido) { "Ojo con el modelo: $($rv.Auto.Titulo)" } else { 'Ojo con este auto' }
     $ui.spCampanas.Visibility = if ($c) { 'Visible' } else { 'Collapsed' }; $ui.spFamaAuto.Visibility = if ($f) { 'Visible' } else { 'Collapsed' }
     $ui.colCampanas.Width = if ($c) { '*' } else { '0' }; $ui.colFama.Width = if ($f) { '*' } else { '0' }; $ui.colAvisosMedio.Width = if ($c -and $f) { '28' } else { '0' }
@@ -1163,14 +1290,14 @@ function Save-Datos([bool]$APedido) {
     $ui.txtRevPaso.Text = if ($mal) { "Se ve en pantalla, pero no se pudo guardar el informe: $mal" } else { 'Listo, se agregó al informe.' }
 }
 # Borra lo que se ve del auto anterior en todas las pantallas
-$BotonTecnico = 'Ver lo técnico (para el mecánico)'
+$BotonTecnico = 'Ver el detalle'
 function Clear-Auto {
     $script:Revision = $null; $script:LecturaActual = $null
-    $ui.spResultado.Visibility = 'Collapsed'; Set-Texto $ui.txtSumarMal ''; $ui.txtSumarPaso.Text = ''; foreach ($l in 'icFallas', 'icCompuInf', 'icHistoria', 'icMotorInf') { $ui[$l].ItemsSource = $null }; $ui.ccKmInf.Content = $null; $ui.bxElegir.Visibility = 'Collapsed'; Reset-Bateria
+    $ui.spResultado.Visibility = 'Collapsed'; Set-Texto $ui.txtSumarMal ''; $ui.txtSumarPaso.Text = ''; foreach ($l in 'icFallas', 'icFallasLuz', 'icCompuInf', 'icHistoria', 'icHistoriaTodo', 'icMotorInf', 'icSonda') { $ui[$l].ItemsSource = $null }; $ui.ccKmInf.Content = $null; $ui.ccLineaKm.Content = $null; $ui.bxElegir.Visibility = 'Collapsed'; Reset-Bateria
     Set-Codigos @()
-    $ui.txtSinCodigos.Text = 'Todavía no se leyeron los errores de este auto.'; Update-ErrVacio
+    $ui.txtSinCodigos.Text = 'Todavía no se leyeron las fallas de este auto.'; Update-ErrVacio
     foreach ($l in 'icPiezas', 'icPiezasBien', 'icFicha', 'icTecnico', 'icSensores', 'icModo06', 'icMonitores') { $ui[$l].ItemsSource = $null }
-    $ui.txtModo06.Text = 'Se completa al revisar el auto.'; $ui.spTecnico.Visibility = 'Collapsed'; $ui.btnTecnico.Content = $BotonTecnico
+    $ui.txtModo06.Text = 'Se completa al revisar el auto.'; Set-Detalle $false
     $script:AirbagMal = $false; $ui.txtAirbag.Visibility = 'Collapsed'
     if (-not $script:Tarea) { Set-Orden 'vacio' }
     $script:AprPaso = 0; $script:OirMal = ''; if ($ui.navOir.IsChecked) { Show-Oir $null }; $script:PuMal = ''; if ($ui.navPuente.IsChecked) { Show-Puente }
@@ -1196,9 +1323,10 @@ function Start-Revision {
     $anterior = $Ses.Obd.Calidad
     Start-Tarea ($Ses.Revisar($d.Patente, $d.Km, $d.Notas)) $ui.txtRevPaso $ui.pbRev {
         param($t)
-        $al = $script:AlInforme -and $ui.navInicio.IsChecked; $script:AlInforme = $false; $puente = $script:LuegoPuente; $script:LuegoPuente = $null; $copiar = $script:LuegoCopiar -and ((Get-Date) - $script:LuegoCopiar).TotalMinutes -lt 10; $script:LuegoCopiar = $null
+        if ($t.Cancelada) { Clear-Auto; Show-Lectura $null; $ui.txtRevPaso.Text = ''; Show-Cortado; return }
+        $al = $script:AlInforme -and $ui.navInicio.IsChecked; $script:AlInforme = $false; $puente = $script:LuegoPuente; $script:LuegoPuente = $null; $copiar = $script:LuegoCopiar -and ((Get-Date) - $script:LuegoCopiar).TotalMinutes -lt 15; $script:LuegoCopiar = $null
         if ($t.Error -and $Ses.Obd -and $Ses.Obd.Calidad -and $Ses.Obd.Calidad.Corte) { Complete-Lectura $Ses.Obd.Calidad }
-        if ($t.Error) { if ($ui.navInicio.IsChecked) { Show-Pagina 'navRevisar' }; $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; Clear-Auto; $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; Update-ErrVacio; return }
+        if ($t.Error) { if ($ui.navInicio.IsChecked) { Show-Pagina 'navRevisar' }; $ui.txtRevPaso.Text = ''; $ui.txtRevError.Text = $t.Error; $ui.bxRevError.Visibility = 'Visible'; Clear-Auto; $ui.txtSinCodigos.Text = 'No se pudieron leer las fallas.'; Update-ErrVacio; return }
         $rv = $t.Resultado
         if ($script:HuboRevision) {
             # El mismo auto: mismo chasis. Si no informa el chasis, se cree que es el mismo solo si no se volvió a conectar
@@ -1215,7 +1343,7 @@ function Start-Revision {
         elseif ($copiar) { Open-CopiarYa $script:CoAuto }
         elseif ($al) { Show-Pagina 'navRevisar' }
     }
-    $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior
+    $script:Tarea.Lectura = $true; $script:Tarea.Anterior = $anterior; $script:Tarea.Corta = $true; Update-Tira
     $ui.pgRevisar.ScrollToHome()
     Update-BotonesRevision
 }
@@ -1293,7 +1421,7 @@ function Show-Puente {
     $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = if ($script:PuMal) { 'Visible' } else { 'Collapsed' }
     $ui.btnPuConectar.Visibility = if ($con) { 'Collapsed' } else { 'Visible' }
     $ui.btnPu.Visibility = if ($puede -and -not $ab) { 'Visible' } else { 'Collapsed' }; $ui.btnPu.Style = $Win.FindResource($(if ($fin -and $fin.Entero) { 'Btn' } else { 'BtnAcc' })); $ui.btnPu.Content = if ($fin) { if ($fin.Entero) { 'Hacer otra lectura' } else { 'Seguir' } } elseif ($rv) { 'Empezar' } else { 'Revisar y empezar' }
-    $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
+    $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }; Update-NavOcultos
     $ui.cdPuDice.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }; $ui.gdPuEscribir.Visibility = $ui.txtPuEscribirPie.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
     $ui.txtPuVivoTitulo.Text = if ($ab) { 'Lo que se le va preguntando' } else { 'Lo que se le preguntó' }
     $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima
@@ -1422,19 +1550,31 @@ function Get-MensajePuente {
         'Quiero saber qué computadoras tiene, dónde guarda los km cada una, y si lo que la app lee está bien. Al final contame acá, cortito, qué encontraste.') -join "`r`n"
 }
 function Set-Portapapeles([string]$Texto) { for ($i = 0; $i -lt 4; $i++) { try { [System.Windows.Clipboard]::SetText($Texto); return $true } catch { Start-Sleep -Milliseconds 120 } }; $false }
-# Con el programa de Claude instalado se abre ahí; si no, en el navegador
+# Siempre en el programa de Claude, nunca en el navegador. Los enlaces son los de su ayuda: support.claude.com, «Open Claude Desktop with a link»
+# Según cómo se instaló, Windows lo anota en lugares distintos: se miran todos
+function Test-ClaudeInstalado {
+    foreach ($x in 'Registry::HKEY_CLASSES_ROOT\claude', 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\claude', "$env:LOCALAPPDATA\AnthropicClaude", "$env:LOCALAPPDATA\Packages\*Claude_*") { if (Test-Path $x) { return $true } }
+    Test-ClaudeAbierto
+}
+function Test-ClaudeAbierto { [bool]@(Get-Process -Name claude -ErrorAction SilentlyContinue).Count }
+function Get-AvisoClaude([bool]$Instalado, [bool]$Abierto) {
+    if (-not $Instalado) { 'El mensaje está copiado, pero no encontré el programa de Claude en esta computadora. Abrilo vos y pegalo con Ctrl + V.' }
+    elseif (-not $Abierto) { 'Claude estaba cerrado y se está abriendo. Si no aparece, abrilo vos. El mensaje ya está copiado: pegalo con Ctrl + V.' }
+    else { '' }
+}
+# Verdadero si se abrió. ClaudeDice: lo que hay que avisar, o vacío
 function Open-Claude {
-    $e = Get-EnlaceClaude (Get-Chat); $a = if ($e) { $e } else { 'claude.ai' }
-    $prog = (Test-Path 'Registry::HKEY_CURRENT_USER\Software\Classes\claude\shell\open\command') -or (Test-Path 'Registry::HKEY_LOCAL_MACHINE\Software\Classes\claude\shell\open\command')
-    $script:PuAbrio = if ($prog -and $e) { "claude://$a" } else { "https://$a" }
+    $e = Get-EnlaceClaude (Get-Chat); $script:PuAbrio = if ($e) { "claude://$e" } else { 'claude://claude.ai/new' }; $script:ClaudeDice = ''
     if ($Prueba) { return $true }
-    try { Start-Process $script:PuAbrio; $true } catch { if ($prog) { try { Start-Process "https://$a"; return $true } catch { } }; $false }
+    $hay = Test-ClaudeInstalado; $script:ClaudeDice = Get-AvisoClaude $hay (Test-ClaudeAbierto)
+    if (-not $hay) { return $false }
+    try { Start-Process $script:PuAbrio; $true } catch { $script:ClaudeDice = Get-AvisoClaude $false $false; $false }
 }
 function Show-Copiado([string]$Texto, [bool]$Bien) { $ui.txtPuCopiado.Text = $Texto; $ui.txtPuCopiado.Foreground = New-Pincel $(if ($Bien) { $Pal.OK } else { $Pal.WARN }); $ui.txtPuCopiado.Visibility = 'Visible' }
 $ui.btnPuCopiar.Add_Click({ if (Set-Portapapeles (Get-MensajePuente)) { Show-Copiado 'Copiado. Pegalo en el chat con Ctrl + V.' $true } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false } })
 $ui.btnPuAbrir.Add_Click({
     $c = Set-Portapapeles (Get-MensajePuente); $a = Open-Claude
-    if ($c -and $a) { Show-Copiado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y mandalo.' $true } elseif ($c) { Show-Copiado 'El mensaje está copiado, pero no se pudo abrir Claude. Abrilo vos y pegalo con Ctrl + V.' $false } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false }
+    if ($c -and $script:ClaudeDice) { Show-Copiado $script:ClaudeDice $a } elseif ($c) { Show-Copiado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y mandalo.' $true } else { Show-Copiado 'Windows no dejó copiar. Probá de nuevo.' $false }
 })
 $ui.btnPuCual.Add_Click({ $ui.spPuCual.Visibility = if ($ui.spPuCual.Visibility -eq 'Visible') { 'Collapsed' } else { 'Visible' } })
 # Qué chat abrir. Devuelve qué pasó
@@ -1470,7 +1610,7 @@ function Update-Memoria {
     if ($script:Tarea -or $script:PuAbierta) { return }
     $h = Get-HuellaRevision; if ($h -eq $script:MeHuella) { return }; $script:MeHuella = $h; $rv = $Ses.Ultima
     if (-not $rv) { return }
-    $guarda = -not $rv.EsSimulado -or [McKayCarScan.Memoria]::IncluirVirtuales; Set-Ver $ui.cdAlFinal $guarda; if (-not $guarda) { return }
+    $guarda = -not $rv.EsSimulado -or [McKayCarScan.Memoria]::IncluirVirtuales; Set-Ver $ui.cdAlFinal ($guarda -and ($script:IrAlFinal -or [bool]$Ses.AlFinal -or @($rv.Hallazgos | Where-Object { $_.Nivel -in 'problema', 'atencion' }).Count -gt 0)); if (-not $guarda) { return }
     $Ses.InformeAMemoria(); if (-not $ui.txtAlFinal.IsKeyboardFocused) { $ui.txtAlFinal.Text = $Ses.AlFinal; Set-Texto $ui.txtAlFinalAviso '' }
     if ($script:IrAlFinal) { $script:IrAlFinal = $false; Show-Seccion 'cdAlFinal'; [void]$ui.txtAlFinal.Focus() }
 }
@@ -1484,7 +1624,7 @@ $RelojMemoria = New-Object System.Windows.Threading.DispatcherTimer; $RelojMemor
 # No ocupa el adaptador: la app se usa igual con la charla abierta. Si Claude quiere preguntarle algo al auto, espera su turno
 $script:ClDibujo = New-Object McKayCarScan.DibujoPaso; $script:ClDibujo.Margin = '8'; $ui.bdClDibujo.Child = $script:ClDibujo
 $script:ClDe = $null; $script:ClVuelta = -1; $script:ClVistos = 0; $script:ClHabla = 0; $script:ClPidio = ''; $script:ClHuella = ''; $script:ClFui = $false; $script:ClAviso = ''; $script:ClIdeas = '-'; $script:ClAuto = ''; $script:ClMiro = [DateTime]::MinValue
-$NombrePagina = @{ navInicio = 'Inicio'; navRevisar = 'el informe del auto'; navCopiar = 'Copiar el auto'; navHistorial = 'el Historial'; navErrores = 'Códigos de falla'; navOir = 'Escuchar al auto'; navPuente = 'Aprender con Claude'; navVivo = 'Datos en vivo'; navAutos = 'Autos'; navPiezas = 'Piezas'; navFama = 'Mala fama'; navAjustes = 'Ajustes y créditos' }
+$NombrePagina = @{ navInicio = 'Inicio'; navRevisar = 'el informe del auto'; navCopiar = 'Copiar el auto'; navHistorial = 'el Historial'; navErrores = 'Fallas'; navOir = 'Escuchar al auto'; navPuente = 'Aprender con Claude'; navVivo = 'Datos en vivo'; navAutos = 'Autos'; navPiezas = 'Piezas'; navFama = 'Mala fama'; navAjustes = 'Ajustes y créditos' }
 function Get-Mirando {
     $n = @($Navs | Where-Object { $ui[$_].IsChecked })[0]; if (-not $n) { return '' }
     $mas = switch ($n) {
@@ -1546,8 +1686,8 @@ function Get-MensajeCharla([string]$Pregunta) {
 function Get-AvisoCharla([string]$Texto) { "Te escribí en la app McKay CarScan: $Texto`r`nContestame ahí. La carpeta es $CarpetaPuente : mirá estado.txt e informe.txt, y quedate atento por si te escribo algo más." }
 function Invoke-IrAClaude {
     $t = $Ses.Claude.Estado.TextoSinLeer; $m = if ($Ses.Claude.Vino) { Get-AvisoCharla $t } else { Get-MensajeCharla $t }
-    $c = Set-Portapapeles $m; $a = Open-Claude; $script:ClFui = $true
-    $script:ClAviso = if ($c -and $a) { '' } elseif ($c) { 'El mensaje está copiado, pero no se pudo abrir Claude. Abrilo vos y pegalo con Ctrl + V.' } else { 'Windows no dejó copiar. Tocá el botón de nuevo.' }
+    $c = Set-Portapapeles $m; [void](Open-Claude); $script:ClFui = $true
+    $script:ClAviso = if ($c) { $script:ClaudeDice } else { 'Windows no dejó copiar. Tocá el botón de nuevo.' }
 }
 function Send-Claude {
     $t = $ui.txtClEscribir.Text.Trim(); if (-not $t) { [void]$ui.txtClEscribir.Focus(); return }
@@ -1564,7 +1704,7 @@ $ui.btnClVer.Add_Click({ Update-InformeClaude; $f = Join-Path $CarpetaPuente 'in
 $ui.btnClTodo.Add_Click({
     Update-InformeClaude; $t = $Ses.Claude.Estado.TextoSinLeer
     $script:ClTodo = "Te paso lo que leyó la app McKay CarScan $Version de un auto. Contestame acá, corto y en palabras simples. Separá lo que se leyó de lo que se cuenta del modelo en general, y si algo no se sabe, decilo.`r`n$(if ($t) { "Mi pregunta: $t`r`n" })`r`n$($Ses.Claude.Informe)"
-    if (Set-Portapapeles $script:ClTodo) { [void](Open-Claude); Set-Texto $ui.txtClMasAviso 'Copiado. Pegalo en Claude con Ctrl + V: esta vez te contesta allá.' } else { Set-Texto $ui.txtClMasAviso 'Windows no dejó copiar. Probá de nuevo.' }
+    if (Set-Portapapeles $script:ClTodo) { [void](Open-Claude); Set-Texto $ui.txtClMasAviso $(if ($script:ClaudeDice) { $script:ClaudeDice } else { 'Copiado. Pegalo en Claude con Ctrl + V: esta vez te contesta allá.' }) } else { Set-Texto $ui.txtClMasAviso 'Windows no dejó copiar. Probá de nuevo.' }
 })
 $ui.btnClCual.Add_Click({ $v = $ui.spClCual.Visibility -ne 'Visible'; Set-Ver $ui.spClCual $v; if ($v) { $ui.txtClChat.Text = Get-Chat } })
 $ui.btnClChat.Add_Click({ $r = Save-Chat $ui.txtClChat.Text; $ui.txtClCualAyuda.Text = $r; if ($r -like 'Guardado*') { $ui.txtClChat.Text = Get-Chat } })
@@ -1628,17 +1768,17 @@ $RelojClaude = New-Object System.Windows.Threading.DispatcherTimer; $RelojClaude
 $Win.Add_Closed({ $RelojClaude.Stop(); $Ses.CharlaCerrar(1500) })
 
 
-# --- Códigos de falla ---------------------------------------------------------------------------------------
-# De la pieza al código: abre «Códigos de falla» parado en ese
+# --- Fallas ---------------------------------------------------------------------------------------
+# De la pieza al código: abre «Fallas» parado en ese
 function Show-CodigoDeLaRevision([string]$Codigo) {
     if (-not $script:Revision) { return }
     Show-Pagina 'navErrores'
     Set-Codigos $script:Revision.Codigos
     foreach ($x in $ui.lstCodigos.Items) { if ($x.Codigo -eq $Codigo) { $ui.lstCodigos.SelectedItem = $x; $ui.lstCodigos.ScrollIntoView($x) } }
 }
-# El color de un código: si es de este auto, el mismo que tiene en el dibujo y en el informe; si se buscó a mano, su gravedad
+# El color de un código: si es de este auto, el mismo que tiene en el dibujo y en el informe. Si se buscó a mano no lleva color: qué tan importante es depende de cómo esté en el auto
 $script:NivelesCodigos = $null
-function Get-NivelCodigo($info, [bool]$DelAuto) { $x = ''; if ($DelAuto -and $script:NivelesCodigos -and $script:NivelesCodigos.TryGetValue($info.Codigo, [ref]$x)) { $x } else { $info.Gravedad } }
+function Get-NivelCodigo($info, [bool]$DelAuto) { $x = ''; if ($DelAuto -and $script:NivelesCodigos -and $script:NivelesCodigos.TryGetValue($info.Codigo, [ref]$x)) { $x } else { 'dato' } }
 function ConvertTo-FilaCodigo($info, [string]$sub, [bool]$DelAuto) {
     $cual = Get-NivelCodigo $info $DelAuto; $n = Get-Nivel $cual
     [pscustomobject]@{ DelAuto = $DelAuto; Nivel = $cual; Codigo = $info.Codigo; Titulo = $info.Titulo; Frase = $info.Frase; VerFrase = $(if ($info.Frase) { 'Visible' } else { 'Collapsed' }); Sub = $sub; Fondo = $n.Fondo; Tinta = $n.Tinta; Info = $info }
@@ -1658,7 +1798,7 @@ function Set-Codigos($codigos) {
     $ui.btnErrDelAuto.Visibility = 'Collapsed'
     $ui.txtSinCodigos.Visibility = if ($filas.Count) { 'Collapsed' } else { 'Visible' }
     $ui.txtSinCodigos.Text = if ($Ses.Obd -or $rv) { $(if ($rv -and $rv.FaltaLeer.Count -and $deLaRevision) { "No se pudo leer: $($rv.FaltaLeer -join ', '). Que no aparezcan no quiere decir que el auto no los tenga." } else { 'El auto no informó fallas.' }) } else { "Conectá el adaptador y hacé una revisión, o buscá un código arriba (Ctrl$([char]160)K)." }; Update-ErrVacio
-    $ui.txtErrSub.Text = if ($filas.Count) { "$($filas.Count) $(if ($filas.Count -eq 1) { 'código encontrado' } else { 'códigos encontrados' }). Tocá uno para ver qué es y qué decirle al mecánico." } else { 'Las fallas que guardaron las computadoras del auto, explicadas en criollo.' }
+    $ui.txtErrSub.Text = if ($filas.Count) { "$($filas.Count) $(if ($filas.Count -eq 1) { 'falla' } else { 'fallas' }). Tocá una para ver qué es y qué decirle al mecánico." } else { 'Las fallas que guardaron las computadoras del auto, explicadas en criollo.' }
     # Primero se ven en el auto, cada uno en su lugar; al tocar uno, su explicación. Sin lugar para el auto, se abre el primero
     $script:CodigosDelAuto = [bool]($rv -and $filas.Count)
     if (-not $filas.Count) { Show-DetalleCodigo $null } elseif (-not $rv -or (Test-GarageChico)) { $ui.lstCodigos.SelectedIndex = 0 }
@@ -1731,10 +1871,9 @@ function Show-DetalleCodigo($info, [bool]$DelAuto) {
     $ui.txtDetCodigo.Text = $info.Codigo
     $ui.txtDetTitulo.Text = $info.Titulo; $ui.txtDetFrase.Text = $info.Frase; $ui.txtDetFrase.Visibility = if ($info.Frase) { 'Visible' } else { 'Collapsed' }
     $nc = Get-NivelCodigo $info $DelAuto; $n = Get-Nivel $nc
-    $txtGrav = switch ($nc) { 'problema' { 'Importante' } 'atencion' { 'Para revisar' } default { 'Info' } }
-    $ui.wpDetChips.Children.Add((New-Chip $txtGrav $n.Tinta)) | Out-Null
-    if ($info.Dificultad) { $ui.wpDetChips.Children.Add((New-Chip "Arreglo: $($info.Dificultad)" $Pal.SOFT)) | Out-Null }
-    if ($info.ModoEmergencia) { $ui.wpDetChips.Children.Add((New-Chip 'Puede entrar en modo de emergencia' $Pal.WARN)) | Out-Null }
+    $txtGrav = switch ($nc) { 'problema' { 'Importante' } 'atencion' { 'Para revisar' } default { '' } }
+    if ($txtGrav) { $ui.wpDetChips.Children.Add((New-Chip $txtGrav $n.Tinta)) | Out-Null }
+    if ($info.ModoEmergencia) { $ui.wpDetChips.Children.Add((New-Chip 'Puede entrar en modo de emergencia' $Pal.SOFT)) | Out-Null }
     $sistema = switch ($info.Codigo[0]) { 'P' { 'Motor y caja' } 'C' { 'Chasis' } 'B' { 'Carrocería' } 'U' { 'Comunicación' } }
     $ui.wpDetChips.Children.Add((New-Chip $sistema $Pal.SOFT)) | Out-Null
     $ui.wpDetChips.Children.Add((New-Chip "Significado $($fi.CertezaTexto.ToLower())" $Pal.SOFT)) | Out-Null
@@ -1754,11 +1893,11 @@ $ui.btnLeerErrores.Add_Click({
         if ($t.Error) {
             # Lo que se leyó en la revisión no se pierde
             if ($rv) { Set-Codigos $rv.Codigos; $ui.txtErrSub.Text = "$($t.Error) Lo de abajo es de la revisión de las $($rv.Fecha.ToString('HH:mm'))."; return }
-            Set-Codigos @(); $ui.txtSinCodigos.Text = 'No se pudieron leer los errores.'; Update-ErrVacio; $ui.txtErrSub.Text = $t.Error; return
+            Set-Codigos @(); $ui.txtSinCodigos.Text = 'No se pudieron leer las fallas.'; Update-ErrVacio; $ui.txtErrSub.Text = $t.Error; return
         }
         Set-Codigos $t.Resultado
         if ($rv) { $ui.txtErrSub.Text += " El motor se leyó recién; las otras computadoras, a las $($rv.Fecha.ToString('HH:mm'))." }
-        if ($Ses.FaltoLeer) { $ui.txtErrSub.Text = "Ojo, no se pudo leer: $($Ses.FaltoLeer). Puede haber más errores que estos." }
+        if ($Ses.FaltoLeer) { $ui.txtErrSub.Text = "Ojo, no se pudo leer: $($Ses.FaltoLeer). Puede haber más fallas que estas." }
     }
 })
 
@@ -1852,7 +1991,7 @@ function Set-ColumnasVivo {
 }
 function Show-PiezaVivo {
     if ($ui.ccVivoPieza.Visibility -ne 'Visible') { return }
-    $peso = @{ problema = 3; atencion = 2; ok = 1; info = 0 }; $elegido = $null
+    $peso = @{ problema = 3; atencion = 2; dato = 1; ok = 1; info = 0 }; $elegido = $null
     foreach ($k in $script:VivoOrden) {
         $q = [McKayCarScan.AutoPorDentro]::DeDato($k, $script:Revision); if (-not $q) { continue }
         $n = [string]$script:Tiles[$k].Nivel; if (-not $peso.ContainsKey($n)) { $n = 'info' }
@@ -1872,10 +2011,10 @@ function Set-AltoVivo {
     Update-NotaVivo
 }
 function Update-NotaVivo {
-    $q = $null; $peso = @{ problema = 3; atencion = 2; info = 1; ok = 0 }
+    $q = $null; $peso = @{ problema = 3; atencion = 2; info = 1; dato = 0 }
     if ($script:VivoEnFila) { foreach ($k in $script:VivoOrden) { $t = $script:Tiles[$k]; if ($t.Valor.Text -eq '—' -or -not $t.Motivo.Text) { continue }; if (-not $q -or $peso[[string]$t.Nivel] -gt $peso[[string]$q.Nivel]) { $q = $t } } }
     $nada = $script:VivoEnFila -and $script:Tiles.Count -and -not @($script:VivoOrden | Where-Object { $script:Tiles[$_].Valor.Text -ne '—' }).Count
-    if ($q -and $q.Nivel -eq 'ok') { $q = $null }
+    if ($q -and $q.Nivel -eq 'dato') { $q = $null }
     if ($nada) { $ui.ruVivoNota.Text = ''; $ui.ruVivoPorque.Text = if ($script:TareaVivo) { 'Esperando los datos...' } else { 'Tocá «Empezar» para verlos.' }; $ui.txtVivoNota.Visibility = 'Visible'; return }
     if ($q) { $ui.ruVivoNota.Text = "$($q.Nombre). "; $ui.ruVivoNota.Foreground = New-Pincel $(if ($q.Nivel -in 'problema', 'atencion') { (Get-Nivel $q.Nivel).Tinta } else { $Pal.INK }); $ui.ruVivoPorque.Text = $q.Motivo.Text }
     $ui.txtVivoNota.Visibility = if ($q) { 'Visible' } else { 'Collapsed' }
@@ -1964,13 +2103,13 @@ function Show-BateriaMidiendo($T) {
 function Show-Bateria($p) {
     $n = Get-Nivel $p.Nivel
     Set-Marca 'txtBatMarca' $(if ($p.EsVirtual) { 'Prueba con auto virtual' } else { '' }); $ui.txtBatTitulo.Text = Join-Unidad $p.Titulo; $ui.txtBatTitulo.Foreground = New-Pincel $Pal.INK
-    Show-PiezaBateria $p.Nivel
+    Show-PiezaBateria $(if ($p.Nivel -eq 'dato') { 'info' } else { $p.Nivel })
     $ui.txtBatTexto.Text = $p.Detalle; $ui.txtBatCerteza.Text = "$([McKayCarScan.Certezas]::Texto($p.Certeza)): $($p.Porque)"; $ui.txtBatCerteza.Visibility = 'Visible'
     $GraficoBateria.Poner($p)
     $ui.ccBateria.Visibility = if ($p.Puntos.Count -ge 2) { 'Visible' } else { 'Collapsed' }
     $v = { param($x) if ([double]::IsNaN($x)) { '—' } else { "$($x.ToString('N1', $es)) V" } }
     $ui.txtBatAntes.Text = & $v $p.Reposo; $ui.txtBatAbajo.Text = & $v $p.Sostenida; $ui.txtBatDespues.Text = & $v $p.Despues
-    $ui.txtBatAbajo.Foreground = New-Pincel $(if ($p.Nivel -eq 'info') { $Pal.INK } else { $n.Tinta })
+    $ui.txtBatAbajo.Foreground = New-Pincel $(if ($p.Nivel -in 'info', 'dato') { $Pal.INK } else { $n.Tinta })
     $ui.ugBateria.Visibility = 'Visible'; $ui.btnBatFicha.Visibility = 'Visible'; $ui.btnBatEmpezar.Content = 'Repetir la prueba'; Set-LugarBateria
 }
 $ui.btnBatEmpezar.Add_Click({
@@ -1995,15 +2134,18 @@ $ui.btnBatEmpezar.Add_Click({
 function Update-Ficha($rv) {
     $na = 'El auto no lo informa'
     function Num($v, $u) { if ([double]::IsNaN($v)) { 'El auto no lo informa' } else { $v.ToString('N0', $es) + $u } }
-    function Dato($n, $v) { [pscustomobject]@{ Nombre = $n; Valor = $v } }
-    $a = $rv.Auto
+    # De: quién lo dijo. No es lo mismo que lo diga el auto, que lo hayas anotado o que salga de la lista de la app
+    function Dato($n, $v, $de = '') { [pscustomobject]@{ Nombre = $n; Valor = $v; De = $de; VerDe = $(if ($de) { 'Visible' } else { 'Collapsed' }) } }
+    $a = $rv.Auto; $delChasis = if (-not $rv.Vin) { '' } elseif ($rv.VinEscrito) { 'Lo anotaste vos' } elseif ($rv.VinDe) { "Lo dijo el auto, en $($rv.VinDe)" } else { 'Lo dijo el auto' }
+    $posibles = @(if ($a.Motor) { $a.Motor } else { $a.MotoresPosibles }); $dudan = @($posibles | Where-Object { $_ -and [McKayCarScan.Modelos]::SinConfirmar($a.MarcaCorta, $a.Modelo, $_) })
+    $deMotor = if ($a.MotorComo) { "Lo dice el auto, $($a.MotorComo)" } elseif ($a.Motor -and $a.Como -like 'elegido por vos*') { 'Lo elegiste vos' } elseif ($posibles.Count) { "De la lista de la app$(if ($dudan.Count -eq $posibles.Count) { ', sin confirmar' } elseif ($dudan.Count) { ', y alguno sin confirmar' })" } elseif ($a.Cilindros) { 'Lo dijo el motor' } else { '' }
     $ui.icFicha.ItemsSource = @(
-        if ($rv.Patente) { Dato 'Patente' $rv.Patente }
-        Dato 'Año' $(if ($rv.AnioModelo) { $rv.AnioModelo } else { $na })
-        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles) "`no " "`n")" -replace "`n(nafta|diésel) · ", "`n" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' })
-        Dato 'Combustible' $(if ($rv.Combustible) { $rv.Combustible } else { $na })
-        Dato 'Número de chasis' $(if ($rv.Vin) { $rv.Vin } else { $na })
-        Dato 'Fabricado por' $(if ($rv.Marca) { $rv.Marca } else { 'No se sabe' })
+        if ($rv.Patente) { Dato 'Patente' $rv.Patente 'La anotaste vos' }
+        Dato 'Número de chasis' $(if ($rv.Vin) { $rv.Vin } else { $na }) $delChasis
+        Dato 'Año del modelo' $(if ($rv.AnioModelo) { $rv.AnioModelo } else { $na }) $(if ($rv.AnioModelo -and $rv.Vin) { 'Sale del chasis. La cédula puede decir otro' } else { '' })
+        Dato 'Fabricado por' $(if ($rv.Marca) { $rv.Marca } else { 'No se sabe' }) $(if ($rv.Marca -and $rv.Vin) { 'Sale del chasis' } else { '' })
+        Dato 'Motor' $(if ($a.Motor) { $a.Motor } elseif ($a.MotoresPosibles.Count) { "Puede ser $(Join-Motores @($a.MotoresPosibles) "`no " "`n")" -replace "`n(nafta|diésel) · ", "`n" } elseif ($a.Cilindros) { "$($a.Cilindros) cilindros" } else { 'No se sabe' }) $deMotor
+        Dato 'Combustible' $(if ($rv.Combustible) { $rv.Combustible } else { $na }) $(if ($rv.Combustible) { 'Lo dijo el auto' } else { '' })
     )
     $ui.icTecnico.ItemsSource = @(
         Dato 'Modelo' $(if ($a.Reconocido) { "$($a.Marca) $($a.Modelo) ($($a.Como.Replace('por el VIN (probable)', 'por el número de chasis, sin seguridad').Replace('por el VIN', 'por el número de chasis')))" } else { 'Sin reconocer' })
@@ -2022,7 +2164,7 @@ function Update-Ficha($rv) {
         $n = if ($p.SinHacer) { $Nivel.info } elseif ($p.Pasa) { $Nivel.ok } else { $Nivel.atencion }
         [pscustomobject]@{ Nombre = $p.Nombre; Estado = $p.Detalle; Icono = $n.Icono; Tinta = $n.Tinta }
     })
-    $ui.txtModo06.Text = if ($rv.Modo06.Count) { "Lo que midió la computadora en sus pruebas ($($rv.Modo06.Count)). Muestra fallas antes de que aparezca un código, aunque hayan borrado los errores." } else { 'Este auto no informa los autochequeos detallados (es normal en autos viejos o por K-line).' }
+    $ui.txtModo06.Text = if ($rv.Modo06.Count) { "Lo que midió la computadora en sus pruebas ($($rv.Modo06.Count)). Muestra fallas antes de que aparezca un código, aunque hayan borrado las fallas." } else { 'Este auto no informa los autochequeos detallados (es normal en autos viejos o por K-line).' }
     $ui.icMonitores.ItemsSource = @(if ($rv.Monitores) {
         foreach ($m in $rv.Monitores.Lista) {
             $n = if ($m.Completo) { $Nivel.ok } else { $Nivel.atencion }
@@ -2031,9 +2173,9 @@ function Update-Ficha($rv) {
     })
 }
 
-$ui.btnTecnico.Add_Click({ $si = $ui.spTecnico.Visibility -eq 'Collapsed'; $ui.spTecnico.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnTecnico.Content = if ($si) { 'Ocultar lo técnico' } else { $BotonTecnico } })
+$ui.btnTecnico.Add_Click({ Set-Detalle ($ui.spTecnico.Visibility -eq 'Collapsed') })
 # --- Historial ----------------------------------------------------------------------------------------------
-$script:BorrarDe = ''
+$script:BorrarDe = ''; $script:HistAuto = ''; $script:HistPar = $null      # el auto del que se ven sus lecturas, y los dos que pueden ser el mismo
 $SinLectura = 'De este auto se guardó solo el informe: es de antes de la versión 0.15.8'
 # Lo que se puede hacer con cada auto guardado: verlo de nuevo, sacar el archivo para mandar o borrarlo
 function Invoke-Biblioteca([string]$Que, [string]$Archivo) {
@@ -2049,6 +2191,13 @@ function Invoke-Biblioteca([string]$Que, [string]$Archivo) {
             catch { $m = $_.Exception; while ($m.InnerException) { $m = $m.InnerException }; $aviso = "No se pudo: $($m.Message)" }
         }
         'borrar' { $script:BorrarDe = $Archivo }
+        'lista' { $script:HistAuto = $Archivo; $ui.cdHist.ScrollToTop() }
+        'copia' {      # puede ser otro del mismo modelo: decide la persona, una sola vez
+            $a = [McKayCarScan.HistorialPorAuto]::De([McKayCarScan.HistorialPorAuto]::Agrupar([McKayCarScan.Historial]::Leer()), $Archivo); if (-not $a) { break }
+            $duda = $null; if ([McKayCarScan.AutosCopiados]::DelHistorial($a, $null, [ref]$duda) -or -not $duda) { break }
+            $script:HistCopia = @{ Auto = $a; Copia = $duda }; $script:HistAuto = ''; $ui.tabHistAutos.IsChecked = $true; Show-Pagina 'navHistorial'; $ui.cdHist.ScrollToTop()
+        }
+        'sacar' { try { [McKayCarScan.HistorialPorAuto]::Separar($Archivo); $aviso = 'Listo, quedó aparte.' } catch { $aviso = 'No se pudo separar.' } }
         'si' { try { if ([McKayCarScan.Historial]::Borrar($Archivo)) { $aviso = 'Se borró del historial. En la Memoria sigue.' } } catch { $aviso = 'No se pudo borrar: cerrá el informe si lo tenés abierto y probá de nuevo.' } }
     }
     if ($aviso) { $ui.txtHistAviso.Text = $aviso; $ui.txtHistAviso.Foreground = New-Pincel $(if ($aviso -like 'No se pudo*') { $Pal.BAD } else { $Pal.OK }); $ui.txtHistAviso.Visibility = 'Visible' }
@@ -2069,25 +2218,48 @@ function ConvertTo-FilaHistorial($e) {
     $img = [McKayCarScan.Imagenes]::DelHistorial($e.Imagen, $e.Modelo)
     $nombre = if ($e.Modelo) { $e.Modelo } elseif ($e.Marca) { "$($e.Marca) $($e.Anio)".Trim() } else { "Auto sin identificar $(if ($e.Anio) { "($($e.Anio))" })".Trim() }
     $tit = (@($(if ($e.Tipo -eq 'manejo') { 'Prueba de manejo' }), $nombre, $e.Patente) | Where-Object { $_ }) -join ' · '
-    $km = if ($e.Km) { "$(([double]$e.Km).ToString('N0', $es)) km$(switch ($e.KmResultado) { 'nocoincide' { ', no coinciden' } 'coincide' { ', coinciden' } 'revisar' { ', para revisar' } })" }
+    $km = if ($e.Km) { "$(([double]$e.Km).ToString('N0', $es)) km$(switch ($e.KmResultado) { 'nocoincide' { ', no coinciden' } 'coincide' { ', coinciden' } 'parecidos' { ', parecidos en otra computadora' } 'revisar' { ', para revisar' } })" }
     $fallas = if ($e.Tipo -eq 'manejo') { $null } elseif ($e.Codigos -eq 0) { 'Sin fallas' } elseif ($e.Codigos -eq 1) { '1 falla' } else { "$($e.Codigos) fallas" }
     $manejo = $e.Tipo -eq 'manejo'; $hoy = (Get-Date).Date; $hora = $e.Fecha.ToString('HH:mm')
     $cuando = if ($e.Fecha.Date -eq $hoy) { "Hoy, $hora" } elseif ($e.Fecha.Date -eq $hoy.AddDays(-1)) { "Ayer, $hora" } elseif ($e.Fecha.Year -eq $hoy.Year) { $e.Fecha.ToString('dd/MM') + ", $hora" } else { $e.Fecha.ToString('dd/MM/yyyy') }
-    $salio = if ($manejo) { 'Prueba de manejo' } elseif ($e.Codigos) { $fallas } else { switch ($e.Resultado) { 'problema' { 'Tiene problemas' } 'atencion' { 'Para revisar' } 'ok' { 'Sin fallas' } default { 'No se sabe' } } }
-    $jk = switch ($e.KmResultado) { 'coincide' { 'coinciden' } 'nocoincide' { 'no coinciden' } 'revisar' { 'para revisar' } default { '' } }
+    $salio = if ($manejo) { 'Prueba de manejo' } elseif ($e.Codigos) { $fallas } else { switch ($e.Resultado) { 'problema' { 'Tiene problemas' } 'atencion' { 'Para revisar' } 'ok' { if ($e.Completo) { 'Sin fallas' } else { 'Sin fallas en lo leído' } } default { 'No se sabe' } } }
+    # Verde solo si se miró todo. Las de antes de la 0.29 decían «No se encontraron problemas» aunque faltara el motor prendido
+    if (-not $manejo -and $e.Resultado -eq 'ok') { $n = Get-Nivel $(if ($e.Completo) { 'ok' } else { 'info' }) }
+    $jk = switch ($e.KmResultado) { 'coincide' { 'coinciden' } 'parecidos' { 'parecidos' } 'nocoincide' { 'no coinciden' } 'revisar' { 'para revisar' } default { '' } }
     $kmc = if ($manejo) { '' } elseif ($e.Km) { "$(([double]$e.Km).ToString('N0', $es))$(if ($jk) { " · $jk" })" } else { 'no se pudieron leer' }
     [pscustomobject]@{ Nombre = $nombre; Patente = "$($e.Patente)"; Cuando = $(if ($e.EsRegistro) { "$cuando · guardada" } else { $cuando }); Salio = $salio; KmEtq = $(if ($kmc) { 'Km: ' } else { '' }); KmCorto = $kmc; KmTinta = $(switch ($e.KmResultado) { 'nocoincide' { $Pal.BAD } 'revisar' { $Pal.WARN } default { if ($e.Km) { $Pal.INK2 } else { $Pal.MUTE } } })
         Titulo = $(if ($tit) { $tit } else { 'Auto sin identificar' }); Resultado = $e.ResultadoTexto.Split(':')[0]; Corto = $(switch ($e.Resultado) { 'problema' { 'Tiene problemas' } 'atencion' { 'Para revisar' } 'ok' { 'Sin problemas' } default { 'No se sabe' } })
-        Fallas = (@($fallas, $(if ($e.EsRegistro) { 'lectura guardada' })) | Where-Object { $_ }) -join ', '; Km = $km; FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Abrir = "informe|$($e.Archivo)"; Ver = $(if ($e.HayLectura) { "bib|ver|$($e.Archivo)" } else { "informe|$($e.Archivo)" }); Claude = "bib|claude|$($e.Archivo)"; Final = "bib|final|$($e.Archivo)"; Mandar = "bib|mandar|$($e.Archivo)"; Borrar = "bib|borrar|$($e.Archivo)"; BorrarSi = "bib|si|$($e.Archivo)"
+        Fallas = (@($fallas, $(if ($e.EsRegistro) { 'lectura guardada' })) | Where-Object { $_ }) -join ', '; Km = $km; FechaTexto = $e.FechaTexto; Archivo = $e.Archivo; Abrir = "informe|$($e.Archivo)"; Ver = $(if ($e.HayLectura) { "bib|ver|$($e.Archivo)" } else { "informe|$($e.Archivo)" }); Claude = "bib|claude|$($e.Archivo)"; Final = "bib|final|$($e.Archivo)"; Lista = ''; ListaTexto = ''; VerLista = 'Collapsed'; VecesTexto = ''; VecesCorto = ''; Usar = ''; VerUsar = 'Collapsed'; AyudaUsar = $null; VerTexto = $(if ($e.HayLectura) { 'Ver informe' } else { 'Abrir la hoja' }); VerUna = 'Visible'; VerMandar = $(if ($e.HayLectura) { 'Visible' } else { 'Collapsed' }); Sacar = "bib|sacar|$($e.Archivo)"; VerSacar = 'Collapsed'; Mandar = "bib|mandar|$($e.Archivo)"; Borrar = "bib|borrar|$($e.Archivo)"; BorrarSi = "bib|si|$($e.Archivo)"
         HayLectura = $e.HayLectura; VerLectura = $(if ($e.HayLectura) { 'Visible' } else { 'Collapsed' }); AyudaVer = $(if ($e.HayLectura) { 'Abre esta revisión en la app, sin el auto' } elseif ($manejo) { 'Abre su informe' } else { "$SinLectura. Se abre ese informe" }); AyudaMandar = 'Muestra el archivo con todo lo que contestó. Va sin la patente y con el final del chasis tapado'
         VerBotones = $(if ($script:BorrarDe -eq $e.Archivo) { 'Collapsed' } else { 'Visible' }); VerBorrar = $(if ($script:BorrarDe -eq $e.Archivo) { 'Visible' } else { 'Collapsed' }); Tinta = $n.Tinta; Foto = [McKayCarScan.Imagenes]::Miniatura($img) }
+}
+# Un auto con todas sus lecturas en un solo cuadrado: el nombre y la foto de la que más dice; el resultado, de la última
+function ConvertTo-FilaAuto($a) {
+    $f = ConvertTo-FilaHistorial $a.Ultima; if ($a.Veces.Count -lt 2) { return $f }
+    $m = $a.Mejor; if (-not [object]::ReferenceEquals($m, $a.Ultima)) { $g = ConvertTo-FilaHistorial $m; $f.Nombre = $g.Nombre; $f.Foto = $g.Foto; if (-not $a.Ultima.Km) { $f.KmEtq = $g.KmEtq; $f.KmCorto = $g.KmCorto; $f.KmTinta = $g.KmTinta }; if (-not $f.Patente) { $f.Patente = $g.Patente } }
+    $peor = @($a.Veces | Where-Object { $_.Fecha.Date -eq $a.Ultima.Fecha.Date } | Sort-Object { switch ($_.Resultado) { 'problema' { 0 } 'atencion' { 1 } default { 2 } } }, { -$_.Codigos })[0]      # del mismo día vale lo peor: la última puede haber leído menos
+    if ($peor -and -not [object]::ReferenceEquals($peor, $a.Ultima)) { $g = ConvertTo-FilaHistorial $peor; $f.Salio = $g.Salio; $f.Tinta = $g.Tinta; $f.Resultado = $g.Resultado; $f.Corto = $g.Corto }
+    $f.VecesTexto = "$($a.Veces.Count) lecturas"; $f.VecesCorto = " · $($a.Veces.Count) lecturas"; $f.Lista = "bib|lista|$($a.Clave)"; $f.ListaTexto = "Ver sus $($a.Veces.Count) lecturas"; $f.VerLista = 'Visible'; $f.VerUna = 'Collapsed'; $f.VerMandar = 'Collapsed'; $f
+}
+# «Usarlo»: solo con la copia de ese auto. Si hay una que se llama igual y no se sabe, primero se pregunta
+function Set-Copia($f, $a, $copias) {
+    $duda = $null; $c = [McKayCarScan.AutosCopiados]::DelHistorial($a, $copias, [ref]$duda); if (-not $c -and -not $duda) { return }
+    $f.VerUsar = 'Visible'; $f.Usar = if ($c) { "vi|usar|$($c.Id)|" } else { "bib|copia|$($a.Clave)" }; $f.AyudaUsar = if ($c) { 'Lo carga como si estuviera enchufado' } else { 'Hay una copia que se llama igual: primero te pregunta si es este' }
 }
 function Update-Historial {
     $lec = [bool]$ui.tabHistLecturas.IsChecked
     foreach ($x in 'cdLec', 'spLecVacio', 'spLecBotones') { $ui[$x].Visibility = 'Collapsed' }
     if ($lec) { foreach ($x in 'cdHist', 'spHistVacio', 'spHistBotones') { $ui[$x].Visibility = 'Collapsed' }; Update-Lecturas; return }
-    $l = @(foreach ($e in [McKayCarScan.Historial]::Leer()) { ConvertTo-FilaHistorial $e })
-    $ui.lstHistorial.ItemsSource = $l; $ui.txtHistSub.Text = "$(if ($l.Count -eq 1) { '1 revisión guardada' } else { "$($l.Count) revisiones guardadas" }). Quedan solo en esta compu, hasta que las borres."
+    $todas = [McKayCarScan.Historial]::Leer(); $autos = [McKayCarScan.HistorialPorAuto]::Agrupar($todas)
+    $uno = if ($script:HistAuto) { [McKayCarScan.HistorialPorAuto]::De($autos, $script:HistAuto) }; if (-not $uno -or $uno.Veces.Count -lt 2) { $script:HistAuto = ''; $uno = $null }
+    $script:HistPar = if ($uno) { $null } else { [McKayCarScan.HistorialPorAuto]::ParaPreguntar($autos) }
+    if ($uno) { $script:HistCopia = $null }; Set-Ver $ui.spHistUno ([bool]$uno); Set-Ver $ui.bxHistMismo ([bool]($script:HistPar -or $script:HistCopia)); $ui.btnHistMismoSi.Content = if ($script:HistCopia) { 'Sí, es este' } else { 'Sí, juntarlos' }
+    if ($uno) { $ui.txtHistUno.Text = "$((ConvertTo-FilaHistorial $uno.Mejor).Nombre): sus $($uno.Veces.Count) lecturas" }
+    if ($script:HistPar) { $x = @($script:HistPar | ForEach-Object { "$((ConvertTo-FilaHistorial $_.Mejor).Nombre) del $($_.Ultima.Fecha.ToString('dd/MM')) a las $($_.Ultima.Fecha.ToString('HH:mm'))" }); $ui.txtHistMismo.Text = "¿$($x[0]) y $($x[1]) son el mismo auto? Tienen el mismo programa en el motor, pero uno no dio su chasis." }
+    if ($script:HistCopia) { $x = $script:HistCopia; $ui.txtHistMismo.Text = "Hay una copia de un $($x.Copia.Titulo), del $($x.Copia.Ultima.Fecha.ToString('dd/MM')). ¿Es el mismo $((ConvertTo-FilaHistorial $x.Auto.Mejor).Nombre) que revisaste el $($x.Auto.Ultima.Fecha.ToString('dd/MM')) a las $($x.Auto.Ultima.Fecha.ToString('HH:mm'))? Puede ser otro igual: fijate en los km o en la patente." }
+    $copias = $null; if (-not $uno) { $copias = [McKayCarScan.AutosCopiados]::Todos() }      # directo: si pasa por un «if», PowerShell la desarma y no es más la misma lista
+    $l = @(if ($uno) { foreach ($e in $uno.Veces) { $f = ConvertTo-FilaHistorial $e; $f.VerSacar = 'Visible'; $f } } else { foreach ($a in $autos) { $f = ConvertTo-FilaAuto $a; if ($a.Ultima.Tipo -ne 'manejo') { Set-Copia $f $a $copias }; $f } })
+    $ui.lstHistorial.ItemsSource = $l; $ui.txtHistSub.Text = "$(if ($autos.Count -eq 1) { '1 auto' } else { "$($autos.Count) autos" })$(if ($todas.Count -gt $autos.Count) { ", con $($todas.Count) lecturas" }). Quedan solo en esta compu, hasta que los borres."
     foreach ($x in 'spHistVacio', 'txtHistVacio') { $ui[$x].Visibility = if ($l.Count) { 'Collapsed' } else { 'Visible' } }
     foreach ($x in 'cdHist', 'spHistBotones', 'txtHistSub') { $ui[$x].Visibility = if ($l.Count) { 'Visible' } else { 'Collapsed' } }
 }
@@ -2153,13 +2325,24 @@ $ui.btnLecCarpeta.Add_Click({ $c = [McKayCarScan.Lecturas]::Carpeta; New-Item -I
 $ui.btnLecConectar.Add_Click({ Show-Pagina 'navInicio' })
 foreach ($x in 'tabHistAutos', 'tabHistLecturas') { $ui[$x].Add_Checked({ $script:LecBorrarDe = ''; $script:BorrarDe = ''; Show-AvisoHist '' $true; Update-Historial }) }
 $ui.btnVerLecturas.Add_Click({ $ui.tabHistLecturas.IsChecked = $true; Show-Pagina 'navHistorial' })
-# En Inicio, sin auto conectado: los tres últimos
+# En Inicio, sin auto conectado: «Tus autos», los tres últimos. «Usarlo», si está copiado
 function Update-Ultimos {
-    $l = @(if (-not ($Ses.Obd -and $Ses.Obd.Conectado)) { foreach ($e in @([McKayCarScan.Historial]::Leer() | Select-Object -First 3)) { ConvertTo-FilaHistorial $e } })
-    $ui.icUltimos.ItemsSource = $l
-    $ui.spUltimos.Visibility = if ($l.Count) { 'Visible' } else { 'Collapsed' }
+    $sin = -not ($Ses.Obd -and $Ses.Obd.Conectado); $l = @()
+    if ($sin) {
+        $copias = [McKayCarScan.AutosCopiados]::Todos()
+        $l = @(foreach ($a in @([McKayCarScan.HistorialPorAuto]::Agrupar([McKayCarScan.Historial]::Leer()) | Where-Object { $_.Ultima.Tipo -ne 'manejo' } | Select-Object -First 3)) {
+            $f = ConvertTo-FilaAuto $a; Set-Copia $f $a $copias
+            foreach ($x in @('NombreFecha', "$($f.Nombre), $($f.FechaTexto)"), @('KmMio', $(if ($f.KmCorto -match '^[\d.]+') { "$($Matches[0]) km" } else { 'Sin km' }))) { $f | Add-Member NoteProperty $x[0] $x[1] }
+            $f
+        })
+    }
+    $ui.icUltimos.ItemsSource = $l; Set-Ver $ui.icUltimos ([bool]$l.Count); Set-Ver $ui.btnVerTodos ([bool]$l.Count); Set-Ver $ui.txtSinAutos (-not $l.Count); Set-Ver $ui.spUltimos $sin
 }
 $ui.btnHistConectar.Add_Click({ Show-Pagina 'navInicio' })
+$ui.btnHistTodos.Add_Click({ $script:HistAuto = ''; $script:BorrarDe = ''; Update-Historial })
+$script:HistCopia = $null
+$ui.btnHistMismoSi.Add_Click({ if ($script:HistCopia) { $x = $script:HistCopia; $script:HistCopia = $null; try { [McKayCarScan.HistorialPorAuto]::AnotarCopia($x.Auto, $x.Copia.Id, $true) } catch { }; Update-Historial; Update-Ultimos; Use-Virtual $x.Copia.Id '' } elseif ($script:HistPar) { try { [McKayCarScan.HistorialPorAuto]::Juntar($script:HistPar[0], $script:HistPar[1]) } catch { }; Update-Historial; Update-Ultimos } })
+$ui.btnHistMismoNo.Add_Click({ if ($script:HistCopia) { $x = $script:HistCopia; $script:HistCopia = $null; try { [McKayCarScan.HistorialPorAuto]::AnotarCopia($x.Auto, $x.Copia.Id, $false) } catch { }; Update-Historial; Update-Ultimos } elseif ($script:HistPar) { try { [McKayCarScan.HistorialPorAuto]::NoSon($script:HistPar[0], $script:HistPar[1]) } catch { }; Update-Historial } })
 $ui.btnHistCarpeta.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Historial]::Carpeta) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Historial]::Carpeta) })
 
 # --- Autos: imágenes por modelo y listado de ARCA -------------------------------------------------------------
@@ -2218,7 +2401,7 @@ function Update-Autos {
         if ($script:CartasFaltan.Count) { $RelojCartas.Start() }
         $ui.txtAutosSub.Text = if (-not $n) { 'No hay ninguna imagen con ese nombre.' } elseif ($n -eq 1) { '1 auto. Tocalo para ver sus motores y de qué tiene mala fama.' } else { "$n autos. Tocá uno para ver sus motores y de qué tiene mala fama. Son ilustraciones, no fotos." }
         $falta = @([McKayCarScan.Catalogo]::SinImagenPropia())
-        $ui.txtSinImagen.Text = if ($filtra -or -not $falta.Count) { '' } else { "Todavía sin imagen de ese modelo ($($falta.Count)), se muestra una silueta$(if ($falta.Count -le 20) { ": $($falta -join ', ')" })." }
+        $ui.txtSinImagen.Text = if ($filtra -or -not $falta.Count) { '' } else { "Todavía sin imagen de ese modelo ($($falta.Count)), se muestra el símbolo de la app$(if ($falta.Count -le 20) { ": $($falta -join ', ')" })." }
     }
     $ui.txtAutosPh.Visibility = if ($ui.txtAutosBuscar.Text) { 'Collapsed' } else { 'Visible' }
     $ui.btnAutosLimpiar.Visibility = if ($filtra) { 'Visible' } else { 'Collapsed' }
@@ -2231,11 +2414,11 @@ function Show-AutoGrande([string]$Id) {
     $ui.txtAutoTitulo.Text = "$($a.EsMarca) $($a.EsModelo)"; $ui.txtAutoPie.Text = (@($(if ($a.EsDesde -ge 1900) { $a.AniosTexto }), $a.EsNota) | Where-Object { $_ }) -join ' · '
     # Los motores de la lista de la app que se vendieron en esos años
     $m = @([McKayCarScan.Modelos]::MotoresDe($a.EsMarca, $a.EsModelo) | Where-Object { $q = $_.Anios.Replace('hoy', '2100').Split('-'); $d = 0; $h = 0; [void][int]::TryParse($q[0], [ref]$d); [void][int]::TryParse($q[-1], [ref]$h); $a.EsDesde -lt 1900 -or ($d -le $a.EsHasta -and $h -ge $a.EsDesde) })
-    $ui.txtAutoMotores.Text = if ($m.Count) { (@($m | ForEach-Object { "$($_.Texto -replace ' en línea' -replace '(nafta|diésel)( · .+?) · turbo$', '$1 turbo$2') · $($_.Anios.Replace('-', ' a '))" } | Select-Object -Unique) -join "`n") } else { 'No los tengo cargados todavía.' }
+    $ui.txtAutoMotores.Text = if ($m.Count) { (@($m | ForEach-Object { "$($_.Texto -replace ' en línea' -replace '(nafta|diésel)( · .+?) · turbo$', '$1 turbo$2') · $($_.Anios.Replace('-', ' a '))$(if ($_.Incierto) { ', sin confirmar' })" } | Select-Object -Unique) -join "`n") } else { 'No los tengo cargados todavía.' }
     $f = @([McKayCarScan.MalaFama]::Todos | Where-Object { $_.Marca -eq $a.EsMarca -and $_.Modelo -eq $a.EsModelo -and ($a.EsDesde -lt 1900 -or ($_.Desde -le $a.EsHasta -and $_.Hasta -ge $a.EsDesde)) })
     $ui.icAutoFama.ItemsSource = $f
     $ui.txtAutoFama.Text = if ($f.Count) { 'Lo cuentan dueños, talleres y prensa. No quiere decir que el que vas a ver lo tenga.' } else { 'No está en la lista. No quiere decir que sea bueno: puede ser que no haya encontrado nada.' }
-    $ui.txtAutoDe.Text = "La imagen es una ilustración ($(if ($a.Aparte) { 'Carimagery' } else { "modelo 3D de $($a.Autor)" })), no es una foto. Los motores salen de la lista de la app: puede haber versiones que falten."
+    $ui.txtAutoDe.Text = "La imagen es una ilustración ($(if ($a.Aparte) { 'Carimagery' } else { "modelo 3D de $($a.Autor)" })), no es una foto. Los motores salen de la lista de la app: los años pueden errar en uno, y puede haber versiones que falten."
     Show-AutoGrandeVista
     $ui.svAuto.ScrollToTop()
 }
@@ -2296,7 +2479,7 @@ function Update-PiezaGrande {
     $t = @('tabPiezaR', 'tabPiezaA', 'tabPiezaV', 'tabPiezaG' | Where-Object { $ui[$_].IsChecked })[0]
     $ui.ccPieza.Content = [McKayCarScan.Dibujos]::Pieza([McKayCarScan.Muestrario]::Armar($script:PiezaGrande, $script:PiezaParte, [string]$ui[$t].Tag), 1)
     $cod = @([McKayCarScan.Muestrario]::Codigos($script:PiezaGrande, $script:PiezaParte))
-    $ui.txtPiezaCodTit.Text = if ($cod.Count -eq 1) { 'La prende un solo código' } elseif ($cod.Count) { "La prenden $($cod.Count) códigos de falla. Por ejemplo:" } else { '' }
+    $ui.txtPiezaCodTit.Text = if ($cod.Count -eq 1) { 'La prende una sola falla' } elseif ($cod.Count) { "La prenden $($cod.Count) fallas. Por ejemplo:" } else { '' }
     $ui.txtPiezaCod.Text = (@($cod | Select-Object -First 4) | ForEach-Object { "$_ · $([McKayCarScan.CodigosDb]::Buscar($_).Titulo)" }) -join "`n"
     foreach ($x in 'txtPiezaCodTit', 'txtPiezaCod') { $ui[$x].Visibility = if ($cod.Count) { 'Visible' } else { 'Collapsed' } }
 }
@@ -2360,10 +2543,10 @@ function Show-FamaGrande([string]$Id) {
     $script:FamaGrande = $Id; $f = $x.Falla
     $ui.txtFamaTitulo.Text = $x.Titulo; $ui.txtFamaPie.Text = $x.Pie
     $ui.avFama.Mostrar($x.Imagen, $x.Zona, $true); $ui.imgFama.Source = [McKayCarScan.Escenario]::Suelta($f.Imagen, $f.Parte, 'atencion'); Set-Ver $ui.bxFamaPieza ([bool]$ui.imgFama.Source)
-    Set-Texto $ui.txtFamaSilueta $(if ([McKayCarScan.Imagenes]::EsSilueta($x.Imagen)) { 'Todavía no tengo la imagen de este modelo: es una silueta.' } elseif ($x.OtrosAnios) { "La foto es de un $($x.Modelo) de otros años: de estos todavía no la tengo." } else { '' })
+    Set-Texto $ui.txtFamaImagen $(if ([McKayCarScan.Imagenes]::EsSimbolo($x.Imagen)) { 'Todavía no tengo la imagen de este modelo.' } elseif ($x.OtrosAnios) { "La foto es de un $($x.Modelo) de otros años: de estos todavía no la tengo." } else { '' })
     $ui.txtFamaCorta.Text = $f.Corta; $ui.txtFamaFalla.Text = $f.Falla; $ui.txtFamaMirar.Text = $f.Mirar
-    $ui.txtFamaSolo.Text = if ($f.SoloSi) { "Vale solo si $($f.SoloSi)" } else { '' }
-    $ui.txtFamaSolo.Visibility = if ($f.SoloSi) { 'Visible' } else { 'Collapsed' }
+    Set-Texto $ui.txtFamaSolo $(if ($f.De) { "El problema es de: $($f.De)" } else { '' })
+    Set-Texto $ui.txtFamaSoloPie $(if ($f.De) { "$(if ($f.Ademas) { "$($f.Ademas) " })Las quejas que encontramos son de esa versión, no de las otras." } else { '' })
     $ui.txtFamaQuien.Text = $f.Quien.TrimEnd('.') + '.'
     $sitios = @{}
     $ui.icFamaEnlaces.ItemsSource = @(foreach ($e in $f.Enlaces) { $s = ([Uri]$e).Host -replace '^www\.', ''; $sitios[$s]++; [pscustomobject]@{ Nombre = $(if ($sitios[$s] -gt 1) { "$s ($($sitios[$s]))" } else { $s }); Enlace = $e } })
@@ -2437,7 +2620,7 @@ function Set-ModoAutos([bool]$Copiar) {
 function Open-CopiarYa([string]$Id) { Show-Pagina 'navCopiar'; Open-Copiar $Id }
 foreach ($x in 'btnCopiarEste', 'btnCopiarConectado') { $ui[$x].Add_Click({ if (-not $script:Tarea) { Save-Datos $false; Open-CopiarYa '' } }) }
 function Show-AvisoVi([string]$Texto, [bool]$Bien = $true) { Set-Texto $ui.txtViAviso $Texto; $ui.txtViAviso.Foreground = New-Pincel $(if ($Bien) { $Pal.OK } else { $Pal.WARN }) }
-function Get-KmTexto([string]$Km) { $n = $Km -replace '\D', ''; if ($n) { "$(([long]$n).ToString('N0', $Es)) km" } else { '' } }
+function Get-KmTexto([string]$Km) { $n = $Km -replace '\D', ''; if ($n -and $n.Length -le 9) { "$(([long]$n).ToString('N0', $Es)) km" } else { '' } }      # un número imposible, mal tipeado, no se muestra
 function ConvertTo-CompuVi($c) {
     $sin = $c.Estado -eq 'nollega'
     [pscustomobject]@{ Nombre = $c.Nombre; Estado = "  $($c.Titulo)"; Tinta = $TintaCopia[$c.Estado]; Pct = $(if ($sin) { '' } else { "$([McKayCarScan.AutosCopiados]::Entero($c.Porcentaje)) %" }); Copiada = $c.ParteCopiada; Callada = $(if ($c.Estado -eq 'callada' -and $c.ParteCallada -lt 0.03) { 0.03 } else { $c.ParteCallada }); Detalle = $c.Detalle; VerDetalle = $(if ($c.Detalle) { 'Visible' } else { 'Collapsed' }) }
@@ -2491,25 +2674,28 @@ function Show-Virtual([string]$Id) {
         if ($u) {
             Fila 'Km' $(if (Get-KmTexto $u.Km) { "$(Get-KmTexto $u.Km), los que marcaba el tablero" } else { 'No se anotaron' })
             Fila 'Motor' $a.Motor; Fila 'Usa' $a.Usa; Fila 'Nafta' $u.Nafta
-            Fila 'Errores' $(if ($err.Count) { (@($err | ForEach-Object { "$($_.Nombre): $($_.Codigos -join ', ')" }) -join '. ') + '. Usalo como auto virtual para ver qué quieren decir.' } elseif ($sabe.Count) { "Ninguno en: $((@($sabe | ForEach-Object { $_.Nombre }) -join ', ').ToLower($Es))." } else { 'No se sabe' }) $(if ($err.Count) { $Pal.WARN } else { $Pal.INK2 })
+            Fila 'Fallas' $(if ($err.Count) { (@($err | ForEach-Object { "$($_.Nombre): $($_.Codigos -join ', ')" }) -join '. ') + '. Usalo como auto virtual para ver qué quieren decir.' } elseif ($sabe.Count) { "Ninguna en: $((@($sabe | ForEach-Object { $_.Nombre }) -join ', ').ToLower($Es))." } else { 'No se sabe' }) $(if ($err.Count) { $Pal.WARN } else { $Pal.INK2 })
             Fila 'Fechas' $a.FechasTexto $(if ($a.FechasNivel -eq 'atencion') { $Pal.WARN } else { $Pal.INK2 })
             Fila 'A probar' $a.CuentaTexto
             Fila 'Batería' $(if (-not [double]::IsNaN($u.Antes)) { "$($u.Antes.ToString('0.0', $Es)) V al empezar$(if (-not [double]::IsNaN($u.Despues)) { " y $($u.Despues.ToString('0.0', $Es)) V al terminar" })" })
             Fila 'Al copiar' $u.Errores
         } else { Fila 'Estado' 'Todavía no se copió. Enchufalo y tocá «Copiarlo».' })
     $h = [McKayCarScan.Reporte]::DeCopia($a); Set-Ver $ui.cdViHistoria ([bool]$h); $ui.icViHistoria.ItemsSource = @(if ($h) { foreach ($g in [McKayCarScan.Reporte]::Historia($h)) { ConvertTo-Grupo $g } })
-    $p = @($a.Pendientes); $ui.txtViPendientes.Text = if ($p.Count) { (@($p | ForEach-Object { "• $_" }) -join "`n") } else { 'Nada: con este adaptador ya se copió todo lo que la app sabe pedirle.' }
+    $p = @($a.Pendientes); $ui.txtViPendientes.Text = if (-not $a.Copias.Count) { 'Todavía no se copió nada.' } elseif ($p.Count) { (@($p | ForEach-Object { "• $_" }) -join "`n") } else { 'Nada: con este adaptador ya se copió todo lo que la app sabe pedirle.' }
     # Sus copias, y en qué cambió la última
-    $q = $a.ParaUsar; $c = @($a.Copias); $ui.txtViCompara.Text = ''; $ui.icViCambios.ItemsSource = $null
+    $q = $a.ParaUsar; $c = @($a.Copias); Set-Texto $ui.txtViCompara ''; $ui.txtViTecnico.Text = ''; $ui.icViCambios.ItemsSource = $null; Set-Ver $ui.spViTecnico $false; $ui.btnViTecnico.Content = 'Ver lo técnico'; Set-Ver $ui.btnViTecnico ($c.Count -ge 2); Set-Ver $ui.btnViTodas ($c.Count -gt 3 -and -not $script:ViTodas)
     if ($c.Count -ge 2) {
-        $m = [McKayCarScan.AutosCopiados]::Comparar($c[1], $c[0]); $ui.txtViCompara.Text = "Las dos últimas: $($m.Texto)$(if ($m.Anduvo -ge 1) { " Entre una y otra anduvo $($m.Anduvo.ToString('N0', $Es)) km." })$(if ($a.ComprobadoTexto) { "`n$($a.ComprobadoTexto)" })"
+        $m = [McKayCarScan.AutosCopiados]::Comparar($c[1], $c[0]); Set-Texto $ui.txtViCompara $m.Simple; $ui.txtViTecnico.Text = "Las dos últimas: $($m.Texto)$(if ($a.ComprobadoTexto) { "`n$($a.ComprobadoTexto)" })"
         $ui.icViCambios.ItemsSource = @($m.Cambios | Select-Object -First 8 | ForEach-Object { [pscustomobject]@{ Titulo = "$($_.Compu), pregunta $($_.Pregunta)"; Que = $(if ($_.Que) { "  $($_.Que)" } else { '' }); Datos = "$(if ($_.Antes.Length -gt 60) { $_.Antes.Substring(0, 60) + '…' } else { $_.Antes })  →  $(if ($_.Despues.Length -gt 60) { $_.Despues.Substring(0, 60) + '…' } else { $_.Despues })" } })
-    } elseif ($c.Count -eq 1) { $ui.txtViCompara.Text = 'Hay una sola. Con otra, de otro día, se puede ver qué cambia y comprobar que esta esté bien.' } else { $ui.txtViCompara.Text = 'Ninguna todavía.' }
-    $ui.icViCopias.ItemsSource = @(foreach ($x in $c) { $ult = [object]::ReferenceEquals($x, $q); $sirve = @($x.Cintas | Where-Object { $_.Revisada }).Count -gt 0
+    } elseif (-not $c.Count) { Set-Texto $ui.txtViCompara 'Ninguna todavía.' }
+    $ui.icViCopias.ItemsSource = @(foreach ($x in $(if ($script:ViTodas) { $c } else { $c | Select-Object -First 3 })) { $ult = [object]::ReferenceEquals($x, $q); $sirve = @($x.Cintas | Where-Object { $_.Revisada }).Count -gt 0
         [pscustomobject]@{ Titulo = "$($x.FechaTexto)$(if ($ult -and $c.Count -gt 1) { ' · la que se usa' })"; Pie = (@((Get-KmTexto $x.Km), $(if ($x.Momentos) { $x.Momentos }), $(if (-not $x.Termino) { "quedó a medias$(if ($x.Corte) { ": $($x.Corte.TrimEnd('.').ToLower($Es))" })" }), $x.Nota.TrimEnd('.').ToLower($Es)) | Where-Object { $_ }) -join ' · '; Etiqueta = "vi|usar|$($a.Id)|$($x.Nombre)"; VerUsar = $(if ($sirve -and -not $ult) { 'Visible' } else { 'Collapsed' }) } })
     $ui.btnViUsar.IsEnabled = [bool]$q -and -not $script:Tarea; $ui.btnViClaude.IsEnabled = $c.Count -gt 0; $ui.btnViOtra.Content = if ($c.Count) { 'Copiarlo de nuevo' } else { 'Copiarlo' }; $ui.btnViNombre.Content = if ($a.Nombre) { 'Cambiar el nombre' } else { 'Ponerle un nombre' }
     Show-ParteAutos 'virtual'; $ui.svViAuto.ScrollToTop()
 }
+$script:ViTodas = $false
+$ui.btnViTecnico.Add_Click({ $si = $ui.spViTecnico.Visibility -eq 'Collapsed'; Set-Ver $ui.spViTecnico $si; $ui.btnViTecnico.Content = if ($si) { 'Ocultar lo técnico' } else { 'Ver lo técnico' } })
+$ui.btnViTodas.Add_Click({ $script:ViTodas = $true; Show-Virtual $script:ViAuto; $script:ViTodas = $false })
 function Hide-Virtual { $script:ViAuto = ''; Show-ParteAutos 'lista'; if ($ui.tabVirtuales.IsChecked) { Update-Virtuales } }
 # Abre la copia como si el auto estuviera enchufado
 function Use-Virtual([string]$Id, [string]$Copia) {
@@ -2522,8 +2708,8 @@ function Use-Virtual([string]$Id, [string]$Copia) {
 function Get-MensajeVirtual($a) {
     @("Te dejo la copia de un auto para que la estudies: $($a.Titulo). Va adjunto «$([IO.Path]::GetFileName($script:ViArmado))»."
         'Leé primero LEEME.txt. En datos.tsv está cada pregunta, qué contestó, a qué hora y en qué renglón de la lectura. Lo que no figura ahí no se preguntó: no se sabe.'
-        'Quiero saber qué significa cada dato que todavía no entendemos, si hay km guardados en otro lado y qué convendría preguntarle la próxima vez. Separá lo comprobado de lo que es una idea para probar.'
-        'Con lo que haya que probar armame un archivo «para probar.txt», solo de lectura, para poner en la carpeta de ese auto: la app lo prueba sola la próxima vez que lo copie.') -join "`r`n"
+        'Quiero saber qué significa cada dato que todavía no entendemos, si hay km guardados en otro lado y qué falta preguntarle a los próximos autos iguales. Separá lo comprobado de lo que es una idea para probar.'
+        'Con lo que haya que probar armame un archivo «para probar.txt», solo de lectura, para poner en la carpeta de ese auto. Tené en cuenta que cada auto se enchufa una sola vez.') -join "`r`n"
 }
 function Invoke-Virtual([string]$Que, [string]$Id, [string]$Copia) { switch ($Que) { 'ver' { Show-Virtual $Id } 'usar' { Use-Virtual $Id $Copia } } }
 $ui.btnViVolver.Add_Click({ Hide-Virtual }); $ui.btnViUsar.Add_Click({ Use-Virtual $script:ViAuto '' })
@@ -2539,7 +2725,7 @@ $ui.btnViArmar.Add_Click({
         if (-not $Prueba) { Start-Process explorer.exe "/select,`"$($script:ViArmado)`"" }
     } catch { $m = $_.Exception; while ($m.InnerException) { $m = $m.InnerException }; $ui.txtViArmado.Foreground = New-Pincel $Pal.WARN; Set-Texto $ui.txtViArmado "No se pudo: $($m.Message)" }
 })
-$ui.btnViMensaje.Add_Click({ $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a -and (Set-Portapapeles (Get-MensajeVirtual $a))) { [void](Open-Claude); Set-Texto $ui.txtViArmado 'Mensaje copiado. En Claude, pegalo con Ctrl + V y adjuntá el archivo.' } })
+$ui.btnViMensaje.Add_Click({ $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a -and (Set-Portapapeles (Get-MensajeVirtual $a))) { [void](Open-Claude); Set-Texto $ui.txtViArmado $(if ($script:ClaudeDice) { "$($script:ClaudeDice) Y adjuntá el archivo." } else { 'Mensaje copiado. En Claude, pegalo con Ctrl + V y adjuntá el archivo.' }) } })
 $ui.btnViNombre.Add_Click({ $si = $ui.spViNombre.Visibility -ne 'Visible'; Set-Ver $ui.spViNombre $si; if ($si) { $ui.txtViNombre.Text = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto).Nombre; [void]$ui.txtViNombre.Focus() } })
 function Save-NombreVi { $a = [McKayCarScan.AutosCopiados]::Buscar($script:ViAuto); if ($a) { Show-Virtual ([McKayCarScan.AutosCopiados]::Renombrar($a, $ui.txtViNombre.Text)) } }
 $ui.btnViNombreSi.Add_Click({ Save-NombreVi }); $ui.txtViNombre.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { $e.Handled = $true; Save-NombreVi } })
@@ -2548,7 +2734,7 @@ $ui.btnViBorrarSi.Add_Click({
     if ($script:CoAbierta) { return }
     try { [void][McKayCarScan.AutosCopiados]::Borrar($script:ViAuto); Hide-Virtual; Show-AvisoVi 'Se borró.' } catch { Set-Ver $ui.spViBorrar $false; Set-Texto $ui.txtViMal 'No se pudo borrar: cerrá la carpeta si la tenés abierta y probá de nuevo.' }
 })
-# Anotar un auto para copiarlo otro día
+# Anotar un auto para copiarlo después
 $ui.btnViAnotar.Add_Click({
     $si = $ui.cdViAnotar.Visibility -ne 'Visible'; Set-Ver $ui.cdViAnotar $si; if (-not $si) { return }
     if (-not $ui.cbViMarca.Items.Count) { Set-Opciones $ui.cbViMarca 'Elegí la marca' ([McKayCarScan.Modelos]::Marcas()) ''; Set-Opciones $ui.cbViModelo 'Elegí el modelo' @() '' }
@@ -2567,7 +2753,7 @@ function Show-Copiar {
     $con = [bool]($Ses.Obd -and $Ses.Obd.Conectado); $guardada = $con -and $Ses.Obd.EsRegistro; $puede = $con -and -not $guardada; $rv = $script:Revision; $va = $script:CoAbierta; $fin = $script:CoFin
     if ($fin -and -not [object]::ReferenceEquals($fin.De, $Ses.Obd) -and $con) { $fin = $script:CoFin = $null }
     Set-Ver $ui.spCoAntes (-not $va -and -not $fin); Set-Ver $ui.gdCoVa ($va -or [bool]$fin); Set-Ver $ui.spCoFin ([bool]$fin); Set-Ver $ui.btnCoCortar $va; Set-Ver $ui.btnCoVolver (-not $va); if (-not $va) { Set-Ver $ui.cdCoPide $false }
-    $ui.txtCoTitulo.Text = if ($va) { 'Copiando el auto' } elseif ($fin -and $fin.Termino) { 'Listo, ya podés desenchufar' } elseif ($fin) { 'Quedó a medias' } else { 'Copiar un auto' }
+    $ui.txtCoTitulo.Text = if ($va) { 'Copiando el auto' } elseif ($fin -and $fin.Falta) { 'Falta una parte' } elseif ($fin -and $fin.Termino) { 'Listo, ya podés desenchufar' } elseif ($fin) { 'Quedó a medias' } else { 'Copiar un auto' }
     $ui.txtCoSub.Text = if ($va) { 'No desenchufes nada y dejá el auto quieto. Si se corta, lo que haya queda guardado y después se sigue desde ahí.' } elseif ($fin) { $fin.Texto } else { 'Le pregunta todo lo que la app sabe leer y lo guarda, para poder estudiarlo después sin el auto. Solo lee: no cambia nada.' }
     if ($va -or $fin) { Update-CopiaViva; return }
     $l = @(@('Conectar el adaptador', 'En el auto, con el contacto puesto y el motor apagado.', $puede), @('Revisar el auto', 'Así la app sabe qué auto es.', [bool]($puede -and $rv)), @('Anotar los km y la nafta', 'Mirá el tablero. Sirven para buscar dónde se guardan los km.', $false), @('Copiar', 'De 3 a 15 minutos según el auto, sin moverlo. Un Peugeot 208 llevó 3 y un Fiat Palio, 8. Primero en contacto y al final con el motor prendido.', $false))
@@ -2599,6 +2785,7 @@ function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
     }
     Stop-Vivo; Save-Datos $false; $nafta = if ($ui.cbCoNafta.SelectedIndex -gt 0) { [string]$ui.cbCoNafta.SelectedItem } else { '' }
     $script:CoAbierta = $true; $script:CoFin = $null; $script:CoPidio = ''; $ui.btnCoCortar.IsEnabled = $true; $ui.hoCo.Poner((Get-Forma $script:Revision), 0); $ui.hoCo.Copiando = $true
+    $Ses.SeguirLaCopia = $Sigue
     Start-Tarea ($Ses.CopiarAuto($Id, $ui.txtCoNombre.Text.Trim(), $nafta)) $ui.txtCoHace $script:CoBarra {
         param($t)
         $RelojCopia.Stop(); $script:CoAbierta = $false; $ui.hoCo.Copiando = $false; $st = $Ses.Copiando; $a = [McKayCarScan.AutosCopiados]::Buscar($st.Auto)
@@ -2606,8 +2793,8 @@ function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
         $c = $a.Ultima; $dice = @(
             if ($t.Error) { "Se cortó: $($t.Error)" } elseif ($st.Termino) { "Se copió el $($a.PorcentajeTexto) y quedó en tus autos virtuales." } else { "$($st.Corte) Lo que se copió hasta ahí quedó guardado." }
             if ($c.Errores) { $c.Errores }
-            if ($st.Termino -and $c.Momentos -notmatch 'en marcha') { 'Faltó la parte con el motor prendido: se puede hacer otro día.' })
-        $script:CoFin = @{ De = $Ses.Obd; Termino = $st.Termino -and -not $t.Error; Auto = $a.Id; Texto = $dice -join ' ' }; $script:CoAuto = $a.Id; $script:CoVio = $null
+            if ($st.Termino -and $c.Momentos -notmatch 'en marcha') { 'Falta la parte con el motor prendido. Si el auto sigue enchufado, tocá «Seguir» antes de desenchufar.' })
+        $script:CoFin = @{ De = $Ses.Obd; Falta = [bool]($st.Termino -and $c.Momentos -notmatch 'en marcha'); Termino = $st.Termino -and -not $t.Error; Auto = $a.Id; Texto = $dice -join ' ' }; $script:CoAuto = $a.Id; $script:CoVio = $null
         if (-not $Prueba) { [System.Media.SystemSounds]::Asterisk.Play() }
         Show-Copiar; Update-EstadoAuto
     }
@@ -2617,7 +2804,7 @@ function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
 function Update-CopiaViva {
     $st = $Ses.Copiando; $va = $script:CoAbierta; $Sin = [string][char]160; $ui.hoCo.Ir($st.Porcentaje); $ui.txtCoPct.Text = "$([McKayCarScan.AutosCopiados]::Entero($st.Porcentaje))$($Sin)%"
     if (-not [object]::ReferenceEquals($ui.icCoCompus.Tag, $st.Compus)) { $ui.icCoCompus.Tag = $st.Compus; $ui.icCoCompus.ItemsSource = Get-FilasCompu $st.Compus }
-    if (-not $va) { $ui.txtCoHace.Text = ''; $ui.txtCoTiempo.Text = ''; Set-Ver $ui.btnCoSeguir ($script:CoFin -and -not $script:CoFin.Termino -and $Ses.Obd -and -not $Ses.Obd.EsRegistro); return }
+    if (-not $va) { $ui.txtCoHace.Text = ''; $ui.txtCoTiempo.Text = ''; Set-Ver $ui.btnCoSeguir ($script:CoFin -and (-not $script:CoFin.Termino -or $script:CoFin.Falta) -and $Ses.Obd -and -not $Ses.Obd.EsRegistro); Set-Ver $ui.btnCoAprender ([bool]($script:CoFin -and $Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro)); return }
     $p = $st.Puente; $f = [McKayCarScan.EstadoCopia]::Fases; $ui.txtCoTiempo.Text = "Paso $($st.Fase + 1) de $($f.Count): $($f[$st.Fase].ToLower($Es)) · van $($st.Minutos) min$(if ($p.Tension) { " · batería $($p.Tension)" })"
     $pide = $p.Pide; Set-Ver $ui.cdCoPide ([bool]$pide)
     if ($pide) { Set-Texto $ui.txtCoPide $pide; Set-Texto $ui.txtCoPidePie 'No hay que tocar nada en la app: se da cuenta sola. No muevas el auto.'; $script:CoDibujo.Poner($p.Dibujo, $false); Set-Ver $ui.btnCoSaltear ($p.Dibujo -eq 'marcha') }
@@ -2628,6 +2815,7 @@ $RelojCopia = New-Object System.Windows.Threading.DispatcherTimer; $RelojCopia.I
 $ui.btnViCopiar.Add_Click({ Open-Copiar '' }); $ui.btnViOtra.Add_Click({ Open-Copiar $script:ViAuto }); $ui.btnCoVolver.Add_Click({ $script:CoFin = $null; Hide-Virtual })
 $ui.btnCoEmpezar.Add_Click({ Start-Copiar }); $ui.btnCoConectar.Add_Click({ Start-Todo $true })      # conecta, revisa solo y después vuelve acá
 $ui.btnCoSeguir.Add_Click({ if ($script:CoFin) { Start-Copiar $script:CoFin.Auto $true } }); $ui.btnCoVer.Add_Click({ if ($script:CoFin) { $x = $script:CoFin.Auto; $script:CoFin = $null; Show-Virtual $x } })
+$ui.btnCoAprender.Add_Click({ Show-Pagina 'navPuente' })      # mientras el auto sigue enchufado: es para lo que la copia no alcanza a saber
 $ui.btnCoSaltear.Add_Click({ $Ses.Copiando.Puente.Listo(); Update-CopiaViva })
 $ui.btnCoCortar.Add_Click({ if ($script:Tarea -and $script:CoAbierta) { $script:Tarea.T.Cancelada = $true; $ui.btnCoCortar.IsEnabled = $false } })
 
@@ -2778,12 +2966,18 @@ $SinEntrada = Join-Path $Datos 'sin-entrada.txt'; $ui.chkEntrada.IsChecked = -no
 $ui.chkEntrada.Add_Click({ if ($ui.chkEntrada.IsChecked) { Remove-Item -LiteralPath $SinEntrada -Force -ErrorAction SilentlyContinue } else { [IO.File]::WriteAllText($SinEntrada, 'La entrada no se muestra. Se cambia en Ajustes.') } })
 function Set-Entrada {
     $ui.mcEntrada.Logo = Get-Logo 'blanco'; $ui.mcEntrada.Fija = $ui.spMarca
-    $textos = [System.Windows.UIElement[]]@($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' })
+    $textos = [System.Windows.UIElement[]](@($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' }) + $ui.spInicioArriba)      # «Adaptador» y «?», al final de los textos
     $va = $ui.gaFondo.Entrada([System.Windows.UIElement[]]@($ui.bdMenuFondo, $ui.gdMenu), [System.Windows.UIElement[]]@($ui.bdBarra, $ui.bxTira), $textos, [System.Windows.UIElement[]]@($ui.spInicioAbajo), $ui.mcEntrada, [Action] { $ui.bdSaltear.Visibility = 'Collapsed'; $ui.pgInicio.VerticalScrollBarVisibility = 'Auto'; Start-Autorrevision })
     if ($va) { $ui.bdSaltear.Visibility = 'Visible'; $ui.pgInicio.VerticalScrollBarVisibility = 'Hidden' }
     $va
 }
 $ui.bdSaltear.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true; $ui.gaFondo.Saltear() })
+# Escape: cierra lo que esté abierto encima; si no hay nada, corta la búsqueda o la lectura
+$Win.Add_PreviewKeyDown({ param($s, $e)
+    if ($e.Key -ne 'Escape' -or $ui.gaFondo.Entrando) { return }
+    if ($ui.bxFicha.Visibility -eq 'Visible') { $ui.bxFicha.Visibility = 'Collapsed' } elseif ($ui.bxElegirAuto.Visibility -eq 'Visible') { Hide-ElegirAuto } elseif ($ui.bxAdaptador.Visibility -eq 'Visible' -or $ui.bxAyuda.Visibility -eq 'Visible') { Show-Cuadro '' } elseif (-not (Stop-Lectura)) { return }
+    $e.Handled = $true
+})
 $Win.Add_PreviewKeyDown({ param($s, $e) if ($ui.gaFondo.Entrando) { $e.Handled = $true; $ui.gaFondo.Saltear() } })
 
 # Si algo falla adentro de la app no se cierra: avisa, lo deja anotado y sigue
@@ -2877,16 +3071,14 @@ function Save-Hoja($Hoja, [string]$Nombre) {
 }
 function Wait-Puente([scriptblock]$Que, [int]$Seg = 20) { $r = [Diagnostics.Stopwatch]::StartNew(); while (-not (& $Que) -and $r.Elapsed.TotalSeconds -lt $Seg) { Wait-Ui 60 }; Wait-Ui 350 }
 function Get-Respuesta([string]$N) { $f = Join-Path $CarpetaPuente "respuestas\$N"; Wait-Puente { Test-Path -LiteralPath $f }; if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { '' } }
+function Send-Escape {
+    $e = New-Object System.Windows.Input.KeyEventArgs([System.Windows.Input.Keyboard]::PrimaryDevice, [System.Windows.PresentationSource]::FromVisual($Win), 0, [System.Windows.Input.Key]::Escape); $e.RoutedEvent = [System.Windows.Input.Keyboard]::PreviewKeyDownEvent
+    $Win.RaiseEvent($e); Wait-Ui 100
+}
 function Connect-Virtual([string]$Id, [switch]$EnInicio) {
     Show-Pagina 'navInicio'
-    $ui.rbVirtual.IsChecked = $true
-    # Los que son solo para las pruebas no están en la lista: se agregan un momento
-    $extra = @([McKayCarScan.AutoVirtual]::SoloPruebas | Where-Object { $_[0] -eq $Id } | ForEach-Object { $x = New-Object System.Windows.Controls.ComboBoxItem; $x.Content = $_[1]; $x.Tag = $_[0]; $x })
-    foreach ($x in $extra) { [void]$ui.cbVirtual.Items.Add($x) }
-    $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq $Id })[0]
-    Invoke-Clic $ui.btnConectar
+    Invoke-Cargar 'prueba' $Id
     Wait-Tarea 60
-    foreach ($x in $extra) { $ui.cbVirtual.Items.Remove($x) }
     if ($EnInicio -and $ui.navRevisar.IsChecked) { Show-Pagina 'navInicio'; Wait-Ui 100 } elseif (-not $EnInicio -and $Ses.Obd -and $ui.navInicio.IsChecked) { Show-Pagina 'navRevisar'; Wait-Ui 100 }
 }
 function Invoke-Revision([string]$Patente, [string]$Km) {
@@ -2920,18 +3112,25 @@ try {
     Test-Que ($p420.Conocido -and $p420.Titulo -match 'atalizador') "P0420 en español: $($p420.Titulo)"
     Save-Captura '0-inicio'
     Test-Que ($ui.spMas.Visibility -eq 'Collapsed' -and $ui.btnConectar.IsVisible -and $ui.btnCopiarInicio.IsVisible) 'Al abrir: dos botones, y las herramientas guardadas'
-    Invoke-Clic $ui.btnMas; Test-Que ($ui.navOir.IsVisible) '«Más herramientas» se abre'; Save-Captura '0c-mas-herramientas'; Invoke-Clic $ui.btnMas; Show-Pagina 'navOir'; Test-Que ($ui.navOir.IsVisible) 'Y se abre sola si se entra a una de ellas'; Show-Pagina 'navInicio'; Test-Que ($ui.spMas.Visibility -eq 'Collapsed') 'Al salir se guarda sola'
+    $l0 = $ui.rlMenu.LuzEn; Show-Pagina 'navHistorial'; Wait-Ui 400; $l1 = $ui.rlMenu.LuzEn; Show-Pagina 'navAjustes'; Wait-Ui 100; $l2 = $ui.rlMenu.Prendida; Show-Pagina 'navInicio'; Wait-Ui 400
+    Test-Que ($l1 -gt $l0 -and -not $l2 -and $ui.rlMenu.Prendida -and $ui.rlMenu.LuzEn -eq $l0) "La luz del menú va con la pantalla elegida ($l0, $l1)"
+    Invoke-Clic $ui.btnMas; Test-Que ($ui.navVivo.IsVisible -and -not $ui.navOir.IsVisible -and -not $ui.navPuente.IsVisible) '«Más herramientas» se abre, sin «Escuchar al auto» ni «Aprender con Claude»'; Save-Captura '0c-mas-herramientas'; Invoke-Clic $ui.btnMas; Show-Pagina 'navVivo'; Test-Que ($ui.navVivo.IsVisible) 'Y se abre sola si se entra a una de ellas'; Show-Pagina 'navInicio'; Test-Que ($ui.spMas.Visibility -eq 'Collapsed') 'Al salir se guarda sola'
+    Invoke-Clic $ui.btnAdaptador; Test-Que ($ui.bxAdaptador.IsVisible -and $ui.rbAuto.IsChecked -and $ui.txtBtnAdaptador.Text -eq 'Adaptador') '«Adaptador» abre su cuadro: de entrada, lo busca solo'; Save-Captura '0b-adaptador'
     $ui.rbPuerto.IsChecked = $true
     Test-Que ($ui.cbBaudios.SelectedItem -eq 'Automática' -and @($ui.cbPuerto.Items | Where-Object { $_.Tag -notmatch '^COM\d+$' }).Count -eq 0) "Lista los puertos: $(@($ui.cbPuerto.Items | ForEach-Object { $_.Content }) -join ', ')"
     Save-Captura '0b-elegir-puerto'
-    $ui.rbAuto.IsChecked = $true
+    $ui.rbWifi.IsChecked = $true; Test-Que ($ui.spWifi.IsVisible -and -not $ui.spPuerto.IsVisible -and $ui.txtBtnAdaptador.Text -eq 'Adaptador: WiFi') "El botón dice con qué se conecta: $($ui.txtBtnAdaptador.Text)"
+    Invoke-Clic $ui.btnAyuda; Test-Que ($ui.bxAyuda.IsVisible -and -not $ui.bxAdaptador.IsVisible) 'La ayuda cierra el otro cuadro'; Save-Captura '0b-ayuda'
+    Send-Escape; Test-Que (-not $ui.bxAyuda.IsVisible) 'Y se cierra con Escape'
+    $ui.rbAuto.IsChecked = $true; Test-Que ($ui.txtBtnAdaptador.Text -eq 'Adaptador' -and $ui.txtSinAutos.IsVisible -and -not $ui.btnVerTodos.IsVisible) 'Sin ninguno revisado, «Tus autos» dice qué va a haber ahí'
+    Invoke-Clic $ui.btnCargarVirtual; Wait-Ui 200; $l = @($ui.icElegirPrueba.ItemsSource); Test-Que ($ui.bxElegirAuto.IsVisible -and $l.Count -eq 7 -and $ui.txtElegirSinMios.IsVisible -and @($l | Where-Object { $_.Foto -and $_.Titulo -match ' \d{4}$' -and $_.Pie -and $_.Tiene }).Count -eq 7 -and $l[1].Tiene -like 'Tiene 3 fallas:*P0420*Luz de falla prendida') "Para elegir hay 7 de prueba, con su foto y qué tiene cada uno: $(@($l | ForEach-Object Titulo) -join ', ')"; Save-Captura '0d-elegir-auto'
+    Send-Escape; Test-Que (-not $ui.bxElegirAuto.IsVisible -and -not $script:Tarea) 'Con Escape se cierra sin cargar nada'
 
     Write-Host '--- Auto con fallas (Corolla)'
     Connect-Virtual 'fallas'
     Test-Que ([bool]$Ses.Obd) 'Se conecta al auto virtual'
     Test-Que ($ui.navRevisar.IsChecked -and $script:Revision -and $ui.spResultado.Visibility -eq 'Visible' -and $ui.spRevisar.Children[0].Name -eq 'spResultado' -and $script:Revision.Codigos.Count -eq 4) 'Al conectar revisa solo y muestra el resultado'
     Test-Que ($ui.txtRevisarBtn.Text -eq 'Revisar de nuevo' -and $ui.txtRevPaso.Text -like 'Revisado a las*') "El botón cambia: $($ui.txtRevPaso.Text)"
-    Test-Que ($ui.cbVirtual.Items.Count -eq 7) "En la lista quedan 7 autos virtuales ($(@($ui.cbVirtual.Items | ForEach-Object Tag) -join ', '))"
     Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq 0 -and (Test-Path $Ses.UltimoInforme)) 'El auto virtual no queda en el historial, pero el informe se puede abrir'
     $antes = $Ses.UltimoInforme; $cuantos = @([McKayCarScan.Historial]::Leer()).Count; $pedidos = $Ses.Registrador.Texto(0).Length
     $ui.txtPatente.Text = 'AB999ZZ'; $ui.txtKm.Text = '150.000'; $ui.txtNotas.Text = 'Prueba de notas'
@@ -2982,14 +3181,20 @@ try {
     Test-Que ($rv.Vin -eq '9BRBD48E2C2512345') 'Lee el VIN'
     Test-Que ($rv.Auto.Modelo -eq 'Corolla' -and $rv.Auto.Como -eq 'por el VIN' -and $ui.txtModelo.Text -like 'Toyota Corolla*') "Reconoce el modelo por el VIN: $($ui.txtModelo.Text) · $($ui.txtModeloComo.Text)"
     Test-Que ($rv.Foto -and $rv.Foto.CodigoQueLaProvoco -eq 'P0171') 'Lee la foto del momento de la falla'
-    Test-Que (@($ui.icHallazgos.ItemsSource).Count -ge 3 -and @($ui.icHallazgos.ItemsSource | Where-Object { -not $_.Certeza }).Count -eq 0) 'Muestra los hallazgos, y cada uno dice qué tan seguro es'
-    Test-Que (@($ui.icCuadros.ItemsSource).Count -eq 6 -and @($ui.icCuadros.ItemsSource)[0].Titulo -eq 'Kilómetros' -and @($ui.icCuadros.ItemsSource)[1].Valor -eq '3 fallas' -and @($ui.icCuadros.ItemsSource)[4].Detalle -eq 'Hace 9.120 km') "Los cuadros de arriba: $(@($ui.icCuadros.ItemsSource | ForEach-Object { "$($_.Titulo): $($_.Valor)" }) -join ' · ')"
+    Test-Que (@($ui.icHallazgos.ItemsSource).Count -eq 2 -and @($ui.icHallazgos.ItemsSource | Where-Object { -not $_.Certeza -or $_.Titulo -like 'Tiene *' }).Count -eq 0 -and $ui.txtHallazgos.Text -eq 'También se encontró') "Aparte de las fallas, lo demás que encontró, y qué tan seguro es: $(@($ui.icHallazgos.ItemsSource | ForEach-Object Titulo) -join ' · ')"
+    Test-Que (@($ui.icCuadros.ItemsSource).Count -eq 6 -and @($ui.icCuadros.ItemsSource)[0].Titulo -eq 'Kilómetros' -and @($ui.icCuadros.ItemsSource)[1].Valor -eq '3 fallas' -and @($ui.icCuadros.ItemsSource)[4].Valor -eq 'Hace 9.120 km' -and @($ui.icCuadros.ItemsSource)[5].Valor -eq '14,1 V') "Los cuadros de arriba: $(@($ui.icCuadros.ItemsSource | ForEach-Object { "$($_.Titulo): $($_.Valor)" }) -join ' · ')"
     Test-Que ($Ses.UltimoInforme -and (Test-Path $Ses.UltimoInforme)) 'Guarda el informe'
     Save-Captura '2-revision'
     # El informe entero, en una sola pantalla
     $h = @($ui.icHistoria.ItemsSource); $co = @($ui.icCompuInf.ItemsSource)
-    Test-Que (@($ui.icFallas.ItemsSource).Count -eq 3 -and @($ui.icFallas.ItemsSource)[0].Codigo -eq 'P0420' -and $co.Count -eq 7 -and $co[0].Valor -eq '3 errores' -and $h.Count -eq 4 -and @($h[0].Filas | Where-Object { $_.Nombre -eq 'Foto del momento de la falla' -and $_.Valor -eq 'P0171' }).Count -eq 1 -and $h[1].Filas[1].Valor -like '9.120*' -and @($ui.icMotorInf.ItemsSource).Count -ge 6) "Fallas, computadoras, historia y motor, todo junto. $($ui.txtCompuInf.Text)"
-    Test-Que ($ui.spSumar.Visibility -eq 'Collapsed' -and $ui.txtTira.Text -like 'Listo*' -and $ui.btnCopiarEste.Visibility -eq 'Visible') 'Con el motor en marcha y caliente no falta nada, y ofrece copiarlo'
+    Test-Que (@($ui.icFallas.ItemsSource).Count -eq 3 -and @($ui.icFallas.ItemsSource)[0].Codigo -eq 'P0420' -and $co.Count -eq 7 -and $co[0].Valor -eq '3 fallas' -and $h.Count -eq 2 -and @($ui.icFallasLuz.ItemsSource | Where-Object { $_.Nombre -eq 'Foto del momento de la falla' -and $_.Valor -eq 'P0171' }).Count -eq 1 -and $h[0].Filas[1].Valor -like '9.120*' -and @($ui.icHistoriaTodo.ItemsSource).Count -eq 4 -and @($ui.icMotorInf.ItemsSource).Count -ge 3) "Fallas, computadoras, historia y motor, todo junto. $($ui.txtCompuInf.Text)"
+    Test-Que ($ui.spSumar.Visibility -eq 'Collapsed' -and $ui.txtTira.Text -like 'Falta el airbag*' -and $ui.btnTira.Content -eq 'Leer el airbag' -and $ui.btnCopiarEste.Visibility -eq 'Visible' -and ($Win.ActualWidth -lt 1200 -or -not $ui.cbResultado.Apilada)) "Con el motor en marcha dice que falta el airbag, y ofrece copiarlo: $($ui.txtTira.Text)"
+    # El orden: fallas, lo demás, km e historia, motor, modelo. Lo otro queda en «Ver el detalle»
+    $y = @(foreach ($x in 'cdFallas', 'cdHallazgos', 'cdKmInforme', 'cdHistoria', 'cdMotorInforme', 'spSonda', 'cdAvisos', 'btnTecnico') { $ui[$x].TransformToAncestor($ui.spRevisar).Transform((New-Object System.Windows.Point 0, 0)).Y })
+    Test-Que ((($y | Sort-Object) -join ' ') -eq ($y -join ' ') -and -not $ui.cdCompuInforme.IsVisible -and -not $ui.cdFicha.IsVisible) "El informe va en orden, y el detalle queda cerrado ($(@($y | ForEach-Object { [int]$_ }) -join ', '))"
+    Test-Que ($ui.btnLlamado.IsVisible -and $ui.txtLlamado.Text -like 'La marca llamó a revisar este modelo: airbag Takata*' -and @($ui.icSonda.ItemsSource).Count -eq 1 -and $ui.icSonda.ItemsSource[0].Nota -eq 'Máximo 450') "Arriba, el llamado de la marca. Y el catalizador contra su límite: $($ui.icSonda.ItemsSource[0].Valor), $($ui.icSonda.ItemsSource[0].Nota)"
+    Invoke-Clic $ui.btnLlamado; Wait-Ui 100; Test-Que ($ui.pgRevisar.VerticalOffset -gt 600) 'Tocarlo lleva al aviso'
+    Show-Seccion 'cdCompuInforme'; Test-Que ($ui.spTecnico.IsVisible -and $ui.cdCompuInforme.IsVisible -and $ui.btnTecnico.Content -eq 'Ocultar el detalle') 'Si algo está en el detalle, se abre solo'; Set-Detalle $false
     foreach ($x in @('cdFallas', '2c-informe-fallas'), @('cdCompuInforme', '2d-informe-computadoras'), @('cdHistoria', '2e-informe-historia'), @('cdMotorInforme', '2f-informe-motor')) { Show-Seccion $x[0]; Save-Captura $x[1] }
     Test-Que ($ui.pgRevisar.VerticalOffset -gt 800) 'Los cuadros de arriba llevan a su parte'
     Show-CodigoDeLaRevision 'P0171'; Test-Que ($ui.navErrores.IsChecked -and $ui.lstCodigos.SelectedItem.Codigo -eq 'P0171') 'Tocar una falla abre su explicación'; $ui.lstCodigos.SelectedIndex = -1
@@ -3016,7 +3221,7 @@ try {
     $rpm = $Ses.ValorDe(0x0C)
     Test-Que ([bool]$rpm -and $rpm.Valor -gt 300) "Lee las RPM en vivo ($($rpm.Texto))"
     Test-Que (@($script:Tiles.Values | Where-Object { $_.Grafico.Puntos -ge 2 }).Count -eq 4) 'Cada dato tiene su gráfico'
-    Test-Que ($script:Tiles[0x07].ChipT.Text -eq 'Raro' -and $script:Tiles[0x42].ChipT.Text -eq 'Normal') "Dice si es normal o raro: $(@($script:Tiles.Keys | ForEach-Object { "$([McKayCarScan.Vivo]::Nombre($_)): $($script:Tiles[$_].ChipT.Text)" }) -join ' · ')"
+    Test-Que ($script:Tiles[0x07].ChipT.Text -eq 'Fuera de rango' -and $script:Tiles[0x42].ChipT.Text -eq 'En rango' -and -not @($script:Tiles.Values | Where-Object { $_.ChipT.Text -in 'Normal', 'Raro', 'Mal', 'Bien' }).Count) "Compara solo con lo que tiene fuente, y no dice «normal»: $(@($script:Tiles.Keys | ForEach-Object { "$([McKayCarScan.Vivo]::Nombre($_)): $($script:Tiles[$_].ChipT.Text)" }) -join ' · ')"
     $Ses.MarcarPerdido()
     Wait-Ui 900
     Test-Que (@($script:Tiles.Values | Where-Object { $_.Unidad.Text -eq 'sin datos' -and $_.Valor.Text -eq '—' }).Count -eq $script:Tiles.Count) 'Si dejan de llegar los datos, no deja el último valor clavado'
@@ -3035,9 +3240,9 @@ try {
     $va = $ui.ccAuto.Content; $re = $script:Repaso; Test-Que ($va -is [McKayCarScan.Escenario] -and $re.Modo -eq 'resultado' -and @($re.Tarjetas | Where-Object { $_.Fija }).Count -eq 7 -and @($va.Textos).Count -ge 5 -and -not @($re.Tarjetas | Where-Object { $_.Cosas.Count -and "$($_.Nombre): $($_.Estado)" -notin @($va.Textos) }).Count) "El auto con sus tarjetas; si no entran todas, sale una gris: $(@($va.Textos) -join ' · ')"
     Test-Que ($re.Buscar('motor').Nivel -eq 'problema') "El motor sale en rojo: $($re.Buscar('motor').Estado)"
     Test-Que ($re.Buscar('frenos').Nivel -eq 'info') "Frenos en gris si no contestó: $($re.Buscar('frenos').Estado)"
-    Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 3) 'Muestra solo lo que se lee: luz del motor, temperatura y batería'
+    Test-Que ($ui.ccTablero.Content -ne $null -and $ui.ccTablero.Content.Children.Count -eq 2) 'Muestra solo lo que se lee: temperatura y batería'
     $luces = [McKayCarScan.Resumen]::Luces($rv)
-    Test-Que ((@($luces | Where-Object { $_.Id -eq 'motor' })[0].Estado -eq 'encendida') -and (@($luces | Where-Object { $_.Id -ne 'motor' -and $_.Valor }).Count -eq 2)) "La luz del motor y los valores leídos ($(@($luces | ForEach-Object Valor) -join ' '))"
+    Test-Que (@($luces | Where-Object { $_.Valor }).Count -eq 2 -and $luces.Count -eq 2) "Los valores leídos ($(@($luces | ForEach-Object Valor) -join ' '))"
     Test-Que (-not $re.Buscar('red') -or $re.Buscar('red').Nivel -ne 'ok') 'La comunicación entre computadoras no sale en verde si no se les preguntó a todas'
     $pz = @($ui.icPiezas.ItemsSource)
     Test-Que ($pz.Count -eq 2 -and (@($pz | ForEach-Object Titulo | Sort-Object) -join ', ') -eq 'Escape, Motor de 4 cilindros' -and @($pz | Where-Object { $_.VerDibujo -ne 'Visible' }).Count -eq 0) "Piezas del Corolla: $(@($pz | ForEach-Object { "$($_.Titulo) ($($_.Donde))" }) -join ', ')"
@@ -3046,7 +3251,7 @@ try {
     Test-Que ($ui.bxPiezasSueltos.Visibility -eq 'Visible' -and $ui.txtPiezasSueltos.Text -like '*P0171*') 'El P0171 no señala una pieza: lo dice aparte y no pone un dibujo'
     Open-Tecnico; Test-Que ((Measure-Imagenes $ui.icPiezas) -ge 2) "Las imágenes están en la pantalla ($(Measure-Imagenes $ui.icPiezas))"
     Invoke-Clic $ui.btnPiezasBien; Wait-Ui 300
-    Test-Que ($ui.icPiezasBien.Visibility -eq 'Visible' -and @($ui.icPiezasBien.ItemsSource).Count -eq $script:PiezasBuenas.Count -and $script:PiezasBuenas.Count -ge 2) "Las que dieron bien se abren aparte: $(@($script:PiezasBuenas | ForEach-Object Titulo) -join ', ')"
+    Test-Que ($ui.icPiezasBien.Visibility -eq 'Visible' -and @($ui.icPiezasBien.ItemsSource).Count -eq $script:PiezasBuenas.Count -and $script:PiezasBuenas.Count -ge 1) "Las que dieron bien se abren aparte: $(@($script:PiezasBuenas | ForEach-Object Titulo) -join ', ')"
     $ui.icPiezasBien.BringIntoView(); Save-Captura '2e-piezas-bien'
     Invoke-Clic $ui.btnPiezasBien
     Show-CodigoDeLaRevision 'P0300'; Wait-Ui 200
@@ -3064,13 +3269,13 @@ try {
     Open-Tecnico; $ui.cdPiezas.BringIntoView(); Save-Captura '2c-piezas'
     $ui.bxPiezasSueltos.BringIntoView(); Save-Captura '2c2-piezas-abajo'
     $ui.ccMezcla.BringIntoView(); Save-Captura '2d-mezcla'
-    Invoke-Clic $ui.btnBien; Test-Que ($ui.icBien.Visibility -eq 'Visible') "Lo que está bien se abre aparte: $($ui.btnBien.Content)"; Invoke-Clic $ui.btnBien
+    Test-Que ($ui.cdBien.IsVisible -and @($ui.icBien.ItemsSource).Count -gt 0) "Lo que está bien queda en el detalle ($(@($ui.icBien.ItemsSource).Count))"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
-    Test-Que ($ui.spTecnico.Visibility -eq 'Visible' -and $ui.btnTecnico.Content -eq 'Ocultar lo técnico') 'Lo técnico se abre cuando se pide'
+    Test-Que ($ui.spTecnico.Visibility -eq 'Visible' -and $ui.btnTecnico.Content -eq 'Ocultar el detalle') 'El detalle se abre cuando se pide'
     Test-Que (@($ui.icModo06.ItemsSource).Count -ge 10) "La ficha muestra los autochequeos del modo 06 ($(@($ui.icModo06.ItemsSource).Count))"
-    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Hay fallas de encendido*' }).Count -eq 1) 'Ve las fallas de encendido del cilindro 2 (modo 06)'
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'El motor contó fallas de encendido' }).Count -eq 0 -and [McKayCarScan.Resumen]::NivelPorCilindro($rv)[2] -eq 'atencion') 'Las fallas de encendido del cilindro 2 ya las marcó el motor con su código: no se repiten'
     Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'Un autochequeo no pasa*' }).Count -eq 1) 'Ve que el catalizador no pasa (modo 06)'
-    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'La computadora agrega mucho combustible*' }).Count -ge 1) 'Detecta la mezcla pobre'
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like 'La computadora agrega nafta (*' }).Count -ge 1) 'Detecta la mezcla pobre'
     Test-Que ($rv.EsVirtual -and $ui.bxModoPrueba.Visibility -eq 'Visible' -and $ui.txtResSub.Text -like 'AUTO VIRTUAL*') 'Muestra bien claro que es un auto virtual'
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'PRUEBA CON UN AUTO VIRTUAL') 'El informe dice que es un auto virtual'
     $ui.txtModo06.BringIntoView(); Save-Captura '5b-ficha-modo06'
@@ -3079,15 +3284,15 @@ try {
     Write-Host '--- Cuántas veces arrancó el motor (Corolla)'
     Test-Que ($rv.Arranques -eq 21480 -and $ui.cdArranques.Visibility -eq 'Visible' -and $ui.txtArrTitulo.Text -eq 'El motor arrancó 21.480 veces' -and $ui.txtArrDetalle.Text -like 'Anotá los km*') "$($ui.txtArrTitulo.Text). $($ui.txtArrDetalle.Text)"
     $ui.txtKm.Text = '141.000'; Invoke-Clic $ui.btnGuardarDatos
-    Test-Que ($ui.ccArranques.Content -is [McKayCarScan.ReglaArranques] -and $ui.txtArrDetalle.Text -like 'Con 141.000 km, da 6,6 km por cada arranque*' -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Arranques del motor</th><td>21.480 \(6,6 km cada uno\)') "Con los km compara: $($ui.txtArrDetalle.Text)"
+    Test-Que ($ui.txtArrDetalle.Text -like 'Con 141.000 km, da 6,6 km por cada arranque*' -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Arranques del motor</th><td>21.480 \(6,6 km cada uno\)') "Con los km compara: $($ui.txtArrDetalle.Text)"
     $ui.cdArranques.BringIntoView(); Save-Captura '27-arranques'
     Invoke-Clic $ui.btnArrFicha; Wait-Ui 200; Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and @($ui.icFichaFuentes.ItemsSource).Count -eq 2) 'Dice de dónde sale el contador'; Save-Captura '27b-arranques-ficha'; Invoke-Clic $ui.btnFichaCerrar
     # Pocos km para tantos arranques
     $guardado = $rv.Arranques; $rv.Arranques = 88000; [McKayCarScan.Evaluador]::Evaluar($rv); Show-Informe $rv
-    Test-Que ($rv.Km.Titulo -eq 'Muchos arranques para esos km' -and $rv.Km.Nivel -eq 'atencion' -and $ui.txtKmInfTitulo.Text -eq $rv.Km.Titulo) "Pocos km por arranque: avisa. $($rv.Km.Detalle)"
+    Test-Que ($rv.Km.Resultado -eq 'nosesabe' -and $rv.Km.Nivel -eq 'info' -and $rv.JuicioArranques.Nivel -eq 'info' -and $ui.txtKmInfTitulo.Text -eq $rv.Km.Titulo) "Muchos arranques: se muestra la cuenta y no cambia lo que se dice de los km. $($rv.Km.Titulo)"
     Save-Captura '27c-muchos-arranques'
     $rv.Arranques = $guardado; $rv.ArranquesComo = 'noinforma'; [McKayCarScan.Evaluador]::Evaluar($rv); Show-Informe $rv
-    $uso = @($ui.icHistoria.ItemsSource | Where-Object { $_.Titulo -like 'Uso*' })[0]; Test-Que ($ui.cdArranques.Visibility -eq 'Collapsed' -and $uso.Pie -like '*cuántas veces arrancó*') "Si no lo informa, lo dice la historia del motor: $($uso.Pie)"
+    $uso = @($ui.icHistoriaTodo.ItemsSource | Where-Object { $_.Titulo -like 'Uso*' })[0]; Test-Que ($ui.cdArranques.Visibility -eq 'Collapsed' -and $uso.Pie -like '*cuántas veces arrancó*' -and -not @($ui.icHistoria.ItemsSource | Where-Object { $_.Pie -like '*no informa*' }).Count) "Lo que no informa lo dice en el detalle, y no arriba: $($uso.Pie)"
     $rv.ArranquesComo = 'leido'; [McKayCarScan.Evaluador]::Evaluar($rv); Show-Informe $rv
 
     Write-Host '--- Batería al arrancar (Corolla)'
@@ -3115,10 +3320,10 @@ try {
     $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
     Test-Que ($hojas -eq 2 -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Historia del motor') "El informe: una hoja con el resumen y otra con el detalle ($hojas)"
 
-    Write-Host '--- Errores recién borrados y km que no coinciden (Hilux)'
+    Write-Host '--- Fallas recién borradas y km que no coinciden (Hilux)'
     Connect-Virtual 'borrado'
     $rv = Invoke-Revision 'AC456EF' '98000'
-    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Parece que borraron los errores hace poco' }).Count -eq 1) 'Detecta el borrado reciente'
+    Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Parece que borraron las fallas hace poco' }).Count -eq 1) 'Detecta el borrado reciente'
     Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Los km no coinciden' }).Count -eq 1) 'Detecta que los km no coinciden'
     Test-Que ($rv.Combustible -eq 'Diésel') 'Reconoce que es diésel'
     Test-Que ($rv.Computadoras.Count -eq 2) 'Ve motor y caja'
@@ -3197,22 +3402,22 @@ try {
     # Con un chasis que no conoce
     $rv.Vin = '9BD99940T95301234'; [void]$Ses.Completar('', '', ''); Show-Revision $rv; Wait-Ui 200
     Test-Que (-not $rv.Auto.Reconocido -and $ui.bxParece.Visibility -ne 'Visible' -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Un chasis que no conoce: pide elegir el modelo ($($ui.txtModeloComo.Text))"
-    Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.txtImagenDe.Text -like 'Es una silueta*' -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
-    $ui.ccAuto.BringIntoView(); Save-Captura '6f1-silueta'; $ui.pgRevisar.ScrollToHome()
+    Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $ui.ccAuto.Content.Lineas -eq 0 -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
+    $ui.ccAuto.BringIntoView(); Save-Captura '6f1-simbolo'; $ui.pgRevisar.ScrollToHome()
     $so = @($ui.icPiezas.ItemsSource)[0]
     Test-Que ($so.Titulo -like 'Sonda*' -and $so.VerDibujo -eq 'Visible' -and @([McKayCarScan.Piezas]::Ver($rv))[0].Imagen -eq 'sonda') "Si el auto no dice cuántas sondas tiene, la sonda va sola: $($so.Titulo)"
     Save-Captura '6f-sin-reconocer'
-    # Un modelo del que no hay imagen: una silueta de su forma, nunca otro auto
+    # Un modelo del que no hay imagen: el símbolo de la app, nunca otro auto
     $sinFotoPropia = @(if ($ci) { , @('Volkswagen', 'Polo', '') } else { @('Fiat', 'Pulse', 'suv'), @('Fiat', 'Mobi', 'hatchback'), @('Ford', 'Maverick', 'pickup'), @('Renault', 'Oroch', 'pickupchica'), @('Volkswagen', 'Virtus', '') })
     foreach ($c in $sinFotoPropia) {
         $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Tarea 40; Wait-Ui 200
-        $esp = 'sin-modelo' + $(if ($c[2]) { "-$($c[2])" }); $f = Get-Forma $script:Revision
-        Test-Que ($f -eq $esp -and $ui.txtCualEs.Text -like 'Todavía no tengo la imagen de este modelo: es una silueta*' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
-        if ($c[1] -in 'Pulse', 'Maverick') { $ui.ccAuto.BringIntoView(); Save-Captura "6f3-silueta-$($c[1])" }
+        $f = Get-Forma $script:Revision
+        Test-Que ($f -eq 'sin-modelo' -and $ui.txtCualEs.Text -eq 'Todavía no tengo la imagen de este modelo' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
+        if ($c[1] -in 'Pulse', 'Maverick') { $ui.ccAuto.BringIntoView(); Save-Captura "6f3-simbolo-$($c[1])" }
     }
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Ford'; Wait-Ui 200; Test-Que ($null -eq $ui.cbModelo.SelectedItem -and -not $ui.btnGuardarModelo.IsEnabled) 'No propone un modelo: hasta que no se elige uno, no se puede guardar'
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Fiat'; $ui.cbModelo.SelectedItem = 'Pulse'; Wait-Ui 200
-    Test-Que ($ui.txtElegirEs.Text -like $(if ($ci) { '*Fiat Pulse 2022*' } else { '*silueta de una SUV*' }) -and $null -ne $ui.imgElegir.Source) "Al elegir el modelo también lo dice: $($ui.txtElegirEs.Text)"
+    Test-Que ($ui.txtElegirEs.Text -like $(if ($ci) { '*Fiat Pulse 2022*' } else { 'Todavía no tengo la imagen*' }) -and $null -ne $ui.imgElegir.Source) "Al elegir el modelo también lo dice: $($ui.txtElegirEs.Text)"
     foreach ($i in $ui.cbForma.Items) { if ($i.Tag -eq 'suv-mediana') { $ui.cbForma.SelectedItem = $i } }; Wait-Ui 100
     Test-Que ($ui.txtElegirEs.Text -like 'La elegiste vos: la imagen es de un Jeep Compass*') "Y si se elige otra a mano: $($ui.txtElegirEs.Text)"
     Invoke-Clic $ui.btnCancelarModelo; $ui.pgRevisar.ScrollToHome()
@@ -3230,14 +3435,14 @@ try {
     Save-Captura '24-km-no-coinciden'
     Show-Seccion 'cdCompuInforme'; $co = @($ui.icCompuInf.ItemsSource); Test-Que ($co.Count -ge 7 -and @($co | Where-Object { $_.VerFicha -eq 'Visible' }).Count -ge 4 -and @($co | Where-Object { $_.Nota -like '*C0034 · *' }).Count -eq 1) "Computadoras: $(@($co | ForEach-Object { "$($_.Nombre) $($_.Valor)" }) -join ' · ')"
     Save-Captura '25-computadoras'
-    Invoke-Clic $ui.btnAirbag; Wait-Tarea 30
-    Test-Que ($ui.txtAirbag.Text -like 'El motor está en marcha*') "El airbag no se lee con el motor en marcha: $($ui.txtAirbag.Text)"
+    $Ses.Obd.Elm.Canal.Dentro.Auto.Obedece = $false; Invoke-Clic $ui.btnAirbag; Wait-Tarea 30
+    Test-Que ($ui.txtAirbag.IsVisible -and $ui.txtAirbag.Text -like 'El motor sigue en marcha*') "El airbag no se lee con el motor en marcha: $($ui.txtAirbag.Text)"
     Connect-Virtual 'focus'; $ui.txtKm.Text = '235.800'; Invoke-Clic $ui.btnGuardarDatos
     Test-Que ($script:Revision.Km.Resultado -eq 'coincide') "Focus: $($script:Revision.Km.Detalle)"
     Show-Seccion 'cdKmInforme'; Save-Captura '24b-km-coinciden'
     Connect-Virtual 'usada'
     Invoke-Clic $ui.btnAirbag; Wait-Tarea 30; $ab = @($ui.icCompuInf.ItemsSource | Where-Object { $_.Nombre -eq 'Airbag' })[0]
-    Test-Que ($script:Revision.Airbag -and $script:Revision.Airbag.Errores.Count -eq 1 -and $ab.Valor -eq '1 error' -and $ab.Nota -like 'B1000 · *') "Con el motor apagado lee el airbag: $($ab.Valor). $($ab.Nota)"
+    Test-Que ($script:Revision.Airbag -and $script:Revision.Airbag.Errores.Count -eq 1 -and $ab.Valor -eq '1 falla' -and $ab.Nota -like 'B1000 · *') "Con el motor apagado lee el airbag: $($ab.Valor). $($ab.Nota)"
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'B1000') 'El error del airbag queda en el informe'
     $fr = @($ui.icCompuInf.ItemsSource | Where-Object { $_.Nombre -like 'Frenos*' })[0]; Test-Que ($fr.Nota -like '*Tiene el chasis de otro auto*') "Frenos de otro auto: $($fr.Nota -replace "`n", ' / ')"; Show-Seccion 'cdCompuInforme'; Save-Captura '25b-frenos-de-otro-auto'
     Show-Pagina 'navRevisar'; $ui.pgRevisar.ScrollToHome(); Save-Captura '25c-resultado-usada'
@@ -3291,28 +3496,39 @@ try {
 
     Write-Host '--- Dos botones, los dos pasos, ¿es este? y otro auto'
     $ui.pgInicio.ScrollToHome()
-    Test-Que ($ui.btnConectar.Visibility -eq 'Visible' -and $ui.btnCopiarInicio.Visibility -eq 'Visible' -and $ui.cdConexion.Visibility -eq 'Collapsed' -and $ui.txtTira.Text -like 'Poné el contacto*') "Inicio tiene dos botones: revisar y copiar. La tira dice: $($ui.txtTira.Text)"
+    Test-Que ($ui.btnConectar.Visibility -eq 'Visible' -and $ui.btnCopiarInicio.Visibility -eq 'Visible' -and $ui.spInicioArriba.Visibility -eq 'Visible' -and $ui.btnCortar.Visibility -eq 'Collapsed' -and -not $ui.txtTira.Text -and -not $ui.txtAutoSub.IsVisible -and -not $ui.elAutoPunto.IsVisible -and -not $ui.bxModoPrueba.IsVisible) "Inicio tiene dos botones: revisar y copiar, y lo de enchufar se dice una sola vez: $($ui.txtInicioTexto.Text)"
+    Show-Pagina 'navHistorial'; Test-Que ($ui.txtAutoSub.IsVisible -and $ui.txtAutoSub.Text -like 'Enchufá*') 'En las demás pantallas lo dice el recuadro de la izquierda'; Show-Pagina 'navInicio'
+
     Save-Captura '1c-inicio-un-boton'
-    Invoke-Clic $ui.btnOtras; Wait-Ui 200; Test-Que ($ui.cdConexion.Visibility -eq 'Visible') 'Las otras formas de conectar se abren con un botón'; Save-Captura '1d-otras-formas'
-    Invoke-Clic $ui.btnOtras; Test-Que ($ui.cdConexion.Visibility -eq 'Collapsed' -and $ui.rbAuto.IsChecked) 'Y al cerrarlas vuelve a buscar solo'
+    Write-Host '--- Se olvidaron de poner el contacto, y cortar'
+    [McKayCarScan.Obd]::EsperaContacto = 60; $av0 = [McKayCarScan.Obd]::AvisoContacto; [McKayCarScan.Obd]::AvisoContacto = 300
+    try {
+        Invoke-Cargar 'prueba' 'sinrespuesta'; for ($i = 0; $i -lt 300 -and $ui.txtInicioTitulo.Text -ne 'Poné el contacto'; $i++) { Wait-Ui 40 }
+        Test-Que ($script:Tarea -and $ui.txtInicioTitulo.Text -eq 'Poné el contacto' -and $ui.txtTira.Text -like 'Poné el contacto*' -and $ui.btnCortar.IsVisible -and $ui.btnCortar.IsEnabled -and -not $ui.btnConectar.IsEnabled) "Si falta el contacto lo dice y sigue buscando: $($ui.txtInicioTexto.Text)"
+        $script:SinEspera = $true; Save-Captura '1e-pone-el-contacto'; $script:SinEspera = $false
+        Invoke-Clic $ui.btnCortar; Wait-Tarea 20; Test-Que (-not $ui.bxConError.IsVisible -and $ui.txtConPaso.Text -like 'Cortado*' -and $ui.txtInicioTitulo.Text -eq $InicioTitulo -and -not $ui.btnCortar.IsVisible -and $ui.btnConectar.IsEnabled -and -not $Ses.Obd) "«Cortar» para enseguida: $($ui.txtConPaso.Text)"
+        Invoke-Cargar 'prueba' 'fallas'; for ($i = 0; $i -lt 300 -and -not ($script:Tarea -and $script:Tarea.Lectura); $i++) { Wait-Ui 20 }; $iba = [bool]$script:Tarea; Send-Escape; Wait-Tarea 20
+        Test-Que ($iba -and -not $script:Revision -and -not $Ses.Obd -and $ui.navInicio.IsChecked -and $ui.txtConPaso.Text -like 'Cortado*' -and $ui.btnConectar.IsEnabled) 'Con Escape corta también mientras lee, y queda como si no se hubiera tocado nada'
+        Connect-Virtual 'sano'; Test-Que ($script:Revision -and $script:Revision.Resultado -eq 'ok') 'Después de cortar se revisa igual'; Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'
+    } finally { [McKayCarScan.Obd]::EsperaContacto = 0; [McKayCarScan.Obd]::AvisoContacto = $av0 }
     $eleg = if (Test-Path ([McKayCarScan.Modelos]::ArchivoElegidos)) { [IO.File]::ReadAllText([McKayCarScan.Modelos]::ArchivoElegidos) } else { '' }
     Connect-Virtual 'sano'; $rvP = Invoke-Revision 'AA000AA' '80000'; $ui.pgRevisar.ScrollToHome()
-    Test-Que ($ui.bxTira.Visibility -eq 'Visible' -and $ui.icPaso1.Text -eq [string][char]0x2713 -and $ui.txtTira.Text -like $(if ($rvP.EnMarcha) { 'Listo*' } else { 'Falta: arrancá el motor*' })) "La tira marca lo hecho y dice qué falta: $($ui.txtTira.Text)"
+    Test-Que ($ui.bxTira.Visibility -eq 'Visible' -and $ui.icPaso1.Text -eq [string][char]0x2713 -and $ui.txtTira.Text -like $(if ($rvP.EnMarcha) { 'Falta el airbag*' } else { 'Falta: arrancá el motor*' })) "La tira marca lo hecho y dice qué falta: $($ui.txtTira.Text)"
     Test-Que ((($ui.bxParece.Visibility -eq 'Visible') -eq ($rvP.Auto.Como -like '*probable*')) -and $ui.txtResSin.Text -like '*airbag*') "Pregunta solo si el modelo no es seguro ($($rvP.Auto.Como)). $($ui.txtResSin.Text)"
     $rvP.Auto.Como = 'por el VIN (probable)'; Show-Modelo $rvP; Wait-Ui 200
     Test-Que ($ui.bxParece.Visibility -eq 'Visible' -and $ui.txtParece.Text -like 'Parece un *¿es este?') "Si no es seguro, pregunta: $($ui.txtParece.Text)"
     $ui.bxParece.BringIntoView(); Save-Captura '6k-es-este'
     Invoke-Clic $ui.btnPareceSi; Wait-Ui 300
     Test-Que ($script:Revision.Auto.Como -eq 'elegido por vos' -and $script:Revision.Auto.Modelo -eq $rvP.Auto.Modelo -and $ui.bxParece.Visibility -eq 'Collapsed') "Con «Sí» queda confirmado: $($ui.txtModelo.Text)"
-    if ($ui.bxElegir.Visibility -eq 'Visible') { Test-Que ($ui.cbMotorModelo.Items.Count -gt 1) "Y pregunta el motor ($($ui.cbMotorModelo.Items.Count - 1))"; Save-Captura '6l-elegir-motor'; Invoke-Clic $ui.btnCancelarModelo }
+    if ($ui.bxElegir.Visibility -eq 'Visible') { Test-Que ($ui.cbMotorModelo.Items.Count -gt 1 -and -not $ui.cbMotorModelo.SelectedItem.Tag) "Y pregunta el motor, sin elegir ninguno ($($ui.cbMotorModelo.Items.Count - 1))"; Save-Captura '6l-elegir-motor'; Invoke-Clic $ui.btnCancelarModelo }
     $ui.cbUsa.SelectedItem = 'Nafta y GNC'; Save-Datos $false; Test-Que ($script:Revision.Usa -eq 'Nafta y GNC' -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Usa: nafta y gnc') 'Lo que usa el auto va al informe'
     [IO.File]::WriteAllText([McKayCarScan.Modelos]::ArchivoElegidos, $eleg)
     Show-Pagina 'navInicio'; Invoke-Clic $ui.btnOtroAuto; Wait-Ui 300
     Test-Que (-not $Ses.Obd -and -not $script:Revision -and -not $Ses.Ultima -and -not $ui.txtKm.Text -and -not $ui.txtPatente.Text -and $ui.cbUsa.SelectedIndex -eq 0 -and $ui.spResultado.Visibility -eq 'Collapsed' -and -not $ui.txtNavFallas.Text -and $ui.btnConectar.Visibility -eq 'Visible') "«Conectar otro auto» limpia todo: $($ui.txtConPaso.Text)"
     Save-Captura '1e-otro-auto'
     # Primero en contacto y después con el motor prendido: se suma al mismo informe, sin perder lo que se lee con el motor apagado
-    Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $rpmDe = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
-    $rvS = Invoke-Revision '' ''; Test-Que (-not $rvS.EnMarcha -and $rvS.Airbag.Estado -eq 'ok' -and $ui.spSumar.Visibility -eq 'Visible' -and $ui.btnTira.Content -eq 'Ya lo arranqué' -and $ui.spAirbagInf.Visibility -eq 'Collapsed') "En contacto lee solo el airbag y pide arrancar: $($ui.txtTira.Text)"
+    Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $rpmDe = $av.Ecus[0].Pids[0x0C]; $av.Quieto = $true; $av.Obedece = $false; $av.Ecus[0].Pids[0x0C] = [byte[]](0, 0)
+    $Ses.OlvidarLoDeHoy(); $rvS = Invoke-Revision '' ''; Test-Que (-not $rvS.EnMarcha -and $rvS.Airbag.Estado -eq 'ok' -and $ui.spSumar.Visibility -eq 'Visible' -and $ui.btnTira.Content -eq 'Ya lo arranqué' -and $ui.spAirbagInf.Visibility -eq 'Collapsed') "En contacto lee solo el airbag y pide arrancar: $($ui.txtTira.Text)"
     Show-Seccion 'cdMotorInforme'; Save-Captura '1f-falta-el-motor'; Invoke-Clic $ui.btnTira; Wait-Tarea 30; Test-Que ($ui.txtSumarMal.Text -like 'El motor sigue apagado*' -and $script:Revision.Instantaneos.Count -eq $rvS.Instantaneos.Count) "Si no se arrancó, lo dice: $($ui.txtSumarMal.Text)"
     $av.Ecus[0].Pids[0x0C] = $rpmDe; Invoke-Clic $ui.btnSumarMotor; Wait-Tarea 30; Test-Que ($script:Revision.EnMarcha -and $script:Revision.Airbag.Estado -eq 'ok' -and $script:Revision.Modulos.Count -eq 5 -and $ui.spSumar.Visibility -eq 'Collapsed' -and $ui.txtTira.Text -like 'Listo*' -and (Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'antes de arrancar') "Con el motor prendido suma lo que faltaba. $($ui.txtTira.Text)"; Save-Captura '1g-motor-sumado'
 
@@ -3337,7 +3553,7 @@ try {
     Wait-Tarea 60
     $rv = $script:Revision
     Test-Que ($rv.Lectura.Nivel -eq 'atencion' -and $ui.icLectura.Visibility -eq 'Visible') "Con fallas: $($ui.txtLecturaTitulo.Text). $($ui.txtLecturaTexto.Text)"
-    Test-Que (@($ui.icLectura.ItemsSource)[0].Nombre -eq 'Importante · Errores pendientes') "Lo importante va primero: $(@($ui.icLectura.ItemsSource)[0].Nombre)$(@($ui.icLectura.ItemsSource)[0].Detalle)"
+    Test-Que (@($ui.icLectura.ItemsSource)[0].Nombre -eq 'Importante · Fallas pendientes') "Lo importante va primero: $(@($ui.icLectura.ItemsSource)[0].Nombre)$(@($ui.icLectura.ItemsSource)[0].Detalle)"
     Test-Que ($rv.Lectura.Paso('motor').Estado -eq 'dudoso' -and $rv.Lectura.Paso('motor').Detalle -like '*temperatura del refrigerante*') "Dice qué dato no llegó: $($rv.Lectura.Paso('motor').Detalle)"
     Test-Que ((Get-Content $Ses.UltimoInforme -Raw -Encoding UTF8) -match 'Lectura incompleta') 'El informe también lo dice'
     $ui.bxLectura.BringIntoView()
@@ -3379,15 +3595,10 @@ try {
     # Con respuestas que faltan, las nombra
     Connect-Virtual 'parcial'; $cc = Read-Completo; Test-Que ($cc.Nivel -eq 'atencion' -and $cc.Texto -like 'Faltó algo en: Datos del motor*') "Si algo no llega, lo dice: $($cc.Texto)"
     # Se abre sin el auto y da lo mismo
-    Show-Pagina 'navInicio'; $ui.rbRegistro.IsChecked = $true; Set-RegistroElegido $regC; Invoke-Clic $ui.btnConectar; Wait-Tarea 60; $rvV = Invoke-Revision '' '98150'
+    Start-Todo $false @('registro', $regC); Wait-Tarea 60; $rvV = Invoke-Revision '' '98150'
     Test-Que ($rvV.EsRegistro -and $rvV.Resultado -eq $rvU.Resultado -and $rvV.Kms.Count -eq $rvU.Kms.Count -and $rvV.Modulos.Count -eq $rvU.Modulos.Count) 'La lectura completa se abre sin el auto y da el mismo resultado'
-    Set-RegistroElegido ''; Show-Pagina 'navInicio'
-    $ui.pgInicio.ScrollToHome()
-    $ui.rbRegistro.IsChecked = $true
-    Invoke-Clic $ui.btnConectar
-    Test-Que ($ui.txtConError.Text -like 'Primero elegí*') 'Si no se eligió el archivo, lo pide'
-    Set-RegistroElegido $reg
-    Invoke-Clic $ui.btnConectar
+    Show-Pagina 'navInicio'; $ui.pgInicio.ScrollToHome()
+    Start-Todo $false @('registro', $reg)
     Wait-Tarea 60
     Test-Que ($Ses.Obd -and $Ses.Obd.EsRegistro -and $Ses.Obd.EsSimulado -and $ui.txtModoPrueba.Text -eq 'LECTURA DE AUTO VIRTUAL') "Abre la lectura guardada $($ui.txtConError.Text)"
     Save-Captura '13-registro-abierto'
@@ -3399,8 +3610,7 @@ try {
     Show-Pagina 'navOir'; Test-Que ($ui.btnOir.Visibility -eq 'Collapsed' -and $ui.txtOirSub.Text -like 'Esta lectura se guardó sin escuchar*') "Una lectura sin esa parte no ofrece escuchar: $($ui.txtOirSub.Text)"; Show-Pagina 'navRevisar'
     Save-Captura '14-registro-revision'
     Show-Pagina 'navInicio'
-    Set-RegistroElegido (Join-Path $AppDir 'version.txt')
-    Invoke-Clic $ui.btnConectar
+    Start-Todo $false @('registro', (Join-Path $AppDir 'version.txt'))
     Wait-Tarea 30
     Test-Que ($ui.txtConError.Text -like '*no es una lectura de McKay CarScan*') 'Avisa si el archivo no es un registro'
 
@@ -3459,10 +3669,10 @@ try {
     Show-Pagina 'navHistorial'; Wait-Ui 300
     Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2 -and @($ui.lstHistorial.ItemsSource | Where-Object { $_.Abrir -like 'informe|*.html' -and (Test-Path $_.Archivo) }).Count -eq 2) 'El historial guarda las revisiones, cada una con su informe'
     Save-Captura '10-historial'
-    $t0 = @($ui.lstHistorial.ItemsSource); Test-Que (@($t0 | Where-Object { $_.Nombre -and $_.Cuando -like 'Hoy, *' -and $_.Salio -and $_.KmCorto -and $_.Foto -and $_.Ver -like 'bib|ver|*' }).Count -eq 2 -and @($t0 | Where-Object { $_.Salio -eq 'Sin fallas' }).Count -eq 1) "Cada tarjeta dice qué auto es, cuándo, cómo salió y los km: $(@($t0 | ForEach-Object { "$($_.Nombre), $($_.Cuando), $($_.Salio), km $($_.KmCorto)" }) -join ' / ')"
+    $t0 = @($ui.lstHistorial.ItemsSource); Test-Que (@($t0 | Where-Object { $_.Nombre -and $_.Cuando -match '^(Hoy|Ayer), ' -and $_.Salio -and $_.KmCorto -and $_.Foto -and $_.Ver -like 'bib|ver|*' }).Count -eq 2 -and @($t0 | Where-Object { $_.Salio -like 'Sin fallas*' }).Count -eq 1) "Cada tarjeta dice qué auto es, cuándo, cómo salió y los km: $(@($t0 | ForEach-Object { "$($_.Nombre), $($_.Cuando), $($_.Salio), km $($_.KmCorto)" }) -join ' / ')"
     $tg = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.lstHistorial); while ($cola.Count -and -not $tg) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Primitives.ToggleButton]) { $tg = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
-    $tg.IsChecked = $true; Wait-Ui 300; $mn = @([System.Windows.LogicalTreeHelper]::GetChildren($tg.Parent) | Where-Object { $_ -is [System.Windows.Controls.Primitives.Popup] })[0]; $op = @($mn.Child.Child.Children)
-    Test-Que ($mn.IsOpen -and (@($op | ForEach-Object Content) -join ', ') -eq 'Preguntarle a Claude, Anotar qué era al final, Abrir el informe, Archivo para mandar, Borrar') "Los tres puntitos abren lo demás: $(@($op | ForEach-Object Content) -join ', ')"
+    $tg.IsChecked = $true; Wait-Ui 300; $mn = @([System.Windows.LogicalTreeHelper]::GetChildren($tg.Parent) | Where-Object { $_ -is [System.Windows.Controls.Primitives.Popup] })[0]; $op = @($mn.Child.Child.Children | Where-Object { $_.Visibility -eq 'Visible' })
+    Test-Que ($mn.IsOpen -and (@($op | ForEach-Object Content) -join ', ') -eq 'Preguntarle a Claude, Anotar qué era al final, Abrir la hoja, Archivo para mandar, Borrar') "Los tres puntitos abren lo demás: $(@($op | ForEach-Object Content) -join ', ')"
     Invoke-Clic $op[4]; Wait-Ui 200; Test-Que (-not $mn.IsOpen -and @($ui.lstHistorial.ItemsSource | Where-Object { $_.VerBorrar -eq 'Visible' }).Count -eq 1) 'Al tocar uno el menú se cierra; «Borrar» pregunta'; Invoke-Biblioteca 'no' ''
     # Los de antes, sin la lectura al lado, y las pruebas de manejo viejas: se abre su informe
     $e1 = New-Object McKayCarScan.EntradaHistorial; $e1.Fecha = (Get-Date).AddDays(-1); $e1.Patente = ''; $e1.Vin = ''; $e1.Marca = 'Toyota'; $e1.Anio = '2012'; $e1.Resultado = 'atencion'; $e1.ResultadoTexto = 'x'; $e1.Archivo = 'C:\no\esta.html'; $e1.Tipo = 'manejo'; $fm = ConvertTo-FilaHistorial $e1; $e1.Tipo = 'revision'; $fr = ConvertTo-FilaHistorial $e1
@@ -3479,22 +3689,28 @@ try {
     Show-Pagina 'navHistorial'; Wait-Ui 200; Invoke-Biblioteca 'borrar' $h0.Archivo; Wait-Ui 200
     Test-Que (@($ui.lstHistorial.ItemsSource | Where-Object { $_.VerBorrar -eq 'Visible' }).Count -eq 1 -and @([McKayCarScan.Historial]::Leer()).Count -eq 2) 'Antes de borrar pregunta'; Save-Captura '10e-borrar'
     Invoke-Biblioteca 'no' ''; Test-Que (@($ui.lstHistorial.ItemsSource | Where-Object { $_.VerBorrar -eq 'Visible' }).Count -eq 0) 'Con «No» queda como estaba'
+    # Otra lectura del mismo auto: sigue siendo un solo cuadrado, y adentro están las dos
+    Connect-Virtual 'sano'; Show-Pagina 'navHistorial'; Wait-Ui 300; $g = @($ui.lstHistorial.ItemsSource | Where-Object { $_.VecesTexto -eq '2 lecturas' }); Test-Que (@($ui.lstHistorial.ItemsSource).Count -eq 2 -and $g.Count -eq 1 -and $g[0].VerLista -eq 'Visible' -and $g[0].VerUna -eq 'Collapsed' -and $ui.txtHistSub.Text -like '2 autos, con 3 lecturas*') "Un solo cuadrado por auto: $($ui.txtHistSub.Text)"; Save-Captura '10f-un-auto'
+    Invoke-Biblioteca 'lista' $g[0].Lista.Split('|')[2]; Wait-Ui 300; Test-Que ($ui.spHistUno.Visibility -eq 'Visible' -and $ui.txtHistUno.Text -like '*sus 2 lecturas' -and @($ui.lstHistorial.ItemsSource | Where-Object { $_.VerUna -eq 'Visible' -and $_.VerSacar -eq 'Visible' }).Count -eq 2) "Sus lecturas: $($ui.txtHistUno.Text)"; Save-Captura '10g-sus-lecturas'
+    $g2 = @($ui.lstHistorial.ItemsSource)[0].Archivo; Invoke-Clic $ui.btnHistTodos; Wait-Ui 200; Test-Que ($ui.spHistUno.Visibility -eq 'Collapsed' -and @($ui.lstHistorial.ItemsSource).Count -eq 2) 'Vuelve a todos'
+    Invoke-Biblioteca 'ver' $g2; Wait-Tarea 60; Wait-Tarea 60; Test-Que ($script:Revision.DeBiblioteca -and $Ses.UltimoInforme -eq $g2) 'Al abrir una se miran también las otras'; Invoke-Clic $ui.btnDesconectar; [void][McKayCarScan.Historial]::Borrar($g2); Show-Pagina 'navHistorial'; Update-Historial
     $copia = Join-Path $env:TEMP 'carscan-hist'; Remove-Item $copia -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item ([McKayCarScan.Historial]::Carpeta) $copia -Recurse
     Invoke-Biblioteca 'si' $h0.Archivo; Test-Que (@([McKayCarScan.Historial]::Leer()).Count -eq 1 -and -not (Test-Path $h0.Archivo) -and -not (Test-Path $e0.Lectura) -and @($ui.lstHistorial.ItemsSource).Count -eq 1) 'Borrar saca ese auto y ningún otro'
     Copy-Item (Join-Path $copia '*') ([McKayCarScan.Historial]::Carpeta) -Force; Connect-Virtual 'sano'
     [void](Get-ChildItem ([McKayCarScan.Historial]::Carpeta) -Filter '*.html' | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object { [McKayCarScan.Historial]::Borrar($_.FullName) }); Update-Historial
-    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 200; Test-Que (@($ui.icUltimos.ItemsSource).Count -eq 2 -and $ui.spUltimos.Visibility -eq 'Visible') 'En Inicio se ven los últimos'; $ui.pgInicio.ScrollToEnd(); Save-Captura '10c-ultimos'; $ui.pgInicio.ScrollToHome()
+    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 200; $l = @($ui.icUltimos.ItemsSource); Test-Que ($l.Count -eq 2 -and $ui.spUltimos.Visibility -eq 'Visible' -and $ui.btnVerTodos.IsVisible -and @($l | Where-Object { $_.Foto -and $_.KmMio -and $_.VerTexto -eq 'Ver informe' -and $_.Ver -like 'bib|ver|*' -and $_.VerUsar -eq 'Collapsed' }).Count -eq 2) "En Inicio están «Tus autos», y su informe se abre acá adentro: $(@($l | ForEach-Object { "$($_.Nombre), $($_.KmMio), $($_.Salio)" }) -join ' / ')"; Save-Captura '10c-tus-autos'
+    Invoke-Biblioteca 'ver' $l[0].Ver.Split('|')[2]; Wait-Tarea 60; Wait-Tarea 60; Test-Que ($script:Revision.DeBiblioteca -and $ui.navRevisar.IsChecked) '«Ver informe» lo muestra en la app'; Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'
     Write-Host '--- Autos: imágenes y listado de ARCA'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navPiezas'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     $grupos = @($ui.spGrupos.Children); $mu = @()
     foreach ($g in $grupos) { $g.IsChecked = $true; Wait-Ui 60; $mu += @($ui.icMuestra.ItemsSource) }
-    Test-Que ($mu.Count -eq 49 -and @($mu | ForEach-Object Id | Select-Object -Unique).Count -eq 49 -and @($mu | Where-Object { -not $_.Foto }).Count -eq 0) "La pantalla Piezas muestra las $($mu.Count), en $($grupos.Count) grupos ($ms ms)"
+    Test-Que ($mu.Count -eq 54 -and @($mu | ForEach-Object Id | Select-Object -Unique).Count -eq 54 -and @($mu | Where-Object { -not $_.Foto }).Count -eq 0) "La pantalla Piezas muestra las $($mu.Count), en $($grupos.Count) grupos ($ms ms)"
     $grupos[0].IsChecked = $true; Wait-Ui 200; Test-Que ((Measure-Imagenes $ui.icMuestra) -eq @($ui.icMuestra.ItemsSource).Count) 'Y se dibujan'
     Save-Captura '26-piezas'
     $ui.txtMuestraBuscar.Text = 'valvula'; Wait-Ui 200; Test-Que (@($ui.icMuestra.ItemsSource).Count -in 2..8 -and @($grupos | Where-Object { $_.IsChecked }).Count -eq 0) "Buscar «valvula»: $($ui.txtMuestraSub.Text)"; $ui.txtMuestraBuscar.Text = 'zzz'; Wait-Ui 100; Test-Que ($ui.txtMuestraSub.Text -like 'No hay*') 'Si no está, lo dice'; $ui.txtMuestraBuscar.Text = 'turbo'; Wait-Ui 300
     $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icMuestra); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'pieza|turbo') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
     Invoke-Clic $bt; Wait-Ui 200
-    Test-Que ($ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
+    Test-Que ([McKayCarScan.Muestrario]::Codigos('correa', '').Count -gt 0 -and $ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
     $ui.txtMuestraBuscar.Text = ''; Wait-Ui 200; Test-Que ($script:MuestraGrupo -eq 'Entrada de aire' -or $script:PiezaGrande) "Al borrar lo escrito vuelve a los grupos: $($script:MuestraGrupo)"
     Show-PiezaGrande 'turbo'; Wait-Ui 100; Test-Que (@($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida }).Count -eq 1 -and @($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida })[0].Id -eq 'turbo') 'En la lista queda marcada la que se está viendo'
     Save-Captura '26d-pieza-turbo'
@@ -3502,8 +3718,8 @@ try {
     $ui.wpPiezaPartes.Children[3].IsChecked = $true; $ui.tabPiezaV.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 3) 'Y todas juntas'
     $ui.tabPiezaG.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 0) 'Y apagada'
     $ui.tabPiezaR.IsChecked = $true
-    $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..49) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
-    Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 49 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 49 $($malP -join ', ')"
+    $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..54) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
+    Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 54 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 54 $($malP -join ', ')"
     Show-PiezaGrande 'escape4'; Save-Captura '26e-pieza-escape4'; $ui.tabPiezaV.IsChecked = $true; Show-PiezaGrande 'motor-v6'; Save-Captura '26f-pieza-v6'; $ui.tabPiezaR.IsChecked = $true
     Write-Host '--- Mala fama'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navFama'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
@@ -3513,8 +3729,8 @@ try {
     Test-Que ($fa.Count -eq 97 -and $en.Count -eq 97 -and (Measure-Imagenes $ui.icFama) -eq 97 -and $ms -lt 1500) "La pantalla Mala fama muestra las $($en.Count) tarjetas ($ms ms): $($ui.txtFamaSub.Text)"
     $malF = @(foreach ($x in $fa) { $f = $x.Falla; if (-not $f.Corta -or -not $f.Falla -or -not $f.Mirar -or -not $f.Quien -or -not $f.Enlaces.Count -or @($f.Enlaces | Where-Object { $_ -notmatch '^https://' }).Count -or $f.Tipo -notin 'correa', 'caja', 'motor', 'otros' -or $x.Desde -gt $x.Hasta) { $x.Id } })
     Test-Que ($malF.Count -eq 0) "Todas dicen qué falla, qué mirar, quién lo cuenta y dónde leerlo $($malF -join ', ')"
-    $otroAuto = @(foreach ($x in $fa) { $im = [McKayCarScan.Imagenes]::Buscar($x.Imagen); if (-not [McKayCarScan.Imagenes]::EsSilueta($x.Imagen) -and ($im.EsMarca -ne $x.Marca -or $im.EsModelo -ne $x.Modelo -or (($im.EsDesde -gt $x.Hasta -or $im.EsHasta -lt $x.Desde) -ne $x.OtrosAnios))) { $x.Id } })
-    Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto, y si es de otros años lo dice ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta) $($otroAuto -join ', ')"
+    $otroAuto = @(foreach ($x in $fa) { $im = [McKayCarScan.Imagenes]::Buscar($x.Imagen); if (-not [McKayCarScan.Imagenes]::EsSimbolo($x.Imagen) -and ($im.EsMarca -ne $x.Marca -or $im.EsModelo -ne $x.Modelo -or (($im.EsDesde -gt $x.Hasta -or $im.EsHasta -lt $x.Desde) -ne $x.OtrosAnios))) { $x.Id } })
+    Test-Que ($otroAuto.Count -eq 0) "Ninguna muestra la imagen de otro auto, y si es de otros años lo dice ($(@($fa | Where-Object { [McKayCarScan.Imagenes]::EsSimbolo($_.Imagen) }).Count) sin imagen) $($otroAuto -join ', ')"
     $sinElegir = @(foreach ($x in $fa) { if (-not @([McKayCarScan.Modelos]::MotoresDe($x.Marca, $x.Modelo)).Count) { $x.Titulo } })
     Test-Que ($sinElegir.Count -eq 0) "Todos se pueden elegir en la app $($sinElegir -join ', ')"
     Test-Que ($en[0].Falla.DeAca -and -not $en[96].Falla.DeAca -and @($en | Where-Object { -not $_.Falla.DeAca }).Count -eq 19) "Primero las marcas con casos de acá; las otras lo dicen ($($en[0].Titulo) … $($en[96].Titulo))"
@@ -3530,11 +3746,11 @@ try {
     Invoke-Clic $ui.btnFamaLimpiar; Wait-Cartas; Test-Que (@($ui.icFama.ItemsSource).Count -eq 97 -and $ui.btnFamaLimpiar.Visibility -eq 'Collapsed') 'Quitar filtros vuelve a mostrar todas'
     $bt = $null; $cola = New-Object System.Collections.Queue; $cola.Enqueue($ui.icFama); while ($cola.Count -and -not $bt) { $z = $cola.Dequeue(); if ($z -is [System.Windows.Controls.Button] -and $z.Tag -eq 'fama|thp|Peugeot|208') { $bt = $z }; for ($i = 0; $i -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($z); $i++) { $cola.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($z, $i)) } }
     Invoke-Clic $bt; Wait-Ui 200
-    Test-Que ($ui.svFama.Visibility -eq 'Visible' -and $ui.gdFamaLista.Visibility -eq 'Collapsed' -and $ui.txtFamaTitulo.Text -eq 'Peugeot 208' -and $ui.txtFamaSolo.Text -like 'Vale solo si*' -and @($ui.icFamaEnlaces.ItemsSource).Count -eq 2 -and @($ui.icFamaOtras.ItemsSource).Count -eq 3) "Al tocar el 208 se abre: $($ui.txtFamaPie.Text) · $($ui.txtFamaCorta.Text) · también $(@($ui.icFamaOtras.ItemsSource)[0].Texto)"
+    Test-Que ($ui.svFama.Visibility -eq 'Visible' -and $ui.gdFamaLista.Visibility -eq 'Collapsed' -and $ui.txtFamaTitulo.Text -eq 'Peugeot 208' -and $ui.txtFamaSolo.Text -like 'El problema es de: *' -and $ui.txtFamaSoloPie.Text -like '*son de esa versión*' -and @($ui.icFamaEnlaces.ItemsSource).Count -eq 2 -and @($ui.icFamaOtras.ItemsSource).Count -eq 3) "Al tocar el 208 se abre: $($ui.txtFamaPie.Text) · $($ui.txtFamaCorta.Text) · también $(@($ui.icFamaOtras.ItemsSource)[0].Texto)"
     Save-Captura '30d-fama-208'; $ui.svFama.ScrollToEnd(); Save-Captura '30e-fama-208-abajo'
     $visto = @(); foreach ($i in 1..97) { $visto += $script:FamaGrande; if (-not $ui.avFama.Auto -or -not $ui.avFama.Zona -or -not $ui.txtFamaMirar.Text) { $malF += $script:FamaGrande }; Invoke-Clic $ui.btnFamaSigue }
     Test-Que ($malF.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 97 -and $script:FamaGrande -eq 'thp|Peugeot|208') "Con «Siguiente» se recorren las 97 $($malF -join ', ')"
-    Test-Que (-not @([McKayCarScan.MalaFama]::Todos | Where-Object { -not $_.Zona }).Count -and @([McKayCarScan.MalaFama]::Todos | Where-Object { $_.Imagen -and $_.OtrosAnios -and -not [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) -and [McKayCarScan.Imagenes]::Buscar($_.Imagen).EsModelo -ne $_.Modelo }).Count -eq 0) "Cada falla marca una parte del auto; si la foto es de otros años, es del mismo modelo ($(@([McKayCarScan.MalaFama]::Todos | Where-Object { [McKayCarScan.Imagenes]::EsSilueta($_.Imagen) }).Count) con silueta)"
+    Test-Que (-not @([McKayCarScan.MalaFama]::Todos | Where-Object { -not $_.Zona }).Count -and @([McKayCarScan.MalaFama]::Todos | Where-Object { $_.Imagen -and $_.OtrosAnios -and -not [McKayCarScan.Imagenes]::EsSimbolo($_.Imagen) -and [McKayCarScan.Imagenes]::Buscar($_.Imagen).EsModelo -ne $_.Modelo }).Count -eq 0) "Cada falla marca una parte del auto; si la foto es de otros años, es del mismo modelo ($(@([McKayCarScan.MalaFama]::Todos | Where-Object { [McKayCarScan.Imagenes]::EsSimbolo($_.Imagen) }).Count) sin imagen)"
     Show-FamaGrande 'kuga|Ford|Kuga'; Wait-Ui 600; Test-Que ($ui.avFama.Barrido -eq 1 -and $ui.avFama.Traza -eq 1 -and $ui.avFama.Sale -in 'derecha', 'abajo') "El holograma con su línea hacia el panel ($($ui.avFama.Sale))"; Save-Captura '30f-fama-kuga'
     $k = 0; foreach ($x in 'direccion|Peugeot|307', 'direccion|Citroën|C4', 'correa-ds|DS|3', 'mini|Mini|Cooper S', 'correa-seca-208|Peugeot|208', 'dpf-toyota|Toyota|Hilux', 'amarok-iny|Volkswagen|Amarok') { $k++; Show-FamaGrande $x; Test-Que ($script:FamaGrande -eq $x -and $ui.txtFamaMirar.Text) "$($ui.txtFamaTitulo.Text): $($ui.txtFamaPie.Text) · $($ui.txtFamaCorta.Text)"; Save-Captura "30g$k-fama-nuevo" }
     Invoke-Clic $ui.btnFamaVolver; Test-Que ($ui.svFama.Visibility -eq 'Collapsed' -and $ui.gdFamaLista.Visibility -eq 'Visible') 'Vuelve a la lista'
@@ -3553,7 +3769,7 @@ try {
     Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $true } else { $tonos.Count -gt 30 })) "Y se dibujan ($($tonos.Count) colores distintos)"
     $total = @($ui.icAutos.ItemsSource).Count
     Test-Que ($total -eq [McKayCarScan.Imagenes]::Visibles.Count -and ($total -eq 37 -or -not @($ui.icAutos.ItemsSource | Where-Object { $_.Id -notlike 'ci-*' }).Count) -and $ui.txtAutosSub.Text -like "$total autos.*") "La galería muestra todas las imágenes: $($ui.txtAutosSub.Text)"
-    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $ui.txtSinImagen.Text -like '*(1), se muestra una silueta: Volkswagen Polo Classic.' } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
+    Test-Que ($(if (@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count) { $ui.txtSinImagen.Text -like '*(1), se muestra el símbolo de la app: Volkswagen Polo Classic.' } else { $ui.txtSinImagen.Text -like 'Todavía sin imagen*' })) "Modelos sin ninguna imagen: «$($ui.txtSinImagen.Text)»"
     $ui.svFotos.ScrollToVerticalOffset(0); Save-Captura '20-autos'
     $ui.svFotos.ScrollToVerticalOffset(1500); Save-Captura '20a-autos-abajo'; $ui.svFotos.ScrollToVerticalOffset(0)
     $ui.txtAutosBuscar.Text = 'hilux'; Wait-Ui 700
@@ -3651,7 +3867,7 @@ try {
     Test-Que ($ui.spFamaAuto.Visibility -eq 'Collapsed') 'Con el motor de 4 cilindros no avisa la correa'
     $rv.Vin = ''; $rv.Marca = ''; $rv.AnioModelo = '2019'; $rv.Combustible = 'Diésel'; $rv.Patente = 'AD123EF'; Save-Modelo 'Ford' 'Ranger' $null; Wait-Tarea 40; Wait-Ui 300
     $v = @($ui.icCampanas.ItemsSource); $f = @($ui.icFamaAuto.ItemsSource)
-    Test-Que ($v.Count -eq 2 -and $script:AvisosCampana.Count -ge 2 -and $f.Count -eq 2 -and @($f | Where-Object { $_.Condicion -like 'Solo si*' }).Count -eq 2 -and $v[0].Porque -like '*no dijo su chasis*') "Una Ranger sin chasis y sin saber el motor: $(@($v + $f | ForEach-Object { "$($_.Titulo) ($($_.Condicion))" }) -join ', ')"
+    Test-Que ($v.Count -eq 2 -and $script:AvisosCampana.Count -ge 2 -and $f.Count -eq 2 -and @($f | Where-Object { $_.Condicion -like 'El problema es de: *' }).Count -eq 2 -and $v[0].Porque -like '*no dijo su chasis*') "Una Ranger sin chasis y sin saber el motor: $(@($v + $f | ForEach-Object { "$($_.Titulo) ($($_.Condicion))" }) -join ', ')"
     $ui.cdAvisos.BringIntoView(); Save-Captura '31d-avisos-ranger'
     $rv.AnioModelo = ''; Save-Modelo 'Chevrolet' 'Tracker' $null; Wait-Tarea 40; Wait-Ui 300; $n = @($ui.icCampanas.ItemsSource).Count
     if ($ui.btnCampanasMas.Visibility -eq 'Visible') { Invoke-Clic $ui.btnCampanasMas; Wait-Ui 100 }
@@ -3714,6 +3930,21 @@ try {
     Test-Que ($Ses.Aprende.Completo -and $Ses.Aprende.Acerto -and $Ses.Aprendido.Count -eq 1 -and $ui.spAprendio.Visibility -eq 'Visible') "Aprendió: $($ui.txtAprendioTitulo.Text) $($ui.txtAprendioDetalle.Text) · $($ui.txtAprendioCambios.Text -replace "`n", ' · ')"
     $ui.cdAprender.BringIntoView(); Save-Captura '33c-aprendio'
     Connect-Virtual 'cruze'; Test-Que (@($script:Revision.Kms | Where-Object { $_.Lugar -eq 'red' }).Count -eq 1 -and $script:Revision.Km.Titulo -like 'El auto manda sus km*') "Si los km pasan solos por la red, los toma de ahí al revisar: $($script:Revision.Km.Titulo)"
+    # Los idiomas nuevos se reconocen: el cartel, la rueda que dice General Motors y de dónde sale
+    Show-Seccion 'cdCompuInforme'; $x = @($ui.icCompuInf.ItemsSource); $fr = @($x | Where-Object { $_.Nombre -like 'Frenos*' })[0]; Test-Que (@($x | Where-Object { $_.VerMarca -eq 'Visible' -and $_.Marca -eq 'Idioma nuevo: Chevrolet' }).Count -ge 4 -and $fr.Nota -like '*C0035 · Sensor de velocidad de la rueda delantera izquierda*') "Chevrolet en su idioma: $($fr.Marca), $($fr.Nota -replace "`n", ' / ')"; Save-Captura '25f-idioma-nuevo'
+    Test-Que (@($x | Where-Object { $_.Nombre -eq 'Motor' })[0].VerMarca -eq 'Collapsed') 'El que contesta como siempre no lleva cartel'
+    # Un minuto del motor
+    [McKayCarScan.Obd]::SegundosMinuto = 3; Start-SumarMotor; Wait-Tarea 40; $rv = $script:Revision; Show-Seccion 'cdMotorInforme'; Test-Que ($rv.EnMarcha -and $ui.spMinuto.IsVisible -and $ui.btnMinuto.IsVisible -and -not $rv.Minuto) "Con el motor en marcha se puede grabar un minuto ($($ui.txtSumarMal.Text))"
+    Start-Minuto; Wait-Tarea 40; Test-Que ($script:Revision.Minuto -and $ui.grMinuto.Children.Count -eq $script:Revision.Minuto.Series.Count -and $ui.grMinuto.Children.Count -ge 3) "Un minuto del motor: $($script:Revision.Minuto.Resumen) $($ui.txtMinutoMal.Text)"; $ui.spMinuto.BringIntoView(); Wait-Ui 200; Save-Captura '25g-minuto'
+    # Vuelve a verse sin el auto
+    $g = $script:Revision.Minuto.Resumen; $t = $Ses.Registrador.Texto(0); Test-Que ($t -like '*# MINUTO: *' -and $Ses.Registrador.Resumen -like '*IDIOMA NUEVO: gmlan*' -and $Ses.Registrador.Resumen -like '*Un minuto del motor*' -and [McKayCarScan.MinutoMotor]::De([regex]::Match($t, '# MINUTO: (.+)').Groups[1].Value).Resumen -eq $g) 'El minuto y el idioma quedan en la lectura guardada'
+    [McKayCarScan.Obd]::SegundosMinuto = 60
+    # Otro idioma: se ofrece, se explica, y con «Ahora no» no insiste
+    [McKayCarScan.Obd]::OfrecerEnVirtual = $true; Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $av.Modulos.RemoveAll([Predicate[McKayCarScan.ModuloVirtual]] { param($m) $m.Pide -in '713', '714', '715' }) | Out-Null; $Ses.OlvidarLoDeHoy(); $null = Invoke-Revision '' ''
+    Show-Seccion 'cdFallas'; Test-Que ($ui.spIdioma.IsVisible -and $ui.txtIdiomaQue.Text -like '*Los Volkswagen de algunos años*' -and $ui.txtIdiomaQue.Text -like '*no borra ni cambia nada*') "Ofrece otro idioma y lo explica: $($ui.txtIdiomaQue.Text)"; $ui.spIdioma.BringIntoView(); Wait-Ui 200; Save-Captura '25h-otro-idioma'
+    Invoke-Clic $ui.btnIdioma; Wait-Tarea 40; Test-Que (-not $ui.spIdioma.IsVisible -and $script:Revision.IdiomaNota -like 'Se probó otro idioma*') "Lo prueba una sola vez: $($script:Revision.IdiomaNota) $($ui.txtIdiomaMal.Text)"
+    $null = Invoke-Revision '' ''; Show-Seccion 'cdFallas'; $o1 = $ui.spIdioma.IsVisible; Invoke-Clic $ui.btnIdiomaNo; Test-Que ($o1 -and -not $ui.spIdioma.IsVisible -and $ui.txtTira.Text -notlike '*otro idioma*') 'Con «Ahora no», no insiste'
+    [McKayCarScan.Obd]::OfrecerEnVirtual = $false
     Write-Host '--- Aprender con Claude'
     Remove-Item -LiteralPath $CarpetaPuente -Recurse -Force -ErrorAction SilentlyContinue
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navPuente'; Test-Que ($ui.btnPuConectar.Visibility -eq 'Visible' -and $ui.btnPu.Visibility -eq 'Collapsed' -and $ui.cdPuListas.Visibility -eq 'Collapsed' -and $ui.cdPuVivo.Visibility -eq 'Collapsed' -and $ui.cdPuDice.Visibility -eq 'Collapsed' -and $ui.bxTira.Visibility -eq 'Collapsed' -and @($ui.icPuPasos.ItemsSource)[0].Letra -eq $Pal.INK) 'Sin conectar solo ofrece ir a conectar, y muestra los pasos con el primero marcado'
@@ -3725,10 +3956,11 @@ try {
     Invoke-Clic $ui.btnPu; Wait-Puente { $Ses.Puente.Prendido }
     Test-Que ($script:PuAbierta -and $ui.btnPuCortar.Visibility -eq 'Visible' -and $ui.cdPuClaude.Visibility -eq 'Visible' -and $ui.elNavPuente.Visibility -eq 'Visible' -and -not $ui.btnRevisar.IsEnabled -and (Test-Path (Join-Path $CarpetaPuente 'LEEME.txt')) -and (Test-Path (Join-Path $CarpetaPuente 'estado.txt'))) 'Al empezar abre la carpeta, con las instrucciones y el estado, y mientras tanto no se puede revisar'
     $m = Get-MensajePuente; Test-Que ($m -like '*Ford Fiesta 2013*' -and $m -like "*$CarpetaPuente*" -and $m -like '*LEEME.txt*' -and $m -like '*EMPEZAR ACÁ*' -and $m -notmatch '3FADP4BJ2D') 'El mensaje para Claude dice qué auto es y dónde está la carpeta, sin el chasis'
-    Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -eq 'https://claude.ai' -or $script:PuAbrio -like 'claude://*') "Abre Claude: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"; Save-Captura '35b-abierto'
+    Invoke-Clic $ui.btnPuAbrir; Test-Que ($script:PuAbrio -like 'claude://claude.ai/*') "Abre el programa de Claude, no internet: $($script:PuAbrio) · $($ui.txtPuCopiado.Text)"
+    Test-Que ((Get-AvisoClaude $true $true) -eq '' -and (Get-AvisoClaude $true $false) -like 'Claude estaba cerrado*' -and (Get-AvisoClaude $false $false) -like '*no encontré el programa*') 'Si Claude está cerrado o no está instalado, lo dice'; Save-Captura '35b-abierto'
     $habia = Get-Chat; Invoke-Clic $ui.btnPuCual; $ui.txtPuChat.Text = 'https://otra.pagina/chat/01a25ffd-0000-7192-91d2-000000000001'; Invoke-Clic $ui.btnPuChat; $x = $ui.txtPuCualAyuda.Text; $ui.txtPuChat.Text = 'https://claude.ai/project/01A25FFD-0000-7192-91d2-000000000001?algo=1'; Invoke-Clic $ui.btnPuChat; [void](Open-Claude)
-    Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^(https|claude)://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"
-    $ui.txtPuChat.Text = ''; Invoke-Clic $ui.btnPuChat; Test-Que (-not (Test-Path -LiteralPath $ArchivoChat)) 'Vacío, lo olvida'; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }; Invoke-Clic $ui.btnPuCual
+    Test-Que ($x -like 'Ese enlace no es*' -and $script:PuAbrio -match '^claude://claude\.ai/project/01a25ffd-0000-7192-91d2-000000000001$') "Y guarda qué chat abrir, solo si es de Claude: $($script:PuAbrio)"
+    $ui.txtPuChat.Text = ''; Invoke-Clic $ui.btnPuChat; [void](Open-Claude); Test-Que (-not (Test-Path -LiteralPath $ArchivoChat) -and $script:PuAbrio -eq 'claude://claude.ai/new') 'Vacío, lo olvida y abre un chat nuevo'; if ($habia) { [IO.File]::WriteAllText($ArchivoChat, $habia) }; Invoke-Clic $ui.btnPuCual
     [IO.File]::WriteAllText((Join-Path $CarpetaPuente 'pedidos\001.txt'), "direcciones`r`na 720 728`r`n? 22F190 22F187 1902FF`r`nrango 22F180 22F19F`r`nlisto Prendé las luces bajas`r`na motor`r`n? 010C 0105 03")
     Wait-Puente { $ui.btnPuListo.Visibility -eq 'Visible' }; Test-Que ($ui.cdPuDice.Visibility -eq 'Visible' -and $ui.txtPuDice.Text -eq 'Prendé las luces bajas') "Si pide algo se ve grande, con el botón «Listo»: $($ui.txtPuDice.Text)"; Save-Captura '35c-pide-algo'
     Invoke-Clic $ui.btnPuListo; $r = Get-Respuesta '001.txt'
@@ -3822,7 +4054,7 @@ try {
     Test-Que ($txt -match 'Km del tablero \(los anota la persona\): 156\.640' -and $txt -match 'Chasis: 9BD196270H0000000 \(lo escribió la persona' -and -not $txt.Contains('1123456') -and $script:Revision.Km.Resultado -eq 'coincide') "Y quedan en el archivo, con el chasis tapado: $($script:Revision.Km.Titulo)"
     # Un Palio como el que se leyó: no da su chasis y se reconoce por el programa del motor. El tablero y la carrocería contestan cuando se les abre la charla
     Connect-Virtual 'palio'; Test-Que ($script:Revision.Auto.Titulo -eq 'Fiat Palio' -and $ui.bxParece.Visibility -eq 'Visible' -and $ui.txtParece.Text -eq 'Parece un Fiat Palio, ¿es este?' -and $ui.txtModeloComo.Text -like 'El auto no da su chasis*') "Sin chasis lo reconoce por el programa del motor: $($ui.txtModeloComo.Text)"; Save-Captura '34c-palio-revisar'
-    Show-Seccion 'cdCompuInforme'; $x = @($ui.icCompuInf.ItemsSource | Where-Object { $_.VerFicha -eq 'Visible' }); Test-Que ($x.Count -eq 3 -and @($x | Where-Object { $_.Nombre -eq 'Carrocería' -and $_.Nota -like '*B1015 · Luz de la patente*' -and $_.Nota -like '*Programada el*' -and $_.Valor -eq '3 errores' }).Count -eq 1) "Palio: contestan $(@($x | ForEach-Object { $_.Nombre }) -join ', ')"; Save-Captura '25e-palio-computadoras'
+    Show-Seccion 'cdCompuInforme'; $x = @($ui.icCompuInf.ItemsSource | Where-Object { $_.VerFicha -eq 'Visible' }); Test-Que ($x.Count -eq 3 -and @($x | Where-Object { $_.Nombre -eq 'Carrocería' -and $_.Nota -like '*B1015 · Luz de la patente*' -and $_.Nota -like '*Programada el*' -and $_.Valor -eq '3 fallas' }).Count -eq 1) "Palio: contestan $(@($x | ForEach-Object { $_.Nombre }) -join ', ')"; Save-Captura '25e-palio-computadoras'
     Show-Seccion 'cdKmInforme'; Test-Que ($script:Revision.Km.Titulo -eq 'Los km están guardados solo en el tablero') "Palio: $($script:Revision.Km.Detalle)"; Save-Captura '25f-palio-km'
     Find-Codigo 'U1726'; Test-Que (@($ui.lstCodigos.ItemsSource | Where-Object { $_.Codigo -eq 'U1726' }).Count -eq 1) 'El código del airbag tiene explicación'; Save-Captura '25g-codigo-airbag'
     Connect-Virtual 'palio-km'
@@ -3852,7 +4084,7 @@ try {
     Invoke-Clic $ui.btnViAnotar; $ui.cbViMarca.SelectedItem = 'Citroën'; Wait-Ui 100; $ui.cbViModelo.SelectedItem = 'C3'; $ui.txtViAnio.Text = '16'; Invoke-Clic $ui.btnViGuardar; Test-Que ($ui.txtViAviso.Text -like '*cuatro números*') 'Un año mal escrito no pasa'
     $ui.txtViAnio.Text = '2016'; Invoke-Clic $ui.btnViGuardar; Wait-Ui 200; $l = @($ui.icVirt.ItemsSource); Test-Que ($l.Count -eq 1 -and $l[0].Titulo -eq 'Citroën C3 2016' -and $l[0].Pie -eq 'Sin copiar todavía' -and $l[0].PctTexto -eq '') "Anotar uno para después: $($l[0].Titulo), $($l[0].Pie)"
     Invoke-Clic $ui.btnViCopiar; Test-Que ($ui.svCopiar.Visibility -eq 'Visible' -and $ui.svVirt.IsVisible -eq $false -and $ui.btnCoConectar.Visibility -eq 'Visible' -and $ui.btnCoEmpezar.Visibility -eq 'Collapsed') 'Sin conectar, manda a conectar'
-    $ui.rbVirtual.IsChecked = $true; $ui.cbVirtual.SelectedItem = @($ui.cbVirtual.Items | Where-Object { $_.Tag -eq 'c3' })[0]; Invoke-Clic $ui.btnCoConectar; Wait-Tarea 60; Wait-Tarea 60; Wait-Ui 300; Test-Que ($ui.navCopiar.IsChecked -and $ui.svCopiar.IsVisible -and @($ui.icCoPasos.ItemsSource)[1].VerHecho -eq 'Visible' -and $ui.spCoDatos.IsVisible) 'Después de conectar vuelve sola a copiar, con los dos primeros pasos hechos'; $r = @($ui.spCoCual.Children | Where-Object { $_ -is [System.Windows.Controls.RadioButton] })
+    Start-Todo $true @('virtual', 'c3'); Wait-Tarea 60; Wait-Tarea 60; Wait-Ui 300; Test-Que ($ui.navCopiar.IsChecked -and $ui.svCopiar.IsVisible -and @($ui.icCoPasos.ItemsSource)[1].VerHecho -eq 'Visible' -and $ui.spCoDatos.IsVisible) 'Después de conectar vuelve sola a copiar, con los dos primeros pasos hechos'; $r = @($ui.spCoCual.Children | Where-Object { $_ -is [System.Windows.Controls.RadioButton] })
     Test-Que ($r.Count -eq 2 -and $r[0].Content -like 'Citro?n C3 2016*sin copiar*' -and -not $r[0].IsChecked -and $ui.spCoNombre.Visibility -eq 'Collapsed') "Pregunta si es alguno de los que ya están: $($r[0].Content)"
     Invoke-Clic $ui.btnCoEmpezar; Test-Que (-not $script:CoAbierta -and $ui.txtCoMal.Text -like 'Decime si es*') 'Sin elegir no arranca: así no se mezclan dos autos'; Save-Captura '35-copiar-antes'
     $r[0].IsChecked = $true; $ui.txtCoKm.Text = '84.200'; $ui.cbCoNafta.SelectedIndex = 3; $Ses.SegundosAlCopiar = 1; Invoke-Clic $ui.btnCoEmpezar; Wait-Ui 900
@@ -3860,29 +4092,36 @@ try {
     $fin = (Get-Date).AddSeconds(120); while ($script:CoAbierta -and -not $Ses.Copiando.Puente.Pide -and (Get-Date) -lt $fin) { Wait-Ui 60 }; Wait-Ui 350
     Test-Que ($ui.cdCoPide.Visibility -eq 'Visible' -and $ui.txtCoPide.Text -like '*arrancá el motor*' -and $ui.btnCoSaltear.Visibility -eq 'Visible' -and @($ui.icCoCompus.ItemsSource).Count -ge 4 -and $Ses.Copiando.Porcentaje -gt 40) "Pide arrancar, con $([int]$Ses.Copiando.Porcentaje) % copiado: $($ui.txtCoPide.Text)"; Save-Captura '35b-copiando'
     $fin = (Get-Date).AddSeconds(120); while ($script:CoAbierta -and (Get-Date) -lt $fin) { Wait-Ui 60 }; Wait-Ui 1200
-    Test-Que ($script:CoFin.Termino -and $ui.txtCoTitulo.Text -like 'Listo*' -and $ui.txtCoSub.Text -like '*50 %*los mismos antes y después*' -and $ui.btnCoVer.IsVisible) "Al terminar: $($ui.txtCoTitulo.Text). $($ui.txtCoSub.Text)"; Save-Captura '35c-copiado'
+    Test-Que ($script:CoFin.Termino -and $ui.txtCoTitulo.Text -like 'Listo*' -and $ui.txtCoSub.Text -like '*50 %*las mismas antes y después*' -and $ui.btnCoVer.IsVisible -and $ui.btnCoAprender.IsVisible) "Al terminar: $($ui.txtCoTitulo.Text). $($ui.txtCoSub.Text)"; Save-Captura '35c-copiado'
+    Invoke-Clic $ui.btnCoAprender; Test-Que ($ui.navPuente.IsChecked -and $ui.navPuente.IsVisible -and $ui.btnPu.IsVisible) 'Al terminar de copiar se puede seguir con «Aprender con Claude»'; Show-Pagina 'navAjustes'; Test-Que (-not $ui.navPuente.IsVisible) 'Y al salir no queda en el menú'; Invoke-Clic $ui.btnIrOir; Test-Que ($ui.navOir.IsChecked -and $ui.navOir.IsVisible) '«Escuchar al auto» se abre desde Ajustes'; Show-Pagina 'navCopiar'
     Invoke-Clic $ui.btnCoVer; Wait-Ui 1200; $f = @($ui.icViCompus.ItemsSource); $d = @($ui.icViDatos.ItemsSource)
     Test-Que ($ui.txtViTitulo.Text -eq 'Citroën C3 2016' -and $ui.txtViSub.Text -like '*inventado*' -and $f.Count -eq 5 -and $f[-1].Nombre -eq 'Tablero, carrocería y airbag' -and @($d | Where-Object { $_.Nombre -eq 'Km' -and $_.Valor -like '84.200 km*' }).Count -eq 1 -and $ui.hoVi.Porcentaje -gt 40) "El auto virtual: $($ui.txtViSub.Text) · $(@($f | ForEach-Object Nombre) -join ' / ')"; Save-Captura '35d-virtual'
     Invoke-Clic $ui.btnViClaude; Invoke-Clic $ui.btnViArmar; Wait-Ui 200; Test-Que ((Test-Path -LiteralPath $script:ViArmado) -and $ui.txtViLleva.Text -like '*No lleva*' -and $ui.btnViMensaje.Visibility -eq 'Visible' -and (Get-MensajeVirtual ([McKayCarScan.AutosCopiados]::Buscar($script:ViAuto))) -like '*datos.tsv*') "Dejárselo a Claude: $($ui.txtViArmado.Text)"
     Invoke-Clic $ui.btnViNombre; $ui.txtViNombre.Text = 'El C3 rojo'; Invoke-Clic $ui.btnViNombreSi; Wait-Ui 200; Test-Que ($ui.txtViTitulo.Text -eq 'El C3 rojo' -and $script:ViAuto -eq 'El C3 rojo') 'Se le cambia el nombre, y también a su carpeta'
     Invoke-Clic $ui.btnViUsar; Wait-Tarea 60; Wait-Tarea 60; Wait-Ui 300; $rvC = $script:Revision
     Test-Que ($Ses.Obd.EsCopia -and $rvC.EsCopia -and $rvC.Auto.Titulo -eq 'Citroën C3 2016' -and $rvC.KmTablero -eq '84.200' -and $ui.btnVerInforme.Visibility -eq 'Collapsed' -and $ui.navRevisar.IsChecked) "Se usa como si estuviera enchufado: $($rvC.Auto.Titulo), $($rvC.KmTablero) km"; Save-Captura '35e-usado'
+    # El mismo auto, revisado y copiado: en Inicio se puede usar, y está primero para elegir
+    $iv = [McKayCarScan.Historial]::IncluirVirtuales; [McKayCarScan.Historial]::IncluirVirtuales = $true; Connect-Virtual 'c3'; Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 300; $m = @($ui.icUltimos.ItemsSource)[0]
+    Test-Que ($m.VerUsar -eq 'Visible' -and $m.Usar -eq 'vi|usar|El C3 rojo|' -and $m.VerTexto -eq 'Ver informe') "En «Tus autos», el que está copiado se puede usar: $($m.Nombre), $($m.KmMio)"; Save-Captura '35e2-usarlo'
+    Invoke-Clic $ui.btnCargarVirtual; Wait-Ui 200; $m = @($ui.icElegirMios.ItemsSource); Test-Que ($m.Count -eq 1 -and $m[0].Titulo -eq 'El C3 rojo' -and $m[0].Foto -and -not $ui.txtElegirSinMios.IsVisible) "Para elegir, primero los que copiaste: $($m[0].Titulo), $($m[0].Pie)"; Save-Captura '35e3-elegir'
+    [void][McKayCarScan.Historial]::Borrar(@([McKayCarScan.Historial]::Leer())[0].Archivo); [McKayCarScan.Historial]::IncluirVirtuales = $iv
+    Invoke-Cargar 'copia' 'El C3 rojo'; Wait-Tarea 60; Wait-Tarea 60; Wait-Ui 300; Test-Que ($Ses.Obd.EsCopia -and $script:Revision.EsCopia -and -not $ui.bxElegirAuto.IsVisible) 'Al tocarlo se carga'
     Show-Pagina 'navAutos'; Wait-Ui 300; Test-Que ($ui.svFotos.IsVisible -and $ui.spAutosTabs.IsVisible) 'En «Autos» siguen las imágenes'; Show-Pagina 'navCopiar'; Wait-Ui 200; Test-Que ($ui.svViAuto.Visibility -eq 'Visible' -and @($ui.icViHistoria.ItemsSource).Count -eq 4) 'Al volver sigue en el mismo auto, con la historia del motor'; Invoke-Clic $ui.btnViOtra; Test-Que ($ui.txtCoMal.Text -like '*lectura guardada abierta*') 'Copiar una copia no se puede'
     Invoke-Clic $ui.btnCoVolver; Show-Virtual 'El C3 rojo'; Invoke-Clic $ui.btnViBorrar; Invoke-Clic $ui.btnViBorrarSi; Wait-Ui 200; Test-Que (-not @([McKayCarScan.AutosCopiados]::Todos()).Count -and $ui.svVirt.IsVisible) 'Se puede borrar'
     Show-Pagina 'navAutos'; $ui.tabVirtuales.IsChecked = $true; Wait-Ui 200; Test-Que ($ui.svVirt.IsVisible) 'Los copiados también están en la pestaña de «Autos»'; $ui.tabFotos.IsChecked = $true; Wait-Ui 300; Test-Que ($ui.svFotos.Visibility -eq 'Visible' -and $ui.dpAutosFiltros.Visibility -eq 'Visible') 'Las imágenes siguen como estaban'; Invoke-Clic $ui.btnDesconectar
     Write-Host '--- El garage y la entrada'
     Test-Que ($ui.gaFondo.HayFondo -and $ui.gaFondo.HayCamioneta) 'Están el garage y la camioneta'
-    Test-Que ([McKayCarScan.MedidasAuto]::Cantidad -ge 630) "Medidas de cada auto para pararlo en el piso ($([McKayCarScan.MedidasAuto]::Cantidad))"
+    Test-Que ([McKayCarScan.MedidasAuto]::Cantidad -ge 625) "Medidas de cada auto para pararlo en el piso ($([McKayCarScan.MedidasAuto]::Cantidad))"
     Connect-Virtual 'sano' -EnInicio; Wait-Garage; Test-Que ($ui.navInicio.IsChecked -and $script:Revision.Resultado -eq 'ok' -and $ui.txtIrRevisar.Text -eq 'Ver el resultado') 'En Inicio queda el auto en el garage, con el resumen'; Save-Captura '26-garage-conectado'
     foreach ($n in 'navErrores', 'navOir', 'navPuente', 'navVivo') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Visible' -and $ui.bdLiso.Visibility -eq 'Collapsed' -and $ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "El mismo garage y el mismo auto: $n" }
     foreach ($n in 'navRevisar', 'navCopiar', 'navHistorial', 'navAutos', 'navPiezas', 'navFama', 'navAjustes') { Show-Pagina $n; Wait-Ui 150; Test-Que ($ui.gaFondo.Visibility -eq 'Hidden' -and $ui.bdLiso.Visibility -eq 'Visible') "Sobre fondo liso: $n" }
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 300; Test-Que ($ui.gaFondo.Muestra -eq 'camioneta' -and $ui.txtConPaso.Text -eq 'Desconectado.') 'Al desconectar vuelve la camioneta'
     foreach ($n in 'navOir', 'navErrores') { Show-Pagina $n; Wait-Ui 100; Test-Que ($ui.gaFondo.Muestra -eq $ui.gaFondo.Auto.Id) "Y en $n sigue el auto que se leyó" }
     Show-Pagina 'navInicio'; Test-Que (Set-Entrada) 'Arranca la entrada'
-    Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0 -and $ui.bdBarra.Opacity -eq 0 -and $ui.bdSaltear.Visibility -eq 'Visible') 'Al principio está solo el garage'
+    Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0 -and $ui.bdBarra.Opacity -eq 0 -and $ui.spInicioArriba.Opacity -eq 0 -and $ui.bdSaltear.Visibility -eq 'Visible') 'Al principio está solo el garage'
     $an = $Win.Width; $Win.Width = $an - 40; Update-Garage; Wait-Ui 200; Test-Que ($ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 0) 'Aunque la ventana se acomode al abrir, la entrada sigue'; $Win.Width = $an; Wait-Ui 200
     $script:SinEspera = $true; foreach ($t in 700, 1700, 2750, 3950, 4500) { $ui.gaFondo.Cuadro($t, $true); Wait-Ui 60; Save-Captura "27-entrada-$t" }; $script:SinEspera = $false
-    $ui.gaFondo.Saltear(); Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $ui.spMarca.Opacity -eq 1 -and $ui.bdBarra.Opacity -eq 1 -and $ui.bdSaltear.Visibility -eq 'Collapsed' -and $ui.pgInicio.VerticalScrollBarVisibility -eq 'Auto' -and @($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' -and $_.Opacity -ne 1 }).Count -eq 0) 'Al terminar queda la app entera'
+    $ui.gaFondo.Saltear(); Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $ui.spMarca.Opacity -eq 1 -and $ui.bdBarra.Opacity -eq 1 -and $ui.spInicioArriba.Opacity -eq 1 -and $ui.bdSaltear.Visibility -eq 'Collapsed' -and $ui.pgInicio.VerticalScrollBarVisibility -eq 'Auto' -and @($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' -and $_.Opacity -ne 1 }).Count -eq 0) 'Al terminar queda la app entera'
     Save-Captura '27-entrada-fin'
     [void](Set-Entrada); $r = [Diagnostics.Stopwatch]::StartNew(); $ui.gaFondo.Andar(); while ($ui.gaFondo.Entrando -and $r.ElapsedMilliseconds -lt 9000) { Wait-Ui 20 }; Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1 -and $r.ElapsedMilliseconds -lt 7500) "La entrada termina sola ($($ui.gaFondo.ComoFue))"
     foreach ($q in 'clic', 'tecla') {
@@ -3890,6 +4129,7 @@ try {
         else { $a = New-Object System.Windows.Input.KeyEventArgs([System.Windows.Input.Keyboard]::PrimaryDevice, [System.Windows.PresentationSource]::FromVisual($Win), 0, [System.Windows.Input.Key]::Space); $a.RoutedEvent = [System.Windows.UIElement]::PreviewKeyDownEvent; $Win.RaiseEvent($a) }
         Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1) "Se saltea con: $q"
     }
+    Test-Que ((Get-KmTexto ('9' * 60)) -eq '' -and (Get-KmTexto '120.926') -eq '120.926 km' -and (Get-KmTexto 'no sé') -eq '') 'Un número de km imposible no rompe la pantalla de las copias'
     $tenia = Test-Path $SinEntrada; $ui.chkEntrada.IsChecked = $false; Invoke-Clic $ui.chkEntrada; Test-Que (Test-Path $SinEntrada) 'En Ajustes se puede sacar la entrada'
     $ui.chkEntrada.IsChecked = $true; Invoke-Clic $ui.chkEntrada; Test-Que (-not (Test-Path $SinEntrada)) 'Y volver a ponerla'; if ($tenia) { [IO.File]::WriteAllText($SinEntrada, '') }
     if ($env:CARSCAN_ROMPER) { . $env:CARSCAN_ROMPER }

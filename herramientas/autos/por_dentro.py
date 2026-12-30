@@ -1,6 +1,6 @@
 # MCKAY CARSCAN - De la imagen de cada auto saca las dos que usa la app: la foto con luz de estudio y el auto «por dentro».
 # Copyright (c) 2026 PDC. GPL-3.0. Salen en app/datos/<carpeta>/: <id>.jpg (foto), <id>-m.png (recorte) y <id>-d.jpg (por dentro: blanco = luz).
-# Uso: python3 por_dentro.py propias|siluetas [id...]  o  python3 por_dentro.py ci <carpeta de Carimagery>... [id...]   (si un auto está en dos carpetas, vale la última)
+# Uso: python3 por_dentro.py propias [id...]  o  python3 por_dentro.py ci <carpeta de Carimagery>... [id...]   (si un auto está en dos carpetas, vale la última)
 # «ci» necesita sr.py (agranda la foto cuatro veces con Real-ESRGAN, realesr-general-x4v3): está en el proyecto, en McKay-CarScan-modelos-programa.txt. Decir dónde quedó con PYTHONPATH.
 import cv2,numpy as np,sys,os,glob,unicodedata
 H4='/home/claude/mckay-carscan/'; AP=os.environ.get('SALIDA',H4+'app/datos')+'/'; W,H,K=1280,720,2
@@ -98,16 +98,4 @@ def ci(solo):
         if i not in usadas or n in MALAS or (solo and i not in solo): continue
         im=cv2.imread(f,-1); rgb=im[...,:3].astype(np.float32); al=recorte(np.clip(cv2.resize(im[...,3].astype(np.float32)/255,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC),0,1)); a=cv2.resize(al,(im.shape[1],im.shape[0]),interpolation=cv2.INTER_AREA)
         v=relleno(rgb/255,a); b=(cuerpo(np.where(a>.5,1,0).astype(np.float32))>.5)[...,None]; v=np.where(b&(a[...,None]<.97),rgb/255,v); r=up(v*255); c,al=encuadrar(r,al,4,235); guardar('autos-ci',i,c,al)
-def siluetas(solo):
-    sys.path.insert(0,H4+'herramientas/siluetas'); import siluetas as S
-    g=lambda z: np.clip(cv2.resize(z,(W*K,H*K),interpolation=cv2.INTER_CUBIC),0,1)
-    for n,q in S.FORMAS.items():
-        (cx,cy,ra,rb),(dx,dy,rc,rd)=q['ruedas']; X0,Y0=q['cuerpo'][0][1][0]; X1,Y1=q['cuerpo'][-1][1][-1]
-        abajo=[('r',[(X1,Y1),(dx+2,dy+rd-2),(dx-rc*.7,dy+rd*.72),(dx-rc*1.05,dy+rd*.45)]),('r',[(cx+ra*1.05,cy+rb*.42),(cx+ra*.5,cy+rb*.7),(cx-ra*.5,cy+rb*.75),(cx-ra,cy+rb*.58)]),('c',[(cx-ra-4,cy+rb*.5),(cx-ra-50,cy+rb*.5-4),((X0+cx-ra)/2-20,cy+rb*.32),(X0+14,Y0+16),(X0,Y0)])]
-        cu=g(S.llena(q['cuerpo']+abajo)); R=[(g(S.rueda(*r)),g(S.rueda(r[0],r[1],r[2]*.70,r[3]*.70)),g(S.rueda(r[0],r[1],r[2]*.20,r[3]*.20)),g(S.rueda(r[0],r[1],r[2]*1.17,r[3]*1.17))) for r in q['ruedas']]
-        y=np.linspace(0,1,H*K)[:,None]; c=np.ones((H*K,W*K),np.float32)*(.52-.30*np.clip((y-.12)/.6,0,1)); a=cu.copy()
-        for v in q['vidrios']: m=g(S.llena([v])); c=c*(1-m)+.15*m
-        for ar,ll,ce,pa in R:
-            c=c*(1-pa)+.10*pa; a=np.maximum(a,ar); c=c*(1-ar)+.16*ar; c=c*(1-ll)+.34*ll; c=c*(1-ce)+.12*ce
-        guardar('autos',n,np.dstack([c*1.04,c,c*.94]).astype(np.float32),a.astype(np.float32),.62)
-if __name__=='__main__': {'siluetas':siluetas,'propias':propias,'ci':ci}[sys.argv[1]](set(sys.argv[2:]))
+if __name__=='__main__': {'propias':propias,'ci':ci}[sys.argv[1]](set(sys.argv[2:]))

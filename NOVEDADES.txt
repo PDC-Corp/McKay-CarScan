@@ -1,3 +1,83 @@
+0.33.0
+- Si una computadora no contesta de la forma de siempre, la app prueba el idioma de esa marca, en un orden fijo para cada una. Lo leído así lleva el cartel «Idioma nuevo», y está a probar.
+- Chevrolet: ahora lee también los frenos, la dirección, el tablero, la carrocería y, con el botón, el airbag. Va solo, sin pedirle nada al auto.
+- Renault y Nissan: a las que no contestan les pregunta como a los más viejos.
+- Renault, Nissan y Volkswagen de algunos años necesitan que se les abra una charla. Eso no pasa nunca solo: aparece «Probar otro idioma», con la explicación, y lo decidís vos. Con el motor apagado. Al airbag no se le abre.
+- Después de probar, mira si el motor guardó alguna falla nueva y te lo dice.
+- Si una computadora está pero no se la entiende, dice «Está, pero habla otro idioma».
+- Las fallas de los frenos de un Chevrolet dicen la rueda según General Motors. Con la lista general se nombraba otra.
+- «Un minuto del motor»: quieto y regulando, graba las vueltas, la temperatura, la carga y la mezcla, y queda dibujado en el informe. Muestra lo que hizo, sin decir si está bien o mal.
+
+0.32.1
+- Al abrir la app, «Adaptador» y «?» aparecen junto con lo demás, cuando la camioneta ya paró. Antes estaban desde el principio.
+
+0.32.0
+- «Fallas» dice en qué computadora están, y «Frenos» habla solo de los frenos: si no se leyeron, lo dice. Antes una falla de la carrocería aparecía como «Motor y otras».
+- «Usarlo» ya no abre la copia de otro auto del mismo modelo: solo la de ese auto. Con la duda, pregunta. También está en Historial, con «Ver informe».
+- Si la única pista de un borrado son pruebas sin terminar, lo avisa arriba, junto a los km, y «Sin fallas» no va en verde.
+- Cuando falta leer el airbag lo dice arriba, con el botón, en vez de «Listo».
+- Si está la llave afuera, pide el contacto. Antes decía que el motor seguía en marcha o que el adaptador estaba trabado.
+- Los autos virtuales se apagan y se prenden solos cuando hace falta.
+- Lo que se dicen las computadoras entre ellas ahora llega al informe (Peugeot y Citroën): pastillas, líquido de frenos, ABS, aceite, dirección, luces quemadas y modo de emergencia. Solo si el auto avisa, y marcado «a probar».
+- La sonda de adelante y el catalizador se ven al lado del límite que trae el propio auto, sin opinar.
+- Una línea con toda la vida del auto y la marca de dónde se borraron las fallas, si el auto guarda ese dato. Si no, lo dice.
+- Cuándo le cargaron el programa al motor por última vez (208, C3, Palio y parecidos).
+- El informe tiene otro orden: fallas, kilómetros e historia, el motor y el modelo. Lo demás, y lo que ese auto no informa, está en «Ver el detalle».
+- Nada se repite, y siempre se llaman «fallas». «Código» es solo la letra con los números.
+- Si la marca llamó a revisar ese modelo, un renglón lo dice arriba de todo.
+- Guardar el PDF, abrir la hoja y copiar quedan siempre a la derecha.
+- Inicio dice una sola vez que hay que enchufar el adaptador, y el cartel de auto virtual se va al desconectar.
+- «¿Qué auto cargamos?»: al pasar el mouse por un auto, dice qué fallas tiene. Se arregló el cuadrado que se veía cortado.
+- El menú tiene un riel con una luz que se desliza hasta la pantalla elegida. Botones y líneas con otra terminación.
+- Calentadores de las sondas: aclara que no sabemos bien qué mide esa prueba. En el 208 el número cambió solo.
+
+0.31.0
+- Inicio nuevo. Abajo están «Tus autos», con su foto, los km y cómo salió. «Ver informe» lo abre acá adentro, ya no en internet, y «Usarlo» carga la copia de ese auto.
+- «Adaptador», arriba a la derecha: buscarlo solo, elegir el puerto o por WiFi. Al lado, un «?» con la ayuda.
+- «Cargar un auto virtual»: se elige tocando la foto. Primero los que copiaste, después los de prueba.
+- Si te olvidaste de poner el contacto, te lo dice a los pocos segundos y sigue buscando: cuando lo ponés, sigue sola.
+- La búsqueda y la lectura se pueden cortar, con el botón «Cortar» o con la tecla Escape. No queda nada a medias.
+- Luces: si el auto avisa que falla una, aparece una tarjeta con el dibujo de esa luz y qué lado es. Si no avisa nada, no se muestra. Los cuatro dibujos nuevos también están en «Piezas».
+- «Carrocería» muestra la pieza de la que habla la falla. Antes salía siempre una puerta.
+- Cuando no está la imagen de un modelo se ve el símbolo de la app, en vez de la silueta gris.
+- El Peugeot 208 de 2013 a 2019 ahora es gris.
+- El menú es más corto. «Aprender con Claude» está al terminar de copiar un auto, y «Escuchar al auto» quedó en Ajustes.
+- Los avisos de error de Inicio ahora se leen bien.
+
+0.30.0
+- Colores: verde y rojo salen solo de lo que dijo el auto. Lo que se midió y no tiene con qué compararse va en blanco: el número, sin opinar.
+- Si borraron las fallas hace poco, «Sin fallas» ya no va en verde: dice cuántos km hace.
+- Kilómetros: el número va grande, y abajo cuánta diferencia hay. «Coinciden» solo si es hasta 100 km. Si se parecen pero no son iguales, lo dice. Los km de hace tiempo no confirman los de hoy.
+- Los arranques y las horas de motor se muestran, y ya no cambian lo que se dice de los km.
+- Batería, carga del alternador y mezcla: cada rango dice de quién es (Bosch, VARTA, Hella, General Motors). Se sacó el «estándar de taller».
+- Temperatura del motor, marcha lenta, aceite y presión del múltiple: el número solo. No encontramos un límite que valga para todos los motores.
+- Borrado reciente: usa la regla de la inspección de California (15 calentadas o 322 km).
+- Fallas de encendido: se muestra cuántas contó el motor. En amarillo solo si él las marcó.
+- Códigos de falla: «Qué puede ser» en vez de «Causas más comunes», y avisa que es una guía para cualquier auto. Se sacó «Arreglo: fácil».
+- Mala fama: el plazo de la correa sale solo si es de ese modelo, con la fuente. Donde no lo encontramos, lo dice. La correa ahora tiene su dibujo: antes se veía una cadena.
+- Datos del auto: abajo de cada uno dice de dónde sale. Los motores sin confirmar lo avisan.
+- «Km andados con la luz prendida»: son los de la última vez que se prendió, no los de siempre.
+- Claude, en la charla, tampoco puede decir que un número es «normal» sin contar de dónde sale.
+
+0.29.0
+- La app ya no da por bueno lo que no sabe. «Leído» sale solo si la computadora contestó. Con el motor apagado dice «Sin fallas guardadas» y que falta medir con el motor prendido. El verde queda para lo que dijo el auto.
+- Peugeot y Citroën: lee también la lista de fallas propia del motor. En un C3 la lista común estaba vacía y en esta había una guardada.
+- Busca el chasis sola: si el motor no lo da, lo escucha en lo que se pasan las computadoras o se lo pregunta de otra forma. Dice de dónde salió, y avisa si no es el que anotaste.
+- El motor ya no viene elegido: arranca en «No sé cuál motor tiene». Si lo dice el auto, vale eso y te avisa.
+- Una sola visita alcanza: «Copiar el auto» también completa el informe con el motor prendido. Si empezaste con el motor en marcha, te pide apagarlo para leer lo que falta.
+- Si revisás de nuevo el mismo auto, no se pierde lo que ya se había leído, y dice a qué hora fue.
+- Lo que mide Claude con el motor en marcha entra en el resultado.
+- Muestra más cosas que el auto ya decía: cuántas veces arrancó (en algunos Peugeot), si la caja es manual, los calentadores de las sondas fuera de su límite y desde cuándo tiene corriente sin cortes (a probar).
+- La carga del alternador se mide varias veces antes de decir que es poca.
+- Historial: cuadros más chicos y uno solo por auto, con todas sus lecturas adentro. Al abrir una se suma lo que leyeron las otras. Con la duda, te pregunta si son el mismo.
+- «Mala fama» dice de cuál es el problema: «El problema es de: 1.4 turbo».
+- «Copiar el auto»: las copias más simples; los números crudos quedan en «Ver lo técnico».
+- Si el auto no contesta, dice qué hacer en vez de un código.
+
+0.28.1
+- «Preguntarle a Claude» y «Aprender con Claude» abren siempre el programa de Claude, nunca internet. Sin un chat elegido, abren uno nuevo.
+- Si Claude estaba cerrado, o no está en la computadora, la app lo dice.
+
 0.28.0
 - Nuevo, la «Memoria»: todo lo que se hace con cada auto queda guardado solo en Documentos, McKay CarScan, Memoria. Una carpeta por auto y adentro una por cada vez, con la lectura, el informe, la charla con Claude y lo que se le preguntó al auto.
 - Un índice que se abre con Excel: un renglón por vez, con los km, las fallas y qué era al final.

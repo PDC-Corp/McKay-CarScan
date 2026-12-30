@@ -466,6 +466,7 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Instrucciones para Claude:** `app/datos/charla-leeme.txt` más las órdenes de `puente-leeme.txt`. En la carpeta quedan juntas como `LEEME.txt`.
   - **Una sola a la vez:** «Aprender con Claude» cierra la charla antes de empezar.
   - **Pruebas:** `PruebaPuente.Charla` (turnos, cortes, datos en vivo, desconectar en el medio), la sección «Preguntarle a Claude» de la ventana, y en `ci/Romper.ps1` un Claude que pregunta sin parar mientras se toca cualquier cosa.
+- **0.28.1 — Claude siempre en su programa (rama `claude-programa-0.29`, sale de `main`):** `Open-Claude` usa solo `claude://`, nunca `https://`. Sin chat guardado, `claude://claude.ai/new`. `Test-ClaudeInstalado` y `Test-ClaudeAbierto` deciden el aviso (`$script:ClaudeDice`): cerrado, o no está en la computadora.
 - **0.28.0 — La «Memoria» (rama `memoria-0.28`, sale de `claude-0.27`):**
   - **Pedido del dueño (27/12):** que quede guardado todo lo que se hace con la app, para mejorarla con cada auto. Pidió también mergearla al terminar.
   - **`app/core/Memoria.cs`:** `Documentos\McKay CarScan\Memoria\<auto>\<fecha>` con `vez.txt`, `informe.txt`, `lectura.txt`, `charla ….txt` y `preguntas al auto\`. `indice.csv` se arma de nuevo con lo que hay en las carpetas: no guarda nada propio.
@@ -474,4 +475,51 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Los autos de prueba no se guardan** (`Memoria.IncluirVirtuales` es solo para las pruebas).
   - **Para revisarla:** `app/datos/memoria-leeme.txt`, que queda en la carpeta como `LEEME.txt`. Empezar por las que dicen «al final» y por las marcadas «no era eso». **Los datos de la Memoria no se suben a GitHub.**
   - **Pruebas:** `PruebaPuente.EnMemoria` y la sección «La Memoria» de la ventana.
+- **0.29.0 — Lo que el auto dijo, y nada más (rama `lista-0.29`, sale de `claude-programa-0.29`):**
+  - **Pedido del dueño (28 y 29/12):** «no quiero suposiciones». Cada auto se lee **una sola vez**: todo se pregunta en esa visita, y nada queda para «la próxima». Salió de comparar lo que contestaron un C3, un 208 y un Palio con lo que la app había dicho.
+  - **Regla: sin dato no hay verde.** `Revision.Completo` dice si se midió con el motor en marcha y se leyó todo lo que la app sabe leer. Si no, el resultado bueno va en gris (`Get-NivelResultado`) y el texto dice qué falta. `Repaso.Leyendo` pone «Leído» solo si hubo dato (`CalidadLectura.PonerParte` para frenos y tablero).
+  - **La lista propia del motor** (`LectorModulos.LeerMotorPropio`, `CodigoLeido.DeLaMarca`): en Peugeot y Citroën, `17FF00` al `6A8` después del saludo, con el motor apagado. Hay motores que dicen «no» a todo hasta que se los saluda (C3 1.6): un «no» antes del saludo no cuenta. En los Fiat de línea vieja, `1800FF00` después de abrir la charla. Va siempre como «para atender»: no se sabe si está pasando.
+  - **`app/datos/psa-piezas.tsv`** (`PiezasPsa.cs`, la arma `herramientas/computadoras/armar_piezas_psa.py`): del número de pieza sale de qué modelos es, si es el 1.6 EC5 y dónde cuenta los arranques. Varios modelos llevan las mismas piezas: sola no alcanza para elegir uno.
+  - **El chasis** (`Obd.BuscarChasis`): motor, lo que se pasan las computadoras (`4D2`, `492`, `4B2`, solo escuchando), el motor de otra forma y las demás. `VinDe` dice de dónde salió; el que escribió la persona no se pisa (`VinOtro`).
+  - **La red manda sobre el modelo:** el `552` de 5 bytes es de la primera generación y el de 8, de la segunda (`RedPsa.Generacion`). `RelojPsa`: desde cuándo cuenta la carrocería. Falta comprobarlo con un auto donde se sepa el día.
+  - **Una sola visita:** `Obd.LeerApagado` (se empezó en marcha), `Sesion.CompletarInforme` (al copiar) y `Juntar.cs`: `Conservar` (dos conexiones del mismo auto) y `DeLaCharla` (lo que midió Claude, con las reglas de siempre: 70 °C, regulando y varias medidas).
+  - **Historial por auto** (`HistorialPorAuto`): se juntan solos por el chasis, la patente, o el programa del motor el mismo día. Lo demás se pregunta y queda en `mismo-auto.tsv`, al lado del Historial. No se borra ninguna lectura.
+  - **El C3 de prueba** ahora contesta como el de verdad. **`ci/PruebaVisita.cs`** prueba todo lo de arriba y busca frases que no tienen que volver.
+- **0.30.0 — De dónde sale cada color y cada número (rama `lista-0.30`, sale de `lista-0.29`):**
+  - **Pedido del dueño (29/12):** nada de «estándar de taller»; si se usa un límite, que tenga fuente, y un plazo solo si es de ese modelo.
+  - **Regla:** verde o rojo solo si lo dijo el auto; con fuente, amarillo como mucho; sin fuente, el número solo. Nivel nuevo **`dato`**: se midió y la app no opina (blanco, punto lleno). Pesa cero en todos lados.
+  - **`Limites` (`Vivo.cs`):** carga 13,7 a 15 V (Hella), batería 12,4 V (VARTA), 9,6 V arrancando (Bosch), mezcla ±10 % (GM, 22-NA-056), 15 calentadas y 322 km (California), 400 minutos (CARB). `AguaCuidado` (118 °C) **no tiene fuente**: es un aviso de cuidado. Cada una está en `fuentes.tsv` y se ve con «¿De dónde sale?».
+  - **`Evaluador.NivelDe`:** una falla es roja si es permanente o si está guardada con la luz prendida. Antes lo decidía una lista de palabras del título.
+  - **`Revision.BorradoHace`:** con las fallas recién borradas, ni «Sin fallas» ni la luz apagada van en verde.
+  - **Km:** `Justo` (100 km) para «coincide»; hasta el margen de antes, `parecidos`. Los km de otro momento (`EsDeAntes`: una falla guardada, la última limpieza de los frenos) no confirman: van en blanco. Los arranques y las horas no tocan el resultado.
+  - **Modo 06:** el límite es el del propio motor. Las fallas de encendido se muestran, y van en amarillo solo si hay un código P0300 a P0312 (`Modo06.LoMarco`).
+  - **Una falla guardada que además está pendiente** se volvió a ver en el último viaje: no va en «Vistas una sola vez».
+  - **Causas de los códigos (`detalle.tsv`):** las escribió este proyecto, en general. La app lo dice en la pantalla y en la ficha.
+  - **Correas de «Mala fama»:** el dibujo sale de `herramientas/piezas/capas.py correa`. Plazo solo en el 208 1.2 (manual de Peugeot Argentina) y en los Ford (Ford Argentina). De C3, DS 3, Chevrolet y 208 con correa seca no se encontró.
+  - **Pruebas:** `PruebaVisita` (`Color`, `Kms`, `Numeros` y `Fuentes`).
+- **0.31.0 — Inicio nuevo, cortar y luces (rama `lista-0.31`, sale de `lista-0.30`):**
+  - **Cortar (`Corte`, `Cortado`, en `Canales.cs`):** `Corte.Mirar` es por hilo y lo ponen `Sesion.Conectar` y `Sesion.Revisar`. Los bucles que esperan al adaptador lo miran, y `Elm.ComandoSimple` le manda un espacio para frenarlo. Una lectura cortada no se guarda en ningún lado.
+  - **Sin contacto (`Obd.Conectar`):** cuando el adaptador se rinde (unos 7 s) avisa (`FaltaContacto`). No antes: el Palio, con el contacto puesto, tardó 5,2 s en contestar. Después sigue probando hasta `Obd.EsperaContacto` segundos. Es 0 por defecto, para las pruebas; la ventana lo pone en 240. Entre medio se prueba también el protocolo 6 fijo.
+  - **Inicio:** `Start-Todo $Copiar $Elegido` (`@('virtual', id)` o `@('registro', archivo)`); sin elegido usa lo que diga «Adaptador». Los cuadros son `Border` adentro de la ventana (`Show-Cuadro`), no `Popup`. `AutosCopiados.DelHistorial` busca la copia de un auto revisado: por el chasis y, si no hay, por el nombre si hay una sola.
+  - **Luces (`Repaso.cs`):** la tarjeta `luces` está solo si hay un código que nombra una. **Nunca se dice «no informa» ni «andan todas».** Qué código prende cada una está en `armar_piezas.py` (`LUCES`), uno por uno. Los modelos son `optica`, `farotrasero`, `luzpatente` y `antiniebla` (`piezas3.py`). La carrocería de los Fiat tiene su tabla propia: por eso `Piezas.Familia`. Vista en un auto real, solo la de la patente (B1015, el Palio).
+  - **Sin imagen del modelo:** el símbolo de la app (`Imagenes.EsSimbolo`, `herramientas/logo/fondo.py`), sin líneas ni puntos. Se sacaron las seis siluetas.
+  - **208 de 2013 a 2019:** la foto es de Carimagery y venía naranja; se pasó a gris con `herramientas/autos/gris.py`.
+- **0.32.0 — Cada cuadro habla de lo suyo, y lo que el auto ya decía (rama `lista-0.32`, sale de `lista-0.31`):**
+  - `Informe.cs`: `Frenos(rv)` y `DondeFallas(rv)` reemplazan a «Motor y otras» y «Frenos y otras». `Datos.cs`: `BorradoDudoso` (solo pruebas sin terminar) saca el verde y pasa el cuadro del borrado al lado de los km.
+  - `Copias.cs`, `AutosCopiados.DelHistorial`: une una copia con un auto del Historial por chasis, por el mismo programa del motor el mismo día, o porque lo dijo la persona. El nombre solo es una duda, y se pregunta (antes alcanzaba).
+  - `Llave.cs`: esperar el contacto, exigir el motor apagado y la llave de los autos virtuales. Para probar una llave de verdad: `AutoVirtual.Obedece = $false`.
+  - `Escucha.cs`, `AvisosRed`: los avisos de la red de Peugeot y Citroën (PSA-RE) solo si están prendidos, en amarillo y «a probar». Los que se prenden al dar contacto valen solo con el motor en marcha; por eso `SumarMotor` vuelve a escuchar. Una copia o una lectura con la escucha entera la usa en el informe. **Todavía no se vio ninguno prendido en un auto de verdad.**
+  - `Modo06.ContraSuLimite` y `Reporte.Sonda`: pruebas 09 y 0A de la sonda (SAE J1979) y las del catalizador, con el límite que trae el auto. Sin opinar y sin decir cuánto le queda.
+  - `Reporte.BorradoEn`, `LuzDesde` y `Dibujos.LineaKm`: a qué km se borraron las fallas (km de hoy menos `0131`). Si los km no coinciden, no se dibuja. `Revision.MotorProgramado`: `21FE` en Peugeot y Citroën, `1A99` en Fiat.
+  - `Reporte.Corta`, `DeLasFallas` y `YaEsta`: qué se ve de entrada y qué queda en «Ver el detalle» (`spTecnico`). `Show-Seccion` lo abre si lo que se busca está ahí.
+  - `Menu.cs`, `RielMenu`: la luz del menú. Respeta si Windows tiene las animaciones apagadas.
+  - Pruebas nuevas: `ci/PruebaInforme.cs`.
+- **0.32.1:** `spInicioArriba` («Adaptador» y «?») entra al final de los textos en la entrada (`Set-Entrada`). Lo que se sume a Inicio hay que agregarlo ahí, o se ve desde el primer cuadro.
+- **0.33.0 — Idiomas por marca y un minuto del motor (rama `lista-0.33`, sale de `lista-0.32`):**
+  - **Idiomas:** todo está en `docs/Idiomas-por-marca.md`: el orden por marca, las reglas, qué quedó afuera y cómo reconocerlo. Los que no piden abrir nada van en `Obd.PreguntarModulos`; los otros, solo con `Obd.ProbarIdioma`, que lo dispara el botón «Probar otro idioma» (`spIdioma`). Falta verlos en un auto de verdad.
+  - `Elm.Suelta`: manda una trama y frena al adaptador apenas llega algo que hay que confirmar. TP 2.0 da unas 100 milésimas.
+  - `DireccionModulo.Idioma`, `ModuloLeido.Idioma` y `Renglon.Marca`: de ahí sale el cartel «Idioma nuevo».
+  - El Cruze virtual habla GMLAN, con una falla guardada en los frenos. Los otros idiomas tienen su computadora de mentira en `ci/PruebaIdiomas.cs`; la de TP 2.0 contesta lo mismo que el ABS de un Audi A4 leído con un vLinker FS.
+  - `Cinta.cs`: las tramas sueltas (entre `ATCAF0` y `ATCAF1`) no cuentan como preguntas.
+  - **Un minuto del motor (`Minuto.cs`):** `010C`, `04`, `05`, `06` y `07` durante 60 segundos. Queda en la lectura en un renglón `# MINUTO:`, y de ahí se vuelve a dibujar. No opina: no hay una fuente que diga cuánto puede moverse cada motor.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

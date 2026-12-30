@@ -82,7 +82,7 @@ namespace McKayCarScan
             Ver(mal, "km de la norma sin cargar", Leer(a, "", null), "ok", "coincide");
             a = Ford(40000, -1, 40000); a.Ecus[0].Pids[0x31] = new byte[] { 255, 255 }; a.Ecus[0].Pids.Remove(0x30); a.Ecus[0].Pids.Remove(0x4E);
             var lleno = Leer(a, "", null); Ver(mal, "contador de km que el auto no usa", lleno, "ok", "coincide");
-            if (!lleno.Hallazgos.Exists(delegate(Hallazgo x) { return x.Titulo == "No se sabe si borraron los errores"; })) mal.Add("contador lleno: dice que no hay señales de borrado");
+            if (!lleno.Hallazgos.Exists(delegate(Hallazgo x) { return x.Titulo == "No se sabe si borraron las fallas"; })) mal.Add("contador lleno: dice que no hay señales de borrado");
             Ver(mal, "tablero que contesta siempre cero", Leer(Ford(40000, -1, 0), "40000", null), "ok", "coincide");
             // La forma nueva, con un lugar de más: en VW se cree; en Renault se dice que falta confirmar
             foreach (var x in new[] { "vw|motor|22295A|00020B2B|133931|False", "renault|tablero|220207|0000E069|57449|True", "renault|tablero|220207|00000000||True" })
@@ -136,7 +136,7 @@ namespace McKayCarScan
             {
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal) || c.Length < 2 || c == "(espacio)") continue;
                 string s = c.Substring(0, 2);
-                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "18", "19", "1A", "21", "22" }, s) < 0) r.Add(c);
+                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "17", "18", "19", "1A", "21", "22", "A9" }, s) < 0) r.Add(c);
             }
             return string.Join(" ", r.ToArray());
         }

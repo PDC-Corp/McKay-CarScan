@@ -1,0 +1,43 @@
+﻿# Qué idioma se prueba en cada marca, y en qué orden. Lo usa app/core/Idiomas.cs
+# Todo es para LEER. Cada marca tiene su lista: nunca se prueba el idioma de otra. Se pasa al siguiente solo con las computadoras que no contestaron
+# «saluda»: antes de contestar, la computadora pide que se le abra la charla. Esos no se prueban nunca solos: la persona toca «Probar otro idioma», con el motor apagado
+# «vale en»: siempre · can11 (motor por los contactos 6 y 14, a 500 y con números cortos) · vieja (motor por el contacto 7)
+# «estado»: visto (leyó un auto de verdad con esta app) · norma (es la norma, ISO 14229) · a probar (está publicado y probado por otros, pero esta app todavía no leyó un auto así). Los «a probar» se ven en la app como «Idioma nuevo»
+# orden	marca	turno	idioma	nombre	vale en	saluda	estado	de dónde sale
+orden	gm	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	gm	2	gmlan	Chevrolet	can11	no	a probar	GMW3110-2010 (norma de GM: A9 81, termina con 00 00 00); gocan (MIT); Caruspex (MIT); OpenOBD PR 6, captura del ABS de una camioneta GM el 04/10/2026
+orden	renault	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	renault	2	kwpcan	Renault	can11	si	a probar	DDT4All (GPL-3.0): 10 C0, 21 80, 17 FF 00 y 10 81 para cerrar
+orden	renault	3	lineak	Renault viejos	vieja	si	a probar	DDT4All (GPL-3.0): 81 xx F1 por el contacto 7
+orden	nissan	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	nissan	2	kwpcan	Nissan	can11	si	a probar	opendbc (MIT): 10 81 y 21 83; las fallas, como DDT4All (17 FF 00)
+orden	vw	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	vw	2	tp20	Volkswagen	can11	si	a probar	Caruspex (MIT), probado con un vLinker FS en un Audi A4 (issue 93); vag-blocks (GPL-3.0)
+orden	psa	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	psa	2	kwp	Peugeot y Citroën	can11	si	visto	PSA-RE (Apache-2.0), PyPSADiag y arduino-psa-diag. Visto en un 208 y un C3
+orden	fiat	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	fiat	2	linea50	Fiat, línea de 50	vieja	si	visto	PSA-RE (Apache-2.0). Visto en un Palio
+orden	ford	1	norma	El de la norma	siempre	no	norma	ISO 14229
+orden	ford	2	ford2	Ford, contactos 3 y 11	can11	no	norma	Es la norma, por otros dos contactos del enchufe
+# A quién se le habla en cada idioma nuevo, en este orden. El airbag va aparte: solo donde contesta sin abrirle la charla, y con el motor apagado
+# La 242 en otros Chevrolet es la alarma: la computadora misma dice cuál es (1A B0). La 247 contestó que es el airbag (58) en una Trax 2015
+# en	marca	idioma	computadora	pide	contesta	de dónde sale (nombres cortos de fuentes.tsv)
+en	gm	gmlan	carroceria	241	641	gmw3110 gmlan11 pcmhacking
+en	gm	gmlan	frenos	243	643	openobd gmlan11 pcmhacking
+en	gm	gmlan	direccion	242	642	pcmhacking
+en	gm	gmlan	tablero	24C	64C	gmlan11 pcmhacking
+en	gm	gmlan	airbag	247	647	gmlan11 pcmhacking
+en	renault	kwpcan	frenos	740	760	ddt4all
+en	renault	kwpcan	direccion	742	762	ddt4all
+en	renault	kwpcan	tablero	743	763	ddt4all
+en	renault	kwpcan	carroceria	745	765	ddt4all
+en	renault	lineak	carroceria	8126F1	26	ddt4all
+en	renault	lineak	frenos	8101F1	01	ddt4all
+en	renault	lineak	tablero	8151F1	51	ddt4all
+en	nissan	kwpcan	frenos	740	760	opendbc ddt4all
+en	nissan	kwpcan	direccion	742	762	opendbc ddt4all
+en	nissan	kwpcan	tablero	743	763	opendbc ddt4all
+en	vw	tp20	tablero	200:17	217	caruspex
+en	vw	tp20	frenos	200:03	203	caruspex
+en	vw	tp20	direccion	200:44	244	caruspex
+en	vw	tp20	carroceria	200:09	209	caruspex

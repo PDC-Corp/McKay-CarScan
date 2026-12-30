@@ -194,7 +194,7 @@
  {
   "code": "P0603",
   "titulo": "Error en la memoria de mantenimiento (KAM) de la computadora",
-  "que_es": "La computadora guarda valores aprendidos (mezcla, ralentí, cambios de caja) mientras el auto está apagado, gracias a la alimentación permanente de la batería. Este código indica que esa memoria se perdió. Lo más común es haber desconectado o cambiado la batería.",
+  "que_es": "La computadora guarda valores aprendidos (mezcla, ralentí, cambios de caja) mientras el auto está apagado, gracias a la alimentación permanente de la batería. Este código indica que esa memoria se perdió. Puede ser haber desconectado o cambiado la batería.",
   "causas": [
    "Batería desconectada, muy descargada o cambiada",
    "Alimentación permanente de la computadora cortada (fusible, cable, sulfato)",
@@ -838,7 +838,7 @@
  {
   "code": "P2097",
   "titulo": "Corrección de mezcla después del catalizador demasiado rica (banco 1)",
-  "que_es": "Es lo opuesto al P2096: el sensor de oxígeno después del catalizador sigue viendo mezcla pobre y la corrección agrega nafta hasta su límite. Lo más común es una pérdida de escape que deja entrar aire.",
+  "que_es": "Es lo opuesto al P2096: el sensor de oxígeno después del catalizador sigue viendo mezcla pobre y la corrección agrega nafta hasta su límite. Puede ser una pérdida de escape que deja entrar aire.",
   "causas": [
    "Pérdida de escape antes de la sonda lambda trasera que deja entrar aire",
    "Sonda lambda trasera desviada o vieja",
@@ -939,7 +939,7 @@
  {
   "code": "P2187",
   "titulo": "Mezcla demasiado pobre en ralentí (banco 1)",
-  "que_es": "La computadora tiene que agregar más nafta de lo permitido cuando el motor está en ralentí o con poca carga. Lo más típico es que entre aire por una pérdida, que se nota sobre todo en ralentí.",
+  "que_es": "La computadora tiene que agregar más nafta de lo permitido cuando el motor está en ralentí o con poca carga. Puede ser que entre aire por una pérdida, que se nota sobre todo en ralentí.",
   "causas": [
    "Entrada de aire después del caudalímetro, muchas veces en la ventilación del cárter",
    "Cableado de la sonda lambda delantera dañado",
@@ -1014,7 +1014,7 @@
  {
   "code": "P2263",
   "titulo": "Funcionamiento del sistema de sobrealimentación del turbo A",
-  "que_es": "La presión del turbo medida en la admisión se aleja demasiado de la que pide la computadora: sopla de menos, de más o responde lento. Lo más común es una pérdida en las mangueras del turbo.",
+  "que_es": "La presión del turbo medida en la admisión se aleja demasiado de la que pide la computadora: sopla de menos, de más o responde lento. Puede ser una pérdida en las mangueras del turbo.",
   "causas": [
    "Manguera de aire del turbo o del intercooler con pérdida o salida",
    "Álabes de geometría variable o actuador del turbo trabados",

@@ -99,7 +99,12 @@ namespace McKayCarScan
         {
             lock (traba) { if (texto.Trim() != "ATPC") hayNuevo = true; Agregar(">", texto); }
         }
-        public void Recibido(string texto, bool termino) { Agregar(termino ? "<" : "<!", texto); }
+        public void Recibido(string texto, bool termino)
+        {
+            // Al esperar de a pedacitos (Elm.Suelta) no llega nada muchas veces seguidas: con anotarlo una vez alcanza
+            if (!termino && texto.Length == 0) lock (traba) { int n = lineas.Count; if (n > 0 && lineas[n - 1].Signo == "<!" && lineas[n - 1].Texto.Length == 0) return; }
+            Agregar(termino ? "<" : "<!", texto);
+        }
         public void Descartado(string texto) { if (!string.IsNullOrEmpty(texto)) Agregar("~", texto); }
 
         // Los chasis que se saben de este auto: se tapan aunque vengan en un dato que no es el del chasis
@@ -650,6 +655,8 @@ namespace McKayCarScan
         public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
         public bool TieneEscucha { get; private set; }     // se escuchó la red
+        public bool HayOtroIdioma { get; private set; }    // la persona pidió probar otro idioma (ver Idiomas.cs)
+        public string Minuto = "";                         // lo que se grabó del motor quieto y regulando (ver Minuto.cs)
         public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
         // El mismo pedido vale distinto según a qué computadora se le esté hablando
@@ -761,6 +768,13 @@ namespace McKayCarScan
         public void IrAlMotorPrendido() { if (marcha == null || enMarcha) return; enMarcha = true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (n < k.Value.Count) van[k.Key] = marcha[k.Key] = Math.Max(n, k.Value.Count - 8); } }      // lo último que se midió: con el motor más caliente
         // ¿Se preguntó esto con el motor en marcha? Fuera de esa parte no importa: siempre sí
         public bool VioEnMarcha(string pedido) { if (!enMarcha) return true; foreach (var k in porEstado) { int n; marcha.TryGetValue(k.Key, out n); if (k.Key.EndsWith("|" + pedido, StringComparison.Ordinal) && k.Value.Count > n) return true; } return false; }
+        // La tensión, cada vez que se midió con el motor en marcha
+        public readonly List<double> Cargas = new List<double>(); bool gira;
+        void AnotarCarga(string clave, string t)
+        {
+            if (clave.EndsWith("|010C", StringComparison.Ordinal)) { if (t.IndexOf("41", StringComparison.Ordinal) >= 0) gira = Gira(t); return; }
+            double v; if (gira && clave.EndsWith("|ATRV", StringComparison.Ordinal) && double.TryParse(t.Replace("V", "").Trim('\r', '\n', ' ', '>'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !Pids.Imposible(0x42, v)) Cargas.Add(v);
+        }
         static bool Gira(string t) { var m = System.Text.RegularExpressions.Regex.Match(t, "41 ?0C ?([0-9A-F]{2}) ?([0-9A-F]{2})"); return m.Success && (Convert.ToInt32(m.Groups[1].Value, 16) * 256 + Convert.ToInt32(m.Groups[2].Value, 16)) / 4 > 300; }
 
         static void Sumar(Dictionary<string, List<Respuesta>> d, string k, Respuesta r)
@@ -778,7 +792,7 @@ namespace McKayCarScan
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
-                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza");
+                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {
@@ -797,6 +811,7 @@ namespace McKayCarScan
                 else if (signo[0] == '<' && r != null)
                 {
                     r.Texto += texto; r.Termino |= signo == "<";      // una respuesta lenta puede venir en partes
+                    if (signo == "<") AnotarCarga(clave, r.Texto);
                     if (marcha != null || !clave.EndsWith("|010C", StringComparison.Ordinal) || r.Texto.IndexOf("41", StringComparison.Ordinal) < 0) continue;
                     // Se revisó con el motor apagado y después se lo arrancó
                     if (!Gira(r.Texto)) { apagado = true; continue; }

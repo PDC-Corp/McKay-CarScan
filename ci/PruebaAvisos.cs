@@ -29,7 +29,7 @@ namespace McKayCarScan
         {
             var l = new List<string>(); string antes = rv.Resultado; int h = rv.Hallazgos.Count;
             foreach (var x in Avisos.DeCampanas(rv)) { l.Add(x.Id + (x.Orden == 0 ? "" : "?" + x.Orden)); if (x.Orden == 1 && x.Condicion.Length == 0) mal.Add(t + ": no dice la condición"); }
-            foreach (var x in Avisos.DeFama(rv)) { l.Add(x.Id.Split('|')[0] + (x.Orden == 0 ? "" : "?")); if ((x.Orden > 0) != x.Condicion.StartsWith("Solo si ", StringComparison.Ordinal)) mal.Add(t + ": mal la condición"); }
+            foreach (var x in Avisos.DeFama(rv)) { l.Add(x.Id.Split('|')[0] + (x.Orden == 0 ? "" : "?")); if ((x.Orden > 0) != (x.Condicion.StartsWith("El problema es de: ", StringComparison.Ordinal) || x.Condicion.StartsWith("Fijate si ", StringComparison.Ordinal))) mal.Add(t + ": mal la condición"); }
             string g = string.Join(" ", l.ToArray());
             if (g != espera) mal.Add(t + ": dio «" + g + "» y tenía que dar «" + espera + "»");
             if (rv.Resultado != antes || rv.Hallazgos.Count != h) mal.Add(t + ": cambió el resultado");

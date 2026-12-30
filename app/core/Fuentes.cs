@@ -80,7 +80,7 @@ namespace McKayCarScan
             if (!i.Conocido)
             {
                 f.Id = "desconocido:" + codigo; f.Certeza = "sindato";
-                f.Porque = "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
+                f.Porque = CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
                 return f;
             }
             if (i.Familia == "fiat50")
@@ -94,6 +94,7 @@ namespace McKayCarScan
             f.Id = "codigo:" + codigo;
             f.Certeza = n == 3 ? "seguro" : n == 2 ? "probable" : "dudoso";
             f.Porque = n == 3 ? "Es un código de la norma, igual en todas las marcas, y lo confirmaron otras fuentes." : n == 2 ? "Es un código de la norma, igual en todas las marcas. Otra lista dice lo mismo." : "Lo encontramos en una sola lista. Confirmalo con el manual del auto.";
+            if (i.Causas.Count > 0) f.Porque += " Eso vale para lo que significa. Lo que puede ser y lo que se puede notar lo escribimos nosotros, en general y para cualquier auto: es una guía para preguntar.";
             Sumar(f, "obdex", "norma", n >= 2 ? "dtc-database" : "", n == 3 ? "caruspex" : "");
             return f;
         }
@@ -113,7 +114,8 @@ namespace McKayCarScan
                 if (d == null) return f;
                 f.Titulo = ModulosDb.Nombre(d.Tipo) + ": dónde contesta (" + d.Pide + ")"; f.Certeza = d.Certeza;
                 f.Porque = d.Autos >= 3 ? "Contestó ahí en " + d.Autos + " modelos y años de autos reales de la marca." : d.Autos > 0 ? "Contestó ahí en muy pocos autos reales grabados." : "Lo dicen otros programas, pero no encontramos ningún auto real grabado.";
-                Sumar(f, d.Fuentes.Split(' ')); Sumar(f, "uds");
+                if (d.Idioma.Length > 0) { var i = IdiomasDb.Uno(d.Familia, d.Idioma); f.Porque = "Idioma nuevo (" + (i == null ? d.Familia : i.Nombre) + "): está publicado y otros lo probaron en autos de verdad. Esta app todavía no leyó ninguno así: tomalo como a probar."; }
+                Sumar(f, d.Fuentes.Split(' ')); if (d.Idioma.Length > 0) { if (d.Idioma == "gmlan") Sumar(f, "gmw3110", "gocan", "caruspex"); return f; } Sumar(f, "uds");
                 return f;
             }
             if (p[0] == "km")
@@ -167,10 +169,28 @@ namespace McKayCarScan
             {
                 bool bat = p.Length > 1 && p[1] == "bateria";
                 f.Titulo = bat ? "Batería al arrancar" : "Arranques del motor (09 08)"; f.Certeza = "probable";
-                f.Porque = bat ? "La tensión la mide el adaptador, que puede errar unas décimas. El límite de 9,6 V es el que usan los talleres en la prueba de carga; acá se compara con lo que aguanta mientras gira el burro, que no es exactamente la misma prueba."
-                    : "El dato es de la norma y lo da la computadora del motor. La ley de California obliga a no borrarlo al borrar los errores; vuelve a cero si reprograman la computadora y, en autos de antes de 2019, puede perderse al desconectar la batería. Acá nadie lo exige: muchos autos no lo informan. Cuántos km por arranque es «poco» o «mucho» es un criterio de la app.";
-                Sumar(f, bat ? "taller" : "norma", bat ? "" : "carb");
+                f.Porque = bat ? "La tensión la mide el adaptador, que puede errar unas décimas. El mínimo de 9,6 V mientras gira el burro es de una hoja técnica de Bosch. Con frío baja un poco: 9,4 V a 10 °C."
+                    : "El dato es de la norma y lo da la computadora del motor. La ley de California obliga a no borrarlo al borrar las fallas; vuelve a cero si reprograman la computadora y, en autos de antes de 2019, puede perderse al desconectar la batería. Acá nadie lo exige: muchos autos no lo informan. Los km por arranque son una cuenta: no se sabe cuánto es lo normal, por eso la app no opina.";
+                Sumar(f, bat ? "bosch" : "norma", bat ? "" : "carb");
                 return f;
+            }
+            if (p[0] == "regla" && p.Length > 1 && p[1] == "bateria")
+            {
+                f.Titulo = "Con qué se compara la tensión"; f.Certeza = "probable";
+                f.Porque = "VARTA pide cargar una batería que en reposo tiene menos de 12,4 V. Hella da de 13,7 a 15 V para el alternador, a 2.000 vueltas y con las luces prendidas. Son valores generales, no de este auto: por eso, si se sale, la app avisa en amarillo y no dice que esté mal.";
+                Sumar(f, "varta", "hella"); return f;
+            }
+            if (p[0] == "regla" && p.Length > 1 && p[1] == "mezcla")
+            {
+                f.Titulo = "Con qué se compara la mezcla"; f.Certeza = "probable";
+                f.Porque = "Lo que corrige es un dato de la norma. El rango de -10 a +10 % lo da General Motors en un boletín para sus motores. De las demás marcas no encontramos el número: si el auto no lo marcó como falla, es para preguntar.";
+                Sumar(f, "norma", "gm-mezcla"); return f;
+            }
+            if (p[0] == "regla" && p.Length > 1 && p[1] == "borrado")
+            {
+                f.Titulo = "Cómo se sabe si las borraron hace poco"; f.Certeza = "probable";
+                f.Porque = "Los contadores los da el motor. Los límites son los de las inspecciones de Estados Unidos: 15 calentadas y 200 millas (322 km) desde el borrado, o 400 minutos de motor, y no más de una prueba sin terminar. Allá los usan para saber si el auto ya tuvo tiempo de revisarse. No prueban que alguien quiso esconder algo.";
+                Sumar(f, "norma", "california", "epa"); return f;
             }
             f.Titulo = "Regla de la app"; f.Certeza = "probable";
             f.Porque = "Es una cuenta o una comparación que hace la app con lo que dio el auto, no un dato que haya dado el auto.";

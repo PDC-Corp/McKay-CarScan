@@ -97,17 +97,25 @@ namespace McKayCarScan
         List<string> ComandoSimple(string cmd, int msEspera)
         {
             string r;
+            if (Corte.Hay) throw new Cortado();
             try
             {
                 if (atrasado) PonerseAlDia();
                 canal.Vaciar();
                 canal.Escribir(cmd + "\r");
                 r = canal.LeerHastaPrompt(msEspera);
+                if (!canal.Termino && Corte.Hay)
+                {
+                    // Estaba buscando: con cualquier letra el adaptador para, y queda listo para la próxima
+                    Corte.Soltar(); canal.Escribir(" "); canal.LeerHastaPrompt(1500); atrasado = !canal.Termino;
+                    throw new Cortado();
+                }
                 lenta = !canal.Termino;
                 if (!canal.Termino) r += canal.LeerHastaPrompt(cmd.StartsWith("AT", StringComparison.OrdinalIgnoreCase) ? 2000 : 6000);   // contesta lento
                 atrasado = !canal.Termino;
             }
             catch (AdaptadorMudo) { throw; }
+            catch (Cortado) { throw; }
             catch (Exception) { throw new AdaptadorMudo(); }   // se desenchufó (el motivo exacto queda en el registro)
             vioEco = false;
             return Renglones(r, cmd, out vioEco);
@@ -166,6 +174,28 @@ namespace McKayCarScan
                 canal.Escribir(cmd + "\r");
                 r = canal.LeerHastaPrompt(ms);
                 if (!canal.Termino) { canal.Escribir(" "); r += canal.LeerHastaPrompt(2500); atrasado = !canal.Termino; }
+            }
+            catch (AdaptadorMudo) { throw; }
+            catch (Exception) { throw new AdaptadorMudo(); }
+            return r;
+        }
+
+        // Manda una trama suelta y junta lo que llega hasta que alcanza o se acaba el tiempo. Ahí se frena al adaptador con un espacio, para contestarle a la computadora enseguida.
+        // basta null: solo se le da tiempo a que salga
+        public string Suelta(string trama, int ms, Func<string, bool> basta)
+        {
+            string r = "";
+            if (Corte.Hay) throw new Cortado();
+            try
+            {
+                if (atrasado) PonerseAlDia();
+                canal.Vaciar(); canal.Escribir(trama + "\r"); var reloj = System.Diagnostics.Stopwatch.StartNew();
+                while (true)
+                {
+                    r += canal.LeerHastaPrompt(15); if (canal.Termino) return r;
+                    if ((basta != null && basta(r)) || reloj.ElapsedMilliseconds >= ms || canal.EsRegistro) break;      // en una lectura guardada ya está todo
+                }
+                canal.Escribir(" "); r += canal.LeerHastaPrompt(1500); atrasado = !canal.Termino;
             }
             catch (AdaptadorMudo) { throw; }
             catch (Exception) { throw new AdaptadorMudo(); }

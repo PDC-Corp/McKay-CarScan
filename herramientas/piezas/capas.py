@@ -14,6 +14,9 @@ P['escape1']=('piezas2.py','escape1',['s11','c1'],{}); P['escape2']=('piezas.py'
 P['escapey']=('piezas2.py','escapeY',['s11','s21','c1','s12'],{}); P['escape4']=('piezas2.py','escape4',['s11','c1','s12','s21','c2','s22'],{})
 for a in 'sonda catalizador'.split(): P[a]=('piezas2.py',a,['todo'],{})
 for a,b in (('caja','cajag'),('airbag','airbag'),('direccion','direccion'),('tablero','tablero')): P[a]=('piezas2.py',b,['todo'],{})
+P['correa']=('piezas3.py','correa',['correa'],{})
+P['optica']=('piezas3.py','optica',['baja','alta','giro','posicion'],{}); P['farotrasero']=('piezas3.py','farotrasero',['freno','giro','posicion','reversa'],{})
+for a in 'luzpatente antiniebla'.split(): P[a]=('piezas3.py',a,['todo'],{})
 P['freno']=('piezas.py','freno',['todo'],{}); P['bateria']=('piezas.py','bateria',['todo'],{})
 P['tanque']=('piezas2.py','tanque',['vapores','bomba','nivel'],{}); P['red']=('piezas2.py','red',['computadora','cable'],{})
 for a in 'inyector bombaalta precalentador detonacion pedal abs ecu encendido alternador arranque'.split(): P[a]=('piezas3.py',a,['todo'],{})
@@ -86,14 +89,15 @@ def enrojecer(o,peso):
 def guardar(f,im):           # 256 colores con transparencia: pesa la tercera parte
     import imagequant; from PIL import Image
     imagequant.quantize_pil_image(Image.fromarray(cv2.cvtColor(im,cv2.COLOR_BGRA2RGBA)),dithering_level=.8,max_colors=256).save(f,optimize=True)
-def recorte(base,o,f):
+def recorte(base,o,f,solo=None):
     """lo que cambió respecto de la base, con transparencia"""
     d=np.abs(o-base).max(-1); a=np.clip((cv2.GaussianBlur(d,(0,0),1.2)-.010)/.030,0,1); a=np.maximum(a,np.clip((d-.02)/.05,0,1)); a[a<.02]=0
+    if solo is not None: a=a*solo; a[a<.02]=0      # partes pegadas: el brillo de una no tapa a la de al lado
     ys,xs=np.where(a>0); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; a=a[y0:y1,x0:x1]; b=base[y0:y1,x0:x1]; t=o[y0:y1,x0:x1]
     c=np.where(a[...,None]>0,(t-b*(1-a[...,None]))/np.maximum(a[...,None],.02),0); im=np.dstack([np.clip(c,0,1),a]); im=(im*255+.5).astype(np.uint8); im[im[...,3]==0]=0; guardar(f,im); return x0,y0,x1-x0,y1-y0
 def hacer(pieza,sal,tmp):
     t0=time.time(); partes=P[pieza][2]; gris=P[pieza][3].get('EST','3'*len(partes)); fb='%s/%s.png'%(tmp,pieza); sl=()
-    if len(partes)>1: g0,_=pintar(pieza,gris,fb,None,(),True); g1,_=pintar(pieza,'1'*len(partes),fb,None,(),True); sl=[i for i,(a,b) in enumerate(zip(g0,g1)) if a!=b]
+    if len(partes)>1 or pieza=='correa': g0,_=pintar(pieza,gris,fb,None,(),True); g1,_=pintar(pieza,'1'*len(partes),fb,None,(),True); sl=[i for i,(a,b) in enumerate(zip(g0,g1)) if a!=b]
     antes,_=pintar(pieza,gris,fb,None,sl)
     B=np.clip(armar(fb),0,1); q=(B*255+.5).astype(np.uint8); cv2.imwrite('%s/%s.jpg'%(sal,pieza),q,[cv2.IMWRITE_JPEG_QUALITY,90]); B8=q.astype(np.float32)/255; L=[]
     for i,p in enumerate(partes):
@@ -103,11 +107,12 @@ def hacer(pieza,sal,tmp):
             o=B.copy(); o[y0:y1,x0:x1]=(c*a+FONDO*(1-a))[y0:y1,x0:x1]; pe=np.zeros(o.shape[:2],np.float32); pe[y0:y1,x0:x1]=1; pe=cv2.GaussianBlur(pe,(0,0),6)*pe; o=B*(1-pe[...,None])+o*pe[...,None]
             fm=f.replace('.png','-m.png')
             if os.path.exists(fm): cm,am=leer(fm); km=.9 if pieza=='freno' else .6; o=o*(1-am*km)+cm*am*km
-            X,Y=(caja[0]+caja[2])/2,caja[1]
-            if e=='0': L.append((p,X,Y,'v',recorte(B8,np.clip(o,0,1),'%s/%s-%s-v.png'%(sal,pieza,p))))
+            X,Y=(caja[0]+caja[2])/2,caja[1]; solo=None
+            if pieza=='farotrasero': solo=np.zeros(B.shape[:2],np.float32); solo[max(0,int(caja[1]*H_)-1):int(caja[3]*H_)+1,max(0,int(caja[0]*W_)-9):int(caja[2]*W_)+9]=1; solo=cv2.GaussianBlur(solo,(0,0),1.5)
+            if e=='0': L.append((p,X,Y,'v',recorte(B8,np.clip(o,0,1),'%s/%s-%s-v.png'%(sal,pieza,p),solo)))
             else:
                 mk,_h=naranja(np.clip(o,0,1)); mb,_=naranja(B); mk=np.where(np.abs(o-B).max(-1)>.03,mk,0); r=enrojecer(o,(np.abs(o-B).max(-1)>.02).astype(np.float32))
-                L.append((p,X,Y,'a',recorte(B8,np.clip(brillar(o,mk,False),0,1),'%s/%s-%s-a.png'%(sal,pieza,p)))); L.append((p,X,Y,'r',recorte(B8,np.clip(brillar(r,mk*.95,True),0,1),'%s/%s-%s-r.png'%(sal,pieza,p))))
+                L.append((p,X,Y,'a',recorte(B8,np.clip(brillar(o,mk,False),0,1),'%s/%s-%s-a.png'%(sal,pieza,p),solo))); L.append((p,X,Y,'r',recorte(B8,np.clip(brillar(r,mk*.95,True),0,1),'%s/%s-%s-r.png'%(sal,pieza,p),solo)))
     if pieza.startswith('motor-v'): L.sort(key=lambda t:t[0][0])     # primero la fila del fondo: se pintan en este orden
     with open('%s/%s.txt'%(sal,pieza),'w',encoding='utf-8',newline='\n') as fh:
         fh.write('tam %d %d\n'%(B.shape[1],B.shape[0]))

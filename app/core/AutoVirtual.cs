@@ -40,10 +40,13 @@ namespace McKayCarScan
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
         public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
         public bool DesdeCero;        // numera los pedazos de lo largo desde el 0, como los Fiat en la red de 50
+        public bool Gm;               // habla el idioma de Chevrolet: 1A B0, 1A 90 y A9 81. Sus fallas van como «C0035-5A-10»: código, clase y estado de GM
+        public bool Ocupada;          // con el motor en marcha dice que ahora no puede (22)
         public bool Callada;          // a lo que no tiene, no contesta nada
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public bool Kwp;              // habla el idioma más viejo de Peugeot y Citroën: 81 y 82, 21 y 17
         public bool Saludo;           // y sin saludarla no contesta nada. Si pasan 5 segundos callados, hay que saludarla de nuevo
+        public bool DiceNo;           // antes de saludarla contesta, pero dice que no a todo
         public bool Hablando; public DateTime Hablo;
         public bool Cerrada;          // no contesta nada hasta que le piden abrir la charla (10 81)
         public bool SeNiega;          // y si se lo piden, dice que no
@@ -99,6 +102,9 @@ namespace McKayCarScan
         public List<ModuloVirtual> Modulos = new List<ModuloVirtual>();
         public List<MensajeVirtual> Red = new List<MensajeVirtual>();      // lo que pasa por los contactos 6 y 14
         public bool Stn;                     // se presenta como un chip STN (el del vLinker FS)
+        public bool Obedece = true;          // la app le apaga y le prende el motor. false: en las pruebas, para que se porte como un auto de verdad
+        bool? motor;                         // null: como viene
+        public bool? Motor(bool? prendido) { vecesVelocidad = 0; var antes = motor; if (Obedece) motor = prendido; return antes; }      // devuelve cómo estaba
         public string StnFalla = "";         // para las pruebas: «filtros» o «stm» no conoce ese comando; «mudo» lo acepta y no muestra nada
         public string Accion = "";           // lo que se está haciendo en el auto (modo aprender)
         public bool SinContacto;             // giraron la llave para atrás: se apagó todo menos el adaptador
@@ -184,14 +190,35 @@ namespace McKayCarScan
         readonly DateTime inicio = DateTime.UtcNow;
 
         // Los que se ofrecen en la pantalla de inicio
+        // Qué tiene este auto de prueba: sale de lo mismo que va a contestar, así nunca dice otra cosa que el informe
+        public string QueTiene()
+        {
+            var l = new List<string>(); bool luz = false; double borrado = double.NaN; string familia = ModulosDb.Familia((Nombre ?? "").Replace("VW ", "Volkswagen ").Split(' ')[0]);
+            foreach (var e in Ecus) { foreach (var x in new[] { e.Guardados, e.Pendientes, e.Permanentes }) foreach (var c in x) Copiado(l, c, familia); byte[] d; if (e.Pids.TryGetValue(1, out d) && d.Length > 0 && (d[0] & 0x80) != 0) luz = true; if (double.IsNaN(borrado) && e.Pids.TryGetValue(0x31, out d) && d.Length == 2) borrado = d[0] * 256 + d[1]; }
+            foreach (var m in Modulos) foreach (var c in m.Errores) Copiado(l, c.Split('-')[0], familia);
+            return Lista_(l, luz, borrado < Limites.KmBorrado ? "Le borraron las fallas hace " + borrado.ToString("N0", CultureInfo.GetCultureInfo("es-AR")) + " km" : "");
+        }
+        static void Copiado(List<string> l, string codigo, string familia) { var i = CodigosDb.Buscar(codigo, familia); string x = codigo + (i != null && i.Conocido ? " · " + i.Titulo : ""); if (!l.Exists(delegate(string y) { return y.StartsWith(codigo, StringComparison.Ordinal); })) l.Add(x); }
+        static string Lista_(List<string> l, bool luz, string mas)
+        {
+            int n = l.Count; if (n > 10) { l.RemoveRange(10, n - 10); l.Add("y " + (n - 10) + " más"); }
+            if (n == 0) l.Add("Sin fallas"); else l.Insert(0, n == 1 ? "Tiene 1 falla:" : "Tiene " + n + " fallas:"); if (luz) l.Add("Luz de falla prendida"); if (mas.Length > 0) l.Add(mas); return string.Join("\n", l.ToArray());
+        }
+        // Lo mismo, de uno copiado: las fallas que dieron todas sus computadoras
+        public static string QueTiene(AutoCopiado a)
+        {
+            var l = new List<string>(); foreach (var x in a.Mejores.Values) { if (x.Caso != Caso.Contesto) continue; var k = AutosCopiados.CodigosDe(x); if (k != null) foreach (var c in k) Copiado(l, c, Array.IndexOf(new[] { "7B0:04", "7C0:F1" }, x.Contesta) >= 0 && a.Familia == "fiat" ? "fiat50" : a.Familia); }
+            if (l.Count == 0) return "Sin fallas en lo que contestó"; return Lista_(l, false, "");
+        }
+
         public static readonly string[][] Lista =
         {
             new[] { "sano", "VW Gol Trend 2015 (nafta) · sin fallas" },
             new[] { "fallas", "Toyota Corolla 2012 (nafta) · con fallas y luz prendida" },
-            new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
+            new[] { "borrado", "Toyota Hilux 2019 (diésel) · fallas recién borradas" },
             new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" },
-            new[] { "c3", "Citroën C3 2016 (nafta) · para probar «Escuchar»" },
+            new[] { "c3", "Citroën C3 2016 (nafta) · con una falla guardada" },
             new[] { "piezas", "VW Vento 2017 (nafta) · muchas fallas juntas, para ver las piezas" }
         };
         // Los que usan solo las pruebas automáticas: K-line, adaptador trucho y lecturas que salen mal
@@ -199,7 +226,7 @@ namespace McKayCarScan
         {
             new[] { "focus", "Ford Focus 2012 (nafta) · los km coinciden en todas (caso real)" },
             new[] { "galaxy", "Ford Galaxy 2016 (diésel) · tablero en millas (caso real)" },
-            new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con errores de airbag" },
+            new[] { "usada", "VW Gol Trend 2015 (nafta) · frenos de otro auto, con fallas de airbag" },
             new[] { "viejo", "Fiat Palio 2009 (nafta) · K-line, protocolo viejo" },
             new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, y la red de 50 de un auto real" },
             new[] { "palio-km", "Fiat Palio inventado (nafta) · K-line, sin chasis ni programa conocido, y con km en el motor" },
@@ -403,9 +430,10 @@ namespace McKayCarScan
                     a.Modulo("720", "728", m.Vin).Km("22404C", 3, 366410);
                     break;
                 case "c3":
-                    // Los mensajes son los que mandaba un Peugeot 207 de 2008 parado, con el contacto puesto (foro de Arduino, tema 387242). El chasis es inventado
+                    // Los mensajes son los que mandaba un Peugeot 207 de 2008 parado, con el contacto puesto (foro de Arduino, tema 387242). Lo demás, como contestó un C3 1.6 de verdad, con otros números: el chasis no lo
+                    // da nadie, pero se lo pasan por la red; el motor dice que no a todo hasta que lo saludan, y guarda una falla en su lista que la común no muestra. El final del chasis es inventado
                     a.Nombre = "Citroën C3 2016 (nafta)"; a.Stn = true; a.Voltaje = "12.4V"; a.Quieto = true;
-                    m = MotorBase("7E8"); m.Vin = "935SLYFZ0GB500123"; m.Calibracion = "9807000080";
+                    m = MotorBase("7E8"); m.Vin = ""; m.Calibracion = "9807000080";
                     m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x0C] = W(0); m.Pids[0x05] = B(61); m.Pids[0x0F] = B(61); m.Pids[0x04] = B(0); m.Pids[0x10] = W(0); m.Pids[0x1F] = W(0); m.Pids[0x42] = W(12400); m.Pids[0x31] = W(15300); m.Pids[0x30] = B(255);
                     a.Ecus.Add(m);
                     a.Manda("500", "412", 50, delegate(string x, int n) { return B(x == "manofreno" ? 0x30 : x == "freno" ? 0x38 : x == "reversa" ? 0x1C : 0x18, 0, 0, 0, 0, 0x3C, x == "puerta" ? 0x0A : x == "baul" ? 0x82 : 0x02, 0); });
@@ -415,12 +443,12 @@ namespace McKayCarScan
                     a.Manda("500", "432", 100, 0x81, 0x59, 0x48, 0xFE, 0x00, 0x00).Manda("500", "592", 500, 0, 0, 0).Manda("500", "2F5", 100, 0x5E, 0x00, 0x80).Manda("500", "50D", 200, 0, 0, 0, 0, 0, 0, 0);
                     a.Manda("500", "305", 10, delegate(string x, int n) { int g = x == "volante" ? 1800 : 3; return B(g >> 8, g & 255, 0, 0, 0, (n % 16) << 4, 0); });
                     a.Manda("500", "072", 10, delegate(string x, int n) { return B(0x02, 0x00, n & 255, 0x00, 0xFF - (n & 255)); });
-                    a.Manda("500", "552", 1000, delegate(string x, int n) { return B(0x00, 0x1B, 0x4C, n >> 8 & 255, n & 255); });      // un reloj, no los km
-                    // Es supuesto, y falta verlo en uno de verdad: que por esta red contesten el motor, los frenos y la dirección, en su idioma y después de saludarlos (PSA-RE)
-                    m2 = a.Modulo("6A8", "688", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98070000800003FFFFFFFFFF"); m2.Datos["21FE"] = Elm.Hex("0000000003011A0000014B0304141215FD00000101070001"); m2.Datos["21CF"] = Elm.Hex("0100000014121500000A01FF");
-                    m2 = a.Modulo("6AD", "68D", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98123456800009FFFFFFFFFF0102030400"); m2.Datos["21FE"] = Elm.Hex("0000000009010B0000010A0102141115FD00000101925263");
-                    m2 = a.Modulo("6B5", "695", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("98224478800012FFFFFFFFFF0102000000"); m2.Datos["21FE"] = Elm.Hex("0000000012010C0000010A0102140915FD00000101224478");
-                    a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x59, 0x46, 0x5A, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
+                    a.Manda("500", "552", 1000, delegate(string x, int n) { int s = 43210 + n; return B(s >> 12 & 255, s >> 4 & 255, (s & 15) << 4, 0x14, 0x00); }).Manda("500", "788", 1000, 1, 0, 0, 0, 0, 0, 0);      // un reloj (20 días y 12 horas), no los km; y el motor avisando que guarda una falla
+                    // El motor, los frenos y la dirección contestan en el idioma de la marca y después de saludarlos. Los números de pieza son los de ese C3
+                    m2 = a.Modulo("6A8", "688", ""); m2.Kwp = m2.Saludo = m2.DiceNo = true; m2.Errores.Add("P0460-05"); m2.Datos["2180"] = Elm.Hex("98070000800003FFFFFFFFFF"); m2.Datos["21FE"] = Elm.Hex("0000000003011A0000014B0304140210FE02000002915970"); m2.Datos["21A0"] = Elm.Hex("03FFFFFFFFFFFFFFFFFFFFFFFDFFFFFFFFFFFF0E02000001");
+                    m2 = a.Modulo("6AD", "68D", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("96653758800009FFFFFFFFFF0102030400"); m2.Datos["21FE"] = Elm.Hex("0000000009010B0000010A0104140210FD00000101925263");
+                    m2 = a.Modulo("6B5", "695", ""); m2.Kwp = m2.Saludo = true; m2.Datos["2180"] = Elm.Hex("96845864800013FFFFFFFFFF0102000000"); m2.Datos["21FE"] = Elm.Hex("0000000013010C0000010A0112140210FD00000101224478");
+                    a.Manda("500", "4D2", 1000, 0x39, 0x33, 0x35).Manda("500", "492", 1000, 0x53, 0x4C, 0x4E, 0x46, 0x50, 0x30).Manda("500", "4B2", 1000, 0x47, 0x42, 0x35, 0x30, 0x30, 0x31, 0x32, 0x33);
                     break;
                 case "palio":
                 case "palio-km":
@@ -468,6 +496,8 @@ namespace McKayCarScan
                     a.Nombre = "Chevrolet Cruze 2014 (nafta)";
                     m = MotorBase("7E8"); m.Vin = "KL1PJ5C59EK500123"; m.Calibracion = "12642927"; m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x31] = W(9000); m.Pids[0x30] = B(120);
                     a.Ecus.Add(m); a.Modulo("7E2", "7EA", m.Vin);
+                    // Las demás, en el idioma de Chevrolet: una falla guardada en los frenos, en el sensor de una rueda
+                    foreach (var g in new[] { "241 641 40", "243 643 28", "242 642 31", "24C 64C 60", "247 647 58" }) { var q = g.Split(' '); m2 = a.Modulo(q[0], q[1], m.Vin); m2.Gm = true; m2.Cargar("1AB0=" + q[2]); if (q[0] == "243") m2.Error("C0035-5A-10"); }
                     a.Manda("500", "120", 1000, delegate(string x, int n) { return Unir(L(103240L * 64 + 17), B(0)); });
                     a.Manda("500", "0C9", 12, 0x84, 0x0C, 0x80, 0, 0, 0, 8, 0).Manda("500", "3E9", 100, 0, 0, 0, 0, 0, 0, 0, 0);
                     break;
@@ -541,7 +571,8 @@ namespace McKayCarScan
                 if (c.StartsWith("ATSP", StringComparison.Ordinal)) { if (en50) Cortar(); en50 = false; }
                 if (c == "ATFI" || c == "ATSI") { if (Protocolo != (c == "ATFI" ? 5 : 4) || protocoloElegido != Protocolo) return "?\r\r>"; bool esta = !SinContacto && (cabecera.Length == 0 || Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })); Cortar(); if (!esta || Reciente()) return "BUS INIT: ERROR\r\r>"; hablaron = DateTime.UtcNow; charla = true; saludo = cabecera; return "BUS INIT: OK\r\r>"; }
                 if (c == "ATKW") return charla ? "1:EF 2:8F\r\r>" : "1:FF 2:FF\r\r>";
-                if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
+                if (c == "ATCAF0" || c == "ATCAF1") crudo = c == "ATCAF0";
+                if (c == "ATZ" || c == "ATWS" || c == "ATD") { crudo = false; linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
                 if (c == "ATI") return (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>";
                 if (c == "AT@1") return (Clon ? "?" : "OBDII to RS232 Interpreter") + "\r\r>";
@@ -576,6 +607,7 @@ namespace McKayCarScan
             if (protocoloElegido != 0 && protocoloElegido != Protocolo) return "UNABLE TO CONNECT\r\r>";
             var sb = new StringBuilder();
             if (pedido.Length > 1 && pedido[0] == 9 && pedido[1] == 2) vecesVelocidad = 0;      // empieza una revisión: está parado
+            if (crudo) return FallasGm(c);
             if (EsCan ? cabecera.Length > 0 || pedido[0] > 0x0A : cabecera.Length > 0) return ContestarModulo(pedido);
             if (!segunda) foreach (var e in Ecus)
             {
@@ -586,6 +618,16 @@ namespace McKayCarScan
             }
             if (sb.Length == 0) return "NO DATA\r\r>";
             return sb.ToString() + "\r>";
+        }
+
+        // En Chevrolet cada falla viene sola, en el 5xx de la computadora, y una vacía avisa que terminó
+        bool crudo;
+        string FallasGm(string c)
+        {
+            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == cabecera && x.Gm; });
+            if (m == null || c != "03A9811200000000" || filtro != "5" + m.Contesta.Substring(1) || (m.Ocupada && motor != false && Ecus[0].Pids[0x0C][0] > 0)) return "NO DATA\r\r>";
+            var sb = new StringBuilder(); foreach (var e in m.Errores) { var g = e.Split('-'); sb.Append(filtro + " 81 " + Hx(DtcBytes(g[0])) + " " + g[1] + " " + g[2] + " 00 00 00\r"); }
+            return sb + filtro + " 81 00 00 00 13 00 00 00\r\r>";
         }
 
         // La línea vieja empieza con un saludo. null: la charla sigue
@@ -620,9 +662,10 @@ namespace McKayCarScan
             if (m.Kwp)
             {
                 bool abierta = !m.Saludo || (m.Hablando && (DateTime.UtcNow - m.Hablo).TotalSeconds < 5);
-                if (c != "81" && !abierta) return solos + "NO DATA\r\r>";
-                m.Hablo = DateTime.UtcNow; m.Hablando = c != "82";
-                if (c == "81") { m.Saludos++; r = B(0xC1, 0xD0, 0x8F); }
+                if (c != "81" && !abierta && !m.DiceNo) return solos + "NO DATA\r\r>";
+                if (abierta || c == "81") { m.Hablo = DateTime.UtcNow; m.Hablando = c != "82"; }
+                if (!abierta && c != "81") r = B(0x7F, p[0], 0x11);
+                else if (c == "81") { m.Saludos++; r = B(0xC1, 0xD0, 0x8F); }
                 else if (c == "82") { m.Chaus++; r = B(0xC2); }
                 else if (c == "17FF00") { var l = new List<byte> { 0x57, (byte)m.Errores.Count }; foreach (var e in m.Errores) { var g = e.Split('-'); l.AddRange(DtcBytes(g[0])); l.Add(Convert.ToByte(g[1], 16)); } r = l.ToArray(); }
                 else if (m.Datos.ContainsKey(c)) { r = Unir(Elm.Sub(p, 0, Math.Min(2, p.Length)), m.Datos[c]); r[0] += 0x40; }
@@ -632,6 +675,9 @@ namespace McKayCarScan
             else if (c == "1081") { m.Aperturas++; if (m.SeNiega) r = B(0x7F, 0x10, 0x12); else { m.Cerrada = false; r = B(0x50, 0x81); } }
             else if (m.Cerrada) return solos + "NO DATA\r\r>";
             else if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
+            else if (m.Gm && (p[0] == 0x19 || p[0] == 0x22)) r = B(0x7F, p[0], 0x11);
+            else if (m.Gm && c == "1A90" && m.Vin.Length > 0) r = Unir(B(0x5A, 0x90), Encoding.ASCII.GetBytes(m.Vin));
+            else if (m.Gm && c == "A98112") { if (!m.Ocupada) return "NO DATA\r\r>"; r = B(0x7F, 0xA9, 0x22); }
             else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18) no repiten lo que se les pidió: 58, cuántos, y de a tres
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad
             else if (p[0] == 0x19 && !m.SinErrores)
@@ -748,7 +794,7 @@ namespace McKayCarScan
         string Tension()
         {
             double s = (DateTime.UtcNow - inicio).TotalSeconds - arranque;
-            if (double.IsNaN(s) || s > 25) { arranque = double.NaN; return Voltaje; }
+            if (double.IsNaN(s) || s > 25) { arranque = double.NaN; double t; double.TryParse(Voltaje.TrimEnd('V'), NumberStyles.Float, CultureInfo.InvariantCulture, out t); return motor == false && t > 13 ? VoltReposo.ToString("0.0", CultureInfo.InvariantCulture) + "V" : motor == true && t < 13 ? "14.1V" : Voltaje; }
             double carga; double.TryParse(Voltaje.TrimEnd('V'), NumberStyles.Float, CultureInfo.InvariantCulture, out carga); if (carga < 13) carga = 14.1;
             if (s > 0.3 && SeApagaAlArrancar && !seApago) { seApago = true; return "LV RESET\r\rELM327 v1.5"; }
             double v = s < 0 ? VoltReposo : s < 0.08 ? VoltArranque - 1.1 : s < 1.1 ? VoltArranque + 0.25 * Math.Sin(s * 38) : Math.Min(carga, VoltReposo + (s - 1.1) * 1.6);
@@ -758,6 +804,9 @@ namespace McKayCarScan
         byte[] Variar(int pid, byte[] d)
         {
             double s = (DateTime.UtcNow - inicio).TotalSeconds;
+            if (motor == false && (pid == 0x0C || pid == 0x0D || pid == 0x04)) return new byte[d.Length];
+            // Uno que está parado, recién arrancado: regulando y caliente
+            if (motor == true && Ecus[0].Pids[0x0C][0] == 0) { if (pid == 0x0C) return W(3400); if (pid == 0x05) return B(128); if (pid == 0x04) return B(70); if (pid == 0x03) return B(2, 0); if (pid == 0x42) return W(14100); }
             if (Quieto && (pid != 0x0C || double.IsNaN(arranque))) return d;
             if (pid == 0x0D) vecesVelocidad++;
             double vel = vecesVelocidad < 40 ? 0 : Math.Max(0, 50 * Math.Sin(s / 7.0) + 10);

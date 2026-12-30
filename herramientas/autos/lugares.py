@@ -39,6 +39,5 @@ def hacer(d,filas,sal):
         o.append(id+'\t'+' '.join(L))
     open(A+sal,'w',encoding='utf-8-sig',newline='\r\n').write('\n'.join(o)+'\n'); print(sal,len(o)-1,'no entran del todo:',mal)
 if __name__=='__main__':
-    P=leer('autos.tsv'); D=dict(P); S=[('sin-modelo'+k,D[v]) for k,v in(('','sedan-mediano'),('-hatchback','auto5-chico'),('-suv','suv-mediana'),('-pickup','pickup-mediana-doble'),('-pickupchica','pickup-compacta'),('-utilitario','utilitario-chico'))]
-    hacer('autos',P+S,'autos-dentro.tsv')
+    hacer('autos',leer('autos.tsv'),'autos-dentro.tsv')
     if os.path.exists(A+'autos-ci'): hacer('autos-ci',leer('autos-ci.tsv'),'autos-ci-dentro.tsv')

@@ -67,7 +67,7 @@ namespace McKayCarScan
             D(0x2D, "Error de la EGR", "%", 1, d => (d[0] - 128) * 100.0 / 128, "Escape", 0, -100, 100);
             D(0x2F, "Nivel de combustible", "%", 1, d => d[0] * 100.0 / 255, "Combustible", 0, 0, 100);
             D(0x30, "Arranques en caliente desde el último borrado", "", 1, d => d[0], "Contadores", 0, 0, 255);
-            D(0x31, "Km desde el último borrado de errores", "km", 2, d => AB(d), "Contadores", 0, 0, 65535);
+            D(0x31, "Km desde el último borrado de fallas", "km", 2, d => AB(d), "Contadores", 0, 0, 65535);
             D(0x33, "Presión atmosférica", "kPa", 1, d => d[0], "Aire", 0, 0, 120);
             D(0x3C, "Temperatura del catalizador (banco 1)", "°C", 2, d => AB(d) / 10.0 - 40, "Escape", 0, 0, 1000);
             D(0x42, "Tensión de la computadora (batería)", "V", 2, d => AB(d) / 1000.0, "Eléctrico", 1, 8, 16);
@@ -77,7 +77,7 @@ namespace McKayCarScan
             D(0x46, "Temperatura ambiente", "°C", 1, d => d[0] - 40, "Aire", 0, -20, 60);
             D(0x49, "Posición del acelerador", "%", 1, d => d[0] * 100.0 / 255, "Motor", 0, 0, 100);
             D(0x4D, "Minutos con la luz de falla prendida", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
-            D(0x4E, "Minutos desde el último borrado de errores", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
+            D(0x4E, "Minutos desde el último borrado de fallas", "min", 2, d => AB(d), "Contadores", 0, 0, 65535);
             D(0x5C, "Temperatura del aceite", "°C", 1, d => d[0] - 40, "Motor", 0, -40, 160);
             D(0x5E, "Consumo de combustible", "L/h", 2, d => AB(d) / 20.0, "Combustible", 1, 0, 50);
             D(0x62, "Torque real", "%", 1, d => d[0] - 125, "Motor", 0, -125, 130);
@@ -172,6 +172,7 @@ namespace McKayCarScan
     {
         public string Nombre;
         public bool Completo;
+        public bool Continuo;      // se controla todo el tiempo mientras anda
     }
 
     public class EstadoMonitores
@@ -180,7 +181,8 @@ namespace McKayCarScan
         public int CantidadCodigos;
         public bool Diesel;
         public List<Monitor> Lista = new List<Monitor>();
-        public int Incompletos { get { int n = 0; foreach (var m in Lista) if (!m.Completo) n++; return n; } }
+        // Los de todo el tiempo no cuentan: tampoco los mira la inspección de California. En un Palio 2017 «Componentes» no figuró terminado en ninguna de las cinco lecturas
+        public int Incompletos { get { int n = 0; foreach (var m in Lista) if (!m.Completo && Array.IndexOf(Continuos, m.Nombre) < 0) n++; return n; } }
 
         static readonly string[] Continuos = { "Fallas de encendido", "Sistema de combustible", "Componentes" };
         static readonly string[] Nafta = { "Catalizador", "Catalizador calefaccionado", "Sistema de evaporación (EVAP)", "Aire secundario", "Aire acondicionado", "Sensores de oxígeno", "Calentador de los sensores de oxígeno", "EGR / VVT" };
@@ -207,7 +209,7 @@ namespace McKayCarScan
             e.CantidadCodigos = d[0] & 0x7F;
             e.Diesel = (d[1] & 0x08) != 0;
             for (int i = 0; i < 3; i++)
-                if ((d[1] & (1 << i)) != 0) e.Lista.Add(new Monitor { Nombre = Continuos[i], Completo = (d[1] & (1 << (i + 4))) == 0 });
+                if ((d[1] & (1 << i)) != 0) e.Lista.Add(new Monitor { Nombre = Continuos[i], Completo = (d[1] & (1 << (i + 4))) == 0, Continuo = true });
             var nombres = e.Diesel ? NombresDiesel : Nafta;
             for (int i = 0; i < 8; i++)
             {

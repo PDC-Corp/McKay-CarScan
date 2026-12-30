@@ -60,6 +60,7 @@ namespace McKayCarScan
 
         static void Fechas()
         {
+            { string t9, n9; var di = new CompuCopiada { Tipo = "direccion", Fecha = new DateTime(2020, 2, 18), OtraFecha = new DateTime(2014, 2, 12), FechaAProbar = true }; AutosCopiados.MirarFechas(new List<CompuCopiada> { new CompuCopiada { Tipo = "motor", Fecha = new DateTime(2014, 5, 23) }, new CompuCopiada { Tipo = "frenos", Fecha = new DateTime(2014, 2, 3) }, di }, out t9, out n9); Ver(n9 == "info" && t9.Contains("dirección 12/02/2014") && t9.Contains("dos formas") && !t9.Contains("cambiada"), "la fecha que se puede leer de dos formas no acusa: " + t9); }
             string t, n; Func<string, string, CompuCopiada> f = delegate(string tipo, string d) { return new CompuCopiada { Tipo = tipo, Fecha = DateTime.ParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture) }; };
             AutosCopiados.MirarFechas(new List<CompuCopiada> { f("motor", "2016-03-18"), f("tablero", "2016-04-05"), f("carroceria", "2016-04-22") }, out t, out n); Ver(n == "ok" && t.Contains("coinciden"), "fechas juntas: " + t);
             AutosCopiados.MirarFechas(new List<CompuCopiada> { f("motor", "2016-03-18"), f("tablero", "2021-04-05"), f("carroceria", "2016-04-22") }, out t, out n); Ver(n == "atencion" && t.Contains("La fecha del tablero") && t.Contains("Puede ser"), "tablero cambiado: " + t);
@@ -74,7 +75,7 @@ namespace McKayCarScan
         {
             Revision rv; var s = Abrir(id, out rv); var t = s.CopiarAuto("", "Mi auto secreto", "Medio tanque"); t.Esperar(240000); var st = s.Copiando; var a = AutosCopiados.Buscar(st.Auto); s.Desconectar();
             Ver(t.Terminada && t.Error == null && st.Termino && a != null, id + ": " + t.Error + " " + st.Corte); if (a == null || a.Ultima == null) return; var c = a.Ultima;
-            Ver(a.Prueba && a.Nombre == "Mi auto secreto" && a.Id == "Mi auto secreto" && c.Termino && c.Km == "156635" && c.Nafta == "Medio tanque" && c.Momentos.Contains("en contacto") && c.Momentos.Contains("en marcha") && c.Errores.Contains("los mismos"), id + ": el acta: " + c.Momentos + " / " + c.Errores);
+            Ver(a.Prueba && a.Nombre == "Mi auto secreto" && a.Id == "Mi auto secreto" && c.Termino && c.Km == "156635" && c.Nafta == "Medio tanque" && c.Momentos.Contains("en contacto") && c.Momentos.Contains("en marcha") && c.Errores.Contains("las mismas"), id + ": el acta: " + c.Momentos + " / " + c.Errores);
             Ver(a.Porcentaje >= alMenos && a.Porcentaje <= 100 && Math.Abs(a.Porcentaje - st.Porcentaje) < 0.5, id + ": " + a.Porcentaje + " contra " + st.Porcentaje); foreach (var x in copiadas) { var y = a.Compus.Find(delegate(CompuCopiada z) { return z.Tipo == x; }); Ver(y != null && y.Estado == "copiada", id + ": " + x + " " + (y == null ? "no está" : y.Estado + ", " + y.Detalle)); }
             foreach (var x in a.Compus) Ver(x.Copiadas + x.Calladas <= x.Total && x.Copiadas >= 0, id + ": las cuentas de " + x.Tipo);
             if (id == "palio")

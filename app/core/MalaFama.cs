@@ -12,7 +12,7 @@ namespace McKayCarScan
 {
     public class FallaFama
     {
-        public string Id = "", Tipo = "", Corta = "", Falla = "", Mirar = "", SoloSi = "", Quien = "", Revisado = "";
+        public string Id = "", Tipo = "", Corta = "", Falla = "", Mirar = "", SoloSi = "", De = "", Ademas = "", Quien = "", Revisado = "";
         public string Pieza = "", Imagen = "", Parte = "";      // qué se prende en el dibujo (fama-piezas.tsv)
         public bool DeAca;      // hay casos o prensa de Argentina; si no, se cuenta casi todo afuera
         public string[] Enlaces = new string[0];
@@ -56,7 +56,7 @@ namespace McKayCarScan
             lista.Clear();
             var fallas = new Dictionary<string, FallaFama>();
             foreach (var p in Filas(Path.Combine(carpeta, "fama.tsv"), 10))
-                fallas[p[0]] = new FallaFama { Id = p[0], Tipo = p[1], DeAca = p[2] == "si", Corta = p[3], Falla = p[4], Mirar = p[5], SoloSi = p[6], Quien = p[7], Enlaces = p[8].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Revisado = p[9] };
+                fallas[p[0]] = new FallaFama { Id = p[0], Tipo = p[1], DeAca = p[2] == "si", Corta = p[3], Falla = p[4], Mirar = p[5], SoloSi = p[6], Quien = p[7], Enlaces = p[8].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Revisado = p[9], De = p.Length > 11 ? p[10] : "", Ademas = p.Length > 11 ? p[11] : "" };
             foreach (var p in Filas(Path.Combine(carpeta, "fama-piezas.tsv"), 4)) { FallaFama f; if (fallas.TryGetValue(p[0], out f)) { f.Pieza = p[1]; f.Imagen = p[2]; f.Parte = p[3]; } }
             foreach (var p in Filas(Path.Combine(carpeta, "fama-autos.tsv"), 7))
             {
@@ -87,7 +87,7 @@ namespace McKayCarScan
         }
 
         // Para cada año, la imagen que la app le pone a ese auto. Se usa la que más se repite, si es justo ese modelo de esos años y cubre al menos un tercio.
-        // Si no, la del mismo modelo con los años más cercanos (y la pantalla lo dice). La silueta, solo si de ese modelo no hay ninguna: nunca otro auto
+        // Si no, la del mismo modelo con los años más cercanos (y la pantalla lo dice). El símbolo, solo si de ese modelo no hay ninguna: nunca otro auto
         static string ImagenDe(AutoFama x)
         {
             var veces = new Dictionary<string, int>(); string mejor = "";
@@ -100,7 +100,7 @@ namespace McKayCarScan
             }
             if (mejor.Length > 0 && veces[mejor] * 3 >= x.Hasta - x.Desde + 1) return mejor;
             string cerca = mejor.Length > 0 ? mejor : Imagenes.MasCercana(x.Marca, x.Modelo, (x.Desde + x.Hasta) / 2, x.Carroceria);
-            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.Silueta(x.Carroceria);
+            var im = Imagenes.Buscar(cerca); x.OtrosAnios = im != null && (im.EsDesde > x.Hasta || im.EsHasta < x.Desde); return cerca.Length > 0 ? cerca : Imagenes.SinModelo;
         }
 
         public static AutoFama Buscar(string id) { return lista.Find(delegate(AutoFama x) { return x.Id == id; }); }

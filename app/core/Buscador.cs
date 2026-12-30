@@ -158,6 +158,7 @@ namespace McKayCarScan
         ICanal Probar(PuertoCom p, int b, bool conPaciencia)
         {
             if (cerrados.Contains(p.Nombre)) return null;
+            if (Corte.Hay) throw new Cortado();
             avisar(p.Tipo == TipoPuerto.Bluetooth ? "Probando " + p.Nombre + " (Bluetooth, puede tardar)..." : string.Format("Probando {0} a {1} bps...", p.Nombre, b));
             ICanal c = null;
             bool abierto = false;

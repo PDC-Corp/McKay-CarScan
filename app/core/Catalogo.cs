@@ -99,7 +99,7 @@ namespace McKayCarScan
             return r;
         }
 
-        // Modelos de la lista de la app que todavía no tienen ninguna imagen: muestran una silueta. Una versión de otro país cuenta: se muestra y se dice
+        // Modelos de la lista de la app que todavía no tienen ninguna imagen: muestran el símbolo de la app. Una versión de otro país cuenta: se muestra y se dice
         public static List<string> SinImagenPropia()
         {
             var r = new List<string>();
