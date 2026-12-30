@@ -566,7 +566,7 @@ namespace McKayCarScan
             bool extendida = elm.Extendida; elm.Extendida = false;
             if (suelto)      // se le hablaba con tramas sueltas: se borra todo lo que se le cambió
             {
-                CerrarCanal(); suelto = false; elm.Configuracion = null; elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes;
+                CerrarCanal(); suelto = false; elm.Configuracion = null; elm.Comando("ATPC", 1000); if (obd.EsStn) elm.Comando("STFAC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes;
             }
             if (buscando) { buscando = false; elm.Configuracion = null; foreach (var c in new[] { "ATCFC1", "ATAT1", obd.Espera }) elm.Comando(c, 1000); elm.Configuracion = antes; }
             if (comoLinea.Length > 0)      // vuelve a la línea de siempre

@@ -57,7 +57,7 @@ namespace McKayCarScan
         public static string SobreLasQueNo(Revision rv, List<Renglon> l)
         {
             bool calla = l.Exists(delegate(Renglon f) { return f.Valor == "No contestó" && f.Tipo != "caja"; }), lejos = l.Exists(delegate(Renglon f) { return f.Valor == "No se llega"; });
-            if (rv.Modulos.Count == 0) return rv.ModulosPorque;
+            if (rv.Modulos.Count == 0) return (rv.IdiomaNota + " " + rv.ModulosPorque).Trim();
             return (rv.IdiomaNota.Length > 0 ? rv.IdiomaNota + " " : "") + (calla ? rv.IdiomaProbado ? "Si una no contesta, puede que este auto no la tenga: no es una falla." : "Si una no contesta, puede que este auto no la tenga o que hable de otra forma: no es una falla." : "") + (lejos ? (calla ? " " : "") + (rv.ModulosNota.Length > 0 || rv.Familia == "psa" ? "A las que dicen «No se llega», con esta conexión la app no puede preguntarles." : "A las que dicen «No se llega», la app todavía no sabe preguntarles en este auto.") : "");
         }
 

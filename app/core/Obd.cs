@@ -923,7 +923,7 @@ namespace McKayCarScan
                     if (d == null || (d.Idioma.Length > 0 && calladas >= 2 && hablaron == 0)) continue;
                     // Entre una y otra se vuelve a mirar que siga parado
                     if (probadas++ > 0) { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "El motor dejó de contestar en el medio. Desconectá y volvé a conectar."; return; } bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
-                    lector.MotorApagado = rv.Familia == "psa" && EstaApagado();
+                    lector.MotorApagado = (rv.Familia == "psa" || d.Idioma.Length > 0) && EstaApagado();
                     var m = lector.Leer(d, true); if (d.Idioma.Length > 0) { if (m.Contesto) hablaron++; else calladas++; }
                     // Renault y Nissan: antes de decir que no, se le pregunta como a los más viejos, sin pedirle que abra nada
                     if (m.Estado != "ok" && !m.Fallo && d.Idioma.Length == 0 && !(calladas >= 2 && hablaron == 0))

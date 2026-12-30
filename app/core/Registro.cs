@@ -99,7 +99,12 @@ namespace McKayCarScan
         {
             lock (traba) { if (texto.Trim() != "ATPC") hayNuevo = true; Agregar(">", texto); }
         }
-        public void Recibido(string texto, bool termino) { Agregar(termino ? "<" : "<!", texto); }
+        public void Recibido(string texto, bool termino)
+        {
+            // Al esperar de a pedacitos (Elm.Suelta) no llega nada muchas veces seguidas: con anotarlo una vez alcanza
+            if (!termino && texto.Length == 0) lock (traba) { int n = lineas.Count; if (n > 0 && lineas[n - 1].Signo == "<!" && lineas[n - 1].Texto.Length == 0) return; }
+            Agregar(termino ? "<" : "<!", texto);
+        }
         public void Descartado(string texto) { if (!string.IsNullOrEmpty(texto)) Agregar("~", texto); }
 
         // Los chasis que se saben de este auto: se tapan aunque vengan en un dato que no es el del chasis
@@ -650,6 +655,7 @@ namespace McKayCarScan
         public bool FaltoDeModulo { get; private set; }    // se pidió algo de otra computadora que al grabar no se había preguntado
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
         public bool TieneEscucha { get; private set; }     // se escuchó la red
+        public bool HayOtroIdioma { get; private set; }    // la persona pidió probar otro idioma (ver Idiomas.cs)
         public string Minuto = "";                         // lo que se grabó del motor quieto y regulando (ver Minuto.cs)
         public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
@@ -786,7 +792,7 @@ namespace McKayCarScan
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
-                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
+                Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {

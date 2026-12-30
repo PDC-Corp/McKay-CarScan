@@ -193,7 +193,7 @@ namespace McKayCarScan
                 while (true)
                 {
                     r += canal.LeerHastaPrompt(15); if (canal.Termino) return r;
-                    if ((basta != null && basta(r)) || reloj.ElapsedMilliseconds >= ms) break;
+                    if ((basta != null && basta(r)) || reloj.ElapsedMilliseconds >= ms || canal.EsRegistro) break;      // en una lectura guardada ya está todo
                 }
                 canal.Escribir(" "); r += canal.LeerHastaPrompt(1500); atrasado = !canal.Termino;
             }

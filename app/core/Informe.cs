@@ -668,8 +668,9 @@ namespace McKayCarScan
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) { rv.Fecha = x.Fecha; Evaluador.Evaluar(rv); } }      // es de ese día, no de hoy
                     if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(deQuien); if (de != null) rv.MotorProgramado = de.MotorProgramado; } McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
-                    // Una lectura que después siguió con el motor prendido: se ve como quedó
-                    var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
+                    // Una lectura donde después se probó otro idioma, o que siguió con el motor prendido: se ve como quedó
+                    var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayOtroIdioma) try { Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
+                    if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
                     if (gr != null && gr.Minuto.Length > 0) rv.Minuto = MinutoMotor.De(gr.Minuto);
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }

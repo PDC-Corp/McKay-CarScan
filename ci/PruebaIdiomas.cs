@@ -63,6 +63,14 @@ namespace McKayCarScan
         {
             a.DemoraMs = 0; canal = new PruebaModulos.CanalEspia(a) { Cambia = cambia }; o = new Obd(canal); o.Conectar(null); return o.Revisar(null, "", "");
         }
+        // Queda grabado, y al abrirlo sin el auto se ve lo mismo
+        static string Repite(AutoVirtual a, Func<string, string, string> cambia, string tipo, bool otro)
+        {
+            a.DemoraMs = 0; var reg = new Registrador(); reg.EmpezarConexion("prueba", false); var o = new Obd(new CanalRegistrado(new PruebaModulos.CanalEspia(a) { Cambia = cambia }, reg)); o.Conectar(null); reg.Conectado("prueba"); var rv = o.Revisar(null, "", ""); reg.Nota("Revisión terminada: x"); if (otro) { o.ProbarIdioma(rv, null); reg.Nota("Se probó otro idioma: x"); }
+            string f = System.IO.Path.GetTempFileName(); foreach (var m in rv.Modulos) reg.Conocer(m.Vin); reg.Guardar(f); string texto = System.IO.File.ReadAllText(f), fin = rv.Vin.Substring(10), crudo = texto.Replace(" ", ""); var c = new CanalRepetido(f); var r = new Obd(c); r.Conectar(null); var v = r.Revisar(null, "", ""); if (c.HayOtroIdioma != otro) return "no se sabe que se probó"; if (otro) r.ProbarIdioma(v, null); System.IO.File.Delete(f);
+            string antes = Cods(De(rv, tipo)), ahora = Cods(De(v, tipo)); if (antes != ahora) return "era " + antes + " y quedó " + ahora; if (c.SinEvidencia.Count > 0) return "preguntó algo que no estaba: " + c.SinEvidencia[0];
+            string hex = BitConverter.ToString(Encoding.ASCII.GetBytes(fin.Substring(3))).Replace("-", ""); return texto.Contains(fin) || crudo.Contains(hex) ? "quedó a la vista el chasis" : "";
+        }
         static ModuloLeido De(Revision rv, string tipo) { return rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == tipo; }); }
         static string Cods(ModuloLeido m) { if (m == null) return "no está"; var l = new List<string>(); foreach (var e in m.Errores) l.Add(e.Codigo + (e.Ahora ? "!" : "")); return m.Estado + "/" + m.Idioma + "/" + string.Join(" ", l.ToArray()); }
         static bool Mando(PruebaModulos.CanalEspia c, params string[] que) { return c.Mandado.Exists(delegate(string s) { return Array.IndexOf(que, s) >= 0; }); }
@@ -84,6 +92,8 @@ namespace McKayCarScan
             if (Cods(m) != "ok/gmlan/C0035" || m.Vin != rv.Vin || m.IdiomaNombre != "Chevrolet") mal.Add("Chevrolet, frenos: " + Cods(m)); foreach (var t in new[] { "carroceria", "direccion", "tablero" }) if (Cods(De(rv, t)) != "ok/gmlan/") mal.Add("Chevrolet, " + t + ": " + Cods(De(rv, t)));
             if (rv.Airbag != null) mal.Add("Chevrolet: leyó el airbag solo"); if (!o.PuedeAirbag(rv)) mal.Add("Chevrolet: no ofrece el airbag"); if (o.FaltaProbar(rv) != null) mal.Add("Chevrolet: ofrece otro idioma"); string no = PruebaModulos.NoEsLeer(c.Mandado); if (no.Length > 0) mal.Add("Chevrolet, no es leer: " + no);
             a.Motor(false); rv.Airbag = o.LeerAirbag("Chevrolet", null); if (Cods(rv.Airbag) != "ok/gmlan/") mal.Add("Chevrolet, airbag: " + Cods(rv.Airbag)); if (o.LeerPidMotor(0x05) == null) mal.Add("Chevrolet: después el motor no contesta");
+            foreach (bool stn in new[] { false, true }) { a = AutoVirtual.Crear("cruze"); a.Stn = stn; string rep = Repite(a, null, "frenos", false); if (rep.Length > 0) mal.Add("Chevrolet guardado: " + rep); }
+            { var t = new Tp20(); a = Uno(Chasis); a.Motor(false); string rep = Repite(a, t.Contestar, "frenos", true); if (rep.Length > 0) mal.Add("VW guardado: " + rep); var k = new Kwp(); a = Uno("93YBSR7RHEJ123456"); a.Motor(false); rep = Repite(a, k.Contestar, "frenos", true); if (rep.Length > 0) mal.Add("Renault guardado: " + rep); }
             // No hay nadie en ese idioma: dos llamadas y se deja
             a = AutoVirtual.Crear("cruze"); a.Modulos.RemoveAll(delegate(ModuloVirtual x) { return x.Gm; }); rv = Leer(a, null, out c, out o); if (Mando(c, "ATSH242") || Mando(c, "ATSH24C") || !Mando(c, "ATSH241") || rv.Modulos.Exists(delegate(ModuloLeido x) { return x.Idioma.Length > 0; }) || o.PuedeAirbag(rv)) mal.Add("Chevrolet mudo: insiste");
             // Dice que es otra · con el motor en marcha no puede · la lista se corta sin el final · la tabla entera no son fallas

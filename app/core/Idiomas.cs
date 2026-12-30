@@ -103,13 +103,14 @@ namespace McKayCarScan
             try
             {
                 foreach (var c in new[] { "ATCAF0", "ATCRA" + lista, "ATAT0", "ATST7D" }) if (!Ok(c, ref no) && !Ok(c, ref no)) { puede = false; break; }
+                if (obd.EsStn) Ok("STFPA" + lista + ",7FF", ref no);      // los chips STN (el vLinker FS) tiran las tramas sueltas que no están en sus filtros
                 for (int vez = 0; vez < 3 && puede && bien == null; vez++)
                 {
                     bool fin; var b = ListaGm(elm.Comando("03A9811200000000", 10000), lista, out fin); if (!fin) { if (b.Count == 0) break; continue; }
                     if (a != null && Mismos(a, b)) bien = b; a = b;
                 }
             }
-            finally { foreach (var c in new[] { "ATCAF1", "ATAT1", obd.Espera, "ATCRA" + d.Contesta }) elm.Comando(c, 1000); elm.Configuracion = como; }
+            finally { if (obd.EsStn) elm.Comando("STFAC", 1000); foreach (var c in new[] { "ATCAF1", "ATAT1", obd.Espera, "ATCRA" + d.Contesta }) elm.Comando(c, 1000); elm.Configuracion = como; }
             if (bien == null && puede) { Pedir("A98112", d.Contesta); ocupada = elm.UltimoMotivo == 0x22; }      // por qué no: eso lo dice en su número de siempre
             return bien;
         }
@@ -181,12 +182,13 @@ namespace McKayCarScan
         {
             canal = false; Recordar(); elm.Extendida = false; elm.Configuracion = null; suelto = true; int no = 0;
             foreach (var c in new[] { "ATPBC001", "ATSPB", "ATCAF0", "ATAT0", "ATSTFF", "ATSH200", "ATCRA" + (0x200 + cual).ToString("X3") }) if (!Ok(c, ref no) && !Ok(c, ref no)) { AdaptadorNoPuede = no >= 2 && !entroUnaVez; return false; }
+            if (obd.EsStn) foreach (var f in new[] { (0x200 + cual).ToString("X3"), "300" }) Ok("STFPA" + f + ",7FF", ref no);      // el 300 es el número por el que le pedimos que conteste
             for (int vez = 0; vez < 2 && !canal; vez++)
             {
                 var d = Sueltas(elm.Suelta(cual.ToString("X2") + "C00010000301", 600, Algo)).Find(delegate(byte[] b) { return b.Length >= 6 && b[1] >= 0xD0 && b[1] <= 0xD8; });
                 if (d == null) continue; if (d[1] != 0xD0 || (d[3] & 0x10) != 0 || (d[5] & 0x10) != 0) return false;      // D6 a D8: dice que no
                 canalPide = d[4] | (d[5] & 7) << 8; int ella = d[2] | (d[3] & 7) << 8;
-                if (!Ok("ATSH" + canalPide.ToString("X3"), ref no) || !Ok("ATCRA" + ella.ToString("X3"), ref no)) return false;
+                if (!Ok("ATSH" + canalPide.ToString("X3"), ref no) || !Ok("ATCRA" + ella.ToString("X3"), ref no)) return false; if (obd.EsStn && ella != 0x300) Ok("STFPA" + ella.ToString("X3") + ",7FF", ref no);
                 canal = Sueltas(elm.Suelta("A0" + Parametros, 600, Algo)).Exists(delegate(byte[] b) { return b[0] == 0xA1; }); suNumero = elNuestro = 0;
                 if (!canal) { elm.Suelta("A8", 100, Algo); return false; }
             }
@@ -266,7 +268,11 @@ namespace McKayCarScan
         public static bool OfrecerEnVirtual;      // para las pruebas: los autos virtuales no hablan otro idioma
         public Idioma FaltaProbar(Revision rv)
         {
-            if (rv == null || rv.IdiomaProbado || (elm.Canal.EsVirtual && !OfrecerEnVirtual) || EsRegistro || rv.EsRegistro || rv.ModulosFallo || rv.Familia.Length == 0) return null;
+            return EsRegistro || (elm.Canal.EsVirtual && !OfrecerEnVirtual) || (rv != null && rv.EsRegistro) ? null : CualProbar(rv);
+        }
+        Idioma CualProbar(Revision rv)
+        {
+            if (rv == null || rv.IdiomaProbado || rv.ModulosFallo || rv.Familia.Length == 0) return null;
             foreach (var i in IdiomasDb.Siguen(rv.Familia, elm))
                 if (i.Saluda && i.En.Exists(delegate(DireccionModulo d) { return (d.Tipo == "tablero" || d.Tipo == "frenos") && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == d.Tipo && m.Estado == "ok"; }); })) return i;
             return null;
@@ -276,11 +282,11 @@ namespace McKayCarScan
         public void ProbarIdioma(Revision rv, Action<string, int> avisar)
         {
             if (avisar == null) avisar = delegate { };
-            var idioma = FaltaProbar(rv); if (idioma == null) throw new Exception("En este auto no hay otro idioma para probar.");
+            var idioma = EsRegistro ? CualProbar(rv) : FaltaProbar(rv); if (idioma == null) throw new Exception("En este auto no hay otro idioma para probar.");
             AsegurarAdaptador(); avisar("Mirando si el motor está apagado...", 5); var llave = LlaveVirtual(false);
             try
             {
-                ExigirApagado(); bool sabe; if (SeMueve(out sabe) || !sabe) throw new Exception(sabe ? SeMovia : NoSeSabeSiEstaParado);
+                bool sabe = true; if (!EsRegistro) ExigirApagado(); if (!EsRegistro && (SeMueve(out sabe) || !sabe)) throw new Exception(sabe ? SeMovia : NoSeSabeSiEstaParado);
                 var antes = FallasDelMotor(); var lector = new LectorModulos(this); int calladas = 0, contestaron = 0, n = 0; rv.IdiomaProbado = true; rv.IdiomaNota = "";
                 try
                 {
@@ -289,7 +295,7 @@ namespace McKayCarScan
                         avisar("Probando en otro idioma: " + ModulosDb.Nombre(d.Tipo).ToLowerInvariant().Replace("abs", "ABS") + "...", 10 + 70 * n++ / idioma.En.Count);
                         var ya = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == d.Tipo; }); if (ya != null && ya.Estado == "ok") continue;
                         if (calladas >= 2 && contestaron == 0) break;
-                        if (n > 1) { if (!lector.Salir()) break; if (!EstaApagado()) { rv.IdiomaNota = SigueEnMarcha; break; } }
+                        if (n > 1) { if (!lector.Salir()) break; if (!EsRegistro && !EstaApagado()) { rv.IdiomaNota = SigueEnMarcha; break; } }
                         lector.MotorApagado = lector.Permiso = true; var x = lector.Leer(d, true); if (lector.AdaptadorNoPuede) { rv.IdiomaNota = "Este adaptador no puede hablar ese idioma."; break; }
                         if (!x.Contesto) { calladas++; continue; }
                         contestaron++; foreach (var e in x.Errores) e.Info = CodigosDb.Buscar(e.Codigo, x.Idioma);
