@@ -98,7 +98,7 @@ namespace McKayCarScan
         static bool Igual(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
         static bool EsDe(Campana c, AutoReconocido a) { return Igual(a.Marca, c.Marca) && Array.Exists(c.Modelos, delegate(string m) { return Igual(m, a.Modelo); }); }
         static bool NoEsSeguro(AutoReconocido a) { return a.Como.IndexOf("probable", StringComparison.OrdinalIgnoreCase) >= 0; }
-        static int AnioDe(Revision rv) { int n; return int.TryParse(rv.AnioModelo, out n) ? n : 0; }
+        static int AnioDe(Revision rv) { int n; return int.TryParse(rv.AnioModelo, out n) || (rv.EsCopia && int.TryParse(rv.AnioCopia, out n)) ? n : 0; }      // en una copia sin chasis, el año que se anotó al copiarla
         static string Junta(List<string> l) { return l.Count == 0 ? "" : "Le toca solo si " + Unir(l) + "."; }
         static string Unir(List<string> l) { return (l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " y " + l[l.Count - 1]); }
 
