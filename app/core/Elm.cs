@@ -97,17 +97,25 @@ namespace McKayCarScan
         List<string> ComandoSimple(string cmd, int msEspera)
         {
             string r;
+            if (Corte.Hay) throw new Cortado();
             try
             {
                 if (atrasado) PonerseAlDia();
                 canal.Vaciar();
                 canal.Escribir(cmd + "\r");
                 r = canal.LeerHastaPrompt(msEspera);
+                if (!canal.Termino && Corte.Hay)
+                {
+                    // Estaba buscando: con cualquier letra el adaptador para, y queda listo para la próxima
+                    Corte.Soltar(); canal.Escribir(" "); canal.LeerHastaPrompt(1500); atrasado = !canal.Termino;
+                    throw new Cortado();
+                }
                 lenta = !canal.Termino;
                 if (!canal.Termino) r += canal.LeerHastaPrompt(cmd.StartsWith("AT", StringComparison.OrdinalIgnoreCase) ? 2000 : 6000);   // contesta lento
                 atrasado = !canal.Termino;
             }
             catch (AdaptadorMudo) { throw; }
+            catch (Cortado) { throw; }
             catch (Exception) { throw new AdaptadorMudo(); }   // se desenchufó (el motivo exacto queda en el registro)
             vioEco = false;
             return Renglones(r, cmd, out vioEco);

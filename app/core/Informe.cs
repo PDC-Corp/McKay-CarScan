@@ -466,6 +466,7 @@ namespace McKayCarScan
         public volatile int Porcentaje;
         public volatile bool Terminada;
         public volatile bool Cancelada;
+        public volatile bool FaltaContacto;      // conectando: el adaptador anda y el auto no contesta. La ventana lo dice, y no hay que tocar nada
         public object Resultado;
         public string Error;
         Thread hilo;
@@ -570,8 +571,9 @@ namespace McKayCarScan
             return Tarea.Iniciar(delegate(Tarea t)
             {
                 Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual");
+                Corte.Mirar(delegate { return t.Cancelada; });
                 try { return ConectarCanal(t, modo, destino); }
-                catch (Exception ex) { Registrador.Nota("NO CONECTÓ: " + ex.Message); CopiarRegistro(); throw; }
+                catch (Exception ex) { Corte.Soltar(); Registrador.Nota("NO CONECTÓ: " + ex.Message); CopiarRegistro(); throw; }
             });
         }
 
@@ -612,7 +614,8 @@ namespace McKayCarScan
                 }
             }
             var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
-            try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); }); }
+            try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = o.FaltaContacto; }); if (t.Cancelada) throw new Cortado(); }
+            catch (Cortado) { Corte.Soltar(); o.Dispose(); throw; }      // lo cortó la persona: no hay nada para guardar
             catch { o.Dispose(); if (modo != "registro") GuardarSola(); throw; }      // el adaptador anda y el auto no contestó: también sirve para saber qué pasó
             if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
             if (puertoCom.Length > 0) AdaptadorRecordado.Guardar(puertoCom, velocidad);
@@ -633,7 +636,10 @@ namespace McKayCarScan
                     var copia = Obd.EsCopia ? (CanalRepetido)Obd.Elm.Canal : null; var deQuien = copia == null ? null : AutoCopiado.Leer(Path.GetDirectoryName(copia.Copia));      // un auto virtual: se sabe cuál es, es de cuando se copió, y no va al Historial
                     if (deQuien != null && deQuien.Modelo.Length > 0) Modelos.ElegirDeCopia(deQuien.Marca, deQuien.Modelo, deQuien.Motor, deQuien.Forma);
                     Revision rv;
-                    try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); }
+                    Corte.Mirar(delegate { return t.Cancelada; });
+                    // Adentro se perdonan errores sueltos: si se cortó, lo que devuelva no sirve
+                    try { rv = Obd.Revisar(delegate(string s, int p) { t.Avisar(s, p); }, patente, km); if (t.Cancelada) throw new Cortado(); Corte.Soltar(); }
+                    catch (Cortado) { Corte.Soltar(); if (!Obd.EsRegistro) { Registrador.Nota("LA CORTÓ LA PERSONA"); CopiarRegistro(); } throw; }
                     catch (Exception ex) { if (!Obd.EsRegistro) { Registrador.Nota("LA REVISIÓN SE CORTÓ: " + ex.Message); CopiarRegistro(); GuardarSola(); } throw; }
                     rv.Notas = notas ?? "";
                     var b = Obd.EsRegistro ? Biblioteca : null;

@@ -277,25 +277,36 @@ namespace McKayCarScan
             foreach (var c in new[] { "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" }) elm.Comando(c, 800);
             Voltaje = elm.ComandoTexto("ATRV", 800);
             avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
-            var r = elm.Comando("0100", 15000);
+            var desde = System.Diagnostics.Stopwatch.StartNew();
+            List<string> r;
+            // Con el contacto puesto casi todos contestan enseguida: si a los 5 segundos no pasó nada, se avisa sin dejar de buscar
+            bool buscando = EsperaContacto > 0;
+            using (new Timer(delegate { if (buscando) { FaltaContacto = true; avisar(PoneContacto, 25); } }, null, AvisoContacto, Timeout.Infinite)) { r = elm.Comando("0100", 15000); buscando = false; }
             bool ok = Contesto(r);
             if (!ok)
             {
                 // Plan B: algunos autos (sobre todo viejos o con adaptadores lentos) no se detectan solos.
                 // Se prueba protocolo por protocolo, con la espera más larga que permite el ELM327.
+                FaltaContacto = EsperaContacto > 0;
                 int[] orden = { 6, 8, 7, 9, 5, 4, 3, 2, 1 };
                 for (int i = 0; i < orden.Length && !ok; i++)
                 {
                     int pr = orden[i];
-                    avisar(string.Format("El auto no se detectó solo. Probando protocolo {0} de 9: {1}...", i + 1, Elm.NombreProtocolo(pr)), 26 + i * 2);
-                    elm.Comando("ATSP" + pr.ToString("X"), 800);
-                    elm.Comando("ATSTFF", 800);
-                    r = elm.Comando("0100", pr <= 5 ? 9000 : 5000);
-                    ok = Contesto(r);
+                    avisar(FaltaContacto ? PoneContacto : string.Format("El auto no se detectó solo. Probando protocolo {0} de 9: {1}...", i + 1, Elm.NombreProtocolo(pr)), 26 + i * 2);
+                    ok = Probar(pr, ref r);
+                    if (!ok && FaltaContacto && i > 0 && pr != 5) ok = Probar(6, ref r);      // el que usan casi todos: si recién ponen el contacto, contesta acá
+                }
+                // Se olvidaron del contacto: se sigue buscando sola, y cuando lo ponen arranca. No se manda nada más que la pregunta de siempre
+                while (!ok && desde.Elapsed.TotalSeconds < EsperaContacto)
+                {
+                    avisar(PoneContacto, 44); Corte.Esperar(1000);
+                    elm.Comando("ATSP0", 800); elm.Comando("ATSTFF", 800); r = elm.Comando("0100", 15000); ok = Contesto(r);
+                    if (!ok) ok = Probar(6, ref r) || Probar(5, ref r);
                 }
                 if (!ok) elm.Comando("ATSP0", 800);
                 else { espera = "ATST96"; elm.Comando(espera, 800); }   // se deja una espera más larga que la normal: este auto contesta lento
             }
+            FaltaContacto = false;
             if (!ok)
             {
                 // No contestó en ninguna forma. Casi siempre falta el contacto: pasó en un Palio y en un C3, y conectaron a los pocos segundos. El último «NO DATA» no le dice nada a nadie
@@ -308,6 +319,17 @@ namespace McKayCarScan
             elm.Configuracion = new List<string> { "ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP" + elm.Protocolo.ToString("X"), espera };
             Conectado = true;
             avisar("Conectado", 100);
+        }
+
+        // Si el auto no contesta, cuántos segundos se lo sigue buscando antes de decir que no. 0: no se espera
+        public static int EsperaContacto = 0;      // la ventana lo pone en 240
+        public const string PoneContacto = "Poné el contacto. Cuando lo pongas, sigo sola.";
+        public static int AvisoContacto = 5000;
+        public volatile bool FaltaContacto;      // el adaptador anda y el auto todavía no contestó
+        bool Probar(int protocolo, ref List<string> r)
+        {
+            elm.Comando("ATSP" + protocolo.ToString("X"), 800); elm.Comando("ATSTFF", 800);
+            r = elm.Comando("0100", protocolo <= 5 ? 9000 : 5000); return Contesto(r);
         }
 
         static bool Contesto(List<string> r)

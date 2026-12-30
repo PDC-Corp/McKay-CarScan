@@ -23,7 +23,7 @@ namespace McKayCarScan
         public static string Todo(string carpeta, string app)
         {
             mal.Clear(); Directory.CreateDirectory(carpeta); string elegidos = Modelos.ArchivoElegidos; Modelos.ArchivoElegidos = Path.Combine(carpeta, "autos.tsv"); if (File.Exists(Modelos.ArchivoElegidos)) File.Delete(Modelos.ArchivoElegidos);
-            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta, Color, Kms, Numeros }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
+            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta, SinPonerElContacto, Cortar, Color, Kms, Numeros }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
             foreach (var p in new Action<string>[] { Antes, Charla, PorAuto, Copiar }) try { p(carpeta); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
             Frases(app); Fuentes(app); Modelos.ArchivoElegidos = elegidos; return string.Join("; ", mal.ToArray());
         }
@@ -117,6 +117,40 @@ namespace McKayCarScan
         {
             var a = Auto("sano", 0); a.Ecus.Clear(); a.Modulos.Clear(); string dijo = ""; try { using (var o = new Obd(new CanalVirtual(a))) o.Conectar(null); } catch (Exception ex) { dijo = ex.Message; }
             Que(dijo == Obd.NoContesta && dijo.Contains("contacto") && !dijo.Contains("NO DATA"), "si no contesta, dice qué hacer: " + dijo);
+        }
+
+        // Tocó «Revisar» sin poner el contacto: se avisa, se sigue buscando, y cuando lo pone arranca sola. Un solo toque
+        static void SinPonerElContacto()
+        {
+            int e = Obd.EsperaContacto, v = Obd.AvisoContacto; Obd.EsperaContacto = 25; Obd.AvisoContacto = 40;
+            try
+            {
+                foreach (string id in new[] { "sano", "viejo" })
+                {
+                    var a = AutoVirtual.Crear(id); a.DemoraMs = 1; a.SinContacto = true; var o = new Obd(new CanalVirtual(a)); var pasos = new List<string>(); string mal2 = "";
+                    var h = new Thread(delegate() { try { o.Conectar(delegate(string s, int n) { lock (pasos) if (!pasos.Contains(s)) pasos.Add(s); }); } catch (Exception ex) { mal2 = ex.Message; } }); h.Start();
+                    for (int i = 0; i < 200 && !o.FaltaContacto; i++) Thread.Sleep(20); bool aviso = o.FaltaContacto; Thread.Sleep(1500); bool sigue = h.IsAlive; a.SinContacto = false; h.Join(20000);
+                    Que(aviso && sigue && o.Conectado && !o.FaltaContacto && mal2 == "" && pasos.Contains(Obd.PoneContacto), "poner el contacto después (" + id + "): " + aviso + sigue + o.Conectado + " " + mal2); o.Dispose();
+                }
+                // Si nunca lo pone, termina y dice qué hacer
+                Obd.EsperaContacto = 1; string dijo = ""; var b = AutoVirtual.Crear("sano"); b.DemoraMs = 0; b.SinContacto = true; try { using (var o = new Obd(new CanalVirtual(b))) o.Conectar(null); } catch (Exception ex) { dijo = ex.Message; } Que(dijo == Obd.NoContesta, "nunca lo pone: " + dijo);
+            }
+            finally { Obd.EsperaContacto = e; Obd.AvisoContacto = v; }
+        }
+
+        // «Cortar» y Escape: para enseguida, no guarda nada a medias y se puede empezar de nuevo
+        static void Cortar()
+        {
+            int e = Obd.EsperaContacto; Obd.EsperaContacto = 60; string corto = new Cortado().Message;
+            try
+            {
+                var s = new Sesion(); var t = s.Conectar("virtual", "sinrespuesta"); for (int i = 0; i < 200 && !t.FaltaContacto; i++) Thread.Sleep(20); bool aviso = t.FaltaContacto; t.Cancelada = true; var r = System.Diagnostics.Stopwatch.StartNew(); t.Esperar(20000);
+                Que(aviso && t.Terminada && r.ElapsedMilliseconds < 3000 && t.Error == corto && s.Obd == null, "cortar mientras busca: " + aviso + " " + r.ElapsedMilliseconds + " " + t.Error);
+                Esperar(s.Conectar("virtual", "sano")); t = s.Revisar("", "", ""); Thread.Sleep(150); bool iba = !t.Terminada; t.Cancelada = true; r = System.Diagnostics.Stopwatch.StartNew(); t.Esperar(20000);
+                Que(iba && t.Terminada && r.ElapsedMilliseconds < 3000 && t.Error == corto && s.Ultima == null && s.UltimoInforme == "", "cortar la revisión: " + iba + " " + r.ElapsedMilliseconds + " " + t.Error);
+                s.Desconectar(); Esperar(s.Conectar("virtual", "sano")); var rv = (Revision)Esperar(s.Revisar("", "", "")); Que(rv != null && rv.Resultado == "ok", "después de cortar se revisa igual"); s.Desconectar();
+            }
+            finally { Obd.EsperaContacto = e; }
         }
 
         // Dos conexiones con el mismo auto: en contacto y, un rato después, en marcha. No se pierde nada, y dice a qué hora se leyó

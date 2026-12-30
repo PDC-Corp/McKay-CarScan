@@ -29,6 +29,18 @@ namespace McKayCarScan
     }
 
     // Adaptador por puerto COM: USB (vLinker FS, OBDLink EX, ELM327 USB) o Bluetooth clásico emparejado
+    // «Cortar» y Escape. Vale solo para el hilo que está conectando o revisando: cada espera mira acá y termina en el momento
+    public class Cortado : Exception { public Cortado() : base("Cortado. No quedó nada a medias.") { } }
+    public static class Corte
+    {
+        [ThreadStatic] static Func<bool> pedido;
+        public static void Mirar(Func<bool> cortar) { pedido = cortar; }
+        public static void Soltar() { pedido = null; }
+        public static bool Hay { get { return pedido != null && pedido(); } }
+        // Una pausa que también se puede cortar
+        public static void Esperar(int ms) { for (int i = 0; i < ms && !Hay; i += 50) Thread.Sleep(50); if (Hay) throw new Cortado(); }
+    }
+
     public class CanalSerie : ICanal
     {
         readonly string puerto;
@@ -80,7 +92,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             Termino = false;
             var fin = DateTime.UtcNow.AddMilliseconds(milisegundos);
-            while (DateTime.UtcNow < fin)
+            while (DateTime.UtcNow < fin && !Corte.Hay)
             {
                 try
                 {
@@ -176,7 +188,7 @@ namespace McKayCarScan
             Termino = false;
             var fin = DateTime.UtcNow.AddMilliseconds(milisegundos);
             var buf = new byte[4096];
-            while (DateTime.UtcNow < fin)
+            while (DateTime.UtcNow < fin && !Corte.Hay)
             {
                 if (ns.DataAvailable)
                 {
