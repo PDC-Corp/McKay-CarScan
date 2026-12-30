@@ -76,12 +76,6 @@ namespace McKayCarScan
             return new TextBlock { Text = s, FontSize = tam, Foreground = Paleta.P(color), FontWeight = negrita ? FontWeights.SemiBold : FontWeights.Normal, FontFamily = Paleta.Letra };
         }
         static void En(Canvas c, UIElement e, double x, double y) { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); c.Children.Add(e); }
-        static Polygon Poli(IList<Point> pts, Brush relleno, Brush borde, double grosor)
-        {
-            var p = new Polygon { Fill = relleno, Stroke = borde, StrokeThickness = grosor, StrokeLineJoin = PenLineJoin.Round };
-            foreach (var x in pts) p.Points.Add(x);
-            return p;
-        }
 
         // ---------------------------------------------------------------- Planos (auto y motor) ----
         // Los dibujos están en app\datos\dibujos\*.txt (los genera herramientas\dibujos\generar.py, que también hace la vista previa).

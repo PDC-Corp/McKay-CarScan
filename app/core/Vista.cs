@@ -20,7 +20,7 @@ namespace McKayCarScan
         class Brillo { public Point C; public double R; public string Color; }
         class Punto { public Point A; public string Color, Numero; public bool Lleno; }
 
-        // Lo que va por encima de las imágenes: guías, puntos y cables
+        // Lo que va por encima de las imágenes: guías y puntos
         class Rayas : FrameworkElement
         {
             public Vista Duena;
@@ -31,7 +31,6 @@ namespace McKayCarScan
         readonly List<Cartel> carteles = new List<Cartel>();
         readonly List<Brillo> brillos = new List<Brillo>();
         readonly List<Punto> puntos = new List<Punto>();
-        readonly List<Point[]> cables = new List<Point[]>();
         readonly Rayas rayas;
         readonly double prop;            // alto / ancho de la imagen entera
         readonly Contorno contorno;
@@ -63,8 +62,6 @@ namespace McKayCarScan
             capas.Add(new Capa { Img = im, R = r }); Children.Add(im); return im;
         }
         // Una pieza (800 x 624) centrada en su lugar
-        // Todo lo puesto hasta acá, más suave
-        public void Suavizar(double cuanto) { foreach (var c in capas) c.Img.Opacity = cuanto; }
         public Rect Pieza(ImageSource s, double[] lugar, double mas, string cuenta)
         {
             double w = lugar[2] * mas, h = w * 0.78 / prop; var r = new Rect(lugar[0] - w / 2, lugar[1] - h / 2, w, h);
@@ -72,7 +69,6 @@ namespace McKayCarScan
         }
         public void Resplandor(Point c, double radio, string color) { brillos.Add(new Brillo { C = c, R = radio, Color = color }); }
         public void Marca(Point a, string color, string numero, bool lleno) { puntos.Add(new Punto { A = a, Color = color, Numero = numero, Lleno = lleno }); }
-        public void Cable(Point a, Point b) { cables.Add(new[] { a, b }); }
 
         // Un cartel con su guía hasta el punto. grande: el nombre va en letra grande (los km)
         public void Rotular(Point a, string nombre, string detalle, string color, bool falla, string cuenta, bool grande) { Rotular(a, nombre, detalle, color, falla, cuenta, grande, 0); }
@@ -89,20 +85,6 @@ namespace McKayCarScan
             if (!string.IsNullOrEmpty(cuenta)) s.ToolTip = cuenta;
             SetZIndex(s, 6); Children.Add(s);
             hecho = Size.Empty; carteles.Add(new Cartel { A = a, Caja = s, Nombre = n, Detalle = d, Color = color, Falla = falla });
-        }
-
-        // Para cuando hay poco alto (el informe con muchas fallas): menos renglones por cartel y, si hace falta, solo los de lo que falla
-        public void Abreviar(int renglones, bool soloFallas)
-        {
-            foreach (var c in new List<Cartel>(carteles))
-            {
-                c.Detalle.MaxHeight = 17 * Letra * renglones;
-                // En un solo renglón entra el código, no la explicación: a medias no dice nada
-                if (renglones == 1 && c.Detalle.Text.Length > 20) { var m = System.Text.RegularExpressions.Regex.Match(c.Detalle.Text, "[PCBU][0-9A-F]{4}"); c.Detalle.Text = m.Value; if (m.Value.Length == 0) foreach (UIElement x in c.Caja.Children) if (x != c.Nombre) x.Visibility = Visibility.Collapsed; }
-                if (!soloFallas || c.Falla) continue;
-                Children.Remove(c.Caja); carteles.Remove(c); puntos.Add(new Punto { A = c.A, Color = c.Color });
-            }
-            hecho = Size.Empty; InvalidateMeasure();
         }
 
         // ---- Dónde va cada cosa -------------------------------------------------------------------------------
@@ -178,8 +160,6 @@ namespace McKayCarScan
                 }
             return false;
         }
-        // ¿Se leen los carteles con este tamaño? Si no, la ventana los pone abajo, en una fila
-        public bool Cabe(double ancho, double alto) { var s = new Size(ancho, alto); Ubicar(s); hecho = Size.Empty; InvalidateMeasure(); return conCarteles && !carteles.Exists(delegate(Cartel c) { return !c.Va; }); }
 
         // Con el tamaño ya elegido, se prueba en qué orden van los carteles de cada lado para que las guías no se crucen
         void SinCruces(Size s, bool izquierda)
@@ -329,11 +309,6 @@ namespace McKayCarScan
 
         internal void PintarEncima(DrawingContext dc)
         {
-            foreach (var c in cables)
-            {
-                dc.DrawLine(new Pen(Paleta.P("#BFE6F5", 0.14), 6), En(c[0]), En(c[1]));
-                dc.DrawLine(new Pen(Paleta.P("#DDF1F9", 0.75), 1.5), En(c[0]), En(c[1]));
-            }
             if (conCarteles)
                 foreach (var c in carteles)
                 {

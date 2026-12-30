@@ -215,27 +215,6 @@ namespace McKayCarScan
             return l;
         }
 
-        // Mientras lee: qué partes del auto ya contestaron. Azul = leído, no quiere decir que esté bien
-        public static List<ZonaAuto> ZonasLeyendo(CalidadLectura q)
-        {
-            var l = new List<ZonaAuto>();
-            foreach (var x in new[] { new[] { "red", "Conexión", "conexion,chasis" }, new[] { "bateria", "Batería", "bateria" }, new[] { "motor", "Motor", "luz,guardados,pendientes,permanentes" }, new[] { "escape", "Autochequeos", "contadores,km,autochequeos,motor" }, new[] { "frenos", "Frenos y otras", "computadoras" } })
-            {
-                int listos = 0, mal = 0, total = 0; bool ahora = false;
-                foreach (var id in x[2].Split(','))
-                {
-                    var p = q.Paso(id); total++;
-                    if (p.Estado == "encurso" && id != "conexion") ahora = true;
-                    if (p.Estado == "ok" || p.Estado == "noinforma" || p.Estado == "dudoso" || id == "conexion") listos++;
-                    if (p.Estado == "fallo") mal++;
-                }
-                if (listos + mal == 0 && !ahora) continue;
-                bool fin = listos + mal == total && !ahora;
-                l.Add(new ZonaAuto { Id = x[0], Nombre = x[1] + (fin ? "" : "..."), Nivel = fin ? "leido" : "leyendo", Detalle = fin ? "Ya se leyó" : "Leyendo" });
-            }
-            return l;
-        }
-
         // El color de cada cilindro: verde si el motor no contó ninguna falla de encendido, amarillo si contó y además lo marcó con un código. Si contó y no lo marcó, sin opinar
         public static Dictionary<int, string> NivelPorCilindro(Revision rv)
         {

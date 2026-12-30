@@ -894,7 +894,6 @@ namespace McKayCarScan
         }
         static double Numero(byte[] d, int i, int n, int alReves) { return n == 1 ? d[i] : alReves == 1 ? d[i + 1] * 256 + d[i] : d[i] * 256 + d[i + 1]; }
 
-        static bool EsVieja(string p) { return p.Length == 6 && p.StartsWith("81", StringComparison.Ordinal); }
         readonly HashSet<string> solas = new HashSet<string>();      // en la línea vieja, las que contestaron al empezar la charla con ellas
 
         // A la red de 50 se le habla nada más que si en esta conexión se la oyó, y con el motor apagado

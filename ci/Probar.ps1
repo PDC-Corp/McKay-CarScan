@@ -827,7 +827,7 @@ foreach ($x in @(0x14, '1000 ohm'), @(0x16, '60 °C'), @(0x17, '10 kPa'), @(0x0B
 }
 
 Write-Host '== 5. Ventana con autos virtuales'
-$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_ROMPER = Join-Path $PSScriptRoot 'Romper.ps1'; $env:CARSCAN_SEMILLA = '11'
+$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_PRUEBAS = Join-Path $PSScriptRoot 'Pantallas.ps1'; $env:CARSCAN_ROMPER = Join-Path $PSScriptRoot 'Romper.ps1'; $env:CARSCAN_SEMILLA = '11'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana termina bien (código $($p.ExitCode))"
 Write-Host '== 5b. La misma ventana con las imágenes de Carimagery (de relleno)'
