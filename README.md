@@ -11,6 +11,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Autos virtuales**: copia un auto con todo lo que contesta, lo guarda y lo abre después como si estuviera enchufado. Un holograma muestra cuánto se pudo copiar de cada computadora. Solo lectura, y lo que no se preguntó figura como «no se sabe».
 - **Preguntarle a Claude**: un botón en todas las pantallas abre una charla al costado. Claude recibe lo que leyó la app, sin el chasis entero ni la patente, contesta ahí mismo y, con el auto enchufado, puede preguntarle algo más. Hace falta tener un chat de Claude abierto en la computadora, con permiso para ver la carpeta. Solo lectura.
 - **Memoria**: todo lo que se hace con cada auto queda guardado en la computadora, en una carpeta por auto: lectura, informe, charla con Claude y qué era al final. Sirve para comparar y corregir la app. Sin la patente y con el final del chasis tapado.
+- **Copia de seguridad** (en Ajustes): un solo archivo con todo lo guardado, que se recupera en esta computadora o en otra sin pisar nada.
 - **Aprender con Claude** (el botón está al terminar de copiar un auto): Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Lo que tiene que hacer la persona sale en la pantalla, con un dibujo, y desde ahí también le escribe a Claude. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
 - **Idiomas por marca**: si una computadora no contesta como dice la norma, se prueba el idioma de esa marca, en un orden fijo ([docs/Idiomas-por-marca.md](docs/Idiomas-por-marca.md)). Los que necesitan abrir una charla, solo si la persona lo pide. A probar.
 - **Un minuto del motor**: quieto y regulando, las vueltas, la temperatura, la carga y la mezcla quedan dibujadas en el informe, sin opinar.
@@ -54,9 +55,9 @@ La app solo lee. No borra fallas ni modifica el auto.
 | Imágenes de los autos | `app/datos/autos/`, armadas con `herramientas/autos/`. Las de Carimagery no están en el repositorio: sus términos no dejan repartirlas |
 | Planilla de ARCA | `app/datos/arca.tsv`, armada con `herramientas/arca/` |
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
-| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
+| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `ci/Pantallas.ps1`, `.github/workflows/pruebas.yml` |
 
-En la carpeta `docs/` está el documento de traspaso. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
+En la carpeta `docs/` están el documento de traspaso (cómo es la app hoy), la historia versión por versión y los idiomas de cada marca. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
 
 ## Créditos
 

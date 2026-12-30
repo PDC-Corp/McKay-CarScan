@@ -9,7 +9,7 @@ QUÉ HAY
     auto.txt                          el principio del chasis y una cuenta para saber si es el mismo auto. La cuenta no dice nada de nadie
     2026-12-26 23.47\                 una por cada vez que se lo conectó
       vez.txt                         lo principal: km, fallas, resultado y qué era al final
-      informe.txt                     todo lo que entendió la app. Empezar por acá
+      informe.txt                     todo lo que entendió la app. Empezar por acá. Con cada versión nueva se hace otra vez, con la misma lectura
       lectura.txt                     todo lo que contestó el auto, renglón por renglón. Se puede abrir de nuevo con la app
       charla ... .txt                 lo que la persona habló con Claude
       preguntas al auto\              lo que Claude le preguntó al auto y lo que contestó
@@ -23,6 +23,9 @@ CÓMO REVISARLA
 4. Comparar las veces del mismo modelo: los km de cada computadora, los datos con el motor en el mismo estado, qué computadoras contestan y cuáles no.
 5. Buscar en lectura.txt lo que el auto contestó y la app no supo leer.
 6. Proponer correcciones, de a una y con el archivo de donde sale. No se cambia nada sin que el dueño lo diga.
+
+PARA NO PERDERLA
+  Copiar esta carpeta no alcanza: el Historial está en otro lado. En la app: Ajustes, «Guardar una copia de todo».
 
 CUIDADO
   - Con un solo auto algo es «a probar». Un valor es normal recién con varios del mismo modelo.

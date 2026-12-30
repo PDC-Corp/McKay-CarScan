@@ -26,6 +26,7 @@ PARA USARLA CON UN AUTO
    quieras.
 Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después sin
 tenerlo enchufado. Se puede copiar antes o después de revisarlo.
+Si Windows ve el adaptador USB pero le falta el driver, la app te lo dice y te abre la página.
 Si el adaptador es WiFi, o si la app no encuentra el tuyo, tocá "Adaptador", arriba a
 la derecha en "Inicio". Al lado está el "?", con la ayuda para empezar.
 Abajo quedan "Tus autos": "Ver informe" lo abre de nuevo y "Usarlo" carga su copia.
@@ -86,6 +87,15 @@ carpeta por auto y un archivo "indice.csv", que se abre con Excel.
 Cuando sepas qué tenía de verdad, anotalo en "¿Qué era al final?", abajo en el informe.
 Va sin la patente y con el final del chasis tapado, y no sale de tu computadora.
 Borrar un auto del Historial no lo borra de la Memoria: para eso, borrá su carpeta.
+Con cada versión nueva, la app vuelve a hacer los informes guardados con lo que aprendió.
+Tarda un ratito, de fondo. La lectura de ese día no se toca, y lo que anotaste tampoco.
+
+COPIA DE SEGURIDAD
+En "Ajustes y créditos", "Guardar una copia de todo" arma un solo archivo con el Historial,
+la Memoria, los autos copiados y las lecturas. Guardalo en otro lado, por ejemplo en un
+pendrive. Copiar la carpeta de Documentos no alcanza: el Historial está en otro lugar.
+"Recuperar una copia" suma lo que falta, en esta computadora o en otra. No borra ni pisa nada.
+Adentro van las patentes y los chasis enteros: no la subas a ningún lado público.
 
 PARA PROBAR LA BATERÍA
 1. En "Datos en vivo" tocá "Probar la batería". El motor tiene que estar apagado y
