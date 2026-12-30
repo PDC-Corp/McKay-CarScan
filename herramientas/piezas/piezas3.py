@@ -376,6 +376,7 @@ elif que in ('optica','farotrasero','luzpatente','antiniebla'):      # las luces
         for i in range(13):
             t=i/12*(len(ti)-1); h=min(int(t),len(ti)-2); p=ti[h].lerp(ti[h+1],t-h); torno([(0,-.05),(.062,-.05),(.062,.02),(0,.045)],'led',foco(kp_),Tr(p)@AT,28,.008); torno([(.066,-.02),(.090,-.02),(.090,.03),(.066,.03)],'arl',esp(kp_),Tr(p)@AT,28,0,True)
         tubo([tuple(p+Vector((0,.05,0))) for p in ti],.085,'guia',esp(kp_))
+        tubo([tuple(p+Vector((0,-.03,-.105))) for p in ti],.020,'filo',brillo(kp_))
         for x,z in ((-1.72,.50),(1.95,1.06),(.4,-.94)): caja3(Tr((x,.55,z)),.34,.10,.30,'oreja',ALM,.03); torno([(0,0),(.07,0),(.07,.07),(0,.07)],'t',ACE,Tr((x,.50,z))@AT,6,.01)
         torno([(0,0),(.36,0),(.36,.14),(.30,.20),(0,.20)],'tapa',NEG,Tr((.72,.93,.0))@Rx(-90),60,.03); torno([(0,0),(.33,0),(.33,.14),(.27,.20),(0,.20)],'tapa',NEG,Tr((-.66,.93,-.12))@Rx(-90),60,.03)
         ficha(Tr((-1.35,1.05,-.25))@Rx(-90)); cenv,cam=(.15,0,.05),(-68,13)

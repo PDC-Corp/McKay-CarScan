@@ -13,7 +13,7 @@ Los modelos y los valores	ARCA	Autos y pickups con su valor fiscal (Bienes Perso
 Los modelos y los valores	ECU_Simulator (firmware-garage)	Los datos reales del Nissan Versa que se usa como auto virtual.	MIT	https://github.com/firmware-garage/ECU_Simulator
 Las imágenes	Autos	Ilustraciones hechas a partir de modelos 3D de Ddiaz Design, tonielpro520, Asadawut.Kaewma, GARAGISTA y otros. Cada una tiene su licencia: están una por una en los créditos completos.	Varias	https://sketchfab.com
 Las imágenes	Carimagery	Otras ilustraciones de autos, solo si están instaladas.	De su sitio	https://carimageryapi.com
-Las imágenes	Piezas y siluetas	Hechas para esta app.	GPL-3.0	
+Las imágenes	Piezas y símbolo	Hechas para esta app.	GPL-3.0	
 La letra y los íconos	Saira	La letra de la app y del informe.	OFL 1.1	https://github.com/Omnibus-Type/Saira
 La letra y los íconos	Lucide	Los íconos del menú y de los botones.	ISC	https://lucide.dev
 Ideas y pruebas	python-OBD y pyobd	Ideas sobre cómo leer el adaptador. El código de McKay CarScan es propio.	GPL-2.0	https://github.com/brendan-w/python-OBD

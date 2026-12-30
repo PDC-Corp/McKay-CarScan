@@ -196,10 +196,13 @@ $Navs = 'navInicio', 'navRevisar', 'navCopiar', 'navHistorial', 'navErrores', 'n
 $NavsMas = 'navErrores', 'navOir', 'navPuente', 'navVivo', 'navAutos', 'navPiezas', 'navFama'
 function Set-Mas([bool]$Abierto) { $ui.spMas.Visibility = if ($Abierto) { 'Visible' } else { 'Collapsed' }; $ui.txtMasIco.Text = [string][char]$(if ($Abierto) { 0xE70D } else { 0xE76C }) }
 $script:MasSolo = $false      # se abrió solo: se cierra solo al salir
+# «Escuchar al auto» y «Aprender con Claude» no están en el menú: aparecen mientras se está ahí, o con la charla abierta
+function Update-NavOcultos { foreach ($x in 'navOir', 'navPuente') { $ui[$x].Visibility = if ($ui[$x].IsChecked -or ($x -eq 'navPuente' -and $script:PuAbierta)) { 'Visible' } else { 'Collapsed' } } }
 $ui.btnMas.Add_Click({ $script:MasSolo = $false; Set-Mas ($ui.spMas.Visibility -ne 'Visible'); if ($ui.spMas.Visibility -eq 'Visible') { $ui.spMas.UpdateLayout(); $ui.navErrores.BringIntoView() } })
 foreach ($n in $Navs) {
     $ui[$n].Add_Checked({
         param($s)
+        Update-NavOcultos
         if ($s.Name -in $NavsMas) { if ($ui.spMas.Visibility -ne 'Visible') { Set-Mas $true; $script:MasSolo = $true } } elseif ($script:MasSolo) { Set-Mas $false; $script:MasSolo = $false }
         foreach ($p in $Paginas) { $ui[$p].Visibility = if ($p -eq $s.Tag) { 'Visible' } else { 'Collapsed' } }
         switch ($s.Tag) {
@@ -1348,7 +1351,7 @@ function Show-Puente {
     $ui.txtPuMal.Text = $script:PuMal; $ui.txtPuMal.Visibility = if ($script:PuMal) { 'Visible' } else { 'Collapsed' }
     $ui.btnPuConectar.Visibility = if ($con) { 'Collapsed' } else { 'Visible' }
     $ui.btnPu.Visibility = if ($puede -and -not $ab) { 'Visible' } else { 'Collapsed' }; $ui.btnPu.Style = $Win.FindResource($(if ($fin -and $fin.Entero) { 'Btn' } else { 'BtnAcc' })); $ui.btnPu.Content = if ($fin) { if ($fin.Entero) { 'Hacer otra lectura' } else { 'Seguir' } } elseif ($rv) { 'Empezar' } else { 'Revisar y empezar' }
-    $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
+    $ui.elNavPuente.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }; Update-NavOcultos
     $ui.cdPuDice.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }; $ui.gdPuEscribir.Visibility = $ui.txtPuEscribirPie.Visibility = if ($ab) { 'Visible' } else { 'Collapsed' }
     $ui.txtPuVivoTitulo.Text = if ($ab) { 'Lo que se le va preguntando' } else { 'Lo que se le preguntó' }
     $ui.btnPuRespuesta.IsEnabled = [bool]$st.Ultima
@@ -2717,7 +2720,7 @@ function Start-Copiar([string]$Id = '', [bool]$Sigue = $false) {
 function Update-CopiaViva {
     $st = $Ses.Copiando; $va = $script:CoAbierta; $Sin = [string][char]160; $ui.hoCo.Ir($st.Porcentaje); $ui.txtCoPct.Text = "$([McKayCarScan.AutosCopiados]::Entero($st.Porcentaje))$($Sin)%"
     if (-not [object]::ReferenceEquals($ui.icCoCompus.Tag, $st.Compus)) { $ui.icCoCompus.Tag = $st.Compus; $ui.icCoCompus.ItemsSource = Get-FilasCompu $st.Compus }
-    if (-not $va) { $ui.txtCoHace.Text = ''; $ui.txtCoTiempo.Text = ''; Set-Ver $ui.btnCoSeguir ($script:CoFin -and (-not $script:CoFin.Termino -or $script:CoFin.Falta) -and $Ses.Obd -and -not $Ses.Obd.EsRegistro); return }
+    if (-not $va) { $ui.txtCoHace.Text = ''; $ui.txtCoTiempo.Text = ''; Set-Ver $ui.btnCoSeguir ($script:CoFin -and (-not $script:CoFin.Termino -or $script:CoFin.Falta) -and $Ses.Obd -and -not $Ses.Obd.EsRegistro); Set-Ver $ui.btnCoAprender ([bool]($script:CoFin -and $Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro)); return }
     $p = $st.Puente; $f = [McKayCarScan.EstadoCopia]::Fases; $ui.txtCoTiempo.Text = "Paso $($st.Fase + 1) de $($f.Count): $($f[$st.Fase].ToLower($Es)) · van $($st.Minutos) min$(if ($p.Tension) { " · batería $($p.Tension)" })"
     $pide = $p.Pide; Set-Ver $ui.cdCoPide ([bool]$pide)
     if ($pide) { Set-Texto $ui.txtCoPide $pide; Set-Texto $ui.txtCoPidePie 'No hay que tocar nada en la app: se da cuenta sola. No muevas el auto.'; $script:CoDibujo.Poner($p.Dibujo, $false); Set-Ver $ui.btnCoSaltear ($p.Dibujo -eq 'marcha') }
@@ -2728,6 +2731,7 @@ $RelojCopia = New-Object System.Windows.Threading.DispatcherTimer; $RelojCopia.I
 $ui.btnViCopiar.Add_Click({ Open-Copiar '' }); $ui.btnViOtra.Add_Click({ Open-Copiar $script:ViAuto }); $ui.btnCoVolver.Add_Click({ $script:CoFin = $null; Hide-Virtual })
 $ui.btnCoEmpezar.Add_Click({ Start-Copiar }); $ui.btnCoConectar.Add_Click({ Start-Todo $true })      # conecta, revisa solo y después vuelve acá
 $ui.btnCoSeguir.Add_Click({ if ($script:CoFin) { Start-Copiar $script:CoFin.Auto $true } }); $ui.btnCoVer.Add_Click({ if ($script:CoFin) { $x = $script:CoFin.Auto; $script:CoFin = $null; Show-Virtual $x } })
+$ui.btnCoAprender.Add_Click({ Show-Pagina 'navPuente' })      # mientras el auto sigue enchufado: es para lo que la copia no alcanza a saber
 $ui.btnCoSaltear.Add_Click({ $Ses.Copiando.Puente.Listo(); Update-CopiaViva })
 $ui.btnCoCortar.Add_Click({ if ($script:Tarea -and $script:CoAbierta) { $script:Tarea.T.Cancelada = $true; $ui.btnCoCortar.IsEnabled = $false } })
 
@@ -3606,7 +3610,7 @@ try {
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navPiezas'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
     $grupos = @($ui.spGrupos.Children); $mu = @()
     foreach ($g in $grupos) { $g.IsChecked = $true; Wait-Ui 60; $mu += @($ui.icMuestra.ItemsSource) }
-    Test-Que ($mu.Count -eq 50 -and @($mu | ForEach-Object Id | Select-Object -Unique).Count -eq 50 -and @($mu | Where-Object { -not $_.Foto }).Count -eq 0) "La pantalla Piezas muestra las $($mu.Count), en $($grupos.Count) grupos ($ms ms)"
+    Test-Que ($mu.Count -eq 54 -and @($mu | ForEach-Object Id | Select-Object -Unique).Count -eq 54 -and @($mu | Where-Object { -not $_.Foto }).Count -eq 0) "La pantalla Piezas muestra las $($mu.Count), en $($grupos.Count) grupos ($ms ms)"
     $grupos[0].IsChecked = $true; Wait-Ui 200; Test-Que ((Measure-Imagenes $ui.icMuestra) -eq @($ui.icMuestra.ItemsSource).Count) 'Y se dibujan'
     Save-Captura '26-piezas'
     $ui.txtMuestraBuscar.Text = 'valvula'; Wait-Ui 200; Test-Que (@($ui.icMuestra.ItemsSource).Count -in 2..8 -and @($grupos | Where-Object { $_.IsChecked }).Count -eq 0) "Buscar «valvula»: $($ui.txtMuestraSub.Text)"; $ui.txtMuestraBuscar.Text = 'zzz'; Wait-Ui 100; Test-Que ($ui.txtMuestraSub.Text -like 'No hay*') 'Si no está, lo dice'; $ui.txtMuestraBuscar.Text = 'turbo'; Wait-Ui 300
@@ -3621,7 +3625,7 @@ try {
     $ui.tabPiezaG.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 0) 'Y apagada'
     $ui.tabPiezaR.IsChecked = $true
     $malP = @(); $visto = @(); Show-PiezaGrande 'motor-l3'; foreach ($i in 1..50) { $visto += $script:PiezaGrande; if (-not $ui.ccPieza.Content -or -not $ui.txtPiezaQue.Text -or [McKayCarScan.Dibujos]::Prendidas.Count -ne 1) { $malP += $script:PiezaGrande }; Invoke-Clic $ui.btnPiezaSigue }
-    Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 50 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 50 $($malP -join ', ')"
+    Test-Que ($malP.Count -eq 0 -and @($visto | Select-Object -Unique).Count -eq 54 -and $script:PiezaGrande -eq 'motor-l3') "Con «Siguiente» se recorren las 54 $($malP -join ', ')"
     Show-PiezaGrande 'escape4'; Save-Captura '26e-pieza-escape4'; $ui.tabPiezaV.IsChecked = $true; Show-PiezaGrande 'motor-v6'; Save-Captura '26f-pieza-v6'; $ui.tabPiezaR.IsChecked = $true
     Write-Host '--- Mala fama'
     $sw = [Diagnostics.Stopwatch]::StartNew(); Show-Pagina 'navFama'; $Win.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Loaded); $ms = $sw.ElapsedMilliseconds
@@ -3979,7 +3983,8 @@ try {
     $fin = (Get-Date).AddSeconds(120); while ($script:CoAbierta -and -not $Ses.Copiando.Puente.Pide -and (Get-Date) -lt $fin) { Wait-Ui 60 }; Wait-Ui 350
     Test-Que ($ui.cdCoPide.Visibility -eq 'Visible' -and $ui.txtCoPide.Text -like '*arrancá el motor*' -and $ui.btnCoSaltear.Visibility -eq 'Visible' -and @($ui.icCoCompus.ItemsSource).Count -ge 4 -and $Ses.Copiando.Porcentaje -gt 40) "Pide arrancar, con $([int]$Ses.Copiando.Porcentaje) % copiado: $($ui.txtCoPide.Text)"; Save-Captura '35b-copiando'
     $fin = (Get-Date).AddSeconds(120); while ($script:CoAbierta -and (Get-Date) -lt $fin) { Wait-Ui 60 }; Wait-Ui 1200
-    Test-Que ($script:CoFin.Termino -and $ui.txtCoTitulo.Text -like 'Listo*' -and $ui.txtCoSub.Text -like '*50 %*los mismos antes y después*' -and $ui.btnCoVer.IsVisible) "Al terminar: $($ui.txtCoTitulo.Text). $($ui.txtCoSub.Text)"; Save-Captura '35c-copiado'
+    Test-Que ($script:CoFin.Termino -and $ui.txtCoTitulo.Text -like 'Listo*' -and $ui.txtCoSub.Text -like '*50 %*los mismos antes y después*' -and $ui.btnCoVer.IsVisible -and $ui.btnCoAprender.IsVisible) "Al terminar: $($ui.txtCoTitulo.Text). $($ui.txtCoSub.Text)"; Save-Captura '35c-copiado'
+    Invoke-Clic $ui.btnCoAprender; Test-Que ($ui.navPuente.IsChecked -and $ui.navPuente.IsVisible -and $ui.btnPu.IsVisible) 'Al terminar de copiar se puede seguir con «Aprender con Claude»'; Show-Pagina 'navAjustes'; Test-Que (-not $ui.navPuente.IsVisible) 'Y al salir no queda en el menú'; Invoke-Clic $ui.btnIrOir; Test-Que ($ui.navOir.IsChecked -and $ui.navOir.IsVisible) '«Escuchar al auto» se abre desde Ajustes'; Show-Pagina 'navCopiar'
     Invoke-Clic $ui.btnCoVer; Wait-Ui 1200; $f = @($ui.icViCompus.ItemsSource); $d = @($ui.icViDatos.ItemsSource)
     Test-Que ($ui.txtViTitulo.Text -eq 'Citroën C3 2016' -and $ui.txtViSub.Text -like '*inventado*' -and $f.Count -eq 5 -and $f[-1].Nombre -eq 'Tablero, carrocería y airbag' -and @($d | Where-Object { $_.Nombre -eq 'Km' -and $_.Valor -like '84.200 km*' }).Count -eq 1 -and $ui.hoVi.Porcentaje -gt 40) "El auto virtual: $($ui.txtViSub.Text) · $(@($f | ForEach-Object Nombre) -join ' / ')"; Save-Captura '35d-virtual'
     Invoke-Clic $ui.btnViClaude; Invoke-Clic $ui.btnViArmar; Wait-Ui 200; Test-Que ((Test-Path -LiteralPath $script:ViArmado) -and $ui.txtViLleva.Text -like '*No lleva*' -and $ui.btnViMensaje.Visibility -eq 'Visible' -and (Get-MensajeVirtual ([McKayCarScan.AutosCopiados]::Buscar($script:ViAuto))) -like '*datos.tsv*') "Dejárselo a Claude: $($ui.txtViArmado.Text)"

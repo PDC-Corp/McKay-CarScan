@@ -1,3 +1,16 @@
+0.31.0
+- Inicio nuevo. Abajo están «Tus autos», con su foto, los km y cómo salió. «Ver informe» lo abre acá adentro, ya no en internet, y «Usarlo» carga la copia de ese auto.
+- «Adaptador», arriba a la derecha: buscarlo solo, elegir el puerto o por WiFi. Al lado, un «?» con la ayuda.
+- «Cargar un auto virtual»: se elige tocando la foto. Primero los que copiaste, después los de prueba.
+- Si te olvidaste de poner el contacto, te lo dice a los pocos segundos y sigue buscando: cuando lo ponés, sigue sola.
+- La búsqueda y la lectura se pueden cortar, con el botón «Cortar» o con la tecla Escape. No queda nada a medias.
+- Luces: si el auto avisa que falla una, aparece una tarjeta con el dibujo de esa luz y qué lado es. Si no avisa nada, no se muestra. Los cuatro dibujos nuevos también están en «Piezas».
+- «Carrocería» muestra la pieza de la que habla la falla. Antes salía siempre una puerta.
+- Cuando no está la imagen de un modelo se ve el símbolo de la app, en vez de la silueta gris.
+- El Peugeot 208 de 2013 a 2019 ahora es gris.
+- El menú es más corto. «Aprender con Claude» está al terminar de copiar un auto, y «Escuchar al auto» quedó en Ajustes.
+- Los avisos de error de Inicio ahora se leen bien.
+
 0.30.0
 - Colores: verde y rojo salen solo de lo que dijo el auto. Lo que se midió y no tiene con qué compararse va en blanco: el número, sin opinar.
 - Si borraron las fallas hace poco, «Sin fallas» ya no va en verde: dice cuántos km hace.

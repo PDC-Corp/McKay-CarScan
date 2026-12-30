@@ -497,4 +497,11 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Causas de los códigos (`detalle.tsv`):** las escribió este proyecto, en general. La app lo dice en la pantalla y en la ficha.
   - **Correas de «Mala fama»:** el dibujo sale de `herramientas/piezas/capas.py correa`. Plazo solo en el 208 1.2 (manual de Peugeot Argentina) y en los Ford (Ford Argentina). De C3, DS 3, Chevrolet y 208 con correa seca no se encontró.
   - **Pruebas:** `PruebaVisita` (`Color`, `Kms`, `Numeros` y `Fuentes`).
+- **0.31.0 — Inicio nuevo, cortar y luces (rama `lista-0.31`, sale de `lista-0.30`):**
+  - **Cortar (`Corte`, `Cortado`, en `Canales.cs`):** `Corte.Mirar` es por hilo y lo ponen `Sesion.Conectar` y `Sesion.Revisar`. Los bucles que esperan al adaptador lo miran, y `Elm.ComandoSimple` le manda un espacio para frenarlo. Una lectura cortada no se guarda en ningún lado.
+  - **Sin contacto (`Obd.Conectar`):** a los 5 s avisa (`FaltaContacto`) y sigue probando hasta `Obd.EsperaContacto` segundos. Es 0 por defecto, para las pruebas; la ventana lo pone en 240. Entre medio se prueba también el protocolo 6 fijo.
+  - **Inicio:** `Start-Todo $Copiar $Elegido` (`@('virtual', id)` o `@('registro', archivo)`); sin elegido usa lo que diga «Adaptador». Los cuadros son `Border` adentro de la ventana (`Show-Cuadro`), no `Popup`. `AutosCopiados.DelHistorial` busca la copia de un auto revisado: por el chasis y, si no hay, por el nombre si hay una sola.
+  - **Luces (`Repaso.cs`):** la tarjeta `luces` está solo si hay un código que nombra una. **Nunca se dice «no informa» ni «andan todas».** Qué código prende cada una está en `armar_piezas.py` (`LUCES`), uno por uno. Los modelos son `optica`, `farotrasero`, `luzpatente` y `antiniebla` (`piezas3.py`). La carrocería de los Fiat tiene su tabla propia: por eso `Piezas.Familia`. Vista en un auto real, solo la de la patente (B1015, el Palio).
+  - **Sin imagen del modelo:** el símbolo de la app (`Imagenes.EsSimbolo`, `herramientas/logo/fondo.py`), sin líneas ni puntos. Se sacaron las seis siluetas.
+  - **208 de 2013 a 2019:** la foto es de Carimagery y venía naranja; se pasó a gris con `herramientas/autos/gris.py`.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

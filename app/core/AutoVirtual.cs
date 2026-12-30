@@ -192,7 +192,7 @@ namespace McKayCarScan
             new[] { "borrado", "Toyota Hilux 2019 (diésel) · errores recién borrados" },
             new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" },
-            new[] { "c3", "Citroën C3 2016 (nafta) · para probar «Escuchar»" },
+            new[] { "c3", "Citroën C3 2016 (nafta) · con una falla guardada" },
             new[] { "piezas", "VW Vento 2017 (nafta) · muchas fallas juntas, para ver las piezas" }
         };
         // Los que usan solo las pruebas automáticas: K-line, adaptador trucho y lecturas que salen mal

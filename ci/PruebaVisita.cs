@@ -23,7 +23,7 @@ namespace McKayCarScan
         public static string Todo(string carpeta, string app)
         {
             mal.Clear(); Directory.CreateDirectory(carpeta); string elegidos = Modelos.ArchivoElegidos; Modelos.ArchivoElegidos = Path.Combine(carpeta, "autos.tsv"); if (File.Exists(Modelos.ArchivoElegidos)) File.Delete(Modelos.ArchivoElegidos);
-            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta, SinPonerElContacto, Cortar, Color, Kms, Numeros }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
+            foreach (var p in new Action[] { Piezas, Reloj, C3, EnMarcha, Nada, Leyendo, Carga, Motores, NoConecta, SinPonerElContacto, Cortar, Luces, Color, Kms, Numeros }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
             foreach (var p in new Action<string>[] { Antes, Charla, PorAuto, Copiar }) try { p(carpeta); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); }
             Frases(app); Fuentes(app); Modelos.ArchivoElegidos = elegidos; return string.Join("; ", mal.ToArray());
         }
@@ -136,6 +136,25 @@ namespace McKayCarScan
                 Obd.EsperaContacto = 1; string dijo = ""; var b = AutoVirtual.Crear("sano"); b.DemoraMs = 0; b.SinContacto = true; try { using (var o = new Obd(new CanalVirtual(b))) o.Conectar(null); } catch (Exception ex) { dijo = ex.Message; } Que(dijo == Obd.NoContesta, "nunca lo pone: " + dijo);
             }
             finally { Obd.EsperaContacto = e; Obd.AvisoContacto = v; }
+        }
+
+        // Las luces: una tarjeta que está solo si el auto avisa, con el dibujo de esa luz. «Carrocería» ya no muestra siempre una puerta
+        static void Luces()
+        {
+            PruebaEscucha.Espia e; var rv = PruebaEscucha.Conectar(Auto("palio", 0), out e).Revisar(null, "", ""); var r = Repaso.De(rv); var l = r.Buscar("luces"); var ca = r.Buscar("carroceria");
+            Que(l != null && l.Cosas.Count == 1 && l.Cosas[0].Codigo == "B1015" && l.Cosas[0].Titulo == "Luz de la patente" && l.Cosas[0].Rueda == "atras" && l.Cosas[0].Imagen == "luzpatente", "la luz de la patente del Palio: " + (l == null ? "sin tarjeta" : l.Cosas.Count + " " + l.Cosas[0].Titulo + " " + l.Cosas[0].Imagen + " " + l.Cosas[0].Rueda));
+            Que(ca == null || !ca.Cosas.Exists(delegate(Cosa c) { return c.Imagen == "puerta"; }), "Carrocería sin puerta: " + (ca == null ? "" : ca.Cosas[0].Titulo + " " + ca.Cosas[0].Imagen));
+            foreach (string id in new[] { "sano", "fallas", "c3" }) { rv = PruebaEscucha.Conectar(Auto(id, 0), out e).Revisar(null, "", ""); Que(Repaso.De(rv).Buscar("luces") == null, "sin avisos de luces no hay tarjeta: " + id); }
+            // Todas las que puede avisar la carrocería de esos Fiat, y las de la norma
+            var de = new Dictionary<string, string> { { "B1007", "optica" }, { "B1009", "optica" }, { "B100B", "farotrasero" }, { "B100D", "antiniebla" }, { "B100F", "optica" }, { "B1016", "farotrasero" }, { "B101B", "farotrasero" }, { "B101C", "optica" }, { "B102E", "optica" }, { "B0228", "antiniebla" }, { "B0235", "farotrasero" }, { "B0239", "luzpatente" }, { "B0811", "optica" }, { "B0841", "farotrasero" },
+                { "B1017", "" }, { "B1019", "" }, { "B101A", "" }, { "B101D", "" }, { "B1025", "" }, { "B1010", "" }, { "B0260", "" }, { "B0240", "" }, { "B1006", "tanque" }, { "B1020", "alternador" }, { "B1029", "puerta" } };
+            foreach (var kv in de)
+            {
+                rv = new Revision { Familia = "fiat" }; var m = new ModuloLeido { Tipo = "carroceria", Estado = "ok" }; m.Errores.Add(new ErrorModulo { Codigo = kv.Key, Info = CodigosDb.Buscar(kv.Key, kv.Key[1] == '0' ? "" : "fiat50") }); rv.Modulos.Add(m); r = Repaso.De(rv);
+                var t = r.Tarjetas.Find(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo == kv.Key; }); }); string ti = t == null ? "nada" : t.Id, im = t == null ? "" : t.Cosas[0].Imagen; bool luz = kv.Value == "optica" || kv.Value == "farotrasero" || kv.Value == "antiniebla" || kv.Value == "luzpatente";
+                Que((ti == "luces") == luz && (kv.Value.Length == 0 ? ti == "carroceria" && im == "ecu" : im == kv.Value), kv.Key + " va en " + ti + " con " + im);
+            }
+            r = Repaso.De(new Revision()); Que(r.Buscar("luces") == null && r.Buscar("carroceria") == null, "sin leer nada, tampoco");
         }
 
         // «Cortar» y Escape: para enseguida, no guarda nada a medias y se puede empezar de nuevo

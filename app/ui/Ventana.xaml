@@ -1812,6 +1812,7 @@
             <WrapPanel x:Name="spCoFin" Margin="0,16,0,0" Visibility="Collapsed">
               <Button x:Name="btnCoVer" Style="{StaticResource BtnAcc}" Content="Ver el auto virtual" Margin="0,0,10,8"/>
               <Button x:Name="btnCoSeguir" Style="{StaticResource Btn}" Content="Seguir donde quedó" Margin="0,0,10,8"/>
+              <Button x:Name="btnCoAprender" Style="{StaticResource Btn}" Content="Aprender más con Claude" ToolTip="Claude le hace más preguntas a este auto. Lleva un rato y hay que estar en el auto" Margin="0,0,10,8"/>
             </WrapPanel>
           </StackPanel>
         </ScrollViewer>
@@ -2030,6 +2031,15 @@
                 <TextBlock Text="Memoria" Style="{StaticResource H2}"/>
                 <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="Guarda sola lo que se hace con cada auto: la lectura, el informe, la charla con Claude y qué era al final. Queda nada más que en esta computadora, sin la patente y con el final del chasis tapado."/>
                 <TextBlock x:Name="txtMemoria" TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{MUTE}}"/>
+              </StackPanel>
+            </DockPanel>
+          </ContentControl>
+          <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
+            <DockPanel>
+              <Button x:Name="btnIrOir" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Abrir" Tag="ir|navOir" VerticalAlignment="Top"/>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Escuchar al auto" Style="{StaticResource H2}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="Muestra lo que se dicen las computadoras entre ellas. No hace falta: «Copiar el auto» ya lo escucha y lo guarda. Quedó acá para algún caso raro."/>
               </StackPanel>
             </DockPanel>
           </ContentControl>

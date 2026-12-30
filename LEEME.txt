@@ -18,13 +18,17 @@ PARA USARLA CON UN AUTO
    que suele estar abajo del volante.
 2. Poné el contacto, sin arrancar.
 3. Enchufá el USB en la compu, abrí la app y tocá "Revisar el auto". Conecta, lee
-   todo y abre el informe.
+   todo y abre el informe. Si te olvidaste del contacto te lo dice, y cuando lo ponés
+   sigue sola. Para cortar, tocá "Cortar" o la tecla Escape.
 4. Arrancá el motor, sin mover el auto, y tocá "Ya lo arranqué": suma la mezcla, la
    carga y el ralentí al mismo informe.
 5. La patente, los km del tablero y las notas se escriben abajo del informe, cuando
    quieras.
 Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después sin
 tenerlo enchufado. Se puede copiar antes o después de revisarlo.
+Si el adaptador es WiFi, o si la app no encuentra el tuyo, tocá "Adaptador", arriba a
+la derecha en "Inicio". Al lado está el "?", con la ayuda para empezar.
+Abajo quedan "Tus autos": "Ver informe" lo abre de nuevo y "Usarlo" carga su copia.
 
 PARA SABER MÁS DEL AUTO
 Está todo en el informe. Arriba se ve el auto con una tarjeta por parte: tocá una y
@@ -47,14 +51,17 @@ Más abajo está cada parte con su detalle:
   cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
 - Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
 - "¿De dónde sale?" muestra de qué fuente es cada dato y qué tan seguro es.
-En "Más herramientas" hay otras cosas:
-- "Escuchar al auto": las computadoras del auto se pasan datos todo el tiempo. La
-  app las oye unos segundos, sin preguntar nada, y traduce lo que conoce. Ahí
-  también podés enseñarle: pisás el freno o abrís una puerta, y busca qué cambió.
-- "Aprender con Claude": Claude le va preguntando cosas al auto y la app se las hace.
-  Tocá "Empezar", copiá el mensaje y pegáselo a Claude. Después mirá siempre la app:
-  ahí sale lo que hay que hacer, con un dibujo, y desde ahí le escribís. Solo lee: nada
-  que borre o cambie algo puede pasar. Sin internet, usá las preguntas ya preparadas.
+- Si el auto avisa que falla una luz, aparece la tarjeta "Luces" con cuál es. Si no está,
+  es que no avisó nada: no quiere decir que anden todas.
+En "Más herramientas" están los códigos de falla, los datos en vivo, y para consultar los
+autos, las piezas y la mala fama.
+
+APRENDER CON CLAUDE
+Al terminar de copiar un auto, con el auto todavía enchufado, está el botón "Aprender más
+con Claude". Claude le va preguntando cosas al auto y la app se las hace. Tocá "Empezar",
+copiá el mensaje y pegáselo a Claude. Después mirá siempre la app: ahí sale lo que hay que
+hacer, con un dibujo, y desde ahí le escribís. Solo lee: nada que borre o cambie algo puede
+pasar. Sin internet, usá las preguntas ya preparadas.
 
 PREGUNTARLE A CLAUDE
 El botón de arriba abre una charla al costado, en cualquier pantalla.
@@ -87,7 +94,7 @@ QUÉ FALLA, PIEZA POR PIEZA
   la que no dijo nada.
 - Si el auto no nombró ninguna, no hay imagen. Si falta la imagen de ese motor, lo
   dice: nunca muestra una de otro.
-- Para verlas sin un auto: conectá el auto virtual "VW Vento 2017".
+- Para verlas sin un auto: cargá el auto virtual "Volkswagen Vento 2017".
 
 PARA MIRAR LAS PIEZAS SIN CONECTAR NADA
 En "Piezas" están todas las imágenes. Tocá una para verla grande, prender cada
@@ -119,13 +126,14 @@ PARA MIRAR AUTOS SIN CONECTAR NADA
 En "Autos" están todas las fotos por marca y modelo, y la planilla de ARCA con
 los modelos, los años y el valor fiscal de 2025. Se busca escribiendo, se filtra
 arriba y se ordena tocando el título de cada columna.
-Si todavía no está la imagen de un modelo, se ve una silueta: nunca otro auto.
+Si todavía no está la imagen de un modelo, se ve el símbolo de la app: nunca otro auto.
 
 SIN AUTO
-En "Inicio" tocá "Otras formas de conectar" y elegí "Auto virtual": hay un auto sano,
-uno con fallas, uno con los errores recién borrados, uno con los km tocados y
-un Nissan Versa con los datos
-que se leyeron de un auto real, y un Vento con muchas fallas para ver las piezas. No se guardan en el historial.
+En "Inicio" tocá "Cargar un auto virtual". Arriba están los que copiaste y abajo los de
+prueba: uno sano, uno con fallas, uno con los errores recién borrados, uno con los km que
+no coinciden, un Nissan Versa con los datos que se leyeron de un auto real y un Vento con
+muchas fallas, para ver las piezas. Los de prueba no se guardan en el historial.
+Ahí también se abre una lectura guardada en un archivo.
 
 LAS LECTURAS DE CADA AUTO
 Quedan solas en Documentos, McKay CarScan, Lecturas: un archivo por auto. Se ven
