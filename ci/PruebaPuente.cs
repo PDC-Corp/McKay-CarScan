@@ -372,7 +372,7 @@ namespace McKayCarScan
         }
 
         // La Memoria: una carpeta por auto, una por vez, la charla y el índice. Nada con la patente ni el chasis entero
-        static string Todo2(string d) { var s = new StringBuilder(); foreach (var f in Directory.GetFiles(d, "*", SearchOption.AllDirectories)) s.Append(f).Append("\n").Append(File.ReadAllText(f)).Append("\n"); return s.ToString(); }
+        static string Todo2(string d) { var s = new StringBuilder(); foreach (var f in Directory.GetFiles(d, "*", SearchOption.AllDirectories)) try { s.Append(f).Append("\n").Append(File.ReadAllText(f)).Append("\n"); } catch (FileNotFoundException) { } return s.ToString(); }      // mientras tanto la Memoria se sigue guardando
         static void EnMemoria(string raiz)
         {
             string b = Path.Combine(raiz, "Puente-m"), me = Path.Combine(raiz, "Memoria"); foreach (var x in new[] { b, me }) if (Directory.Exists(x)) Directory.Delete(x, true); Directory.CreateDirectory(b); string antes = Memoria.Carpeta, clave = AutosCopiados.ArchivoClave; Memoria.Carpeta = me; AutosCopiados.ArchivoClave = Path.Combine(raiz, "huella.key"); Memoria.Leeme = "cómo es"; Memoria.IncluirVirtuales = false; string como;

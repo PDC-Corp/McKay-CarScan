@@ -1150,7 +1150,7 @@ function Show-Avisos($rv) {
     $script:AvisosCampana = @([McKayCarScan.Avisos]::DeCampanas($rv)); $script:AvisosFama = @([McKayCarScan.Avisos]::DeFama($rv))
     $c = $script:AvisosCampana.Count; $f = $script:AvisosFama.Count
     $ui.cdAvisos.Visibility = if ($c + $f) { 'Visible' } else { 'Collapsed' }
-    $ui.txtLlamado.Text = [McKayCarScan.Avisos]::Llamado($script:AvisosCampana); Set-Ver $ui.btnLlamado ([bool]$ui.txtLlamado.Text)
+    $ui.txtLlamado.Text = [McKayCarScan.Avisos]::Llamado($rv); Set-Ver $ui.btnLlamado ([bool]$ui.txtLlamado.Text)
     $ui.txtAvisos.Text = if ($rv.Auto.Reconocido) { "Ojo con el modelo: $($rv.Auto.Titulo)" } else { 'Ojo con este auto' }
     $ui.spCampanas.Visibility = if ($c) { 'Visible' } else { 'Collapsed' }; $ui.spFamaAuto.Visibility = if ($f) { 'Visible' } else { 'Collapsed' }
     $ui.colCampanas.Width = if ($c) { '*' } else { '0' }; $ui.colFama.Width = if ($f) { '*' } else { '0' }; $ui.colAvisosMedio.Width = if ($c -and $f) { '28' } else { '0' }
@@ -2208,7 +2208,7 @@ function Update-Historial {
     if ($uno) { $ui.txtHistUno.Text = "$((ConvertTo-FilaHistorial $uno.Mejor).Nombre): sus $($uno.Veces.Count) lecturas" }
     if ($script:HistPar) { $x = @($script:HistPar | ForEach-Object { "$((ConvertTo-FilaHistorial $_.Mejor).Nombre) del $($_.Ultima.Fecha.ToString('dd/MM')) a las $($_.Ultima.Fecha.ToString('HH:mm'))" }); $ui.txtHistMismo.Text = "¿$($x[0]) y $($x[1]) son el mismo auto? Tienen el mismo programa en el motor, pero uno no dio su chasis." }
     if ($script:HistCopia) { $x = $script:HistCopia; $ui.txtHistMismo.Text = "Hay una copia de un $($x.Copia.Titulo), del $($x.Copia.Ultima.Fecha.ToString('dd/MM')). ¿Es el mismo $((ConvertTo-FilaHistorial $x.Auto.Mejor).Nombre) que revisaste el $($x.Auto.Ultima.Fecha.ToString('dd/MM')) a las $($x.Auto.Ultima.Fecha.ToString('HH:mm'))? Puede ser otro igual: fijate en los km o en la patente." }
-    $copias = if ($uno) { $null } else { [McKayCarScan.AutosCopiados]::Todos() }
+    $copias = $null; if (-not $uno) { $copias = [McKayCarScan.AutosCopiados]::Todos() }      # directo: si pasa por un «if», PowerShell la desarma y no es más la misma lista
     $l = @(if ($uno) { foreach ($e in $uno.Veces) { $f = ConvertTo-FilaHistorial $e; $f.VerSacar = 'Visible'; $f } } else { foreach ($a in $autos) { $f = ConvertTo-FilaAuto $a; if ($a.Ultima.Tipo -ne 'manejo') { Set-Copia $f $a $copias }; $f } })
     $ui.lstHistorial.ItemsSource = $l; $ui.txtHistSub.Text = "$(if ($autos.Count -eq 1) { '1 auto' } else { "$($autos.Count) autos" })$(if ($todas.Count -gt $autos.Count) { ", con $($todas.Count) lecturas" }). Quedan solo en esta compu, hasta que los borres."
     foreach ($x in 'spHistVacio', 'txtHistVacio') { $ui[$x].Visibility = if ($l.Count) { 'Collapsed' } else { 'Visible' } }

@@ -316,7 +316,7 @@ $rv = (Read-Auto 'galaxy' '22768').R; Test-Que ($rv.Km.Titulo -like '*en millas*
 $rv = (Read-Auto 'usada').R
 Test-Que (@($rv.Hallazgos | Where-Object { $_.Titulo -like '*chasis de otro auto*' }).Count -eq 1 -and @($rv.Hallazgos | Where-Object { $_.Titulo -eq 'Frenos (ABS): 2 fallas' -and $_.Nivel -eq 'problema' }).Count -eq 1) 'Ve las fallas de los frenos y que son de otro auto'
 $o = (Read-Auto 'sano').O; $er = ''; try { [void]$o.LeerAirbag('Volkswagen', $null) } catch { $er = $_.Exception.InnerException.Message }
-Test-Que ($er -like 'El motor está en marcha*') "No lee el airbag con el motor en marcha: $er"
+Test-Que ($er -like 'El motor sigue en marcha*') "No lee el airbag con el motor en marcha: $er"
 # El auto que vuelve con menos km
 [McKayCarScan.MemoriaKm]::Archivo = Join-Path $env:TEMP 'carscan-km.tsv'; Remove-Item ([McKayCarScan.MemoriaKm]::Archivo) -ErrorAction SilentlyContinue
 [McKayCarScan.Historial]::IncluirVirtuales = $true

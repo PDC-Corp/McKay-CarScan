@@ -142,7 +142,8 @@ namespace McKayCarScan
         }
 
         // El renglón de arriba de todo. Es del modelo y no de este auto: por eso no lleva color. "": la marca no llamó a revisar nada
-        public static string Llamado(List<AvisoModelo> l)
+        public static string Llamado(Revision rv) { return Llamado(DeCampanas(rv)); }
+        internal static string Llamado(List<AvisoModelo> l)
         {
             if (l.Count == 0) return ""; var n = new List<string>(); foreach (var x in l) { string t = char.ToLower(x.Titulo[0]) + x.Titulo.Substring(1); if (!n.Contains(t)) n.Add(t); }
             return "La marca llamó a revisar este modelo: " + (n.Count > 2 ? n[0] + ", " + n[1] + " y " + (n.Count - 2) + " más" : string.Join(" y ", n.ToArray())) + ". Preguntá si ya se lo hicieron.";
