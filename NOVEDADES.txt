@@ -1,3 +1,23 @@
+0.32.0
+- «Fallas» dice en qué computadora están, y «Frenos» habla solo de los frenos: si no se leyeron, lo dice. Antes una falla de la carrocería aparecía como «Motor y otras».
+- «Usarlo» ya no abre la copia de otro auto del mismo modelo: solo la de ese auto. Con la duda, pregunta. También está en Historial, con «Ver informe».
+- Si la única pista de un borrado son pruebas sin terminar, lo avisa arriba, junto a los km, y «Sin fallas» no va en verde.
+- Cuando falta leer el airbag lo dice arriba, con el botón, en vez de «Listo».
+- Si está la llave afuera, pide el contacto. Antes decía que el motor seguía en marcha o que el adaptador estaba trabado.
+- Los autos virtuales se apagan y se prenden solos cuando hace falta.
+- Lo que se dicen las computadoras entre ellas ahora llega al informe (Peugeot y Citroën): pastillas, líquido de frenos, ABS, aceite, dirección, luces quemadas y modo de emergencia. Solo si el auto avisa, y marcado «a probar».
+- La sonda de adelante y el catalizador se ven al lado del límite que trae el propio auto, sin opinar.
+- Una línea con toda la vida del auto y la marca de dónde se borraron las fallas, si el auto guarda ese dato. Si no, lo dice.
+- Cuándo le cargaron el programa al motor por última vez (208, C3, Palio y parecidos).
+- El informe tiene otro orden: fallas, kilómetros e historia, el motor y el modelo. Lo demás, y lo que ese auto no informa, está en «Ver el detalle».
+- Nada se repite, y siempre se llaman «fallas». «Código» es solo la letra con los números.
+- Si la marca llamó a revisar ese modelo, un renglón lo dice arriba de todo.
+- Guardar el PDF, abrir la hoja y copiar quedan siempre a la derecha.
+- Inicio dice una sola vez que hay que enchufar el adaptador, y el cartel de auto virtual se va al desconectar.
+- «¿Qué auto cargamos?»: al pasar el mouse por un auto, dice qué fallas tiene. Se arregló el cuadrado que se veía cortado.
+- El menú tiene un riel con una luz que se desliza hasta la pantalla elegida. Botones y líneas con otra terminación.
+- Calentadores de las sondas: aclara que no sabemos bien qué mide esa prueba. En el 208 el número cambió solo.
+
 0.31.0
 - Inicio nuevo. Abajo están «Tus autos», con su foto, los km y cómo salió. «Ver informe» lo abre acá adentro, ya no en internet, y «Usarlo» carga la copia de ese auto.
 - «Adaptador», arriba a la derecha: buscarlo solo, elegir el puerto o por WiFi. Al lado, un «?» con la ayuda.

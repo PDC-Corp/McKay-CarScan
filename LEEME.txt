@@ -21,7 +21,7 @@ PARA USARLA CON UN AUTO
    todo y abre el informe. Si te olvidaste del contacto te lo dice, y cuando lo ponés
    sigue sola. Para cortar, tocá "Cortar" o la tecla Escape.
 4. Arrancá el motor, sin mover el auto, y tocá "Ya lo arranqué": suma la mezcla, la
-   carga y el ralentí al mismo informe.
+   carga y el ralentí al mismo informe. Si falta el airbag, arriba te lo pide.
 5. La patente, los km del tablero y las notas se escriben abajo del informe, cuando
    quieras.
 Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después sin
@@ -35,18 +35,19 @@ Está todo en el informe. Arriba se ve el auto con una tarjeta por parte: tocá 
 una línea te lleva al lugar, con la pieza grande, qué tiene y qué decirle al mecánico.
 Rojo y verde, solo lo que dijo el auto: que falla o que está bien. Amarillo, para atender.
 Blanco es lo que se midió, sin opinar. Gris, lo que no se pudo leer.
-Más abajo está cada parte con su detalle:
-- "Historia del motor": las fallas que guardó, si las borraron hace poco, las horas,
-  los arranques y el service. Lo que ese motor no informa, se dice.
-- "Kilómetros": lo que guarda cada computadora. Anotá los km del tablero y la app
-  te dice si coinciden. Que coincidan es buena señal, no una garantía.
-- Ahí también está cuántas veces arrancó el motor, si el auto lo informa.
-  Muchos arranques para pocos km es para preguntar.
-- "Computadoras": frenos, dirección, caja y tablero, según la marca. Se leen con
-  el auto parado.
+Si la marca llamó a revisar ese modelo, un renglón lo dice. Más abajo, en este orden:
+- "Fallas": cada una, en qué computadora está y si la luz está prendida.
+- "Kilómetros e historia": lo que guarda cada computadora. Anotá los km del tablero y la
+  app te dice si coinciden. Que coincidan es buena señal, no una garantía. También si
+  borraron las fallas hace poco y cerca de qué km, cuántas veces arrancó, cuándo le
+  cargaron el programa al motor y el service. Depende de lo que guarde cada auto.
+- "El motor": temperatura, carga, mezcla, y la sonda y el catalizador al lado del límite
+  que trae el propio auto.
+- "Ojo con el modelo": llamados de la marca y mala fama. No salió de la lectura.
+- "Ver el detalle": cada computadora, los datos del auto, lo que ese auto no informa y
+  todo lo que se midió, para el mecánico.
 - El airbag se lee con el contacto puesto y el motor apagado. Donde está comprobado a
   quién preguntarle se lee solo; si no, está el botón "Leer el airbag".
-- "Ver lo técnico": todo lo que se midió, para el mecánico.
 - Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la
   cédula, o elegí el modelo a mano. Con eso la app sabe qué más preguntarle.
 - Lo que dice "a probar" todavía no se confirmó en un auto de verdad.
@@ -89,7 +90,7 @@ Dice cuánto cayó la tensión. Si el motor está frío, la prueba sirve más.
 No reemplaza al probador de un taller.
 
 QUÉ FALLA, PIEZA POR PIEZA
-- En "Ver lo técnico" está la imagen de cada pieza que el auto nombró, con la
+- En "Ver el detalle" está la imagen de cada pieza que el auto nombró, con la
   parte que avisó en rojo o amarillo. En verde, la que controló y dio bien. En gris,
   la que no dijo nada.
 - Si el auto no nombró ninguna, no hay imagen. Si falta la imagen de ese motor, lo
@@ -133,6 +134,7 @@ En "Inicio" tocá "Cargar un auto virtual". Arriba están los que copiaste y aba
 prueba: uno sano, uno con fallas, uno con las fallas recién borradas, uno con los km que
 no coinciden, un Nissan Versa con los datos que se leyeron de un auto real y un Vento con
 muchas fallas, para ver las piezas. Los de prueba no se guardan en el historial.
+Al pasar el mouse por uno, dice qué fallas tiene.
 Ahí también se abre una lectura guardada en un archivo.
 
 LAS LECTURAS DE CADA AUTO

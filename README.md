@@ -21,7 +21,9 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Reconoce el auto por el chasis**: 182 modelos vendidos en Argentina. En los que no son seguros pregunta «¿es este?». A mano se puede elegir entre 272, y 220 tienen sus motores cargados.
 - **Datos del auto** (VIN, fabricante, año, protocolo), **foto del momento de la falla**, **historial** e **informe en PDF**.
 - Funciona con autos con CAN y con autos viejos por K-line, y con adaptadores ELM327 por USB, Bluetooth o WiFi. Recomendado: vLinker FS USB.
-- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado.
+- **Autochequeos detallados (modo 06)**: fallas de encendido por cilindro, catalizador, sondas y más, aunque no haya un código guardado o los hayan borrado. La sonda de adelante y el catalizador se ven al lado del límite que trae el propio auto.
+- **Lo que se dicen las computadoras**: en Peugeot y Citroën, si una avisa por la red (pastillas, líquido de frenos, ABS, aceite, dirección, una luz), sale en el informe, marcado «a probar». Si no avisa nada, no se dice que esté bien.
+- **Historia del auto**: cerca de qué km borraron las fallas, cuándo le cargaron el programa al motor y desde cuándo tiene corriente, si el auto lo guarda. Lo que no guarda, se dice.
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **Colores que no engañan**: rojo y verde salen solo de lo que dijo el auto, ámbar es para atender, blanco es lo que se midió (sin opinar) y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve el símbolo de la app, nunca otro auto.

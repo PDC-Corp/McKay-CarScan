@@ -504,4 +504,14 @@ Las capturas y el zip quedan como artefactos y además salen en el registro, par
   - **Luces (`Repaso.cs`):** la tarjeta `luces` está solo si hay un código que nombra una. **Nunca se dice «no informa» ni «andan todas».** Qué código prende cada una está en `armar_piezas.py` (`LUCES`), uno por uno. Los modelos son `optica`, `farotrasero`, `luzpatente` y `antiniebla` (`piezas3.py`). La carrocería de los Fiat tiene su tabla propia: por eso `Piezas.Familia`. Vista en un auto real, solo la de la patente (B1015, el Palio).
   - **Sin imagen del modelo:** el símbolo de la app (`Imagenes.EsSimbolo`, `herramientas/logo/fondo.py`), sin líneas ni puntos. Se sacaron las seis siluetas.
   - **208 de 2013 a 2019:** la foto es de Carimagery y venía naranja; se pasó a gris con `herramientas/autos/gris.py`.
+- **0.32.0 — Cada cuadro habla de lo suyo, y lo que el auto ya decía (rama `lista-0.32`, sale de `lista-0.31`):**
+  - `Informe.cs`: `Frenos(rv)` y `DondeFallas(rv)` reemplazan a «Motor y otras» y «Frenos y otras». `Datos.cs`: `BorradoDudoso` (solo pruebas sin terminar) saca el verde y pasa el cuadro del borrado al lado de los km.
+  - `Copias.cs`, `AutosCopiados.DelHistorial`: une una copia con un auto del Historial por chasis, por el mismo programa del motor el mismo día, o porque lo dijo la persona. El nombre solo es una duda, y se pregunta (antes alcanzaba).
+  - `Llave.cs`: esperar el contacto, exigir el motor apagado y la llave de los autos virtuales. Para probar una llave de verdad: `AutoVirtual.Obedece = $false`.
+  - `Escucha.cs`, `AvisosRed`: los avisos de la red de Peugeot y Citroën (PSA-RE) solo si están prendidos, en amarillo y «a probar». Los que se prenden al dar contacto valen solo con el motor en marcha; por eso `SumarMotor` vuelve a escuchar. Una copia o una lectura con la escucha entera la usa en el informe. **Todavía no se vio ninguno prendido en un auto de verdad.**
+  - `Modo06.ContraSuLimite` y `Reporte.Sonda`: pruebas 09 y 0A de la sonda (SAE J1979) y las del catalizador, con el límite que trae el auto. Sin opinar y sin decir cuánto le queda.
+  - `Reporte.BorradoEn`, `LuzDesde` y `Dibujos.LineaKm`: a qué km se borraron las fallas (km de hoy menos `0131`). Si los km no coinciden, no se dibuja. `Revision.MotorProgramado`: `21FE` en Peugeot y Citroën, `1A99` en Fiat.
+  - `Reporte.Corta`, `DeLasFallas` y `YaEsta`: qué se ve de entrada y qué queda en «Ver el detalle» (`spTecnico`). `Show-Seccion` lo abre si lo que se busca está ahí.
+  - `Menu.cs`, `RielMenu`: la luz del menú. Respeta si Windows tiene las animaciones apagadas.
+  - Pruebas nuevas: `ci/PruebaInforme.cs`.
 - **Hay muy pocas grabaciones públicas completas de un auto.** Las que falten salen del adaptador de Juan, con «Guardar registro».

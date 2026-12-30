@@ -68,7 +68,8 @@ namespace McKayCarScan
             var a = de(120000, 21450); Que(Reporte.BorradoEn(a) == 98550 && Reporte.BorradoFrase(a).Contains("98.550 km") && Reporte.BorradoFrase(a).Contains("hace 21.450 km") && Dibujos.LineaKm(a) != null, "borradas a los 98.550: " + Reporte.BorradoFrase(a));
             Que(double.IsNaN(Reporte.BorradoEn(de(120000, 65535))) && double.IsNaN(Reporte.BorradoEn(de(5000, 21450))) && double.IsNaN(Reporte.BorradoEn(de(double.NaN, 100))), "los que no cierran");
             a = de(120000, double.NaN); Que(Dibujos.LineaKm(a) == null && Reporte.BorradoFrase(a).StartsWith("Este auto no guarda", StringComparison.Ordinal), "si no lo guarda, lo dice");
-            a.KmConLuz = 860; Que(double.IsNaN(Reporte.LuzDesde(a)), "con la luz apagada no se sabe cuándo fue"); a.Monitores = EstadoMonitores.Desde(new byte[] { 0x81, 7, 0x61, 0 }); Que(Reporte.LuzDesde(a) == 119140 && Dibujos.LineaKm(a) != null, "luz prendida desde los 119.140");
+            a = de(45377, 8200); a.Km.Resultado = "nocoincide"; Que(double.IsNaN(Reporte.BorradoEn(a)) && Reporte.BorradoFrase(a).Length == 0 && Dibujos.LineaKm(a) == null, "si los km no coinciden, no se dice a cuántos fue: " + Reporte.BorradoFrase(a));
+            a = de(120000, double.NaN); a.KmConLuz = 860; Que(double.IsNaN(Reporte.LuzDesde(a)), "con la luz apagada no se sabe cuándo fue"); a.Monitores = EstadoMonitores.Desde(new byte[] { 0x81, 7, 0x61, 0 }); Que(Reporte.LuzDesde(a) == 119140 && Dibujos.LineaKm(a) != null, "luz prendida desde los 119.140");
         }
 
         // Cuándo programaron el motor: un 208, un C3 y un Palio de verdad

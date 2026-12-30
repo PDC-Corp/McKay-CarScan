@@ -259,15 +259,17 @@ namespace McKayCarScan
         }
         public const string DeQuienEsElLimite = "El límite lo trae el propio auto. No dice cuánto les queda.";
 
+        // Los km de hoy, para ubicar algo en la vida del auto. Si no coinciden, no se sabe cuáles son: la línea no se dibuja
+        public static double DeHoy(Revision rv) { return rv.Km == null || rv.Km.Resultado == "nocoincide" ? double.NaN : rv.Km.Referencia; }
         // Cerca de qué km borraron las fallas: los de hoy menos los que el motor contó desde entonces. NaN: el auto no guarda ese dato, o los números no cierran
         public static double BorradoEn(Revision rv)
         {
-            double km = rv.Km == null ? double.NaN : rv.Km.Referencia; if (!(km > 0) || !(rv.KmDesdeBorrado >= 0) || rv.KmDesdeBorrado >= 65535 || rv.KmDesdeBorrado > km) return double.NaN; return km - rv.KmDesdeBorrado;
+            double km = DeHoy(rv); if (!(km > 0) || !(rv.KmDesdeBorrado >= 0) || rv.KmDesdeBorrado >= 65535 || rv.KmDesdeBorrado > km) return double.NaN; return km - rv.KmDesdeBorrado;
         }
         // Desde qué km está prendida la luz. Solo si está prendida ahora: si no, no se sabe en qué momento fue
         public static double LuzDesde(Revision rv)
         {
-            double km = rv.Km == null ? double.NaN : rv.Km.Referencia; if (rv.Monitores == null || !rv.Monitores.LuzFalla || !(km > 0) || !(rv.KmConLuz > 0) || rv.KmConLuz >= 65535 || rv.KmConLuz > km) return double.NaN; return km - rv.KmConLuz;
+            double km = DeHoy(rv); if (rv.Monitores == null || !rv.Monitores.LuzFalla || !(km > 0) || !(rv.KmConLuz > 0) || rv.KmConLuz >= 65535 || rv.KmConLuz > km) return double.NaN; return km - rv.KmConLuz;
         }
         public static string BorradoFrase(Revision rv)
         {
