@@ -16,7 +16,8 @@ namespace McKayCarScan
     {
         public string Familia, Tipo, Pide, Contesta, Certeza, Fuentes;
         public int Autos;            // modelos y años de autos reales que contestaron ahí
-        public string Id { get { return "computadora:" + Familia + ":" + Tipo + (Pide.StartsWith("7B0:", StringComparison.Ordinal) ? ":50" : ""); } }
+        public string Idioma = "";  // cómo se le habla, si no es como dice la norma (ver Idiomas.cs)
+        public string Id { get { return "computadora:" + Familia + ":" + Tipo + (Idioma.Length > 0 ? ":" + Idioma : Pide.StartsWith("7B0:", StringComparison.Ordinal) ? ":50" : ""); } }
     }
 
     // Dónde guarda los km
@@ -71,7 +72,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            direcciones.Clear(); kms.Clear(); PiezasPsa.Cargar(carpeta);
+            direcciones.Clear(); kms.Clear(); PiezasPsa.Cargar(carpeta); IdiomasDb.Cargar(carpeta);
             string f = Path.Combine(carpeta, "computadoras.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -106,7 +107,7 @@ namespace McKayCarScan
             new DireccionModulo { Familia = "fiat", Tipo = "carroceria", Pide = "7B0:04", Contesta = "7C0:F1", Certeza = "probable", Fuentes = "lecturas psa-re", Autos = 1 } };
         public static List<DatoKm> KmDe(string familia) { return kms.FindAll(delegate(DatoKm d) { return d.Familia == familia; }); }
         public static DatoKm KmPorId(string id) { return kms.Find(delegate(DatoKm d) { return d.Id == id; }); }
-        public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }) ?? Array.Find(Linea50, delegate(DireccionModulo d) { return d.Id == id; }); }
+        public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }) ?? Array.Find(Linea50, delegate(DireccionModulo d) { return d.Id == id; }) ?? IdiomasDb.Direccion(id); }
 
         // Peugeot y Citroën de los últimos años: el resto de las computadoras va por los contactos 3 y 8 del enchufe, y los adaptadores comunes usan el 6 y el 14
         // El motor, la caja, el ABS y la dirección, en cambio, están en la red que sale por el 6 y el 14 (ver LectorModulos.EsKwp)
@@ -231,6 +232,7 @@ namespace McKayCarScan
         public bool Fallo;           // no se pudo leer por un problema de la conexión (no porque el auto no la tenga)
         public bool Contesto { get { return Estado == "ok" || Estado == "nosesabe"; } }
         public bool Kwp;             // contestó en el idioma más viejo de Peugeot y Citroën
+        public string Idioma = "", IdiomaNombre = "";      // si contestó en uno de los nuevos, cuál (ver Idiomas.cs)
         public string Nota = "";      // algo más que dijo de sí misma: cuándo la programaron
         public DateTime Programada = DateTime.MinValue;      // lo mismo, del motor. MinValue: no lo dijo
         public bool FaltoSaludo;     // no contestó, y no se la saludó porque el motor no estaba apagado
@@ -264,7 +266,7 @@ namespace McKayCarScan
     }
 
     // Entra a hablar con una computadora puntual y después deja el adaptador como estaba
-    public class LectorModulos
+    public partial class LectorModulos
     {
         readonly Obd obd;
         readonly Elm elm;
@@ -286,15 +288,15 @@ namespace McKayCarScan
         }
 
         // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02; 18 0x FF 00 o 17 FF 00 en las más viejas)
-        // o el detalle de uno (19 04, 19 06; 21 87 con su número de orden en Peugeot y Citroën).
-        // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27). Las dos excepciones, que no pasan por acá: Saludar y AbrirCharla.
+        // (A9 81 12 en Chevrolet) o el detalle de uno (19 04, 19 06; 21 87 con su número de orden en Peugeot y Citroën).
+        // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27). Las excepciones, que no pasan por acá: Saludar, AbrirCharla y, solo si la persona lo pide, Abrir (Idiomas.cs).
         public static bool SoloLee(string pedido)
         {
             if (pedido == null) return false;
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
             return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && (pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("1A", StringComparison.Ordinal)))
                 || (pedido.Length == 8 && pedido.StartsWith("180", StringComparison.Ordinal) && pedido[3] <= '3' && pedido.EndsWith("FF00", StringComparison.Ordinal))
-                || pedido == "17FF00" || (pedido.Length == 6 && pedido.StartsWith("2187", StringComparison.Ordinal))
+                || pedido == "17FF00" || pedido == "A98112" || (pedido.Length == 6 && pedido.StartsWith("2187", StringComparison.Ordinal))
                 || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 
@@ -426,6 +428,7 @@ namespace McKayCarScan
 
         // En la línea vieja hay motores que solo le contestan todo al que empieza la charla hablándole a él, y no a todos. Se corta la charla y se empieza de nuevo así.
         // Es el mismo saludo que el adaptador hace solo al conectar, con otra dirección: no cambia nada en el auto
+        bool suelto;                       // el adaptador quedó para mandar tramas sueltas (ver Idiomas.cs)
         bool cortada;                      // se cortó la charla de siempre: al salir hay que empezarla de nuevo
         bool conElMotor;                   // y se la empezó con el motor solo: para volver a la de siempre también hay que esperar callado
         public string Claves = "";         // con qué se presentó la computadora
@@ -561,6 +564,10 @@ namespace McKayCarScan
             adentro = false;
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
+            if (suelto)      // se le hablaba con tramas sueltas: se borra todo lo que se le cambió
+            {
+                CerrarCanal(); suelto = false; elm.Configuracion = null; elm.Comando("ATPC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes;
+            }
             if (buscando) { buscando = false; elm.Configuracion = null; foreach (var c in new[] { "ATCFC1", "ATAT1", obd.Espera }) elm.Comando(c, 1000); elm.Configuracion = antes; }
             if (comoLinea.Length > 0)      // vuelve a la línea de siempre
             {
@@ -625,6 +632,7 @@ namespace McKayCarScan
         // Lee una computadora: si está, su número de chasis y sus errores
         public ModuloLeido Leer(DireccionModulo d, bool errores)
         {
+            if (d.Idioma.Length > 0) return LeerIdioma(d);
             var r = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id };
             if (!Entrar(d.Pide, d.Contesta)) { r.Fallo = !AdaptadorNoPuede; r.Detalle = AdaptadorNoPuede ? "Este adaptador no puede preguntarle a cada computadora." : "No se le pudo preguntar: el adaptador no contestó bien."; return r; }
             bool hablo = false, mal = false, igual;
@@ -645,7 +653,7 @@ namespace McKayCarScan
                 mal |= m2;
                 if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return r; }
                 // «No entiendo» a la forma nueva: puede que hable solo la de la marca. Pasó con el motor de un C3
-                if (negada) { if (EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r; r.Estado = "nosesabe"; r.Detalle = "Contesta, pero la app todavía no sabe leerle las fallas."; return r; }
+                if (negada) { if (EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r; r.Estado = "nosesabe"; r.Detalle = OtroIdioma; return r; }
             }
             if (!hablo && EsKwp(d.Pide) && LeerKwp(d, errores, r)) return r;
             if (!errores) r.Estado = hablo ? "nosesabe" : "nocontesta";

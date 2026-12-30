@@ -180,6 +180,28 @@ namespace McKayCarScan
             return r;
         }
 
+        // Manda una trama suelta y junta lo que llega hasta que alcanza o se acaba el tiempo. Ahí se frena al adaptador con un espacio, para contestarle a la computadora enseguida.
+        // basta null: solo se le da tiempo a que salga
+        public string Suelta(string trama, int ms, Func<string, bool> basta)
+        {
+            string r = "";
+            if (Corte.Hay) throw new Cortado();
+            try
+            {
+                if (atrasado) PonerseAlDia();
+                canal.Vaciar(); canal.Escribir(trama + "\r"); var reloj = System.Diagnostics.Stopwatch.StartNew();
+                while (true)
+                {
+                    r += canal.LeerHastaPrompt(15); if (canal.Termino) return r;
+                    if ((basta != null && basta(r)) || reloj.ElapsedMilliseconds >= ms) break;
+                }
+                canal.Escribir(" "); r += canal.LeerHastaPrompt(1500); atrasado = !canal.Termino;
+            }
+            catch (AdaptadorMudo) { throw; }
+            catch (Exception) { throw new AdaptadorMudo(); }
+            return r;
+        }
+
         public bool VioEco { get { return vioEco; } }
 
         public string ComandoTexto(string cmd, int msEspera)

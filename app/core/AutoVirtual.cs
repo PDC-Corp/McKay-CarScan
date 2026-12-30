@@ -40,6 +40,8 @@ namespace McKayCarScan
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
         public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
         public bool DesdeCero;        // numera los pedazos de lo largo desde el 0, como los Fiat en la red de 50
+        public bool Gm;               // habla el idioma de Chevrolet: 1A B0, 1A 90 y A9 81. Sus fallas van como «C0035-5A-10»: código, clase y estado de GM
+        public bool Ocupada;          // con el motor en marcha dice que ahora no puede (22)
         public bool Callada;          // a lo que no tiene, no contesta nada
         public bool SinErrores;       // no sabe contestar los errores de la forma nueva
         public bool Kwp;              // habla el idioma más viejo de Peugeot y Citroën: 81 y 82, 21 y 17
@@ -494,6 +496,8 @@ namespace McKayCarScan
                     a.Nombre = "Chevrolet Cruze 2014 (nafta)";
                     m = MotorBase("7E8"); m.Vin = "KL1PJ5C59EK500123"; m.Calibracion = "12642927"; m.Pids[0x01] = B(0x00, 0x07, 0x65, 0x00); m.Pids[0x31] = W(9000); m.Pids[0x30] = B(120);
                     a.Ecus.Add(m); a.Modulo("7E2", "7EA", m.Vin);
+                    // Las demás, en el idioma de Chevrolet: una falla guardada en los frenos, en el sensor de una rueda
+                    foreach (var g in new[] { "241 641 40", "243 643 28", "242 642 31", "24C 64C 60", "247 647 58" }) { var q = g.Split(' '); m2 = a.Modulo(q[0], q[1], m.Vin); m2.Gm = true; m2.Cargar("1AB0=" + q[2]); if (q[0] == "243") m2.Error("C0035-5A-10"); }
                     a.Manda("500", "120", 1000, delegate(string x, int n) { return Unir(L(103240L * 64 + 17), B(0)); });
                     a.Manda("500", "0C9", 12, 0x84, 0x0C, 0x80, 0, 0, 0, 8, 0).Manda("500", "3E9", 100, 0, 0, 0, 0, 0, 0, 0, 0);
                     break;
@@ -567,7 +571,8 @@ namespace McKayCarScan
                 if (c.StartsWith("ATSP", StringComparison.Ordinal)) { if (en50) Cortar(); en50 = false; }
                 if (c == "ATFI" || c == "ATSI") { if (Protocolo != (c == "ATFI" ? 5 : 4) || protocoloElegido != Protocolo) return "?\r\r>"; bool esta = !SinContacto && (cabecera.Length == 0 || Modulos.Exists(delegate(ModuloVirtual x) { return x.Pide == cabecera; })); Cortar(); if (!esta || Reciente()) return "BUS INIT: ERROR\r\r>"; hablaron = DateTime.UtcNow; charla = true; saludo = cabecera; return "BUS INIT: OK\r\r>"; }
                 if (c == "ATKW") return charla ? "1:EF 2:8F\r\r>" : "1:FF 2:FF\r\r>";
-                if (c == "ATZ" || c == "ATWS" || c == "ATD") { linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
+                if (c == "ATCAF0" || c == "ATCAF1") crudo = c == "ATCAF0";
+                if (c == "ATZ" || c == "ATWS" || c == "ATD") { crudo = false; linea = ""; filtros.Clear(); espacios = true; extendida = ""; }
                 if (c == "ATZ" || c == "ATWS") { protocoloElegido = 0; cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; vecesVelocidad = 0; return "\r\r" + (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>"; }
                 if (c == "ATI") return (Clon ? "ELM327 v2.1" : Stn ? "ELM327 v2.3" : "ELM327 v1.5") + "\r\r>";
                 if (c == "AT@1") return (Clon ? "?" : "OBDII to RS232 Interpreter") + "\r\r>";
@@ -602,6 +607,7 @@ namespace McKayCarScan
             if (protocoloElegido != 0 && protocoloElegido != Protocolo) return "UNABLE TO CONNECT\r\r>";
             var sb = new StringBuilder();
             if (pedido.Length > 1 && pedido[0] == 9 && pedido[1] == 2) vecesVelocidad = 0;      // empieza una revisión: está parado
+            if (crudo) return FallasGm(c);
             if (EsCan ? cabecera.Length > 0 || pedido[0] > 0x0A : cabecera.Length > 0) return ContestarModulo(pedido);
             if (!segunda) foreach (var e in Ecus)
             {
@@ -612,6 +618,16 @@ namespace McKayCarScan
             }
             if (sb.Length == 0) return "NO DATA\r\r>";
             return sb.ToString() + "\r>";
+        }
+
+        // En Chevrolet cada falla viene sola, en el 5xx de la computadora, y una vacía avisa que terminó
+        bool crudo;
+        string FallasGm(string c)
+        {
+            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == cabecera && x.Gm; });
+            if (m == null || c != "03A9811200000000" || filtro != "5" + m.Contesta.Substring(1) || (m.Ocupada && motor != false && Ecus[0].Pids[0x0C][0] > 0)) return "NO DATA\r\r>";
+            var sb = new StringBuilder(); foreach (var e in m.Errores) { var g = e.Split('-'); sb.Append(filtro + " 81 " + Hx(DtcBytes(g[0])) + " " + g[1] + " " + g[2] + " 00 00 00\r"); }
+            return sb + filtro + " 81 00 00 00 13 00 00 00\r\r>";
         }
 
         // La línea vieja empieza con un saludo. null: la charla sigue
@@ -659,6 +675,9 @@ namespace McKayCarScan
             else if (c == "1081") { m.Aperturas++; if (m.SeNiega) r = B(0x7F, 0x10, 0x12); else { m.Cerrada = false; r = B(0x50, 0x81); } }
             else if (m.Cerrada) return solos + "NO DATA\r\r>";
             else if (c == "22F190" && m.Vin.Length > 0) r = Unir(B(0x62, 0xF1, 0x90), Encoding.ASCII.GetBytes(m.Vin));
+            else if (m.Gm && (p[0] == 0x19 || p[0] == 0x22)) r = B(0x7F, p[0], 0x11);
+            else if (m.Gm && c == "1A90" && m.Vin.Length > 0) r = Unir(B(0x5A, 0x90), Encoding.ASCII.GetBytes(m.Vin));
+            else if (m.Gm && c == "A98112") { if (!m.Ocupada) return "NO DATA\r\r>"; r = B(0x7F, 0xA9, 0x22); }
             else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18) no repiten lo que se les pidió: 58, cuántos, y de a tres
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad
             else if (p[0] == 0x19 && !m.SinErrores)
