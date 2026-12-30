@@ -415,10 +415,12 @@ namespace McKayCarScan
             {
                 byte[] k; if (File.Exists(ArchivoClave)) k = Convert.FromBase64String(File.ReadAllText(ArchivoClave).Trim());
                 else { k = new byte[32]; using (var g = System.Security.Cryptography.RandomNumberGenerator.Create()) g.GetBytes(k); Directory.CreateDirectory(Path.GetDirectoryName(ArchivoClave)); File.WriteAllText(ArchivoClave, Convert.ToBase64String(k)); }
-                using (var h = new System.Security.Cryptography.HMACSHA256(k)) return BitConverter.ToString(h.ComputeHash(Encoding.ASCII.GetBytes(vin)), 0, 8).Replace("-", "");
+                return HuellaCon(k, vin);
             }
             catch (Exception) { return ""; }
         }
+
+        internal static string HuellaCon(byte[] clave, string vin) { using (var h = new System.Security.Cryptography.HMACSHA256(clave)) return BitConverter.ToString(h.ComputeHash(Encoding.ASCII.GetBytes(vin)), 0, 8).Replace("-", ""); }
 
         // Cuáles de los guardados pueden ser este auto. seguro: el chasis dice que es ese
         public static List<AutoCopiado> Parecidos(Revision rv, out bool seguro)

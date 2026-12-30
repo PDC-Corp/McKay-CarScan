@@ -83,7 +83,7 @@ namespace McKayCarScan
             }
             foreach (var x in ab)
             {
-                if (AlDia(x.V)) continue; foreach (var y in ab) Memoria.Seguir(y.V); var otras = ab.FindAll(delegate(Abierta y) { return y != x && ElMismo(x.V, y.V); }); bool algo = false;
+                if (AlDia(x.V)) continue; foreach (var y in ab) Memoria.Seguir(y.V); var otras = ab.FindAll(delegate(Abierta y) { return y != x && Math.Abs((y.V.Fecha - x.V.Fecha).TotalHours) <= AutosCopiados.HorasJuntas && ElMismo(x.V, y.V); }); bool algo = false;      // solo las de la misma visita: a la noche el motor estaba de otra manera
                 otras.Sort(delegate(Abierta p, Abierta q) { return Math.Abs((p.V.Fecha - x.V.Fecha).TotalMinutes).CompareTo(Math.Abs((q.V.Fecha - x.V.Fecha).TotalMinutes)); });
                 for (int i = 0; i < otras.Count && i < Sesion.CuantasJuntar; i++) algo |= Juntar.Conservar(x.Rv, otras[i].Rv);
                 if (algo) { Obd.Reconocer(x.Rv); Evaluador.Evaluar(x.Rv); }
@@ -95,18 +95,20 @@ namespace McKayCarScan
 
         static Abierta Abrir(Vez v)
         {
-            var x = new Abierta { V = v }; var d = v["copia"].Split('\\'); if (d.Length == 3) x.De = AutoCopiado.Leer(Path.Combine(AutosCopiados.Carpeta, d[1])); var g = Lecturas.Leer(Lectura(v)); if (g == null || !g.Revisada) return null;
+            var x = new Abierta { V = v }; var d = v["copia"].Split('\\'); if (d.Length == 3) x.De = AutoCopiado.Leer(Path.Combine(AutosCopiados.Carpeta, d[1])); var g = Lecturas.Leer(Lectura(v)); if (g == null || !g.Revisada) return null; var acta = d.Length == 3 ? CopiaAuto.Leer(Path.Combine(AutosCopiados.Carpeta, Path.Combine(d[1], d[2]))) : null; DateTime f = acta != null && v.Fue(acta.Fecha) ? acta.Fecha : g.Fecha;
             if (x.De != null && x.De.Modelo.Length > 0) Modelos.ElegirAca(x.De.Marca, x.De.Modelo, x.De.Motor, x.De.Forma); else Modelos.ElegirAca(v["marca"], v["modelo"], v["motor"], "");
             using (var o = new Obd(new CanalRepetido(Lectura(v))))
             {
-                o.Conectar(null); var rv = o.Revisar(null, "", v["km del tablero"]); if (rv == null) return null; rv.DeBiblioteca = true; rv.Fecha = v.Fue(g.Fecha) ? g.Fecha : v.Fecha; rv.Usa = v["usa"]; rv.Notas = Nota(v); x.Rv = rv;
-                if (x.De != null) { rv.EsCopia = true; Sesion.DeQuienEs(rv, x.De); } else { rv.AnioCopia = v["año"]; Obd.Reconocer(rv); }
+                o.Conectar(null); var rv = o.Revisar(null, "", v["km del tablero"]); if (rv == null) return null; rv.DeBiblioteca = true; rv.Fecha = v.Fue(f) ? f : v.Fecha; rv.Usa = v["usa"]; rv.Notas = Nota(v); x.Rv = rv;
+                if (x.De != null) { rv.EsCopia = true; Sesion.DeQuienEs(rv, x.De); } else { rv.AnioCopia = Anio(v); Obd.Reconocer(rv); }
                 Sesion.ComoQuedo(o, rv, delegate(string s, int p) { }); x.Oyo = Sesion.OirLoGuardado(o, rv);
                 if (x.Oyo != null) { x.Oyo.Familia = rv.Familia; x.Oyo.Es(rv); Sesion.LoOido(rv, x.Oyo); }
                 Evaluador.Evaluar(rv);
             }
             return x;
         }
+        // Las primeras no lo tenían aparte, pero está en el nombre: «Fiat Palio 2017»
+        static string Anio(Vez v) { int n; string t = v["auto"], a = v["año"]; return a.Length > 0 ? a : t.Length > 5 && t[t.Length - 5] == ' ' && int.TryParse(t.Substring(t.Length - 4), out n) && n >= 1980 && n < 2100 ? n.ToString() : ""; }
         // Lo que anotó la persona ese día está en el informe
         static string Nota(Vez v)
         {
@@ -117,7 +119,7 @@ namespace McKayCarScan
             lock (Memoria.Traba)
             {
                 Memoria.Seguir(x.V); var v = Memoria.Leer(x.V.Carpeta); if (v == null || AlDia(v)) return false;      // la escribió la ventana mientras tanto
-                string anio = v["año"]; Memoria.Llenar(v, x.Rv); if (v["año"].Length == 0) v["año"] = anio; Memoria.Ubicar(v, Memoria.Titulo(x.Rv), x.Rv.Auto.Reconocido, x.Rv.Vin, "");
+                string anio = Anio(v); Memoria.Llenar(v, x.Rv); if (v["año"].Length == 0) v["año"] = anio; Memoria.Ubicar(v, Memoria.Titulo(x.Rv), x.Rv.Auto.Reconocido, x.Rv.Vin, "");
                 Memoria.Texto(Path.Combine(v.Carpeta, "informe.txt"), InformeClaude.De(x.Rv, Sesion.ResumenDe(x.Rv, null, x.Oyo, null), "Hecho de nuevo con la versión " + Registrador.Version + ", con la lectura de ese día.")); Memoria.Guardar(v); return true;
             }
         }

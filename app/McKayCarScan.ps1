@@ -214,7 +214,7 @@ foreach ($n in $Navs) {
             'pgFama' { if (-not $ui.icFama.ItemsSource) { Update-Fama } }
             'pgAutos' { Set-ModoAutos ($s.Name -eq 'navCopiar'); if (-not $ui.icAutos.ItemsSource -and -not $script:ArcaLista) { Update-PestanaAutos }; if ($ui.svCopiar.Visibility -eq 'Visible') { Show-Copiar } elseif ($ui.svViAuto.Visibility -eq 'Visible') { $ui.btnViUsar.IsEnabled = -not $script:Tarea -and [bool]@($ui.icViCopias.ItemsSource).Count } elseif ($ui.tabVirtuales.IsChecked) { Update-Virtuales } }
             'pgVivo' { Update-ListaVivo; $ui.svVivo.ScrollToTop() }
-            'pgAjustes' { $ui.txtMemoria.Text = [McKayCarScan.Memoria]::Resumen(); $ui.pgAjustes.ScrollToHome(); if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
+            'pgAjustes' { $ui.txtMemoria.Text = [McKayCarScan.Memoria]::Resumen(); if (-not $script:Tarea) { Update-Respaldo }; $ui.pgAjustes.ScrollToHome(); if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
         }
         $s.BringIntoView()      # con la ventana baja, que el elegido no quede escondido
         $ui.rlMenu.Ir($s)
@@ -269,7 +269,7 @@ function Start-Tarea { param($Tarea, $TxtPaso, $Barra, [scriptblock]$AlTerminar)
 # Un paso suelto, con el auto ya conectado: mientras espera el contacto se puede cortar, y el informe queda como estaba
 function Set-SoloPaso { if ($script:Tarea) { $script:Tarea.Corta = $true; $script:Tarea.SoloPaso = $true; Update-Tira } }
 function Set-Ocupado([bool]$Si) {
-    foreach ($b in 'btnConectar', 'btnCargarVirtual', 'btnAdaptador', 'btnOtraVezSi', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnElegirModelo', 'btnCopiarInicio', 'btnCopiarConectado', 'btnCopiarEste', 'btnSumarMotor', 'btnAirbag', 'btnIdioma', 'btnIdiomaNo', 'btnMinuto', 'btnOir', 'btnPu', 'btnCoEmpezar', 'btnCoSeguir', 'btnViUsar', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnRegistroGuardar') { $ui[$b].IsEnabled = -not $Si }
+    foreach ($b in 'btnConectar', 'btnCargarVirtual', 'btnAdaptador', 'btnOtraVezSi', 'btnTira', 'btnPareceSi', 'btnPareceNo', 'btnRevisar', 'btnLeerErrores', 'btnDesconectar', 'btnVivo', 'btnElegirModelo', 'btnCopiarInicio', 'btnCopiarConectado', 'btnCopiarEste', 'btnSumarMotor', 'btnAirbag', 'btnIdioma', 'btnIdiomaNo', 'btnMinuto', 'btnOir', 'btnPu', 'btnCoEmpezar', 'btnCoSeguir', 'btnViUsar', 'btnAprender', 'btnAprenderNo', 'cbAprender', 'btnOtroAuto', 'btnBatEmpezar', 'btnRegistroGuardar', 'btnRespaldo', 'btnRecuperar') { $ui[$b].IsEnabled = -not $Si }
     Update-Logo; Update-Tira
 }
 $Reloj = New-Object System.Windows.Threading.DispatcherTimer
@@ -2824,6 +2824,55 @@ $ui.btnRegistro.Add_Click({ $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegis
 $ui.btnRegistroCopias.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Sesion]::CarpetaCopias) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Sesion]::CarpetaCopias) })
 $ui.btnRegistroCopiar.Add_Click({ if ($ui.txtRegistro.Text) { [System.Windows.Clipboard]::SetText($ui.txtRegistro.Text) } })
 $ui.btnRegistroVer.Add_Click({ $si = $ui.spRegTexto.Visibility -ne 'Visible'; $ui.spRegTexto.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnRegistroVer.Content = if ($si) { 'Ocultar' } else { 'Mostrar' }; if ($si) { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } })
+# Copia de seguridad: todo en un archivo, y recuperarlo. No borra ni pisa nada (ver Respaldo.cs)
+$ArchivoRespaldo = Join-Path $Datos 'ultima-copia.txt'; $script:Recuperar = ''
+function Show-RespaldoFin([string]$Texto, [string]$Tinta = 'INK') { Set-Texto $ui.txtRespaldoFin $Texto; $ui.txtRespaldoFin.Foreground = New-Pincel $Pal[$Tinta] }
+function Update-Respaldo {
+    $h = [McKayCarScan.Respaldo]::Hay(); $u = try { if (Test-Path -LiteralPath $ArchivoRespaldo) { [IO.File]::ReadAllText($ArchivoRespaldo).Trim() } else { '' } } catch { '' }
+    $ui.txtRespaldo.Text = "Hoy hay: $($h.Trae). $(if ($u) { "Última copia: $u." } else { 'Todavía no hiciste ninguna copia.' })"
+    $hay = $h.Autos + $h.Lecturas + $h.Veces + $h.Informes; $ui.btnRespaldo.IsEnabled = $hay -gt 0 -and -not $script:Tarea; $ui.btnRecuperar.IsEnabled = -not $script:Tarea
+}
+function Start-Respaldo([string]$Destino) {
+    if ($script:Tarea) { return }; Show-RespaldoFin ''; Set-Ver $ui.wpRecuperar $false; $script:RespaldoVa = $Destino
+    Start-Tarea ([McKayCarScan.Respaldo]::Guardar($Destino)) $ui.txtRespaldo $ui.pbRespaldo {
+        param($t) $ui.pbRespaldo.Visibility = 'Collapsed'
+        if ($t.Error) { Show-RespaldoFin "No se pudo guardar la copia: $($t.Error)" 'BAD' } else {
+            $r = $t.Resultado; try { [IO.File]::WriteAllText($ArchivoRespaldo, "$($r.Fecha.ToString('dd/MM/yyyy HH:mm')), en $($r.Archivo)", (New-Object Text.UTF8Encoding $true)) } catch { }
+            if ($r.Afuera.Count) { Show-RespaldoFin "La copia se guardó, pero quedaron afuera $($r.Afuera.Count) archivos que estaban en uso. Cerrá lo que tengas abierto y hacela de nuevo." 'WARN' }
+            else { Show-RespaldoFin "Listo: la copia está guardada y comprobada ($($r.TamTexto)). Lleva $($r.Trae)." 'OK' }
+            if (-not $Prueba) { Start-Process explorer.exe "/select,`"$($r.Archivo)`"" }
+        }
+        Update-Respaldo
+    }
+    Update-Respaldo
+}
+# Antes de recuperar se dice qué trae
+function Show-Recuperar([string]$Zip) {
+    $r = [McKayCarScan.Respaldo]::Mirar($Zip); $script:Recuperar = ''; Set-Ver $ui.wpRecuperar $false
+    if ($r.Mal) { Show-RespaldoFin $r.Mal 'BAD'; return }
+    $script:Recuperar = $Zip; Show-RespaldoFin "Es la copia del $($r.Fecha.ToString('dd/MM/yyyy HH:mm')): $($r.Trae). Se suma lo que acá falte. No se borra ni se cambia nada de lo que ya hay. ¿La recupero?"; Set-Ver $ui.wpRecuperar $true
+}
+function Start-Recuperar {
+    if ($script:Tarea -or -not $script:Recuperar) { return }; Set-Ver $ui.wpRecuperar $false; Show-RespaldoFin ''
+    Start-Tarea ([McKayCarScan.Respaldo]::Recuperar($script:Recuperar)) $ui.txtRespaldo $ui.pbRespaldo {
+        param($t) $ui.pbRespaldo.Visibility = 'Collapsed'; $script:Recuperar = ''
+        if ($t.Error) { Show-RespaldoFin "No se pudo recuperar: $($t.Error)" 'BAD' }
+        elseif ($t.Resultado.Nuevos) { Show-RespaldoFin 'Listo: ya está todo lo de la copia. Lo que ya tenías quedó como estaba.' 'OK'; if (-not $Prueba) { $Ses.MemoriaAlDia($CarpetaPuente, $MemoriaTraida) } }
+        else { Show-RespaldoFin 'No hacía falta: todo lo de esa copia ya estaba acá.' 'OK' }
+        $ui.txtMemoria.Text = [McKayCarScan.Memoria]::Resumen(); Update-Respaldo
+    }
+    Update-Respaldo
+}
+$ui.btnRespaldo.Add_Click({
+    if ($script:Tarea) { return }; $d = New-Object Microsoft.Win32.SaveFileDialog; $d.Title = 'Dónde guardar la copia'; $d.Filter = 'Copia de McKay CarScan (*.zip)|*.zip'; $d.FileName = "McKay CarScan copia $((Get-Date).ToString('yyyy-MM-dd')).zip"; $d.InitialDirectory = [Environment]::GetFolderPath('Desktop')
+    if (Show-Dialogo $d) { Start-Respaldo $d.FileName }
+})
+$ui.btnRecuperar.Add_Click({
+    if ($script:Tarea) { return }; if ($Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro) { Show-RespaldoFin 'Primero desconectá el auto.' 'WARN'; return }
+    $d = New-Object Microsoft.Win32.OpenFileDialog; $d.Title = 'Elegí la copia'; $d.Filter = 'Copia de McKay CarScan (*.zip)|*.zip'
+    if (Show-Dialogo $d) { Show-Recuperar $d.FileName }
+})
+$ui.btnRecuperarSi.Add_Click({ Start-Recuperar }); $ui.btnRecuperarNo.Add_Click({ $script:Recuperar = ''; Set-Ver $ui.wpRecuperar $false; Show-RespaldoFin '' })
 # Los créditos van por tema, cada uno con su licencia y su página
 $grupos = [ordered]@{}
 foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\creditos.tsv'), [Text.Encoding]::UTF8)) {

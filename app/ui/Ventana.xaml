@@ -2096,6 +2096,28 @@
               </StackPanel>
             </DockPanel>
           </ContentControl>
+          <!-- Copia de seguridad: lo guardado está en dos lugares, y copiando la carpeta a mano se pierde el Historial (ver Respaldo.cs) -->
+          <ContentControl x:Name="cdRespaldo" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Copia de seguridad" Style="{StaticResource H2}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="Guarda todo en un solo archivo: el Historial, la Memoria, los autos copiados y las lecturas. Sirve si cambiás de computadora o se rompe esta. Dejalo en otro lado, por ejemplo en un pendrive."/>
+                <TextBlock x:Name="txtRespaldo" TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{MUTE}}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{{MUTE}}" FontSize="14" Text="Adentro van las patentes y los chasis enteros: no lo subas a ningún lado público."/>
+                <ProgressBar x:Name="pbRespaldo" Margin="0,12,0,0" Maximum="100" Visibility="Collapsed"/>
+                <TextBlock x:Name="txtRespaldoFin" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" Visibility="Collapsed"/>
+                <WrapPanel x:Name="wpRecuperar" Margin="0,10,0,0" Visibility="Collapsed">
+                  <Button x:Name="btnRecuperarSi" Style="{StaticResource BtnAcc}" Content="Sí, recuperar" Margin="0,0,8,0"/>
+                  <Button x:Name="btnRecuperarNo" Style="{StaticResource Btn}" Content="No, dejar como está"/>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                <Button x:Name="btnRespaldo" Style="{StaticResource Btn}" Content="Guardar una copia de todo"/>
+                <Button x:Name="btnRecuperar" Style="{StaticResource Btn}" Content="Recuperar una copia" Margin="0,8,0,0"/>
+              </StackPanel>
+            </Grid>
+          </ContentControl>
           <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
             <DockPanel>
               <Button x:Name="btnIrOir" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Abrir" Tag="ir|navOir" VerticalAlignment="Top"/>

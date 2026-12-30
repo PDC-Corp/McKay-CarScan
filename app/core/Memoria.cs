@@ -81,9 +81,11 @@ namespace McKayCarScan
         }
         static string PorPrograma(Vez v, string chasis, string huella, string hp)
         {
-            foreach (var x in Todas())
+            var no = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var todas = Todas(); string q = v["programa del motor"]; if (q.Length == 0) return "";
+            foreach (var x in todas) if (x["programa del motor"] == q && x.Fecha.Date == v.Fecha.Date && x.Carpeta != v.Carpeta && !MismoDia(v, x)) no.Add(x.DeQuien);      // ahí hay una de ese día con otros km: es otro igual
+            foreach (var x in todas)
             {
-                string d = x.DeQuien, n = Path.GetFileName(d); if (n == SinReconocer || n == SinAuto || string.Equals(x.Carpeta, v.Carpeta, StringComparison.OrdinalIgnoreCase) || !MismoDia(v, x)) continue;
+                string d = x.DeQuien, n = Path.GetFileName(d); if (no.Contains(d) || n == SinReconocer || n == SinAuto || string.Equals(x.Carpeta, v.Carpeta, StringComparison.OrdinalIgnoreCase) || !MismoDia(v, x)) continue;
                 if (!Choca(Dato(d, "huella"), huella) && !Choca(Dato(d, "chasis"), chasis) && !Choca(Dato(d, "huella de la patente"), hp)) return d;
             }
             return "";
@@ -277,13 +279,15 @@ namespace McKayCarScan
                 GuardarPreguntas(mejor, Path.GetFileName(respuesta), f, File.Exists(pedido) ? File.ReadAllText(pedido, Encoding.UTF8) : "(no quedó guardado)", t, "");
             }
         }
+        static readonly object Unico = new object();      // después de recuperar una copia se pide de nuevo: nunca dos a la vez
         // Sin frenar la app. Traer se hace una sola vez, y la marca dice que ya se hizo; ordenar, cada vez que hay algo de una versión anterior
         public static void TraerSola(string puente, string marca, Func<bool> esperar)
         {
             var h = new Thread(delegate()
             {
+                lock (Unico) {
                 try { if (!File.Exists(marca)) { int n = Traer(puente); Directory.CreateDirectory(Path.GetDirectoryName(marca)); File.WriteAllText(marca, n.ToString(Inv)); } } catch (Exception) { }
-                try { Ordenar.Todo(delegate { while (esperar != null && esperar()) Thread.Sleep(3000); return false; }); } catch (Exception) { }
+                try { Ordenar.Todo(delegate { while (esperar != null && esperar()) Thread.Sleep(3000); return false; }); } catch (Exception) { } }
             }) { IsBackground = true, Name = "Memoria", Priority = ThreadPriority.BelowNormal }; h.Start();
         }
     }
