@@ -324,7 +324,10 @@
     <!-- El garage: se ve en Inicio y en las cinco Herramientas (ver Update-Garage) -->
     <c:Garage x:Name="gaFondo" Grid.RowSpan="2" Grid.ColumnSpan="2"/>
     <!-- Fondo del menú, de arriba a abajo -->
-    <Border x:Name="bdMenuFondo" Grid.RowSpan="2" Background="{{BG}}" BorderBrush="{{LINE2}}" BorderThickness="0,0,1,0"/>
+    <Border x:Name="bdMenuFondo" Grid.RowSpan="2" BorderThickness="0,0,1,0">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0F161B" Offset="0"/><GradientStop Color="#070B0E" Offset="0.7"/><GradientStop Color="#0A1013" Offset="1"/></LinearGradientBrush></Border.Background>
+      <Border.BorderBrush><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0046565F" Offset="0"/><GradientStop Color="#46565F" Offset="0.28"/><GradientStop Color="#1C262C" Offset="0.7"/><GradientStop Color="#001C262C" Offset="1"/></LinearGradientBrush></Border.BorderBrush>
+    </Border>
     <!-- Barra de título propia: el logo cambia de faros según lo que esté pasando -->
     <StackPanel x:Name="spMarca" Orientation="Horizontal" Margin="17,0,0,0" VerticalAlignment="Center">
       <Image x:Name="imgLogoBarra" Width="42" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -363,9 +366,10 @@
     <Grid x:Name="gdMenu" Grid.Row="1" Margin="0,0,1,0">
       <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <ScrollViewer VerticalScrollBarVisibility="Hidden" Focusable="False">
+        <c:RielMenu x:Name="rlMenu">
         <StackPanel Margin="10,4,10,8">
           <Button x:Name="btnEstadoAuto" Style="{StaticResource Plano}" Margin="0,0,0,8" ToolTip="Conexión con el auto">
-            <Border CornerRadius="7" Padding="9,8,8,8" Height="66"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{{SRF}}"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{{TRACK}}"/></Trigger></Style.Triggers></Style></Border.Style>
+            <Border CornerRadius="10" Padding="9,8,8,8" Height="66"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="#0DFFFFFF"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{{TRACK}}"/></Trigger></Style.Triggers></Style></Border.Style>
               <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Border x:Name="bdAutoIco" Width="34" Height="34" CornerRadius="6" Background="{{TRACK}}" Margin="0,0,10,0"><TextBlock x:Name="txtAutoIco" Style="{StaticResource Ico}" Text="&#xE7EC;" FontSize="19" Foreground="{{MUTE}}" HorizontalAlignment="Center"/></Border>
@@ -418,6 +422,7 @@
           </RadioButton>
           </StackPanel>
         </StackPanel>
+        </c:RielMenu>
       </ScrollViewer>
       <Border Grid.Row="1" Margin="10,6,10,12">
         <RadioButton x:Name="navAjustes" Style="{StaticResource Nav}" GroupName="nav" Tag="pgAjustes">

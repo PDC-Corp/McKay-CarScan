@@ -217,9 +217,11 @@ foreach ($n in $Navs) {
             'pgAjustes' { $ui.txtMemoria.Text = [McKayCarScan.Memoria]::Resumen(); $ui.pgAjustes.ScrollToHome(); if ($ui.spRegTexto.Visibility -eq 'Visible') { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } }
         }
         $s.BringIntoView()      # con la ventana baja, que el elegido no quede escondido
+        $ui.rlMenu.Ir($s)
         Update-Logo; Update-Tira; Update-Garage
     })
 }
+$ui.rlMenu.Ir($ui.navInicio)      # al abrir: se prende sola apenas está dibujado
 function Show-Pagina([string]$Nav) { $ui[$Nav].IsChecked = $true }
 # Una parte del informe, con su título arriba de todo
 function Set-Detalle([bool]$Si) { Set-Ver $ui.spTecnico $Si; $ui.btnTecnico.Content = if ($Si) { 'Ocultar el detalle' } else { $BotonTecnico } }
