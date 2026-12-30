@@ -276,15 +276,15 @@
       <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="12" Padding="12,13,14,14">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F2141D24" Offset="0"/><GradientStop Color="#F20B1116" Offset="1"/></LinearGradientBrush></Border.Background>
         <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="0.56*" MaxWidth="168"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="0.5*" MaxWidth="168"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Image Source="{Binding Foto}" Stretch="Uniform" MaxHeight="96" VerticalAlignment="Center" Margin="0,0,13,0" RenderOptions.BitmapScalingMode="HighQuality"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="{Binding Nombre}" ToolTip="{Binding NombreFecha}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             <TextBlock Text="{Binding KmMio}" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/>
             <TextBlock Text="{Binding Salio}" ToolTip="{Binding Resultado}" FontSize="14" FontWeight="Medium" Foreground="{Binding Tinta}" TextTrimming="CharacterEllipsis"/>
             <WrapPanel Margin="0,10,0,-6">
-              <Button Style="{StaticResource BtnAcc}" Height="32" FontSize="14" Padding="13,0" Content="{Binding VerTexto}" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" Margin="0,0,8,6"/>
-              <Button Style="{StaticResource BtnSm}" Height="32" FontSize="14" Content="Usarlo" Tag="{Binding Usar}" ToolTip="Lo carga como si estuviera enchufado" Visibility="{Binding VerUsar}" Margin="0,0,0,6"/>
+              <Button Style="{StaticResource BtnAcc}" Height="32" FontSize="14" Padding="11,0" Content="{Binding VerTexto}" Tag="{Binding Ver}" ToolTip="{Binding AyudaVer}" Margin="0,0,8,6"/>
+              <Button Style="{StaticResource BtnSm}" Height="32" FontSize="14" Padding="11,0" Content="Usarlo" Tag="{Binding Usar}" ToolTip="Lo carga como si estuviera enchufado" Visibility="{Binding VerUsar}" Margin="0,0,0,6"/>
             </WrapPanel>
           </StackPanel>
         </Grid>
@@ -595,7 +595,7 @@
               </DockPanel>
               <TextBlock x:Name="txtSinAutos" Style="{StaticResource Mute}" FontSize="14.5" TextWrapping="Wrap" Margin="0,8,0,0" Text="Acá van a quedar los que revises. Si todavía no tenés el adaptador, cargá uno virtual para ver cómo anda la app."/>
               <ItemsControl x:Name="icUltimos" ItemTemplate="{StaticResource TplMio}" Focusable="False" Margin="0,12,0,0">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="330" Aire="16" AireV="14" Maximo="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="292" Aire="14" AireV="14" Maximo="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               </ItemsControl>
             </StackPanel>
           </ContentControl>

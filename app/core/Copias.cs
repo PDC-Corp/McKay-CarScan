@@ -425,7 +425,7 @@ namespace McKayCarScan
             string h = (vin ?? "").Length == 17 && !vin.EndsWith("0000000", StringComparison.Ordinal) ? HuellaDe(vin) : ""; var r = new List<AutoCopiado>();
             foreach (var a in Todos())
             {
-                if (a.ParaUsar == null) continue; if (h.Length > 0 && a.Huella == h) return a;
+                if (a.ParaUsar == null || a.Prueba && !Historial.IncluirVirtuales) continue; if (h.Length > 0 && a.Huella == h) return a;
                 if ((h.Length > 0 && a.Huella.Length > 0) || a.Modelo.Length == 0 || string.IsNullOrEmpty(titulo)) continue;
                 string t = a.Marca + " " + a.Modelo; if (titulo == t || titulo == t + " " + a.Anio || (a.Anio.Length == 0 && titulo.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) && titulo.Length == t.Length + 5)) r.Add(a);
             }
