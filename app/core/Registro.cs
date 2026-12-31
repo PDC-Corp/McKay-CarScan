@@ -152,8 +152,9 @@ namespace McKayCarScan
                 var m = System.Text.RegularExpressions.Regex.Match(sb.ToString(), "[A-HJ-NPR-Z0-9]{17}"); int desde = m.Success ? m.Index + 10 : letras.FindIndex(delegate(int[] x) { return x[2] >= 4; });      // sin un chasis a la vista, igual se tapa lo que viene después de los cuatro bloques de la pieza
                 for (int k = desde; desde >= 0 && k < letras.Count; k++)
                 {
-                    var x = letras[k]; if (x[0] < 0) continue; for (int q = x[0]; q < l.Count && l[q].Signo[0] == '<'; q++) l[q] = new Linea { Seg = l[q].Seg, Signo = l[q].Signo, Texto = q == x[0] ? "30 \r\r" : "" };
-                    if (x[1] >= 0) { string s = l[x[1]].Texto; int p = s.IndexOf("D:", StringComparison.Ordinal); if (p >= 0) l[x[1]] = new Linea { Seg = l[x[1]].Seg, Signo = ">", Texto = s.Substring(0, p + 2) + "CF" + s.Substring(p + 4) }; }
+                    // Los 7 del chasis, con ceros; lo que venía después, en blanco
+                    var x = letras[k]; if (x[0] < 0) continue; bool cero = m.Success && k < m.Index + 17; for (int q = x[0]; q < l.Count && l[q].Signo[0] == '<'; q++) l[q] = new Linea { Seg = l[q].Seg, Signo = l[q].Signo, Texto = q == x[0] ? (cero ? "30 \r\r" : "20 \r\r") : "" };
+                    if (x[1] >= 0) { string s = l[x[1]].Texto; int p = s.IndexOf("D:", StringComparison.Ordinal); if (p >= 0) l[x[1]] = new Linea { Seg = l[x[1]].Seg, Signo = ">", Texto = s.Substring(0, p + 2) + (cero ? "CF" : "DF") + s.Substring(p + 4) }; }
                 }
                 i = j - 1;
             }
