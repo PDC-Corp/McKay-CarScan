@@ -197,6 +197,12 @@ $b = [McKayCarScan.Catalogo]::Buscar('agile', 'Chevrolet', '', 2012, ''); Test-Q
 Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 0) 'No mezcla marcas'
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
+[McKayCarScan.KmModelos]::Cargar((Join-Path $app 'datos')); $km = @([McKayCarScan.KmModelos]::Todos)
+$sinModelo = @($km | Where-Object { $q = $_; -not @([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.EsMarca -eq $q.Marca -and $_.EsModelo -eq $q.Modelo }).Count -and -not @([McKayCarScan.Modelos]::ModelosDe($q.Marca) | Where-Object { $_ -eq $q.Modelo }).Count } | ForEach-Object { "$($_.Marca) $($_.Modelo)" } | Select-Object -Unique)
+Test-Que ($km.Count -eq 215 -and -not @($km | Where-Object { $_.Titulo -eq 'No se sabe' -or -not $_.Texto -or -not $_.Fuente -or ($_.Estado -in 'si', 'aveces' -and (-not $_.Si.Count -or -not $_.Cuales)) -or ($_.Estado -eq 'aveces' -and -not $_.No.Count) -or ($_.Estado -eq 'si' -and $_.No.Count) }).Count) "En qué modelos se pueden comparar los km: $($km.Count) renglones, cada uno con su fuente"
+Test-Que ($sinModelo.Count -le 25) "Los que no están en la lista de autos: $($sinModelo -join ', ')"
+$h = @([McKayCarScan.KmModelos]::De('Toyota', 'Hilux', 2016, 2018)); $g = @([McKayCarScan.KmModelos]::De('Volkswagen', 'Gol Trend', 2009, 2012)); $p = @([McKayCarScan.KmModelos]::De('Fiat', 'Palio', 2012, 2017)); $f = @([McKayCarScan.KmModelos]::De('BMW', 'X6', 2008, 2014))
+Test-Que ($h.Count -eq 1 -and $h[0].Titulo -eq 'Es probable que sí' -and $h[0].Texto -eq 'Los dio el motor, en los de 2018 y 2020 a 2025.' -and $g.Count -eq 1 -and $g[0].Titulo -eq 'No se sabe' -and $p[0].Titulo -eq 'No hay con qué compararlos' -and $f.Count -eq 2 -and $f[1].Texto -like 'De los otros años*') "Antes de ir a ver un auto dice si se van a poder comparar: $($h[0].Texto)"
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
 Test-Que ($camp.Count -eq 172 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 119) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"

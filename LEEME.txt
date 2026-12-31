@@ -22,8 +22,8 @@ PARA USARLA CON UN AUTO
    sigue sola. Para cortar, tocá "Cortar" o la tecla Escape.
 4. Arrancá el motor, sin mover el auto, y tocá "Ya lo arranqué": suma la mezcla, la
    carga y el ralentí al mismo informe. Si falta el airbag, arriba te lo pide.
-5. La patente, los km del tablero y las notas se escriben abajo del informe, cuando
-   quieras.
+5. Mientras lee te pide los km del tablero y la patente: miralos ahí mismo. Si te los
+   olvidás, los pide arriba del informe. Las notas van abajo de todo.
 Con "Copiar el auto" queda guardado entero en tu compu, para abrirlo después sin
 tenerlo enchufado. Se puede copiar antes o después de revisarlo.
 Si Windows ve el adaptador USB pero le falta el driver, la app te lo dice y te abre la página.
@@ -62,6 +62,11 @@ Si la marca llamó a revisar ese modelo, un renglón lo dice. Más abajo, en est
   es que no avisó nada: no quiere decir que anden todas.
 En "Más herramientas" están las fallas, los datos en vivo, y para consultar los
 autos, las piezas y la mala fama.
+
+ANTES DE IR A VER UN AUTO
+En "Autos" tocá el modelo: dice si se van a poder comparar los km, qué motores tuvo y de
+qué tiene mala fama. Lo de los km sale de autos iguales que ya contestaron, casi todos de
+otros países: el que vas a ver puede ser distinto.
 
 APRENDER CON CLAUDE
 Al terminar de copiar un auto, con el auto todavía enchufado, está el botón "Aprender más

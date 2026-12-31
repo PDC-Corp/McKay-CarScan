@@ -1709,7 +1709,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="txtAutoKm" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Text="Son lecturas de autos del mismo modelo, casi todos de otros países: el de acá puede ser distinto. Que los km coincidan ayuda, pero no prueba que nadie los haya tocado."/>
+                <TextBlock x:Name="txtAutoKm" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,0,0,18" Text="Son lecturas de autos del mismo modelo, casi todos de otros países: el de acá puede ser distinto. Que los km coincidan ayuda, pero no prueba que nadie los haya tocado."/>
               </StackPanel>
             </ContentControl>
             <c:Rejilla Minimo="330" Aire="40" Maximo="2">

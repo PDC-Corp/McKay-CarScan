@@ -550,9 +550,16 @@ try {
     $vio = $false
     for ($i = 0; $i -lt 200 -and $script:Tarea -and -not $vio; $i++) { Wait-Ui 20; if ($ui.txtLecturaTitulo.Text -eq 'Leyendo el auto...' -and $ui.bxLectura.Visibility -eq 'Visible') { $vio = $true } }
     Test-Que ($vio -and @($ui.icLectura.ItemsSource).Count -eq 12 -and $ui.spLeyendoTitulo.Visibility -eq 'Visible' -and $ui.ccAuto.Content.Datos.Modo -eq 'leyendo' -and $script:LogoActual -eq 'celeste') "Mientras lee es la misma pantalla, y las tarjetas se van prendiendo: $(@($ui.ccAuto.Content.Textos) -join ' · ')"
+    Test-Que ($ui.bxTablero.Visibility -eq 'Visible' -and $ui.txtTablero.Text -eq '¿Cuántos km marca el tablero?' -and $ui.btnTablero.Visibility -eq 'Collapsed' -and $ui.spRevisar.Children[2].Name -eq 'bxTablero' -and -not $ui.spRevisar.Children.Contains($ui.cdDatos) -and $ui.txtPatenteLee.Text -eq 'AB111AB') 'Mientras lee pide los km del tablero, y la patente que ya se había escrito está puesta'
+    $ui.txtKmLee.Text = '98.300'
     if ($vio) { Wait-Ui 700; $script:SinEspera = $true; Save-Captura '16-leyendo'; $script:SinEspera = $false }
     Wait-Tarea 60
     $rv = $script:Revision
+    Test-Que ($rv.KmTablero -eq '98.300' -and $rv.Patente -eq 'AB111AB' -and $ui.txtKm.Text -eq '98.300' -and $ui.bxTablero.Visibility -eq 'Collapsed') 'Los km que se escribieron mientras leía entran solos en el informe'
+    $ui.txtKm.Text = ''; Invoke-Clic $ui.btnGuardarDatos; Test-Que ($ui.bxTablero.Visibility -eq 'Visible' -and $ui.txtTablero.Text -eq 'Falta anotar los km del tablero' -and $ui.btnTablero.Visibility -eq 'Visible' -and -not $ui.btnTablero.IsEnabled -and $ui.spRevisar.Children[1].Name -eq 'bxTablero') "Sin los km, los pide arriba del informe: $($ui.txtTableroSub.Text)"
+    $ui.pgRevisar.ScrollToHome(); Save-Captura '16b-faltan-los-km'
+    $script:EscribeTablero = $true; $ui.txtKmLee.Text = '98.3'; Test-Que ($ui.btnTablero.IsEnabled -and $script:Revision.KmTablero -eq '') 'Un número a medio escribir no se guarda solo'
+    $ui.txtKmLee.Text = '98.300'; Invoke-Clic $ui.btnTablero; Test-Que ($script:Revision.KmTablero -eq '98.300' -and $ui.bxTablero.Visibility -eq 'Collapsed') 'Al tocar «Agregar», entran y el pedido se va'; $rv = $script:Revision
     Test-Que ($rv.Lectura.Nivel -eq 'atencion' -and $ui.icLectura.Visibility -eq 'Visible') "Con fallas: $($ui.txtLecturaTitulo.Text). $($ui.txtLecturaTexto.Text)"
     Test-Que (@($ui.icLectura.ItemsSource)[0].Nombre -eq 'Importante · Fallas pendientes') "Lo importante va primero: $(@($ui.icLectura.ItemsSource)[0].Nombre)$(@($ui.icLectura.ItemsSource)[0].Detalle)"
     Test-Que ($rv.Lectura.Paso('motor').Estado -eq 'dudoso' -and $rv.Lectura.Paso('motor').Detalle -like '*temperatura del refrigerante*') "Dice qué dato no llegó: $($rv.Lectura.Paso('motor').Detalle)"
@@ -784,9 +791,10 @@ try {
     Save-Captura '20b-autos-hilux'
     Show-AutoGrande $gh[0].Id; Wait-Ui 200
     Test-Que ($ui.svAuto.Visibility -eq 'Visible' -and $ui.txtAutoTitulo.Text -eq 'Toyota Hilux' -and $ui.avAuto.Auto -eq $gh[0].Id -and -not $ui.avAuto.Encima -and $ui.txtAutoMotores.Text -match 'cilindros') "Al tocar uno se abre: $($ui.txtAutoPie.Text) · $($ui.txtAutoMotores.Text -replace "`n", ' / ')"
+    Test-Que (@($ui.icAutoKm.ItemsSource)[0].Titulo -eq 'Es probable que sí' -and $ui.txtAutoKm.Visibility -eq 'Visible') "Antes de ir a verlo, dice si se pueden comparar los km: $(@($ui.icAutoKm.ItemsSource)[0].Titulo). $(@($ui.icAutoKm.ItemsSource)[0].Texto)"
     Save-Captura '20c-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Wait-Ui 700; Test-Que ($ui.avAuto.Barrido -eq 1) 'Y se ve el holograma'; Save-Captura '20d-auto-holograma'
     Invoke-Clic $ui.btnAutoSigue; Test-Que ($script:AutoGrande -eq $gh[1].Id) 'Pasa al siguiente'
-    $malA = @(foreach ($x in [McKayCarScan.Imagenes]::Todas) { Show-AutoGrande $x.Id; if ($ui.avAuto.Auto -ne $x.Id -or ((Test-Lineas $x.Id) -and -not [McKayCarScan.Imagenes]::Dentro($x.Id)) -or -not $ui.txtAutoMotores.Text) { $x.Id } }); Test-Que ($malA.Count -eq 0) "Todos los autos tienen su holograma $($malA -join ', ')"
+    $malA = @(foreach ($x in [McKayCarScan.Imagenes]::Todas) { Show-AutoGrande $x.Id; if ($ui.avAuto.Auto -ne $x.Id -or ((Test-Lineas $x.Id) -and -not [McKayCarScan.Imagenes]::Dentro($x.Id)) -or -not $ui.txtAutoMotores.Text -or -not @($ui.icAutoKm.ItemsSource)[0].Texto) { $x.Id } }); Test-Que ($malA.Count -eq 0) "Todos los autos tienen su holograma $($malA -join ', ')"
     $ui.tabAutoFoto.IsChecked = $true; Invoke-Clic $ui.btnAutoVolver; Test-Que ($ui.svAuto.Visibility -eq 'Collapsed' -and $ui.gdAutosLista.Visibility -eq 'Visible') 'Y vuelve a la grilla'
     $ui.tabArca.IsChecked = $true; Wait-Ui 700
     Test-Que ($ui.ccArca.Visibility -eq 'Visible' -and $ui.svFotos.Visibility -eq 'Collapsed' -and @($ui.dgArca.ItemsSource).Count -gt 50) "En el listado, «hilux»: $($ui.txtAutosSub.Text)"
@@ -898,6 +906,11 @@ try {
     foreach ($d in @('llamado-a.html', '2026-12-20', '8AP359AFDSU425000', 'Fiat Cronos 2025', '2025'), @('llamado-b.html', '2026-12-12', '', 'Honda City 2012', '2012')) { $a = New-Object McKayCarScan.AutoHistorial; $a.Veces.Add((New-Object McKayCarScan.EntradaHistorial -Property @{ Archivo = (Join-Path ([McKayCarScan.Historial]::Carpeta) $d[0]); Fecha = [datetime]$d[1]; Vin = $d[2]; Modelo = $d[3]; Anio = $d[4]; Patente = ''; Marca = ''; Resultado = 'ok'; ResultadoTexto = '' })); $ll.Add($a) }
     Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 200; Test-Que ($ui.icLlamados.Visibility -eq 'Collapsed') 'Si no salió nada para los autos guardados, Inicio no dice nada'
     & { $Prueba = $false; $bien = $true; try { Update-Llamados @('roto') } catch { $bien = $false }; Test-Que ($bien -and $ui.icLlamados.Visibility -eq 'Collapsed') 'Con el historial roto, Inicio abre igual' }
+    $cop = Join-Path $Datos 'ultima-copia.txt'; Remove-Item $cop, $ArchivoCopiaNo -ErrorAction SilentlyContinue; Update-CopiaFalta $ll; $x = $ui.txtCopiaFalta.Text; $a = $ui.cdCopiaFalta.Visibility; $ui.cdCopiaFalta.BringIntoView(); Save-Captura '31g-copia-falta'
+    [IO.File]::WriteAllText($cop, '15/12/2026 10:00, en C:\copia.zip'); Update-CopiaFalta $ll; $y = $ui.txtCopiaFalta.Text; Invoke-Clic $ui.btnCopiaNo; $z = $ui.cdCopiaFalta.Visibility; Update-CopiaFalta $ll; $z2 = $ui.cdCopiaFalta.Visibility; Remove-Item $ArchivoCopiaNo; Update-CopiaFalta $ll; $z3 = $ui.cdCopiaFalta.Visibility
+    [IO.File]::WriteAllText($cop, '21/12/2026 10:00, en C:\copia.zip'); Update-CopiaFalta $ll; $z4 = $ui.cdCopiaFalta.Visibility; [IO.File]::WriteAllText($cop, 'roto'); Update-CopiaFalta $ll; $z5 = $ui.cdCopiaFalta.Visibility; Remove-Item $cop
+    Test-Que ($x -like 'Todavía no hiciste ninguna copia*2 autos*' -and $a -eq 'Visible' -and $y -eq 'Hay un auto sin copia de seguridad' -and $z -eq 'Collapsed' -and $z2 -eq 'Collapsed' -and $z3 -eq 'Visible' -and $z4 -eq 'Collapsed' -and $z5 -eq 'Visible') "Avisa si hay autos sin copia, «Ahora no» lo calla y con la copia hecha no molesta: $x · $y"
+    Update-CopiaFalta $null; Test-Que ($ui.cdCopiaFalta.Visibility -eq 'Collapsed') 'Sin autos guardados no pide ninguna copia'
     Update-Llamados $ll; Wait-Ui 300; $x = @($ui.icLlamados.ItemsSource); Test-Que ($x.Count -eq 2 -and $ui.icLlamados.IsVisible -and $x[0].Titulo -like '*Fiat Cronos que revisaste el 20/12/2026' -and $x[0].Texto -like '*Puede tocarle o no*') "Avisa en Inicio: $($x[0].Titulo). $($x[0].Texto)"
     $ui.icLlamados.BringIntoView(); Wait-Ui 100; Save-Captura '31f-llamado-nuevo'
     Invoke-Llamado 'listo' 'llamado-a.html'; Update-Llamados $ll; Wait-Ui 100; Test-Que (@($ui.icLlamados.ItemsSource).Count -eq 1) 'Con «Listo» no lo muestra más'

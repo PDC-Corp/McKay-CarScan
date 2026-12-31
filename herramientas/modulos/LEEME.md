@@ -1,10 +1,11 @@
 # Tablas de computadoras, km y códigos de marca
 
-Tres programas arman las tablas de `app/datos/`. No hace falta correrlos para usar la app: solo si se quieren actualizar.
+Cuatro programas arman las tablas de `app/datos/`. No hace falta correrlos para usar la app: solo si se quieren actualizar.
 
 | Programa | Qué arma | De dónde |
 |---|---|---|
 | `armar_modulos.py <carpeta>` | `computadoras.tsv`, `kilometros.tsv`, `fuentes.tsv` y `ci/datos/obdb-km.tsv` | Los repositorios de OBDb (cada uno en una carpeta `g_<Marca-Modelo>`), `opendbc`, `Caruspex`, `arduino-psa-diag`, `obd2-reader` y `ecudocs` |
+| `km_modelos.py <carpeta>` | `km-modelos.tsv`: en qué modelos se pueden comparar los km | Los mismos repositorios de OBDb y `kilometros.tsv`. Se corre después de `armar_modulos.py` |
 | `armar_marca.py <Caruspex> <dtc-database>` | `codigos-marca.tsv` | Boletines de las marcas (NHTSA), tomados de Caruspex |
 | `armar_origen.py <OBDex> <Caruspex> <dtc-database>` | `codigos-origen.tsv` | Compara OBDex con otras dos listas |
 

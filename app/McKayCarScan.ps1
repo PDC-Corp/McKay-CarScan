@@ -652,10 +652,11 @@ function Set-Orden([string]$Como) {
 $script:OrdenActual = ''; $script:EscribeTablero = $false
 # Los km del tablero: contra ese número se comparan los de las computadoras. Se piden mientras lee; si al terminar faltan, quedan pedidos arriba del informe
 function Update-Tablero {
+    if ($script:OrdenActual -eq 'vacio') { $ui.bxTablero.Visibility = 'Collapsed'; return }
     $lee = $script:OrdenActual -eq 'leyendo'; $rv = $script:Revision; $falta = $script:OrdenActual -eq 'resultado' -and $rv -and -not $rv.EsCopia -and -not $rv.KmTablero -and $Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro
     $ver = [bool]($lee -or $falta -or ($script:EscribeTablero -and $script:OrdenActual -eq 'resultado')); $antes = $ui.bxTablero.Visibility
     $ui.txtTablero.Text = if ($lee) { '¿Cuántos km marca el tablero?' } else { 'Falta anotar los km del tablero' }
-    $ui.txtTableroSub.Text = if ($lee) { 'Miralo mientras lee: la app los compara con los que tengan las otras computadoras.' } else { 'Con ese número la app los compara con los que tengan las otras computadoras. No hace falta volver a leer el auto.' }
+    $ui.txtTableroSub.Text = if ($lee) { 'Miralo mientras lee: la app los compara con los que tengan las otras computadoras.' } elseif (-not $rv -or @($rv.Kms | Where-Object { -not $_.Descartado }).Count) { 'Con ese número la app los compara con los que dieron las computadoras. No hace falta volver a leer el auto.' } else { 'Ninguna computadora los dio. Anotalos para que queden en el informe y en el Historial.' }
     Set-Ver $ui.btnTablero (-not $lee); $ui.btnTablero.IsEnabled = -not $script:Tarea -and (Test-DatosNuevos); Set-Ver $ui.bxTablero $ver
     if ($antes -ne $ui.bxTablero.Visibility -and $script:Escenario) { Update-AltoEscenario }
 }

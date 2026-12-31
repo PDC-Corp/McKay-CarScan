@@ -67,14 +67,14 @@ namespace McKayCarScan
         }
         static List<int> Anios(string t) { var r = new List<int>(); int n; foreach (var x in t.Split(',')) if (int.TryParse(x, out n)) r.Add(n); return r; }
 
-        // Lo que se sabe de ese modelo en esos años. Los que no están en la tabla van al final, como «No se sabe»
+        // Lo que se sabe de ese modelo en esos años. Si quedan más de dos años sin dato, van al final como «No se sabe»: menos que eso es solo cómo se partió la ficha
         public static List<KmDeModelo> De(string marca, string modelo, int desde, int hasta)
         {
             bool todo = desde < 1900; int hoy = DateTime.Today.Year; if (hasta < desde || hasta > hoy) hasta = Math.Max(desde, hoy);
             var r = todos.FindAll(delegate(KmDeModelo k) { return string.Equals(k.Marca, marca, StringComparison.OrdinalIgnoreCase) && string.Equals(k.Modelo, modelo, StringComparison.OrdinalIgnoreCase) && (todo || (k.Desde <= hasta && (k.Hasta == 0 || k.Hasta >= desde))); });
             r.Sort(delegate(KmDeModelo a, KmDeModelo b) { return a.Desde.CompareTo(b.Desde); });
-            bool falta = r.Count == 0; if (!todo) for (int y = desde; y <= hasta && !falta; y++) falta = !r.Exists(delegate(KmDeModelo k) { return k.Desde <= y && (k.Hasta == 0 || k.Hasta >= y); });
-            if (falta) r.Add(new KmDeModelo { Marca = marca, Modelo = modelo, Escrito = (r.Count == 0 ? "No encontré" : "De los otros años no encontré") + " ninguno al que ya le hayan preguntado. La app se los pregunta igual." });
+            int faltan = 0; if (!todo) for (int y = desde; y <= hasta; y++) if (!r.Exists(delegate(KmDeModelo k) { return k.Desde <= y && (k.Hasta == 0 || k.Hasta >= y); })) faltan++;
+            if (r.Count == 0 || faltan > 2) r.Add(new KmDeModelo { Marca = marca, Modelo = modelo, Escrito = (r.Count == 0 ? "No encontré" : "De los otros años no encontré") + " ninguno que haya contestado. La app se los pregunta igual." });
             return r;
         }
     }

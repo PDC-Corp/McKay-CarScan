@@ -64,6 +64,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 |---|---|
 | `Datos.cs` | La base de códigos y el semáforo (`Evaluador`) |
 | `Kilometros.cs` | Compara los km de cada computadora con el tablero |
+| `KmModelos.cs` | Antes de ir a ver un auto: si en ese modelo se van a poder comparar los km |
 | `Modelos.cs`, `Imagenes.cs` | Qué auto es, qué motor tiene y qué foto le toca |
 | `Vivo.cs`, `Fuentes.cs` | Los límites con su fuente (`Limites`), y de dónde sale cada dato |
 | `Pids.cs`, `Modo06.cs`, `Calidad.cs`, `Piezas.cs` | Los datos del motor, sus autochequeos, si la lectura es confiable y qué pieza es |

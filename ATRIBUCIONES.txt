@@ -28,13 +28,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv) Y EN QUÉ DIRECCIÓN CONTESTAN
-(app\datos\computadoras.tsv)
+KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv), EN QUÉ MODELOS LOS DIERON
+(app\datos\km-modelos.tsv) Y EN QUÉ DIRECCIÓN CONTESTAN (app\datos\computadoras.tsv)
 OBDb: https://github.com/OBDb   (colaboradores de OBDb)
 Licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/deed.es
 Se juntaron los datos de 160 modelos, se eligieron los que contestó un auto real y se
-pasaron a una tabla propia. Esas dos tablas llevan esta licencia, no la de la app.
+pasaron a una tabla propia. Esas tres tablas llevan esta licencia, no la de la app.
 Las direcciones se compararon además con opendbc: https://github.com/commaai/opendbc
 (MIT, Copyright (c) 2020, Comma.ai, Inc.)
 En Renault, qué pedido da los km y los contadores sale además de la base de ecudocs:
