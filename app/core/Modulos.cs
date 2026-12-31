@@ -564,6 +564,7 @@ namespace McKayCarScan
             adentro = false;
             elm.Configuracion = antes;
             bool extendida = elm.Extendida; elm.Extendida = false;
+            if (linea7) Desarmar7();      // los Volkswagen viejos (VwViejos.cs)
             if (suelto)      // se le hablaba con tramas sueltas: se borra todo lo que se le cambió
             {
                 CerrarCanal(); suelto = false; elm.Configuracion = null; elm.Comando("ATPC", 1000); if (obd.EsStn) elm.Comando("STFAC", 1000); elm.Comando("ATD", 1500); foreach (var c in antes) elm.Comando(c, 1000); elm.Configuracion = antes;

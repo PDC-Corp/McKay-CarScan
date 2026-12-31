@@ -801,7 +801,7 @@ namespace McKayCarScan
         {
             if (!LoOido(rv, e)) return;
             Evaluador.Evaluar(rv);
-            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch (Exception ex) { NoGuardo(ex); }
         }
 
         public Tarea Escuchar()

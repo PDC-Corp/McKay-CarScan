@@ -258,7 +258,6 @@ function Show-Ficha([string]$Id) {
         $c = @($(if ($x.Fecha) { "Leído el $(([datetime]$x.Fecha).ToString('dd/MM/yyyy'))" }), $(if ($x.Version) { "versión $($x.Version)" }), $x.Licencia) | Where-Object { $_ }
         [pscustomobject]@{ Nombre = $x.Nombre; Que = $x.Que; Cuando = $c -join ' · '; Enlace = $x.Enlace }
     })
-    $script:FichaDe = $f.Id
     $ui.bxFicha.Visibility = 'Visible'
 }
 $ui.btnFichaCerrar.Add_Click({ $ui.bxFicha.Visibility = 'Collapsed' })
@@ -296,6 +295,7 @@ $Reloj.Add_Tick({
         if ($t.Lectura) { Hide-Leyendo }
         Set-Ocupado $false
         try { & $t.Fin $t.T } catch { $t.Paso.Text = "Algo falló al mostrar el resultado: $($_.Exception.Message)" }
+        $malG = $Ses.SacarMalGuardado(); if ($malG) { $ui.txtRevPaso.Text = "Se ve en pantalla, pero no se pudo guardar en la compu: $malG" }
         if (Test-Desenchufado) { if ($ui.navPuente.IsChecked) { Show-Puente } }
         Update-Logo
     }
@@ -1414,7 +1414,7 @@ function Save-Pdf([string]$Html, [string]$Pdf) {
 
 # --- Aprender con Claude ------------------------------------------------------------------------------------
 # La app abre una carpeta; Claude (o una lista ya preparada) deja preguntas ahí y la app se las hace al auto. Solo lectura: lo controla Puente.cs
-$script:PuAbierta = $false; $script:PuMal = ''; $script:LuegoPuente = $null; $script:PuPendiente = $null; $script:PuLargo = 0
+$script:PuAbierta = $false; $script:PuMal = ''; $script:LuegoPuente = $null; $script:PuPendiente = $null
 $CarpetaPuente = [McKayCarScan.BuzonPuente]::Carpeta; $ArchivoChat = Join-Path $Datos 'chat-de-claude.txt'
 function Get-Chat { if (Test-Path -LiteralPath $ArchivoChat) { try { ([IO.File]::ReadAllText($ArchivoChat)).Trim() } catch { '' } } else { '' } }
 # Del enlace que se copia del navegador, qué abrir. Vacío: no es un chat ni un proyecto de Claude
@@ -2908,7 +2908,7 @@ function Update-Respaldo {
     $hay = $h.Autos + $h.Lecturas + $h.Veces + $h.Informes; $ui.btnRespaldo.IsEnabled = $hay -gt 0 -and -not $script:Tarea; $ui.btnRecuperar.IsEnabled = -not $script:Tarea
 }
 function Start-Respaldo([string]$Destino) {
-    if ($script:Tarea) { return }; Show-RespaldoFin ''; Set-Ver $ui.wpRecuperar $false; $script:RespaldoVa = $Destino
+    if ($script:Tarea) { return }; Show-RespaldoFin ''; Set-Ver $ui.wpRecuperar $false
     Start-Tarea ([McKayCarScan.Respaldo]::Guardar($Destino)) $ui.txtRespaldo $ui.pbRespaldo {
         param($t) $ui.pbRespaldo.Visibility = 'Collapsed'
         if ($t.Error) { Show-RespaldoFin "No se pudo guardar la copia: $($t.Error)" 'BAD' } else {

@@ -220,7 +220,7 @@ namespace McKayCarScan
                     Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
                     Obd.LeerApagado(rv, delegate(string s, int p) { t.Avisar(s, Math.Max(5, (p - 90) * 9)); });
                     if (!Obd.EsRegistro) { Registrador.Nota("Se sumó lo que se lee con el motor apagado: " + rv.Resultado); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro(); }
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });
@@ -237,7 +237,7 @@ namespace McKayCarScan
                     var i = Obd.FaltaProbar(rv); Registrador.Nota("Se prueba otro idioma, porque la persona lo pidió: " + (i == null ? "" : i.Id));
                     Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); });
                     Registrador.Nota("Se probó otro idioma: " + rv.Resultado); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro();
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });

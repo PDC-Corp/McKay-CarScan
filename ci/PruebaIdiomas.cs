@@ -59,6 +59,61 @@ namespace McKayCarScan
             string Una(string s) { return Contesta + " " + s.Split(' ').Length.ToString("X2") + " " + s + "\r\r>"; }
         }
 
+        // Volkswagen viejos: una computadora en el contacto 7 que se despierta a 5 bits por segundo. De a un byte (KWP1281) o con mensajes enteros (KWP2000)
+        public class Viejo
+        {
+            public int Dir = 0x17, Baudios = 9600; public bool Entero, Juntos = true, Repite, Corta; public byte OtroNumero = 0x61;
+            public byte[] Fallas = { 0x02, 0x14, 0x9E, 0x40, 0x74, 0x23 }, Grupo = { 0x24, 0x22, 0x26, 0x13, 0x10, 0x20 }, Titulos;
+            public string[] Quien = { "5Z0920801A  ", "KOMBIINSTR. ", "VDO V03     ", "\0", "9BWCA05W07T0", "12345     VW", "Z7Z0D9296273" };
+            public int Despertada, Cerrada; public readonly List<string> Mal = new List<string>(), Bloques = new List<string>();
+            readonly Dictionary<string, string> como = new Dictionary<string, string>(); string linea = ""; int pone, cta; bool viva, sesion, dioTitulos, repitio; List<byte> manda, junta = new List<byte>(); int van; List<KeyValuePair<int, byte[]>> cola = new List<KeyValuePair<int, byte[]>>();
+            static string V(string k, string c) { return c.Substring(k.Length); }
+            public bool Entera() { foreach (var x in new[] { "STPCB=1", "STIAT=1", "STPTRQ=56", "STIP1X=20", "STIP4=5", "ATIIA=33" }) { string v; if (como.TryGetValue(x.Split('=')[0], out v) && v != x.Split('=')[1]) return false; } return linea.StartsWith("ATSP", StringComparison.Ordinal); }
+            public string Contestar(string c, string r)
+            {
+                if (c.IndexOf('|') >= 0) { if (!Juntos) return "?\r\r>"; string t = ""; foreach (var x in c.Split('|')) t += Contestar(x, "OK\r\r>").Replace("\r>", ""); return t + "\r>"; }
+                if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP21" || c == "STP22") linea = c;
+                foreach (var k in new[] { "STPCB", "STIAT", "STPTRQ", "STIP1X", "STIP4", "STPBR", "ATIIA" }) if (c.StartsWith(k, StringComparison.Ordinal)) { como[k] = V(k, c); return "OK\r\r>"; }
+                if (c == "ATPC") { viva = sesion = false; return "OK\r\r>"; } if (c == "STP21" || c == "STP22") return "OK\r\r>";
+                if (c == "ATSI") { viva = false; if (linea != "STP22" || como["ATIIA"] != ((Dir == 0x17 || Dir == 0x03 || Dir == 0x09 || Dir == 0x44) ? (Dir | 0x80).ToString("X2") : Dir.ToString("X2")) || como["STPBR"] != Baudios.ToString()) return "BUS INIT: ...ERROR\r\r>"; viva = true; dioTitulos = repitio = false; Despertada++; cta = 0; cola.Clear(); foreach (var q in Quien) cola.Add(new KeyValuePair<int, byte[]>(0xF6, q == "\0" ? new byte[] { 0, 0x50, 4, 0xD4 - 0x40, 1 } : Encoding.ASCII.GetBytes(q))); manda = null; junta.Clear(); return "BUS INIT: ...OK\r\r>"; }
+                if (c == "ATKW") return Entero ? "1:6B 2:8F\r\r>" : "1:01 2:8A\r\r>";
+                if (!c.StartsWith("STPX", StringComparison.Ordinal)) return r; if (linea != "STP21" || !viva || como["STPCB"] != "0") { Mal.Add("habló sin despertarla: " + c); return "NO DATA\r\r>"; }
+                string h = c.Substring(c.IndexOf("D:", StringComparison.Ordinal) + 2); h = h.Substring(0, h.IndexOf(',')); var b = Elm.Hex(h); if (Entero) return Mensaje(b); if (b.Length != 1) { Mal.Add("mandó más de un byte: " + c); return "NO DATA\r\r>"; }
+                int v = Uno(b[0]); return v < 0 ? "NO DATA\r\r>" : v.ToString("X2") + " \r\r>";
+            }
+            // El bloque que le toca mandar. El primer largo ya lo tomó el adaptador
+            void Arma() { var x = cola[0]; cola.RemoveAt(0); cta = (cta + 1) & 255; manda = new List<byte> { (byte)(x.Value.Length + 3), (byte)cta, (byte)x.Key }; manda.AddRange(x.Value); manda.Add(3); van = 0; }
+            int Uno(byte v)
+            {
+                if (manda == null && junta.Count == 0 && Bloques.Count == pone && cola.Count > 0 && cta == 0) Arma();
+                if (manda != null)
+                {
+                    if (v != (byte)~manda[van]) { Mal.Add("confirmó " + v.ToString("X2") + " y tocaba " + ((byte)~manda[van]).ToString("X2")); viva = false; return -1; }
+                    if (Corta && Bloques.Contains("07") && van == 4) { viva = false; return -1; }
+                    if (Repite && !repitio && van == 1) { repitio = true; van = 0; return manda[0]; }      // arranca el bloque de nuevo
+                    int da = manda[++van]; if (van == manda.Count - 1) manda = null; return da;
+                }
+                junta.Add(v); if (junta.Count < junta[0] + 1) return (byte)~v; if (v != 3) Mal.Add("no terminó el bloque"); var p = junta.ToArray(); junta.Clear();
+                if (p[1] != (byte)(cta + 1)) Mal.Add("número de bloque " + p[1] + " y tocaba " + (cta + 1)); cta = p[1]; string t = p[2].ToString("X2"); if (t != "09") Bloques.Add(t); pone = Bloques.Count;
+                if (t == "06") { viva = false; Cerrada++; return -1; }
+                if (t == "07") { cola.Clear(); cola.Add(new KeyValuePair<int, byte[]>(0xFC, Fallas)); }
+                else if (t == "29") { if (p.Length != 5 || p[3] != 2) Mal.Add("grupo " + p[3]); cola.Clear(); if (Titulos != null && !dioTitulos) { dioTitulos = true; cola.Add(new KeyValuePair<int, byte[]>(0x02, Titulos)); } else cola.Add(new KeyValuePair<int, byte[]>(Titulos != null ? 0xF4 : 0xE7, Grupo)); dioTitulos &= Titulos != null; }
+                else if (t != "09") Mal.Add("le mandó el bloque " + t);
+                if (cola.Count == 0) cola.Add(new KeyValuePair<int, byte[]>(9, new byte[0])); Arma(); return manda[0];
+            }
+            string Mensaje(byte[] m)
+            {
+                int s = 0; for (int i = 0; i < m.Length - 1; i++) s += m[i]; if ((byte)s != m[m.Length - 1] || m[0] != 0x80 + m.Length - 4 || m[2] != 0xF1) Mal.Add("mensaje mal armado"); if (m[1] != OtroNumero) return "NO DATA\r\r>";
+                string q = BitConverter.ToString(m, 3, m.Length - 4).Replace("-", ""); byte[] d;
+                if (q == "1089") { sesion = true; d = new byte[] { 0x50, 0x89 }; } else if (q == "82") { viva = false; Cerrada++; d = new byte[] { 0xC2 }; }
+                else if (q == "1802FF00" && sesion) { var l = new List<byte> { 0x58, (byte)(Fallas.Length / 3) }; l.AddRange(Fallas); d = l.ToArray(); }
+                else if (q == "2102" && sesion) { var l = new List<byte> { 0x61, 0x02 }; l.AddRange(Grupo); d = l.ToArray(); }
+                else { Mal.Add("le mandó " + q); d = new byte[] { 0x7F, m[3], 0x11 }; }
+                string antes = q == "1802FF00" ? Arma(new byte[] { 0x7F, 0x18, 0x78 }) : ""; return antes + Arma(d) + "\r>";
+            }
+            string Arma(byte[] d) { var l = new List<byte> { (byte)(0x80 + d.Length), 0xF1, OtroNumero }; l.AddRange(d); int s = 0; foreach (var x in l) s += x; l.Add((byte)s); return BitConverter.ToString(l.ToArray()).Replace("-", " ") + " \r"; }
+        }
+
         static Revision Leer(AutoVirtual a, Func<string, string, string> cambia, out PruebaModulos.CanalEspia canal, out Obd o)
         {
             a.DemoraMs = 0; canal = new PruebaModulos.CanalEspia(a) { Cambia = cambia }; o = new Obd(canal); o.Conectar(null); return o.Revisar(null, "", "");
@@ -69,7 +124,7 @@ namespace McKayCarScan
             a.DemoraMs = 0; var reg = new Registrador(); reg.EmpezarConexion("prueba", false); var o = new Obd(new CanalRegistrado(new PruebaModulos.CanalEspia(a) { Cambia = cambia }, reg)); o.Conectar(null); reg.Conectado("prueba"); var rv = o.Revisar(null, "", ""); reg.Nota("Revisión terminada: x"); if (otro) { o.ProbarIdioma(rv, null); reg.Nota("Se probó otro idioma: x"); }
             string f = System.IO.Path.GetTempFileName(); foreach (var m in rv.Modulos) reg.Conocer(m.Vin); reg.Guardar(f); string texto = System.IO.File.ReadAllText(f), fin = rv.Vin.Substring(10), crudo = texto.Replace(" ", ""); var c = new CanalRepetido(f); var r = new Obd(c); r.Conectar(null); var v = r.Revisar(null, "", ""); if (c.HayOtroIdioma != otro) return "no se sabe que se probó"; if (otro) r.ProbarIdioma(v, null); System.IO.File.Delete(f);
             string antes = Cods(De(rv, tipo)), ahora = Cods(De(v, tipo)); if (antes != ahora) return "era " + antes + " y quedó " + ahora; if (c.SinEvidencia.Count > 0) return "preguntó algo que no estaba: " + c.SinEvidencia[0];
-            string hex = BitConverter.ToString(Encoding.ASCII.GetBytes(fin.Substring(3))).Replace("-", ""); return texto.Contains(fin) || crudo.Contains(hex) ? "quedó a la vista el chasis" : "";
+            if (tipo == "tablero" && De(v, tipo).Vin != "9BWCA05W070000000") return "chasis del tablero: " + De(v, tipo).Vin; string hex = BitConverter.ToString(Encoding.ASCII.GetBytes(fin.Substring(3))).Replace("-", ""); return texto.Contains(fin) || crudo.Contains(hex) ? "quedó a la vista el chasis" : "";
         }
         static ModuloLeido De(Revision rv, string tipo) { return rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == tipo; }); }
         static string Cods(ModuloLeido m) { if (m == null) return "no está"; var l = new List<string>(); foreach (var e in m.Errores) l.Add(e.Codigo + (e.Ahora ? "!" : "")); return m.Estado + "/" + m.Idioma + "/" + string.Join(" ", l.ToArray()); }
@@ -80,7 +135,7 @@ namespace McKayCarScan
         {
             var mal = new List<string>(); PruebaModulos.CanalEspia c; Obd o; Revision rv;
             // --- La tabla y el código dicen lo mismo
-            foreach (var f in new[] { "gm:norma,gmlan", "renault:norma,kwpcan,lineak", "nissan:norma,kwpcan", "vw:norma,tp20", "psa:norma,kwp", "fiat:norma,linea50", "ford:norma,ford2" })
+            foreach (var f in new[] { "gm:norma,gmlan", "renault:norma,kwpcan,lineak", "nissan:norma,kwpcan", "vw:norma,tp20,vwviejo", "psa:norma,kwp", "fiat:norma,linea50", "ford:norma,ford2" })
             {
                 var l = new List<string>(); foreach (var i in IdiomasDb.Todos) if (i.Familia == f.Split(':')[0]) l.Add(i.Id); if (string.Join(",", l.ToArray()) != f.Split(':')[1]) mal.Add("orden de " + f + ": " + string.Join(",", l.ToArray()));
             }
@@ -134,6 +189,24 @@ namespace McKayCarScan
                 if (da != va) mal.Add("VW " + caso + ": " + da); if (t.Mal.Count > 0) mal.Add("VW " + caso + ": " + string.Join(" | ", t.Mal.ToArray())); if (t.Cerrado != t.Abierto) mal.Add("VW " + caso + ": abrió " + t.Abierto + " y cerró " + t.Cerrado); if (caso == "sin abrir" && t.Sesiones > 0) mal.Add("VW: abrió sin hacer falta"); if (o.LeerPidMotor(0x05) == null) mal.Add("VW " + caso + ": después el motor no contesta");
                 if (caso == "tablero") { var km = rv.Kms.Find(delegate(KmLeido x) { return x.Lugar == "tablero"; }); if (km == null || km.Km != 87420 || km.Certeza != "dudoso") mal.Add("VW, km del tablero: " + (km == null ? "no están" : km.Km.ToString())); }
             }
+            // --- Volkswagen viejos, por el contacto 7. El motor también habla por ahí, o por la red (un Audi de 2007)
+            foreach (var caso in new[] { "de a uno", "separados", "titulos", "arranca de nuevo", "se corta", "enteros", "por la red", "rápida", "nadie", "sin chip" })
+            {
+                var t = new Viejo { Juntos = caso != "separados", Repite = caso == "arranca de nuevo", Corta = caso == "se corta", Entero = caso == "enteros" }; if (caso == "rápida") t.Baudios = 10400; if (caso == "nadie") t.Baudios = 1;
+                if (caso == "titulos") { t.Titulos = new byte[] { 0x24, 0x22, 0, 0x13, 0x10, 0 }; t.Grupo = new byte[] { 0x26, 0x20 }; } if (t.Entero) t.Fallas = new byte[] { 0x02, 0x14, 0x22, 0x40, 0x74, 0x60 };
+                string q = "VW viejo, " + caso + ": "; a = AutoVirtual.Crear(caso == "por la red" ? "sano" : "viejo"); a.Modulos.Clear(); a.Red.Clear(); a.Stn = caso != "sin chip"; a.Ecus[0].Vin = ""; a.Motor(false); a.DemoraMs = 0;
+                c = new PruebaModulos.CanalEspia(a) { Cambia = t.Contestar }; o = new Obd(c); o.Conectar(null); o.ChasisEscrito = Chasis; rv = o.Revisar(null, "", ""); if (t.Despertada > 0) mal.Add(q + "la despertó solo"); var of = o.FaltaProbar(rv);
+                if (caso == "sin chip") { if (of != null) mal.Add(q + "lo ofrece"); continue; } if (of == null || (caso != "por la red" && of.Id != "vwviejo")) { mal.Add(q + "no lo ofrece (" + rv.Familia + ", " + rv.Protocolo + ")"); continue; }
+                c.Mandado.Clear(); o.ProbarIdioma(rv, null); m = De(rv, "tablero"); string da = Cods(m), va = caso == "nadie" ? "no está" : caso == "se corta" ? "nosesabe/vwviejo/" : "ok/vwviejo/00532 P0116!";
+                if (da != va && !(caso == "nadie" && !m.Contesto)) mal.Add(q + da); if (t.Mal.Count > 0) mal.Add(q + string.Join(" | ", t.Mal.ToArray())); if (caso != "se corta" && t.Cerrada != t.Despertada) mal.Add(q + "despertó " + t.Despertada + " y cerró " + t.Cerrada);
+                if (!t.Entera()) mal.Add(q + "no dejó el adaptador como estaba"); if (o.LeerPidMotor(0x05) == null) mal.Add(q + "después el motor no contesta"); if (Mando(c, "ATIIA15", "ATIIA95", "ATIIA25")) mal.Add(q + "le habló al airbag o al inmovilizador");
+                foreach (var b in t.Bloques) if (b != "07" && b != "29" && b != "06") mal.Add(q + "bloque " + b); if (caso == "nadie" || caso == "se corta") continue;
+                var km = rv.Kms.Find(delegate(KmLeido x) { return x.Lugar == "tablero"; }); if (km == null || km.Km != 87420 || km.Certeza != "dudoso") mal.Add(q + "km " + (km == null ? "no están" : km.Km.ToString()));
+                if (!t.Entero && (m.Vin != "9BWCA05W07T012345" || rv.VinOtro != m.Vin)) mal.Add(q + "chasis del tablero «" + m.Vin + "»");
+            }
+            { var t = new Viejo(); a = AutoVirtual.Crear("viejo"); a.Modulos.Clear(); a.Red.Clear(); a.Stn = true; a.Ecus[0].Vin = Chasis; a.Motor(false); string rep = Repite(a, t.Contestar, "tablero", true); if (rep.Length > 0) mal.Add("VW viejo guardado: " + rep); }
+            foreach (byte b in new byte[] { 0x04, 0x05, 0x0C, 0x21, 0x22, 0x28, 0x2A, 0x2B, 0x10, 0x03, 0x0B, 0x18, 0x19 }) if (LectorModulos.BloqueSoloLee(b)) mal.Add("deja pasar el bloque " + b.ToString("X2"));
+            foreach (var x in new[] { "5Z0920801A  KOMBIINSTR. |", "WVWKG61JX4D132003 VWZ7Z0D9296273|WVWKG61JX4D132003", "XX9BWCA05W07T012345VWZ7Z0|9BWCA05W07T012345", "8AFAR22N9HJ000353 |", "9BWCA05W07T0123456|" }) if (LectorModulos.ChasisDe(x.Split('|')[0]) != x.Split('|')[1]) mal.Add("chasis de «" + x + "»");
             // --- Un minuto del motor
             double seg = Obd.SegundosMinuto; Obd.SegundosMinuto = 2;
             try

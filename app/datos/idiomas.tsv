@@ -1,7 +1,7 @@
 ﻿# Qué idioma se prueba en cada marca, y en qué orden. Lo usa app/core/Idiomas.cs
 # Todo es para LEER. Cada marca tiene su lista: nunca se prueba el idioma de otra. Se pasa al siguiente solo con las computadoras que no contestaron
 # «saluda»: antes de contestar, la computadora pide que se le abra la charla. Esos no se prueban nunca solos: la persona toca «Probar otro idioma», con el motor apagado
-# «vale en»: siempre · can11 (motor por los contactos 6 y 14, a 500 y con números cortos) · vieja (motor por el contacto 7)
+# «vale en»: siempre · can11 (motor por los contactos 6 y 14, a 500 y con números cortos) · vieja (motor por el contacto 7) · contacto7 (hay que tener un chip STN; motor por el contacto 7, o por 6 y 14 con números cortos)
 # «estado»: visto (leyó un auto de verdad con esta app) · norma (es la norma, ISO 14229) · a probar (está publicado y probado por otros, pero esta app todavía no leyó un auto así). Los «a probar» se ven en la app como «Idioma nuevo»
 # orden	marca	turno	idioma	nombre	vale en	saluda	estado	de dónde sale
 orden	gm	1	norma	El de la norma	siempre	no	norma	ISO 14229
@@ -13,6 +13,7 @@ orden	nissan	1	norma	El de la norma	siempre	no	norma	ISO 14229
 orden	nissan	2	kwpcan	Nissan	can11	si	a probar	opendbc (MIT): 10 81 y 21 83; las fallas, como DDT4All (17 FF 00)
 orden	vw	1	norma	El de la norma	siempre	no	norma	ISO 14229
 orden	vw	2	tp20	Volkswagen	can11	si	a probar	Caruspex (MIT), probado con un vLinker FS en un Audi A4 (issue 93); vag-blocks (GPL-3.0)
+orden	vw	3	vwviejo	Volkswagen viejos	contacto7	si	a probar	Caruspex (MIT), probado en un Audi A4 2007 con un OBDLink EX, que tiene un chip de la misma familia que el vLinker FS. Los km: grupo 2 del tablero (tabla de VAG-COM para Golf IV y Bora)
 orden	psa	1	norma	El de la norma	siempre	no	norma	ISO 14229
 orden	psa	2	kwp	Peugeot y Citroën	can11	si	visto	PSA-RE (Apache-2.0), PyPSADiag y arduino-psa-diag. Visto en un 208 y un C3
 orden	fiat	1	norma	El de la norma	siempre	no	norma	ISO 14229
@@ -41,3 +42,7 @@ en	vw	tp20	tablero	200:17	217	caruspex
 en	vw	tp20	frenos	200:03	203	caruspex
 en	vw	tp20	direccion	200:44	244	caruspex
 en	vw	tp20	carroceria	200:09	209	caruspex
+en	vw	vwviejo	tablero	K7:17	17	caruspex
+en	vw	vwviejo	frenos	K7:03	03	caruspex
+en	vw	vwviejo	direccion	K7:44	44	caruspex
+en	vw	vwviejo	carroceria	K7:09	09	caruspex

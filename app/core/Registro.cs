@@ -129,6 +129,36 @@ namespace McKayCarScan
             }
         }
 
+        // En los Volkswagen viejos todo llega de a un byte (ver VwViejos.cs), y el tablero puede decir el chasis y el número del inmovilizador cuando se presenta.
+        // Se sigue la charla como la siguió la app, se juntan las letras y se tapan desde donde empiezan los últimos 7 lugares del chasis. Lo que se confirma de cada letra también, así se puede volver a abrir
+        static void TaparDeAUno(List<Linea> l)
+        {
+            for (int i = 0; i < l.Count; i++)
+            {
+                if (l[i].Signo != ">" || !l[i].Texto.StartsWith("ATIIA", StringComparison.Ordinal)) continue;
+                int largo = 0x0F, pos = 0, mio = 0, bloque = 0, titulo = -1, j = i + 1; var letras = new List<int[]>(); var sb = new StringBuilder(); int ultima = -1;      // renglón que llegó, renglón que lo confirma, bloque
+                for (; j < l.Count && titulo != 9; j++)
+                {
+                    if (l[j].Signo != ">") continue; string c = l[j].Texto.Replace(" ", "").Trim(); if (c.StartsWith("ATIIA", StringComparison.Ordinal) || c == "ATPC") break;
+                    if (c.Length < 12 || !c.StartsWith("STPXD:", StringComparison.Ordinal) || c.IndexOf(",R:1,", StringComparison.Ordinal) != 8) continue;
+                    if (ultima >= 0) { letras[ultima][1] = j; ultima = -1; }
+                    string t = ""; int en = -1; for (int k = j + 1; k < l.Count && l[k].Signo[0] == '<'; k++) { if (en < 0 && l[k].Texto.Trim().Length > 0) en = k; t += l[k].Texto; } t = t.Trim('\r', '\n', ' ', '>'); var b = Elm.Hex(t); if (b == null || b.Length != 1) break; int v = b[0];
+                    if (mio > 0) { if (--mio == 0) { largo = v; pos = 0; bloque++; titulo = -1; } continue; }
+                    if (pos == 0 && bloque == 0 && v == largo) continue;
+                    if (pos == 1) { if (v == largo) { pos = 0; continue; } titulo = v; }
+                    if (pos >= 2 && pos < largo - 1 && titulo == 0xF6) { ultima = letras.Count; letras.Add(new[] { en, -1, bloque }); sb.Append((char)(v & 0x7F)); }
+                    if (pos == largo - 1) { mio = 4; titulo = titulo == 9 ? 9 : -1; } pos++;
+                }
+                var m = System.Text.RegularExpressions.Regex.Match(sb.ToString(), "[A-HJ-NPR-Z0-9]{17}"); int desde = m.Success ? m.Index + 10 : letras.FindIndex(delegate(int[] x) { return x[2] >= 4; });      // sin un chasis a la vista, igual se tapa lo que viene después de los cuatro bloques de la pieza
+                for (int k = desde; desde >= 0 && k < letras.Count; k++)
+                {
+                    var x = letras[k]; if (x[0] < 0) continue; for (int q = x[0]; q < l.Count && l[q].Signo[0] == '<'; q++) l[q] = new Linea { Seg = l[q].Seg, Signo = l[q].Signo, Texto = q == x[0] ? "30 \r\r" : "" };
+                    if (x[1] >= 0) { string s = l[x[1]].Texto; int p = s.IndexOf("D:", StringComparison.Ordinal); if (p >= 0) l[x[1]] = new Linea { Seg = l[x[1]].Seg, Signo = ">", Texto = s.Substring(0, p + 2) + "CF" + s.Substring(p + 4) }; }
+                }
+                i = j - 1;
+            }
+        }
+
         static string UnaLinea(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " ").Trim(); }
 
         // Arma el texto, con el número de chasis tapado. ultimas > 0: solo esa cantidad de líneas del final.
@@ -139,7 +169,7 @@ namespace McKayCarScan
             var sb = new StringBuilder();
             int desde = ultimas > 0 ? Math.Max(0, copia.Count - ultimas) : 0;
             if (desde > 200) { copia.RemoveRange(0, desde - 200); desde = 200; }   // unas líneas de más, para saber en qué venía
-            TaparEnCualquierDato(copia);
+            TaparEnCualquierDato(copia); TaparDeAUno(copia);
             string cmd = "";
             bool deModulo = false, escucha = false, cortado = false;      // escucha: son mensajes crudos de la red, con otra forma
             int sospecha = 0;   // el chasis no llegó entero: puede terminar de llegar en los pedidos siguientes

@@ -992,7 +992,7 @@ namespace McKayCarScan
         {
             if (v.Length != 17 || (rv.Vin.Length == 17 && !rv.VinEscrito)) return; if (rv.VinEscrito && rv.Vin == v) { rv.VinDe = de; return; }
             if (rv.VinEscrito) { rv.VinOtro = v; rv.VinDe = de; return; }      // la persona escribió otro: queda lo que escribió, y se avisa
-            rv.Vin = v; rv.VinDe = de; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v);
+            rv.Vin = v; rv.VinDe = de; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v, rv.Protocolo);
             rv.Lectura.Poner("chasis", "ok", "El motor no lo da, pero salió de " + de + ". Comparalo con la cédula.");
         }
         // Lo mismo, cuando se lo oyó después de revisar o viene en una copia: antes quedaba escrito al final del detalle y nadie lo usaba. Verdadero: ahora se sabe
@@ -1293,7 +1293,7 @@ namespace McKayCarScan
             bool vinDudoso;
             rv.Vin = LeerChasis(out vinDudoso);
             if (rv.Vin.Length == 0 && ChasisEscrito.Length == 17) { rv.Vin = ChasisEscrito; rv.VinEscrito = true; }
-            if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin); }
+            if (rv.Vin.Length == 17) { rv.Marca = Vin.Fabricante(rv.Vin); rv.AnioModelo = Vin.Anio(rv.Vin, rv.Protocolo); }
             Cerrar(q, "chasis", i0);
             if ((rv.Vin.Length == 0 || rv.VinEscrito) && q.Paso("chasis").Estado == "ok") q.Poner("chasis", "noinforma", "La computadora del motor lo tiene en blanco. Pasa en muchos autos: miralo en la cédula.");
             // Se pasó el adaptador a otro auto sin desconectar (o la lista quedó a medias): se lee de nuevo qué ofrece este
@@ -1661,15 +1661,22 @@ namespace McKayCarScan
             return "";
         }
 
-        public static string Anio(string vin)
+        public static string Anio(string vin) { return Anio(vin, "", DateTime.Now); }
+        // protocolo: cómo habla el motor de este auto, si se sabe. Sirve para no confundir uno de los 90 con uno nuevo
+        public static string Anio(string vin, string protocolo) { return Anio(vin, protocolo, DateTime.Now); }
+        public static string Anio(string vin, string protocolo, DateTime hoy)
         {
             if (vin == null || vin.Length < 10) return "";
             const string letras = "ABCDEFGHJKLMNPRSTVWXY123456789";
             int i = letras.IndexOf(char.ToUpperInvariant(vin[9]));
             if (i < 0) return "";
             int a = 1980 + i;
-            // La letra se repite cada 30 años: se toma el ciclo que no quede en el futuro
-            while (a + 30 <= DateTime.Now.Year + 1) a += 30;
+            // La letra se repite cada 30 años: la V es 1997 y también 2027. Sin saber más, el último que ya llegó
+            while (a + 30 <= hoy.Year) a += 30;
+            string p = protocolo ?? "";
+            // La red CAN se usa para esto desde los 2000: con ella, uno de los 90 es en realidad el modelo del año que viene. Y por la línea vieja no puede ser casi nuevo
+            if (p.IndexOf("CAN", StringComparison.Ordinal) >= 0) { if (a <= 2000 && a + 30 <= hoy.Year + 1) a += 30; }
+            else if (p.Length > 0 && p != "Desconocido" && a >= 2024) a -= 30;
             return a.ToString();
         }
     }

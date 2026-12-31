@@ -577,13 +577,18 @@ namespace McKayCarScan
             lecturaRuta = ruta; lecturaInicio = Registrador.Inicio; if (vin.Length > 0) lecturaVin = vin;
             return ruta;
         }
+        // Lo último que no se pudo guardar solo, y por qué. La ventana lo dice una vez: si no, parecería que quedó guardado
+        string malGuardado = "";
+        void NoGuardo(Exception ex) { malGuardado = ex.Message; }
+        public string SacarMalGuardado() { string m = malGuardado; malGuardado = ""; return m; }
+
         // Sola, sin que la pidan: nada más que las de autos de verdad. Si no se puede, queda igual la copia de respaldo
         void GuardarSola()
         {
             GuardarMemoria();
             bool yaEsta = lecturaRuta.Length > 0 && lecturaInicio == Registrador.Inicio;      // la de un auto virtual, solo si la guardaron a mano
             if (Registrador.Vacio || !(Registrador.HayReal || yaEsta) || (Obd != null && Obd.EsRegistro)) return;
-            try { GuardarEn(yaEsta ? Path.GetDirectoryName(lecturaRuta) : Lecturas.Carpeta, false); } catch (Exception) { }
+            try { GuardarEn(yaEsta ? Path.GetDirectoryName(lecturaRuta) : Lecturas.Carpeta, false); } catch (Exception ex) { NoGuardo(ex); }
         }
 
         public Tarea Conectar(string modo, string destino)
@@ -702,7 +707,7 @@ namespace McKayCarScan
                     if (!Obd.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null, Escucha, Aprendido); CopiarRegistro(); }
                     if (b != null) { UltimoInforme = b.Archivo; return rv; }
                     if (copia != null) { AutosCopiados.Corregir(deQuien, rv); return rv; }
-                    try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
+                    try { UltimoInforme = Historial.Guardar(rv); } catch (Exception ex) { UltimoInforme = ""; NoGuardo(ex); }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
                     return rv;
@@ -742,7 +747,7 @@ namespace McKayCarScan
                     Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
                     Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); });
                     if (!Obd.EsRegistro) { Registrador.Nota("Se sumó lo del motor prendido: " + rv.Resultado); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro(); }
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });
@@ -773,7 +778,7 @@ namespace McKayCarScan
             if (rv == null || v.Length != 17 || (rv.Vin.Length == 17 && !rv.VinEscrito && !rv.VinDudoso)) return false;
             Registrador.Conocer(v);
             if (Obd != null) Obd.ChasisEscrito = v;      // si se revisa de nuevo sin desconectar, sigue siendo este auto
-            rv.Vin = v; rv.VinEscrito = true; rv.VinDudoso = false; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v);
+            rv.Vin = v; rv.VinEscrito = true; rv.VinDudoso = false; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v, rv.Protocolo);
             return true;
         }
         // En un chasis no hay I, O ni Q: si aparecen, es un 1 o un 0 mal leído. Vacío: no tiene la forma de un chasis
@@ -800,7 +805,7 @@ namespace McKayCarScan
                     if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha); }
                     MemoriaKm.Buscar(rv); Evaluador.Evaluar(rv); MemoriaKm.Guardar(rv);
                     AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro();
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });
@@ -852,7 +857,7 @@ namespace McKayCarScan
                     rv.Airbag = m;
                     if (!Obd.EsRegistro) Registrador.Nota("Airbag: " + m.Estado + " · " + m.Detalle);
                     Evaluador.Evaluar(rv);
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); } catch (Exception ex) { NoGuardo(ex); }
                     if (!Obd.EsRegistro) CopiarRegistro();
                     return m;
                 }

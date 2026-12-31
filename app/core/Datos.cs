@@ -115,8 +115,8 @@ namespace McKayCarScan
         }
 
         // Una falla de chasis o de carrocería leída en el idioma de la marca: el número puede querer decir otra cosa que en la norma. En Chevrolet, C0040 es el sensor de una rueda, y en la norma, el pedal
-        // de freno. Si la marca no lo dice, va sin explicación. familia es el idioma (gmlan, kwpcan, lineak, tp20). Los del motor (P) y los de la red (U) son los de siempre
-        public static bool PropioDelIdioma(string codigo, string familia) { return (familia == "gmlan" || familia == "kwpcan" || familia == "lineak" || familia == "tp20") && codigo.Length > 0 && codigo[0] != 'P' && codigo[0] != 'U'; }
+        // de freno. Si la marca no lo dice, va sin explicación. familia es el idioma (gmlan, kwpcan, lineak, tp20, vwviejo). Los del motor (P) y los de la red (U) son los de siempre
+        public static bool PropioDelIdioma(string codigo, string familia) { return (familia == "gmlan" || familia == "kwpcan" || familia == "lineak" || familia == "tp20" || familia == "vwviejo") && codigo.Length > 0 && codigo[0] != 'P' && codigo[0] != 'U'; }
         public static bool EsDeLaNorma(string codigo) { return tabla.ContainsKey(codigo); }
         public static IEnumerable<InfoCodigo> DeMarcas { get { return marcas.Values; } }
 
