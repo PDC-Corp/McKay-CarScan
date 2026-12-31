@@ -1,0 +1,14 @@
+# McKay CarScan - página de cada marca para consultar los llamados con el chasis. Es la que dice si a ese auto le toca.
+# alcanza: todos (cualquier llamado) o takata (solo esos airbags). pide: qué hay que escribir en la página. comprobada: la que se abrió ese día; «buscador» si solo se vio en el buscador.
+# marca	pagina	alcanza	pide	comprobada
+Fiat	https://www.fiat.com.ar/postventa/recall.html	todos	chasis o patente	2026-12-31
+Peugeot	https://recall.peugeot.com.ar/	todos	chasis o patente	2026-12-31
+Citroën	https://www.citroen.com.ar/citroen-argentina/postventa/recall/recall-takata.html	takata	chasis o patente	2026-12-23
+DS	https://www.dsautomobiles.com.ar/ds-y-vos/recall-takata.html	takata	chasis o patente	2026-12-23
+Jeep	https://recall.jeep.com.ar/postventa/takata.html	takata	chasis o patente	buscador
+Ram	https://recall.ram.com.ar/postventa/takata.html	takata	chasis o patente	buscador
+Volkswagen	https://www.volkswagen.com.ar/app/local/postventa-recall/	todos	chasis	2026-12-23
+Chevrolet	https://www.chevrolet.com.ar/recall/campanas-de-seguridad	todos	chasis	2026-12-23
+Renault	https://www.renault.com.ar/recall.html	todos	chasis	buscador
+Nissan	https://www.nissan.com.ar/recall.html	todos	chasis	buscador
+Toyota	https://www.toyota.com.ar/mi-toyota/llamado-a-revision-tecnica	todos	chasis o patente	buscador

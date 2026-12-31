@@ -35,6 +35,38 @@ namespace McKayCarScan
             if (rv.Resultado != antes || rv.Hallazgos.Count != h) mal.Add(t + ": cambió el resultado");
         }
 
+        static EntradaHistorial E(string archivo, string fecha, string vin, string modelo, string anio) { return new EntradaHistorial { Archivo = Path.Combine(Historial.Carpeta, archivo), Fecha = DateTime.Parse(fecha, System.Globalization.CultureInfo.InvariantCulture), Vin = vin, Patente = "", Marca = "", Anio = anio, Modelo = modelo, Resultado = "ok", ResultadoTexto = "" }; }
+        static string Nuevos(params EntradaHistorial[] l)
+        {
+            var g = new List<AutoHistorial>(); foreach (var e in l) { var a = new AutoHistorial(); a.Veces.Add(e); g.Add(a); }
+            var r = new List<string>(); foreach (var n in Avisos.Nuevos(g)) r.Add(n.Auto + ":" + string.Join(",", n.Ids.ToArray())); return string.Join(" ", r.ToArray());
+        }
+        // Los autos ya revisados: avisa solo de lo que se cargó después de la última lectura, y una sola vez
+        public static List<string> Guardados()
+        {
+            var m = new List<string>(); string antes = Historial.Carpeta, c = Path.Combine(Path.GetTempPath(), "llamados-prueba-" + Guid.NewGuid().ToString("N"));
+            Action<string, string, string> es = delegate(string q, string dio, string va) { if (dio != va) m.Add(q + ": dio «" + dio + "» y tenía que dar «" + va + "»"); };
+            try
+            {
+                Historial.Carpeta = c;
+                es("Cronos por chasis", Nuevos(E("a.html", "2026-12-20T10:00:00", "8AP359AFDSU425000", "Fiat Cronos 2025", "2025")), "Fiat Cronos:fiat-agua-cronos");
+                es("Cronos leído después", Nuevos(E("a.html", "2027-01-02T10:00:00", "8AP359AFDSU425000", "Fiat Cronos 2025", "2025")), "");
+                es("Cronos fuera", Nuevos(E("a.html", "2026-12-20T10:00:00", "8AP359AFDSU499999", "Fiat Cronos 2025", "2025")), "");
+                es("Mobi por modelo", Nuevos(E("a.html", "2026-12-20T10:00:00", "", "Fiat Mobi 2018", "")), "Fiat Mobi:fiat-luzfreno-mobi,fiat-rele-mobi");
+                es("Mobi sin año", Nuevos(E("a.html", "2026-12-20T10:00:00", "", "Fiat Mobi", "")), "");
+                es("Palio que ya lo sabía", Nuevos(E("a.html", "2026-12-26T10:00:00", "", "Fiat Palio 2016", "2016")), "");
+                es("Sin modelo", Nuevos(E("a.html", "2026-12-20T10:00:00", "8AP359AFDSU425000", "", "2025")), "");
+                es("HR-V", Nuevos(E("a.html", "2026-12-28T10:00:00", "8C3RV1830J1608000", "Honda HR-V 2018", "2018")), "Honda HR-V:honda-freno-hrv-183");
+                var g = new AutoHistorial(); g.Veces.Add(E("b.html", "2026-12-21T10:00:00", "", "Fiat Mobi 2018", "")); g.Veces.Add(E("a.html", "2026-12-20T10:00:00", "", "", "")); var l = new List<AutoHistorial> { g };
+                var n = Avisos.Nuevos(l); if (n.Count != 1 || n[0].Lectura != null || n[0].Que != "luz de freno y relé del motor") m.Add("Mobi con dos lecturas: " + n.Count + (n.Count > 0 ? " " + n[0].Que : ""));
+                if (n.Count == 1) { Avisos.MarcarVisto(n[0]); if (Avisos.Nuevos(l).Count != 0) m.Add("Después de «Listo» tiene que callarse"); }
+            }
+            finally { Historial.Carpeta = antes; try { Directory.Delete(c, true); } catch (IOException) { } }
+            foreach (var q in Avisos.Consultas) if (q.Marca.Length == 0 || !q.Pagina.StartsWith("https://", StringComparison.Ordinal) || !q.Pide.StartsWith("chasis", StringComparison.Ordinal) || q.Pagina.IndexOf('|') >= 0) m.Add("Consulta de " + q.Marca + ": falta un dato");
+            if (Avisos.ConsultaDe("fiat") == null || Avisos.ConsultaDe("Citroën") != null || Avisos.ConsultaDe("Honda") != null) m.Add("La página de cada marca");
+            return m;
+        }
+
         public static List<string> Todos(out int cuantos)
         {
             mal = new List<string>();
@@ -55,8 +87,8 @@ namespace McKayCarScan
             Ver("208 2021 1.6",R("8AD3CEC5XMG500000","Peugeot","208","2021","Nafta","1.6 VTi 16v (EC5)"),"");
             Ver("208 2021 1.2",R("8AD3CEC5XMG500000","Peugeot","208","2021","Nafta","1.2 PureTech (EB2)"),"correa-208");
             Ver("208 2021 no sabe",R("8AD3CEC5XMG500000","Peugeot","208","2021","Nafta",""),"correa-208?");
-            Ver("208 2025 bomba",R("8AD3CEC5XSG520000","Peugeot","208","","Nafta",""),"peugeot-bomba-208");
-            Ver("208 2025 sin modelo",R("8AD3CEC5XSG520000","","","","Nafta",""),"peugeot-bomba-2008?1 peugeot-bomba-208?1");
+            Ver("208 2025 bomba",R("8AD3CEC5XSG520000","Peugeot","208","","Nafta",""),"peugeot-bomba-208 peugeot-direccion-208?2");
+            Ver("208 2025 sin modelo",R("8AD3CEC5XSG520000","","","","Nafta",""),"peugeot-bomba-2008?1 peugeot-bomba-208?1 peugeot-masa-2008?1");
             Ver("Cruze nuevo",R("8AGBN69S0HR100000","Chevrolet","Cruze","","Nafta","1.4 Turbo (Ecotec LE2)"),"cruze");
             Ver("Cruze 2013 Takata",R("KL1PJ5E50DK000001","Chevrolet","Cruze","","Nafta",""),"gm-takata-cruze enfriador-cruze");
             Ver("Hilux 2010 diesel",R("8AJFZ29G506012345","Toyota","Hilux","2010","Diésel",""),"takata-modelo-hilux?2 hilux?");
@@ -118,6 +150,26 @@ namespace McKayCarScan
             Ver("Partner 2010 diesel",R("","Peugeot","Partner","2010","Diésel",""),"enfriador-psa hdi?");
             Ver("C3 2010 1.4",R("","Citroën","C3","2010","Nafta","1.4 8v (TU3)"),"block-14 direccion-c3");
             Ver("Cruze 2012 1.8",R("","Chevrolet","Cruze","2012","Nafta","1.8 Ecotec"),"gm-takata-cruze?3 enfriador-cruze");
+            Ver("Duster 2014 1.6",R("","Renault","Duster","2014","Nafta","1.6 16v (K4M)"),"caja-duster");
+            Ver("Duster 2014 2.0",R("","Renault","Duster","2014","Nafta","2.0 16v (F4R)"),"");
+            Ver("Suran 2010",R("","Volkswagen","Suran","2010","Nafta",""),"agua-suran imotion?");
+            Ver("Prisma 2015",R("","Chevrolet","Prisma","2015","Nafta",""),"embrague-prisma?");
+            Ver("Fiesta 2014 Kinetic",R("","Ford","Fiesta","2014","Nafta","1.6 Sigma Ti-VCT"),"ford-a15s03-fiesta?3 tapones-fiesta powershift?");
+            Ver("Fiesta 2012 viejo",R("","Ford","Fiesta","2012","Nafta","1.6 Zetec Rocam"),"ford-a15s03-fiesta?3");
+            Ver("Cronos 2025 agua",R("8AP359AFDSU425000","Fiat","Cronos","","Nafta",""),"fiat-agua-cronos firefly");
+            Ver("Cronos 2025 freno",R("8AP359AFDSU396000","Fiat","Cronos","","Nafta",""),"fiat-frenomano-cronos firefly");
+            Ver("Argo 2019",R("9BD358A4NKYH80000","Fiat","Argo","","Nafta",""),"fiat-direccion-argo fiat-rele-argo?2 firefly?");
+            Ver("Argo 2019 fuera",R("9BD358A4NKYH90000","Fiat","Argo","","Nafta",""),"fiat-rele-argo?2 firefly?");
+            Ver("Toro 2025",R("988226155SKG00001","Fiat","Toro","","Diésel",""),"fiat-agua-toro");
+            Ver("Mobi 2018",R("","Fiat","Mobi","2018","Nafta",""),"fiat-luzfreno-mobi?2 fiat-rele-mobi?2");
+            Ver("HR-V 2018 freno",R("8C3RV1830J1608000","Honda","HR-V","","Nafta",""),"honda-freno-hrv-183 honda-bomba-hr-v?2");
+            Ver("CR-V 2010",R("","Honda","CR-V","2010","Nafta",""),"takata-modelo-crv?2");
+            Ver("CR-V 2020",R("","Honda","CR-V","2020","Nafta",""),"honda-cinturon-crv?2");
+            Ver("City 2012",R("","Honda","City","2012","Nafta",""),"takata-modelo-city?2");
+            Ver("Mondeo 2008",R("","Ford","Mondeo","2008","Nafta",""),"ford-20s32-mondeo?2");
+            Ver("2008 2025 cable",R("8AD000000SG555000","Peugeot","2008","","Nafta",""),"peugeot-bomba-2008 peugeot-masa-2008");
+            Ver("Allspace 2018",R("","Volkswagen","Tiguan","2018","Nafta",""),"vw-rotulas-allspace?2 vw-resortes-tiguan?3");
+            Ver("A4 2006",R("","Audi","A4","2006","Nafta",""),"audi-airbag-a4?2");
             Ver("Nada",new Revision(),"");
             // Los dos límites de cada rango entran, y el número de al lado no
             foreach (var c in Avisos.Campanas) foreach (var r in c.Rangos)
@@ -144,7 +196,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 81;
+            cuantos = 101;
             return mal;
         }
     }

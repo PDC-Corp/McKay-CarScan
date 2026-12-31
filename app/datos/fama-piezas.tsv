@@ -52,3 +52,7 @@ gnc-etios	motor	motor-l4	cil1,cil2,cil3,cil4
 block-14	motor	motor-l4	block
 enfriador-psa	aceite	aceite	aceite
 enfriador-cruze	aceite	aceite	aceite
+caja-duster	caja	caja	todo
+embrague-prisma	caja	caja	todo
+agua-suran	refrigeracion	refrigeracion	termostato
+tapones-fiesta	motor	motor-l4	cil1,cil2,cil3,cil4

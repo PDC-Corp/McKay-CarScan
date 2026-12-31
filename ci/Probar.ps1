@@ -198,8 +198,9 @@ Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
-Test-Que ($camp.Count -eq 128 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 92) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
+Test-Que ($camp.Count -eq 161 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 109) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
+$gu = [McKayCarScan.PruebaAvisos]::Guardados(); Test-Que ($gu.Count -eq 0) "Avisa si a un auto ya revisado le salió un llamado, una sola vez, y conoce $([McKayCarScan.Avisos]::Consultas.Count) páginas para consultar $($gu -join ' / ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 

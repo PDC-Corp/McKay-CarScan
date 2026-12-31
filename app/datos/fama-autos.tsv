@@ -117,3 +117,7 @@ enfriador-psa	Peugeot	Partner	1.9 y HDi, diésel	2001	2012	utilitario	1\.9 D|HDi
 enfriador-psa	Peugeot	307	HDi, diésel	2004	2011	hatchback	HDi	si
 enfriador-psa	Peugeot	206	1.9 y HDi, diésel	2001	2008	hatchback	1\.9 D|HDi	si
 enfriador-cruze	Chevrolet	Cruze	1.8 nafta	2010	2014	sedan	^1\.8	si
+caja-duster	Renault	Duster	1.6 manual	2013	2015	suv	^1\.6	si
+embrague-prisma	Chevrolet	Prisma	1.4 manual	2013	2019	sedan	^1\.4	no
+agua-suran	Volkswagen	Suran	1.6	2006	2012	hatchback	^1\.6	si
+tapones-fiesta	Ford	Fiesta	1.6 Kinetic	2012	2016	hatchback	Sigma	si
