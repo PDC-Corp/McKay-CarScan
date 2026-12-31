@@ -1,4 +1,5 @@
 _p2=open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/piezas2.py').read(); exec(_p2[:_p2.index("if que=='escape3':")])
+LETRA=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','..','app','ui','letra','Saira-SemiBold.ttf')
 GL=lambda f=.55,mi=.024: rayos('gl%d'%random.randrange(10**6),(.36,.58,.85),f,mi,2.0,.9)
 ALM=mat('alm',(.50,.52,.55),1,.36); PAP=mat('pap',(.70,.66,.54),0,.75)
 def malla(R_,nom,m,gr=0,cerr=True,suav=True,ang=55):
@@ -355,60 +356,122 @@ elif que=='puerta':             # cerradura, levantavidrios
     tubo([(-2.55,.0,.05),(-2.15,0,.0),(-1.75,-.02,-.10),(-1.0,-.05,-.25),(-.48,-.05,-.42)],.035,'maz',NEG); tubo([(-1.2,-.05,-.20),(-.2,-.06,-.05),(.8,-.06,-.12),(1.28,-.04,-.14)],.028,'maz2',NEG)
     for z in (.12,-.85): caja3(Tr((-2.05,.05,z)),.20,.16,.24,'bis',ALM,.03)
     info=[(1,kc,L_@Vector((0,0,.4))),(2,kl,MM@Vector((0,0,-.4)))]; cenv,cam=(0,0,.1),(-70,14)
-elif que in ('optica','farotrasero','luzpatente','antiniebla'):      # las luces: el faro de adelante, el de atrás, la que alumbra la patente y la de niebla
-    VL=rayos('lente',(.55,.74,.95),.42,.030,1.7,.9,.30); CA=GL(.55,.03); Q=Rz(90); f=lambda L_:[(-x,z) for x,z in L_]; AT=Rx(90)      # AT: el eje de la luz mira para adelante
-    esp=lambda q: ALU if q in(0,3) else tk(q,(.80,.82,.85),.42,1,.25); foco=lambda q: mat('foco%d'%q,(.86,.90,.94),0,.08,(.75,.82,.90),.10,.8) if q in(0,3) else brillo(q)
-    def lampara(M,q,h=.34,r=.10):      # la lamparita: base de metal y ampolla
-        torno([(0,-.20),(r*1.25,-.20),(r*1.25,.02),(0,.02)],'casq',INOX,M,40,.01); torno([(r*.85,.02),(r*.95,.06),(r,.14),(r,h-.08),(r*.72,h),(r*.35,h+.035),(0,h+.045)],'amp',foco(q),M,48)
-    def cuenco(M,q,R_,h,r0=.13,luz=.62):      # el espejo de atrás, con su lamparita y el borde que se prende
-        torno([(r0,0),(r0+(R_-r0)*.42,h*.13),(r0+(R_-r0)*.74,h*.42),(r0+(R_-r0)*.93,h*.76),(R_,h)],'espejo',esp(q),M,120).modifiers.new('s','SOLIDIFY').thickness=.018; lampara(M,q,h*luz,min(.11,R_*.22)); aro(M,R_,brillo(q),.022,h)
-    def rayo(M,q,r0,r1,l):             # la luz que sale, solo si se prende
-        ch=rayos('haz%d'%random.randrange(10**6),(.45,.65,.9) if q in(0,3) else CE[q],.02 if q in(0,3) else .22,.004 if q in(0,3) else .07,1.2,1.0,.0); malla([[M@Vector(((r0+(r1-r0)*u)*math.cos(2*math.pi*w_/72),(r0+(r1-r0)*u)*math.sin(2*math.pi*w_/72),l*u)) for w_ in range(72)] for u in (0,.33,.66,1)],'haz',ch)
-    def redondo(L_,veces=3):           # las esquinas, redondeadas
+elif que in ('optica','farotrasero','luzpatente','antiniebla'):      # las luces: el faro de adelante, el de atrás, las que alumbran la patente y la de niebla
+    VL=rayos('lente',(.55,.74,.95),.30,.022,1.8,.9,.25); CA=GL(.62,.035); Q=Rz(90); f=lambda L_:[(-x,z) for x,z in L_]; AT=Rx(90)      # AT: el eje de la luz mira para adelante
+    BIS=mat('bis',(.030,.034,.042),0,.30,coat=.6); CRO=mat('cro',(.80,.82,.85),1,.10); off=lambda q:q in(0,3) and q!=0
+    esp=lambda q: ALU if q==3 else tk(q,(.80,.82,.85),.42,1,.25)
+    foco=lambda q,e=None: mat('foco%d'%random.randrange(10**6),(.86,.90,.94),0,.12,(.75,.82,.90),.10,.8) if q==3 else brillo(q,e)
+    def redondo(L_,veces=3):
         for _ in range(veces): L_=[p for u,v in zip(L_,L_[1:]+L_[:1]) for p in ((u[0]*.75+v[0]*.25,u[1]*.75+v[1]*.25),(u[0]*.25+v[0]*.75,u[1]*.25+v[1]*.75))]
         return L_
+    def adentro(L_,d):                 # el mismo contorno, corrido para adentro
+        n_=len(L_); r=[]
+        for i in range(n_):
+            a,b,c_=Vector((*L_[i-1],0)),Vector((*L_[i],0)),Vector((*L_[(i+1)%n_],0)); t_=(c_-a).normalized(); r.append((b.x-t_.y*d,b.y+t_.x*d))
+        return r
+    def camino(L_,n_):                 # puntos parejos a lo largo de una línea
+        P_=[Vector(p) for p in L_]; ac=[0]
+        for a,b in zip(P_,P_[1:]): ac.append(ac[-1]+(b-a).length)
+        out=[]
+        for i in range(n_):
+            s=ac[-1]*i/(n_-1); h=max(0,min(len(P_)-2,next((k_ for k_ in range(len(ac)-1) if ac[k_+1]>=s),len(P_)-2))); u=(s-ac[h])/max(1e-6,ac[h+1]-ac[h]); out.append((P_[h].lerp(P_[h+1],u),(P_[h+1]-P_[h]).normalized()))
+        return out
+    def oreja(L_,D,ang,y=.42,s=.34):   # la oreja de fijación, agarrada al borde en esa dirección
+        c0=Vector((sum(p[0] for p in L_)/len(L_),sum(p[1] for p in L_)/len(L_))); d=Vector((math.cos(math.radians(ang)),math.sin(math.radians(ang)))); p=max(L_,key=lambda q:(Vector(q)-c0).normalized().dot(d)); q=Vector(p)+d*.10; M=Tr((q.x,y+D(q.x),q.y))@Ry(-ang)
+        caja3(M,s*1.35,.10,s,'oreja',ALM,.05); caja3(M@Tr((-.12,.14,0)),s*.8,.30,s*.55,'nervio',ALM,.03); tornillo(M@Tr((.08,-.05,0))@AT)
+    def tornillo(M,r=.075): torno([(0,0),(r*1.5,0),(r*1.5,.025),(0,.025)],'aran',INOX,M,32,.006); torno([(0,.02),(r,.02),(r,.09),(0,.09)],'t',ACE,M,6,.012)
+    def lampara(M,q,h=.34,r=.10):      # la lamparita: casquillo, ampolla y filamento
+        torno([(0,-.24),(r*1.3,-.24),(r*1.3,-.16),(r*1.05,-.13),(r*1.05,.02),(0,.02)],'casq',INOX,M,40,.01); torno([(r*.80,.02),(r*.95,.06),(r,.14),(r,h-.08),(r*.72,h),(r*.35,h+.035),(0,h+.045)],'amp',foco(q),M,48)
+    def proyector(M,q,R_,fondo=.95):   # módulo con lupa: aro, embudo negro, lupa de vidrio y disipador atrás
+        torno([(R_*.99,.02),(R_*1.10,.02),(R_*1.10,.13),(R_*1.02,.17),(R_*.99,.13)],'aro',CRO,M,120,.012,True); torno([(R_*.99,.10),(R_*.90,.02),(R_*.80,-.10)],'embudo',BIS,M,120).modifiers.new('s','SOLIDIFY').thickness=.015
+        L_=[(0,.20),(R_*.22,.19),(R_*.44,.15),(R_*.62,.08),(R_*.76,-.03),(R_*.78,-.12),(0,-.12)]; torno(L_,'lupa',rayos('lup%d'%q,(.60,.78,.98),.42,.05,1.4,1.0,.35) if q==3 else rayos('lup%d'%q,CE[q],.85,.30,1.2,2.0,.1),M,120)
+        torno([(R_*.30,-.26),(R_*.60,-.24),(R_*.72,-.14)],'plato',esp(q),M,100); torno([(0,-.27),(R_*.26,-.27),(R_*.26,-.20),(0,-.19)],'chip',foco(q),M,48)
+        torno([(R_*.80,-.12),(R_*.86,-.12),(R_*.86,-.42),(R_*.80,-.42)],'tubo',ALM,M,100,.01,True)
+        for i in range(9): torno([(0,-.44-i*.055),(R_*(.88 if i%2 else .80),-.44-i*.055),(R_*(.88 if i%2 else .80),-.415-i*.055),(0,-.415-i*.055)],'aleta',ALM,M,72)
+        aro(M,R_*1.10,brillo(q),.022,.09)
+    def haz(M,q,r0,r1,l,sx=1,op=.20):
+        ch=rayos('haz%d'%random.randrange(10**6),CE[q],op,.07,1.2,1.0,.0); o=malla([[M@Vector(((r0+(r1-r0)*u)*sx*math.cos(2*math.pi*w_/72),(r0+(r1-r0)*u)*math.sin(2*math.pi*w_/72),l*u)) for w_ in range(72)] for u in (0,.33,.66,1)],'haz',ch); o.hide_render=q==3      # está siempre, y se ve solo si se prende
     if que=='optica':
-        kb,ka_,kg_,kp_=est; B_=[(-2.10,.02),(-1.98,-.52),(-1.55,-.80),(.95,-.78),(1.55,-.52),(2.00,.02),(2.42,.86),(1.75,.96),(.30,.82),(-1.30,.52),(-1.95,.30)]; B_=redondo([(x*1.04,z*1.06) for x,z in B_])
-        prisma(f(B_),-.10,.95,'caja',CA,Q,.10,5); prisma(f([(x*1.02,z*1.03) for x,z in B_]),-.17,-.10,'lente',VL,Q,.05,4); marco([Vector((x*1.03,-.16,z*1.05)) for x,z in B_+[B_[0]]],.045,NEG); prisma(f([(x*.95,z*.92) for x,z in B_]),.62,.67,'fondo',mat('bis',(.05,.055,.065),0,.35,coat=.4),Q,.03)
-        cuenco(Tr((.72,.42,.0))@AT,kb,.60,.52); torx([(.0,0),(.0,.33),(.10,.33),(.16,.24),(.19,0)],'lupa',rayos('lup',(.6,.8,1),.5,.05,1.5,1.0,.4) if kb in(0,3) else rayos('lup2',CE[kb],.8,.35,1.2,2.2,.1),Tr((.72,.06,.0))@Rz(-90),seg=90)
-        cuenco(Tr((-.66,.42,-.12))@AT,ka_,.52,.50); cuenco(Tr((1.62,.36,.42))@Rz(16)@AT,kg_,.27,.34,.08)
-        ti=[Vector((x,-.02,z)) for x,z in ((-1.86,.02),(-1.80,-.40),(-1.45,-.62),(-.6,-.64),(.3,-.64),(1.0,-.62),(1.40,-.42))]
-        for i in range(13):
-            t=i/12*(len(ti)-1); h=min(int(t),len(ti)-2); p=ti[h].lerp(ti[h+1],t-h); torno([(0,-.05),(.062,-.05),(.062,.02),(0,.045)],'led',foco(kp_),Tr(p)@AT,28,.008); torno([(.066,-.02),(.090,-.02),(.090,.03),(.066,.03)],'arl',esp(kp_),Tr(p)@AT,28,0,True)
-        tubo([tuple(p+Vector((0,.05,0))) for p in ti],.085,'guia',esp(kp_))
-        tubo([tuple(p+Vector((0,-.03,-.105))) for p in ti],.020,'filo',brillo(kp_))
-        for x,z in ((-1.72,.50),(1.95,1.06),(.4,-.94)): caja3(Tr((x,.55,z)),.34,.10,.30,'oreja',ALM,.03); torno([(0,0),(.07,0),(.07,.07),(0,.07)],'t',ACE,Tr((x,.50,z))@AT,6,.01)
-        torno([(0,0),(.36,0),(.36,.14),(.30,.20),(0,.20)],'tapa',NEG,Tr((.72,.93,.0))@Rx(-90),60,.03); torno([(0,0),(.33,0),(.33,.14),(.27,.20),(0,.20)],'tapa',NEG,Tr((-.66,.93,-.12))@Rx(-90),60,.03)
-        ficha(Tr((-1.35,1.05,-.25))@Rx(-90)); cenv,cam=(.15,0,.05),(-68,13)
-        info=[(1,kb,Vector((.72,0,.6))),(2,ka_,Vector((-.66,0,.4))),(3,kg_,Vector((1.62,0,.7))),(4,kp_,Vector((-.6,0,-.7)))]
+        kb,ka_,kg_,kp_=est; B0=[(-2.40,-.30),(-1.95,-.80),(-.9,-.94),(.8,-.90),(1.75,-.56),(2.45,.32),(2.85,1.28),(2.05,1.26),(.9,1.02),(-.6,.76),(-1.95,.46)]; B_=redondo(B0); D=lambda x: .10*max(0,(x-.2))**1.5      # la punta se va para atrás, como la chapa
+        cur=lambda L_,y: [Vector((x,y+D(x),z)) for x,z in L_]
+        malla([cur(B_,-.10),cur(adentro(B_,-.02),.10),cur(adentro(B_,.05),.55),cur(adentro(B_,.20),1.05)],'caja',CA,.03); malla([cur(adentro(B_,d_),y_) for d_,y_ in ((0,-.10),(.03,-.17),(.10,-.215),(.22,-.24),(.36,-.25))],'lente',VL,.02)
+        marco(cur(B_+[B_[0]],-.10),.050,NEG); marco(cur(adentro(B_,.075)+[adentro(B_,.075)[0]],-.02),.016,CRO)
+        malla([cur(adentro(B_,.09),.02),cur(adentro(B_,.12),.30),cur(adentro(B_,.30),.44)],'marco negro',BIS,.02)
+        for (x,z,R_),q in (((.72,.00,.50),kb),((-.72,-.12,.45),ka_)): proyector(Tr((x,.16+D(x),z))@Rz(4 if x>0 else 0)@AT,q,R_); haz(Tr((x,-.05,z))@AT,q,R_*.8,R_*.95,.30,1,.07)
+        # luz de posición: una guía que baja y dobla
+        G_=[(x,-.02+D(x),z) for x,z in ((2.50,1.00),(2.22,.44),(1.80,-.10),(1.45,-.40),(1.10,-.56),(.5,-.675),(-.4,-.725),(-1.3,-.70),(-1.85,-.56),(-2.08,-.28))]; g2=[tuple(p) for p,_ in camino(G_,60)]
+        tubo(g2,.060,'guia',foco(kp_)); tubo([(a,b_+.07,c_) for a,b_,c_ in g2],.092,'canal',esp(kp_))
+        # luz de giro: gajos parejos arriba
+        for p,t_ in camino([(x,.02+D(x),z) for x,z in ((-1.62,.20),(-.7,.41),(.2,.56),(1.15,.72),(1.75,.84),(2.16,.93))],12)[0:]:
+            an=math.degrees(math.atan2(t_.z,t_.x)); M=Tr(p)@Ry(-an); caja3(M@Tr((0,.09,0)),.245,.05,.135,'celda',esp(kg_),.012); caja3(M@Tr((0,.0,0)),.190,.10,.075,'led',foco(kg_),.025)
+        for g_ in (103,62,-100): oreja(B_,D,g_)
+        torno([(0,0),(.46,0),(.46,.10),(.40,.20),(0,.20)],'tapa',NEG,Tr((.72,1.12,.00))@Rx(-90),60,.03); torno([(0,0),(.40,0),(.40,.10),(.34,.20),(0,.20)],'tapa',NEG,Tr((-.72,1.05,-.12))@Rx(-90),60,.03)
+        ficha(Tr((-1.75,1.05,-.20))@Rx(-90)); cenv,cam=(.15,.1,.05),(-66,14)
+        info=[(1,kb,Vector((.72,0,.6))),(2,ka_,Vector((-.72,0,.4))),(3,kg_,Vector((1.75,0,.9))),(4,kp_,Vector((-.6,0,-.7)))]
     elif que=='farotrasero':
-        kf,kg_,kp_,kr=est; B_=[(-1.02,-1.62),(.62,-1.72),(.98,-1.20),(1.10,-.10),(1.04,1.10),(.72,1.72),(-.30,1.80),(-.78,1.10),(-1.05,.0)]; B_=redondo([(x*1.05,z*1.04) for x,z in B_])
-        prisma(f(B_),-.06,.80,'caja',CA,Q,.10,5); prisma(f([(x*1.02,z*1.01) for x,z in B_]),-.14,-.06,'lente',VL,Q,.05,4); marco([Vector((x*1.03,-.12,z*1.02)) for x,z in B_+[B_[0]]],.045,NEG); prisma(f([(x*.94,z*.95) for x,z in B_]),.48,.53,'fondo',mat('bis',(.05,.055,.065),0,.35,coat=.4),Q,.03)
-        for (x,z,sx,sz),q in (((.16,1.20,1.30,.92),kf),((.10,.36,1.72,.62),kg_),((.06,-.36,1.78,.62),kr),((-.06,-1.14,1.52,.78),kp_)):
-            M=Tr((x,.40,z)); caja3(M,sx,.05,sz,'plano',esp(q),.02); marco([M@Vector((a*sx/2,-.30,b*sz/2)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))],.026,brillo(q))
-            for a,b,w_,h_ in ((0,1,sx,.05),(0,-1,sx,.05),(1,0,.05,sz),(-1,0,.05,sz)): caja3(M@Tr((a*sx/2,-.13,b*sz/2)),w_,.32,h_,'pared',esp(q),.012)
-            for i in range(int(sx/.13)): caja3(M@Tr((-sx/2+.07+i*.13,-.035,0)),.045,.05,sz-.08,'nervio',esp(q),.012)
-            lampara(M@Tr((0,-.02,0))@AT,q,.32,.13)
-        for x,z in ((-.62,1.50),(1.16,.55),(-1.12,-1.05)): caja3(Tr((x,.42,z)),.30,.10,.30,'oreja',ALM,.03); torno([(0,0),(.07,0),(.07,.07),(0,.07)],'t',ACE,Tr((x,.37,z))@AT,6,.01)
-        ficha(Tr((.2,.92,-.3))@Rx(-90)); cenv,cam=(0,0,.05),(-62,12)
-        info=[(1,kf,Vector((.2,0,1.8))),(2,kg_,Vector((.1,0,.5))),(3,kp_,Vector((0,0,-1.4))),(4,kr,Vector((0,0,-.4)))]
+        kf,kg_,kp_,kr=est; B0=[(-2.35,-.62),(-1.6,-.92),(1.0,-.90),(1.95,-.62),(2.35,.02),(2.30,.72),(1.55,1.02),(.2,.98),(-1.2,.72),(-2.45,.20)]; B_=redondo(B0); D=lambda x: .16*max(0,(x-.4))**1.7
+        cur=lambda L_,y: [Vector((x,y+D(x),z)) for x,z in L_]
+        malla([cur(B_,-.08),cur(adentro(B_,-.02),.10),cur(adentro(B_,.06),.50),cur(adentro(B_,.22),.80)],'caja',CA,.03); malla([cur(adentro(B_,d_),y_) for d_,y_ in ((0,-.08),(.03,-.15),(.11,-.19),(.24,-.21))],'lente',VL,.02); marco(cur(B_+[B_[0]],-.08),.050,NEG)
+        malla([cur(adentro(B_,.09),.02),cur(adentro(B_,.13),.24),cur(adentro(B_,.46),.36)],'marco negro',BIS,.02); malla([cur(adentro(B_,d_),.37) for d_ in (.40,.80)],'fondo',BIS,.01)
+        # posición: el aro de luz de todo el contorno
+        C1=[tuple(v) for v in cur(adentro(B_,.17),-.02)]; tubo(C1+[C1[0]],.048,'guia',foco(kp_)); tubo([(a,b_+.06,c_) for a,b_,c_ in C1+[C1[0]]],.078,'canal',esp(kp_))
+        # freno: puntos de luz, cada uno en su copa
+        for r in range(3):
+            for i in range(8):
+                x=-.28+i*.262+(.131 if r%2 else 0); z=.42-r*.235; M=Tr((x,.16+D(x),z))@AT
+                torno([(.030,0),(.075,.02),(.108,.075),(.118,.12)],'copa',esp(kf),M,6).modifiers.new('s','SOLIDIFY').thickness=.010; torno([(0,.0),(.050,.0),(.050,.03),(.034,.065),(0,.078)],'led',foco(kf),M,32)
+        marco([Vector((x,.03+D(x),z)) for x,z in redondo([(-.56,.64),(1.92,.64),(1.92,-.24),(-.56,-.24)],4)+[redondo([(-.56,.64),(1.92,.64),(1.92,-.24),(-.56,-.24)],4)[0]]],.018,CRO)
+        # giro: gajos en fila
+        for i in range(9): x=-.44+i*.262; M=Tr((x,.05+D(x),-.455))@Ry(14); caja3(M@Tr((0,.09,0)),.225,.05,.30,'celda',esp(kg_),.015); caja3(M,.150,.10,.225,'gajo',foco(kg_),.03)
+        # marcha atrás: vidrio claro con su lamparita
+        MR=Tr((-1.30,.14,-.14)); per=redondo([(-.66,-.38),(.56,-.38),(.56,.48),(-.42,.37)],4); malla([[MR@Vector((x*e_,y_,z*e_)) for x,z in per] for e_,y_ in ((.22,.24),(.62,.20),(.88,.09),(1,-.06))],'espejo',esp(kr),.015); marco([MR@Vector((x,-.07,z)) for x,z in per+[per[0]]],.026,brillo(kr)); lampara(MR@Tr((0,.12,0))@AT,kr,.26,.105)
+        for i in range(7): caja3(MR@Tr((-.44+i*.15,-.10,.02)),.018,.02,.62-abs(i-3)*.03,'estria',rayos('est%d'%i,(.6,.78,.98),.5,.03,1.6,.9),.004)
+        for g_ in (140,75,-95): oreja(B_,D,g_)
+        ficha(Tr((.2,.95,-.1))@Rx(-90)); cenv,cam=(0,.1,.03),(-68,13)
+        info=[(1,kf,Vector((.7,0,1.0))),(2,kg_,Vector((.6,0,-.8))),(3,kp_,Vector((-1.8,0,.4))),(4,kr,Vector((-1.3,0,.4)))]
     elif que=='luzpatente':
-        CH=mat('chapa',(.62,.65,.68),1,.42); prisma([(-.62,-1.02),(-.62,.14)][:0]+[(-1.72,-1.10),(1.72,-1.10),(1.72,.02),(-1.72,.02)],-.04,.04,'patente',CH,Tr((0,.10,-.12))@Q,.02,3); marco([Vector((x,.045,z)) for x,z in ((-1.64,-1.14),(1.64,-1.14),(1.64,-.18),(-1.64,-.18),(-1.64,-1.14))],.020,OSC)
-        for i,x in enumerate((-1.22,-.80,.0-.02,.40,.82,1.24)):      # los lugares de las letras, sin letras
-            if i==2: x=-.38
-            caja3(Tr((x,.05,-.66)),.28,.03,.60,'signo',mat('sig',(.09,.10,.12),0,.5),.05)
-        for x in (-1.45,1.45): torno([(0,0),(.055,0),(.055,.05),(0,.05)],'t',ACE,Tr((x,.05,-.25))@AT,24,.01)
-        caja3(Tr((0,.42,.72)),3.9,.10,1.15,'paragolpe',GL(.7,.035),.05); caja3(Tr((0,.16,.60)),1.30,.62,.36,'cuerpo',CA,.10); caja3(Tr((0,.16,.80)),1.38,.68,.07,'tapa',NEG,.03); marco([Vector((x,y,.42)) for x,y in ((-.60,-.12),(.60,-.12),(.60,.44),(-.60,.44),(-.60,-.12))],.026,brillo(k))
-        caja3(Tr((0,.16,.74)),1.10,.46,.05,'espejo',esp(k),.02); MS=Tr((-.36,.16,.60))@Ry(90); torno([(0,-.04),(.10,-.04),(.10,.06),(0,.06)],'casq',INOX,MS,40,.01); torno([(.10,.06),(.115,.12),(.115,.60),(.10,.66),(0,.66)],'amp',foco(k),MS,48); torno([(0,.66),(.10,.66),(.10,.76),(0,.76)],'casq',INOX,MS,40,.01)
-        ch=rayos('haz',(.45,.65,.9) if k in(0,3) else CE[k],.02 if k in(0,3) else .26,.004 if k in(0,3) else .10,1.1,1.0,.0); malla([[Vector((sx*a,.14+sy*b,z)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))] for sx,sy,z in ((.56,.20,.40),(1.05,.26,-.45),(1.55,.32,-1.25))],'haz',ch,0,True,False)
-        if k not in(0,3): prisma([(-1.60,-1.10),(1.60,-1.10),(1.60,-.20),(-1.60,-.20)],-.004,.004,'reflejo',rayos('rfl',CE[k],.10,.16,1.0,1.2,.0),Tr((0,.03,0))@Q,0)
-        else: prisma([(-1.60,-1.10),(1.60,-1.10),(1.60,-.20),(-1.60,-.20)],-.004,.004,'reflejo',rayos('rfl',(.4,.6,.8),.01,.001,1.0,.3,.0),Tr((0,.03,0))@Q,0)
-        cable([(.62,.40,.72),(.95,.62,.86),(1.45,.66,1.05),(1.9,.66,1.10)],.04); cenv,cam=(0,0,-.18),(-64,12)
+        CH=mat('chapa',(.66,.69,.72),1,.40); PZ=-.60; W_,H_=1.66,.54; rec=lambda w_,h_,r_: [(sx*(w_-r_)+r_*math.cos(a),sz*(h_-r_)+r_*math.sin(a)) for sx,sz,a0 in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)) for a in [math.radians(a0+q*15) for q in range(7)]]
+        # el hueco del portón, donde va la patente
+        malla([[Vector((x,y_,z+oz)) for x,z in rec(w_,h_,r_)] for w_,h_,r_,y_,oz in ((2.62,1.48,.34,-.34,-.10),(2.44,1.32,.30,-.28,-.10),(2.18,1.12,.22,.22,-.12),(2.02,.98,.16,.34,-.14))],'hueco',GL(.70,.035),.03); b1=[Vector((x,-.34,z-.10)) for x,z in rec(2.62,1.48,.34)]; marco(b1+[b1[0]],.035,NEG)
+        prisma(f(rec(2.00,.96,.16)),.35,.39,'fondo',BIS,Tr((0,0,-.14))@Q,.01)
+        # la patente: chapa con borde en relieve, banda de arriba y el nombre de la app en lugar de un número
+        prisma(f(rec(W_,H_,.09)),.18,.215,'patente',CH,Tr((0,0,PZ))@Q,.01,3); b2=[Vector((x,.170,z+PZ)) for x,z in rec(W_-.05,H_-.05,.07)]; marco(b2+[b2[0]],.017,mat('bor',(.16,.18,.21),0,.4)); prisma(f([(-W_+.07,H_-.24),(W_-.07,H_-.24),(W_-.07,H_-.07),(-W_+.07,H_-.07)]),.160,.182,'banda',mat('banda',(.13,.16,.21),0,.35,coat=.4),Tr((0,0,PZ))@Q,.012,3)
+        c_=bpy.data.curves.new('letras','FONT'); c_.body='McKAY'; c_.font=bpy.data.fonts.load(LETRA); c_.size=.78; c_.align_x='CENTER'; c_.align_y='CENTER'; c_.extrude=.020; c_.bevel_depth=.006; c_.space_character=1.16; o=bpy.data.objects.new('letras',c_); col.objects.link(o); c_.materials.append(mat('tinta',(.035,.04,.05),0,.45,coat=.3)); o.matrix_world=Tr((0,.165,PZ-.105))@Rx(90)
+        for s in (-1,1): tornillo(Tr((s*1.30,.158,PZ+H_-.155))@AT,.045)
+        # la moldura de arriba y las dos lucecitas, una a cada lado
+        mo=[(-.42,.42),(-.36,.36),(.22,.36),(.30,.44),(.30,.80),(.16,.92),(-.26,.92),(-.42,.74)]; prisma([(y_,z) for y_,z in mo],-2.02,2.02,'moldura',GL(.66,.03),Matrix(),.03,3); prisma([(-.46,.60),(-.415,.60),(-.415,.70),(-.46,.70)],-2.02,2.02,'filete',CRO,Matrix(),.012,3)
+        for s in (-1,1):
+            M=Tr((s*.90,-.06,.40))@Matrix.Scale(1.18,4); r1=rec(.40,.17,.05); an=lambda r_,z_: [M@Vector((x,y_,z_)) for x,y_ in r_]
+            malla([an(rec(.46,.23,.07),-.045),an(rec(.46,.23,.07),.03),an(r1,.03),an(r1,-.045),an(rec(.46,.23,.07),-.045)],'marquito',NEG,0); b3=an(r1,-.050); marco(b3+[b3[0]],.018,brillo(k)); malla([an(rec(.40*e_,.17*e_,.05*e_),z_) for e_,z_ in ((1,-.03),(.92,-.075),(.70,-.10),(.30,-.11),(.02,-.112))],'vidrio',rayos('vp%d'%s,(.60,.78,.98),.42,.03,1.6,.9,.2) if k==3 else rayos('vp%d'%s,CE[k],.65,.30,1.3,1.5,.1),0)
+            malla([an(rec(.38*e_,.16*e_,.04*e_),z_) for e_,z_ in ((1,.03),(.96,.16),(.80,.25),(.40,.28),(.02,.285))],'espejo',esp(k),.012)
+            L_=M@Tr((.30,0,.09))@Ry(-90); torno([(0,-.20),(.105,-.20),(.105,-.08),(.082,-.05),(.082,.02),(0,.02)],'casq',INOX,L_,40,.01); torno([(.062,.02),(.075,.08),(.075,.36),(.050,.42),(0,.435)],'amp',foco(k),L_,48)
+            cable([M@Vector(v) for v in ((s*0+.50,0,.10),(.62,.10,.22),(.70,.34,.36),(.55,.62,.50))],.030)
+            ch=rayos('haz%d'%s,CE[k],.13,.05,1.1,1.0,.0); o=malla([[Vector((s*.90+sx*a,oy+sy*b,z)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))] for sx,sy,oy,z in ((.40,.15,-.06,.28),(.60,.17,-.02,-.25),(.86,.15,.05,-1.08))],'haz',ch,0,True,False); o.hide_render=k==3
+        tubo([(-.22,.62,.90),(0,.66,.95),(1.62,.62,.90)][:0]+[(-.37,.56,.90),(.2,.60,.93),(1.47,.56,.90),(1.95,.62,1.02),(2.35,.66,1.20)],.040,'mazo',NEG)
+        # lo que se ve en la chapa: dos manchas de luz, más fuertes arriba
+        m=bpy.data.materials.new('mancha'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); ou=nt.nodes.new('ShaderNodeOutputMaterial'); mx=nt.nodes.new('ShaderNodeMixShader'); tr_=nt.nodes.new('ShaderNodeBsdfTransparent'); em=nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value=(*(CE[k] if k!=3 else (.5,.6,.7)),1); em.inputs[1].default_value=1.5 if k!=3 else 0
+        tc=nt.nodes.new('ShaderNodeTexCoord'); suma=None
+        for s in (-1,1):
+            mp=nt.nodes.new('ShaderNodeMapping'); mp.vector_type='POINT'; mp.inputs['Location'].default_value=(-s*.90/1.05,0,-(PZ+H_*.95)/1.0); mp.inputs['Scale'].default_value=(1/1.05,0,1/1.0); gr=nt.nodes.new('ShaderNodeTexGradient'); gr.gradient_type='SPHERICAL'; nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],gr.inputs[0])
+            if suma is None: suma=gr.outputs[1]
+            else: ad=nt.nodes.new('ShaderNodeMath'); ad.operation='ADD'; nt.links.new(suma,ad.inputs[0]); nt.links.new(gr.outputs[1],ad.inputs[1]); suma=ad.outputs[0]
+        mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.95 if k!=3 else 0; nt.links.new(suma,mu.inputs[0]); nt.links.new(mu.outputs[0],mx.inputs[0]); nt.links.new(tr_.outputs[0],mx.inputs[1]); nt.links.new(em.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],ou.inputs[0])
+        prisma(f(rec(W_-.07,H_-.07,.06)),.1755,.1775,'mancha',m,Tr((0,0,PZ))@Q,0)
+        cenv,cam=(0,0,-.12),(-74,-7); info=[(1,k,Vector((-.92,0,.5)))]
     else:                           # antiniebla
-        M=Tr((0,.35,0))@AT; cuenco(M,k,1.02,.74,.17,.55); torno([(1.03,.74),(1.10,.74),(1.10,-.02),(.80,-.30),(.30,-.42),(0,-.42)],'casco',CA,M,130); torno([(0,.98),(.55,.94),(.90,.84),(1.05,.74),(1.05,.70),(.90,.80),(.55,.90),(0,.94)],'vidrio',VL,M,130); torno([(1.02,.66),(1.15,.66),(1.15,.84),(1.02,.84)],'cerco',NEG,M,130,.02,True)
-        for i in range(9): x=-.80+i*.20; h=math.sqrt(max(.01,.92**2-x*x)); caja3(M@Tr((x,0,.90-.16*(x*x))),.030,2*h*.92,.030,'estria',ALM,.008)
-        for s in (-1,1): caja3(Tr((s*1.22,.52,0)),.12,.42,.62,'sop',ALM,.03); torno([(0,0),(.09,0),(.09,.08),(0,.08)],'t',ACE,Tr((s*1.29,.52,0))@Ry(90*s),6,.01)
-        caja3(Tr((0,.62,-1.30)),2.60,.40,.10,'pie',ALM,.03)
-        for s in (-1,1): caja3(Tr((s*1.22,.62,-.80)),.12,.34,1.0,'pata',ALM,.03)
-        torno([(0,0),(.30,0),(.30,.22),(.20,.34),(0,.34)],'cul',NEG,Tr((0,.77,0))@Rx(-90),60,.03); cable([(0,1.10,0),(.05,1.35,-.05),(.45,1.5,-.35),(1.0,1.5,-.75)],.05); cenv,cam=(0,0,-.12),(-64,12)
+        M=Tr((0,.35,0))@AT; N_=16; R_=1.02
+        # espejo facetado, en escalones
+        an=[]
+        for i,(r,z) in enumerate(((.20,.0),(.44,.06),(.46,.10),(.70,.22),(.72,.27),(.90,.44),(.92,.49),(1.02,.68))): an.append([M@Vector(((r*(1-.022*(w_%6==0)))*math.cos(2*math.pi*w_/96),(r*(1-.022*(w_%6==0)))*math.sin(2*math.pi*w_/96),z)) for w_ in range(96)])
+        malla(an,'espejo',esp(k),.016,True,True,18); aro(M,R_,brillo(k),.024,.70)
+        torno([(0,-.10),(.21,-.10),(.21,.02),(.16,.05),(0,.05)],'base',INOX,M,64,.012); torno([(.085,.05),(.105,.10),(.105,.44),(.075,.50),(0,.52)],'amp',foco(k),M,56)
+        for a in range(3): t=2*math.pi*a/3+.5; tubo([tuple(M@Vector((r*math.cos(t),r*math.sin(t),z))) for r,z in ((.17,.03),(.18,.40),(.15,.60))],.013,'pat',INOX)
+        torno([(0,.66),(.17,.62),(.19,.54),(.17,.54),(0,.60)],'capuchon',CRO,M,64,.006)
+        torno([(1.03,.74),(1.12,.72),(1.13,.20),(1.02,-.05),(.70,-.30),(.34,-.38),(0,-.38)],'casco',CA,M,130); torno([(0,.99),(.40,.97),(.74,.90),(.98,.79),(1.05,.72)],'vidrio',VL,M,130).modifiers.new('s','SOLIDIFY').thickness=.03
+        for r in (.30,.52,.74,.93): z=.985-.24*(r/1.05)**2.4; torno([(r-.012,z-.01),(r+.012,z-.01),(r+.012,z+.014),(r-.012,z+.014)],'anillo',rayos('an%d'%int(r*100),(.60,.78,.98),.55,.03,1.7,.9),M,130,0,True)
+        torno([(1.04,.60),(1.22,.60),(1.26,.70),(1.22,.84),(1.10,.86),(1.04,.78)],'cerco',NEG,M,130,.02,True); torno([(1.225,.735),(1.265,.72),(1.265,.70),(1.225,.70)],'filete',CRO,M,130,0,True)
+        for a in range(3): t=math.radians(90+120*a); m_=M@Tr((1.36*math.cos(t),1.36*math.sin(t),.60)); caja3(m_@Rz(math.degrees(t)),.34,.30,.10,'oreja',ALM,.05); tornillo(m_@Tr((.05*math.cos(t),.05*math.sin(t),.05)),.07)
+        for i in range(8): torno([(0,-.43-i*.062),(.50-(i>5)*.06,-.43-i*.062),(.50-(i>5)*.06,-.405-i*.062),(0,-.405-i*.062)],'aleta',ALM,M,80)
+        cilx(.05,0,.62,'regulador',ACE,0,0,Tr((.62,.98,-.62))@Rz(90)); torno([(0,0),(.12,0),(.12,.10),(0,.10)],'perilla',NEG,Tr((.62,1.60,-.62))@Rx(-90),12,.02)
+        ficha(Tr((0,1.30,0))@Rx(-90),0,None,.34,((0,0,.14),(0,-.10,.34),(.30,-.32,.46),(.85,-.62,.40))); cenv,cam=(0,.15,-.02),(-60,14)
 exec(_p2[_p2.index("S_=src[A:B]"):])

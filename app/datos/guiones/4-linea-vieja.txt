@@ -1,5 +1,5 @@
-﻿# nombre: Todo lo que sabe la computadora del motor (unos 5 minutos)
-# detalle: Para los autos que hablan por la línea vieja, como el Palio. Empieza la charla con el motor solo, porque así algunos contestan más, y le pregunta por todos los datos de fábrica y de taller. Avisa si en alguno aparecen los km del tablero.
+﻿# nombre: Todo lo que sabe la computadora del motor (unos 2 minutos)
+# detalle: Para los autos más viejos, que hablan por otra línea, como el Palio. Le habla al motor solo, porque así algunos contestan más, y le pregunta por todos los datos de fábrica y de taller. Avisa si aparecen los km del tablero.
 # para: vieja
 a 8110F1 sola
 ? 1A80 1A90 1800FF00

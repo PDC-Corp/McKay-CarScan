@@ -713,6 +713,8 @@ try {
     Test-Que ([McKayCarScan.Muestrario]::Codigos('correa', '').Count -gt 0 -and $ui.txtPiezaTitulo.Text -eq 'Turbo' -and $ui.wpPiezaPartes.Children.Count -eq 4 -and ([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'turbo:r' -and $ui.txtPiezaCod.Text -like '*P0299*') "Al tocar el turbo se ve grande: $($ui.txtPiezaCodTit.Text) $($ui.txtPiezaCod.Text -replace "`n", ' / ')"
     $ui.txtMuestraBuscar.Text = ''; Wait-Ui 200; Test-Que ($script:MuestraGrupo -eq 'Entrada de aire' -or $script:PiezaGrande) "Al borrar lo escrito vuelve a los grupos: $($script:MuestraGrupo)"
     Show-PiezaGrande 'turbo'; Wait-Ui 100; Test-Que (@($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida }).Count -eq 1 -and @($ui.icMuestra.ItemsSource | Where-Object { $_.Elegida })[0].Id -eq 'turbo') 'En la lista queda marcada la que se está viendo'
+    $marca = { @(foreach ($i in 0..($ui.icMuestra.Items.Count - 1)) { $b = [System.Windows.Media.VisualTreeHelper]::GetChild($ui.icMuestra.ItemContainerGenerator.ContainerFromIndex($i), 0); if ($b.Template.FindName('t_bd', $b).BorderBrush.Color.A -gt 0) { $b.DataContext.Id } }) -join ',' }
+    Show-PiezaGrande 'optica'; Wait-Ui 200; $m1 = & $marca; Show-PiezaGrande 'farotrasero'; Wait-Ui 200; $m2 = & $marca; Test-Que ($m1 -eq 'optica' -and $m2 -eq 'farotrasero') "Y el marco pasa de una a otra: $m1, $m2"; Save-Captura '26g-pieza-faro-trasero'; Show-PiezaGrande 'turbo'; Wait-Ui 100
     Save-Captura '26d-pieza-turbo'
     $ui.wpPiezaPartes.Children[1].IsChecked = $true; $ui.tabPiezaA.IsChecked = $true; Test-Que (([McKayCarScan.Dibujos]::Prendidas -join ' ') -eq 'valvula:a') 'Se prende la parte y el color que uno elige'
     $ui.wpPiezaPartes.Children[3].IsChecked = $true; $ui.tabPiezaV.IsChecked = $true; Test-Que ([McKayCarScan.Dibujos]::Prendidas.Count -eq 3) 'Y todas juntas'
@@ -805,10 +807,15 @@ try {
     Show-Pagina 'navAjustes'
     Test-Que ($ui.txtAutorrevision.Text -like '*está todo bien*' -and $ui.bxAuto.Visibility -eq 'Collapsed') "$($ui.txtAutorrevision.Text)"
     Save-Captura '11-ajustes'
-    Test-Que ($ui.spLicencias.Visibility -eq 'Collapsed' -and -not $ui.btnPagina.IsEnabled -and -not $ui.btnPrivacidad.IsEnabled -and $ui.txtCreditos.Text -like '*2026 PDC. Gratuito y hecho para ayudar*') 'Los créditos son una sola caja, y las licencias están atrás de un botón'
+    Test-Que ($ui.bxLicencias.Visibility -eq 'Collapsed' -and -not $ui.btnPagina.IsEnabled -and -not $ui.btnPrivacidad.IsEnabled -and $ui.txtCreditos.Text -like '*2026 PDC. Gratuito y hecho para ayudar*') 'Los créditos son una sola caja, y las licencias están atrás de un botón'
     $ui.cdCreditos.BringIntoView(); Save-Captura '11c-creditos'
-    Invoke-Clic $ui.btnLicencias; Wait-Ui 200; Test-Que ($ui.spLicencias.Visibility -eq 'Visible') 'Y se abren'
-    Test-Que (@($ui.icCreditos.ItemsSource).Count -ge 5 -and @($ui.icCreditos.ItemsSource | ForEach-Object { $_.Filas } | Where-Object { -not $_.Nombre -or -not $_.Que }).Count -eq 0) "Créditos por tema: $(@($ui.icCreditos.ItemsSource | ForEach-Object { "$($_.Titulo) ($(@($_.Filas).Count))" }) -join ', ')"
+    Invoke-Clic $ui.btnLicencias; Wait-Ui 300; Save-Captura '11d-licencias'
+    Test-Que ($ui.bxLicencias.Visibility -eq 'Visible' -and $ui.txtLicenciasSub.Text -like "Versión $Version · * PDC · Licencia GPL-3.0*" -and @($ui.spLicenciasTexto.Children).Count -gt 10 -and $ui.imgLicencias.Source) "Y se abren en una ventana: $($ui.txtLicenciasSub.Text)"
+    $fi = @($ui.icCreditos.ItemsSource | ForEach-Object { $_.Filas }); $ci = [bool]@([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.Aparte }).Count
+    Test-Que ($fi.Count -ge 13 -and -not @($fi | Where-Object { -not $_.Nombre -or -not $_.Que -or -not $_.Licencia }).Count -and [bool]@($fi | Where-Object { $_.Nombre -eq 'Carimagery' }).Count -eq $ci -and [bool]@($fi | Where-Object { $_.Nombre -eq 'Dibujos de autos' }).Count -ne $ci) "Solo lo que hay adentro de esta copia: $(@($fi | ForEach-Object { $_.Nombre }) -join ', ')"
+    Test-Que (-not @($fi | Where-Object { $_.Nombre -in 'ARCA', 'dtc-database', 'obd2-reader', 'ELM327-emulator', 'python-OBD y pyobd' }).Count) 'No nombra lo que no está adentro ni lleva licencia'
+    $ui.svLicencias.ScrollToEnd(); Wait-Ui 200; Save-Captura '11e-licencias-abajo'; Test-Que ($ui.svLicencias.VerticalOffset -gt 0 -and $ui.btnLicenciasCerrar.IsVisible) 'El texto se corre y «Cerrar» queda siempre a la vista'
+    Invoke-Clic $ui.btnLicenciasCerrar; Wait-Ui 100; Test-Que ($ui.bxLicencias.Visibility -eq 'Collapsed') 'Y se cierra'
     Test-Que ((Get-Texto 'LICENSE') -and (Get-Texto 'ATRIBUCIONES.txt')) 'Encuentra la licencia y los créditos completos'
     $ui.pgAjustes.ScrollToVerticalOffset(520); Save-Captura '11b-ajustes-creditos'
     Test-Que ($ui.spRegTexto.Visibility -eq 'Collapsed') 'Lo técnico está escondido'

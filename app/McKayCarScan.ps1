@@ -2461,7 +2461,8 @@ function Update-Muestra {
     $script:LlenandoPieza = $true
     try { foreach ($r in $ui.spGrupos.Children) { $r.IsChecked = -not $texto -and $r.Tag -eq $script:MuestraGrupo } } finally { $script:LlenandoPieza = $false }
     if (-not $texto) { $l = @($l | Where-Object { $_.Grupo -eq $script:MuestraGrupo }) }
-    $ui.icMuestra.ItemsSource = @(foreach ($x in $l) { $k = New-Object McKayCarScan.CartaPieza; $k.Id = $x.Id; $k.Titulo = $x.Titulo; $k.Color = 'g'; $k.Pie = $(if ($x.Partes.Count -gt 1) { "$($x.Partes.Count) partes" } else { '1 parte' }); $k })
+    # Con el tipo puesto: si no, PowerShell las envuelve y la pantalla no se entera cuando cambia la elegida
+    $ui.icMuestra.ItemsSource = [McKayCarScan.CartaPieza[]]@(foreach ($x in $l) { $k = New-Object McKayCarScan.CartaPieza; $k.Id = $x.Id; $k.Titulo = $x.Titulo; $k.Color = 'g'; $k.Pie = $(if ($x.Partes.Count -gt 1) { "$($x.Partes.Count) partes" } else { '1 parte' }); $k })
     $ui.svMuestra.ScrollToTop()
     $ui.txtMuestraSub.Text = if (-not $l.Count) { 'No hay ninguna pieza con ese nombre.' } elseif ($texto) { "$($l.Count) de $($todas.Count)." } else { "Las $($todas.Count) que tiene la app, para mirarlas sin un auto." }
     $ui.txtMuestraFalta.Text = if ($texto -or $script:MuestraGrupo -ne 'Motores') { '' } else { 'Todavía sin imagen: motores de 2 y de 8 cilindros, bóxer, y diésel de 3 y de 6 en línea. Ningún auto de la lista de la app los usa.' }
@@ -2877,18 +2878,28 @@ $ui.btnRecuperar.Add_Click({
     if (Show-Dialogo $d) { Show-Recuperar $d.FileName }
 })
 $ui.btnRecuperarSi.Add_Click({ Start-Recuperar }); $ui.btnRecuperarNo.Add_Click({ $script:Recuperar = ''; Set-Ver $ui.wpRecuperar $false; Show-RespaldoFin '' })
-# Los créditos van por tema, cada uno con su licencia y su página
+# Las licencias: la de la app en pocas palabras y abajo lo de otros, solo lo que está adentro de esta copia
+$ConCarimagery = @([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.Aparte }).Count -gt 0
 $grupos = [ordered]@{}
 foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\creditos.tsv'), [Text.Encoding]::UTF8)) {
-    $p = $l.Split("`t"); if ($l.StartsWith('#') -or $p.Count -lt 5) { continue }
+    $p = $l.Split("`t"); if ($l.StartsWith('#') -or $p.Count -lt 6 -or $p[5] -eq $(if ($ConCarimagery) { 'propias' } else { 'carimagery' })) { continue }
     if (-not $grupos.Contains($p[0])) { $grupos[$p[0]] = New-Object System.Collections.ArrayList }
-    [void]$grupos[$p[0]].Add([pscustomobject]@{ Nombre = $p[1]; Que = $p[2]; Licencia = $p[3]; Enlace = $p[4]; VerLicencia = $(if ($p[3]) { 'Visible' } else { 'Collapsed' }); VerEnlace = $(if ($p[4]) { 'Visible' } else { 'Collapsed' }) })
+    [void]$grupos[$p[0]].Add([pscustomobject]@{ Nombre = $p[1]; Que = $p[2]; Licencia = $p[3]; Enlace = $p[4]; VerEnlace = $(if ($p[4]) { 'Visible' } else { 'Collapsed' }) })
 }
 $ui.icCreditos.ItemsSource = @(foreach ($g in $grupos.Keys) { [pscustomobject]@{ Titulo = $g; Filas = $grupos[$g].ToArray() } })
+$ui.txtLicenciasSub.Text = "Versión $Version · © 2026 PDC · Licencia GPL-3.0 · Gratuito y hecho para ayudar"; $ui.imgLicencias.Source = Get-Logo 'blanco'
+foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\licencia-corta.txt'), [Text.Encoding]::UTF8)) {
+    if (-not $l -or $l.StartsWith('#')) { continue }; $b = New-Object System.Windows.Controls.TextBlock; $b.TextWrapping = 'Wrap'
+    if ($l.StartsWith('=')) { $b.Text = $l.Substring(1); $b.FontWeight = 'SemiBold'; $b.FontSize = 17; $b.Margin = '0,20,0,2' } else { $b.Text = $l; $b.Foreground = New-Pincel $Pal.INK2; $b.FontSize = 15; $b.LineHeight = 23; $b.Margin = if ($l -match '^[a-z]\. ') { '14,4,0,0' } else { '0,4,0,0' } }
+    [void]$ui.spLicenciasTexto.Children.Add($b)
+}
 # En el .zip los dos textos están al lado de la app; en el código, una carpeta más arriba
 function Get-Texto([string]$Nombre) { foreach ($d in $AppDir, (Split-Path $AppDir -Parent)) { $f = Join-Path $d $Nombre; if (Test-Path $f) { return $f } } }
 function Open-Texto([string]$Nombre) { $f = Get-Texto $Nombre; if ($f -and -not $Prueba) { Start-Process notepad.exe "`"$f`"" } }
-$ui.btnLicencias.Add_Click({ $si = $ui.spLicencias.Visibility -ne 'Visible'; $ui.spLicencias.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnLicencias.Content = if ($si) { 'Ocultar licencias' } else { 'Ver licencias' } })
+function Hide-Licencias { Set-Ver $ui.bxLicencias $false }
+$ui.btnLicencias.Add_Click({ $ui.svLicencias.ScrollToHome(); Set-Ver $ui.bxLicencias $true; [void]$ui.btnLicenciasCerrar.Focus() })
+$ui.btnLicenciasCerrar.Add_Click({ Hide-Licencias })
+$ui.bxLicencias.Add_MouseLeftButtonDown({ param($s, $e) if ([object]::ReferenceEquals($e.OriginalSource, $ui.bxLicencias)) { Hide-Licencias } })
 $ui.btnLicencia.Add_Click({ Open-Texto 'LICENSE' })
 $ui.btnAtribuciones.Add_Click({ Open-Texto 'ATRIBUCIONES.txt' })
 
@@ -3028,7 +3039,7 @@ $ui.bdSaltear.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true; $ui.ga
 # Escape: cierra lo que esté abierto encima; si no hay nada, corta la búsqueda o la lectura
 $Win.Add_PreviewKeyDown({ param($s, $e)
     if ($e.Key -ne 'Escape' -or $ui.gaFondo.Entrando) { return }
-    if ($ui.bxFicha.Visibility -eq 'Visible') { $ui.bxFicha.Visibility = 'Collapsed' } elseif ($ui.bxElegirAuto.Visibility -eq 'Visible') { Hide-ElegirAuto } elseif ($ui.bxAdaptador.Visibility -eq 'Visible' -or $ui.bxAyuda.Visibility -eq 'Visible') { Show-Cuadro '' } elseif (-not (Stop-Lectura)) { return }
+    if ($ui.bxFicha.Visibility -eq 'Visible') { $ui.bxFicha.Visibility = 'Collapsed' } elseif ($ui.bxLicencias.Visibility -eq 'Visible') { Hide-Licencias } elseif ($ui.bxElegirAuto.Visibility -eq 'Visible') { Hide-ElegirAuto } elseif ($ui.bxAdaptador.Visibility -eq 'Visible' -or $ui.bxAyuda.Visibility -eq 'Visible') { Show-Cuadro '' } elseif (-not (Stop-Lectura)) { return }
     $e.Handled = $true
 })
 $Win.Add_PreviewKeyDown({ param($s, $e) if ($ui.gaFondo.Entrando) { $e.Handled = $true; $ui.gaFondo.Saltear() } })

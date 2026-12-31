@@ -2167,39 +2167,6 @@
                 <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" IsEnabled="False" Margin="0,0,8,8" ToolTip="Todavía no está" ToolTipService.ShowOnDisabled="True"/>
                 <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias" Margin="0,0,0,8"/>
               </WrapPanel>
-              <StackPanel x:Name="spLicencias" Visibility="Collapsed" Margin="0,10,0,0">
-                <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" Text="McKay CarScan es software libre, con licencia GPL-3.0. No está afiliada a Microsoft ni a ninguna marca de autos. Abajo están los datos, las imágenes y los programas de otros que usa, cada uno con su licencia."/>
-                <WrapPanel Margin="0,13,0,0">
-                  <Button x:Name="btnLicencia" Style="{StaticResource Btn}" Content="Leer la licencia" Margin="0,0,8,8"/>
-                  <Button x:Name="btnAtribuciones" Style="{StaticResource Btn}" Content="Créditos completos, uno por uno" Margin="0,0,0,8"/>
-                </WrapPanel>
-          <ItemsControl x:Name="icCreditos" Focusable="False">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,16,0,0">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource H2}"/>
-                    <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <Grid Margin="0,11,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,20,0">
-                              <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                              <TextBlock Text="{Binding Que}" Foreground="{{MUTE}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding Licencia}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="{Binding VerLicencia}"/>
-                            <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"/>
-                          </Grid>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-              </StackPanel>
             </StackPanel>
           </ContentControl>
         </StackPanel>
@@ -2364,6 +2331,58 @@
               </ItemsControl>
             </StackPanel>
           </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+    <!-- ============ LAS LICENCIAS ============ -->
+    <Grid x:Name="bxLicencias" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#CC000000" Visibility="Collapsed" Panel.ZIndex="9">
+      <Border Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="14" Padding="34,30,34,28" MaxWidth="860" MaxHeight="760" Margin="24,56,24,24" VerticalAlignment="Center">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" LastChildFill="True">
+            <Border DockPanel.Dock="Left" Width="64" Height="64" CornerRadius="14" Background="{{BG}}" BorderBrush="{{BORD}}" BorderThickness="1" Margin="0,0,20,0"><Image x:Name="imgLicencias" Margin="8" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="McKay CarScan" FontSize="25" FontWeight="SemiBold"/>
+              <TextBlock x:Name="txtLicenciasSub" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,22,0,0" LastChildFill="False">
+            <Button x:Name="btnLicenciasCerrar" DockPanel.Dock="Right" Style="{StaticResource BtnAcc}" Content="Cerrar" MinWidth="150" IsCancel="False"/>
+            <Button x:Name="btnLicencia" Style="{StaticResource BtnLink}" Content="La licencia completa" Margin="-6,0,14,0" VerticalAlignment="Center"/>
+            <Button x:Name="btnAtribuciones" Style="{StaticResource BtnLink}" Content="Los créditos, uno por uno" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Background="{{BG}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Margin="0,22,0,0">
+            <ScrollViewer x:Name="svLicencias" VerticalScrollBarVisibility="Auto" Padding="22,14,18,20">
+              <StackPanel>
+                <StackPanel x:Name="spLicenciasTexto"/>
+                <ItemsControl x:Name="icCreditos" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,16,0,0">
+                        <TextBlock Text="{Binding Titulo}" Foreground="{{MUTE}}" FontSize="14"/>
+                        <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,9,0,0" Margin="0,9,0,0">
+                                <Grid>
+                                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+                                  <StackPanel Margin="0,0,20,0">
+                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Que}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                                  </StackPanel>
+                                  <TextBlock Grid.Column="1" Text="{Binding Licencia}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                  <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"/>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
         </DockPanel>
       </Border>
     </Grid>

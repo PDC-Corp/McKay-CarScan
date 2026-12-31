@@ -27,7 +27,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 **Con el proyecto**
 1. Todo cambio va en una rama. A `main` y a publicar se pasa solo con una orden clara del dueño. Sin force-push. Las ramas las borra él.
 2. El repositorio es público: nada de chasis enteros, patentes, nombres ni números de serie. Las copias de los autos, la Memoria y las fotos de Carimagery (`app/datos/autos-ci/`) no se suben.
-3. Código de otros, solo con licencia compatible con GPL-3.0 y con su crédito en `ATRIBUCIONES.txt` y `app/datos/creditos.tsv`.
+3. Código de otros, solo con licencia compatible con GPL-3.0 y con su crédito en `ATRIBUCIONES.txt` y `app/datos/creditos.tsv`. Ahí va solo lo que está adentro de la app: lo que se usó para comparar o probar, no. La última columna dice si depende de las imágenes que tenga esa copia.
 4. Al dueño se le escribe corto, en rioplatense y sin palabras técnicas.
 
 ## Dónde está cada cosa

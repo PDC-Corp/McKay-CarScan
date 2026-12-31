@@ -1,3 +1,9 @@
+0.35.0
+- Piezas: el faro de adelante, el de atrás, la luz de la patente y la antiniebla están dibujados de nuevo, con el mismo detalle que los motores. La de la patente ahora son dos lucecitas, con la chapa abajo.
+- Ajustes: «Ver licencias» abre una ventana aparte, con la licencia en pocas palabras y abajo solo lo de otros que de verdad está adentro de la app.
+- «Aprender con Claude»: las siete listas de preguntas para cuando no hay internet, revisadas. La de los km empieza por los lugares donde ya se sabe que alguna marca los guarda, y los tiempos están corregidos con lo que tardaron los autos reales.
+- En la lista de piezas, el marco pasa a la que estás mirando: se quedaba en la anterior.
+
 0.34.0
 - Copia de seguridad: en Ajustes, «Guardar una copia de todo» arma un solo archivo con el Historial, la Memoria, los autos copiados y las lecturas, y comprueba que haya quedado bien. «Recuperar una copia» suma lo que falte, en esta computadora o en otra, sin borrar ni pisar nada.
 - La Memoria se ordena sola: lo que Claude le preguntó a un auto va con la lectura de ese día. Lo de un Palio había quedado en la carpeta de un Punto.
