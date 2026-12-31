@@ -995,6 +995,12 @@ namespace McKayCarScan
             rv.Vin = v; rv.VinDe = de; rv.Marca = Vin.Fabricante(v); rv.AnioModelo = Vin.Anio(v);
             rv.Lectura.Poner("chasis", "ok", "El motor no lo da, pero salió de " + de + ". Comparalo con la cédula.");
         }
+        // Lo mismo, cuando se lo oyó después de revisar o viene en una copia: antes quedaba escrito al final del detalle y nadie lo usaba. Verdadero: ahora se sabe
+        public static bool ChasisOido(Revision rv, EscuchaLeida e)
+        {
+            if (rv == null || e == null || rv.VinDudoso || rv.Vin.Length > 0) return false; string v = e.Chasis; if (v.Length != 17) return false;
+            PonerChasisHallado(rv, v, "lo que se pasan las computadoras"); Reconocer(rv); return true;
+        }
         string ChasisDeOtraForma()
         {
             string pedido = elm.EsCan ? "22F190" : elm.Protocolo == 4 || elm.Protocolo == 5 ? "1A90" : ""; if (pedido.Length == 0 || elm.Es29Bits) return "";

@@ -49,7 +49,7 @@ namespace McKayCarScan
             foreach (var a in Directory.GetDirectories(Carpeta)) foreach (var d in Directory.GetDirectories(a)) { var v = Leer(d); if (v != null) r.Add(v); }
             r.Sort(delegate(Vez a, Vez b) { int c = b.Fecha.CompareTo(a.Fecha); return c != 0 ? c : string.CompareOrdinal(b.Carpeta, a.Carpeta); }); return r;
         }
-        static readonly string[] Orden = { "auto", "marca", "modelo", "año", "motor", "usa", "fecha", "revisiones", "origen", "km del tablero", "km de las computadoras", "km", "motor al leer", "resultado", "fallas", "computadoras", "batería", "al final", "al final, anotado", "copia", "preguntas al auto", "versión" };
+        static readonly string[] Orden = { "auto", "marca", "modelo", "año", "motor", "usa", "fecha", "revisiones", "origen", "km del tablero", "km de las computadoras", "km", "motor al leer", "resultado", "fallas", "computadoras", "batería", "programa del motor", "al final", "al final, anotado", "copia", "preguntas al auto", "versión" };
         public static void Guardar(Vez v)
         {
             Directory.CreateDirectory(v.Carpeta); var l = new List<string>();
@@ -72,17 +72,45 @@ namespace McKayCarScan
             }
             return parecido;
         }
+        // Sin chasis ni patente: dos veces del mismo día, con el mismo programa en el motor y casi los mismos km, son del mismo auto. Es la regla del Historial (ver Juntar.cs)
+        public const double KmDelDia = 500;
+        static double KmDe(Vez v) { double n; return double.TryParse(v["km del tablero"].Replace(".", ""), NumberStyles.Integer, Inv, out n) ? n : double.NaN; }
+        internal static bool MismoDia(Vez a, Vez b)
+        {
+            string p = a["programa del motor"]; if (p.Length == 0 || p != b["programa del motor"] || a.Fecha.Date != b.Fecha.Date) return false; double x = KmDe(a), y = KmDe(b); return double.IsNaN(x) || double.IsNaN(y) || Math.Abs(x - y) <= KmDelDia;
+        }
+        static string PorPrograma(Vez v, string chasis, string huella, string hp)
+        {
+            var no = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var todas = Todas(); string q = v["programa del motor"]; if (q.Length == 0) return "";
+            foreach (var x in todas) if (x["programa del motor"] == q && x.Fecha.Date == v.Fecha.Date && x.Carpeta != v.Carpeta && !MismoDia(v, x)) no.Add(x.DeQuien);      // ahí hay una de ese día con otros km: es otro igual
+            foreach (var x in todas)
+            {
+                string d = x.DeQuien, n = Path.GetFileName(d); if (no.Contains(d) || n == SinReconocer || n == SinAuto || string.Equals(x.Carpeta, v.Carpeta, StringComparison.OrdinalIgnoreCase) || !MismoDia(v, x)) continue;
+                if (!Choca(Dato(d, "huella"), huella) && !Choca(Dato(d, "chasis"), chasis) && !Choca(Dato(d, "huella de la patente"), hp)) return d;
+            }
+            return "";
+        }
         static string PorNombre(string n, string chasis, string huella, string hp, string menos)
         {
             if (Directory.Exists(Carpeta)) foreach (var d in Directory.GetDirectories(Carpeta))
                 if (d != menos && string.Equals(Dato(d, "auto"), n, StringComparison.OrdinalIgnoreCase) && !Choca(Dato(d, "huella"), huella) && !Choca(Dato(d, "chasis"), chasis) && !Choca(Dato(d, "huella de la patente"), hp)) return d;
             string r = Path.Combine(Carpeta, n); for (int i = 2; Directory.Exists(r); i++) r = Path.Combine(Carpeta, n + " " + i); return r;
         }
+        // Al mudar una carpeta se mudan también las otras veces de ese auto: el que las tenía a mano las encuentra igual
+        static readonly Dictionary<string, string> mudanzas = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        internal static void Seguir(Vez v) { string r; for (int i = 0; i < 20 && !Directory.Exists(v.Carpeta) && mudanzas.TryGetValue(v.Carpeta, out r); i++) v.Carpeta = r; }
         static string Mudar(string de, string casa, string nombre)
         {
-            string b = Path.Combine(casa, nombre), r = b; for (int i = 2; Directory.Exists(r); i++) r = b + " (" + i + ")"; string antes = Path.GetDirectoryName(de); Directory.CreateDirectory(casa); Directory.Move(de, r);
+            string b = Path.Combine(casa, nombre), r = b; for (int i = 2; Directory.Exists(r); i++) r = b + " (" + i + ")"; string antes = Path.GetDirectoryName(de); Directory.CreateDirectory(casa); Directory.Move(de, r); mudanzas[de] = r;
             if (!HayVeces(antes)) try { File.Delete(Path.Combine(antes, "auto.txt")); Directory.Delete(antes); } catch (IOException) { } catch (UnauthorizedAccessException) { } return r;
         }
+        // Una vez que se quedó sin nada: sus archivos ya están con otra
+        internal static void Vaciar(Vez v)
+        {
+            foreach (var f in Directory.GetFiles(v.Carpeta, "*", SearchOption.AllDirectories)) if (Path.GetFileName(f) != "vez.txt") return; string casa = v.DeQuien; Directory.Delete(v.Carpeta, true); Vuelta++;
+            if (HayVeces(casa)) return; foreach (var f in Directory.GetFiles(casa)) if (Path.GetFileName(f) != "auto.txt") return; Directory.Delete(casa, true);
+        }
+        internal static bool SeSabeDeQuien(string carpeta) { return Dato(carpeta, "huella").Length > 0 || Dato(carpeta, "huella de la patente").Length > 0; }
         // Pone la vez en la carpeta de su auto. Si antes no se sabía cuál era, o se corrigió el modelo, la muda. sabe: el modelo está reconocido
         public static void Ubicar(Vez v, string titulo, bool sabe, string vin, string patente)
         {
@@ -91,8 +119,9 @@ namespace McKayCarScan
         }
         internal static void Ubicar(Vez v, string titulo, bool sabe, string chasis, string huella, string hp)
         {
-            string n = Limpio(titulo), casa = v.Carpeta.Length > 0 ? v.DeQuien : "", m = ElMismo(chasis, huella, hp, sabe), va; Directory.CreateDirectory(Carpeta);
-            if (m.Length > 0 && (n.Length == 0 || !sabe || string.Equals(Dato(m, "auto"), n, StringComparison.OrdinalIgnoreCase))) va = m;
+            string n = Limpio(titulo), casa = v.Carpeta.Length > 0 ? v.DeQuien : "", m = ElMismo(chasis, huella, hp, sabe), va; Directory.CreateDirectory(Carpeta); if (m.Length == 0) m = PorPrograma(v, chasis, huella, hp);
+            // Con el año se sabe más que sin él: «Fiat Palio» no le cambia el nombre a «Fiat Palio 2017»
+            if (m.Length > 0 && (n.Length == 0 || !sabe || string.Equals(Dato(m, "auto"), n, StringComparison.OrdinalIgnoreCase) || Dato(m, "auto").StartsWith(n + " ", StringComparison.OrdinalIgnoreCase))) va = m;
             else if (n.Length == 0) va = casa.Length > 0 ? casa : Path.Combine(Carpeta, SinReconocer);
             else if (m.Length > 0)
             {
@@ -125,6 +154,7 @@ namespace McKayCarScan
             if (rv.KmTablero.Length > 0) v["km del tablero"] = rv.KmTablero; var km = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado) km.Add(k.Nombre + " " + k.Km.ToString("0", Inv) + (k.Dudoso ? " (dudoso)" : "")); v["km de las computadoras"] = string.Join(", ", km.ToArray()); v["km"] = rv.Km.Titulo;
             v["motor al leer"] = rv.MotorAlLeer; v["resultado"] = rv.ResultadoTexto.Split(':')[0]; var fa = new List<string>(); foreach (var c in rv.Juntos()) fa.Add(c.Codigo); v["fallas"] = string.Join(", ", fa.ToArray());
             var co = new List<string>(); foreach (var m in rv.Modulos) co.Add(m.Nombre + " " + m.Estado); v["computadoras"] = string.Join(", ", co.ToArray()); v["batería"] = double.IsNaN(rv.TensionBateria) ? "" : rv.TensionBateria.ToString("0.0", Inv) + " V"; v["versión"] = Registrador.Version;
+            if (rv.Calibraciones.Count > 0 && rv.Calibraciones[0].Trim().Length > 0) v["programa del motor"] = rv.Calibraciones[0].Trim();
         }
         public static Vez Buscar(DateTime f, string titulo)
         {
@@ -226,22 +256,39 @@ namespace McKayCarScan
             foreach (var d in ds) { string rs = Path.Combine(d, "respuestas"); if (!Directory.Exists(rs)) continue; foreach (var f in Directory.GetFiles(rs, "*.txt")) { var f1 = f; var d1 = d; cuidar(delegate { DeAntes(f1, Path.Combine(Path.Combine(d1, "pedidos"), Path.GetFileName(f1))); }); } }
             Indice(); return Todas().Count - antes;
         }
+        // Hasta cuándo siguió enchufado: lo dice la lectura, arriba
+        internal static DateTime Hasta(Vez v)
+        {
+            DateTime f; string r = Path.Combine(v.Carpeta, "lectura.txt"); if (!File.Exists(r)) return DateTime.MinValue;
+            try { int n = 0; foreach (var l in File.ReadLines(r, Encoding.UTF8)) { if (l.StartsWith("# Guardado: ", StringComparison.Ordinal)) return DateTime.TryParseExact(l.Substring(12).Trim(), "yyyy-MM-dd HH:mm:ss", Inv, DateTimeStyles.None, out f) ? f : DateTime.MinValue; if (++n > 12) break; } }
+            catch (IOException) { } catch (UnauthorizedAccessException) { } return DateTime.MinValue;
+        }
+        // La vez que estaba enchufada a esa hora. Las preguntas se guardaban con el nombre que la app creía en ese momento, y así las de un Palio quedaron en la carpeta de un Punto
+        internal static Vez LaQueEstaba(DateTime f, Vez menos)
+        {
+            Vez r = null; foreach (var v in Todas()) if ((menos == null || v.Carpeta != menos.Carpeta) && (r == null || v.Fecha > r.Fecha) && Minuto(v.Fecha).CompareTo(Minuto(f)) <= 0 && Hasta(v) >= f) r = v; return r;
+        }
         static void DeAntes(string respuesta, string pedido)
         {
             string t = File.ReadAllText(respuesta, Encoding.UTF8); if (t.IndexOf("# AUTO VIRTUAL", StringComparison.Ordinal) >= 0 && !IncluirVirtuales) return; Match a = Regex.Match(t, "(?m)^# auto \\| (.+?)\\r?$"), e = Regex.Match(t, "(?m)^# empezó \\| (.+?)\\r?$"); DateTime f;
             if (!a.Success || !e.Success || !DateTime.TryParseExact(e.Groups[1].Value.Trim(), "yyyy-MM-dd HH:mm:ss", Inv, DateTimeStyles.None, out f)) return; string auto = a.Groups[1].Value.Replace("(modelo sin reconocer)", "").Trim(); if (auto == "sin revisar") return;
             lock (Traba)
             {
-                Vez mejor = null; foreach (var v in Todas()) { double h = (f - v.Fecha).TotalHours; if (v["auto"] == auto && h > -0.1 && h < 12 && (mejor == null || v.Fecha > mejor.Fecha)) mejor = v; }
+                Vez mejor = LaQueEstaba(f, null); if (mejor == null) foreach (var v in Todas()) { double h = (f - v.Fecha).TotalHours; if (v["auto"] == auto && h > -0.1 && h < 12 && (mejor == null || v.Fecha > mejor.Fecha)) mejor = v; }
                 if (mejor == null) { mejor = new Vez(); mejor["fecha"] = Minuto(f); mejor["auto"] = auto; mejor["origen"] = "preguntas de antes"; Ubicar(mejor, auto, true, "", ""); }
                 GuardarPreguntas(mejor, Path.GetFileName(respuesta), f, File.Exists(pedido) ? File.ReadAllText(pedido, Encoding.UTF8) : "(no quedó guardado)", t, "");
             }
         }
-        // Una sola vez, sin frenar la app. La marca dice que ya se hizo
-        public static void TraerSola(string puente, string marca)
+        static readonly object Unico = new object();      // después de recuperar una copia se pide de nuevo: nunca dos a la vez
+        // Sin frenar la app. Traer se hace una sola vez, y la marca dice que ya se hizo; ordenar, cada vez que hay algo de una versión anterior
+        public static void TraerSola(string puente, string marca, Func<bool> esperar)
         {
-            if (File.Exists(marca)) return;
-            new Thread(delegate() { try { int n = Traer(puente); Directory.CreateDirectory(Path.GetDirectoryName(marca)); File.WriteAllText(marca, n.ToString(Inv)); } catch (Exception) { } }) { IsBackground = true, Name = "Memoria" }.Start();
+            var h = new Thread(delegate()
+            {
+                lock (Unico) {
+                try { if (!File.Exists(marca)) { int n = Traer(puente); Directory.CreateDirectory(Path.GetDirectoryName(marca)); File.WriteAllText(marca, n.ToString(Inv)); } } catch (Exception) { }
+                try { Ordenar.Todo(delegate { while (esperar != null && esperar()) Thread.Sleep(3000); return false; }); } catch (Exception) { } }
+            }) { IsBackground = true, Name = "Memoria", Priority = ThreadPriority.BelowNormal }; h.Start();
         }
     }
 
@@ -307,6 +354,9 @@ namespace McKayCarScan
             }
             catch (IOException) { } catch (UnauthorizedAccessException) { }      // la lectura ya quedó en su carpeta: la Memoria no frena nada
         }
+
+        // De fondo, y solo cuando no hay un auto enchufado: leer el auto va primero
+        public void MemoriaAlDia(string puente, string marca) { Memoria.TraerSola(puente, marca, delegate { var o = Obd; return Conectando || (o != null && o.Conectado && !o.EsRegistro); }); }
 
         // La vez de lo que se está mirando. como: si / espera (todavía se está leyendo) / nada (no hay auto) / no (es de prueba: no se guarda)
         public Vez VezDeAhora(out string como)

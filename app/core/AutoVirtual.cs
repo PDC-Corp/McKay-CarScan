@@ -219,6 +219,7 @@ namespace McKayCarScan
             new[] { "versa", "Nissan Versa 2012 (nafta) · datos leídos de un auto real" },
             new[] { "fiesta", "Ford Fiesta 2013 (nafta) · los km no coinciden (caso real)" },
             new[] { "c3", "Citroën C3 2016 (nafta) · con una falla guardada" },
+            new[] { "cruze", "Chevrolet Cruze 2014 (nafta) · contesta en el idioma nuevo de Chevrolet" },
             new[] { "piezas", "VW Vento 2017 (nafta) · muchas fallas juntas, para ver las piezas" }
         };
         // Los que usan solo las pruebas automáticas: K-line, adaptador trucho y lecturas que salen mal
@@ -231,7 +232,6 @@ namespace McKayCarScan
             new[] { "palio", "Fiat Palio 2017 (nafta) · K-line, sin chasis, y la red de 50 de un auto real" },
             new[] { "palio-km", "Fiat Palio inventado (nafta) · K-line, sin chasis ni programa conocido, y con km en el motor" },
             new[] { "punto", "Fiat Punto 2008 (nafta) · K-line y la red de 50 de los Punto de antes" },
-            new[] { "cruze", "Chevrolet Cruze 2014 (nafta) · manda los km por la red, adaptador común" },
             new[] { "bmw", "BMW 118i 2014 (nafta) · direcciones de BMW" },
             new[] { "tahoe", "Chevrolet Tahoe 2022 (nafta) · números largos" },
             new[] { "manoso", "Peugeot 206 2008 (nafta) · no se detecta solo, adaptador trucho" },

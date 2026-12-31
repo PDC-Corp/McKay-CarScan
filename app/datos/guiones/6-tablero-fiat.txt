@@ -1,5 +1,5 @@
-﻿# nombre: El tablero y la carrocería (unos 6 minutos, con el motor apagado)
-# detalle: Para el Palio, el Siena y los Fiat parecidos: les pregunta por la otra línea del enchufe, la que usan para hablar entre ellas. Primero la escucha, y solo si la oye les habla. Busca los km que tiene guardados cada una.
+﻿# nombre: El tablero y la carrocería (unos 4 minutos, con el motor apagado)
+# detalle: Para el Palio, el Siena y los Fiat parecidos. Les pregunta por la otra línea del enchufe, la que usan para hablar entre ellas: primero la escucha, y solo si la oye les habla. Busca los km que guarda cada una.
 # para: fiat vieja
 paso 1 de 4 Escuchar la otra línea
 escuchar 50 3 603 700 703 281 0F0 0DD

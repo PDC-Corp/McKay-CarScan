@@ -97,3 +97,27 @@ firefly	Fiat	Cronos	1.3	2018	2025	sedan	^1\.3 Firefly	si
 firefly	Fiat	Argo	1.3	2017	2025	hatchback	^1\.3 Firefly	si
 firefly	Fiat	Strada	1.3	2020	2025	pickupchica	^1\.3 Firefly	si
 amarok-iny	Volkswagen	Amarok	2.0 diésel	2010	2016	pickup	^2\.0	si
+agua-spin	Chevrolet	Spin	1.8	2012	2019	suv	^1\.8	si
+agua-tracker	Chevrolet	Tracker	1.8	2014	2018	suv	^1\.8	si
+agua-ecosport	Ford	EcoSport	1.6 y 2.0 nafta	2006	2017	suv	^1\.6|^2\.0 Duratec	si
+airbag-fiat	Fiat	Palio	Todos	2012	2017	hatchback	^1\.4|^1\.6	si
+airbag-fiat	Fiat	Siena	Siena y Grand Siena	2012	2018	sedan	^1\.4|^1\.6	si
+abs-408	Peugeot	408	Todos	2011	2016	sedan	.	si
+direccion-c3	Citroën	C3	El anterior, todos	2003	2012	hatchback	TU3|TU5|HDi	si
+agua-208	Peugeot	208	1.5 y 1.6 sin turbo	2013	2017	hatchback	^1\.5|EC5	si
+block-208	Peugeot	208	1.5	2013	2016	hatchback	^1\.5	si
+piso-207	Peugeot	207	207 Compact, todos	2010	2013	hatchback	.	si
+airbag-207	Peugeot	207	207 Compact, todos	2008	2014	hatchback	.	si
+gnc-etios	Toyota	Etios	1.5 con GNC	2014	2016	hatchback	2NR	no
+block-14	Peugeot	207	207 Compact 1.4 nafta	2008	2013	hatchback	^1\.4	no
+block-14	Peugeot	206	1.4 nafta	2008	2010	hatchback	^1\.4	si
+block-14	Citroën	C3	1.4 nafta	2009	2011	hatchback	^1\.4 8v	si
+block-14	Peugeot	Partner	1.4 nafta	2006	2012	utilitario	^1\.4	si
+enfriador-psa	Peugeot	Partner	1.9 y HDi, diésel	2001	2012	utilitario	1\.9 D|HDi	si
+enfriador-psa	Peugeot	307	HDi, diésel	2004	2011	hatchback	HDi	si
+enfriador-psa	Peugeot	206	1.9 y HDi, diésel	2001	2008	hatchback	1\.9 D|HDi	si
+enfriador-cruze	Chevrolet	Cruze	1.8 nafta	2010	2014	sedan	^1\.8	si
+caja-duster	Renault	Duster	1.6 manual	2013	2015	suv	^1\.6	si
+embrague-prisma	Chevrolet	Prisma	1.4 manual	2013	2019	sedan	^1\.4	no
+agua-suran	Volkswagen	Suran	1.6	2006	2012	hatchback	^1\.6	si
+tapones-fiesta	Ford	Fiesta	1.6 Kinetic	2012	2016	hatchback	Sigma	si

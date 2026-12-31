@@ -1,7 +1,11 @@
-﻿# nombre: Buscar los km en todas las computadoras (de 5 a 15 minutos)
-# detalle: Le pregunta a cada computadora por cientos de datos y avisa si en alguno aparece el número que marca el tablero. Antes anotá los km en «Revisar el auto»: sin ese número no hay qué buscar.
+﻿# nombre: Buscar los km en todas las computadoras (unos 4 minutos por cada una)
+# detalle: Primero pregunta en los lugares donde ya se sabe que alguna marca guarda los km. Después, en cientos más. Avisa si aparece el número del tablero. Antes anotá los km en «Revisar el auto»: sin ese número no hay qué buscar.
 # para: can
+paso 1 de 2 Donde los guardan otras marcas
 direcciones
+cada 220001 220205 220206 220207 22043B 220E01 22101A 2210E0 2210E5 2216A9 221700 22180E 222660 22295A
+cada 222C4E 22404C 22448F 224B06 22558E 226180 227022 22B002 22B101 22B921 22D10D 22D49C 22D802 22DA23
+paso 2 de 2 Uno por uno
 cada rango 220100 2201FF
 cada rango 222000 2220FF
 cada rango 222200 2222FF

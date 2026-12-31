@@ -113,17 +113,19 @@ namespace McKayCarScan
         // El programa del motor, que está en la lectura guardada. Sirve cuando el auto no da su chasis
         public static string Programa(EntradaHistorial e)
         {
-            string p; string k = Path.GetFileName(e.Archivo); lock (programas) if (programas.TryGetValue(k, out p)) return p; p = "";
+            string p; string k = Path.GetFileName(e.Archivo); lock (programas) if (programas.TryGetValue(k, out p)) return p; p = e.HayLectura ? ProgramaEn(e.Lectura) : "";
+            lock (programas) programas[k] = p; return p;
+        }
+        public static string ProgramaEn(string lectura)
+        {
+            string p = "";
             try
             {
-                if (e.HayLectura)
-                {
-                    var sb = new StringBuilder(); int n = 0, falta = -1; foreach (var l in File.ReadLines(e.Lectura, Encoding.UTF8)) { sb.Append(l).Append('\n'); if (falta < 0 && l.IndexOf(">   0904", StringComparison.Ordinal) > 0) falta = 40; if (falta > 0 && --falta == 0 || ++n > 4000) break; }
-                    foreach (var x in Cinta.DeTexto(sb.ToString(), "").Todo) if (x.Pedido == "0904" && x.Caso == Caso.Contesto) { foreach (byte b in x.Dato) if (b > 32 && b < 127) p += (char)b; if (p.Length > 0) break; }
-                }
+                var sb = new StringBuilder(); int n = 0, falta = -1; foreach (var l in File.ReadLines(lectura, Encoding.UTF8)) { sb.Append(l).Append('\n'); if (falta < 0 && l.IndexOf(">   0904", StringComparison.Ordinal) > 0) falta = 40; if (falta > 0 && --falta == 0 || ++n > 4000) break; }
+                foreach (var x in Cinta.DeTexto(sb.ToString(), "").Todo) if (x.Pedido == "0904" && x.Caso == Caso.Contesto) { foreach (byte b in x.Dato) if (b > 32 && b < 127) p += (char)b; if (p.Length > 0) break; }
             }
             catch (Exception) { p = ""; }
-            lock (programas) programas[k] = p; return p;
+            return p;
         }
 
         static List<string[]> LeerAnotado() { var l = new List<string[]>(); try { if (File.Exists(Anotado)) foreach (var x in File.ReadAllLines(Anotado, Encoding.UTF8)) { var p = x.Split('\t'); if (p.Length == 3) l.Add(p); } } catch (IOException) { } return l; }

@@ -392,6 +392,21 @@ namespace McKayCarScan
             if (rv.Auto.Forma.Length > 0) a.Forma = rv.Auto.Forma; if (rv.Auto.AnioImagen > 0) a.AnioFoto = rv.Auto.AnioImagen.ToString(Inv);
         }
 
+        // Al abrir la copia, la app puede saber más que el día que se hizo: el motor, el año o el chasis. Se corrige solo lo que dice el auto, y nada más que si sigue siendo el mismo modelo.
+        // Un C3 quedó copiado como 1.4 porque así se lo eligió, y su computadora dice que es el 1.6. Verdadero: cambió algo
+        public static bool Corregir(AutoCopiado a, Revision rv)
+        {
+            if (a == null || rv == null || a.Prueba || !rv.Auto.Reconocido || rv.Auto.Marca != a.Marca || rv.Auto.Modelo != a.Modelo || !Directory.Exists(a.Carpeta)) return false; bool algo = false;
+            if (rv.Auto.MotorComo.Length > 0 && rv.Auto.Motor.Length > 0 && rv.Auto.Motor != a.Motor) { a.Motor = rv.Auto.Motor; algo = true; }
+            if (rv.Vin.Length == 17 && !rv.VinEscrito && !rv.VinDudoso)
+            {
+                if (a.Chasis.Length == 0) { a.Chasis = rv.Vin.Substring(0, 10); algo = true; }
+                if (a.Anio.Length == 0 && rv.AnioModelo.Length > 0 && rv.Vin.StartsWith(a.Chasis, StringComparison.Ordinal)) { a.Anio = rv.AnioModelo; algo = true; }
+            }
+            if (algo) try { a.Guardar(); EscribirResumen(a); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            return algo;
+        }
+
         // Para saber si es el mismo auto sin guardar su chasis: una cuenta con una clave que queda solo en esta compu. Sola no dice nada de nadie
         public static string ArchivoClave = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKayCarScan", "huella.key");
         internal static string HuellaDe(string vin)
@@ -400,10 +415,12 @@ namespace McKayCarScan
             {
                 byte[] k; if (File.Exists(ArchivoClave)) k = Convert.FromBase64String(File.ReadAllText(ArchivoClave).Trim());
                 else { k = new byte[32]; using (var g = System.Security.Cryptography.RandomNumberGenerator.Create()) g.GetBytes(k); Directory.CreateDirectory(Path.GetDirectoryName(ArchivoClave)); File.WriteAllText(ArchivoClave, Convert.ToBase64String(k)); }
-                using (var h = new System.Security.Cryptography.HMACSHA256(k)) return BitConverter.ToString(h.ComputeHash(Encoding.ASCII.GetBytes(vin)), 0, 8).Replace("-", "");
+                return HuellaCon(k, vin);
             }
             catch (Exception) { return ""; }
         }
+
+        internal static string HuellaCon(byte[] clave, string vin) { using (var h = new System.Security.Cryptography.HMACSHA256(clave)) return BitConverter.ToString(h.ComputeHash(Encoding.ASCII.GetBytes(vin)), 0, 8).Replace("-", ""); }
 
         // Cuáles de los guardados pueden ser este auto. seguro: el chasis dice que es ese
         public static List<AutoCopiado> Parecidos(Revision rv, out bool seguro)

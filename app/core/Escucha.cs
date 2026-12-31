@@ -796,9 +796,10 @@ namespace McKayCarScan
         void OlvidarEscucha() { Escucha = null; Aprende = null; Aprendido.Clear(); }
 
         // Lo que se oyó queda con la revisión. Los km que el auto manda solo entran en la cuenta, si no se los había dado ya la computadora del tablero
+        internal static bool LoOido(Revision rv, EscuchaLeida e) { if (rv == null || e == null) return false; bool ch = McKayCarScan.Obd.ChasisOido(rv, e), red = McKayCarScan.Obd.PonerRed(rv, e), km = McKayCarScan.Obd.SumarKmDeLaRed(rv, e); return ch || red || km; }
         void SumarKmOidos(Revision rv, EscuchaLeida e)
         {
-            if (rv == null || e == null) return; bool red = McKayCarScan.Obd.PonerRed(rv, e), km = McKayCarScan.Obd.SumarKmDeLaRed(rv, e); if (!red && !km) return;
+            if (!LoOido(rv, e)) return;
             Evaluador.Evaluar(rv);
             try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
         }

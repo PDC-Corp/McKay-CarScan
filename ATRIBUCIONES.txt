@@ -38,8 +38,8 @@ pasaron a una tabla propia. Esas dos tablas llevan esta licencia, no la de la ap
 Las direcciones se compararon además con opendbc: https://github.com/commaai/opendbc
 (MIT, Copyright (c) 2020, Comma.ai, Inc.)
 En Renault, qué pedido da los km y los contadores sale además de la base de ecudocs:
-https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Para
-comparar se usó w246-b180cdi-obd: https://github.com/vicoMaz/w246-b180cdi-obd
+https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Los km de
+un Mercedes B 180 CDI, para confirmarlo: https://github.com/vicoMaz/w246-b180cdi-obd
 (MIT, Copyright (c) 2026 w246-b180cdi-obd contributors).
 En Peugeot y Citroën, cómo se les habla al motor, los frenos y la dirección sale de
 PSA-RE (Apache 2.0, más abajo) y de arduino-psa-diag:
@@ -81,8 +81,6 @@ CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)
 Caruspex: https://github.com/SenseiIssei/Caruspex
 Los significados salen de los boletines que las marcas presentan en EE.UU. (NHTSA).
 Se eligieron los que confirma otra fuente. Los textos en español son de ese proyecto.
-Para comparar se usó dtc-database: https://github.com/Wal33D/dtc-database
-(MIT, Copyright (c) 2024 Wal33D (Waleed Judah))
 
 MIT License
 

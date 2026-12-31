@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs') + (Join-Path $PSScriptRoot 'PruebaOrden.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -198,14 +198,16 @@ Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
-Test-Que ($camp.Count -eq 122 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 89) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
+Test-Que ($camp.Count -eq 172 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 119) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
+$gu = [McKayCarScan.PruebaAvisos]::Guardados(); Test-Que ($gu.Count -eq 0) "Avisa si a un auto ya revisado le salió un llamado, una sola vez, y conoce $([McKayCarScan.Avisos]::Consultas.Count) páginas para consultar $($gu -join ' / ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
 Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyContinue
 
 Write-Host '== 2b4. Arranques del motor y batería al arrancar'
 $pa = [McKayCarScan.PruebaArranque]::Todos(); Test-Que ($pa.Count -eq 0) "Leer el contador, compararlo con los km y medir el arranque $($pa -join ' / ')"
 Test-Que ([McKayCarScan.Fichas]::De('arranque:contador').Fuentes.Count -eq 2 -and [McKayCarScan.Fichas]::De('arranque:bateria').Fuentes.Count -eq 1) 'Los dos dicen de dónde salen'
+$x = [McKayCarScan.Fichas]::De('red:psa:552'); Test-Que ($x.Titulo -and $x.Certeza -eq 'dudoso' -and $x.Fuentes.Count -eq 1) "El reloj de los Peugeot y Citroën tiene su ficha: $($x.Titulo)"
 
 Write-Host '== 2c. El número de chasis sale tapado del registro'
 # El chasis de prueba es 9BWAB45U8FT987654: no puede quedar nada de T987654
@@ -348,6 +350,7 @@ Write-Host '== 2d4. Autos virtuales: la copia solo lee, no inventa nada y las cu
 $rep = [McKayCarScan.PruebaReporte]::Todo((Join-Path $env:TEMP 'carscan-reporte')); Test-Que ($rep -eq '') "El informe por partes, el airbag solo y lo del motor prendido $rep"
 $inf = [McKayCarScan.PruebaInforme]::Todo(); Test-Que ($inf -eq '') "Cada cuadro habla de lo suyo, los avisos de la red llegan al informe y nada se repite $inf"
 $idi = [McKayCarScan.PruebaIdiomas]::Casos(); Test-Que ($idi -eq '') "Idiomas nuevos: el orden de cada marca, sin permiso no se abre ninguna charla, lo que se abre se cierra y nunca al airbag; y un minuto del motor $idi"
+$ord = [McKayCarScan.PruebaOrden]::Todo((Join-Path $PSScriptRoot 'datos'), (Join-Path $env:TEMP 'McKay-orden')); Test-Que ($ord -eq '') "La Memoria se pone al día sola sin tocar las lecturas, y la copia de seguridad se guarda, se comprueba y se recupera sin pisar nada $ord"
 $vis = [McKayCarScan.PruebaVisita]::Todo((Join-Path $env:TEMP 'carscan-visita'), $app); Test-Que ($vis -eq '') "Sin dato no hay verde, el chasis lo busca sola, y en una visita no se pierde nada $vis"
 $cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
 
@@ -392,6 +395,9 @@ Test-Que (-not $r -and $c.Pruebas.Count -eq 2 -and $q[0].PorQueNo($l) -like 'Otr
 $c = New-Object McKayCarScan.CompuFalsa
 $r = $c.Buscar($q, '', 0, @())
 Test-Que (-not $r -and $q[0].PorQueNo((New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]')) -like 'Windows no ve*driver*') 'Sin puertos: avisa que falta el driver'
+$sin = New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]'; $US = [McKayCarScan.UsbSinPuerto]; $US::Fingido = 'VID_0403&PID_6015'
+$m1 = $q[0].PorQueNo($sin); $e1 = $US::Ultimo.Enlace; $pu = New-Object McKayCarScan.PuertoCom; $pu.Nombre = 'COM3'; $pu.Tipo = 'Usb'; $con = New-Object 'System.Collections.Generic.List[McKayCarScan.PuertoCom]'; $con.Add($pu); $m2 = $q[0].PorQueNo($con); $US::Fingido = 'VID_046D&PID_C52B'; $m3 = $q[0].PorQueNo($sin); $US::Fingido = ''
+Test-Que ($m1 -like 'Windows ve el adaptador, pero le falta el driver*FTDI*' -and $e1 -eq 'https://ftdichip.com/drivers/vcp-drivers/' -and $m2 -notlike '*falta el driver*' -and $m3 -like 'Windows no ve*') "Si Windows ve el USB sin puerto, lo dice y da el enlace; si no, no: $m1"
 
 Write-Host '== 2e. Un puerto COM de verdad'
 [McKayCarScan.AdaptadorRecordado]::Archivo = Join-Path $env:TEMP 'carscan-prueba-adaptador.txt'
@@ -788,7 +794,7 @@ $rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*frío*') "A 40 °C no: $($rv.MezclaPorque)"
 $rv = Test-Lento 'fallas' $true $null @{ '010C' = '7E8 04 41 0C 00 00' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*en marcha*') "Con el motor apagado tampoco: $($rv.MezclaPorque)"
-# El primer auto real leído con el adaptador de Juan: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
+# El primer auto real leído con el adaptador del dueño: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
 $o = New-Object McKayCarScan.Obd(New-Object McKayCarScan.CanalRepetido((Join-Path $PSScriptRoot 'datos\peugeot-208-2016.txt'))); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Auto.Modelo -eq '208' -and $rv.Auto.Como -eq 'por el VIN' -and $rv.AnioModelo -eq '2016') "Peugeot real: reconoce $($rv.Auto.Marca) $($rv.Auto.Modelo) $($rv.AnioModelo) ($($rv.Auto.Como))"
 Test-Que ($rv.MezclaFria -gt 19 -and $rv.MezclaFria -lt 23 -and (& $mezcla $rv) -eq 0 -and $rv.Resultado -eq 'ok' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Combustible: sin medir*' -and $_.Nivel -eq 'info' -and $_.Detalle -like '*con el motor caliente*' }).Count -eq 1) 'Peugeot real: en frío dice que la mezcla quedó sin medir, sin alarma'
@@ -823,7 +829,7 @@ foreach ($x in @(0x14, '1000 ohm'), @(0x16, '60 °C'), @(0x17, '10 kPa'), @(0x0B
 }
 
 Write-Host '== 5. Ventana con autos virtuales'
-$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_ROMPER = Join-Path $PSScriptRoot 'Romper.ps1'; $env:CARSCAN_SEMILLA = '11'
+$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_PRUEBAS = Join-Path $PSScriptRoot 'Pantallas.ps1'; $env:CARSCAN_ROMPER = Join-Path $PSScriptRoot 'Romper.ps1'; $env:CARSCAN_SEMILLA = '11'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Test-Que ($p.ExitCode -eq 0) "La prueba de la ventana termina bien (código $($p.ExitCode))"
 Write-Host '== 5b. La misma ventana con las imágenes de Carimagery (de relleno)'

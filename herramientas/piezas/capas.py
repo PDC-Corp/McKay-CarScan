@@ -108,7 +108,8 @@ def hacer(pieza,sal,tmp):
             fm=f.replace('.png','-m.png')
             if os.path.exists(fm): cm,am=leer(fm); km=.9 if pieza=='freno' else .6; o=o*(1-am*km)+cm*am*km
             X,Y=(caja[0]+caja[2])/2,caja[1]; solo=None
-            if pieza=='farotrasero': solo=np.zeros(B.shape[:2],np.float32); solo[max(0,int(caja[1]*H_)-1):int(caja[3]*H_)+1,max(0,int(caja[0]*W_)-9):int(caja[2]*W_)+9]=1; solo=cv2.GaussianBlur(solo,(0,0),1.5)
+            if pieza=='farotrasero':      # las luces van una adentro de otra: cada una se queda con lo suyo y un borde fino
+                solo=(np.abs(np.clip(o,0,1)-B).max(-1)>.13).astype(np.uint8); solo=cv2.dilate(cv2.morphologyEx(solo,cv2.MORPH_OPEN,np.ones((2,2),np.uint8)),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))).astype(np.float32); solo=cv2.GaussianBlur(solo,(0,0),1.6)
             if e=='0': L.append((p,X,Y,'v',recorte(B8,np.clip(o,0,1),'%s/%s-%s-v.png'%(sal,pieza,p),solo)))
             else:
                 mk,_h=naranja(np.clip(o,0,1)); mb,_=naranja(B); mk=np.where(np.abs(o-B).max(-1)>.03,mk,0); r=enrojecer(o,(np.abs(o-B).max(-1)>.02).astype(np.float32))

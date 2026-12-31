@@ -51,5 +51,5 @@ Interior y puertas	aire	Aire acondicionado	El compresor y el sensor que mide la 
 Interior y puertas	puerta	Puerta	La cerradura y el levantavidrios.
 Luces	optica	Faro delantero	La luz baja, la alta, el giro y la de posición.
 Luces	farotrasero	Faro trasero	La luz de freno, el giro, la de posición y la de marcha atrás.
-Luces	luzpatente	Luz de la patente	La que alumbra la patente de noche.
+Luces	luzpatente	Luz de la patente	La que alumbra la patente de noche. Casi siempre son dos, una a cada lado; algunos autos traen una sola.
 Luces	antiniebla	Antiniebla	El faro de abajo, para ver con niebla.

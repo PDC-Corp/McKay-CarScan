@@ -1,3 +1,44 @@
+0.36.2
+- «Consultar este auto» anda también en Citroën, DS, Jeep y Ram: tienen una página que sirve para cualquier llamado. Antes la app mandaba a la de los airbags.
+- Llamados de la marca: nueve más. Fiat Cronos 2022 y 2023 y Toro 2023 (cinturones de atrás), Peugeot Partner y Citroën C3 Aircross 1.0 turbo de 2024 (cables que se gastan), Jeep Renegade, Compass y Commander 2023 (bomba de combustible), Ram 1500 (tablero y airbag), Toyota Corolla Cross (semiejes) y Ford Maverick híbrida 2025 (se puede mover estando en P). Ya son 91. El del airbag del Renegade ahora se compara por el chasis.
+- El llamado de los Mercedes Clase A y GLC aclara de dónde salieron los años. El de la dirección del 208 dice desde cuándo se vendieron.
+- «Mala fama»: en la Duster dice que a un 2.0 4x4 también le cambiaron la caja.
+- Si hay un problema con los llamados o con un archivo del historial, la app abre igual y el informe sale igual.
+
+0.36.1
+- Llamados de la marca: quince más, con el año o el chasis leídos en cada aviso. Fiat (agua en la computadora del motor, pestillos de las puertas, freno de mano, relé del motor, luz de freno del Mobi), Peugeot 208 y 2008, Honda City, CR-V, Accord y HR-V, Ford Mondeo, S-Max y Transit, Volkswagen Tiguan Allspace y Audi A4. La dirección de los Cronos y Argo 2019 ahora se compara por el chasis. Ya son 82.
+- «Consultar este auto»: copia el chasis y abre la página de la marca, que es la que sabe si le toca. Fiat, Peugeot, Volkswagen, Chevrolet, Renault, Nissan y Toyota. En Citroën, DS, Jeep y Ram la página es solo para los airbags Takata. La app no manda el chasis: lo pegás vos.
+- Si a un auto que ya revisaste le sale un llamado, te lo dice en Inicio. No hay que volver a enchufarlo.
+- «Mala fama»: cuatro más. La caja que zumba de la Renault Duster 1.6, el bombín de embrague del Chevrolet Prisma, el codo del termostato de la Volkswagen Suran y los tapones que se pican en el Ford Fiesta Kinetic. Ya son 81 autos.
+- Ya no dice «El problema es de: Todos. Falta saber si este es ese».
+- En Peugeot y Citroën, «¿De dónde sale?» del aviso «Se quedó sin corriente» daba un error. Corregido.
+
+0.36.0
+- «Mala fama»: catorce fallas nuevas, contadas por dueños de acá, y dicen qué pieza es y dónde mirar. Chevrolet Spin, Tracker y Cruze 1.8, Ford EcoSport, Fiat Palio y Siena, Citroën C3 anterior, Peugeot 206, 207, 208, 307, 408 y Partner, y Toyota Etios con GNC. Ya son 79 autos.
+- Entre ellas, el block de aluminio que se pica: el del 208 1.5, y el del 1.4 naftero del 206, 207, C3 y Partner, que además mezcla el aceite con el agua. En el dibujo se prende el block entero.
+- El buscador de «Mala fama» encuentra también por la falla: «agua», «termostato», «airbag», «block».
+- La del C3 anterior avisa algo de los km: cuando la dirección se pone dura, a varios también les deja de sumar el cuentakilómetros.
+- «Ojo con el modelo»: seis llamados oficiales nuevos, cinco por el airbag: Nissan Frontier 2011 a 2014, Honda Accord 2001 a 2007, Jeep Renegade 2019 y 2020, Mercedes Clase A y GLC, y Chevrolet Montana 2020. El otro es por la palanca de cambios del Fiat 500 de 2012 y 2013. En la Frontier, la Montana y el 500 se compara el chasis.
+
+0.35.0
+- La entrada: en Ajustes elegís qué auto llega al garage al abrir la app. A la Raptor se suman la Ram 2500, el Mustang GT, la Gladiator y la Wrangler. «Ver cómo entra» la muestra en el momento.
+- Piezas: el faro de adelante, el de atrás, la luz de la patente y la antiniebla están dibujados de nuevo, con el mismo detalle que los motores. La de la patente ahora son dos lucecitas, con la chapa abajo.
+- Ajustes: «Ver licencias» abre una ventana corta, con el código de terceros que de verdad está adentro de la app.
+- «Aprender con Claude»: las siete listas de preguntas para cuando no hay internet, revisadas. La de los km empieza por los lugares donde ya se sabe que alguna marca los guarda, y los tiempos están corregidos con lo que tardaron los autos reales.
+- En la lista de piezas, el marco pasa a la que estás mirando: se quedaba en la anterior.
+
+0.34.0
+- Copia de seguridad: en Ajustes, «Guardar una copia de todo» arma un solo archivo con el Historial, la Memoria, los autos copiados y las lecturas, y comprueba que haya quedado bien. «Recuperar una copia» suma lo que falte, en esta computadora o en otra, sin borrar ni pisar nada.
+- La Memoria se ordena sola: lo que Claude le preguntó a un auto va con la lectura de ese día. Lo de un Palio había quedado en la carpeta de un Punto.
+- Los informes guardados con versiones viejas se hacen de nuevo con lo que la app sabe ahora. La lectura de ese día no se toca, y lo que anotaste tampoco.
+- Si el auto dice otro motor, el año o el chasis, la copia del auto se corrige sola. Un C3 estaba guardado como 1.4 y es 1.6.
+- El chasis que se pasan las computadoras de Peugeot y Citroën ahora se usa también en los autos copiados.
+- La hoja y el PDF llevan «Un minuto del motor», con sus dibujos, y el cartel «Idioma nuevo».
+- Si Windows ve el adaptador pero le falta el driver, lo dice, con un botón que abre la página.
+- El panel de Claude ya no tapa la pantalla cuando la ventana es angosta: la achica.
+- «Cargar un auto virtual» suma un Chevrolet Cruze, para ver cómo es «Idioma nuevo».
+- En los créditos están también los cuatro proyectos de donde salieron los idiomas.
+
 0.33.0
 - Si una computadora no contesta de la forma de siempre, la app prueba el idioma de esa marca, en un orden fijo para cada una. Lo leído así lleva el cartel «Idioma nuevo», y está a probar.
 - Chevrolet: ahora lee también los frenos, la dirección, el tablero, la carrocería y, con el botón, el airbag. Va solo, sin pedirle nada al auto.

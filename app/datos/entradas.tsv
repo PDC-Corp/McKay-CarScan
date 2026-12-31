@@ -1,0 +1,9 @@
+# McKay CarScan - los autos que pueden entrar al abrir la app: se eligen en Ajustes. El primero que esté es el de siempre.
+# Los de autos-ci no van en el repositorio (ver herramientas/garage/entradas.py): si no están, queda la Hilux propia.
+# id	nombre	carpeta
+raptor	Ford F-150 Raptor	datos\autos-ci\portada
+ram-2500	Ram 2500	datos\autos-ci\portada\ram-2500
+mustang-gt	Ford Mustang GT	datos\autos-ci\portada\mustang-gt
+gladiator	Jeep Gladiator	datos\autos-ci\portada\gladiator
+wrangler	Jeep Wrangler	datos\autos-ci\portada\wrangler
+hilux	Toyota Hilux	ui\garage\portada

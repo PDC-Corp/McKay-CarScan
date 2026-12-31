@@ -2,7 +2,7 @@
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
 // No salen de lo que se leyó del auto: van aparte, nunca se mezclan entre sí y no cambian el semáforo.
 // Estar en el rango de una campaña NO quiere decir que el auto esté afectado: los números no son consecutivos.
-// Tablas: app\datos\campanas.tsv y app\datos\fama-autos.tsv (columnas motor y alcanza).
+// Tablas: app\datos\campanas.tsv, app\datos\consultas.tsv y app\datos\fama-autos.tsv (columnas motor y alcanza).
 
 using System;
 using System.Collections.Generic;
@@ -24,6 +24,22 @@ namespace McKayCarScan
         public string Anios { get { return Desde == Hasta ? Desde.ToString() : Desde + " a " + Hasta; } }
     }
 
+    // La página de cada marca que contesta con el chasis: es la única que sabe si a ese auto le toca
+    public class ConsultaMarca
+    {
+        public string Marca = "", Pagina = "", Pide = "";
+        public bool SoloTakata;     // la página es nada más que para esos airbags
+    }
+
+    // Un llamado que se cargó después de la última lectura de un auto guardado
+    public class LlamadoNuevo
+    {
+        public string Auto = "", Clave = "", Que = "", Pagina = "";
+        public EntradaHistorial Lectura;      // la última que se puede volver a abrir. null: no hay ninguna
+        public DateTime Fecha;
+        public List<string> Ids = new List<string>();
+    }
+
     public class AvisoModelo
     {
         public string Tipo = "";        // campana / fama
@@ -39,7 +55,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            campanas.Clear();
+            campanas.Clear(); CargarConsultas(Path.Combine(carpeta, "consultas.tsv"));
             string f = Path.Combine(carpeta, "campanas.tsv");
             if (!File.Exists(f)) return;
             foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
@@ -50,6 +66,65 @@ namespace McKayCarScan
                 foreach (var r in p[8].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) { var x = r.Split('-'); if (x.Length == 2 && x[0].Length == 8 && x[1].Length == 8) c.Rangos.Add(x); }
                 campanas.Add(c);
             }
+        }
+
+        // --- La página de cada marca ------------------------------------------------------------------------------
+        static readonly List<ConsultaMarca> consultas = new List<ConsultaMarca>();
+        static void CargarConsultas(string f)
+        {
+            consultas.Clear(); if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length == 5 && !l.StartsWith("#", StringComparison.Ordinal)) consultas.Add(new ConsultaMarca { Marca = p[0], Pagina = p[1], SoloTakata = p[2] == "takata", Pide = p[3] }); }
+        }
+        public static IList<ConsultaMarca> Consultas { get { return consultas; } }
+        // null: esa marca no tiene, o la que tiene es solo de airbags
+        public static ConsultaMarca ConsultaDe(string marca) { return consultas.Find(delegate(ConsultaMarca c) { return !c.SoloTakata && Igual(c.Marca, marca); }); }
+        static string PaginaPara(Campana c)
+        {
+            var x = consultas.Find(delegate(ConsultaMarca q) { return Igual(q.Marca, c.Marca) && (!q.SoloTakata || c.Grupo == "takata"); });
+            return x != null ? x.Pagina : c.Consulta;
+        }
+
+        // --- Los autos guardados: ¿salió un llamado después de leerlos? ---------------------------------------------
+        static string Vistos { get { return Path.Combine(Historial.Carpeta, "llamados-vistos.tsv"); } }
+        public static List<LlamadoNuevo> Nuevos(List<AutoHistorial> autos)
+        {
+            var r = new List<LlamadoNuevo>(); var visto = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try { if (File.Exists(Vistos)) foreach (var l in File.ReadAllLines(Vistos, Encoding.UTF8)) visto.Add(l); } catch (IOException) { }
+            foreach (var a in autos)
+            {
+                var rv = DelHistorial(a); if (rv == null) continue;
+                var toca = DeCampanas(rv); var n = new LlamadoNuevo { Auto = (rv.Auto.Marca + " " + rv.Auto.Modelo).Trim(), Clave = a.Clave, Fecha = a.Ultima.Fecha, Lectura = a.Veces.Find(delegate(EntradaHistorial e) { return e.HayLectura; }) };
+                var que = new List<string>();
+                foreach (var x in toca)
+                {
+                    var c = campanas.Find(delegate(Campana q) { return q.Id == x.Id; }); if (c == null || !DespuesDe(c, a.Ultima.Fecha)) continue;
+                    if (x.Orden > 1 && AnioDe(rv) == 0) continue;      // sin chasis y sin año, avisaría de más
+                    // Ya se le había avisado de lo mismo con otro renglón
+                    if (toca.Exists(delegate(AvisoModelo y) { var d = campanas.Find(delegate(Campana q) { return q.Id == y.Id; }); return d != null && d != c && d.Grupo == c.Grupo && !DespuesDe(d, a.Ultima.Fecha); })) continue;
+                    bool ya = false; foreach (var v in a.Veces) if (visto.Contains(Path.GetFileName(v.Archivo) + "\t" + c.Id)) ya = true; if (ya) continue;
+                    n.Ids.Add(c.Id); if (n.Pagina.Length == 0) n.Pagina = c.Aviso; string t = char.ToLower(x.Titulo[0]) + x.Titulo.Substring(1); if (!que.Contains(t)) que.Add(t);
+                }
+                if (n.Ids.Count == 0) continue;
+                n.Que = que.Count > 2 ? que[0] + ", " + que[1] + " y " + (que.Count - 2) + " más" : string.Join(" y ", que.ToArray()); r.Add(n);
+            }
+            return r;
+        }
+        public static void MarcarVisto(LlamadoNuevo n)
+        {
+            var sb = new StringBuilder(); foreach (var id in n.Ids) sb.Append(n.Clave).Append('\t').Append(id).Append(Environment.NewLine);
+            Directory.CreateDirectory(Historial.Carpeta); File.AppendAllText(Vistos, sb.ToString(), new UTF8Encoding(false));
+        }
+        static bool DespuesDe(Campana c, DateTime lectura) { DateTime d; return DateTime.TryParseExact(c.Revisado, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d.Date > lectura.Date; }
+        // Lo que hace falta para comparar sale del renglón del historial: no se vuelve a abrir la lectura. null: no se sabe qué auto es
+        static Revision DelHistorial(AutoHistorial a)
+        {
+            var m = a.Mejor; if (a.Ultima.Tipo == "manejo" || a.Ultima.EsSimulado || m.Modelo.Length == 0) return null;
+            var an = Regex.Match(m.Modelo, " (\\d{4})$"); string titulo = an.Success ? m.Modelo.Substring(0, an.Index) : m.Modelo, marca = "";
+            foreach (var c in campanas) if (c.Marca.Length > marca.Length && titulo.StartsWith(c.Marca + " ", StringComparison.OrdinalIgnoreCase)) marca = c.Marca;
+            if (marca.Length == 0) return null;
+            var rv = new Revision { Fecha = a.Ultima.Fecha, AnioModelo = m.Anio.Length > 0 ? m.Anio : an.Groups[1].Value, Auto = new AutoReconocido { Marca = marca, Modelo = titulo.Substring(marca.Length + 1) } };
+            foreach (var e in a.Veces) { rv.Vin = e.Vin; if (SirveElChasis(rv)) break; rv.Vin = ""; }
+            return rv;
         }
 
         // --- El chasis -------------------------------------------------------------------------------------------
@@ -136,9 +211,10 @@ namespace McKayCarScan
 
         static AvisoModelo Nuevo(Campana c, string condicion, string porque, int orden)
         {
+            string propia = ConsultaDe(c.Marca) == null ? PaginaPara(c) : "";      // si la página sirve para cualquier llamado, el botón va una sola vez, abajo
             string quien = c.Oficial ? "Aviso oficial" : "Aviso de la marca, copiado por la prensa";
             return new AvisoModelo { Tipo = "campana", Id = c.Id, Titulo = c.Corta, Texto = c.Falla, Condicion = condicion, Porque = porque, Orden = orden,
-                Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = c.Consulta.Length > 0 ? "Consultar en " + c.Marca : "", Ir2 = c.Consulta };
+                Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = propia.Length > 0 ? "Consultar el chasis en " + c.Marca : "", Ir2 = propia.Length > 0 ? "consulta|" + propia : "" };
         }
 
         // El renglón de arriba de todo. Es del modelo y no de este auto: por eso no lleva color. "": la marca no llamó a revisar nada
@@ -161,6 +237,7 @@ namespace McKayCarScan
                 if (anio > 0 && (anio < x.Desde || (anio > x.Hasta && x.Hasta < Catalogo.UltimoAnio))) continue;
                 bool seguro;
                 if (!PuedeSer(x, a, rv.Combustible, out seguro)) continue;
+                if (x.Falla.De.Length == 0 && string.Equals(x.Version, "todos", StringComparison.OrdinalIgnoreCase)) seguro = true;      // «El problema es de: Todos» no decía nada
                 var si = new List<string>();
                 if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
                 if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= Catalogo.UltimoAnio ? " en adelante" : ""));

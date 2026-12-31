@@ -1,4 +1,4 @@
-﻿# nombre: Puertas, luces y pedales (unos 8 minutos)
+﻿# nombre: Puertas, luces y pedales (unos 9 minutos)
 # detalle: La app te va pidiendo cosas de a una, con un dibujo, y ve sola qué mensaje cambió. No le pregunta nada al auto. Con el contacto puesto y el motor apagado.
 # para: todas
 paso 1 de 3 Escuchar cómo está
@@ -13,8 +13,10 @@ probar giro-derecho
 paso 3 de 3 Puertas y pedales
 probar puerta
 probar puerta-acompanante
+probar baul
 probar freno
 probar freno-de-mano
 probar cinturon
 probar embrague
+probar reversa
 decir Listo, eso era todo. Gracias.

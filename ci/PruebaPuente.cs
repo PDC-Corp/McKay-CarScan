@@ -253,6 +253,10 @@ namespace McKayCarScan
         static void Preparadas()
         {
             var todos = GuionPreparado.Todos(Path.Combine(Carpeta, "guiones")); Ver(todos.Count >= 5, "hay " + todos.Count + " listas preparadas");
+            // La de los km pregunta en todos los lugares donde ya se sabe que alguna marca los guarda
+            var pide = new HashSet<string>(); foreach (var g in todos) if (g.Archivo[0] == '2') foreach (var o in GuionPuente.Leer(g.Texto).Ordenes) foreach (var p in o.Pedidos) pide.Add(p);
+            string faltan = ""; int km = 0; foreach (var l in File.ReadAllLines(Path.Combine(Carpeta, "kilometros.tsv"))) { var p = l.Split('\t'); if (l.StartsWith("#") || p.Length < 5 || !p[4].StartsWith("22")) continue; km++; if (!pide.Contains(p[4])) faltan += " " + p[4]; }
+            Ver(km > 30 && faltan.Length == 0, "la lista de los km no pregunta" + faltan + " (" + km + ")");
             foreach (var x in new[] { "c3|psa|12357", "fiesta|ford|1235", "bmw|bmw|1235", "palio|fiat|1456", "punto|fiat|1456", "cruze|gm|1235" })
             {
                 var p = x.Split('|'); string van = "";

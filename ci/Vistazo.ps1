@@ -8,7 +8,7 @@ $paquete = Join-Path $dist 'McKay CarScan'; if (-not (Test-Path $paquete)) { Cop
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & $csc /nologo /target:winexe "/win32icon:$app\McKayCarScan.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$paquete\McKay CarScan.exe" "$raiz\lanzador\McKayCarScan.cs"
 if ($LASTEXITCODE) { exit 1 }
-$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_VISTAZO = Join-Path $PSScriptRoot 'Escenas.ps1'
+$env:CARSCAN_CAPTURAS = Join-Path $dist 'capturas'; $env:CARSCAN_VISTAZO = Join-Path $PSScriptRoot 'Escenas.ps1'; $env:CARSCAN_PRUEBAS = Join-Path $PSScriptRoot 'Pantallas.ps1'
 $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$paquete\McKayCarScan.ps1`" -Prueba" -NoNewWindow -PassThru -Wait
 Write-Host "La ventana salió con $($p.ExitCode)"
 # Los informes, como salen al imprimirlos: el PDF lo hace el mismo Edge que usa la app

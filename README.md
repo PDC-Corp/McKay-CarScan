@@ -11,6 +11,7 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Autos virtuales**: copia un auto con todo lo que contesta, lo guarda y lo abre después como si estuviera enchufado. Un holograma muestra cuánto se pudo copiar de cada computadora. Solo lectura, y lo que no se preguntó figura como «no se sabe».
 - **Preguntarle a Claude**: un botón en todas las pantallas abre una charla al costado. Claude recibe lo que leyó la app, sin el chasis entero ni la patente, contesta ahí mismo y, con el auto enchufado, puede preguntarle algo más. Hace falta tener un chat de Claude abierto en la computadora, con permiso para ver la carpeta. Solo lectura.
 - **Memoria**: todo lo que se hace con cada auto queda guardado en la computadora, en una carpeta por auto: lectura, informe, charla con Claude y qué era al final. Sirve para comparar y corregir la app. Sin la patente y con el final del chasis tapado.
+- **Copia de seguridad** (en Ajustes): un solo archivo con todo lo guardado, que se recupera en esta computadora o en otra sin pisar nada.
 - **Aprender con Claude** (el botón está al terminar de copiar un auto): Claude va dejando preguntas en una carpeta, la app se las hace al auto y deja las respuestas ahí. Es para descubrir qué más sabe cada auto y controlar lo que la app ya lee. Lo que tiene que hacer la persona sale en la pantalla, con un dibujo, y desde ahí también le escribe a Claude. Solo lectura: la app controla cada pregunta antes de mandarla. Sin internet, trae preguntas preparadas. Lo que se va aprendiendo está en [`aprendido/`](aprendido/LEEME.md).
 - **Idiomas por marca**: si una computadora no contesta como dice la norma, se prueba el idioma de esa marca, en un orden fijo ([docs/Idiomas-por-marca.md](docs/Idiomas-por-marca.md)). Los que necesitan abrir una charla, solo si la persona lo pide. A probar.
 - **Un minuto del motor**: quieto y regulando, las vueltas, la temperatura, la carga y la mezcla quedan dibujadas en el informe, sin opinar.
@@ -29,14 +30,14 @@ Escáner OBD2 para Windows pensado para **revisar autos usados antes de comprarl
 - **Análisis de los datos**: avisa si la mezcla está muy corregida (posible entrada de aire o inyectores), si el motor no levanta temperatura (termostato) o si el alternador carga mal.
 - **Más compatibilidad**: si el auto no se detecta solo, prueba protocolo por protocolo. También avisa si el adaptador es un clon trucho.
 - **Colores que no engañan**: rojo y verde salen solo de lo que dijo el auto, ámbar es para atender, blanco es lo que se midió (sin opinar) y gris no se pudo leer. Nunca sale verde algo que no se leyó. Si no está la imagen de ese modelo se ve el símbolo de la app, nunca otro auto.
-- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Fallas», cada una marcada arriba. Al abrir la app hay una entrada corta, que se puede sacar en Ajustes.
+- **El auto leído entra al garage**: atrás de Inicio y de las herramientas se ve ese auto, y en «Fallas», cada una marcada arriba. Al abrir la app hay una entrada corta, que se puede cambiar o sacar en Ajustes.
 - **Datos en vivo con su fuente**: si un fabricante publicó un rango (batería, carga, mezcla), se ve atrás de la línea y dice de quién es. Si no lo encontramos, sale el número solo.
 - **Lecturas para pasar**: todo lo que contestó cada auto queda en una carpeta, un archivo por auto, y se pueden juntar todas en uno. Van sin la patente y con el final del chasis tapado.
 - **Informe en PDF de dos hojas**: el resumen, con código QR, y el detalle.
 - **Se revisa sola** al abrir y avisa si algo no está bien.
 - **Autos**: todas las fotos por marca y modelo con buscador, y la planilla de ARCA con el valor fiscal 2025 (11.936 versiones) con filtros por marca, modelo, año y carrocería.
-- **Mala fama**: 77 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
-- **Campañas de la marca**: compara el chasis con 69 llamados a revisión de Argentina (46 con números de chasis) y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Tampoco cambia el semáforo.
+- **Mala fama**: 81 autos con una falla que se repite (correa en aceite, cajas automáticas, motores), con qué mirar antes de comprarlo, quién lo cuenta y el enlace. Es la fama del modelo: no cambia el semáforo. Al revisar un auto avisa sola si está en la lista.
+- **Campañas de la marca**: compara el auto con 91 llamados a revisión de Argentina, muchos con números de chasis, y dice si puede estar incluido, si el aviso es oficial o copiado por la prensa, y dónde leerlo. Con un botón copia el chasis y abre la página de la marca. Si a un auto ya revisado le sale un llamado nuevo, lo avisa en Inicio. Tampoco cambia el semáforo.
 - **Se actualiza con un botón** (en Ajustes): busca la versión nueva en las publicadas de este repositorio, comprueba que llegó entera y la instala. Si algo falla, vuelve a la anterior. Solo entra a internet cuando se toca el botón.
 - **Lectura cuidada**: las fallas, el chasis y los avisos graves se leen dos veces antes de mostrarlos.
 - **Autos virtuales** para probarla sin auto. Siempre queda marcado que es una prueba: en la barra de arriba, en el resultado y en el informe. No se guardan en el historial.
@@ -54,9 +55,9 @@ La app solo lee. No borra fallas ni modifica el auto.
 | Imágenes de los autos | `app/datos/autos/`, armadas con `herramientas/autos/`. Las de Carimagery no están en el repositorio: sus términos no dejan repartirlas |
 | Planilla de ARCA | `app/datos/arca.tsv`, armada con `herramientas/arca/` |
 | Lanzador `.exe` | `lanzador/McKayCarScan.cs` |
-| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `.github/workflows/pruebas.yml` |
+| Pruebas automáticas (Windows de GitHub Actions) | `ci/Probar.ps1`, `ci/Pantallas.ps1`, `.github/workflows/pruebas.yml` |
 
-En la carpeta `docs/` está el documento de traspaso. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
+En la carpeta `docs/` están el documento de traspaso (cómo es la app hoy), la historia versión por versión y los idiomas de cada marca. Si venís a mirar el proyecto y opinar, empezá por [`SEGUNDA-OPINION.md`](SEGUNDA-OPINION.md).
 
 ## Créditos
 

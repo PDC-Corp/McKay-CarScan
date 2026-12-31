@@ -193,7 +193,7 @@ namespace McKayCarScan
 
         // El informe: una sola hoja, blanca, para llevar o mandar. Lo técnico queda en la ficha de la app.
         // Al imprimir, lo escrito ocupa lo suyo y el auto se queda con el lugar que sobra: así entra siempre en una hoja
-        const string EstiloHoja = "@page{size:A4;margin:10mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Saira CarScan','Segoe UI',Arial,sans-serif;color:#141B20;background:#fff;margin:26px auto;max-width:800px;font-size:15px;line-height:1.4}b{font-weight:600}h1{font-size:29px;font-weight:600;line-height:1.1;margin:0 0 3px}h2{font-size:16px;font-weight:600;margin:16px 0 5px}.sub{color:#56646E;font-size:14px}.marca{display:flex;align-items:center;gap:11px;border-bottom:1px solid #D9E0E4;padding-bottom:9px;margin-bottom:12px}.marca img{height:36px}.marca b{font-size:16px}.marca span{color:#56646E;font-size:14px;margin-left:auto}.cab{display:flex;justify-content:space-between;gap:20px}.qr{width:112px;text-align:center;font-size:11px;color:#56646E;line-height:1.2;flex:none}.qr svg{width:112px;height:112px;display:block;margin-bottom:2px}.res{border-left:4px solid;padding:0 0 1px 12px;margin:10px 0 0;font-size:22px;font-weight:600;line-height:1.2}.res small{display:block;font-size:14.5px;font-weight:400;color:#2E3A42;margin-top:2px}.pru{color:#8A5200;font-size:13.5px;font-weight:600;margin:4px 0 0}.auto{background:#05080B;border-radius:9px;margin:13px 0 12px;overflow:hidden}.auto:empty{display:none}.auto img{display:block;width:100%}.t4{display:flex;gap:18px}.t4>div{flex:1;font-size:13px;line-height:1.3;color:#56646E;min-width:0}.t4 b{display:block;font-size:18.5px;line-height:1.25}.dos{display:flex;gap:26px;align-items:flex-start;border-top:1px solid #D9E0E4;margin-top:11px}.dos>*{flex:1.15;min-width:0}.dos>*+*{flex:1}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid #E1E7EA;vertical-align:top;font-size:14px}th{color:#56646E;font-weight:400}ul{margin:0;padding-left:18px}li{margin:2px 0}.av{border-left:3px solid;padding:0 0 0 11px;margin:9px 0;font-size:14px}.h{border-top:1px solid #E1E7EA;padding:7px 0;break-inside:avoid}.h b{display:block}.otra{margin-top:46px}.dd{display:flex;gap:30px;align-items:flex-start}.dd>*{flex:1;min-width:0}h3{font-size:14.5px;font-weight:600;margin:10px 0 2px}.rn{border-bottom:1px solid #E1E7EA;padding:3px 0;break-inside:avoid;font-size:13.5px}.rn>div:first-child{display:flex;justify-content:space-between;gap:14px}.rn b{text-align:right}.nt{color:#56646E;font-size:12.5px;font-weight:400;line-height:1.3}.pie{color:#6B7982;font-size:12px;margin-top:14px;border-top:1px solid #D9E0E4;padding-top:6px}@media print{.otra{break-before:page;margin-top:0}.rn{padding:2.2px 0;font-size:13px}body{margin:0;max-width:none;font-size:13.8px;line-height:1.32}h1{font-size:27px}h2{margin:11px 0 3px;font-size:15px}td,th{padding:2.5px 9px 2.5px 0;font-size:13.2px}.res{font-size:20px;margin-top:8px}.marca{margin-bottom:9px;padding-bottom:7px}.t4 b{font-size:17px}.dos{margin-top:9px}.pie{margin-top:9px}.una{height:276.5mm;display:flex;flex-direction:column}.una>*{flex:none}.una>.auto{flex:0 1 auto;min-height:27mm;margin:10px 0 9px}.una>.auto img{height:100%;object-fit:contain}.una>.pie{margin-top:auto}.una>:nth-last-child(2){margin-bottom:8px}}";
+        const string EstiloHoja = "@page{size:A4;margin:10mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:'Saira CarScan','Segoe UI',Arial,sans-serif;color:#141B20;background:#fff;margin:26px auto;max-width:800px;font-size:15px;line-height:1.4}b{font-weight:600}h1{font-size:29px;font-weight:600;line-height:1.1;margin:0 0 3px}h2{font-size:16px;font-weight:600;margin:16px 0 5px}.sub{color:#56646E;font-size:14px}.marca{display:flex;align-items:center;gap:11px;border-bottom:1px solid #D9E0E4;padding-bottom:9px;margin-bottom:12px}.marca img{height:36px}.marca b{font-size:16px}.marca span{color:#56646E;font-size:14px;margin-left:auto}.cab{display:flex;justify-content:space-between;gap:20px}.qr{width:112px;text-align:center;font-size:11px;color:#56646E;line-height:1.2;flex:none}.qr svg{width:112px;height:112px;display:block;margin-bottom:2px}.res{border-left:4px solid;padding:0 0 1px 12px;margin:10px 0 0;font-size:22px;font-weight:600;line-height:1.2}.res small{display:block;font-size:14.5px;font-weight:400;color:#2E3A42;margin-top:2px}.pru{color:#8A5200;font-size:13.5px;font-weight:600;margin:4px 0 0}.auto{background:#05080B;border-radius:9px;margin:13px 0 12px;overflow:hidden}.auto:empty{display:none}.auto img{display:block;width:100%}.t4{display:flex;gap:18px}.t4>div{flex:1;font-size:13px;line-height:1.3;color:#56646E;min-width:0}.t4 b{display:block;font-size:18.5px;line-height:1.25}.dos{display:flex;gap:26px;align-items:flex-start;border-top:1px solid #D9E0E4;margin-top:11px}.dos>*{flex:1.15;min-width:0}.dos>*+*{flex:1}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid #E1E7EA;vertical-align:top;font-size:14px}th{color:#56646E;font-weight:400}ul{margin:0;padding-left:18px}li{margin:2px 0}.av{border-left:3px solid;padding:0 0 0 11px;margin:9px 0;font-size:14px}.h{border-top:1px solid #E1E7EA;padding:7px 0;break-inside:avoid}.h b{display:block}.otra{margin-top:46px}.dd{display:flex;gap:30px;align-items:flex-start}.dd>*{flex:1;min-width:0}h3{font-size:14.5px;font-weight:600;margin:10px 0 2px}.rn{border-bottom:1px solid #E1E7EA;padding:3px 0;break-inside:avoid;font-size:13.5px}.rn>div:first-child{display:flex;justify-content:space-between;gap:14px}.rn b{text-align:right}.nt{color:#56646E;font-size:12.5px;font-weight:400;line-height:1.3}.mk{font-style:normal;font-size:11.5px;color:#2E3A42;border:1px solid #9AA7AF;border-radius:4px;padding:0 5px;margin-left:7px;white-space:nowrap}.mi{display:flex;gap:18px;margin-top:4px}.mi>div{flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:#56646E}.mi b{display:block;color:#141B20;font-size:13px}.mi svg{display:block;width:100%;height:52px;margin-top:3px;background:#F2F5F6;border-radius:4px}.pie{color:#6B7982;font-size:12px;margin-top:14px;border-top:1px solid #D9E0E4;padding-top:6px}@media print{.otra{break-before:page;margin-top:0}.rn{padding:2.2px 0;font-size:13px}body{margin:0;max-width:none;font-size:13.8px;line-height:1.32}h1{font-size:27px}h2{margin:11px 0 3px;font-size:15px}td,th{padding:2.5px 9px 2.5px 0;font-size:13.2px}.res{font-size:20px;margin-top:8px}.marca{margin-bottom:9px;padding-bottom:7px}.t4 b{font-size:17px}.dos{margin-top:9px}.pie{margin-top:9px}.una{height:276.5mm;display:flex;flex-direction:column}.una>*{flex:none}.una>.auto{flex:0 1 auto;min-height:27mm;margin:10px 0 9px}.una>.auto img{height:100%;object-fit:contain}.una>.pie{margin-top:auto}.una>:nth-last-child(2){margin-bottom:8px}.ll .rn{padding:1.3px 0}.ll h2{margin:8px 0 2px}.ll h3{margin:6px 0 1px}}";
 
         // La letra y el logo van adentro de la página, así el informe se ve igual en cualquier lado. Si faltan los archivos, va sin ellos
         public static string Carpeta = "";
@@ -419,25 +419,39 @@ namespace McKayCarScan
             if (rv.AvisoAdaptador.Length > 0) sb.AppendFormat("<div class=\"av\" style=\"border-color:{0}\"><b style=\"color:{0}\">Sobre el adaptador.</b> {1}</div>", Color("atencion"), E(Corta(rv.AvisoAdaptador, 190)));
             if (rv.Notas.Length > 0) sb.Append("<div><h2>Notas</h2>").Append(E(Corta(rv.Notas, 260))).Append("</div>");
             sb.Append("<div class=\"pie\">").Append(q.Terminada && q.Nivel == "ok" ? "Se leyó todo lo que este auto da. " : "").Append("Muestra lo que informan las computadoras del auto. No reemplaza a un mecánico: los golpes, el desgaste y lo que no tiene sensor no aparecen acá.</div></div>");
-            Detalle(sb, rv, atras.ToString()); sb.Append("</body></html>");
+            Detalle(sb, rv, atras.ToString(), hoja.RevisarAtras); sb.Append("</body></html>");
             return sb.ToString();
         }
 
         // La segunda hoja: todas las computadoras, la historia del motor y cómo estaba al medirlo. Es lo mismo que se ve en la app
-        static void Detalle(StringBuilder sb, Revision rv, string primero)
+        static void Detalle(StringBuilder sb, Revision rv, string primero, bool cargada)
         {
-            sb.Append("<div class=\"una otra\"><div class=\"marca\"><b>El detalle</b><span>").Append(E(Titulo(rv) + (rv.Patente.Length > 0 ? " · " + rv.Patente : "") + " · " + rv.Fecha.ToString("dd/MM/yyyy HH:mm"))).Append("</span></div>").Append(primero);
+            sb.Append("<div class=\"una otra" + (cargada && rv.Minuto != null ? " ll" : "") + "\"><div class=\"marca\"><b>El detalle</b><span>").Append(E(Titulo(rv) + (rv.Patente.Length > 0 ? " · " + rv.Patente : "") + " · " + rv.Fecha.ToString("dd/MM/yyyy HH:mm"))).Append("</span></div>").Append(primero);
             var l = Reporte.Computadoras(rv); string so = Reporte.SobreLasQueNo(rv, l); int medio = (l.Count + 1) / 2;
             sb.Append("<h2>Computadoras</h2><div class=\"dd\"><div>"); for (int i = 0; i < l.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, l[i]); } sb.Append("</div></div>"); if (so.Length > 0) sb.Append("<div class=\"nt\">").Append(E(so)).Append("</div>");
             var h = Reporte.Historia(rv); sb.Append("<h2>Historia del motor</h2><div class=\"dd\"><div>"); Grupo(sb, h[0]); Grupo(sb, h[2]); sb.Append("</div><div>"); Grupo(sb, h[1]); Grupo(sb, h[3]); if (h.Count > 4) Grupo(sb, h[4]); sb.Append("</div></div>");
             var m = Reporte.Motor(rv); m.AddRange(Reporte.Sonda(rv)); medio = (m.Count + 1) / 2;
             if (m.Count > 0) { sb.Append("<h2>El motor al medirlo</h2><div class=\"dd\"><div>"); for (int i = 0; i < m.Count; i++) { if (i == medio) sb.Append("</div><div>"); Dato(sb, m[i]); } sb.Append("</div></div>"); string f = Reporte.FaltaMedir(rv); if (f.Length > 0) sb.Append("<div class=\"nt\">").Append(f == "frio" ? "El motor estaba frío: así no se puede juzgar la mezcla." : "Se leyó con el motor apagado: la mezcla y la carga no se midieron.").Append("</div>"); }
+            if (rv.Minuto != null && !cargada) Minuto(sb, rv.Minuto); else if (rv.Minuto != null) sb.Append("<div class=\"nt\" style=\"margin-top:4px\"><b>Un minuto del motor, quieto y regulando.</b> ").Append(E(rv.Minuto.Resumen)).Append(".</div>");      // con mucho para preguntar arriba, las líneas no entran: están en la app
             var no = rv.Lectura.Pasos.FindAll(delegate(PasoLectura p) { return p.Estado == "noinforma" || p.Estado == "fallo"; });
-            if (rv.Lectura.Terminada && no.Count > 0 && primero.Length < 500) {      // si arriba ya va qué preguntar, no entra; lo que faltó está en la primera hoja
+            if (rv.Lectura.Terminada && no.Count > 0 && primero.Length < 500 && rv.Minuto == null) {      // si arriba ya va qué preguntar, o va el minuto, no entra; lo que faltó está en la primera hoja
                 sb.Append("<h2>Qué no se pudo saber</h2><ul>"); foreach (var p in no) sb.Append("<li><b>").Append(E(p.Nombre)).Append(".</b> ").Append(E(Corta(p.Detalle.Length > 0 ? p.Detalle : "Este auto no lo informa.", 170))).Append("</li>"); sb.Append("</ul>"); }
             sb.Append("</div>");
         }
-        static void Dato(StringBuilder sb, Renglon f) { sb.Append("<div class=\"rn\"><div><span>").Append(E(f.Nombre)).Append("</span><b").Append(!f.Sabe ? " style=\"color:#6B7982;font-weight:400\"" : f.Nivel == "info" ? "" : " style=\"color:" + Color(f.Nivel) + "\"").Append(">").Append(E(f.Valor)).Append("</b></div>").Append(f.Nota.Length > 0 && f.Nota != "Normal" ? "<div class=\"nt\">" + E(f.Nota) + "</div>" : "").Append("</div>"); }
+        static void Dato(StringBuilder sb, Renglon f) { sb.Append("<div class=\"rn\"><div><span>").Append(E(f.Nombre)).Append(f.Marca.Length > 0 ? "<i class=\"mk\">" + E(f.Marca) + "</i>" : "").Append("</span><b").Append(!f.Sabe ? " style=\"color:#6B7982;font-weight:400\"" : f.Nivel == "info" ? "" : " style=\"color:" + Color(f.Nivel) + "\"").Append(">").Append(E(f.Valor)).Append("</b></div>").Append(f.Nota.Length > 0 && f.Nota != "Normal" ? "<div class=\"nt\">" + E(f.Nota) + "</div>" : "").Append("</div>"); }
+        // Las mismas líneas que en la pantalla: sin colores de bien o mal, porque no hay con qué compararlas
+        static void Minuto(StringBuilder sb, MinutoMotor m)
+        {
+            var ci = CultureInfo.InvariantCulture; sb.Append("<h2>Un minuto del motor</h2><div class=\"nt\">Quieto y regulando, durante ").Append(m.Dura.ToString("0", ci)).Append(" segundos. Es lo que hizo; no dice si está bien o mal.</div><div class=\"mi\">");
+            foreach (var s in m.Series)
+            {
+                var e = GraficoMinuto.Escala(s); Func<double, string> y = delegate(double v) { return (2 + 48 * (1 - (v - e[0]) / (e[1] - e[0]))).ToString("0.#", ci); }; var p = new StringBuilder();
+                foreach (var q in s.Puntos) p.Append(p.Length > 0 ? " " : "").Append((Math.Max(0, Math.Min(1, q.Key / Math.Max(1, m.Dura))) * 200).ToString("0.#", ci)).Append(',').Append(y(q.Value));
+                sb.Append("<div>").Append(E(s.Nombre)).Append("<b>").Append(E(s.Texto)).Append("</b><svg viewBox=\"0 0 200 52\" preserveAspectRatio=\"none\">").Append(s.Id == "mezcla" ? "<line x1=\"0\" x2=\"200\" y1=\"" + y(0) + "\" y2=\"" + y(0) + "\" stroke=\"#9AA7AF\" stroke-width=\"1\" vector-effect=\"non-scaling-stroke\"/>" : "")
+                    .Append("<polyline points=\"").Append(p).Append("\" fill=\"none\" stroke=\"#141B20\" stroke-width=\"1.6\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div>");
+            }
+            sb.Append("</div>");
+        }
         static void Grupo(StringBuilder sb, GrupoInforme g)
         {
             sb.Append("<h3>").Append(E(g.Titulo)).Append("</h3>"); foreach (var f in g.Filas) Dato(sb, f); if (g.Pie.Length > 0) sb.Append("<div class=\"nt\" style=\"margin-top:4px\">").Append(E(g.Pie)).Append("</div>");
@@ -586,13 +600,16 @@ namespace McKayCarScan
             }
             return Tarea.Iniciar(delegate(Tarea t)
             {
+                Conectando = true;
                 Registrador.EmpezarConexion(modo == "virtual" ? "auto virtual " + destino : modo == "wifi" ? "WiFi" : string.IsNullOrEmpty(destino) ? "USB o Bluetooth, buscando el puerto" : "puerto " + destino, modo == "virtual");
                 Corte.Mirar(delegate { return t.Cancelada; });
                 try { return ConectarCanal(t, modo, destino); }
                 catch (Exception ex) { Corte.Soltar(); Registrador.Nota("NO CONECTÓ: " + ex.Message); CopiarRegistro(); throw; }
+                finally { Conectando = false; }
             });
         }
 
+        volatile bool Conectando;
         Obd ConectarCanal(Tarea t, string modo, string destino)
         {
             ICanal canal;
@@ -667,17 +684,15 @@ namespace McKayCarScan
                         rv.Juntadas = SumarOtras(rv, b, delegate(string s, int p) { t.Avisar(s, p); }); Evaluador.Evaluar(rv);
                     }
                     else if (Obd.EsRegistro) { var x = Lecturas.Leer(RutaRegistro); if (x != null && x.Revisada) { rv.Fecha = x.Fecha; Evaluador.Evaluar(rv); } }      // es de ese día, no de hoy
-                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; if (deQuien != null) { rv.AnioCopia = deQuien.Anio; rv.CuentaService = deQuien.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(deQuien); if (de != null) rv.MotorProgramado = de.MotorProgramado; } McKayCarScan.Obd.Reconocer(rv); if (deQuien.Usa.Length > 0) rv.Usa = deQuien.Usa; } var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
+                    if (copia != null) { rv.DeBiblioteca = rv.EsCopia = true; rv.SinCopiar = copia.SinEvidencia.Count; DeQuienEs(rv, deQuien); var acta = CopiaAuto.Leer(copia.Copia); if (acta != null) rv.Fecha = acta.Fecha; Evaluador.Evaluar(rv); }
                     // Una lectura donde después se probó otro idioma, o que siguió con el motor prendido: se ve como quedó
-                    var gr = Obd.Elm.Canal as CanalRepetido; if (gr != null && gr.HayOtroIdioma) try { Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
-                    if (gr != null && gr.HayMotorPrendido && !rv.EnMarcha) try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); } catch (Exception) { }
-                    if (gr != null && gr.Minuto.Length > 0) rv.Minuto = MinutoMotor.De(gr.Minuto);
+                    ComoQuedo(Obd, rv, delegate(string s, int p) { t.Avisar(s, p); });
                     if (Bateria != null) { rv.Bateria = Bateria; rv.Pruebas.Add("batería al arrancar"); Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) { Registrador.Conocer(rv.Vin); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); }
                     if (vinAntes.Length > 0 && vinAntes != rv.Vin) OlvidarEscucha();      // pasaron el adaptador a otro auto
                     // Una copia o una lectura donde se escuchó todo: lo que se dijeron las computadoras también es del informe
-                    if (Escucha == null && gr != null && gr.TieneEscuchaEntera) try { var oi = Obd.Escuchar(rv.Familia, null, null); if (oi.Estado == "ok") Escucha = oi; } catch (Exception) { }
-                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); bool red = McKayCarScan.Obd.PonerRed(rv, Escucha); if (McKayCarScan.Obd.SumarKmDeLaRed(rv, Escucha) || red) Evaluador.Evaluar(rv); }
+                    if (Escucha == null) Escucha = OirLoGuardado(Obd, rv);
+                    if (Escucha != null) { Escucha.Familia = rv.Familia; Escucha.Es(rv); if (LoOido(rv, Escucha)) Evaluador.Evaluar(rv); }
                     if (!Obd.EsRegistro) SumarLoDeAntes(rv);
                     Ultima = rv;
                     var cods = new List<string>();
@@ -686,13 +701,34 @@ namespace McKayCarScan
                     Completa = null;
                     if (!Obd.EsRegistro) { AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, null, Escucha, Aprendido); CopiarRegistro(); }
                     if (b != null) { UltimoInforme = b.Archivo; return rv; }
-                    if (copia != null) return rv;
+                    if (copia != null) { AutosCopiados.Corregir(deQuien, rv); return rv; }
                     try { UltimoInforme = Historial.Guardar(rv); } catch { UltimoInforme = ""; }
                     GuardarLectura(rv);
                     MemoriaKm.Guardar(rv);
                     return rv;
                 }
             });
+        }
+
+        // Una lectura guardada o una copia se ve como quedó al final: con el otro idioma que se probó, lo del motor prendido y el minuto que se grabó. Lo usa también la Memoria (Ordenar.cs)
+        internal static void ComoQuedo(Obd o, Revision rv, Action<string, int> avisar)
+        {
+            var gr = o.Elm.Canal as CanalRepetido; if (gr == null) return;
+            if (gr.HayOtroIdioma) try { o.ProbarIdioma(rv, avisar); } catch (Exception) { }
+            if (gr.HayMotorPrendido && !rv.EnMarcha) try { o.SumarMotor(rv, avisar); } catch (Exception) { }
+            if (gr.Minuto.Length > 0) rv.Minuto = MinutoMotor.De(gr.Minuto);
+        }
+        // Si se escuchó todo, lo que se dijeron las computadoras. null: no se escuchó
+        internal static EscuchaLeida OirLoGuardado(Obd o, Revision rv)
+        {
+            var gr = o.Elm.Canal as CanalRepetido; if (gr == null || !gr.TieneEscuchaEntera) return null;
+            try { var oi = o.Escuchar(rv.Familia, null, null); return oi.Estado == "ok" ? oi : null; } catch (Exception) { return null; }
+        }
+        // Lo que se sabe del auto copiado y no está en su lectura
+        internal static void DeQuienEs(Revision rv, AutoCopiado a)
+        {
+            if (a == null) return; rv.AnioCopia = a.Anio; rv.CuentaService = a.CuentaService; if (rv.MotorProgramado == DateTime.MinValue) { var de = Reporte.DeCopia(a); if (de != null) rv.MotorProgramado = de.MotorProgramado; }
+            McKayCarScan.Obd.Reconocer(rv); if (a.Usa.Length > 0) rv.Usa = a.Usa;
         }
 
         // Ya se revisó en contacto y ahora el motor está en marcha: se mide lo que falta y se suma a la misma revisión
