@@ -156,7 +156,7 @@ function Set-AltoGarage {
     $ch = Test-GarageChico; $texto = if ($ch) { 560 } elseif ($w -ge 800) { 372 } else { 320 }
     foreach ($x in 'spOirTexto', 'spPuTexto') { $ui[$x].MaxWidth = $texto }; $ui.spInicioTexto.MaxWidth = if ($ch) { 560 } elseif ($w -ge 1150) { 420 } elseif ($w -ge 900) { 372 } else { 330 }
     # Lo que queda a la altura del auto termina antes del paragolpes
-    $libre = [Math]::Max(250, $ui.gaFondo.EnPantalla(510, 0).X - $ui.gaFondo.Menu - 34 - 16); foreach ($x in 'bxConError', 'txtInicioLee') { $ui[$x].MaxWidth = if ($ch) { 560 } else { [Math]::Min(372, $libre) } }; $ui.bxInicioRes.MaxWidth = if ($ch) { 560 } elseif ($w -ge 960) { 420 } else { [Math]::Max(280, $libre) }
+    $libre = [Math]::Max(250, $ui.gaFondo.EnPantalla(510, 0).X - $ui.gaFondo.Menu - 34 - 16); foreach ($x in 'bxConError', 'bxVwMudo', 'txtInicioLee') { $ui[$x].MaxWidth = if ($ch) { 560 } else { [Math]::Min(372, $libre) } }; $ui.bxInicioRes.MaxWidth = if ($ch) { 560 } elseif ($w -ge 960) { 420 } else { [Math]::Max(280, $libre) }
     $conAuto = $ui.icInicioCuadros.Visibility -eq 'Visible'
     $asoma = if ($conAuto) { $h - 26 - 126 } else { [Math]::Min($h - 26 - 150, [Math]::Max($h - 26 - 224, $ui.gaFondo.PisoPortada - $ui.gaFondo.Arriba - 26)) }      # sin auto, abajo entran enteros «Tus autos», sin tapar las ruedas
     $ui.gdPortada.MinHeight = if ($ch) { 0 } else { [Math]::Max(330, $asoma) }
@@ -425,7 +425,7 @@ $ui.btnOtroAuto.Add_Click({
     Clear-Auto; Show-Lectura $null
     foreach ($c in $Casilleros) { Set-Casillero $c ''; $script:Editado[$c] = $false }
     $script:HuboRevision = $false; $script:VinDeLosDatos = ''; $script:ConexionDeLosDatos = $null
-    $ui.txtRevPaso.Text = ''; foreach ($x in 'bxRevError', 'bxConError') { $ui[$x].Visibility = 'Collapsed' }
+    $ui.txtRevPaso.Text = ''; foreach ($x in 'bxRevError', 'bxConError', 'bxVwMudo') { $ui[$x].Visibility = 'Collapsed' }
     $ui.txtConPaso.Text = if ($habia) { 'Listo para otro auto. El anterior quedó en Historial.' } else { 'Listo para otro auto.' }
     Update-EstadoAuto; Reset-TarjetaRegistro; Update-Ultimos; $ui.pgInicio.ScrollToHome()
 })
@@ -491,7 +491,7 @@ function Start-Todo([bool]$Copiar, $Elegido) {
     Show-Pagina 'navInicio'; Show-Cuadro ''
     $script:LuegoCopiar = if ($Copiar) { Get-Date } else { $null }
     Stop-Vivo
-    $ui.bxConError.Visibility = 'Collapsed'
+    foreach ($x in 'bxConError', 'bxVwMudo') { $ui[$x].Visibility = 'Collapsed' }
     if ($Elegido) { $modo = $Elegido[0]; $destino = $Elegido[1] }
     elseif ($ui.rbWifi.IsChecked) { $modo = 'wifi'; $destino = $ui.txtWifi.Text }
     elseif ($ui.rbPuerto.IsChecked) {
@@ -513,7 +513,8 @@ function Start-Conexion([string]$modo, [string]$destino) {
     Update-EstadoAuto
     Start-Tarea ($Ses.Conectar($modo, $destino)) $ui.txtConPaso $ui.pbCon {
         param($t)
-        if ($t.Cancelada) { Show-Cortado; return }
+        if ($t.Cancelada) { Show-Cortado; if ($Ses.PuedeVwMudo) { $ui.txtConError.Text = 'El adaptador anda, pero el auto no contestó.'; Set-Ver $ui.btnDriver $false; Set-Ver $ui.spVwMudo $true; $ui.bxConError.Visibility = 'Visible' }; return }
+        Set-Ver $ui.spVwMudo ([bool]$Ses.PuedeVwMudo)
         if ($t.Error) {
             $ui.txtConPaso.Text = ''
             $ui.txtConError.Text = $t.Error; $script:LuegoCopiar = $null; $script:DriverDe = if ($modo -eq 'wifi') { $null } else { [McKayCarScan.UsbSinPuerto]::Ultimo }; Set-Ver $ui.btnDriver ([bool]($script:DriverDe -and $script:DriverDe.Enlace))
@@ -529,6 +530,18 @@ function Start-Conexion([string]$modo, [string]$destino) {
     }
     $script:Tarea.Corta = $true; $ui.btnCortar.IsEnabled = $true; $ui.btnCortar.Visibility = 'Visible'; Update-Tira
 }
+# El auto no contesta de ninguna forma: puede ser un Volkswagen de antes, que habla su propio idioma. Solo si la persona lo pide (ver VwViejos.cs)
+function Start-VwMudo {
+    if ($script:Tarea) { return }; $ui.bxConError.Visibility = 'Collapsed'; $ui.bxVwMudo.Visibility = 'Collapsed'
+    Start-Tarea ($Ses.LeerVwMudo()) $ui.txtConPaso $ui.pbCon {
+        param($t)
+        $ui.txtConPaso.Text = ''; if ($t.Cancelada) { $ui.txtConPaso.Text = 'Cortado.'; return }
+        $ui.txtVwMudo.Text = if ($t.Error) { $t.Error } else { $t.Resultado.Texto() }; $ui.bxVwMudo.Visibility = 'Visible'
+        Set-Ver $ui.spVwMudo $false
+    }
+    $script:Tarea.Corta = $true; $ui.btnCortar.IsEnabled = $true; $ui.btnCortar.Visibility = 'Visible'; Update-Tira
+}
+$ui.btnVwMudo.Add_Click({ Start-VwMudo })
 $ui.btnDriver.Add_Click({ if ($script:DriverDe -and $script:DriverDe.Enlace) { Start-Process $script:DriverDe.Enlace } })
 $ui.btnDesconectar.Add_Click({ Stop-Vivo; $Ses.Desconectar(); $ui.txtConPaso.Text = 'Desconectado.'; Update-EstadoAuto; Update-BotonesRevision; Update-Ultimos })
 # Si se desenchufó el adaptador, se desconecta sola y lo dice. Aunque lo hayan vuelto a enchufar, hay que conectar de nuevo
@@ -786,7 +799,7 @@ function Start-LeerApagado {
 # --- Otro idioma: solo si la persona lo pide, después de leer qué se va a hacer --------------------------------
 function Update-Idioma {
     $i = Get-OtroIdioma $script:Revision; Set-Ver $ui.spIdioma ([bool]$i); if (-not $i) { return }
-    $quien = if ($i.Id -eq 'lineak') { 'Los Renault más viejos' } else { "Los $($i.Nombre) de algunos años" }
+    $quien = if ($i.Id -eq 'vwviejo') { 'Los Volkswagen, Audi y Seat más viejos' } elseif ($i.Id -eq 'lineak') { 'Los Renault más viejos' } else { "Los $($i.Nombre) de algunos años" }
     $ui.txtIdiomaQue.Text = "Hay computadoras que no contestaron. $quien hablan de otra forma: hay que pedirles que abran una charla. La app les lee las fallas y la cierra; no borra ni cambia nada. Con el motor apagado, el contacto puesto y el auto quieto. Es nuevo y está a probar: puede que el motor anote una falla de comunicación, y si pasa te lo dice."
 }
 function Start-Idioma {

@@ -506,8 +506,15 @@
                   <StackPanel>
                     <TextBlock x:Name="txtConError" Foreground="{{INK}}" FontSize="14.5" LineHeight="20" TextWrapping="Wrap"/>
                     <Button x:Name="btnDriver" Style="{StaticResource Btn}" Content="Abrir la página del driver" HorizontalAlignment="Left" Margin="0,10,0,2" Visibility="Collapsed"/>
+                    <StackPanel x:Name="spVwMudo" Margin="0,10,0,2" Visibility="Collapsed">
+                      <TextBlock Text="¿Es un Volkswagen, Audi o Seat viejo? Muchos no contestan de la forma de siempre. Se le puede preguntar de otra: la app le abre una charla, le lee los km y las fallas, y la cierra. No borra ni cambia nada. Con el contacto puesto y el motor apagado." Foreground="{{INK2}}" FontSize="13.5" LineHeight="19" TextWrapping="Wrap"/>
+                      <Button x:Name="btnVwMudo" Style="{StaticResource Btn}" Content="Probar como Volkswagen viejo" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+                    </StackPanel>
                   </StackPanel>
                 </DockPanel>
+              </Border>
+              <Border x:Name="bxVwMudo" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#F20D1318" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Padding="14,11" Visibility="Collapsed">
+                <TextBlock x:Name="txtVwMudo" Foreground="{{INK}}" FontSize="14.5" LineHeight="22" TextWrapping="Wrap"/>
               </Border>
             </StackPanel>
             <!-- Arriba a la derecha: con qué adaptador, y la ayuda. Cada uno abre su cuadro -->

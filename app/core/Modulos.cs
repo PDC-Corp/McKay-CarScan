@@ -144,6 +144,7 @@ namespace McKayCarScan
                 case "hibrido": return "Sistema híbrido";
                 case "bateriahibrida": return "Batería híbrida";
                 case "ultimouso": return "Frenos (última limpieza)";
+                case "devida": return "Motor (km de toda la vida)";
                 case "red": return "Red del auto";
                 case "falla": return "Una falla guardada";
                 default: return tipo;

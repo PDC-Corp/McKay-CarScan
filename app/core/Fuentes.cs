@@ -164,6 +164,12 @@ namespace McKayCarScan
                 if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");
                 return f;
             }
+            if (p[0] == "norma09")
+            {
+                f.Titulo = p.Length > 1 ? p[1] : "Dato de la norma"; f.Certeza = "dudoso";
+                f.Porque = "En Europa es obligatorio desde 2021 que el motor cuente los km de toda su vida. La ley no dice cómo escribir el número, y cómo leerlo se comprobó en un solo auto: por eso la app no lo usa para confirmar los km, solo para avisar si marca de más.";
+                Sumar(f, "caruspex"); return f;
+            }
             if (p[0] == "norma")
             {
                 f.Titulo = p.Length > 1 ? p[1] : "Dato de la norma"; f.Certeza = "seguro";

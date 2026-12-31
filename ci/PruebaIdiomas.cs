@@ -205,6 +205,26 @@ namespace McKayCarScan
                 if (!t.Entero && (m.Vin != "9BWCA05W07T012345" || rv.VinOtro != m.Vin)) mal.Add(q + "chasis del tablero «" + m.Vin + "»");
             }
             { var t = new Viejo(); a = AutoVirtual.Crear("viejo"); a.Modulos.Clear(); a.Red.Clear(); a.Stn = true; a.Ecus[0].Vin = Chasis; a.Motor(false); string rep = Repite(a, t.Contestar, "tablero", true); if (rep.Length > 0) mal.Add("VW viejo guardado: " + rep); }
+            // El que no contesta de ninguna otra forma: se le leen los km, las fallas y el chasis sin haber conectado con el motor
+            foreach (var caso in new[] { "contesta", "nadie", "en marcha", "sin chip" })
+            {
+                var t = new Viejo(); if (caso == "nadie") t.Baudios = 1; a = AutoVirtual.Crear("viejo"); a.Stn = caso != "sin chip"; a.DemoraMs = 0;
+                c = new PruebaModulos.CanalEspia(a) { Cambia = delegate(string p, string r) { return p == "ATRV" ? (caso == "en marcha" ? "14.1V" : "12.3V") + "\r\r>" : t.Contestar(p, p == "0100" ? "UNABLE TO CONNECT\r\r>" : r); } }; o = new Obd(c); string x = "";
+                try { x = o.LeerVwMudo(null).Texto(); } catch (Exception ex) { x = ex.Message; } if (Mando(c, "0100")) mal.Add("VW mudo, " + caso + ": le preguntó al motor de la forma de siempre"); if (t.Mal.Count > 0) mal.Add("VW mudo: " + string.Join(" | ", t.Mal.ToArray())); if (t.Despertada != t.Cerrada || !t.Entera()) mal.Add("VW mudo, " + caso + ": no cerró o no dejó el adaptador como estaba");
+                bool va = caso == "contesta" ? x.Contains("87.420") && x.Contains("9BWCA05W07T012345") && x.Contains("P0116") && x.Contains("Motor: no contestó") : caso == "nadie" ? x.StartsWith("Tampoco", StringComparison.Ordinal) : caso == "en marcha" ? x == Obd.SigueEnMarcha : x.Contains("vLinker"); if (!va) mal.Add("VW mudo, " + caso + ": " + x);
+            }
+            // Km de toda la vida: el motor dice si lo tiene
+            foreach (var x in new[] { "4917000003E8000F424000002710000C3500|100000", "491701000003E8000F424000002710000C3500|100000", "4917000F4241000F424000002710000C3500|", "4917000003E8FFFFFFFF00002710000C3500|", "4917000003E8000F42400000000100000001|", "4917000F4240|", "4917000003E8000F424000002710FFFFFFFF|100000" })
+            { double k = Obd.KmDeVida(Elm.Hex(x.Split('|')[0])); if (x.Split('|')[1].Length == 0 ? !double.IsNaN(k) : k != double.Parse(x.Split('|')[1])) mal.Add("km de vida " + x + ": " + k); }
+            if (!Obd.Ofrece09(Elm.Hex("490000000200"), 0x17) || Obd.Ofrece09(Elm.Hex("4900FFFFFDFF"), 0x17) || !Obd.Ofrece09(Elm.Hex("49000100000200"), 0x17)) mal.Add("lista del servicio 09");
+            foreach (var marca in new[] { "100000", "60000" })
+            {
+                a = Uno(Chasis); a.Motor(false); c = new PruebaModulos.CanalEspia(a) { Cambia = delegate(string p, string r) { return p == "0900" ? "7E8 06 49 00 55 40 02 00\r\r>" : p == "0917" ? "7E8 10 12 49 17 00 00 03 E8\r7E8 21 00 0F 42 40 00 00 27\r7E8 22 10 00 0C 35 00 00 00\r\r>" : r; } }; o = new Obd(c); o.Conectar(null); rv = o.Revisar(null, "", marca);
+                var k = rv.Kms.Find(delegate(KmLeido x) { return x.Lugar == "devida"; }); if (k == null || k.Km != 100000 || k.Certeza != "dudoso") mal.Add("km de vida: no los sumó"); else if (marca == "100000" ? rv.Km.Nivel == "ok" || k.Contra == "mas" : k.Contra != "mas" || rv.Km.Nivel == "problema") mal.Add("km de vida con " + marca + ": " + rv.Km.Nivel + ", " + rv.Km.Titulo);
+            }
+            // El año: la misma letra es de los 90 y de treinta años después
+            foreach (var x in new[] { "V||2026|1997", "W||2027|1998", "V||2027|2027", "V|ISO 15765-4 CAN (11 bits, 500 kbps)|2026|2027", "V|ISO 9141-2 (K-line)|2027|1997", "T|ISO 9141-2 (K-line)|2026|1996", "H|ISO 14230-4 KWP2000 (K-line, inicio rápido)|2026|2017", "G|ISO 15765-4 CAN (11 bits, 500 kbps)|2026|2016", "W|ISO 15765-4 CAN (11 bits, 500 kbps)|2026|1998", "9||2026|2009", "T||2026|2026", "Y||2026|2000", "Z||2026|" })
+            { var p = x.Split('|'); string an = Vin.Anio("9BWZZZ1KZ" + p[0] + "P500123", p[1], new DateTime(int.Parse(p[2]), 12, 31)); if (an != p[3]) mal.Add("año " + x + ": " + an); }
             foreach (byte b in new byte[] { 0x04, 0x05, 0x0C, 0x21, 0x22, 0x28, 0x2A, 0x2B, 0x10, 0x03, 0x0B, 0x18, 0x19 }) if (LectorModulos.BloqueSoloLee(b)) mal.Add("deja pasar el bloque " + b.ToString("X2"));
             foreach (var x in new[] { "5Z0920801A  KOMBIINSTR. |", "WVWKG61JX4D132003 VWZ7Z0D9296273|WVWKG61JX4D132003", "XX9BWCA05W07T012345VWZ7Z0|9BWCA05W07T012345", "8AFAR22N9HJ000353 |", "9BWCA05W07T0123456|" }) if (LectorModulos.ChasisDe(x.Split('|')[0]) != x.Split('|')[1]) mal.Add("chasis de «" + x + "»");
             // --- Un minuto del motor

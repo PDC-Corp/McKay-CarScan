@@ -615,10 +615,39 @@ namespace McKayCarScan
         }
 
         volatile bool Conectando;
+        // El adaptador anda, el auto no contestó, y con este adaptador se puede probar como Volkswagen viejo
+        public bool PuedeVwMudo { get; private set; }
+        string modoDe = "", destinoDe = "";
+        // Lo pidió la persona, después de que el auto no contestara (ver VwViejos.cs)
+        public Tarea LeerVwMudo()
+        {
+            return Tarea.Iniciar(delegate(Tarea t)
+            {
+                Energia.NoSuspender();
+                lock (this)
+                {
+                    Registrador.EmpezarConexion("Volkswagen viejo, porque la persona lo pidió", modoDe == "virtual"); Corte.Mirar(delegate { return t.Cancelada; }); string p; int v; var o = new Obd(new CanalRegistrado(HacerCanal(t, modoDe, destinoDe, out p, out v), Registrador));
+                    try { var r = o.LeerVwMudo(delegate(string s, int n) { t.Avisar(s, n); }); if (t.Cancelada) throw new Cortado(); if (r.Vin.Length == 17) Registrador.Conocer(r.Vin); Registrador.Nota("Leído como Volkswagen viejo: " + (r.Hablo ? "contestó" : "no contestó")); return r; }
+                    catch (Exception ex) { Registrador.Nota("NO SE PUDO: " + ex.Message); throw; }
+                    finally { Corte.Soltar(); o.Dispose(); CopiarRegistro(); GuardarSola(); }
+                }
+            });
+        }
         Obd ConectarCanal(Tarea t, string modo, string destino)
         {
-            ICanal canal;
-            string puertoCom = ""; int velocidad = 0;
+            string puertoCom; int velocidad; PuedeVwMudo = false; modoDe = modo; destinoDe = destino; ICanal canal = HacerCanal(t, modo, destino, out puertoCom, out velocidad);
+            var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
+            try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = o.FaltaContacto; }); if (t.Cancelada) throw new Cortado(); }
+            catch (Cortado) { Corte.Soltar(); PuedeVwMudo = o.SeBusco && !o.Conectado && o.EsStn; o.Dispose(); throw; }      // lo cortó la persona: no hay nada para guardar
+            catch { PuedeVwMudo = modo != "registro" && o.SeBusco && o.EsStn; o.Dispose(); if (modo != "registro") GuardarSola(); throw; }      // el adaptador anda y el auto no contestó: también sirve para saber qué pasó
+            if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
+            if (puertoCom.Length > 0) AdaptadorRecordado.Guardar(puertoCom, velocidad);
+            Obd = o;
+            return o;
+        }
+        ICanal HacerCanal(Tarea t, string modo, string destino, out string puertoCom, out int velocidad)
+        {
+            ICanal canal; puertoCom = ""; velocidad = 0;
             if (modo == "virtual") canal = new CanalVirtual(AutoVirtual.Crear(destino));
             else if (modo == "registro") canal = new CanalRepetido(destino);
             else if (modo == "wifi")
@@ -651,14 +680,7 @@ namespace McKayCarScan
                     AdaptadorRecordado.Guardar(puertoCom, velocidad);   // aunque el auto después no conteste, el adaptador es este
                 }
             }
-            var o = new Obd(modo == "registro" ? canal : new CanalRegistrado(canal, Registrador));
-            try { o.Conectar(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = o.FaltaContacto; }); if (t.Cancelada) throw new Cortado(); }
-            catch (Cortado) { Corte.Soltar(); o.Dispose(); throw; }      // lo cortó la persona: no hay nada para guardar
-            catch { o.Dispose(); if (modo != "registro") GuardarSola(); throw; }      // el adaptador anda y el auto no contestó: también sirve para saber qué pasó
-            if (modo != "registro") Registrador.Conectado(o.Elm.ProtocoloTexto + " · " + (o.Chip.Length > 0 ? o.Chip : o.Elm.Version));
-            if (puertoCom.Length > 0) AdaptadorRecordado.Guardar(puertoCom, velocidad);
-            Obd = o;
-            return o;
+            return canal;
         }
 
         public Tarea Revisar(string patente, string km, string notas)

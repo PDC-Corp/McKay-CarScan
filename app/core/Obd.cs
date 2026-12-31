@@ -283,6 +283,7 @@ namespace McKayCarScan
             elm.EcoNormal = elm.VioEco;   // ya se le pidió que no repita: si lo sigue haciendo, es así siempre
             foreach (var c in new[] { "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" }) elm.Comando(c, 800);
             Voltaje = elm.ComandoTexto("ATRV", 800);
+            if (SoloAdaptador) return; SeBusco = true;
             avisar("Buscando cómo habla este auto (puede tardar hasta 15 segundos)...", 25);
             var desde = System.Diagnostics.Stopwatch.StartNew();
             List<string> r;
@@ -332,6 +333,7 @@ namespace McKayCarScan
         public static int EsperaContacto = 0;      // la ventana lo pone en 240
         public const string PoneContacto = "Poné el contacto. Cuando lo pongas, sigo sola.";
         public static int AvisoContacto = 8000;      // para los adaptadores que tardan más en rendirse
+        public bool SoloAdaptador, SeBusco;      // prepara nada más que el adaptador (ver VwViejos.cs) · el adaptador anda y se llegó a buscar el auto
         public volatile bool FaltaContacto;      // el adaptador anda y el auto todavía no contestó
         bool Probar(int protocolo, ref List<string> r)
         {
@@ -892,6 +894,7 @@ namespace McKayCarScan
                 var o = LeerPidMotor(0xA6);
                 rv.Kms.Add(new KmLeido { Lugar = "motor", Ecu = EcuMotor, Km = rv.Odometro, Certeza = "seguro", Ficha = "norma:Kilómetros totales (01A6)", Dudoso = o != null && Math.Abs(o.Valor - rv.Odometro) > 5 });
             }
+            LeerKmDeVida(rv);
             if (Soporta(0x7F)) rv.HorasMotor = LeerHoras();
 
             var reg = elm.Canal as CanalRepetido;

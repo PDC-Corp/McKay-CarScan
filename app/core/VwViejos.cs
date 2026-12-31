@@ -204,6 +204,52 @@ namespace McKayCarScan
             finally { Cerrar7(); }
             Con(r, d, l); if (l == null && roto) { r.Fallo = true; r.Detalle = "Contesta, pero las fallas no llegaron bien."; } return r;
         }
+        // El auto que no contesta de ninguna otra forma (ver Obd.LeerVwMudo): se lee y se suelta sin preguntarle nada más al motor
+        internal ModuloLeido LeerSuelta(string tipo, string numero) { return LeerVwViejo(new DireccionModulo { Familia = "vw", Idioma = "vwviejo", Tipo = tipo, Pide = "K7:" + numero, Contesta = numero, Certeza = "dudoso", Fuentes = "caruspex" }); }
+        internal void Soltar7() { if (!adentro) return; Desarmar7(); adentro = false; elm.Configuracion = antes; }
         double KmTablero7() { return !charla7 ? double.NaN : deAUno ? Km7() : KmVw(Entero7("2102", 1200)); }
+    }
+
+    // Lo que se pudo sacar de un Volkswagen viejo que no contesta de la forma de todos los autos
+    public class VwMudo
+    {
+        public readonly List<ModuloLeido> Modulos = new List<ModuloLeido>(); public double Km = double.NaN; public string Vin = "";
+        public bool Hablo { get { return Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }); } }
+        public string Texto()
+        {
+            if (!Hablo) return "Tampoco contestó así. Fijate que el contacto esté puesto y que la ficha haya entrado bien."; var es = new CultureInfo("es-AR"); var l = new List<string>();
+            l.Add(double.IsNaN(Km) ? "Km: el tablero no los dio." : "Km que tiene guardados el tablero: " + Km.ToString("N0", es) + " (los da de a 10). Comparalos con los que marca.");
+            if (Vin.Length == 17) l.Add("Chasis que tiene guardado: " + Vin + ". Comparalo con la cédula.");
+            foreach (var m in Modulos)
+            {
+                string q = ModulosDb.Nombre(m.Tipo) + ": "; if (!m.Contesto) { l.Add(q + "no contestó."); continue; } if (m.Estado != "ok") { l.Add(q + m.Detalle); continue; }
+                var c = new List<string>(); foreach (var e in m.Errores) c.Add(e.Codigo + (e.Info != null && e.Info.Conocido ? " (" + e.Info.Titulo + ")" : "") + (e.Ahora ? ", está ahora" : "")); l.Add(q + (c.Count == 0 ? "sin fallas guardadas." : string.Join("; ", c.ToArray()) + "."));
+            }
+            l.Add("Es una forma nueva de leer y está a probar: tomalo como una pista."); return string.Join("\n", l.ToArray());
+        }
+    }
+
+    public partial class Obd
+    {
+        // El motor de muchos Volkswagen de antes no contesta la norma, pero sus computadoras hablan su propio idioma. Solo si la persona lo pide, con el motor apagado: sin el motor no se puede
+        // comprobar por sus vueltas, así que se mira la tensión (con el alternador cargando pasa de 13,2 V)
+        public VwMudo LeerVwMudo(Action<string, int> avisar)
+        {
+            if (avisar == null) avisar = delegate { }; SoloAdaptador = true; Conectar(avisar); if (!EsStn) throw new Exception("Este adaptador no puede hablar así: hace falta uno como el vLinker FS.");
+            double v; string t = (Voltaje ?? "").Replace("V", "").Trim(); if (double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && v > 13.2) throw new Exception(SigueEnMarcha);
+            elm.Protocolo = 3; elm.Configuracion = new List<string> { "ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0" };
+            var r = new VwMudo(); var lector = new LectorModulos(this) { MotorApagado = true, Permiso = true }; int n = 0, calladas = 0;
+            try
+            {
+                foreach (var x in new[] { "tablero:17", "motor:01", "frenos:03", "carroceria:09" })
+                {
+                    var p = x.Split(':'); avisar("Probando con " + (p[0] == "motor" ? "el motor" : p[0] == "tablero" ? "el tablero" : p[0] == "frenos" ? "los frenos" : "la carrocería") + "...", 30 + 15 * n++); var m = lector.LeerSuelta(p[0], p[1]); if (lector.AdaptadorNoPuede) throw new Exception("Este adaptador no puede hablar así: hace falta uno como el vLinker FS.");
+                    foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, "vwviejo"); r.Modulos.Add(m); if (p[0] == "tablero") r.Km = lector.KmCanal; if (m.Vin.Length == 17) r.Vin = m.Vin;
+                    if (!m.Contesto && ++calladas >= 2 && !r.Hablo) break;
+                }
+            }
+            finally { lector.Soltar7(); }
+            avisar("Listo", 100); return r;
+        }
     }
 }

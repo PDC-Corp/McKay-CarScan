@@ -17,8 +17,8 @@ namespace McKayCarScan
         public string De = "";               // «falla»: qué computadora la guardó
         public DateTime? Fecha;              // «falla»: qué día
         // No dice cuántos km tiene el auto, sino cuántos tenía en un momento: el tablero tiene que marcar eso o más
-        public bool EsDeAntes { get { return Lugar == "ultimouso" || Lugar == "falla"; } }
-        public string Computadora { get { return Lugar == "ultimouso" ? "frenos" : Lugar == "falla" ? De : Lugar; } }
+        public bool EsDeAntes { get { return Lugar == "ultimouso" || Lugar == "falla" || Lugar == "devida"; } }
+        public string Computadora { get { return Lugar == "ultimouso" ? "frenos" : Lugar == "devida" ? "motor" : Lugar == "falla" ? De : Lugar; } }
         public double Km = double.NaN;
         public double Original = double.NaN; public bool MillasDelAuto;      // como se leyó: se vuelve a esto cada vez que se compara
         public double Dijo = double.NaN;     // el número tal como lo dio, si hubo que descartarlo o convertirlo
@@ -235,7 +235,7 @@ namespace McKayCarScan
         {
             switch (lugar)
             {
-                case "motor": return "el motor"; case "tablero": return "el tablero"; case "airbag": return "el airbag"; case "hibrido": return "el sistema híbrido";
+                case "motor": case "devida": return "el motor"; case "tablero": return "el tablero"; case "airbag": return "el airbag"; case "hibrido": return "el sistema híbrido";
                 case "falla": return "una falla guardada";
                 case "frenos": case "ultimouso": return "los frenos"; case "direccion": return "la dirección"; case "caja": return "la caja"; case "carroceria": return "la carrocería";
                 case "bateriahibrida": return "la batería híbrida"; case "red": return "la red del auto"; default: return lugar;
