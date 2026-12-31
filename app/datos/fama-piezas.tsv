@@ -45,7 +45,10 @@ airbag-fiat	airbag	airbag	todo
 abs-408	abs	abs	todo
 direccion-c3	direccion	direccion	todo
 agua-208	refrigeracion	refrigeracion	termostato
-tapa-208	motor	motor-l4	cil1,cil2,cil3,cil4
+block-208	motor	motor-l4	block
 piso-207	puerta	puerta	
 airbag-207	airbag	airbag	todo
 gnc-etios	motor	motor-l4	cil1,cil2,cil3,cil4
+block-14	motor	motor-l4	block
+enfriador-psa	aceite	aceite	aceite
+enfriador-cruze	aceite	aceite	aceite

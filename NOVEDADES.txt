@@ -1,5 +1,7 @@
 0.36.0
-- «Mala fama»: once fallas nuevas, contadas por dueños de acá, y dicen qué pieza es y dónde mirar. Chevrolet Spin y Tracker 1.8, Ford EcoSport, Fiat Palio y Siena, Citroën C3 anterior, Peugeot 207, 208 y 408, y Toyota Etios con GNC. Ya son 79 autos.
+- «Mala fama»: catorce fallas nuevas, contadas por dueños de acá, y dicen qué pieza es y dónde mirar. Chevrolet Spin, Tracker y Cruze 1.8, Ford EcoSport, Fiat Palio y Siena, Citroën C3 anterior, Peugeot 206, 207, 208, 307, 408 y Partner, y Toyota Etios con GNC. Ya son 79 autos.
+- Entre ellas, el block de aluminio que se pica: el del 208 1.5, y el del 1.4 naftero del 206, 207, C3 y Partner, que además mezcla el aceite con el agua. En el dibujo se prende el block entero.
+- El buscador de «Mala fama» encuentra también por la falla: «agua», «termostato», «airbag», «block».
 - La del C3 anterior avisa algo de los km: cuando la dirección se pone dura, a varios también les deja de sumar el cuentakilómetros.
 - «Ojo con el modelo»: seis llamados oficiales nuevos, cinco por el airbag: Nissan Frontier 2011 a 2014, Honda Accord 2001 a 2007, Jeep Renegade 2019 y 2020, Mercedes Clase A y GLC, y Chevrolet Montana 2020. El otro es por la palanca de cambios del Fiat 500 de 2012 y 2013. En la Frontier, la Montana y el 500 se compara el chasis.
 

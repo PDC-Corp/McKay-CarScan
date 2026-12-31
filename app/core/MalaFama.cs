@@ -123,16 +123,22 @@ namespace McKayCarScan
             var r = Filtrar(pal, marca, tipo, false);
             return r.Count > 0 ? r : Filtrar(pal, marca, tipo, true);
         }
+        // Desde el principio de una palabra: «mini» es el Mini, no «aluminio»
+        static bool Empieza(string texto, string p)
+        {
+            for (int i = texto.IndexOf(p, StringComparison.Ordinal); i >= 0; i = texto.IndexOf(p, i + 1, StringComparison.Ordinal)) if (i == 0 || !char.IsLetterOrDigit(texto[i - 1])) return true;
+            return false;
+        }
         static List<AutoFama> Filtrar(string[] pal, string marca, string tipo, bool conAnios)
         {
             return lista.FindAll(delegate(AutoFama x)
             {
                 if ((!string.IsNullOrEmpty(marca) && x.Marca != marca) || (!string.IsNullOrEmpty(tipo) && x.Falla.Tipo != tipo)) return false;
-                string c = Catalogo.Llano(x.Titulo + " " + x.Version + " " + x.Corta);
+                string c = Catalogo.Llano(x.Titulo + " " + x.Version + " " + x.Corta + " " + x.Falla.Falla);
                 foreach (var p in pal)
                 {
                     int anio;
-                    if (c.IndexOf(p, StringComparison.Ordinal) >= 0) continue;
+                    if (Empieza(c, p)) continue;
                     if (conAnios && p.Length == 4 && int.TryParse(p, out anio) && anio >= x.Desde && (anio <= x.Hasta || x.Hasta >= Catalogo.UltimoAnio)) continue;
                     return false;
                 }

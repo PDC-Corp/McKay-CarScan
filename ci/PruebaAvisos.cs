@@ -58,12 +58,12 @@ namespace McKayCarScan
             Ver("208 2025 bomba",R("8AD3CEC5XSG520000","Peugeot","208","","Nafta",""),"peugeot-bomba-208");
             Ver("208 2025 sin modelo",R("8AD3CEC5XSG520000","","","","Nafta",""),"peugeot-bomba-2008?1 peugeot-bomba-208?1");
             Ver("Cruze nuevo",R("8AGBN69S0HR100000","Chevrolet","Cruze","","Nafta","1.4 Turbo (Ecotec LE2)"),"cruze");
-            Ver("Cruze 2013 Takata",R("KL1PJ5E50DK000001","Chevrolet","Cruze","","Nafta",""),"gm-takata-cruze");
+            Ver("Cruze 2013 Takata",R("KL1PJ5E50DK000001","Chevrolet","Cruze","","Nafta",""),"gm-takata-cruze enfriador-cruze");
             Ver("Hilux 2010 diesel",R("8AJFZ29G506012345","Toyota","Hilux","2010","Diésel",""),"takata-modelo-hilux?2 hilux?");
             Ver("Hilux 2016 sensores",R("8AJBA3CD5G1560100","","","","Diésel",""),"toyota-sensores");
             Ver("Hilux 2.5",R("8AJFZ29G506012345","Toyota","Hilux","2010","Diésel","2.5 D-4D (2KD-FTV)"),"takata-modelo-hilux?2");
             Ver("Focus nafta 2015",R("","Ford","Focus","2015","Nafta",""),"powershift?");
-            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"direccion");
+            Ver("307 HDi",R("","Peugeot","307","2008","Diésel",""),"direccion enfriador-psa");
             Ver("307 nafta",R("","Peugeot","307","2008","Nafta",""),"direccion caja-4?");
             Ver("C4 1.6",R("","Citroën","C4","2010","Nafta","1.6 16v (TU5)"),"direccion");
             Ver("C4 Lounge",R("","Citroën","C4 Lounge","2015","Nafta","1.6 VTi (EC5)"),"takata-modelo-citroenc4lounge?2");
@@ -73,7 +73,7 @@ namespace McKayCarScan
             Ver("Mini 2008",R("","Mini","Cooper S","2008","Nafta",""),"mini");
             Ver("Mini 2010 no sabe",R("","Mini","Cooper S","2010","Nafta",""),"mini?");
             Ver("Mini 2012",R("","Mini","Cooper S","2012","Nafta",""),"");
-            Ver("206",R("","Peugeot","206","2008","Nafta","1.4 8v (TU3)"),"eje-206");
+            Ver("206",R("","Peugeot","206","2008","Nafta","1.4 8v (TU3)"),"block-14 eje-206");
             Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"airbag-207 piso-207 caja-4? eje-206?");
             Ver("Berlingo diesel",R("","Citroën","Berlingo","2015","Diésel",""),"hdi");
             Ver("Ranger 2017 sin chasis",R("","Ford","Ranger","2017","Diésel","3.2 TDCi (Duratorq Puma)"),"ford-19s12?3 ranger-22");
@@ -110,8 +110,14 @@ namespace McKayCarScan
             Ver("C3 2008",R("","Citroën","C3","2008","Nafta","1.6 16v (TU5)"),"direccion-c3");
             Ver("C3 2014 nuevo",R("","Citroën","C3","2014","Nafta","1.5 8v"),"takata-modelo-citroenc3?2");
             Ver("408 2013 HDi",R("","Peugeot","408","2013","Diésel","HDi"),"peugeot-thp-408?3 abs-408");
-            Ver("208 2014 1.5",R("","Peugeot","208","2014","Nafta","1.5 8v"),"agua-208 correa-seca-208 tapa-208");
+            Ver("208 2014 1.5",R("","Peugeot","208","2014","Nafta","1.5 8v"),"agua-208 block-208 correa-seca-208");
             Ver("208 2016 1.6",R("","Peugeot","208","2016","Nafta","1.6 VTi 16v (EC5)"),"peugeot-limpia-208?2 agua-208 correa-seca-208 caja-4-208?");
+            Ver("207 2012 1.4",R("","Peugeot","207","2012","Nafta","1.4 8v (TU3, 207 Compact)"),"airbag-207 piso-207 block-14? eje-206?");
+            Ver("207 2012 1.6",R("","Peugeot","207","2012","Nafta","1.6 16v (TU5)"),"airbag-207 piso-207 caja-4? eje-206?");
+            Ver("Partner 2010 1.4",R("","Peugeot","Partner","2010","Nafta","1.4 8v (TU3)"),"block-14");
+            Ver("Partner 2010 diesel",R("","Peugeot","Partner","2010","Diésel",""),"enfriador-psa hdi?");
+            Ver("C3 2010 1.4",R("","Citroën","C3","2010","Nafta","1.4 8v (TU3)"),"block-14 direccion-c3");
+            Ver("Cruze 2012 1.8",R("","Chevrolet","Cruze","2012","Nafta","1.8 Ecotec"),"gm-takata-cruze?3 enfriador-cruze");
             Ver("Nada",new Revision(),"");
             // Los dos límites de cada rango entran, y el número de al lado no
             foreach (var c in Avisos.Campanas) foreach (var r in c.Rangos)
@@ -138,7 +144,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 75;
+            cuantos = 81;
             return mal;
         }
     }

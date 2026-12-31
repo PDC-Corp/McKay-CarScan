@@ -105,7 +105,15 @@ airbag-fiat	Fiat	Siena	Siena y Grand Siena	2012	2018	sedan	^1\.4|^1\.6	si
 abs-408	Peugeot	408	Todos	2011	2016	sedan	.	si
 direccion-c3	Citroën	C3	El anterior, todos	2003	2012	hatchback	TU3|TU5|HDi	si
 agua-208	Peugeot	208	1.5 y 1.6 sin turbo	2013	2017	hatchback	^1\.5|EC5	si
-tapa-208	Peugeot	208	1.5	2013	2015	hatchback	^1\.5	si
+block-208	Peugeot	208	1.5	2013	2016	hatchback	^1\.5	si
 piso-207	Peugeot	207	207 Compact, todos	2010	2013	hatchback	.	si
 airbag-207	Peugeot	207	207 Compact, todos	2008	2014	hatchback	.	si
 gnc-etios	Toyota	Etios	1.5 con GNC	2014	2016	hatchback	2NR	no
+block-14	Peugeot	207	207 Compact 1.4 nafta	2008	2013	hatchback	^1\.4	no
+block-14	Peugeot	206	1.4 nafta	2008	2010	hatchback	^1\.4	si
+block-14	Citroën	C3	1.4 nafta	2009	2011	hatchback	^1\.4 8v	si
+block-14	Peugeot	Partner	1.4 nafta	2006	2012	utilitario	^1\.4	si
+enfriador-psa	Peugeot	Partner	1.9 y HDi, diésel	2001	2012	utilitario	1\.9 D|HDi	si
+enfriador-psa	Peugeot	307	HDi, diésel	2004	2011	hatchback	HDi	si
+enfriador-psa	Peugeot	206	1.9 y HDi, diésel	2001	2008	hatchback	1\.9 D|HDi	si
+enfriador-cruze	Chevrolet	Cruze	1.8 nafta	2010	2014	sedan	^1\.8	si

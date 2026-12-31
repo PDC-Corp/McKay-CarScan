@@ -150,7 +150,7 @@ for b,I in enumerate(inc):
         xc=X(i)+dx; tubo([(xc,s*.62,DECK+.30),(xc,s*.98,DECK+.24),(xc*.75+.12,s*1.22,DECK-.30),(xc*.35+.3,s*1.26,DECK-.95)],.125,'escape',BL2,Mb)
 # ---------- bloque, cárter y distribución
 if ban==1:
-    prisma([(-.60,DECK),(.60,DECK),(.62,1.20),(.88,.72),(.90,-.42),(-.90,-.42),(-.88,.72),(-.62,1.20)],x0-.02,x1+.02,'bloque',BLO,None,.06,4)
+    prisma([(-.60,DECK),(.60,DECK),(.62,1.20),(.88,.72),(.90,-.42),(-.90,-.42),(-.88,.72),(-.62,1.20)],x0-.02,x1+.02,'bloque',rayos('blockk',CE[int(os.environ['BLOCK'])],.95,.10,1.6,2.2,.12) if os.environ.get('BLOCK') else BLO,None,.06,4)
 else:
     prisma([(-.86,1.0),(-.35,1.30),(.35,1.30),(.86,1.0),(.98,.45),(.92,-.42),(-.92,-.42),(-.98,.45)],x0-.02,x1+.02,'bloque',BLO,None,.06,4)
 prisma([(-.98,-.42),(.98,-.42),(.98,-.50),(-.98,-.50)],x0-.05,x1+.05,'brida',BL2,None,.02)

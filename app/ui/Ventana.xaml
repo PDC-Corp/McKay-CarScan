@@ -1975,7 +1975,7 @@
             <Grid Width="216" Margin="0,0,8,8">
               <TextBox x:Name="txtFamaBuscar" Style="{StaticResource Campo}" Padding="33,0,9,0"/>
               <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="15" Foreground="{{SOFT}}" Margin="12,0,0,0" IsHitTestVisible="False"/>
-              <TextBlock x:Name="txtFamaPh" Text="Marca o modelo" Foreground="{{SOFT}}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="36,0,0,0"/>
+              <TextBlock x:Name="txtFamaPh" Text="Marca, modelo o falla" Foreground="{{SOFT}}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="36,0,0,0"/>
             </Grid>
             <ComboBox x:Name="cbFamaMarca" Width="180" Margin="0,0,8,8"/>
             <Button x:Name="btnFamaLimpiar" Style="{StaticResource BtnLink}" Content="Quitar filtros" VerticalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed"/>
