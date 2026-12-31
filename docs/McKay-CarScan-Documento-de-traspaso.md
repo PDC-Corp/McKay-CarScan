@@ -67,7 +67,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | `Modelos.cs`, `Imagenes.cs` | Qué auto es, qué motor tiene y qué foto le toca |
 | `Vivo.cs`, `Fuentes.cs` | Los límites con su fuente (`Limites`), y de dónde sale cada dato |
 | `Pids.cs`, `Modo06.cs`, `Calidad.cs`, `Piezas.cs` | Los datos del motor, sus autochequeos, si la lectura es confiable y qué pieza es |
-| `Avisos.cs`, `MalaFama.cs` | Campañas de la marca y fallas que se repiten en ese modelo |
+| `Avisos.cs`, `MalaFama.cs` | Llamados de la marca (también para los autos ya revisados), dónde consultarlos y fallas que se repiten en ese modelo |
 | `Juntar.cs` | Une lo de varias lecturas del mismo auto |
 
 **Mostrarlo**
