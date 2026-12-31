@@ -1,6 +1,7 @@
 0.35.0
+- La entrada: en Ajustes elegís qué auto llega al garage al abrir la app. A la Raptor se suman la Ram 2500, el Mustang GT, la Gladiator y la Wrangler. «Ver cómo entra» la muestra en el momento.
 - Piezas: el faro de adelante, el de atrás, la luz de la patente y la antiniebla están dibujados de nuevo, con el mismo detalle que los motores. La de la patente ahora son dos lucecitas, con la chapa abajo.
-- Ajustes: «Ver licencias» abre una ventana aparte, con la licencia en pocas palabras y abajo solo lo de otros que de verdad está adentro de la app.
+- Ajustes: «Ver licencias» abre una ventana corta, con el código de terceros que de verdad está adentro de la app.
 - «Aprender con Claude»: las siete listas de preguntas para cuando no hay internet, revisadas. La de los km empieza por los lugares donde ya se sabe que alguna marca los guarda, y los tiempos están corregidos con lo que tardaron los autos reales.
 - En la lista de piezas, el marco pasa a la que estás mirando: se quedaba en la anterior.
 

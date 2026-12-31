@@ -38,7 +38,8 @@ function Import-Motor {
     Add-Type -Path $dll
 }
 Import-Motor
-[McKayCarScan.Garage]::Precargar($AppDir)      # las imágenes del garage, en otro hilo mientras se arma la ventana
+$ArchivoEntrada = Join-Path $Datos 'entrada-auto.txt'
+[McKayCarScan.Garage]::Precargar($AppDir, $(if (Test-Path $ArchivoEntrada) { ([IO.File]::ReadAllText($ArchivoEntrada)).Trim() } else { '' }))      # las imágenes del garage, en otro hilo mientras se arma la ventana
 [void][McKayCarScan.BarraDeTareas]::Identificar()      # antes de abrir la ventana: así la barra de tareas no muestra PowerShell
 [McKayCarScan.CodigosDb]::Cargar((Join-Path $AppDir 'datos'))
 [McKayCarScan.Dibujos]::Carpeta = Join-Path $AppDir 'datos\dibujos'
@@ -2878,26 +2879,15 @@ $ui.btnRecuperar.Add_Click({
     if (Show-Dialogo $d) { Show-Recuperar $d.FileName }
 })
 $ui.btnRecuperarSi.Add_Click({ Start-Recuperar }); $ui.btnRecuperarNo.Add_Click({ $script:Recuperar = ''; Set-Ver $ui.wpRecuperar $false; Show-RespaldoFin '' })
-# Las licencias: la de la app en pocas palabras y abajo lo de otros, solo lo que está adentro de esta copia
+# Las licencias: la de la app en pocas palabras y abajo, seguidos, los nombres de lo que es de otros y está adentro de esta copia. El detalle, en ATRIBUCIONES.txt
 $ConCarimagery = @([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.Aparte }).Count -gt 0
-$grupos = [ordered]@{}
-foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\creditos.tsv'), [Text.Encoding]::UTF8)) {
-    $p = $l.Split("`t"); if ($l.StartsWith('#') -or $p.Count -lt 6 -or $p[5] -eq $(if ($ConCarimagery) { 'propias' } else { 'carimagery' })) { continue }
-    if (-not $grupos.Contains($p[0])) { $grupos[$p[0]] = New-Object System.Collections.ArrayList }
-    [void]$grupos[$p[0]].Add([pscustomobject]@{ Nombre = $p[1]; Que = $p[2]; Licencia = $p[3]; Enlace = $p[4]; VerEnlace = $(if ($p[4]) { 'Visible' } else { 'Collapsed' }) })
-}
-$ui.icCreditos.ItemsSource = @(foreach ($g in $grupos.Keys) { [pscustomobject]@{ Titulo = $g; Filas = $grupos[$g].ToArray() } })
-$ui.txtLicenciasSub.Text = "Versión $Version · © 2026 PDC · Licencia GPL-3.0 · Gratuito y hecho para ayudar"; $ui.imgLicencias.Source = Get-Logo 'blanco'
-foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\licencia-corta.txt'), [Text.Encoding]::UTF8)) {
-    if (-not $l -or $l.StartsWith('#')) { continue }; $b = New-Object System.Windows.Controls.TextBlock; $b.TextWrapping = 'Wrap'
-    if ($l.StartsWith('=')) { $b.Text = $l.Substring(1); $b.FontWeight = 'SemiBold'; $b.FontSize = 17; $b.Margin = '0,20,0,2' } else { $b.Text = $l; $b.Foreground = New-Pincel $Pal.INK2; $b.FontSize = 15; $b.LineHeight = 23; $b.Margin = if ($l -match '^[a-z]\. ') { '14,4,0,0' } else { '0,4,0,0' } }
-    [void]$ui.spLicenciasTexto.Children.Add($b)
-}
+$Terceros = @(foreach ($l in [IO.File]::ReadAllLines((Join-Path $AppDir 'datos\creditos.tsv'), [Text.Encoding]::UTF8)) { $p = $l.Split("`t"); if ($l -and -not $l.StartsWith('#') -and (-not $p[1] -or $p[1] -ne $(if ($ConCarimagery) { 'propias' } else { 'carimagery' }))) { $p[0] } })
+$ui.txtLicenciasSub.Text = "Versión $Version · © 2026 PDC · Licencia GPL-3.0"; $ui.imgLicencias.Source = Get-Logo 'blanco'; $ui.txtTerceros.Text = ($Terceros -join ', ') + '.'
 # En el .zip los dos textos están al lado de la app; en el código, una carpeta más arriba
 function Get-Texto([string]$Nombre) { foreach ($d in $AppDir, (Split-Path $AppDir -Parent)) { $f = Join-Path $d $Nombre; if (Test-Path $f) { return $f } } }
 function Open-Texto([string]$Nombre) { $f = Get-Texto $Nombre; if ($f -and -not $Prueba) { Start-Process notepad.exe "`"$f`"" } }
 function Hide-Licencias { Set-Ver $ui.bxLicencias $false }
-$ui.btnLicencias.Add_Click({ $ui.svLicencias.ScrollToHome(); Set-Ver $ui.bxLicencias $true; [void]$ui.btnLicenciasCerrar.Focus() })
+$ui.btnLicencias.Add_Click({ Set-Ver $ui.bxLicencias $true; [void]$ui.btnLicenciasCerrar.Focus() })
 $ui.btnLicenciasCerrar.Add_Click({ Hide-Licencias })
 $ui.bxLicencias.Add_MouseLeftButtonDown({ param($s, $e) if ([object]::ReferenceEquals($e.OriginalSource, $ui.bxLicencias)) { Hide-Licencias } })
 $ui.btnLicencia.Add_Click({ Open-Texto 'LICENSE' })
@@ -3029,12 +3019,30 @@ Update-Ultimos
 $SinEntrada = Join-Path $Datos 'sin-entrada.txt'; $ui.chkEntrada.IsChecked = -not (Test-Path $SinEntrada)
 $ui.chkEntrada.Add_Click({ if ($ui.chkEntrada.IsChecked) { Remove-Item -LiteralPath $SinEntrada -Force -ErrorAction SilentlyContinue } else { [IO.File]::WriteAllText($SinEntrada, 'La entrada no se muestra. Se cambia en Ajustes.') } })
 function Set-Entrada {
-    $ui.mcEntrada.Logo = Get-Logo 'blanco'; $ui.mcEntrada.Fija = $ui.spMarca
+    param([switch]$Otra)      # otra vez, para verla desde Ajustes
+    $script:EntradaOtra = [bool]$Otra; $ui.mcEntrada.Logo = Get-Logo 'blanco'; $ui.mcEntrada.Fija = $ui.spMarca
     $textos = [System.Windows.UIElement[]](@($ui.spInicioTexto.Children | Where-Object { $_.Visibility -eq 'Visible' }) + $ui.spInicioArriba)      # «Adaptador» y «?», al final de los textos
-    $va = $ui.gaFondo.Entrada([System.Windows.UIElement[]]@($ui.bdMenuFondo, $ui.gdMenu), [System.Windows.UIElement[]]@($ui.bdBarra, $ui.bxTira), $textos, [System.Windows.UIElement[]]@($ui.spInicioAbajo), $ui.mcEntrada, [Action] { $ui.bdSaltear.Visibility = 'Collapsed'; $ui.pgInicio.VerticalScrollBarVisibility = 'Auto'; Start-Autorrevision })
+    $va = $ui.gaFondo.Entrada([System.Windows.UIElement[]]@($ui.bdMenuFondo, $ui.gdMenu), [System.Windows.UIElement[]]@($ui.bdBarra, $ui.bxTira), $textos, [System.Windows.UIElement[]]@($ui.spInicioAbajo), $ui.mcEntrada, [Action] { $ui.bdSaltear.Visibility = 'Collapsed'; $ui.pgInicio.VerticalScrollBarVisibility = 'Auto'; if (-not $script:EntradaOtra) { Start-Autorrevision } })
     if ($va) { $ui.bdSaltear.Visibility = 'Visible'; $ui.pgInicio.VerticalScrollBarVisibility = 'Hidden' }
     $va
 }
+# Qué auto entra. La Hilux de la copia pública solo se ofrece si no hay otro
+$EntraAhora = [McKayCarScan.Garage]::Entra($AppDir, $(if (Test-Path $ArchivoEntrada) { ([IO.File]::ReadAllText($ArchivoEntrada)).Trim() } else { '' })); $Entradas = @([McKayCarScan.Garage]::Entradas($AppDir)); if ($Entradas.Count -gt 1) { $Entradas = @($Entradas | Where-Object { $_.Id -ne 'hilux' }) }
+function Set-AutoEntrada([string]$Id) {
+    if ([McKayCarScan.Garage]::Elegido -eq $Id -or -not $ui.gaFondo.CambiarEntrada($AppDir, $Id)) { return }
+    try { [IO.File]::WriteAllText($ArchivoEntrada, $Id) } catch { }
+}
+function Update-VerEntrada { $libre = -not $script:Tarea -and -not ($Ses.Obd -and $Ses.Obd.Conectado); $ui.btnVerEntrada.IsEnabled = $libre; $ui.btnVerEntrada.ToolTip = if ($libre) { $null } else { 'Con un auto conectado no se puede' } }
+if ($Entradas.Count -gt 1) {
+    foreach ($e in $Entradas) {
+        $r = New-Object System.Windows.Controls.RadioButton; $r.Style = $Win.FindResource('Foto'); $r.GroupName = 'entrada'; $r.Tag = $e.Id; $r.IsChecked = $e.Id -eq $EntraAhora.Id; [System.Windows.Automation.AutomationProperties]::SetName($r, $e.Nombre)
+        $p = New-Object System.Windows.Controls.StackPanel; $i = New-Object System.Windows.Controls.Image; $i.Width = 156; $i.Height = 93; $i.Stretch = 'UniformToFill'; $i.Source = Get-Imagen $e.Chica
+        $t = New-Object System.Windows.Controls.TextBlock; $t.Text = $e.Nombre; $t.FontSize = 13.5; $t.Margin = '8,6,8,7'; [void]$p.Children.Add($i); [void]$p.Children.Add($t); $r.Content = $p
+        $r.Add_Checked({ param($s) Set-AutoEntrada ([string]$s.Tag) }); [void]$ui.wpEntradas.Children.Add($r)
+    }
+} else { Set-Ver $ui.wpEntradas $false }
+$ui.btnVerEntrada.Add_Click({ Update-VerEntrada; if (-not $ui.btnVerEntrada.IsEnabled) { return }; Show-Pagina 'navInicio'; if (Set-Entrada -Otra) { $ui.gaFondo.Andar() } })
+$ui.navAjustes.Add_Checked({ Update-VerEntrada })
 $ui.bdSaltear.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true; $ui.gaFondo.Saltear() })
 # Escape: cierra lo que esté abierto encima; si no hay nada, corta la búsqueda o la lectura
 $Win.Add_PreviewKeyDown({ param($s, $e)

@@ -1,5 +1,4 @@
 _p2=open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/piezas2.py').read(); exec(_p2[:_p2.index("if que=='escape3':")])
-LETRA=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','..','app','ui','letra','Saira-SemiBold.ttf')
 GL=lambda f=.55,mi=.024: rayos('gl%d'%random.randrange(10**6),(.36,.58,.85),f,mi,2.0,.9)
 ALM=mat('alm',(.50,.52,.55),1,.36); PAP=mat('pap',(.70,.66,.54),0,.75)
 def malla(R_,nom,m,gr=0,cerr=True,suav=True,ang=55):
@@ -434,9 +433,8 @@ elif que in ('optica','farotrasero','luzpatente','antiniebla'):      # las luces
         # el hueco del portón, donde va la patente
         malla([[Vector((x,y_,z+oz)) for x,z in rec(w_,h_,r_)] for w_,h_,r_,y_,oz in ((2.62,1.48,.34,-.34,-.10),(2.44,1.32,.30,-.28,-.10),(2.18,1.12,.22,.22,-.12),(2.02,.98,.16,.34,-.14))],'hueco',GL(.70,.035),.03); b1=[Vector((x,-.34,z-.10)) for x,z in rec(2.62,1.48,.34)]; marco(b1+[b1[0]],.035,NEG)
         prisma(f(rec(2.00,.96,.16)),.35,.39,'fondo',BIS,Tr((0,0,-.14))@Q,.01)
-        # la patente: chapa con borde en relieve, banda de arriba y el nombre de la app en lugar de un número
+        # la patente: chapa con borde en relieve, y una banda arriba, lisa
         prisma(f(rec(W_,H_,.09)),.18,.215,'patente',CH,Tr((0,0,PZ))@Q,.01,3); b2=[Vector((x,.170,z+PZ)) for x,z in rec(W_-.05,H_-.05,.07)]; marco(b2+[b2[0]],.017,mat('bor',(.16,.18,.21),0,.4)); prisma(f([(-W_+.07,H_-.24),(W_-.07,H_-.24),(W_-.07,H_-.07),(-W_+.07,H_-.07)]),.160,.182,'banda',mat('banda',(.13,.16,.21),0,.35,coat=.4),Tr((0,0,PZ))@Q,.012,3)
-        c_=bpy.data.curves.new('letras','FONT'); c_.body='McKAY'; c_.font=bpy.data.fonts.load(LETRA); c_.size=.78; c_.align_x='CENTER'; c_.align_y='CENTER'; c_.extrude=.020; c_.bevel_depth=.006; c_.space_character=1.16; o=bpy.data.objects.new('letras',c_); col.objects.link(o); c_.materials.append(mat('tinta',(.035,.04,.05),0,.45,coat=.3)); o.matrix_world=Tr((0,.165,PZ-.105))@Rx(90)
         for s in (-1,1): tornillo(Tr((s*1.30,.158,PZ+H_-.155))@AT,.045)
         # la moldura de arriba y las dos lucecitas, una a cada lado
         mo=[(-.42,.42),(-.36,.36),(.22,.36),(.30,.44),(.30,.80),(.16,.92),(-.26,.92),(-.42,.74)]; prisma([(y_,z) for y_,z in mo],-2.02,2.02,'moldura',GL(.66,.03),Matrix(),.03,3); prisma([(-.46,.60),(-.415,.60),(-.415,.70),(-.46,.70)],-2.02,2.02,'filete',CRO,Matrix(),.012,3)

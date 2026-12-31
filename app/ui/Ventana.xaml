@@ -2130,12 +2130,24 @@
               </StackPanel>
             </DockPanel>
           </ContentControl>
+          <ContentControl x:Name="cdEntrada" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="btnVerEntrada" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Ver cómo entra" VerticalAlignment="Top" ToolTipService.ShowOnDisabled="True"/>
+                <StackPanel Margin="0,0,24,0">
+                  <TextBlock Text="La entrada" Style="{StaticResource H2}"/>
+                  <TextBlock TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{INK2}}" Text="El auto que llega al garage cuando abrís la app."/>
+                </StackPanel>
+              </DockPanel>
+              <WrapPanel x:Name="wpEntradas" Margin="0,16,0,0"/>
+              <CheckBox x:Name="chkEntrada" IsChecked="True" Margin="0,10,0,0" HorizontalAlignment="Left" Content="Mostrar la entrada al abrir la app"/>
+            </StackPanel>
+          </ContentControl>
           <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
             <StackPanel>
               <TextBlock Text="Cómo está la app" Style="{StaticResource H2}"/>
               <TextBlock x:Name="txtAutorrevision" TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{{MUTE}}" Text="Revisándose..."/>
               <TextBlock x:Name="txtAdaptador" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{{MUTE}}" Text="Adaptador: no hay ninguno conectado."/>
-              <CheckBox x:Name="chkEntrada" IsChecked="True" Margin="0,13,0,0" HorizontalAlignment="Left" Content="Mostrar la entrada al abrir la app"/>
             </StackPanel>
           </ContentControl>
           <ContentControl Style="{StaticResource Card}" Margin="0,18,0,0">
@@ -2336,7 +2348,7 @@
     </Grid>
     <!-- ============ LAS LICENCIAS ============ -->
     <Grid x:Name="bxLicencias" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#CC000000" Visibility="Collapsed" Panel.ZIndex="9">
-      <Border Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="14" Padding="34,30,34,28" MaxWidth="860" MaxHeight="760" Margin="24,56,24,24" VerticalAlignment="Center">
+      <Border Background="{{SRF}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="14" Padding="34,30,34,28" MaxWidth="720" Margin="24,56,24,24" VerticalAlignment="Center">
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" LastChildFill="True">
             <Border DockPanel.Dock="Left" Width="64" Height="64" CornerRadius="14" Background="{{BG}}" BorderBrush="{{BORD}}" BorderThickness="1" Margin="0,0,20,0"><Image x:Name="imgLicencias" Margin="8" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
@@ -2350,39 +2362,18 @@
             <Button x:Name="btnLicencia" Style="{StaticResource BtnLink}" Content="La licencia completa" Margin="-6,0,14,0" VerticalAlignment="Center"/>
             <Button x:Name="btnAtribuciones" Style="{StaticResource BtnLink}" Content="Los créditos, uno por uno" VerticalAlignment="Center"/>
           </DockPanel>
-          <Border Background="{{BG}}" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Margin="0,22,0,0">
-            <ScrollViewer x:Name="svLicencias" VerticalScrollBarVisibility="Auto" Padding="22,14,18,20">
-              <StackPanel>
-                <StackPanel x:Name="spLicenciasTexto"/>
-                <ItemsControl x:Name="icCreditos" Focusable="False">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                      <StackPanel Margin="0,16,0,0">
-                        <TextBlock Text="{Binding Titulo}" Foreground="{{MUTE}}" FontSize="14"/>
-                        <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                              <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Padding="0,9,0,0" Margin="0,9,0,0">
-                                <Grid>
-                                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
-                                  <StackPanel Margin="0,0,20,0">
-                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding Que}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0"/>
-                                  </StackPanel>
-                                  <TextBlock Grid.Column="1" Text="{Binding Licencia}" FontSize="13.5" Foreground="{{MUTE}}" VerticalAlignment="Top" Margin="0,2,0,0"/>
-                                  <Button Grid.Column="2" Style="{StaticResource BtnLink}" Content="Ver la página" Tag="{Binding Enlace}" Visibility="{Binding VerEnlace}" FontSize="13.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"/>
-                                </Grid>
-                              </Border>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                      </StackPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </ScrollViewer>
-          </Border>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,22,0,0">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" FontSize="15" LineHeight="23" Text="Es gratuita y está hecha para ayudar: para que cualquiera pueda revisar un auto usado sin saber de mecánica. Es software libre: la podés usar, compartir y cambiar."/>
+              <TextBlock TextWrapping="Wrap" Foreground="{{INK2}}" FontSize="15" LineHeight="23" Margin="0,10,0,0" Text="Se entrega sin garantía: antes de comprar, hacé ver el auto por un mecánico. No está afiliada a Microsoft ni a ninguna marca de autos."/>
+              <Border BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Margin="0,20,0,0" Padding="0,18,0,0">
+                <StackPanel>
+                  <TextBlock Text="Código de terceros" Style="{StaticResource H2}"/>
+                  <TextBlock x:Name="txtTerceros" TextWrapping="Wrap" Foreground="{{INK2}}" FontSize="15" LineHeight="24" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
         </DockPanel>
       </Border>
     </Grid>

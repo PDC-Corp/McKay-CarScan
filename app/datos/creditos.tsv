@@ -1,18 +1,20 @@
-# McKay CarScan - lo de otros que hay adentro de la app: se ve en «Ajustes», «Ver licencias». El detalle completo, con cada autor, está en ATRIBUCIONES.txt
-# La última columna: «propias» sale solo si se muestran los dibujos de datos\autos; «carimagery», solo si están esas imágenes.
-# grupo	nombre	que	licencia	enlace	cuándo
-Computadoras, km y códigos	OBDb	Los km que guarda cada computadora y en qué dirección contesta.	CC BY-SA 4.0	https://github.com/OBDb	
-Computadoras, km y códigos	opendbc (comma.ai)	En qué dirección contesta cada computadora.	MIT	https://github.com/commaai/opendbc	
-Computadoras, km y códigos	Caruspex	Los códigos propios de cada marca, y cómo se les pregunta a los Volkswagen y a los Chevrolet.	MIT	https://github.com/SenseiIssei/Caruspex	
-Computadoras, km y códigos	gocan	Cómo contestan las computadoras de Chevrolet.	MIT	https://github.com/roffe/gocan	
-Computadoras, km y códigos	DDT4All	Cómo se les pregunta a los Renault y a los Nissan.	GPL-3.0	https://github.com/cedricp/ddt4all	
-Computadoras, km y códigos	arduino-psa-diag	Las computadoras de Peugeot y Citroën.	GPL-3.0	https://github.com/ludwig-v/arduino-psa-diag	
-Computadoras, km y códigos	PSA-RE	Los mensajes de Peugeot y Citroën, y los códigos de la red de 50 de Fiat.	Apache 2.0	https://github.com/prototux/PSA-RE	
-Computadoras, km y códigos	OBDex	Los códigos de la norma, traducidos para esta app.	CC0 1.0	https://github.com/foerbsnavi/OBDex	
-Computadoras, km y códigos	Wikibooks	Parte de la lista de marcas y países según el número de chasis.	CC BY-SA 4.0	https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)	
-Computadoras, km y códigos	ECU_Simulator	Los datos del Nissan Versa que se usa como auto virtual.	MIT	https://github.com/firmware-garage/ECU_Simulator	
-Computadoras, km y códigos	Algunos datos sueltos	De ecudocs, Open Vehicle Monitoring System, punto-188-bcan y fiat-ducato-x250-wican.	MIT y GPL-3.0		
-Imágenes, letra e íconos	Carimagery	Las ilustraciones de los autos. No llevan la licencia de la app.	De su sitio	https://carimageryapi.com	carimagery
-Imágenes, letra e íconos	Dibujos de autos	Hechos con modelos 3D de otros autores. Cada uno tiene su licencia.	Varias	https://sketchfab.com	propias
-Imágenes, letra e íconos	Saira	La letra de la app y del informe.	OFL 1.1	https://github.com/Omnibus-Type/Saira	
-Imágenes, letra e íconos	Lucide	Los íconos del menú y de los botones.	ISC	https://lucide.dev	
+# McKay CarScan - «Código de terceros», en Ajustes: los nombres de lo que es de otros y está adentro de la app. Qué es cada uno, su licencia y su página, en ATRIBUCIONES.txt
+# La segunda columna: «propias» sale solo si se muestran los dibujos de datos\autos; «carimagery», solo si están esas imágenes.
+OBDb
+OBDex
+opendbc
+Caruspex
+gocan
+DDT4All
+PSA-RE
+arduino-psa-diag
+ecudocs
+Open Vehicle Monitoring System
+punto-188-bcan
+fiat-ducato-x250-wican
+ECU_Simulator
+Wikibooks
+Carimagery	carimagery
+Sketchfab	propias
+Saira
+Lucide

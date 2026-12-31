@@ -810,11 +810,10 @@ try {
     Test-Que ($ui.bxLicencias.Visibility -eq 'Collapsed' -and -not $ui.btnPagina.IsEnabled -and -not $ui.btnPrivacidad.IsEnabled -and $ui.txtCreditos.Text -like '*2026 PDC. Gratuito y hecho para ayudar*') 'Los créditos son una sola caja, y las licencias están atrás de un botón'
     $ui.cdCreditos.BringIntoView(); Save-Captura '11c-creditos'
     Invoke-Clic $ui.btnLicencias; Wait-Ui 300; Save-Captura '11d-licencias'
-    Test-Que ($ui.bxLicencias.Visibility -eq 'Visible' -and $ui.txtLicenciasSub.Text -like "Versión $Version · * PDC · Licencia GPL-3.0*" -and @($ui.spLicenciasTexto.Children).Count -gt 10 -and $ui.imgLicencias.Source) "Y se abren en una ventana: $($ui.txtLicenciasSub.Text)"
-    $fi = @($ui.icCreditos.ItemsSource | ForEach-Object { $_.Filas }); $ci = [bool]@([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.Aparte }).Count
-    Test-Que ($fi.Count -ge 13 -and -not @($fi | Where-Object { -not $_.Nombre -or -not $_.Que -or -not $_.Licencia }).Count -and [bool]@($fi | Where-Object { $_.Nombre -eq 'Carimagery' }).Count -eq $ci -and [bool]@($fi | Where-Object { $_.Nombre -eq 'Dibujos de autos' }).Count -ne $ci) "Solo lo que hay adentro de esta copia: $(@($fi | ForEach-Object { $_.Nombre }) -join ', ')"
-    Test-Que (-not @($fi | Where-Object { $_.Nombre -in 'ARCA', 'dtc-database', 'obd2-reader', 'ELM327-emulator', 'python-OBD y pyobd' }).Count) 'No nombra lo que no está adentro ni lleva licencia'
-    $ui.svLicencias.ScrollToEnd(); Wait-Ui 200; Save-Captura '11e-licencias-abajo'; Test-Que ($ui.svLicencias.VerticalOffset -gt 0 -and $ui.btnLicenciasCerrar.IsVisible) 'El texto se corre y «Cerrar» queda siempre a la vista'
+    $ci = [bool]@([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.Aparte }).Count; $te = $ui.txtTerceros.Text
+    Test-Que ($ui.bxLicencias.Visibility -eq 'Visible' -and $ui.txtLicenciasSub.Text -like "Versión $Version · * PDC · Licencia GPL-3.0" -and $ui.imgLicencias.Source -and $te -like 'OBDb, OBDex, *Wikibooks*, Saira, Lucide.') "Y se abren en una ventana: $te"
+    Test-Que ($te.Contains('Carimagery') -eq $ci -and $te.Contains('Sketchfab') -ne $ci -and $te -notmatch 'ARCA|dtc-database|obd2-reader|ELM327-emulator|python-OBD') 'Solo lo que hay adentro de esta copia'
+    $at = [IO.File]::ReadAllText((Get-Texto 'ATRIBUCIONES.txt')); Test-Que (-not @($te.TrimEnd('.') -split ', ' | Where-Object { $at -notlike "*$_*" }).Count) 'Y cada uno está en los créditos, con su licencia'
     Invoke-Clic $ui.btnLicenciasCerrar; Wait-Ui 100; Test-Que ($ui.bxLicencias.Visibility -eq 'Collapsed') 'Y se cierra'
     Test-Que ((Get-Texto 'LICENSE') -and (Get-Texto 'ATRIBUCIONES.txt')) 'Encuentra la licencia y los créditos completos'
     $ui.pgAjustes.ScrollToVerticalOffset(520); Save-Captura '11b-ajustes-creditos'
@@ -1154,6 +1153,14 @@ try {
         Test-Que (-not $ui.gaFondo.Entrando -and $ui.gdMenu.Opacity -eq 1) "Se saltea con: $q"
     }
     Test-Que ((Get-KmTexto ('9' * 60)) -eq '' -and (Get-KmTexto '120.926') -eq '120.926 km' -and (Get-KmTexto 'no sé') -eq '') 'Un número de km imposible no rompe la pantalla de las copias'
+    # Elegir qué auto entra. Acá puede haber uno solo: se arma una lista de prueba con dos carpetas iguales
+    $dp = Join-Path $env:TEMP 'carscan-entradas'; Remove-Item -LiteralPath $dp -Recurse -Force -ErrorAction SilentlyContinue; $de = [McKayCarScan.Garage]::Entra($AppDir, ''); $antesE = [McKayCarScan.Garage]::Elegido
+    foreach ($n in 'uno', 'dos') { [void][IO.Directory]::CreateDirectory("$dp\datos\$n"); Get-ChildItem -LiteralPath $de.Carpeta -File | Copy-Item -Destination "$dp\datos\$n" }
+    [IO.File]::WriteAllText("$dp\datos\entradas.tsv", "# prueba`nuno`tEl primero`tdatos\uno`ndos`tEl segundo`tdatos\dos`nfalta`tNo está`tdatos\tres`n")
+    Test-Que ((@([McKayCarScan.Garage]::Entradas($dp) | ForEach-Object { $_.Nombre }) -join ', ') -eq 'El primero, El segundo' -and [McKayCarScan.Garage]::Entra($dp, 'dos').Id -eq 'dos' -and [McKayCarScan.Garage]::Entra($dp, 'falta').Id -eq 'uno') 'Se ofrecen solo los autos que están, y si el elegido falta entra el primero'
+    Show-Pagina 'navInicio'; Wait-Ui 100; Test-Que ($ui.gaFondo.CambiarEntrada($dp, 'dos') -and [McKayCarScan.Garage]::Elegido -eq 'dos' -and $ui.gaFondo.HayCamioneta -and $ui.gaFondo.Muestra -eq 'camioneta' -and -not $ui.gaFondo.CambiarEntrada($dp, 'falta')) 'Se cambia sin cerrar la app'
+    Show-Pagina 'navAjustes'; Wait-Ui 100; $ui.cdEntrada.BringIntoView(); Wait-Ui 200; Save-Captura '11f-entrada'; Test-Que ($ui.btnVerEntrada.IsEnabled -and ($ui.wpEntradas.Visibility -eq 'Visible') -eq ($Entradas.Count -gt 1)) "Está en Ajustes ($($Entradas.Count) para elegir)"
+    Invoke-Clic $ui.btnVerEntrada; Wait-Ui 200; Test-Que ($ui.gaFondo.Entrando -and $ui.navInicio.IsChecked) '«Ver cómo entra» la muestra de nuevo'; $ui.gaFondo.Saltear(); Test-Que ($ui.gaFondo.CambiarEntrada($AppDir, $antesE)) 'Y vuelve la de antes'; Remove-Item -LiteralPath $dp -Recurse -Force -ErrorAction SilentlyContinue
     $tenia = Test-Path $SinEntrada; $ui.chkEntrada.IsChecked = $false; Invoke-Clic $ui.chkEntrada; Test-Que (Test-Path $SinEntrada) 'En Ajustes se puede sacar la entrada'
     $ui.chkEntrada.IsChecked = $true; Invoke-Clic $ui.chkEntrada; Test-Que (-not (Test-Path $SinEntrada)) 'Y volver a ponerla'; if ($tenia) { [IO.File]::WriteAllText($SinEntrada, '') }
     if ($env:CARSCAN_ROMPER) { . $env:CARSCAN_ROMPER }

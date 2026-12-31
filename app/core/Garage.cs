@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - Garage: el fondo de Inicio y de Herramientas, el auto leído parado adentro y la entrada con la camioneta al abrir la app.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// El garage es propio (herramientas\garage) y está en ui\garage. La camioneta: datos\autos-ci\portada si está; si no, la de ui\garage\portada.
+// El garage es propio (herramientas\garage) y está en ui\garage. El auto que entra se elige en Ajustes: están en datos\entradas.tsv.
 // Dónde están las ruedas y los apoyos de cada auto: datos\garage.tsv, y sus vidrios en <id>-v.png. Los hace herramientas\autos\ruedas.py.
 
 using System;
@@ -202,6 +202,9 @@ namespace McKayCarScan
     // Un cartel que sale de una parte del auto
     public class CartelGarage { public string Lugar = "", Titulo = "", Detalle = "", Nivel = "info"; public bool Grande; }
 
+    // Uno de los autos que pueden entrar al abrir la app
+    public class EntradaAuto { public string Id { get; set; } public string Nombre { get; set; } public string Carpeta { get; set; } public string Chica { get; set; } }
+
     // El fondo. Todo se dibuja en medidas de una ventana de 1044 x 760 y después se agranda hasta tapar la ventana de verdad
     public class Garage : Grid
     {
@@ -228,21 +231,36 @@ namespace McKayCarScan
         public Carteles Rotulos { get { return carteles; } }
         public AutoEnGarage Auto { get; private set; }
 
+        // -------------------------------------------------- los autos que pueden entrar: datos\\entradas.tsv. Cada uno está solo si están sus imágenes
+        public static List<EntradaAuto> Entradas(string app)
+        {
+            var r = new List<EntradaAuto>(); string f = Path.Combine(app, "datos", "entradas.tsv"); if (!File.Exists(f)) return r;
+            foreach (var l in File.ReadAllLines(f, System.Text.Encoding.UTF8))
+            {
+                var p = l.Split('\t'); if (l.StartsWith("#") || p.Length < 3) continue; string d = Path.Combine(app, p[2].Replace('\\', Path.DirectorySeparatorChar));
+                if (File.Exists(Path.Combine(d, "ca.png"))) r.Add(new EntradaAuto { Id = p[0], Nombre = p[1], Carpeta = d, Chica = Path.Combine(d, "mini.jpg") });
+            }
+            return r;
+        }
+        // El elegido, si está; si no, el primero de la lista
+        public static EntradaAuto Entra(string app, string id) { var l = Entradas(app); foreach (var x in l) if (x.Id == id) return x; return l.Count > 0 ? l[0] : null; }
+        public static string Elegido { get; private set; }
+
         // -------------------------------------------------- imágenes: se leen en otro hilo mientras se abre la app
-        static Dictionary<string, BitmapSource> listas; static Thread hilo; static string dirPortada = "";
+        static Dictionary<string, BitmapSource> listas; static Thread hilo; static string dirPortada = "", dirGarage = "";
+        static readonly string[] Tandas = { "g0.jpg", "g1.jpg", "g2.jpg", "g3.jpg", "g4.jpg" }, DelAuto = { "gf.jpg", "ca.png", "ru.png", "ll0.png", "ll1.png", "lu.png", "hz.png", "mb.png", "bm.png", "pi.png" };
         static BitmapSource Abrir(string f) { if (!File.Exists(f)) return null; try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
-        public static void Precargar(string app)
+        public static void Precargar(string app) { Precargar(app, ""); }
+        public static void Precargar(string app, string cual)
         {
             if (hilo != null) return;
             hilo = new Thread(delegate()
             {
-                var d = new Dictionary<string, BitmapSource>(); string g = Path.Combine(app, "ui", "garage"), p = Path.Combine(app, "datos", "autos-ci", "portada");
+                var d = new Dictionary<string, BitmapSource>(); string g = dirGarage = Path.Combine(app, "ui", "garage");
                 try
                 {
-                    if (!File.Exists(Path.Combine(p, "ca.png"))) p = Path.Combine(g, "portada");
-                    dirPortada = p;
-                    foreach (var n in new[] { "ga.jpg", "g0.jpg", "g1.jpg", "g2.jpg", "g3.jpg", "g4.jpg", "gn.png", "pa.png", "hu.png" }) d[n] = Abrir(Path.Combine(g, n));
-                    foreach (var n in new[] { "gf.jpg", "ca.png", "ru.png", "ll0.png", "ll1.png", "lu.png", "hz.png", "mb.png", "bm.png", "pi.png" }) d["p/" + n] = Abrir(Path.Combine(p, n));
+                    foreach (var n in new[] { "ga.jpg", "gn.png", "pa.png", "hu.png" }) d[n] = Abrir(Path.Combine(g, n)); foreach (var n in Tandas) d[n] = Abrir(Path.Combine(g, n));
+                    var e = Entra(app, cual); if (e != null) { dirPortada = e.Carpeta; Elegido = e.Id; foreach (var n in DelAuto) d["p/" + n] = Abrir(Path.Combine(e.Carpeta, n)); }
                 }
                 catch (Exception) { }
                 listas = d;
@@ -250,6 +268,16 @@ namespace McKayCarScan
             hilo.Start();
         }
         static BitmapSource Dame(string n) { if (hilo != null) hilo.Join(8000); BitmapSource b; return listas != null && listas.TryGetValue(n, out b) ? b : null; }
+
+        // Cambiar el auto que entra, desde Ajustes
+        public bool CambiarEntrada(string app, string id)
+        {
+            var e = Entra(app, id); if (e == null || e.Id != id) return false; if (Entrando) Saltear(); if (hilo != null) hilo.Join(8000); if (listas == null) return false; NoSeVa();
+            dirPortada = e.Carpeta; Elegido = e.Id; foreach (var n in DelAuto) listas["p/" + n] = Abrir(Path.Combine(e.Carpeta, n)); if (!armado || !HayFondo) return true;
+            conFinal = Dame("p/gf.jpg") != null; final.Source = Dame("p/gf.jpg"); plano.Children.Remove(camioneta); camioneta.Children.Clear(); brillo = null; polvo = new Image[0]; rp = RuedasPortada;
+            HayCamioneta = Dame("p/ca.png") != null && Dame("p/ru.png") != null && Dame("p/pi.png") != null; if (HayCamioneta) { plano.Children.Remove(autos); ArmarCamioneta(); plano.Children.Add(autos); }
+            Mostrar(Muestra == "camioneta" ? "camioneta" : Auto != null && Muestra == Auto.Id ? "auto" : "vacio", true); return true;
+        }
 
         static Image Foto(BitmapSource s, double x, double y, double w, double h) { var i = new Image { Source = s, Stretch = Stretch.Fill, Width = w, Height = h, IsHitTestVisible = false }; Canvas.SetLeft(i, x); Canvas.SetTop(i, y); return i; }
         static Color N(int a) { return Color.FromArgb((byte)a, 4, 7, 10); }
@@ -416,7 +444,7 @@ namespace McKayCarScan
         {
             Armar(); if (!HayFondo || !HayCamioneta || Entrando) return false;
             this.lado = lado; this.arribas = arribas; this.textos = textos; this.abajo = abajo; this.marca = marca; this.alTerminar = alTerminar; Mostrar("camioneta", true);
-            for (int i = 0; i < 5; i++) if (luces[i].Source == null) luces[i].Source = Dame("g" + i + ".jpg");
+            for (int i = 0; i < 5; i++) if (luces[i].Source == null) luces[i].Source = Dame(Tandas[i]) ?? Abrir(Path.Combine(dirGarage, Tandas[i]));      // después de la primera vez se sacan de la memoria
             Entrando = true; Cuadro(0, true); return true;
         }
         public string ComoFue { get; private set; }      // cuánto tardó, y si se salteó por lenta
@@ -442,7 +470,7 @@ namespace McKayCarScan
         }
         static void Pon(UIElement e, double op, double dx, double dy) { e.Opacity = op; e.RenderTransform = new TranslateTransform(dx, dy); }
 
-        // Cómo se ve la entrada en un momento (en milésimas). Los tiempos son los de la maqueta que eligió Juan
+        // Cómo se ve la entrada en un momento (en milésimas). Los tiempos son los de la maqueta elegida
         static readonly double[][] Puf = { new double[] { 600, 560, 0, 1.1 }, new double[] { 690, 585, 70, 1.35 }, new double[] { 1000, 520, 40, .8 }, new double[] { 640, 590, 150, 1.5 }, new double[] { 240, 560, 110, 1 } };
         public void Cuadro(double t, bool todo)
         {
