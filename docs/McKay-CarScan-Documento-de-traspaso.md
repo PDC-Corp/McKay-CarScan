@@ -52,6 +52,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | `Canales.cs`, `Buscador.cs` | El puerto USB, Bluetooth o WiFi. Encuentra el adaptador y dice por qué no, si no lo encuentra |
 | `Elm.cs` | Los comandos del adaptador y el armado de las respuestas |
 | `Obd.cs` | Conectar, leer y armar la `Revision`. El corazón de todo |
+| `VwViejos.cs` | Volkswagen, Audi y Seat viejos por el contacto 7, de a un byte |
+| `KmDeVida.cs` | Los km que el motor contó en toda su vida, si los ofrece |
 | `Modulos.cs`, `Idiomas.cs`, `PiezasPsa.cs` | Las demás computadoras: a cuál se le pregunta, en qué idioma y qué dice su número de pieza |
 | `Escucha.cs` | Lo que se dicen las computadoras entre ellas. No manda nada |
 | `Llave.cs`, `Minuto.cs`, `Manejo.cs`, `Arranque.cs` | La llave en contacto, un minuto del motor, prueba de manejo y de batería |
@@ -121,8 +123,8 @@ Corren en Windows con cada push sin `[skip ci]` y tardan una hora. `ci/Probar.ps
 
 ## Qué falta
 
-**Ver en un auto de verdad:** los idiomas nuevos, «Un minuto del motor», cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
+**Ver en un auto de verdad:** los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
 
-**Afuera por ahora:** los Ford viejos (Fiesta, EcoSport, Ka) y los Volkswagen viejos por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
+**Afuera por ahora:** los Ford viejos (Fiesta, EcoSport, Ka) por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
 
 **Después:** publicar la primera versión.

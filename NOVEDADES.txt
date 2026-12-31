@@ -1,3 +1,10 @@
+0.38.0
+- Volkswagen, Audi y Seat viejos (Gol, Fox, Suran, Bora, Polo): la app aprendió a hablarles por la línea vieja, sin otro cable. Lee las fallas, los km del tablero y, si el tablero lo dice, el chasis. Solo si tocás el botón, con el motor apagado; al airbag no se le habla. Es nuevo y está a probar: todavía no leyó un auto así.
+- Si el auto no contesta de ninguna forma, ahora ofrece «Probar como Volkswagen viejo».
+- Km de toda la vida: algunos autos de 2021 en adelante los cuentan en el motor. Si el tuyo lo ofrece, la app los lee y avisa si son más que los del tablero.
+- Corregido el año de los autos de 1997 y 1998: decía 2027 y 2028. Con el año mal, tampoco salían bien el modelo, los llamados y la mala fama.
+- Si algo no se pudo guardar en la compu, ahora lo dice.
+
 0.37.0
 - Antes de ir a ver un auto: en «Autos», tocá el modelo y dice si se van a poder comparar los km. Sale de a qué autos de ese modelo se les preguntó y qué contestaron, con los años. Casi todos son de otros países: por eso dice «es probable», nunca «sí» a secas. Donde no hay ninguno, dice que no se sabe.
 - Los km del tablero y la patente se piden mientras lee el auto. Si al terminar faltan los km, los pide arriba del informe. Antes había que bajar hasta el final.

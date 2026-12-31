@@ -3,7 +3,7 @@
 norma	Normas públicas OBD-II (SAE J1979, SAE J2012, ISO 15031)	https://github.com/OBDb/SAEJ1979	8d89d2f	2026-12-14	CC BY-SA 4.0	Los datos que todo auto con OBD-II da de la misma forma. El enlace es una copia abierta de la lista de datos.
 uds	Norma ISO 14229 (UDS) e ISO 15765	https://es.wikipedia.org/wiki/Unified_Diagnostic_Services		2026-12-23		Cómo se le pide un dato o las fallas a una computadora puntual, sin cambiarle nada.
 obdex	OBDex	https://github.com/foerbsnavi/OBDex	9ba1ffa	2026-11-07	CC0 1.0	Lista de códigos de la norma. De acá salen los textos, traducidos al español.
-caruspex	Caruspex	https://github.com/SenseiIssei/Caruspex	03113e0	2026-12-22	MIT	Programa abierto. Tomó los códigos de cada marca de los boletines que las marcas presentan en EE.UU. También trae cómo hablan los Volkswagen de 2004 a 2012 y los General Motors.
+caruspex	Caruspex	https://github.com/SenseiIssei/Caruspex	03113e0	2026-12-22	MIT	Programa abierto. Tomó los códigos de cada marca de los boletines que las marcas presentan en EE.UU. También trae cómo hablan los Volkswagen de 2004 a 2012, los más viejos y los General Motors, y dónde van los km de toda la vida.
 nhtsa	Boletines de las marcas en la NHTSA (EE.UU.)	https://www.nhtsa.gov/recalls		2026-12-10	Datos públicos de EE.UU.	Documentos de las propias marcas. Son de autos vendidos en EE.UU.: acá puede cambiar algo.
 gmobd	Documentos OBD de General Motors	https://gsi.ext.gm.com/gmspo/mode6/		2026-12-10	Públicos	Documentos de la propia GM.
 dtc-database	dtc-database	https://github.com/Wal33D/dtc-database	04c43d7	2026-02-16	MIT	Otra lista de códigos, hecha aparte. Se usa solo para comparar.

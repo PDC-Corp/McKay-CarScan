@@ -165,7 +165,7 @@ namespace McKayCarScan
                 if (c.StartsWith("STP3", StringComparison.Ordinal)) tp33 = false;
                 if (c == "STP31" || c == "STP32" || c == "STP51") { linea = (c == "STP51" ? "ms125" : "500") + (c == "STP32" ? "x" : ""); return ok; }
                 if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); en50 = tp33 && bps == 50; return ok; }
-                if (c == "STCMM0") return ok;
+                if (c == "STCMM0" || c == "STP21" || c == "STP22") return ok; foreach (var x in new[] { "STPCB", "STIAT", "STPTRQ", "STIP" }) if (c.StartsWith(x, StringComparison.Ordinal)) return ok;      // para los Volkswagen viejos (VwViejos.cs)
                 if (c == "STFAC") { filtros.Clear(); return ok; }
                 if ((StnFalla == "filtros" && c.StartsWith("STFPA", StringComparison.Ordinal)) || (StnFalla == "stm" && c == "STM")) return "?\r\r>";
                 if (c.StartsWith("STFPA", StringComparison.Ordinal)) { var p = c.Substring(5).Split(','); filtros.Add(new[] { int.Parse(p[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture), int.Parse(p[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture) }); return ok; }
@@ -528,7 +528,7 @@ namespace McKayCarScan
                     a.Modulo("715", "77F", m.Vin).Error("B1000-1B-09");
                     break;
                 case "sinrespuesta":
-                    a.Nombre = "Contacto apagado";
+                    a.Nombre = "Contacto apagado"; a.Stn = true; a.Voltaje = "12.4V";
                     break;
                 default:
                     a.Id = "sano";

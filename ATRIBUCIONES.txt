@@ -52,7 +52,8 @@ También los números de pieza de las computadoras de Peugeot y Citroën, de qu�
 dónde guardan los arranques (app\datos\psa-piezas.tsv).
 
 LOS IDIOMAS DE CADA MARCA (app\datos\idiomas.tsv y app\core\Idiomas.cs)
-Volkswagen (TP 2.0) y las fallas de Chevrolet: Caruspex,
+Volkswagen (TP 2.0 y los viejos por el contacto 7, app\core\VwViejos.cs), los km de toda la
+vida (app\core\KmDeVida.cs) y las fallas de Chevrolet: Caruspex,
 https://github.com/SenseiIssei/Caruspex (MIT, Copyright (c) 2026 SenseiIssei).
 Chevrolet: gocan, https://github.com/roffe/gocan (MIT, Copyright (c) 2026 Joakim Karlsson).
 Renault y Nissan: DDT4All, https://github.com/cedricp/ddt4all (GPL-3.0), y opendbc (MIT).

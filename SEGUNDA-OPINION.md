@@ -21,7 +21,7 @@ McKay CarScan es una app para Windows que lee un auto por el enchufe OBD2. La us
 
 El código está en `app/core/` (C# 5) y `app/McKayCarScan.ps1` (PowerShell 5.1 con WPF). Las pruebas, en `ci/`.
 
-**Al 31/12/2026:** versión 0.37.0, sin publicar todavía. Los idiomas nuevos y «Un minuto del motor» están probados con computadoras simuladas, pero nunca con un auto de verdad.
+**Al 31/12/2026:** versión 0.38.0, sin publicar todavía. Los idiomas nuevos y «Un minuto del motor» están probados con computadoras simuladas, pero nunca con un auto de verdad.
 
 ## Reglas que no se cambian
 
@@ -52,7 +52,7 @@ El código está en `app/core/` (C# 5) y `app/McKayCarScan.ps1` (PowerShell 5.1 
 5. **208, frenos** (`6AD`) **y motor** (`6A8`): `218701` contesta «condiciones no correctas» (22). ¿Es porque no hay errores guardados?
 6. **208, datos propios** (`21xx`) del motor, los frenos y la dirección: ¿qué quieren decir?
 7. **Ford Fiesta, EcoSport y Ka de antes de 2013:** ¿hay alguna fuente que diga cómo se arma la pregunta por fallas y km en su idioma (contactos 3 y 11)?
-8. **Volkswagen viejos por el contacto 7:** ¿qué tablero usa cada modelo vendido en Argentina, y en cuáles los km se leen sin abrir nada?
+8. **Volkswagen viejos por el contacto 7** (`VwViejos.cs`): ¿aguanta la computadora los tiempos de un chip STN1170 por USB, que manda de a un byte? ¿Qué tablero usa cada modelo vendido en Argentina, y en cuáles el grupo 2 trae los km?
 9. **¿Qué otra señal, además de los km, ayuda a sospechar de un tablero cambiado o retocado** en autos donde los km están en un solo lugar?
 
 ## Cómo conviene contestar
