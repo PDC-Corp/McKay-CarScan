@@ -1,3 +1,8 @@
+0.36.0
+- «Mala fama»: once fallas nuevas, contadas por dueños de acá, y dicen qué pieza es y dónde mirar. Chevrolet Spin y Tracker 1.8, Ford EcoSport, Fiat Palio y Siena, Citroën C3 anterior, Peugeot 207, 208 y 408, y Toyota Etios con GNC. Ya son 79 autos.
+- La del C3 anterior avisa algo de los km: cuando la dirección se pone dura, a varios también les deja de sumar el cuentakilómetros.
+- «Ojo con el modelo»: seis llamados oficiales nuevos, cinco por el airbag: Nissan Frontier 2011 a 2014, Honda Accord 2001 a 2007, Jeep Renegade 2019 y 2020, Mercedes Clase A y GLC, y Chevrolet Montana 2020. El otro es por la palanca de cambios del Fiat 500 de 2012 y 2013. En la Frontier, la Montana y el 500 se compara el chasis.
+
 0.35.0
 - La entrada: en Ajustes elegís qué auto llega al garage al abrir la app. A la Raptor se suman la Ram 2500, el Mustang GT, la Gladiator y la Wrangler. «Ver cómo entra» la muestra en el momento.
 - Piezas: el faro de adelante, el de atrás, la luz de la patente y la antiniebla están dibujados de nuevo, con el mismo detalle que los motores. La de la patente ahora son dos lucecitas, con la chapa abajo.

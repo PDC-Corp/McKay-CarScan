@@ -74,12 +74,12 @@ namespace McKayCarScan
             Ver("Mini 2010 no sabe",R("","Mini","Cooper S","2010","Nafta",""),"mini?");
             Ver("Mini 2012",R("","Mini","Cooper S","2012","Nafta",""),"");
             Ver("206",R("","Peugeot","206","2008","Nafta","1.4 8v (TU3)"),"eje-206");
-            Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"caja-4? eje-206?");
+            Ver("207 1.6",R("","Peugeot","207","2010","Nafta","1.6 16v (TU5)"),"airbag-207 piso-207 caja-4? eje-206?");
             Ver("Berlingo diesel",R("","Citroën","Berlingo","2015","Diésel",""),"hdi");
             Ver("Ranger 2017 sin chasis",R("","Ford","Ranger","2017","Diésel","3.2 TDCi (Duratorq Puma)"),"ford-19s12?3 ranger-22");
-            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-tracker-brazo-1518?2 gm-tracker-brazo-2020?2 gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 correa-chevrolet?");
+            Ver("Tracker sin año",R("","Chevrolet","Tracker","","Nafta",""),"gm-tracker-brazo-1518?2 gm-tracker-brazo-2020?2 gm-takata-tracker?3 gm-tracker-brazo?3 gm-tracker-cinturon?3 agua-tracker? correa-chevrolet?");
             Ver("Corolla 2015",R("9BRBD3HE5F0250300","","","","Nafta",""),"takata-modelo-corolla?2");
-            Ver("Spin 2014",R("9BGJC7520EB150000","Chevrolet","Spin","","Nafta",""),"gm-agua-spin gm-bomba-spin");
+            Ver("Spin 2014",R("9BGJC7520EB150000","Chevrolet","Spin","","Nafta",""),"gm-agua-spin gm-bomba-spin agua-spin");
             Ver("Onix 2017",R("9BGKS48L0HG200000","Chevrolet","Onix","","Nafta",""),"gm-rele-onix");
             Ver("Onix 2016 nada",R("9BGKS48L0GG200000","Chevrolet","Onix","","Nafta",""),"");
             Ver("Stepway 2021 llave",R("8A15SRYEGML430000","Renault","Stepway","","Nafta",""),"renault-arranque-stepway");
@@ -95,6 +95,23 @@ namespace McKayCarScan
             Ver("Voyage 2012",R("","Volkswagen","Voyage","2012","Nafta",""),"vw-takata-voyage?3 imotion?");
             Ver("Versa 2021",R("","Nissan","Versa","2021","Nafta",""),"nissan-direccion-versa?2");
             Ver("Clio 2010 nada",R("","Renault","Clio","2010","Nafta",""),"");
+            Ver("Frontier 2012 airbag",R("MNTVCUD40C6003000","Nissan","Frontier","","Diésel",""),"nissan-airbag-frontier");
+            Ver("Frontier 2016 fuera",R("MNTVCUD40G6003000","Nissan","Frontier","","Diésel",""),"nissan-freno-frontier?2");
+            Ver("Fiat 500 2012",R("3C3AFFAR0CT200000","Fiat","500","","Nafta",""),"fiat-500-cable-caja");
+            Ver("Accord 2005",R("","Honda","Accord","2005","Nafta",""),"honda-airbag-accord?2");
+            Ver("Renegade 2020",R("","Jeep","Renegade","2020","Nafta",""),"jeep-airbag-renegade?2");
+            Ver("Clase A 2019",R("","Mercedes-Benz","Clase A","2019","Nafta",""),"mercedes-airbag-tuercas?2");
+            Ver("Montana 2020",R("9BGCA8060LB150000","Chevrolet","Montana","","Nafta",""),"gm-airbag-montana");
+            Ver("Montana 2020 fuera",R("9BGCA8060LB180000","Chevrolet","Montana","","Nafta",""),"");
+            Ver("EcoSport 2010 1.6",R("","Ford","EcoSport","2010","Nafta","1.6 Zetec Rocam"),"agua-ecosport");
+            Ver("EcoSport 2010 diesel",R("","Ford","EcoSport","2010","Diésel","1.4 TDCi (PSA DV4)"),"");
+            Ver("Etios 2015",R("","Toyota","Etios","2015","Nafta",""),"takata-modelo-etios?2 gnc-etios?");
+            Ver("Siena 2015 1.4",R("","Fiat","Siena","2015","Nafta","1.4 Fire"),"takata-modelo-siena?2 airbag-fiat");
+            Ver("C3 2008",R("","Citroën","C3","2008","Nafta","1.6 16v (TU5)"),"direccion-c3");
+            Ver("C3 2014 nuevo",R("","Citroën","C3","2014","Nafta","1.5 8v"),"takata-modelo-citroenc3?2");
+            Ver("408 2013 HDi",R("","Peugeot","408","2013","Diésel","HDi"),"peugeot-thp-408?3 abs-408");
+            Ver("208 2014 1.5",R("","Peugeot","208","2014","Nafta","1.5 8v"),"agua-208 correa-seca-208 tapa-208");
+            Ver("208 2016 1.6",R("","Peugeot","208","2016","Nafta","1.6 VTi 16v (EC5)"),"peugeot-limpia-208?2 agua-208 correa-seca-208 caja-4-208?");
             Ver("Nada",new Revision(),"");
             // Los dos límites de cada rango entran, y el número de al lado no
             foreach (var c in Avisos.Campanas) foreach (var r in c.Rangos)
@@ -121,7 +138,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 58;
+            cuantos = 75;
             return mal;
         }
     }
