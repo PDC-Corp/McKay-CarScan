@@ -1,3 +1,10 @@
+0.36.1
+- Llamados de la marca: quince más, con el año o el chasis leídos en cada aviso. Fiat (agua en la computadora del motor, pestillos de las puertas, freno de mano, relé del motor, luz de freno del Mobi), Peugeot 208 y 2008, Honda City, CR-V, Accord y HR-V, Ford Mondeo, S-Max y Transit, Volkswagen Tiguan Allspace y Audi A4. La dirección de los Cronos y Argo 2019 ahora se compara por el chasis. Ya son 82.
+- «Consultar este auto»: copia el chasis y abre la página de la marca, que es la que sabe si le toca. Fiat, Peugeot, Volkswagen, Chevrolet, Renault, Nissan y Toyota. En Citroën, DS, Jeep y Ram la página es solo para los airbags Takata. La app no manda el chasis: lo pegás vos.
+- Si a un auto que ya revisaste le sale un llamado, te lo dice en Inicio. No hay que volver a enchufarlo.
+- «Mala fama»: cuatro más. La caja que zumba de la Renault Duster 1.6, el bombín de embrague del Chevrolet Prisma, el codo del termostato de la Volkswagen Suran y los tapones que se pican en el Ford Fiesta Kinetic. Ya son 81 autos.
+- Ya no dice «El problema es de: Todos. Falta saber si este es ese».
+
 0.36.0
 - «Mala fama»: catorce fallas nuevas, contadas por dueños de acá, y dicen qué pieza es y dónde mirar. Chevrolet Spin, Tracker y Cruze 1.8, Ford EcoSport, Fiat Palio y Siena, Citroën C3 anterior, Peugeot 206, 207, 208, 307, 408 y Partner, y Toyota Etios con GNC. Ya son 79 autos.
 - Entre ellas, el block de aluminio que se pica: el del 208 1.5, y el del 1.4 naftero del 206, 207, C3 y Partner, que además mezcla el aceite con el agua. En el dibujo se prende el block entero.

@@ -740,7 +740,7 @@ try {
     $sinParte = @(foreach ($f in @($fa | ForEach-Object Falla)) { if ($f.Imagen) { $r = Get-Content (Join-Path ([McKayCarScan.Piezas]::Carpeta) "$($f.Imagen).txt"); foreach ($q in $f.Parte.Split(',')) { if ($q -and -not @($r | Where-Object { $_.StartsWith("$q a ") }).Count) { "$($f.Id): $q" } } } })
     Test-Que ($sinParte.Count -eq 0) "Cada parte que prende una falla está dibujada $($sinParte -join ', ')"
     Save-Captura '30-fama'; $ui.svFamaLista.ScrollToVerticalOffset(900); Save-Captura '30b-fama-abajo'; $ui.svFamaLista.ScrollToTop()
-    foreach ($c in @('suran', 3), @('peugeot 2008', 1), @('focus 2015', 1), @('focus 2009', 0), @('correa', 13), @('citroën', 14), @('citroen', 14), @('mini', 1), @('307', 3), @('block', 7), @('termostato', 4)) {
+    foreach ($c in @('suran', 3), @('peugeot 2008', 1), @('focus 2015', 1), @('focus 2009', 0), @('correa', 13), @('citroën', 14), @('citroen', 14), @('mini', 1), @('307', 3), @('block', 7), @('termostato', 5)) {
         $ui.txtFamaBuscar.Text = $c[0]; Wait-Cartas; $n = @($ui.icFama.ItemsSource).Count
         Test-Que ($n -eq $c[1]) "Buscar «$($c[0])»: $n · $($ui.txtFamaSub.Text)"
     }
@@ -884,7 +884,21 @@ try {
     $pdf = Join-Path $Capturas 'informe-con-avisos.pdf'; [void](Save-Pdf $Ses.UltimoInforme $pdf)
     $hojas = [regex]::Matches([Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pdf)), '/Type\s*/Page[^s]').Count
     Test-Que ($hojas -eq 2) "El informe con los avisos sigue entrando en dos hojas ($hojas)"
-    Save-Modelo 'Renault' 'Clio' $null; Wait-Tarea 40; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Collapsed') 'Un auto sin avisos no muestra el cartel'
+    Save-Modelo 'Renault' 'Clio' $null; Wait-Tarea 40; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Visible' -and -not $ui.icCampanas.ItemsSource -and $ui.txtAvisos.Text -eq 'Llamados de la marca' -and $ui.txtCampanasSub.Text -like '*no los tiene todos*' -and $ui.btnConsulta.Content -eq 'Consultar este auto en Renault') "Un auto sin avisos cargados lo dice y ofrece la página de la marca: $($ui.txtCampanasSub.Text)"
+    Invoke-Clic $ui.btnConsulta; Wait-Ui 100; Test-Que ($script:ConsultaAbrio -eq 'https://www.renault.com.ar/recall.html' -and $ui.txtConsulta.Text -like '*está en la cédula*') "Sin el chasis, dice dónde está: $($ui.txtConsulta.Text)"
+    $ui.cdAvisos.BringIntoView(); Save-Captura '31e-consultar'
+    Save-Modelo 'Suzuki' 'Swift' $null; Wait-Tarea 40; Wait-Ui 200; Test-Que ($ui.cdAvisos.Visibility -eq 'Collapsed') 'Si no hay avisos ni página de esa marca, no muestra el cartel'
+    $rv.Vin = '9BD196271G2300123'; $rv.AnioModelo = '2016'; Save-Modelo 'Fiat' 'Palio' $null; Wait-Tarea 40; Wait-Ui 200; Invoke-Clic $ui.btnConsulta; Wait-Ui 100
+    Test-Que ($script:ConsultaAbrio -like 'https://www.fiat.com.ar/*' -and $script:ConsultaAbrio -notlike '*9BD*' -and $ui.txtConsulta.Text -like '*ya está copiado*' -and [System.Windows.Clipboard]::GetText() -eq '9BD196271G2300123' -and $ui.icCampanas.ItemsSource[0].VerBoton2 -eq 'Collapsed') "Con el chasis, lo copia y abre la página: $($ui.txtConsulta.Text)"
+    $rv.Vin = ''; Save-Modelo 'Citroën' 'C3' $null; Wait-Tarea 40; Wait-Ui 200; Test-Que ($ui.btnConsulta.Visibility -eq 'Collapsed' -and $ui.icCampanas.ItemsSource[0].Ir2 -like 'consulta|https://www.citroen.com.ar/*takata*') 'La página de Citroën es solo de esos airbags: va con ese aviso'
+    Write-Host '--- Llamados que salieron después de revisar un auto'
+    $ll = New-Object 'System.Collections.Generic.List[McKayCarScan.AutoHistorial]'
+    foreach ($d in @('llamado-a.html', '2026-12-20', '8AP359AFDSU425000', 'Fiat Cronos 2025', '2025'), @('llamado-b.html', '2026-12-12', '', 'Honda City 2012', '2012')) { $a = New-Object McKayCarScan.AutoHistorial; $a.Veces.Add((New-Object McKayCarScan.EntradaHistorial -Property @{ Archivo = (Join-Path ([McKayCarScan.Historial]::Carpeta) $d[0]); Fecha = [datetime]$d[1]; Vin = $d[2]; Modelo = $d[3]; Anio = $d[4]; Patente = ''; Marca = ''; Resultado = 'ok'; ResultadoTexto = '' })); $ll.Add($a) }
+    Invoke-Clic $ui.btnDesconectar; Show-Pagina 'navInicio'; Wait-Ui 200; Test-Que ($ui.icLlamados.Visibility -eq 'Collapsed') 'Si no salió nada para los autos guardados, Inicio no dice nada'
+    Update-Llamados $ll; Wait-Ui 300; $x = @($ui.icLlamados.ItemsSource); Test-Que ($x.Count -eq 2 -and $ui.icLlamados.IsVisible -and $x[0].Titulo -like '*Fiat Cronos que revisaste el 20/12/2026' -and $x[0].Texto -like '*Puede tocarle o no*') "Avisa en Inicio: $($x[0].Titulo). $($x[0].Texto)"
+    $ui.icLlamados.BringIntoView(); Wait-Ui 100; Save-Captura '31f-llamado-nuevo'
+    Invoke-Llamado 'listo' 'llamado-a.html'; Update-Llamados $ll; Wait-Ui 100; Test-Que (@($ui.icLlamados.ItemsSource).Count -eq 1) 'Con «Listo» no lo muestra más'
+    Remove-Item (Join-Path ([McKayCarScan.Historial]::Carpeta) 'llamados-vistos.tsv') -ErrorAction SilentlyContinue; Update-Ultimos
     Write-Host '--- Ventana ancha'
     # La pantalla de las pruebas es angosta: se achica todo a 2/3 y así el contenido se acomoda como en una pantalla de 1.560
     function Save-CapturaAncha([string]$Nombre) {

@@ -211,9 +211,10 @@ namespace McKayCarScan
 
         static AvisoModelo Nuevo(Campana c, string condicion, string porque, int orden)
         {
+            string propia = ConsultaDe(c.Marca) == null ? PaginaPara(c) : "";      // si la página sirve para cualquier llamado, el botón va una sola vez, abajo
             string quien = c.Oficial ? "Aviso oficial" : "Aviso de la marca, copiado por la prensa";
             return new AvisoModelo { Tipo = "campana", Id = c.Id, Titulo = c.Corta, Texto = c.Falla, Condicion = condicion, Porque = porque, Orden = orden,
-                Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = PaginaPara(c).Length > 0 ? "Consultar el chasis en " + c.Marca : "", Ir2 = PaginaPara(c).Length > 0 ? "consulta|" + PaginaPara(c) : "" };
+                Quien = quien + (c.Telefono.Length > 0 ? " · " + c.Marca + ": " + c.Telefono : ""), Boton = "Ver el aviso", Ir = c.Aviso, Boton2 = propia.Length > 0 ? "Consultar el chasis en " + c.Marca : "", Ir2 = propia.Length > 0 ? "consulta|" + propia : "" };
         }
 
         // El renglón de arriba de todo. Es del modelo y no de este auto: por eso no lleva color. "": la marca no llamó a revisar nada
@@ -236,6 +237,7 @@ namespace McKayCarScan
                 if (anio > 0 && (anio < x.Desde || (anio > x.Hasta && x.Hasta < Catalogo.UltimoAnio))) continue;
                 bool seguro;
                 if (!PuedeSer(x, a, rv.Combustible, out seguro)) continue;
+                if (x.Falla.De.Length == 0 && string.Equals(x.Version, "todos", StringComparison.OrdinalIgnoreCase)) seguro = true;      // «El problema es de: Todos» no decía nada
                 var si = new List<string>();
                 if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
                 if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= Catalogo.UltimoAnio ? " en adelante" : ""));

@@ -131,6 +131,9 @@ frenos, cables y otras). Si está entre los números, dice que PUEDE estar inclu
 confirmalo con la marca y preguntá si ya se lo hicieron. Dice si el aviso es oficial
 o copiado por la prensa, y tiene el botón para leerlo. No están todas las campañas:
 si no avisa, no quiere decir que no tenga ninguna. No cambia el semáforo.
+"Consultar este auto" copia el chasis y abre la página de la marca, que es la que
+sabe si le toca: ahí lo pegás con Ctrl + V. No todas las marcas tienen esa página.
+Si a un auto que ya revisaste le sale un llamado, la app te lo dice en Inicio.
 
 PARA ACTUALIZAR LA APP
 En "Ajustes y créditos" tocá "Buscar actualización". Si hay una versión nueva, te
