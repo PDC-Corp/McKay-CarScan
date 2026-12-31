@@ -117,7 +117,7 @@ namespace McKayCarScan
             foreach (var j in rv.Juntos())
             {
                 PiezaVista p = piezas.Find(delegate(PiezaVista x) { return x.Codigos.Contains(j.Codigo); }); string n; if (!niveles.TryGetValue(j.Codigo, out n)) n = "atencion"; if (p != null) usadas.Add(p);
-                var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver todo: causas y síntomas" : "Ver el código" };
+                var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver causas y síntomas" : "Ver el código" };
                 c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, Piezas.Familia(j, rv)) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
                 c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : j.SoloMarca ? " (guardado)" : "");
                 c.Texto = j.Info == null || !j.Info.Conocido ? "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
