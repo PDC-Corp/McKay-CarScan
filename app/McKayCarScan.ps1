@@ -1662,7 +1662,7 @@ function Test-Claude { $ui.gdClaude.Visibility -eq 'Visible' }
 # Al costado, y la pantalla se achica. Si es angosta, el panel también cede; y si no hay lugar para las dos cosas, ocupa todo: a medias tapaba el título y los botones
 function Set-LugarClaude {
     $w = $Win.Content.ActualWidth; if ($w -lt 100) { return }
-    $queda = $w - 226; $ancho = if ($queda - 372 -ge 636) { 372 } else { 330 }; $cabe = $queda - $ancho -ge 400
+    $queda = $w - 226; $ancho = if ($queda - 372 -ge 636) { 372 } else { 330 }; $cabe = $queda - $ancho -ge 440
     $script:ClTapa = -not $cabe; [System.Windows.Controls.Grid]::SetColumn($ui.gdClaude, $(if ($cabe) { 2 } else { 1 })); $ui.gdClaude.HorizontalAlignment = 'Stretch'; $ui.gdClaude.Width = if ($cabe) { $ancho } else { [double]::NaN }
     $t = if ($w -lt 1080) { 'Claude' } else { 'Preguntarle a Claude' }; if ($ui.txtClaudeBtn.Text -ne $t) { $ui.txtClaudeBtn.Text = $t }
 }
@@ -2471,7 +2471,8 @@ function Update-Muestra {
 function Set-PiezaElegida { foreach ($k in @($ui.icMuestra.ItemsSource)) { if ($k) { $k.Elegida = $k.Id -eq $script:PiezaGrande } } }
 function Set-DisenoPiezas {
     $w = $ui.pgPiezas.ActualWidth; if ($w -lt 50) { return }
-    $ui.colMuestraGrupos.Width = if ($w -lt 700) { '162' } else { '210' }; $ui.colMuestraLista.Width = if ($w -lt 700) { '196' } elseif ($w -lt 1200) { '256' } else { '310' }
+    $chica = $w -lt 520; Set-Ver $ui.svGrupos (-not $chica)      # con el panel de Claude al lado no entran las tres columnas: quedan la pieza y la lista
+    $ui.colMuestraGrupos.Width = if ($chica) { '0' } elseif ($w -lt 700) { '162' } else { '210' }; $ui.colMuestraLista.Width = if ($chica) { '172' } elseif ($w -lt 700) { '196' } elseif ($w -lt 1200) { '256' } else { '310' }
     $ui.icMuestra.Tag = if ($w -lt 700) { 54.0 } else { 104.0 }      # el ancho de las miniaturas
 }
 $ui.pgPiezas.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-DisenoPiezas } })

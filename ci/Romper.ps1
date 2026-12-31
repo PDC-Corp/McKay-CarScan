@@ -87,9 +87,12 @@ foreach ($tam in @(1240, 760), @(1000, 620), @(860, 480)) {
     $malos = @(); foreach ($n in $Navs) { Show-Pagina $n; Wait-Ui 250; foreach ($c in @(Get-Cortados)) { $malos += "$n $c" } }
     Test-Que ($malos.Count -eq 0) "Con la ventana de $($tam[0]) x $($tam[1]) no hay textos cortados $($malos -join ' / ')"
 }
-$Win.Width = 1240; $Win.Height = 760; Wait-Ui 300
-Show-Claude; Wait-Ui 400; $malos = @(); foreach ($n in $Navs) { Show-Pagina $n; Wait-Ui 250; foreach ($c in @(Get-Cortados)) { $malos += "$n $c" } }; Hide-Claude
-Test-Que ($malos.Count -eq 0) "Con la charla de Claude al costado tampoco $($malos -join ' / ')"
+foreach ($an in 1240, 1000) {
+    $Win.Width = $an; $Win.Height = 760; Wait-Ui 300
+    Show-Claude; Wait-Ui 400; $malos = @(); foreach ($n in $Navs) { Show-Pagina $n; Wait-Ui 250; foreach ($c in @(Get-Cortados)) { $malos += "$n $c" } }; Hide-Claude
+    Test-Que ($malos.Count -eq 0) "Con la charla de Claude al costado tampoco ($an) $($malos -join ' / ')"
+}
+$Win.Width = 1240; Wait-Ui 300
 
 Write-Host '--- Tocar cualquier cosa en cualquier orden'
 [McKayCarScan.Historial]::IncluirVirtuales = $true
