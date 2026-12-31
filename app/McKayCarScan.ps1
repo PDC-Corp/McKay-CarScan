@@ -1231,7 +1231,7 @@ $ui.btnFamaAutoMas.Add_Click({ $script:FamaAutoAbierto = -not $script:FamaAutoAb
 function Show-Visual($rv) {
     Show-Modelo $rv
     $script:CampanasAbierto = $false; $script:FamaAutoAbierto = $false
-    Show-Avisos $rv
+    try { Show-Avisos $rv } catch { if ($Prueba) { throw }; $ui.cdAvisos.Visibility = 'Collapsed'; Show-ErrorApp $_.Exception }      # el informe sale igual
     Show-Forma $rv
     $ui.ccTablero.Content = [McKayCarScan.Dibujos]::Tablero([McKayCarScan.Resumen]::Luces($rv))
     $ui.ccMezcla.Content = [McKayCarScan.Dibujos]::Mezcla($rv.MezclaB1, $rv.MezclaPorque)
@@ -2350,7 +2350,8 @@ $ui.btnVerLecturas.Add_Click({ $ui.tabHistLecturas.IsChecked = $true; Show-Pagin
 # Un llamado que se cargó después de la última lectura de un auto guardado. Se compara con lo que ya se sabe: no hay que volver a leer el auto
 $script:Llamados = @()
 function Update-Llamados($Autos) {
-    $script:Llamados = @(if ($Autos) { [McKayCarScan.Avisos]::Nuevos($Autos) })
+    # Esto corre al abrir la app: si algo del historial está mal, se queda sin este aviso, pero abre igual
+    $script:Llamados = @(try { if ($Autos) { [McKayCarScan.Avisos]::Nuevos($Autos) } } catch { if ($Prueba) { throw } })
     $ui.icLlamados.ItemsSource = @($script:Llamados | Select-Object -First 3 | ForEach-Object {
         [pscustomobject]@{ Titulo = "Llamado de la marca para el $($_.Auto) que revisaste el $($_.Fecha.ToString('dd/MM/yyyy'))"; Texto = "Es por: $($_.Que). Puede tocarle o no: se sabe con el chasis."
             VerTexto = $(if ($_.Lectura) { 'Ver' } else { 'Ver el aviso' }); Ver = "llam|ver|$($_.Clave)"; Listo = "llam|listo|$($_.Clave)" }
@@ -2588,7 +2589,7 @@ function Show-FamaGrande([string]$Id) {
     Set-Texto $ui.txtFamaImagen $(if ([McKayCarScan.Imagenes]::EsSimbolo($x.Imagen)) { 'Todavía no tengo la imagen de este modelo.' } elseif ($x.OtrosAnios) { "La foto es de un $($x.Modelo) de otros años: de estos todavía no la tengo." } else { '' })
     $ui.txtFamaCorta.Text = $f.Corta; $ui.txtFamaFalla.Text = $f.Falla; $ui.txtFamaMirar.Text = $f.Mirar
     Set-Texto $ui.txtFamaSolo $(if ($f.De) { "El problema es de: $($f.De)" } else { '' })
-    Set-Texto $ui.txtFamaSoloPie $(if ($f.De) { "$(if ($f.Ademas) { "$($f.Ademas) " })Las quejas que encontramos son de esa versión, no de las otras." } else { '' })
+    Set-Texto $ui.txtFamaSoloPie $(if (-not $f.De) { '' } elseif ($f.Ademas) { $f.Ademas } else { 'Lo que encontramos es de esa versión, no de las otras.' })
     $ui.txtFamaQuien.Text = $f.Quien.TrimEnd('.') + '.'
     $sitios = @{}
     $ui.icFamaEnlaces.ItemsSource = @(foreach ($e in $f.Enlaces) { $s = ([Uri]$e).Host -replace '^www\.', ''; $sitios[$s]++; [pscustomobject]@{ Nombre = $(if ($sitios[$s] -gt 1) { "$s ($($sitios[$s]))" } else { $s }); Enlace = $e } })

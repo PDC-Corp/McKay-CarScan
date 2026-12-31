@@ -1,3 +1,10 @@
+0.36.2
+- «Consultar este auto» anda también en Citroën, DS, Jeep y Ram: tienen una página que sirve para cualquier llamado. Antes la app mandaba a la de los airbags.
+- Llamados de la marca: nueve más. Fiat Cronos 2022 y 2023 y Toro 2023 (cinturones de atrás), Peugeot Partner y Citroën C3 Aircross 1.0 turbo de 2024 (cables que se gastan), Jeep Renegade, Compass y Commander 2023 (bomba de combustible), Ram 1500 (tablero y airbag), Toyota Corolla Cross (semiejes) y Ford Maverick híbrida 2025 (se puede mover estando en P). Ya son 91. El del airbag del Renegade ahora se compara por el chasis.
+- El llamado de los Mercedes Clase A y GLC aclara de dónde salieron los años. El de la dirección del 208 dice desde cuándo se vendieron.
+- «Mala fama»: en la Duster dice que a un 2.0 4x4 también le cambiaron la caja.
+- Si hay un problema con los llamados o con un archivo del historial, la app abre igual y el informe sale igual.
+
 0.36.1
 - Llamados de la marca: quince más, con el año o el chasis leídos en cada aviso. Fiat (agua en la computadora del motor, pestillos de las puertas, freno de mano, relé del motor, luz de freno del Mobi), Peugeot 208 y 2008, Honda City, CR-V, Accord y HR-V, Ford Mondeo, S-Max y Transit, Volkswagen Tiguan Allspace y Audi A4. La dirección de los Cronos y Argo 2019 ahora se compara por el chasis. Ya son 82.
 - «Consultar este auto»: copia el chasis y abre la página de la marca, que es la que sabe si le toca. Fiat, Peugeot, Volkswagen, Chevrolet, Renault, Nissan y Toyota. En Citroën, DS, Jeep y Ram la página es solo para los airbags Takata. La app no manda el chasis: lo pegás vos.

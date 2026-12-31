@@ -198,7 +198,7 @@ Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
-Test-Que ($camp.Count -eq 161 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 109) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
+Test-Que ($camp.Count -eq 172 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 119) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
 $gu = [McKayCarScan.PruebaAvisos]::Guardados(); Test-Que ($gu.Count -eq 0) "Avisa si a un auto ya revisado le salió un llamado, una sola vez, y conoce $([McKayCarScan.Avisos]::Consultas.Count) páginas para consultar $($gu -join ' / ')"
 foreach ($f in 'sedan', 'hatchback', 'suv', 'pickup', 'pickupchica', 'utilitario') { Test-Que (Test-Path (Join-Path $app "datos\dibujos\$f.txt")) "Existe el dibujo $f" }
@@ -794,7 +794,7 @@ $rv = Test-Lento 'fallas' $true $null @{ '0105' = '7E8 03 41 05 50' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*frío*') "A 40 °C no: $($rv.MezclaPorque)"
 $rv = Test-Lento 'fallas' $true $null @{ '010C' = '7E8 04 41 0C 00 00' } ''
 Test-Que ((& $mezcla $rv) -eq 0 -and $rv.MezclaPorque -like '*en marcha*') "Con el motor apagado tampoco: $($rv.MezclaPorque)"
-# El primer auto real leído con el adaptador de Juan: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
+# El primer auto real leído con el adaptador del dueño: un Peugeot 208 de 2016, con el motor frío (25 °C). El chasis está tapado
 $o = New-Object McKayCarScan.Obd(New-Object McKayCarScan.CanalRepetido((Join-Path $PSScriptRoot 'datos\peugeot-208-2016.txt'))); $o.Conectar($null); $rv = $o.Revisar($null, '', '')
 Test-Que ($rv.Auto.Modelo -eq '208' -and $rv.Auto.Como -eq 'por el VIN' -and $rv.AnioModelo -eq '2016') "Peugeot real: reconoce $($rv.Auto.Marca) $($rv.Auto.Modelo) $($rv.AnioModelo) ($($rv.Auto.Como))"
 Test-Que ($rv.MezclaFria -gt 19 -and $rv.MezclaFria -lt 23 -and (& $mezcla $rv) -eq 0 -and $rv.Resultado -eq 'ok' -and @($rv.Hallazgos | Where-Object { $_.Titulo -like 'Combustible: sin medir*' -and $_.Nivel -eq 'info' -and $_.Detalle -like '*con el motor caliente*' }).Count -eq 1) 'Peugeot real: en frío dice que la mezcla quedó sin medir, sin alarma'

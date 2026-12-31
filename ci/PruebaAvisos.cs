@@ -63,7 +63,7 @@ namespace McKayCarScan
             }
             finally { Historial.Carpeta = antes; try { Directory.Delete(c, true); } catch (IOException) { } }
             foreach (var q in Avisos.Consultas) if (q.Marca.Length == 0 || !q.Pagina.StartsWith("https://", StringComparison.Ordinal) || !q.Pide.StartsWith("chasis", StringComparison.Ordinal) || q.Pagina.IndexOf('|') >= 0) m.Add("Consulta de " + q.Marca + ": falta un dato");
-            if (Avisos.ConsultaDe("fiat") == null || Avisos.ConsultaDe("Citroën") != null || Avisos.ConsultaDe("Honda") != null) m.Add("La página de cada marca");
+            if (Avisos.ConsultaDe("fiat") == null || Avisos.ConsultaDe("Citroën") == null || Avisos.ConsultaDe("Ram") == null || Avisos.ConsultaDe("Honda") != null) m.Add("La página de cada marca");
             return m;
         }
 
@@ -131,7 +131,20 @@ namespace McKayCarScan
             Ver("Frontier 2016 fuera",R("MNTVCUD40G6003000","Nissan","Frontier","","Diésel",""),"nissan-freno-frontier?2");
             Ver("Fiat 500 2012",R("3C3AFFAR0CT200000","Fiat","500","","Nafta",""),"fiat-500-cable-caja");
             Ver("Accord 2005",R("","Honda","Accord","2005","Nafta",""),"honda-airbag-accord?2");
-            Ver("Renegade 2020",R("","Jeep","Renegade","2020","Nafta",""),"jeep-airbag-renegade?2");
+            Ver("Renegade 2020",R("","Jeep","Renegade","2020","Nafta",""),"jeep-airbag-renegade?3");
+            Ver("Renegade 2020 dentro",R("988611152LK250000","Jeep","Renegade","","Nafta",""),"jeep-airbag-renegade");
+            Ver("Renegade 2020 fuera",R("988611152LK260000","Jeep","Renegade","","Nafta",""),"");
+            Ver("Renegade 2023 bomba",R("988611152PK509500","","","","Nafta",""),"jeep-bomba-renegade?1");
+            Ver("Compass 2023 bomba",R("988675152PKL50000","Jeep","Compass","","Nafta",""),"jeep-bomba-compass");
+            Ver("Partner 2024",R("8AEGCNFN8RG530000","Peugeot","Partner","","Diésel",""),"peugeot-tablero-partner hdi");
+            Ver("Partner 2024 fuera",R("8AEGCNFN8RG570000","Peugeot","Partner","","Diésel",""),"hdi");
+            Ver("C3 Aircross 2024",R("935SUNFN8RB520000","Citroën","C3 Aircross","","Nafta",""),"citroen-cables-aircross?1");
+            Ver("Toro 2024 hebillas",R("988226155RKF20000","Fiat","Toro","","Diésel",""),"fiat-hebillas-toro");
+            Ver("Cronos 2023 cinturones",R("8AP359AFDPU250000","Fiat","Cronos","","Nafta",""),"fiat-cinturonatras-cronos firefly?");
+            Ver("Ram 1500 2025",R("1C6RREJT0SN700000","Ram","1500","","Nafta",""),"ram-tablero-1500");
+            Ver("Ram 1500 2022",R("1C6RREJT0NG150000","Ram","1500","","Nafta",""),"ram-airbag-1500");
+            Ver("Corolla Cross 2024",R("","Toyota","Corolla Cross","2024","Nafta",""),"toyota-semieje-corollacross?2");
+            Ver("Maverick 2025",R("","Ford","Maverick","2025","Nafta",""),"ford-p-maverick?2 ford-26s36?3");
             Ver("Clase A 2019",R("","Mercedes-Benz","Clase A","2019","Nafta",""),"mercedes-airbag-tuercas?2");
             Ver("Montana 2020",R("9BGCA8060LB150000","Chevrolet","Montana","","Nafta",""),"gm-airbag-montana");
             Ver("Montana 2020 fuera",R("9BGCA8060LB180000","Chevrolet","Montana","","Nafta",""),"");
@@ -174,7 +187,7 @@ namespace McKayCarScan
             // Los dos límites de cada rango entran, y el número de al lado no
             foreach (var c in Avisos.Campanas) foreach (var r in c.Rangos)
             {
-                string p = (c.Principios.Length > 0 ? c.Principios[c.Id == "ford-a15s03-fiesta" && r[0][1] == 'B' ? 1 : 0] : "8AF").Replace('?', 'A').PadRight(9, 'A');
+                string p = (c.Principios.Length > 0 ? c.Principios[c.Id == "ford-a15s03-fiesta" && r[0][1] == 'B' ? 1 : 0] : c.Marca == "Peugeot" ? "8AD" : c.Marca == "Citroën" ? "935" : c.Marca == "Ram" ? "1C6" : "8AF").Replace('?', 'A').PadRight(9, 'A');
                 foreach (var x in r) if (!Avisos.EnRango(c, p + x.Replace('?', 'T'))) mal.Add(c.Id + ": no entra " + x);
                 int n;
                 if (int.TryParse(r[1].Substring(2), out n) && n < 999999 && Avisos.EnRango(c, p + r[1].Substring(0, 2).Replace('?', 'T') + (n + 1).ToString("000000"))) mal.Add(c.Id + ": entra uno más que " + r[1]);
@@ -196,7 +209,7 @@ namespace McKayCarScan
                 }
                 if (!si) mal.Add(x.Id + ": nunca avisa");
             }
-            cuantos = 101;
+            cuantos = 114;
             return mal;
         }
     }

@@ -21,7 +21,7 @@ McKay CarScan es una app para Windows que lee un auto por el enchufe OBD2. La us
 
 El código está en `app/core/` (C# 5) y `app/McKayCarScan.ps1` (PowerShell 5.1 con WPF). Las pruebas, en `ci/`.
 
-**Al 30/12/2026:** versión 0.35.0, sin publicar todavía. Los idiomas nuevos y «Un minuto del motor» están probados con computadoras simuladas, pero nunca con un auto de verdad.
+**Al 31/12/2026:** versión 0.36.2, sin publicar todavía. Los idiomas nuevos y «Un minuto del motor» están probados con computadoras simuladas, pero nunca con un auto de verdad.
 
 ## Reglas que no se cambian
 
