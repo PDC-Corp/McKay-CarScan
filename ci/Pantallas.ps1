@@ -791,7 +791,7 @@ try {
     Save-Captura '20b-autos-hilux'
     Show-AutoGrande $gh[0].Id; Wait-Ui 200
     Test-Que ($ui.svAuto.Visibility -eq 'Visible' -and $ui.txtAutoTitulo.Text -eq 'Toyota Hilux' -and $ui.avAuto.Auto -eq $gh[0].Id -and -not $ui.avAuto.Encima -and $ui.txtAutoMotores.Text -match 'cilindros') "Al tocar uno se abre: $($ui.txtAutoPie.Text) · $($ui.txtAutoMotores.Text -replace "`n", ' / ')"
-    Test-Que (@($ui.icAutoKm.ItemsSource)[0].Titulo -eq 'Es probable que sí' -and $ui.txtAutoKm.Visibility -eq 'Visible') "Antes de ir a verlo, dice si se pueden comparar los km: $(@($ui.icAutoKm.ItemsSource)[0].Titulo). $(@($ui.icAutoKm.ItemsSource)[0].Texto)"
+    Test-Que (@($ui.icAutoKm.ItemsSource).Count -eq 1 -and @($ui.icAutoKm.ItemsSource)[0].Titulo -eq 'Es probable que no' -and $ui.txtAutoKm.Visibility -eq 'Visible') "Antes de ir a verlo, dice si se pueden comparar los km: $(@($ui.icAutoKm.ItemsSource)[0].Titulo). $(@($ui.icAutoKm.ItemsSource)[0].Texto)"
     Save-Captura '20c-auto-foto'; $ui.tabAutoDentro.IsChecked = $true; Wait-Ui 700; Test-Que ($ui.avAuto.Barrido -eq 1) 'Y se ve el holograma'; Save-Captura '20d-auto-holograma'
     Invoke-Clic $ui.btnAutoSigue; Test-Que ($script:AutoGrande -eq $gh[1].Id) 'Pasa al siguiente'
     $malA = @(foreach ($x in [McKayCarScan.Imagenes]::Todas) { Show-AutoGrande $x.Id; if ($ui.avAuto.Auto -ne $x.Id -or ((Test-Lineas $x.Id) -and -not [McKayCarScan.Imagenes]::Dentro($x.Id)) -or -not $ui.txtAutoMotores.Text -or -not @($ui.icAutoKm.ItemsSource)[0].Texto) { $x.Id } }); Test-Que ($malA.Count -eq 0) "Todos los autos tienen su holograma $($malA -join ', ')"
