@@ -212,6 +212,7 @@ try {
     Save-Captura '3b-de-donde-sale'
     Invoke-Clic $ui.btnFichaCerrar
     Test-Que ($ui.bxFicha.Visibility -eq 'Collapsed') 'La ficha se cierra'
+    Show-Ficha 'red:nada:000'; Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and $ui.txtFichaTitulo.Text -eq 'De esto no hay ficha') 'Una ficha que falta no rompe nada'; Invoke-Clic $ui.btnFichaCerrar
     Invoke-Clic $ui.btnErrEnAuto; Wait-Ui 300; Test-Que ($ui.svDetalle.Visibility -eq 'Collapsed' -and $ui.gaFondo.Velo -eq 0 -and $ui.lstCodigos.SelectedIndex -eq -1) '«Ver en el auto» vuelve al auto con las fallas marcadas'
     $ui.lstCodigos.SelectedIndex = 0; Wait-Ui 200
     Show-Pagina 'navVivo'

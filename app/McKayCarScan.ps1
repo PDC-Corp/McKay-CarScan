@@ -249,7 +249,7 @@ $Win.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Sy
 # --- ¿De dónde sale? -----------------------------------------------------------------------------------------
 $TintaCerteza = @{ seguro = $Pal.OK; probable = $Pal.ACC; dudoso = $Pal.WARN; sindato = $Pal.MUTE }
 function Show-Ficha([string]$Id) {
-    $f = [McKayCarScan.Fichas]::De($Id)
+    $f = [McKayCarScan.Fichas]::De($Id); if (-not $f.Certeza) { $f.Certeza = 'sindato' }; if (-not $f.Titulo) { $f.Titulo = 'De esto no hay ficha' }
     $ui.txtFichaTitulo.Text = $f.Titulo
     $ui.txtFichaCerteza.Text = $f.CertezaTexto; $ui.txtFichaCerteza.Foreground = New-Pincel $TintaCerteza[$f.Certeza]
     $ui.bxFichaCerteza.BorderBrush = New-Pincel $TintaCerteza[$f.Certeza]

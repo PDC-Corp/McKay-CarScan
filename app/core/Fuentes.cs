@@ -130,6 +130,12 @@ namespace McKayCarScan
             if (p[0] == "red")
             {
                 // Lo que el auto manda solo, sin que se le pregunte
+                if (id == "red:psa:552")
+                {
+                    f.Titulo = "El reloj del auto (mensaje 552 de la red)"; f.Certeza = "dudoso";
+                    f.Porque = "La carrocería de los Peugeot y Citroën manda por la red cuánto tiempo pasó desde que su reloj arrancó de cero. Se vio en un Peugeot 208 de 2016: seguía contando con el auto dormido. Que arranque de cero al quedarse sin corriente falta comprobarlo, con un auto donde se sepa el día.";
+                    Sumar(f, "lecturas"); return f;
+                }
                 var s = MensajesDb.PorFicha(id);
                 if (s == null) return f;
                 f.Titulo = s.Nombre + " (mensaje " + s.Id + " de la red del auto)"; f.Certeza = s.Certeza;

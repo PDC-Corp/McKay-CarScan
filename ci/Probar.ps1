@@ -207,6 +207,7 @@ Remove-Item ([McKayCarScan.Modelos]::ArchivoElegidos) -ErrorAction SilentlyConti
 Write-Host '== 2b4. Arranques del motor y batería al arrancar'
 $pa = [McKayCarScan.PruebaArranque]::Todos(); Test-Que ($pa.Count -eq 0) "Leer el contador, compararlo con los km y medir el arranque $($pa -join ' / ')"
 Test-Que ([McKayCarScan.Fichas]::De('arranque:contador').Fuentes.Count -eq 2 -and [McKayCarScan.Fichas]::De('arranque:bateria').Fuentes.Count -eq 1) 'Los dos dicen de dónde salen'
+$x = [McKayCarScan.Fichas]::De('red:psa:552'); Test-Que ($x.Titulo -and $x.Certeza -eq 'dudoso' -and $x.Fuentes.Count -eq 1) "El reloj de los Peugeot y Citroën tiene su ficha: $($x.Titulo)"
 
 Write-Host '== 2c. El número de chasis sale tapado del registro'
 # El chasis de prueba es 9BWAB45U8FT987654: no puede quedar nada de T987654
