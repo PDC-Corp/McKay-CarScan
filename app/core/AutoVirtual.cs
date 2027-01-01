@@ -592,7 +592,7 @@ namespace McKayCarScan
                 if (c == "ATD") { cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; }
                 if (Clon && (c.StartsWith("ATCRA") || c.StartsWith("ATFC"))) return "?\r\r>";
                 if (c.StartsWith("ATCP")) prioridad = c.Substring(4);
-                if (c.StartsWith("ATSH")) { cabecera = c.Substring(4); if (cabecera == "7DF" || cabecera == "DB33F1" || cabecera == "C233F1") cabecera = ""; else if (cabecera.Length == 6 && EsCan) cabecera = prioridad + cabecera; }
+                if (c.StartsWith("ATSH")) { cabecera = c.Substring(4); if (cabecera == "7DF" || cabecera == "DB33F1" || cabecera == "C233F1") cabecera = ""; else if (cabecera.Length == 6 && EsCan) cabecera = prioridad + cabecera; if (cabecera.Length > 0) vecesVelocidad = 0; /* mientras se les pregunta a las demás, está parado */ }
                 if (c.StartsWith("ATCEA")) extendida = c.Substring(5);
                 if (c.StartsWith("ATFCSD")) flujoDatos = c.Substring(6);
                 if (c == "ATAR" || c == "ATD" || c == "ATZ" || c == "ATCRA") filtroElm = mascaraElm = 0;

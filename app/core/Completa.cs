@@ -34,6 +34,8 @@ namespace McKayCarScan
         public List<ParteLeida> Mal { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo" || p.Estado == "parcial"; }); } }
         public List<ParteLeida> Calladas { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "nocontesta"; }); } }
         static string Nombres(List<ParteLeida> l) { var s = new List<string>(); foreach (var p in l) s.Add(p.Nombre); return string.Join(", ", s.ToArray()); }
+        // Las que no contestaron pueden ser veinte: se nombran las primeras, que son las de siempre
+        static string Primeras(List<ParteLeida> l) { return l.Count <= 7 ? Nombres(l) : Nombres(l.GetRange(0, 5)) + " y " + (l.Count - 5) + " más"; }
         // En una frase, qué falló y con qué no se pudo hablar
         public string Texto
         {
@@ -44,7 +46,7 @@ namespace McKayCarScan
                 var no = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo"; }); var medio = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "parcial"; });
                 if (no.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No se pudo leer: " + Nombres(no) + ".");
                 if (medio.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Faltó algo en: " + Nombres(medio) + ".");
-                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ". No es una falla: puede que este auto no las tenga.");
+                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Primeras(Calladas) + ". No es una falla: puede que este auto no las tenga.");
                 if (Reinicios > 0) s.Append(s.Length > 0 ? " " : "").Append("El adaptador se reinició " + (Reinicios == 1 ? "una vez" : Reinicios + " veces") + ": fijate que esté bien enchufado.");
                 return s.Length > 0 ? s.ToString() : "El auto contestó todo lo que se le preguntó.";
             }
