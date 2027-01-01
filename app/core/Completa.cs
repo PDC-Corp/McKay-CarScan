@@ -368,7 +368,7 @@ namespace McKayCarScan
             }
             // También si a la forma nueva dijo que no: el motor de un C3 hablaba solo la de la marca
             if ((!hablo || (datos == 0 && p.Falto.Count == 0)) && familia == "psa" && LectorModulos.EsKwp(a.Pide) && LeerUnaKwp(p, a, lector)) return;
-            foreach (var pedido in new[] { "1902FF", "19020D" })
+            foreach (var pedido in familia == "psa" ? new[] { "1902FF", "19020D", "190209" } : new[] { "1902FF", "19020D" })
             {
                 foreach (var m in Preguntar(p, pedido, "sus fallas", false, lector, a.Contesta))
                 {

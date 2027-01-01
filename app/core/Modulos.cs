@@ -598,6 +598,9 @@ namespace McKayCarScan
                 bool negada, m2;
                 var l = LeerErrores(d.Contesta, out negada, out m2);
                 mal |= m2;
+                // Peugeot y Citroën nuevos: el ABS de un Opel de la misma base (Mokka-e 2023, EscoEvObdScanner) contesta quién es y a las fallas no dice nada. El programa de la marca las pide
+                // con 19 02 09 (PSA-RE, diag/protocols/UDS.yml; PyPSADiag): se prueba así antes de decir que no las da. Si el servicio 19 entero no lo conoce (motivo 11), no
+                if (l == null && hablo && d.Familia == "psa" && !(negada && elm.UltimoMotivo == 0x11) && (elm.Canal as CanalRepetido == null || ((CanalRepetido)elm.Canal).Tiene("190209"))) { bool n9, m9; l = LeerErrores(d.Contesta, "190209", out n9, out m9); }
                 if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return r; }
                 // «No entiendo» a la forma nueva: puede que hable solo la de la marca. Pasó con el motor de un C3
                 if (negada) { if (EsKwp(d.Pide) ? LeerKwp(d, errores, r) : LeerDeAntes(d, r)) return r; r.Estado = "nosesabe"; r.Detalle = OtroIdioma; return r; }
@@ -687,7 +690,7 @@ namespace McKayCarScan
 
         // null: no se pudieron leer. Se leen dos veces y quedan los que salieron iguales
         public List<ErrorModulo> LeerErrores(string contesta, out bool negada, out bool mal) { return LeerErrores(contesta, "", out negada, out mal); }
-        // viejo: con qué se le piden en el idioma viejo (17 FF 00 en Peugeot y Citroën, 18 00 FF 00 en Fiat). Vacío: como dice la norma nueva
+        // viejo: con qué se le piden en el idioma viejo (17 FF 00 en Peugeot y Citroën, 18 00 FF 00 en Fiat), o de otra forma de la norma (19 02 09). Vacío: la de siempre, 19 02 0D
         List<ErrorModulo> LeerErrores(string contesta, string viejo, out bool negada, out bool mal)
         {
             negada = false; mal = false;
@@ -695,7 +698,7 @@ namespace McKayCarScan
             for (int i = 0; i < 4; i++)
             {
                 bool n, m;
-                var b = viejo.Length > 0 ? ListaKwp(contesta, viejo, out n, out m) : Lista(contesta, out n, out m);
+                var b = viejo.Length == 0 || viejo.StartsWith("1902", StringComparison.Ordinal) ? Lista(contesta, viejo.Length == 0 ? "19020D" : viejo, out n, out m) : ListaKwp(contesta, viejo, out n, out m);
                 negada |= n; mal |= m;
                 if (b == null) { if (n) return null; if (!m && a == null && i >= 1) return null; continue; }
                 if (a != null && Mismos(a, b)) return b;
@@ -740,9 +743,9 @@ namespace McKayCarScan
             return null;
         }
 
-        List<ErrorModulo> Lista(string contesta, out bool negada, out bool mal)
+        List<ErrorModulo> Lista(string contesta, string pedido, out bool negada, out bool mal)
         {
-            var ms = Pedir("19020D", contesta);
+            var ms = Pedir(pedido, contesta);
             negada = ms.Count == 0 && elm.UltimaNegada;
             mal = elm.UltimaDanada || (ms.Count == 0 && elm.UltimaLectura == Lectura.Fallo);
             foreach (var m in ms)

@@ -22,7 +22,10 @@ namespace McKayCarScan
             var a = AutoVirtual.Crear("fiesta"); a.Protocolo = protocolo; a.Modulos.Clear(); a.Quieto = true; var m = a.Ecus[0]; m.Id = protocolo == 7 ? "18DAF110" : "7E8"; m.Vin = wmi + "ZZZ99ZFM012345"; m.Guardados.Clear(); m.Pendientes.Clear(); m.Pids[0x01] = new byte[] { 0, 7, 0x65, 0 };
             return a;
         }
-        static Revision Leer(AutoVirtual a, out PruebaEscucha.Espia e, bool stn) { a.Stn = stn; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(delegate { }, "", ""); string malo = PruebaModulos.NoEsLeer(rv.Familia == "psa" ? e.Mandado.FindAll(delegate(string c) { return c != "81" && c != "82"; }) : e.Mandado); Ver(malo.Length == 0, a.Ecus[0].Vin.Substring(0, 3) + ": mandó " + malo); Ver(a.Molestias == 0, a.Ecus[0].Vin.Substring(0, 3) + ": habló a otra velocidad"); return rv; }
+        static Revision Leer(AutoVirtual a, out PruebaEscucha.Espia e, bool stn) { a.Stn = stn; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(delegate { }, "", ""); string malo = PruebaModulos.NoEsLeer(rv.Familia == "psa" ? e.Mandado.FindAll(delegate(string c) { return c != "81" && c != "82"; }) : e.Mandado); Ver(malo.Length == 0, a.Ecus[0].Vin.Substring(0, 3) + ": mandó " + malo); NoTocoNada(e, rv.Familia, a.Ecus[0].Vin.Substring(0, 3)); Ver(a.Molestias == 0, a.Ecus[0].Vin.Substring(0, 3) + ": habló a otra velocidad"); return rv; }
+        // Los números cortos a los que se les habló
+        static List<string> Numeros(PruebaEscucha.Espia e) { var r = new List<string>(); foreach (var m in e.Mandado) { string x = m.Replace(" ", "").ToUpperInvariant(); if (x.StartsWith("ATSH", StringComparison.Ordinal) && x.Length == 7 && !r.Contains(x.Substring(4))) r.Add(x.Substring(4)); } return r; }
+        static void NoTocoNada(PruebaEscucha.Espia e, string familia, string que) { foreach (var n in Numeros(e)) Ver(n == "7DF" || NoTocar.Para(familia, n).Length == 0, que + ": le habló al " + n + ", que el auto usa para " + NoTocar.Para(familia, n)); }
         static void Apagar(AutoVirtual a) { a.Ecus[0].Pids[0x0C] = new byte[] { 0, 0 }; a.Voltaje = "12.6V"; }
         static bool Corta(DireccionModulo d) { return d.Pide.Length == 3 || d.Pide.IndexOf(':') == 3; }
         static ModuloLeido De(Revision rv, string tipo) { return rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == tipo; }); }
@@ -57,6 +60,31 @@ namespace McKayCarScan
                     }
                 }
             }
+        }
+
+        // Lo que se corrigió en la 0.41
+        static void Correcciones()
+        {
+            PruebaEscucha.Espia e; Revision rv; string archivo = Modelos.ArchivoElegidos, otro = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "carscan-elegidos-" + Guid.NewGuid().ToString("N") + ".tsv");
+            try
+            {
+                // Se eligió otra marca por error: para hablarle manda el chasis, al revisar, al leer todo y al leer el airbag. Lo elegido queda como está
+                Modelos.ArchivoElegidos = otro;
+                foreach (var x in new[] { "KMH|hyundai|Toyota|Hilux", "9BW|vw|Toyota|Corolla", "8AD|psa|Toyota|Etios", "8AP|fiat|Peugeot|208", "8A1|renault|Ford|Ka" })
+                {
+                    var p = x.Split('|'); var a = Auto(p[0], 6); Apagar(a); Modelos.Elegir(a.Ecus[0].Vin, "", p[2], p[3], "", "sedan"); var o = PruebaEscucha.Conectar(a, out e); rv = o.Revisar(delegate { }, "", ""); o.LeerCompleta(rv.MarcaAuto, 0, null, null, null); try { o.LeerAirbag(rv.MarcaAuto, null); } catch (Exception) { }
+                    Ver(rv.Familia == p[1] && ModulosDb.Familia(rv.MarcaAuto) == p[1] && rv.Auto.Marca == p[2], "chasis " + p[0] + " con un " + p[2] + " elegido: le habló como " + rv.Familia + ", y quedó " + rv.Auto.Marca); NoTocoNada(e, p[1], "chasis " + p[0] + " con un " + p[2] + " elegido");
+                }
+                // Sin chasis, vale lo elegido. Y la Alaskan es una Nissan, salvo que el chasis diga otra cosa
+                foreach (var x in new[] { "|Toyota|Hilux|toyota", "|Renault|Alaskan|nissan", "Renault (Argentina)|Renault|Alaskan|nissan", "Peugeot (Argentina)|Renault|Alaskan|psa", "Toyota (Argentina)|||toyota", "|||", "Isuzu|Chevrolet|Luv|gm" })
+                { var p = x.Split('|'); string da = ModulosDb.FamiliaDe(new AutoReconocido { Marca = p[1], Modelo = p[2] }, p[0]); Ver(da == p[3], "marca para hablarle con «" + x + "»: " + da); }
+            }
+            finally { Modelos.ArchivoElegidos = archivo; try { System.IO.File.Delete(otro); } catch (System.IO.IOException) { } }
+            // El ABS de un Peugeot nuevo que solo da sus fallas con 19 02 09. Y a los de antes, que no conocen el 19, no se les pregunta
+            var n = Auto("VF3", 6); Apagar(n); var abs = n.Modulo("6AD", "68D", n.Ecus[0].Vin); abs.SinErrores = abs.Callada = true; abs.Datos["190209"] = new byte[] { 0x53, 0x21, 0x28, 0x08, 0x40, 0x31, 0x13, 0x09 }; rv = Leer(n, out e, true); var f = De(rv, "frenos");
+            Ver(f != null && f.Estado == "ok" && f.Errores.Count == 2 && f.Errores[0].Codigo == "C1321" && f.Errores[1].Codigo == "C0031", "el ABS que contesta a 19 02 09: " + (f == null ? "no está" : f.Estado + " " + f.Detalle)); Ver(e.Mandado.Contains("190209"), "no probó 19 02 09");
+            abs.Datos.Remove("190209"); rv = Leer(n, out e, true); f = De(rv, "frenos"); Ver(f != null && f.Contesto && f.Estado != "ok" && !f.Detalle.Contains("Sin fallas"), "el ABS que no da sus fallas de ninguna forma: " + (f == null ? "no está" : f.Estado + " " + f.Detalle));
+            var v = AutoVirtual.Crear("c3"); v.Quieto = true; var c3 = PruebaEscucha.Conectar(v, out e); c3.Revisar(delegate { }, "", ""); Ver(!e.Mandado.Contains("190209"), "a un C3 de los de antes le preguntó 19 02 09"); c3.LeerCompleta("Citroën", 0, null, null, null); NoTocoNada(e, "psa", "C3");
         }
 
         // Uno que tiene solo el motor: no inventa nada, no da error y deja anotado a quién se le preguntó
@@ -217,7 +245,7 @@ namespace McKayCarScan
         public static string Todo(int cual)
         {
             mal = new List<string>(); Tardo.Clear();
-            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas, DelMotor, NoEsElAirbag, ConFallas };
+            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas, DelMotor, NoEsElAirbag, ConFallas, Correcciones };
             for (int i = 0; i < l.Length; i++)
             {
                 if (cual > 0 && cual != i + 1) continue; var reloj = System.Diagnostics.Stopwatch.StartNew();
