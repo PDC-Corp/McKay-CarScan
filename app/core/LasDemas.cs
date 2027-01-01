@@ -37,11 +37,11 @@ namespace McKayCarScan
         // Las demás (radio, cámara, puertas...): sus fallas viejas se cuentan todas juntas, así no tapan a las que importan
         static readonly string[] importan = { "frenomano", "servofreno", "traccion", "diferencial", "suspension", "palanca", "hibrido", "bateriahibrida" };
         public static bool DeComodidad(string tipo) { return !EsDeSiempre(tipo) && Array.IndexOf(importan, tipo) < 0; }
-        public static bool EsVieja(ModuloLeido m) { return m.Errores.Count > 0 && DeComodidad(m.Tipo) && !m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }); }
+        public static bool EsVieja(ModuloLeido m) { return m.Errores.Count > 0 && DeComodidad(m.Tipo) && !m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora; }); }
         // En qué tarjeta va lo que dijo cada una (ver Repaso.cs). donde: su nombre, en minúsculas
         public static string Tarjeta(string donde)
         {
-            foreach (var x in new[] { "servofreno|frenos", "luces|luces", "climatizador|carroceria", "puertas|carroceria", "portón|carroceria", "asientos|carroceria", "techo|carroceria", "distribución eléctrica|carroceria", "ayuda para estacionar|carroceria" }) if (donde.StartsWith(x.Split('|')[0], StringComparison.Ordinal)) return x.Split('|')[1]; return "red";
+            foreach (var x in new[] { "servofreno|frenos", "luces|carroceria" /* a «Luces» van solo los códigos que nombran una luz */, "climatizador|carroceria", "puertas|carroceria", "portón|carroceria", "asientos|carroceria", "techo|carroceria", "distribución eléctrica|carroceria", "ayuda para estacionar|carroceria" }) if (donde.StartsWith(x.Split('|')[0], StringComparison.Ordinal)) return x.Split('|')[1]; return "red";
         }
         public static string Nombre(string tipo)
         {

@@ -123,7 +123,7 @@ namespace McKayCarScan
                 var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver causas y síntomas" : "Ver el código" };
                 c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, Piezas.Familia(j, rv)) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
                 c.Sub = (n == "problema" ? "Importante" : "Para atender") + ", código " + j.Codigo + (j.Fuerza == 1 ? " (pendiente)" : j.SoloMarca ? " (guardado)" : "");
-                c.Texto = j.Info == null || !j.Info.Conocido ? "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
+                c.Texto = j.Info == null || !j.Info.Conocido ? DeQuien(rv, j) + "La app no tiene la explicación de este código. Anotalo para el mecánico." : j.Info.Frase.Length > 0 ? j.Info.Frase : j.Info.QueEs.Length > 0 ? Frases(j.Info.QueEs, 190) : j.Info.Titulo;
                 if (j.SoloMarca && j.Codigo == "P0460" && rv.Familia == "psa") c.Texto = "Al motor no le llega bien el nivel de nafta. Puede ser el medidor del tanque, el cable o el dato que le pasa otra computadora.";      // así la llama la tabla de ese motor
                 if (j.SoloMarca) c.Texto += " La guarda el motor en su propia lista: no se sabe si está pasando ahora.";
                 c.Mecanico = j.Info == null ? "" : Frases(j.Info.Mecanico, 190);
@@ -138,7 +138,7 @@ namespace McKayCarScan
                 if (Peso(h.Nivel) < 2 || h.Titulo == rv.Km.Titulo) continue; string t = h.Titulo;
                 if (Regex.IsMatch(t, "^(Tiene \\d+ fallas?|\\d+ fallas? (guardada|pendiente)s?|Hay fallas permanentes|No se pudo leer|Quedó algo sin leer|Esta lectura no tiene|La luz de falla estuvo|Hay fallas de encendido|Un autochequeo no pasa|\\d+ autochequeos no pasan)")) continue;
                 if (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Errores.Count > 0 && t.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); }) || rv.Airbag != null && t.StartsWith(rv.Airbag.Nombre + ": ", StringComparison.Ordinal)) continue;      // ya están, uno por uno
-                if (r.Tarjetas.Exists(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo.Length > 0 && h.Detalle.IndexOf("(" + c.Codigo, StringComparison.Ordinal) >= 0; }); })) continue;      // habla de un código que ya está
+                if (r.Tarjetas.Exists(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo.Length > 0 && h.Detalle.IndexOf("(" + c.Codigo, StringComparison.Ordinal) >= 0; }); })) continue;      // habla de un código que ya está
                 bool luz = t.StartsWith("La luz de falla del motor", StringComparison.Ordinal); if (luz && r.Buscar("motor").Cosas.Count + r.Buscar("escape").Cosas.Count + r.Buscar("tanque").Cosas.Count > 0) continue;
                 string aviso = AvisosRed.Tarjeta(t), id = aviso.Length > 0 ? aviso : luz || Empieza(t, "La computadora agrega", "La computadora saca") ? "motor" : Empieza(t, "Motor muy caliente") ? "refrigeracion" : Empieza(t, "Carga ", "Tensión", "Batería") || rv.Bateria != null && t == rv.Bateria.Titulo ? "bateria" : Empieza(t, "Al tablero", "El tablero") ? "tablero" : t.IndexOf("airbag", StringComparison.Ordinal) >= 0 ? "airbag" : "red";
                 PiezaVista p = id == "motor" ? null : piezas.Find(delegate(PiezaVista x) { return x.Id == id && Peso(x.Nivel) > 1; }); if (p != null) usadas.Add(p);
@@ -212,7 +212,7 @@ namespace McKayCarScan
             {
                 var z = zonas.Find(delegate(ZonaAuto y) { return y.Id == "bateria"; }); double v = rv.TensionBateria; bat.Nivel = double.IsNaN(v) ? "info" : z != null && z.Nivel == "dato" ? "dato" : "info";
                 bat.Estado = double.IsNaN(v) ? "No se midió" : v.ToString("N1", Es) + " V";
-                var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return y.Titulo.StartsWith("Batería", StringComparison.Ordinal) || y.Titulo.StartsWith("Carga", StringComparison.Ordinal); }); Contar(bat, h != null ? Frases(h.Titulo + ". " + h.Detalle, 260) : double.IsNaN(v) ? "El auto no informó la tensión." : "Se midió " + v.ToString("N1", Es) + " V.");
+                var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return (y.Titulo.StartsWith("Batería", StringComparison.Ordinal) || y.Titulo.StartsWith("Carga", StringComparison.Ordinal)) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return y.Titulo.StartsWith(m.Nombre, StringComparison.Ordinal); }); }); Contar(bat, h != null ? Frases(h.Titulo + ". " + h.Detalle, 260) : double.IsNaN(v) ? "El auto no informó la tensión." : "Se midió " + v.ToString("N1", Es) + " V.");
             }
         }
         static void Contar(Tarjeta t, string texto) { t.Bien.Nivel = t.Nivel; t.Bien.Sub = t.Estado; t.Bien.Texto = Punto(texto); t.Bien.Apagada = t.Nivel == "info" && t.Estado.StartsWith("No ", StringComparison.Ordinal); }
@@ -223,12 +223,19 @@ namespace McKayCarScan
         // Las luces de afuera: las nombra el título del código. Las de adentro, el baúl y las puertas quedan en «Carrocería»
         static readonly Regex Luces = new Regex("^(Circuito de (la )?)?(Tercera luz|Luz|Luces|Faro) (?!de techo|del baúl|de las puertas|interior|de falla|indicadora|del alternador|de regener|de toma)", RegexOptions.IgnoreCase), Atras = new Regex("freno|tras|patente", RegexOptions.IgnoreCase);
         static string Prolijo(string t) { t = Regex.Replace(t, "^(Circuito|Control) de(l| la| las| los)? ", ""); return char.ToUpper(t[0], Es) + t.Substring(1); }
+        // De un código sin explicación, por lo menos en qué computadora está
+        static string DeQuien(Revision rv, CodigoJunto j)
+        {
+            var l = new List<string>(); foreach (var m in rv.Modulos) if (m.Errores.Exists(delegate(ErrorModulo e) { return e.Codigo == j.Codigo; })) l.Add(m.Nombre); if (rv.Airbag != null && rv.Airbag.Errores.Exists(delegate(ErrorModulo e) { return e.Codigo == j.Codigo; })) l.Add("Airbag");
+            return l.Count == 0 ? "" : "Está en: " + (l.Count < 4 ? string.Join(", ", l.ToArray()) : l[0] + ", " + l[1] + " y " + (l.Count - 2) + " más") + ". ";
+        }
         static string DeLugar(CodigoJunto j)
         {
             if (j.Info != null && (j.Codigo[0] == 'B' || j.Codigo[0] == 'C') && Luces.IsMatch(j.Info.Titulo)) return "luces";
-            if (j.Info != null && j.Info.Titulo.IndexOf("airbag", StringComparison.OrdinalIgnoreCase) >= 0) return "airbag";
+            // Si el código no está en ninguna lista, su título es general («carrocería (airbag, cierre, luces...)»): que diga airbag no quiere decir que sea del airbag
+            if (j.Info != null && j.Info.Conocido && j.Info.Titulo.IndexOf("airbag", StringComparison.OrdinalIgnoreCase) >= 0) return "airbag";
             string d = j.Donde.Count > 0 ? j.Donde[0].ToLowerInvariant() : "motor";
-            if (d.StartsWith("motor", StringComparison.Ordinal) || d.StartsWith("caja", StringComparison.Ordinal)) { string z = Resumen.ZonaDeCodigo(j.Codigo); return z == "motor" && d.StartsWith("caja", StringComparison.Ordinal) ? "caja" : z; }
+            if (d.StartsWith("motor", StringComparison.Ordinal) || d.StartsWith("caja", StringComparison.Ordinal)) { string z = Resumen.ZonaDeCodigo(j.Codigo); if (z == "airbag") z = "carroceria"; return z == "motor" && d.StartsWith("caja", StringComparison.Ordinal) ? "caja" : z; }
             return d.IndexOf("abs", StringComparison.Ordinal) >= 0 || d.StartsWith("freno", StringComparison.Ordinal) ? "frenos" : d.StartsWith("direcc", StringComparison.Ordinal) ? "direccion" : d.StartsWith("tablero", StringComparison.Ordinal) ? "tablero" : d.StartsWith("airbag", StringComparison.Ordinal) ? "airbag" : d.StartsWith("carrocer", StringComparison.Ordinal) ? "carroceria" : LasDemas.Tarjeta(d);
         }
         // «Sensor», «Bomba», «Válvula»: solos no dicen de qué
@@ -247,7 +254,7 @@ namespace McKayCarScan
         // Con varios códigos en la misma pieza, el nombre de la parte de la que habla cada uno
         static string DeParte(PiezaVista p, string codigo, string familia)
         {
-            var q = Piezas.DeCodigo(codigo, familia); if (q == null) return p.Titulo; var m = Regex.Match(q[1], "^cil(\\d+)$"); if (p.Id == "motor") return m.Success ? "Motor, cilindro " + m.Groups[1].Value : "Motor";
+            var q = Piezas.DeCodigo(codigo, familia); if (q == null) return p.Titulo; if (p.Id == "red" && q[1] == "computadora") { var i = CodigosDb.Buscar(codigo, familia); if (i.Conocido && i.Titulo.IndexOf(" con ", StringComparison.Ordinal) > 0) return Piezas.LaQueNoContesta(i.Titulo); } var m = Regex.Match(q[1], "^cil(\\d+)$"); if (p.Id == "motor") return m.Success ? "Motor, cilindro " + m.Groups[1].Value : "Motor";
             var x = p.Partes.Find(delegate(ParteVista y) { return y.Id == q[1]; }); return x == null || x.Nombre.Length == 0 ? p.Titulo : ConPieza(p, x.Nombre);
         }
         // Las primeras oraciones que entran; siempre enteras

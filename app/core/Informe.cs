@@ -225,6 +225,8 @@ namespace McKayCarScan
         // Cuánto entra en la hoja, contado en renglones. La hoja mide 1486 de alto cuando el ancho es 1000 (son las medidas de la imagen del auto)
         class Hoja { public int Codigos, Revisar; public double Libre; public bool Frases = true, ModeloAtras, RevisarAtras; }
         static int Renglones(string s, int letras) { return 1 + s.Length / letras; }
+        // La misma falla puede estar en muchas computadoras a la vez: en la hoja se nombran dos. Cuál tiene cada una está en «Computadoras», atrás
+        internal static string Donde(List<string> l) { return l.Count < 4 ? string.Join(", ", l.ToArray()) : l[0] + ", " + l[1] + " y " + (l.Count - 2) + " más"; }
         static Hoja Medir(Revision rv)
         {
             var j = Fallas(rv, McKayCarScan.Piezas.Niveles(rv)); var que = QueRevisar(rv); var lugares = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado && !lugares.Contains(k.Lugar) && lugares.Count < 6) lugares.Add(k.Lugar);
@@ -235,7 +237,7 @@ namespace McKayCarScan
             for (; ; )
             {
                 double w = fijo + (modelo > 0 && !h.ModeloAtras ? 50 + modelo * 40 : 0) + (filas > 0 ? 20 + Math.Max(35 + Renglones(km, 52) * 27 + aviso * 2, filas * 33) : 45 + Renglones(km, 104) * 27 + aviso);
-                w += j.Count == 0 ? 75 : 85; for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + 26 * Renglones(Corta(j[i].Titulo, 105), 61) + (h.Frases && j[i].Info != null && j[i].Info.Frase.Length > 0 ? 23 : 0); if (j.Count > h.Codigos) w += 33;
+                w += j.Count == 0 ? 75 : 85; for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + Math.Max(26 * Renglones(Corta(j[i].Titulo, 105), 61) + (h.Frases && j[i].Info != null && j[i].Info.Frase.Length > 0 ? 23 : 0), 26 * Renglones(Donde(j[i].Donde), 13)); if (j.Count > h.Codigos) w += 33;
                 if (!h.RevisarAtras) w += 45 + (que.Count > h.Revisar ? 27 : 0); for (int i = 0; !h.RevisarAtras && i < que.Count && i < h.Revisar; i++) w += 27 * Renglones(que[i], 102);
                 h.Libre = 1486 - w; if (h.Libre >= 400) return h;
                 // Para que el auto se vea bien, lo del modelo y qué preguntar pasan a la segunda hoja
@@ -310,6 +312,9 @@ namespace McKayCarScan
             {
                 if (h.Nivel != "problema" && h.Nivel != "atencion") continue;
                 string t = h.Titulo;
+                // Las que no son de siempre, antes que nada: «Batería híbrida» y «Cargador» no son la batería ni la carga
+                var mo = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Errores.Count > 0 && !LasDemas.EsDeSiempre(m.Tipo) && t.StartsWith(m.Nombre + ": ", StringComparison.Ordinal); });
+                if (mo != null) { mas(mo.Nombre + (mo.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) ? ": que un mecánico lea esas fallas y diga qué son." : LasDemas.DeComodidad(mo.Tipo) ? ": probá que ande, y que un mecánico lea esas fallas." : ": que un mecánico lea y revise ese sistema antes de comprar.")); continue; }
                 if (t == "Los km no coinciden" || t == "El auto volvió con menos km") mas("Kilómetros: no coinciden. Pedí que te expliquen la diferencia.");
                 else if (t.StartsWith("Una computadora", StringComparison.Ordinal) || t.StartsWith("Hay computadoras", StringComparison.Ordinal) || t.StartsWith("Las computadoras", StringComparison.Ordinal)) mas("Preguntá si cambiaron alguna computadora o el tablero, y por qué.");
                 else if (t.StartsWith("Hay una computadora con el chasis", StringComparison.Ordinal)) mas("Tiene una computadora de otro auto: preguntá cuándo y por qué la cambiaron, y compará el chasis con la cédula y con el grabado.");
@@ -401,7 +406,7 @@ namespace McKayCarScan
                 for (int i = 0; i < j.Count && i < tope; i++)
                 {
                     var c = j[i]; string g; if (!nivel.TryGetValue(c.Codigo, out g)) g = "atencion";
-                    sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)) + (hoja.Frases && c.Info != null && c.Info.Frase.Length > 0 ? "<div style=\"color:#56646E;font-size:13px\">" + E(c.Info.Frase) + "</div>" : ""), E(c.DondeTexto), E(c.ComoTexto));
+                    sb.AppendFormat("<tr><td><b style=\"color:{0}\">{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td></tr>", Color(g), E(c.Codigo), E(Corta(c.Titulo, 105)) + (hoja.Frases && c.Info != null && c.Info.Frase.Length > 0 ? "<div style=\"color:#56646E;font-size:13px\">" + E(c.Info.Frase) + "</div>" : ""), E(Donde(c.Donde)), E(c.ComoTexto));
                 }
                 if (j.Count > tope) sb.Append("<tr><td></td><td colspan=\"3\">Y ").Append(j.Count - tope).Append(" más: están en la app.</td></tr>");
                 sb.Append("</table>");

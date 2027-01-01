@@ -144,6 +144,32 @@ namespace McKayCarScan
             Ver(rv.FallasNuevas.Count == 1 && rv.FallasNuevas[0] == "U0121" && rv.Hallazgos.Exists(delegate(Hallazgo h) { return (h.Titulo + h.Detalle).Contains("U0121"); }), "no avisó que el motor anotó una falla: " + string.Join(",", rv.FallasNuevas.ToArray()));
         }
 
+        // Con una falla en cada una: todas salen con su nombre, cada una tiene qué revisar, y ninguna se confunde con otra
+        static void ConFallas()
+        {
+            foreach (var tipo in LasDemas.Orden)
+            {
+                DireccionModulo d = null; string wmi = ""; foreach (var x in Marcas) { var p = x.Split('|'); if (d != null || p[2].Length == 0 || p[2] == "psa" /* ahí las 7xx van por otros contactos */ || !ModulosDb.De(p[2]).Exists(delegate(DireccionModulo y) { return y.Tipo == "frenos" && y.Pide.Length == 3; })) continue; d = ModulosDb.De(p[2]).Find(delegate(DireccionModulo y) { return y.Tipo == tipo && !y.Otra && Corta(y) && y.Pide.Length == 3 && y.Pide[0] == '7'; }); if (d != null) wmi = p[1]; } if (d == null) continue;
+                var fr = ModulosDb.De(d.Familia).Find(delegate(DireccionModulo y) { return y.Tipo == "frenos" && y.Pide.Length == 3; }); var a = Auto(wmi, 6); Apagar(a); a.Modulo(fr.Pide, fr.Contesta, a.Ecus[0].Vin); a.Modulo(d.Pide, d.Contesta, a.Ecus[0].Vin).Error("P1999-00-09"); PruebaEscucha.Espia e; var rv = Leer(a, out e, false);
+                string n = ModulosDb.Nombre(tipo); var h = rv.Hallazgos.Find(delegate(Hallazgo y) { return y.Titulo == n + ": 1 falla"; }); Ver(h != null && h.Nivel == (LasDemas.DeSeguridad(tipo) ? "problema" : "atencion"), tipo + " con una falla: " + (h == null ? "no sale" : h.Nivel));
+                var q = Informe.QueRevisar(rv); Ver(q.Exists(delegate(string y) { return y.StartsWith(n + ": ", StringComparison.Ordinal); }) && !q.Exists(delegate(string y) { return y.Contains("alternador") || y.Contains("prueben la batería"); }), tipo + ": qué revisar: " + string.Join(" / ", q.ToArray()));
+                var r = Repaso.De(rv); int van = 0; foreach (var t in r.Tarjetas) foreach (var c in t.Cosas) { van++; Ver(c.Codigo == "P1999" && c.Texto.StartsWith("Está en: " + n + ". ", StringComparison.Ordinal), tipo + ": " + t.Id + " dice «" + c.Titulo + ". " + c.Texto + "»"); } Ver(van == 1, tipo + ": " + van + " cosas para mirar");
+                var b = r.Buscar("bateria"); Ver(b == null || !b.Bien.Texto.Contains("P1999"), tipo + ": la batería de 12 V dice «" + (b == null ? "" : b.Bien.Texto) + "»");
+            }
+        }
+
+        // Un código de carrocería que no está en ninguna lista no es del airbag, lo diga la computadora que lo diga. Y el que sí es del airbag, sí
+        static void NoEsElAirbag()
+        {
+            foreach (var t in new[] { "caja", "carroceria", "frenomano", "radio", "climatizador" }) foreach (string estado in new[] { "08", "09" })
+            {
+                var a = Auto("9BW", 6); Apagar(a); a.Modulo("713", "77D", a.Ecus[0].Vin); var d = ModulosDb.De("vw").Find(delegate(DireccionModulo x) { return x.Tipo == t; }); a.Modulo(d.Pide, d.Contesta, a.Ecus[0].Vin).Error("B1234-00-" + estado); PruebaEscucha.Espia e; var rv = Leer(a, out e, false);
+                var r = Repaso.De(rv); var c = r.Buscar("airbag"); Ver(c == null || c.Cosas.Count == 0, "B1234 en " + t + " (" + estado + ") salió como del airbag"); Ver(rv.Juntos().Exists(delegate(CodigoJunto j) { return j.Codigo == "B1234"; }), "B1234 en " + t + " se perdió");
+            }
+            var b = Auto("9BW", 6); Apagar(b); b.Modulo("713", "77D", b.Ecus[0].Vin); var ab = ModulosDb.De("vw").Find(delegate(DireccionModulo x) { return x.Tipo == "airbag"; }); b.Modulo(ab.Pide, ab.Contesta, b.Ecus[0].Vin).Error("B1234-00-09"); PruebaEscucha.Espia e2; var v = Leer(b, out e2, false);
+            var q = Repaso.De(v).Buscar("airbag"); Ver(q != null && q.Cosas.Count == 1, "una falla que dio el airbag no salió en su tarjeta");
+        }
+
         // El código del motor (Volkswagen) y su número de serie (por la norma): salen si tienen sentido, y el de serie no queda entero en lo que se guarda
         static void DelMotor()
         {
@@ -191,7 +217,7 @@ namespace McKayCarScan
         public static string Todo(int cual)
         {
             mal = new List<string>(); Tardo.Clear();
-            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas, DelMotor };
+            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas, DelMotor, NoEsElAirbag, ConFallas };
             for (int i = 0; i < l.Length; i++)
             {
                 if (cual > 0 && cual != i + 1) continue; var reloj = System.Diagnostics.Stopwatch.StartNew();
