@@ -300,7 +300,7 @@ namespace McKayCarScan
             return elm.Es29Bits ? pide.Length == 8 : pide.Length == 3 || pide.IndexOf(':') == 3;
         }
 
-        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02; 18 0x FF 00 o 17 FF 00 en las más viejas), cuántos tiene (19 01)
+        // Lo único que la app puede preguntarle a una computadora: leer un dato (22, 21), sus datos de fábrica (1A), los errores (19 02; 18 0x FF 00 o 17 FF 00 en las más viejas), los códigos de un Toyota (13 81), cuántos tiene (19 01)
         // (A9 81 12 en Chevrolet) o el detalle de uno (19 04, 19 06; 21 87 con su número de orden en Peugeot y Citroën).
         // Nada de borrar (14), escribir (2E, 3D), mover piezas (2F, 30, 31), reiniciar (11) ni abrir sesiones (10, 27). Las excepciones, que no pasan por acá: Saludar, AbrirCharla y, solo si la persona lo pide, Abrir (Idiomas.cs).
         public static bool SoloLee(string pedido)

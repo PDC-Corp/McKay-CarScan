@@ -52,6 +52,8 @@ foreach ($m in 'Ranger', 'Hilux', 'Amarok', 'Gol', 'C3', 'Corolla', 'Etios', '20
     $marcas = [McKayCarScan.Modelos]::Marcas() | Where-Object { [McKayCarScan.Modelos]::ModelosDe($_) -contains $m }
     Test-Que (@($marcas).Count -ge 1) "Conoce el $m"
 }
+$sin = @('Alfa Romeo', 'Chrysler', 'Daewoo', 'Daihatsu', 'Isuzu', 'Land Rover', 'Lexus', 'Mazda', 'Opel', 'Rover', 'Smart', 'SsangYong', 'Volvo' | Where-Object { @([McKayCarScan.Modelos]::ModelosDe($_)).Count -lt 2 -or -not [McKayCarScan.Modelos]::SoloNombre($_) })
+Test-Que ($sin.Count -eq 0) "Las trece marcas que se sumaron se pueden elegir a mano $($sin -join ', ')"
 $malDibujo = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
     $falta = ''; $im = [McKayCarScan.Piezas]::ImagenDeMotor($x.Cilindros, $x.Disposicion, $x.Combustible -like 'di*', $ma, [ref]$falta)
     if (-not $im) { if ($falta -notlike 'Todavía falta la imagen de un motor*') { "$ma $mo $($x.Nombre): $falta" } } elseif ($im -ne "motor-$(if ($x.Disposicion -eq 'V') { 'v' } else { 'l' })$($x.Cilindros)$(if ($x.Combustible -like 'di*') { '-diesel' })") { "$ma $mo $($x.Nombre): $falta" } } } })
