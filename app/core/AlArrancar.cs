@@ -138,7 +138,7 @@ namespace McKayCarScan
         public volatile string Estado = "";      // mira · arranca · graba · listo · «»: no hay nada que mirar
         public volatile int Quedan;
         public volatile bool Soltar;             // hay otra cosa que hacer con el adaptador
-        internal Thread Hilo; internal Obd De; internal Revision Rv; internal Arrancada Grabo; internal bool Anda, YaAnda;      // Anda: al terminar, el motor seguía en marcha y nadie pidió otra cosa · YaAnda: lo que se vio no era un arranque
+        internal Thread Hilo; internal Obd De; internal Revision Rv; internal Arrancada Grabo; internal bool Sabe, Anda, YaAnda;      // Anda: al terminar, el motor seguía en marcha y nadie pidió otra cosa · YaAnda: lo que se vio no era un arranque
         readonly Stopwatch reloj = Stopwatch.StartNew(); internal double T { get { return reloj.Elapsed.TotalSeconds; } }
     }
 
@@ -189,7 +189,7 @@ namespace McKayCarScan
                     if (double.IsNaN(v)) { if (++nada >= 12) break; Thread.Sleep(Entre); continue; } nada = 0;      // este adaptador no da la tensión: queda el botón de siempre
                     if (ult.Count >= 8)
                     {
-                        double r = Reposo(ult); if (ult.Count <= 12 && r > 13.3) break;      // ya estaba en marcha: no se lo vio arrancar
+                        double r = Reposo(ult); if (!g.Sabe && ult.Count <= 12 && r > 13.3) break;      // el motor no contestó, y el alternador está cargando: ya estaba en marcha
                         if (v <= r - McKayCarScan.Bateria.Caida || (v >= r + 0.6 && v > 13))
                         {
                             g.Estado = "arranca"; ult.Add(new[] { t, v }); if (Arranco(g, r, ult)) { hay = true; break; }
@@ -200,7 +200,7 @@ namespace McKayCarScan
                 }
             }
             catch (AdaptadorMudo) { }      // se desenchufó o se durmió la compu: lo que se grabó, queda
-            catch (Exception) { }
+            catch (Exception ex) { Registrador.Nota("No se pudo seguir mirando si arranca: " + ex.Message); }      // es un agregado: queda el botón de siempre
             finally
             {
                 if (g.Grabo != null && !g.Grabo.Sirve && g.Grabo.Bateria == null) g.Grabo = null;
@@ -210,8 +210,7 @@ namespace McKayCarScan
         // Una sola pregunta antes de ponerse a mirar. Si ya está en marcha no se lo vio arrancar: en los autos nuevos el alternador carga de a ratos, y eso se parece a un arranque
         bool EstaApagado(Vigia g)
         {
-            if (!g.De.Elm.EsCan) return true;      // en la línea vieja preguntar puede tardar, y ahí el alternador carga siempre: alcanza con la tensión
-            lock (this) { if (g.Soltar) return false; var r = g.De.LeerPidMotor(0x0C); return r == null || r.Valor == 0; }
+            lock (this) { if (g.Soltar) return false; var r = g.De.LeerPidMotor(0x0C); g.Sabe = r != null; return r == null || r.Valor == 0; }
         }
         static double Reposo(List<double[]> l) { var o = l.ConvertAll(delegate(double[] x) { return x[1]; }); o.Sort(); return o[o.Count / 2]; }
 

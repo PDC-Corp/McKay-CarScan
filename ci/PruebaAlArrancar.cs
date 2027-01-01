@@ -21,7 +21,7 @@ namespace McKayCarScan
 
         public static string Todo(string carpeta)
         {
-            mal.Clear(); Directory.CreateDirectory(carpeta); string era = Historial.Carpeta, autos = AutosCopiados.Carpeta, clave = AutosCopiados.ArchivoClave, elegidos = Modelos.ArchivoElegidos; double dura = Obd.SegundosArranque;
+            mal.Clear(); Directory.CreateDirectory(carpeta); donde = Path.Combine(carpeta, "guardadas"); Directory.CreateDirectory(donde); string era = Historial.Carpeta, autos = AutosCopiados.Carpeta, clave = AutosCopiados.ArchivoClave, elegidos = Modelos.ArchivoElegidos; double dura = Obd.SegundosArranque;
             Historial.Carpeta = Path.Combine(carpeta, "historial"); AutosCopiados.Carpeta = Path.Combine(carpeta, "virtuales"); AutosCopiados.ArchivoClave = Path.Combine(carpeta, "clave"); Sesion.CarpetaCopias = Path.Combine(carpeta, "copias"); Modelos.ArchivoElegidos = Path.Combine(carpeta, "autos.tsv"); Sesion.VigilarVirtuales = true; Obd.SegundosArranque = 10;
             try { foreach (var p in new Action<string>[] { Llegada, Marca, Arranca, NoArranca, SeApaga, Interrumpen, SeMueve, SeDesenchufa, LineaVieja, YaAndaba, MismoDia, AlCopiar }) try { var r = System.Diagnostics.Stopwatch.StartNew(); p(carpeta); Tardo.Add(p.Method.Name + " " + r.Elapsed.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.Message + " " + ex.StackTrace); } }
             finally { Historial.Carpeta = era; AutosCopiados.Carpeta = autos; AutosCopiados.ArchivoClave = clave; Sesion.CarpetaCopias = null; Modelos.ArchivoElegidos = elegidos; Sesion.VigilarVirtuales = false; Obd.SegundosArranque = dura; }
@@ -32,12 +32,13 @@ namespace McKayCarScan
         // Un auto parado, con la batería en reposo. Lo que diga «pone» va antes de revisarlo
         static Sesion Abrir(string id, Action<AutoVirtual> pone)
         {
-            var s = new Sesion { SegundosAlCopiar = 1 }; Esperar(s.Conectar("virtual", id)); var a = De(s); a.DemoraMs = 1; a.Quieto = true; a.Obedece = false; a.Voltaje = "12.4V"; a.VoltReposo = 12.4; var m = a.Ecus[0]; m.Pids[0x0C] = Rpm(0); m.Pids[0x0D] = new byte[] { 0 }; m.Pids[0x03] = new byte[] { 1, 0 }; m.Pids.Remove(0x1F); if (pone != null) pone(a);
+            var s = new Sesion { SegundosAlCopiar = 1 }; Esperar(s.Conectar("virtual", id)); var a = De(s); a.DemoraMs = 1; a.Quieto = true; a.Obedece = false; a.Voltaje = "12.4V"; a.VoltReposo = 12.4; var m = a.Ecus[0]; m.Pids[0x0C] = Rpm(0); m.Pids[0x0D] = new byte[] { 0 }; m.Pids[0x03] = new byte[] { 1, 0 }; m.Pids.Remove(0x1F); if (a.Ecus.Count > 1) a.Ecus.RemoveRange(1, a.Ecus.Count - 1); if (pone != null) pone(a);
             Esperar(s.Revisar("", "", "")); return s;
         }
         // Le dan arranque: a los 2,4 segundos gira, y queda en marcha y regulando
         static void Arrancar(AutoVirtual a) { a.EmpezarArranque(); a.Ecus[0].Pids[0x0C] = Rpm(850); a.Ecus[0].Pids[0x03] = new byte[] { 2, 0 }; a.Voltaje = "14.1V"; }
-        static string Guardada(Sesion s) { s.Desconectar(); string f = null; DateTime u = DateTime.MinValue; foreach (var x in Directory.GetFiles(Sesion.CarpetaCopias, "*.txt", SearchOption.AllDirectories)) if (File.GetLastWriteTime(x) > u) { u = File.GetLastWriteTime(x); f = x; } return f; }
+        static string donde = "";
+        static string Guardada(Sesion s) { string f = s.GuardarRegistro(donde); s.Desconectar(); return f; }
         static Revision Reabrir(string f) { var v = new Sesion(); Esperar(v.Conectar("registro", f)); return (Revision)Esperar(v.Revisar("", "", "")); }
         static int Notas(Sesion s, string que) { int n = 0, i = 0; string t = s.Registrador.Texto(0); while ((i = t.IndexOf(que, i, StringComparison.Ordinal)) >= 0) { n++; i += que.Length; } return n; }
 
@@ -88,7 +89,7 @@ namespace McKayCarScan
 
         static void Arranca(string carpeta)
         {
-            var s = Abrir("sano", delegate(AutoVirtual z) { z.Ecus[0].Pids[0x05] = new byte[] { 63 }; z.Ecus[0].Pids[0x0F] = new byte[] { 61 }; }); var a = De(s); var rv = s.Ultima; Que(!rv.EnMarcha && rv.Arrancada == null && rv.Bateria == null, "parado");
+            var s = Abrir("versa", delegate(AutoVirtual z) { z.Ecus[0].Pids[0x05] = new byte[] { 63 }; z.Ecus[0].Pids[0x0F] = new byte[] { 61 }; }); var a = De(s); var rv = s.Ultima; Que(!rv.EnMarcha && rv.Arrancada == null && rv.Bateria == null, "parado");
             Que(s.Vigilar() && !s.Vigilar() && s.VigiaEstado == "mira", "se pone a mirar, una vez"); Thread.Sleep(2200); Que(s.VigiaEstado == "mira" && Notas(s, "> ATRV") + Notas(s, ">ATRV") < 4 && rv.Arrancada == null, "si no lo arrancan no hace nada ni llena la lectura: " + Notas(s, "ATRV"));
             Arrancar(a); Que(Hasta(delegate { return s.VigiaEstado == "graba"; }, 12), "se da cuenta sola: " + s.VigiaEstado); Que(s.VigiaQuedan > 0 && s.VigiaQuedan <= 10, "cuánto falta: " + s.VigiaQuedan); Que(Hasta(delegate { return s.VigiaLista; }, 20), "termina: " + s.VigiaEstado); Que(rv.Arrancada == null, "el informe no cambia hasta que la ventana lo pida");
             Esperar(s.CerrarArrancada()); var x = rv.Arrancada; Que(ReferenceEquals(rv, s.Ultima) && x != null && x.Fin == "" && x.Motor.Dura > 8 && x.Motor.Dura < 12 && x.Motor.Series.Exists(delegate(SerieMinuto q) { return q.Id == "rpm" && q.Puntos.Count > 12 && q.Max == 850; }), "grabó: " + (x == null ? "nada" : x.ATexto())); if (x == null) return;
