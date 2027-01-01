@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs') + (Join-Path $PSScriptRoot 'PruebaOrden.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAlArrancar.cs') + (Join-Path $PSScriptRoot 'PruebaMarcas.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs') + (Join-Path $PSScriptRoot 'PruebaOrden.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -52,6 +52,8 @@ foreach ($m in 'Ranger', 'Hilux', 'Amarok', 'Gol', 'C3', 'Corolla', 'Etios', '20
     $marcas = [McKayCarScan.Modelos]::Marcas() | Where-Object { [McKayCarScan.Modelos]::ModelosDe($_) -contains $m }
     Test-Que (@($marcas).Count -ge 1) "Conoce el $m"
 }
+$sin = @('Alfa Romeo', 'Chrysler', 'Daewoo', 'Daihatsu', 'Isuzu', 'Land Rover', 'Lexus', 'Mazda', 'Opel', 'Rover', 'Smart', 'SsangYong', 'Volvo' | Where-Object { @([McKayCarScan.Modelos]::ModelosDe($_)).Count -lt 2 -or -not [McKayCarScan.Modelos]::SoloNombre($_) })
+Test-Que ($sin.Count -eq 0) "Las trece marcas que se sumaron se pueden elegir a mano $($sin -join ', ')"
 $malDibujo = @(foreach ($ma in [McKayCarScan.Modelos]::Marcas()) { foreach ($mo in [McKayCarScan.Modelos]::ModelosDe($ma)) { foreach ($x in [McKayCarScan.Modelos]::MotoresDe($ma, $mo)) {
     $falta = ''; $im = [McKayCarScan.Piezas]::ImagenDeMotor($x.Cilindros, $x.Disposicion, $x.Combustible -like 'di*', $ma, [ref]$falta)
     if (-not $im) { if ($falta -notlike 'Todavía falta la imagen de un motor*') { "$ma $mo $($x.Nombre): $falta" } } elseif ($im -ne "motor-$(if ($x.Disposicion -eq 'V') { 'v' } else { 'l' })$($x.Cilindros)$(if ($x.Combustible -like 'di*') { '-diesel' })") { "$ma $mo $($x.Nombre): $falta" } } } })
@@ -197,6 +199,12 @@ $b = [McKayCarScan.Catalogo]::Buscar('agile', 'Chevrolet', '', 2012, ''); Test-Q
 Test-Que ([McKayCarScan.Catalogo]::Buscar('agile', 'Fiat', '', 0, '').Count -eq 0) 'No mezcla marcas'
 Remove-Item $conCi -Recurse -Force; [McKayCarScan.Imagenes]::Cargar((Join-Path $app 'datos')); [McKayCarScan.MalaFama]::Cargar((Join-Path $app 'datos'))
 Write-Host '== 2b3b. Campañas de las marcas y mala fama del auto revisado'
+[McKayCarScan.KmModelos]::Cargar((Join-Path $app 'datos')); $km = @([McKayCarScan.KmModelos]::Todos)
+$sinModelo = @($km | Where-Object { $q = $_; -not @([McKayCarScan.Imagenes]::Visibles | Where-Object { $_.EsMarca -eq $q.Marca -and $_.EsModelo -eq $q.Modelo }).Count -and -not @([McKayCarScan.Modelos]::ModelosDe($q.Marca) | Where-Object { $_ -eq $q.Modelo }).Count } | ForEach-Object { "$($_.Marca) $($_.Modelo)" } | Select-Object -Unique)
+Test-Que ($km.Count -eq 215 -and -not @($km | Where-Object { $_.Titulo -eq 'No se sabe' -or -not $_.Texto -or -not $_.Fuente -or ($_.Estado -in 'si', 'aveces' -and (-not $_.Si.Count -or -not $_.Cuales)) -or ($_.Estado -eq 'aveces' -and -not $_.No.Count) -or ($_.Estado -eq 'si' -and $_.No.Count) }).Count) "En qué modelos se pueden comparar los km: $($km.Count) renglones, cada uno con su fuente"
+Test-Que ($sinModelo.Count -le 25) "Los que no están en la lista de autos: $($sinModelo -join ', ')"
+$h = @([McKayCarScan.KmModelos]::De('Toyota', 'Hilux', 2016, 2018)); $g = @([McKayCarScan.KmModelos]::De('Volkswagen', 'Gol Trend', 2009, 2012)); $p = @([McKayCarScan.KmModelos]::De('Fiat', 'Palio', 2012, 2017)); $f = @([McKayCarScan.KmModelos]::De('BMW', 'X6', 2008, 2014))
+Test-Que ($h.Count -eq 1 -and $h[0].Titulo -eq 'Es probable que sí' -and $h[0].Texto -eq 'Los dio el motor, en los de 2018 y 2020 a 2025.' -and $g.Count -eq 1 -and $g[0].Titulo -eq 'No se sabe' -and $p[0].Titulo -eq 'No hay con qué compararlos' -and $f.Count -eq 2 -and $f[1].Texto -like 'De los otros años*') "Antes de ir a ver un auto dice si se van a poder comparar: $($h[0].Texto)"
 [McKayCarScan.Avisos]::Cargar((Join-Path $app 'datos')); $camp = @([McKayCarScan.Avisos]::Campanas)
 Test-Que ($camp.Count -eq 172 -and @($camp | Where-Object { $_.Rangos.Count }).Count -eq 119) "Carga $($camp.Count) campañas, $(@($camp | Where-Object { $_.Rangos.Count }).Count) con números de chasis"
 $casos = 0; $av = [McKayCarScan.PruebaAvisos]::Todos([ref]$casos); Test-Que ($av.Count -eq 0 -and $casos -ge 35) "Avisa cuando corresponde y calla cuando no, en $casos autos y en los límites de cada rango $($av -join ' / ')"
@@ -279,9 +287,10 @@ Test-Que ($t3.Error -like '*el auto no contesta*') 'Un auto real que no contest�
 Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 
 Write-Host '== 2d. Kilómetros y las demás computadoras'
-Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 40 -and [McKayCarScan.ModulosDb]::DatosKm -ge 25 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
+Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 285 -and [McKayCarScan.ModulosDb]::DatosKm -ge 75 -and [McKayCarScan.Vin]::Fabricantes -ge 670 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
 $k = [McKayCarScan.PruebaModulos]::KmReales((Join-Path $PSScriptRoot 'datos\obdb-km.tsv'))
-Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 6600) "Km que contestaron autos reales: $k"
+Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 9300) "Km que contestaron autos reales: $k"
+$marcas = [McKayCarScan.PruebaMarcas]::Todo(); Test-Que ($marcas -eq '') "Las 38 marcas: se les pregunta a todas las computadoras que se conocen, con las otras direcciones si no contestan, y nunca se manda otra cosa que leer. $marcas"; Write-Host "       $([McKayCarScan.PruebaMarcas]::Tardo | Where-Object { $_ -notlike '*pedidos*' })"
 $malo = @('14FFFFFF', '2EF190', '310101', '1003', '1101', '2701', '3E00', '190203', '04', '22F19', 'ATZ', '', '2F0101', '19020D00') | Where-Object { [McKayCarScan.LectorModulos]::SoloLee($_) -and $_ -ne '190203' }
 Test-Que ($malo.Count -eq 0 -and [McKayCarScan.LectorModulos]::SoloLee('22F190') -and [McKayCarScan.LectorModulos]::SoloLee('19020D') -and [McKayCarScan.LectorModulos]::SoloLee('2128') -and [McKayCarScan.LectorModulos]::SoloLee('1906C04409FF') -and -not [McKayCarScan.LectorModulos]::SoloLee('2F0101000000') -and -not [McKayCarScan.LectorModulos]::SoloLee('14C0440900FF')) "Solo deja pasar pedidos de lectura $malo"
 function Read-Auto([string]$Id, [string]$Km = '') { $c = New-Object McKayCarScan.PruebaModulos+CanalEspia $Id; $o = New-Object McKayCarScan.Obd $c; $o.Conectar($null); $rv = $o.Revisar($null, '', $Km); [pscustomobject]@{ C = $c; O = $o; R = $rv } }
@@ -352,6 +361,7 @@ $inf = [McKayCarScan.PruebaInforme]::Todo(); Test-Que ($inf -eq '') "Cada cuadro
 $idi = [McKayCarScan.PruebaIdiomas]::Casos(); Test-Que ($idi -eq '') "Idiomas nuevos: el orden de cada marca, sin permiso no se abre ninguna charla, lo que se abre se cierra y nunca al airbag; y un minuto del motor $idi"
 $ord = [McKayCarScan.PruebaOrden]::Todo((Join-Path $PSScriptRoot 'datos'), (Join-Path $env:TEMP 'McKay-orden')); Test-Que ($ord -eq '') "La Memoria se pone al día sola sin tocar las lecturas, y la copia de seguridad se guarda, se comprueba y se recupera sin pisar nada $ord"
 $vis = [McKayCarScan.PruebaVisita]::Todo((Join-Path $env:TEMP 'carscan-visita'), $app); Test-Que ($vis -eq '') "Sin dato no hay verde, el chasis lo busca sola, y en una visita no se pierde nada $vis"
+$arr = [McKayCarScan.PruebaAlArrancar]::Todo((Join-Path $env:TEMP 'carscan-arranque')); Test-Que ($arr -eq '') "Cómo estaba al enchufarlo, el arranque que se graba solo y lo de Ford y Toyota, también cuando algo sale mal $arr"
 $cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
@@ -420,10 +430,10 @@ if (@($pc | Where-Object { $_.Nombre -in 'COM21', 'COM22' }).Count -eq 2) {
     Test-Que ((Get-Content ([McKayCarScan.AdaptadorRecordado]::Archivo)) -eq 'COM21@115200') 'Recuerda el puerto y la velocidad'
     $t = $ses.Conectar('serie', 'COM21@38400'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto y la velocidad a mano $($t.Error)"; $ses.Desconectar()
     $t = $ses.Conectar('serie', 'COM21@'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto con velocidad automática $($t.Error)"; $ses.Desconectar()
-    # Tres veces, porque antes de la 0.9.2 se cerraba la app de golpe
+    # Tres veces, porque antes de la 0.9.2 se cerraba la app de golpe. Las dos últimas, escribiendo justo cuando se corta: así se cerraba 15 de cada 100 veces hasta la 0.40 (ci\Desenchufes.ps1)
     foreach ($vez in 1..3) {
         $sal = Join-Path $env:TEMP "carscan-desenchufe-$vez.txt"
-        $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$(Join-Path $PSScriptRoot 'Desenchufe.ps1')`"" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
+        $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$(Join-Path $PSScriptRoot 'Desenchufe.ps1')`"$(if ($vez -gt 1) { ' -Justo 2' })" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
         $mango = $p.Handle
         if (-not $p.WaitForExit(120000)) { $p.Kill() }
         $dijo = (Get-Content $sal, "$sal.err" -ErrorAction SilentlyContinue) -join ' '

@@ -150,6 +150,18 @@ namespace McKayCarScan
                 Sumar(f, "ecudocs", "uds");
                 return f;
             }
+            if (p[0] == "llegada")
+            {
+                bool frio = p.Length > 1 && p[1] == "frio"; f.Certeza = frio ? "probable" : "dudoso"; f.Titulo = frio ? "El agua y el aire antes de arrancar (0105, 010F y 0146)" : "La temperatura de afuera (0146)";
+                f.Porque = frio ? "Son datos de la norma. California toma como arranque en frío el agua hasta 15 °C por encima del aire; la app avisa recién pasado eso y con más de 40 °C. Debajo del capó el aire también se calienta: por eso, si no llega, no dice que estuviera frío." : "Es un dato de la norma. -40 °C es lo que da cuando no le llega nada del sensor: puede estar desconectado, o el auto no tenerlo.";
+                if (frio) Sumar(f, "carb"); Sumar(f, "norma"); return f;
+            }
+            if (p[0] == "demarca")
+            {
+                bool ac = p.Length > 1 && p[1] == "aceite"; f.Certeza = ac ? "probable" : "dudoso"; f.Titulo = ac ? "Cuánto le queda al aceite (22 054B del motor)" : "Km desde que se desconectó la batería (22 106C del motor)";
+                f.Porque = ac ? "Lo contestaron autos reales de doce modelos de Ford, y dueños de Escape y Focus usan el mismo número. Es la cuenta del propio auto desde que alguien la reinició: no prueba que hayan cambiado el aceite." : "Que el motor lleva esta cuenta lo dice un manual de taller de Toyota. Con qué número se pide sale de una sola base de autos reales, y falta verlo en un auto acá.";
+                if (ac) Sumar(f, "obdb", "fordescape"); else Sumar(f, "toyotadatos", "obdb"); Sumar(f, "uds"); return f;
+            }
             if (p[0] == "service")
             {
                 f.Titulo = "Lo que falta para el service (2139 del tablero)"; f.Certeza = "dudoso";
@@ -163,6 +175,12 @@ namespace McKayCarScan
                 f.Porque = (vw ? "Las computadoras de Volkswagen, Audi, Seat y Skoda anotan los km y la fecha junto con cada falla. Lo dicen dos programas abiertos, y uno trae dos respuestas de una Touran de 2011 que tienen sentido. " : "La base de computadoras de Renault dice que anotan los km junto con cada falla. Todavía no lo vimos en un auto. ") + "La fecha sale del reloj del auto, que puede estar mal. Si la computadora vino de otro auto, puede traer fallas de ese otro.";
                 if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");
                 return f;
+            }
+            if (p[0] == "norma09")
+            {
+                f.Titulo = p.Length > 1 ? p[1] : "Dato de la norma"; f.Certeza = "dudoso";
+                f.Porque = "En Europa es obligatorio desde 2021 que el motor cuente los km de toda su vida. La ley no dice cómo escribir el número, y cómo leerlo se comprobó en un solo auto: por eso la app no lo usa para confirmar los km, solo para avisar si marca de más.";
+                Sumar(f, "caruspex"); return f;
             }
             if (p[0] == "norma")
             {

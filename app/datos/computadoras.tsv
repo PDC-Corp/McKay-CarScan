@@ -1,62 +1,295 @@
 ﻿# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).
 # Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.
-# familia	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes
-ford	frenos	760	768	probable	66	11	obdb opendbc
-ford	direccion	730	738	probable	13	11	obdb opendbc
-ford	tablero	720	728	probable	47	0	obdb
-ford	carroceria	726	72E	probable	144	0	obdb
-ford	caja	7E1	7E9	probable	5	0	obdb iso15765
-ford	airbag	737	73F	dudoso	0	0	obd2-reader caruspex
-toyota	frenos	7B0	7B8	probable	105	39	obdb opendbc
+# familia	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes	desde qué versión
+ford	frenos	760	768	probable	149	11	obdb opendbc
+ford	direccion	730	738	probable	33	11	obdb opendbc
+ford	tablero	720	728	probable	96	0	obdb
+ford	carroceria	726	72E	probable	235	0	obdb
+ford	caja	7E1	7E9	probable	23	0	obdb iso15765
+ford	airbag	737	73F	dudoso	0	0	caruspex obd2-reader
+ford	climatizador	733	73B	dudoso	0	0	caruspex	0.40
+ford	traccion	703	70B	probable	11	0	obdb caruspex	0.40
+ford	estacionamiento	736	73E	dudoso	0	0	caruspex	0.40
+ford	enlace	716	71E	dudoso	0	0	caruspex	0.40
+ford	palanca	732	73A	dudoso	0	0	caruspex	0.40
+ford	volante	724	72C	dudoso	0	0	caruspex	0.40
+ford	camara	706	70E	probable	0	11	opendbc caruspex	0.40
+ford	radar	764	76C	probable	42	11	obdb opendbc caruspex	0.40
+ford	luces	734	73C	dudoso	0	0	caruspex	0.40
+ford	puertas	740	748	dudoso	0	0	caruspex	0.40
+ford	porton	775	77D	dudoso	0	0	caruspex	0.40
+ford	asientos	744	74C	dudoso	0	0	caruspex	0.40
+ford	radio	7D0	7D8	probable	34	0	obdb caruspex	0.40
+ford	telematica	754	75C	dudoso	0	0	caruspex	0.40
+ford	bateriahibrida	7E4	7EC	probable	32	0	obdb caruspex	0.40
+ford	hibrido	7E6	7EE	probable	39	0	obdb caruspex	0.40
+toyota	frenos	7B0	7B8	probable	309	39	obdb opendbc
 toyota	direccion	7A1	7A9	probable	0	37	opendbc
-toyota	tablero	7C0	7C8	probable	117	0	obdb
-toyota	caja	701	709	probable	32	0	obdb
-toyota	airbag	780	788	probable	24	0	obdb
-vw	frenos	713	77D	probable	99	0	obdb
-vw	direccion	712	77C	probable	73	26	obdb opendbc
-vw	tablero	714	77E	probable	139	0	obdb
-vw	caja	7E1	7E9	probable	107	25	obdb opendbc iso15765
-vw	carroceria	70E	778	probable	64	0	obdb
-vw	airbag	715	77F	probable	28	31	obdb opendbc
-nissan	frenos	740	760	probable	24	3	obdb opendbc
+toyota	direccion	7A0	7A8	dudoso	0	0	opendbc	0.40
+toyota	tablero	7C0	7C8	probable	320	0	obdb
+toyota	caja	701	709	probable	79	0	obdb
+toyota	caja	7E1	7E9	probable	10	0	obdb iso15765	0.40
+toyota	carroceria	750:40	758:40	dudoso	0	0	opendbc caruspex	0.40
+toyota	airbag	780	788	probable	87	0	obdb
+toyota	airbag	784	78C	dudoso	0	0	opendbc	0.40
+toyota	climatizador	7C4	7CC	probable	212	0	obdb caruspex	0.40
+toyota	frenomano	750:2C	758:2C	dudoso	0	0	opendbc	0.40
+toyota	frenomano	730	738	dudoso	0	0	opendbc	0.40
+toyota	traccion	7B1	7B9	probable	11	0	obdb caruspex	0.40
+toyota	neumaticos	750:2A	758:2A	probable	204	0	obdb caruspex	0.40
+toyota	servofreno	750:29	758:29	dudoso	0	0	caruspex	0.40
+toyota	enlace	750:5F	758:5F	dudoso	0	0	opendbc caruspex	0.40
+toyota	estacionamiento	750:67	758:67	dudoso	0	0	caruspex	0.40
+toyota	volante	7B3	7BB	probable	89	0	obdb caruspex	0.40
+toyota	camara	750:6D	758:6D	probable	0	39	opendbc	0.40
+toyota	radar	750:0F	758:0F	probable	0	39	opendbc	0.40
+toyota	radio	7D0	7D8	probable	131	0	obdb caruspex	0.40
+toyota	hibrido	7D2	7DA	probable	109	0	obdb caruspex	0.40
+toyota	hibrido	7E2	7EA	probable	13	0	obdb caruspex	0.40
+toyota	bateriahibrida	747	74F	probable	58	0	obdb caruspex	0.40
+toyota	bateriahibrida	7E3	7EB	dudoso	1	0	obdb caruspex	0.40
+vw	frenos	713	77D	probable	185	0	obdb
+vw	direccion	712	77C	probable	124	26	obdb opendbc
+vw	tablero	714	77E	probable	263	0	obdb
+vw	caja	7E1	7E9	probable	184	25	obdb opendbc iso15765
+vw	carroceria	70E	778	probable	107	0	obdb
+vw	airbag	715	77F	probable	73	31	obdb opendbc
+vw	climatizador	746	7B0	probable	210	0	obdb caruspex	0.40
+vw	frenomano	752	7BC	dudoso	0	0	caruspex	0.40
+vw	traccion	70F	779	probable	42	0	obdb caruspex	0.40
+vw	diferencial	71D	787	dudoso	1	0	obdb caruspex	0.40
+vw	neumaticos	70B	775	dudoso	2	0	obdb caruspex	0.40
+vw	suspension	755	7BF	dudoso	0	0	caruspex	0.40
+vw	volante	70C	776	dudoso	0	0	caruspex	0.40
+vw	enlace	710	77A	probable	241	0	obdb caruspex	0.40
+vw	camara	74F	7B9	probable	4	0	obdb caruspex	0.40
+vw	radar	757	7C1	probable	0	32	opendbc caruspex	0.40
+vw	radio	75F	7C9	dudoso	0	0	caruspex	0.40
+vw	radio	773	7DD	probable	4	0	obdb caruspex	0.40
+vw	telematica	767	7D1	probable	148	0	obdb caruspex	0.40
+vw	hibrido	7E6	7EE	dudoso	0	0	caruspex	0.40
+vw	bateriahibrida	7E5	7ED	probable	38	0	obdb caruspex	0.40
+vw	cargador	744	7AE	probable	30	0	obdb caruspex	0.40
+nissan	frenos	740	760	probable	33	3	obdb opendbc
+nissan	frenos	18DA2DF1	18DAF12D	probable	10	0	obdb caruspex	0.40
 nissan	direccion	742	762	probable	0	4	opendbc
-nissan	tablero	743	763	probable	49	1	obdb opendbc
-nissan	caja	7E1	7E9	probable	8	0	obdb iso15765
-nissan	airbag	752	772	dudoso	0	0	obd2-reader caruspex
-renault	frenos	740	760	probable	5	0	obdb
+nissan	tablero	743	763	probable	80	1	obdb opendbc
+nissan	caja	7E1	7E9	probable	20	0	obdb iso15765
+nissan	caja	18DA18F1	18DAF118	probable	3	0	obdb caruspex	0.40
+nissan	carroceria	745	765	dudoso	0	0	ddt4all caruspex	0.40
+nissan	airbag	752	772	dudoso	0	0	caruspex obd2-reader
+nissan	climatizador	744	764	probable	41	0	obdb ddt4all caruspex	0.40
+nissan	frenomano	755	775	dudoso	0	0	ddt4all	0.40
+nissan	traccion	748	768	dudoso	0	0	ddt4all caruspex	0.40
+nissan	diferencial	7A4	7AC	dudoso	0	0	ddt4all	0.40
+nissan	neumaticos	758	778	probable	42	0	obdb ddt4all caruspex	0.40
+nissan	suspension	704	724	dudoso	0	0	ddt4all	0.40
+nissan	palanca	79D	7BD	dudoso	0	0	ddt4all caruspex	0.40
+nissan	enlace	18DAD0F1	18DAF1D0	probable	0	4	opendbc ddt4all	0.40
+nissan	electrica	74D	76D	dudoso	0	0	ddt4all caruspex	0.40
+nissan	estacionamiento	74E	76E	dudoso	0	0	ddt4all caruspex	0.40
+nissan	camara	707	727	probable	30	4	obdb opendbc ddt4all caruspex	0.40
+nissan	radar	723	735	probable	32	0	obdb ddt4all caruspex	0.40
+nissan	luces	75C	77C	dudoso	0	0	ddt4all caruspex	0.40
+nissan	radio	747	767	dudoso	0	0	ddt4all caruspex	0.40
+nissan	bateriahibrida	79B	7BB	probable	11	0	obdb caruspex	0.40
+renault	frenos	740	760	probable	6	0	obdb
+renault	frenos	18DA2DF1	18DAF12D	dudoso	0	0	ddt4all caruspex	0.40
 renault	direccion	742	762	dudoso	1	0	obdb
-renault	tablero	743	763	probable	10	0	obdb
-renault	carroceria	745	765	probable	6	0	obdb
+renault	tablero	743	763	probable	14	0	obdb
+renault	carroceria	745	765	probable	7	0	obdb
+renault	caja	7E1	7E9	dudoso	0	0	iso15765 ddt4all	0.40
+renault	caja	18DA18F1	18DAF118	dudoso	0	0	ddt4all caruspex	0.40
 renault	airbag	752	772	dudoso	1	0	obdb caruspex
+renault	climatizador	744	764	probable	5	0	obdb ddt4all caruspex	0.40
+renault	frenomano	755	775	dudoso	0	0	ddt4all	0.40
+renault	traccion	748	768	dudoso	0	0	ddt4all caruspex	0.40
+renault	diferencial	7A4	7AC	dudoso	0	0	ddt4all	0.40
+renault	neumaticos	758	778	dudoso	0	0	ddt4all	0.40
+renault	suspension	704	724	dudoso	0	0	ddt4all	0.40
+renault	palanca	79D	7BD	dudoso	0	0	ddt4all	0.40
+renault	enlace	18DAD0F1	18DAF1D0	dudoso	0	0	ddt4all	0.40
+renault	electrica	74D	76D	probable	7	0	obdb ddt4all caruspex	0.40
+renault	estacionamiento	74E	76E	dudoso	0	0	ddt4all caruspex	0.40
+renault	camara	707	727	dudoso	0	0	ddt4all	0.40
+renault	radar	723	735	dudoso	0	0	ddt4all	0.40
+renault	luces	75C	77C	dudoso	0	0	ddt4all	0.40
+renault	radio	747	767	dudoso	0	0	ddt4all	0.40
+renault	bateriahibrida	79B	7BB	dudoso	0	0	caruspex	0.40
+smart	frenos	740	760	dudoso	0	0	ddt4all	0.40
+smart	direccion	742	762	dudoso	0	0	ddt4all	0.40
+smart	tablero	743	763	dudoso	0	0	caruspex ddt4all	0.40
+smart	carroceria	745	765	dudoso	0	0	caruspex ddt4all	0.40
+smart	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
+smart	airbag	752	772	dudoso	0	0	ddt4all	0.40
+smart	climatizador	744	764	dudoso	0	0	ddt4all	0.40
+smart	neumaticos	758	778	dudoso	0	0	ddt4all	0.40
+smart	bateriahibrida	79B	7BB	dudoso	0	0	caruspex	0.40
 psa	frenos	6AD	68D	dudoso	0	2	opendbc psa-diag
-psa	motor	6A8	688	probable	4	0	obdb psa-diag
+psa	motor	6A8	688	probable	8	0	obdb psa-diag
 psa	direccion	6B5	695	dudoso	2	0	obdb psa-diag
-psa	caja	6A9	689	probable	7	0	obdb psa-diag
+psa	caja	6A9	689	probable	8	0	obdb psa-diag
 psa	carroceria	752	652	dudoso	2	0	obdb psa-diag
 psa	airbag	744	644	dudoso	0	0	psa-diag
-honda	frenos	18DA28F1	18DAF128	probable	45	25	obdb opendbc
+psa	frenomano	6B3	693	dudoso	0	0	psa-diag	0.40
+psa	neumaticos	6AF	68F	dudoso	0	0	psa-diag	0.40
+psa	suspension	6B8	698	dudoso	0	0	psa-diag	0.40
+psa	radar	6B6	696	dudoso	0	0	psa-diag caruspex	0.40
+psa	luces	6B7	697	dudoso	0	0	psa-diag	0.40
+psa	adblue	6A1	681	dudoso	0	0	psa-diag caruspex	0.40
+psa	tablero	75F	65F	dudoso	0	0	psa-diag	0.40
+psa	climatizador	76D	66D	dudoso	0	0	psa-diag	0.40
+psa	estacionamiento	75D	65D	dudoso	0	0	psa-diag	0.40
+psa	volante	742	642	dudoso	0	0	psa-diag	0.40
+psa	puertas	74B	64B	dudoso	0	0	psa-diag	0.40
+psa	porton	76B	66B	dudoso	0	0	psa-diag	0.40
+psa	radio	764	664	dudoso	0	0	psa-diag	0.40
+psa	bateriahibrida	6B4	694	probable	7	0	obdb caruspex psa-diag	0.40
+honda	frenos	18DA28F1	18DAF128	probable	85	25	obdb opendbc
 honda	direccion	18DA30F1	18DAF130	probable	0	24	opendbc
-honda	tablero	18DA60F1	18DAF160	probable	62	0	obdb
-honda	caja	18DA1EF1	18DAF11E	probable	19	16	obdb opendbc
-honda	airbag	18DA53F1	18DAF153	probable	28	27	obdb opendbc
-fiat	direccion	18DA30F1	18DAF130	probable	20	1	obdb opendbc
-fiat	carroceria	18DA40F1	18DAF140	probable	34	0	obdb
-fiat	caja	18DA18F1	18DAF118	probable	33	1	obdb opendbc iso15765
+honda	tablero	18DA60F1	18DAF160	probable	125	0	obdb
+honda	caja	18DA1EF1	18DAF11E	probable	42	16	obdb opendbc
+honda	caja	18DA1DF1	18DAF11D	probable	24	0	obdb caruspex	0.40
+honda	airbag	18DA53F1	18DAF153	probable	31	27	obdb opendbc
+honda	servofreno	18DA2BF1	18DAF12B	probable	0	8	opendbc	0.40
+honda	servofreno	18DA2AF1	18DAF12A	probable	29	0	obdb caruspex	0.40
+honda	enlace	18DAEFF1	18DAF1EF	probable	0	24	opendbc	0.40
+honda	neumaticos	18DA26F1	18DAF126	probable	48	0	obdb caruspex	0.40
+honda	palanca	18DA0BF1	18DAF10B	probable	0	12	opendbc	0.40
+honda	camara	18DAB5F1	18DAF1B5	probable	0	21	opendbc	0.40
+honda	radar	18DAB0F1	18DAF1B0	probable	0	38	opendbc	0.40
+honda	bateriahibrida	18DA01F1	18DAF101	probable	17	0	obdb caruspex	0.40
+fiat	direccion	18DA30F1	18DAF130	probable	25	1	obdb opendbc
+fiat	carroceria	18DA40F1	18DAF140	probable	42	0	obdb
+fiat	caja	18DA18F1	18DAF118	probable	47	1	obdb opendbc iso15765
 fiat	frenos	18DA28F1	18DAF128	dudoso	0	1	opendbc
-gm	caja	7E2	7EA	probable	68	0	obdb
-hyundai	frenos	7D1	7D9	probable	112	19	obdb opendbc
-hyundai	direccion	7D4	7DC	probable	93	40	obdb opendbc
-hyundai	tablero	7C6	7CE	probable	111	0	obdb
-hyundai	caja	7E1	7E9	probable	94	1	obdb opendbc iso15765
-hyundai	carroceria	7A0	7A8	probable	84	0	obdb
-bmw	frenos	6F1:29	629:F1	probable	125	0	obdb
-bmw	direccion	6F1:30	630:F1	probable	57	0	obdb
-bmw	tablero	6F1:60	660:F1	probable	116	0	obdb
-bmw	caja	6F1:18	618:F1	probable	122	0	obdb
-bmw	carroceria	6F1:40	640:F1	probable	89	0	obdb
-subaru	frenos	7B0	7B8	probable	35	15	obdb opendbc
-subaru	direccion	746	74E	probable	0	15	opendbc
-mg	tablero	760	768	probable	5	0	obdb
+fiat	tablero	18DA60F1	18DAF160	dudoso	0	1	opendbc caruspex	0.40
+fiat	airbag	18DAC0F1	18DAF1C0	dudoso	0	1	opendbc	0.40
+fiat	neumaticos	18DAC7F1	18DAF1C7	probable	38	0	obdb caruspex	0.40
 fiat	frenos	747	4C7	probable	0	7	opendbc
 fiat	direccion	75A	4DA	probable	0	8	opendbc
-fiat	tablero	742	4C2	probable	7	9	obdb opendbc
+fiat	direccion	761	4E1	dudoso	0	1	opendbc	0.40
+fiat	tablero	742	4C2	probable	9	9	obdb opendbc
+fiat	caja	7E1	7E9	probable	99	6	obdb opendbc iso15765	0.40
+fiat	airbag	744	4C4	probable	0	9	opendbc	0.40
+fiat	neumaticos	740	4C0	probable	47	0	obdb caruspex	0.40
+fiat	radar	753	4D3	probable	0	9	opendbc	0.40
+gm	caja	7E2	7EA	probable	92	0	obdb
+gm	caja	14DA18F1	142AF118	probable	31	0	obdb caruspex	0.40
+gm	frenos	14DA28F1	142AF128	probable	28	0	obdb caruspex	0.40
+gm	carroceria	18DA40F1	18DAF140	probable	20	0	obdb caruspex	0.40
+gm	palanca	7E3	7EB	probable	3	0	obdb caruspex	0.40
+gm	servofreno	7E5	7ED	dudoso	0	0	caruspex	0.40
+hyundai	frenos	7D1	7D9	probable	212	19	obdb opendbc
+hyundai	direccion	7D4	7DC	probable	202	40	obdb opendbc
+hyundai	tablero	7C6	7CE	probable	233	0	obdb
+hyundai	caja	7E1	7E9	probable	177	1	obdb opendbc iso15765
+hyundai	carroceria	7A0	7A8	probable	203	0	obdb
+hyundai	airbag	7D2	7DA	dudoso	0	0	caruspex	0.40
+hyundai	climatizador	7B3	7BB	probable	177	0	obdb caruspex	0.40
+hyundai	traccion	740	748	probable	22	0	obdb caruspex	0.40
+hyundai	neumaticos	7D6	7DE	probable	25	0	obdb caruspex	0.40
+hyundai	puertas	770	778	probable	174	0	obdb caruspex	0.40
+hyundai	palanca	7B6	7BE	dudoso	0	0	caruspex	0.40
+hyundai	estacionamiento	796	79E	dudoso	0	0	caruspex	0.40
+hyundai	camara	7C4	7CC	probable	0	71	opendbc caruspex	0.40
+hyundai	radar	7D0	7D8	probable	0	70	opendbc caruspex	0.40
+hyundai	hibrido	7E2	7EA	probable	66	0	obdb caruspex	0.40
+hyundai	bateriahibrida	7E4	7EC	probable	81	0	obdb caruspex	0.40
+bmw	frenos	6F1:29	629:F1	probable	236	0	obdb
+bmw	direccion	6F1:30	630:F1	probable	93	0	obdb
+bmw	tablero	6F1:60	660:F1	probable	219	0	obdb
+bmw	caja	6F1:18	618:F1	probable	192	0	obdb
+bmw	carroceria	6F1:40	640:F1	probable	156	0	obdb
+bmw	airbag	6F1:01	601:F1	dudoso	0	0	caruspex	0.40
+bmw	climatizador	6F1:78	678:F1	probable	94	0	obdb caruspex	0.40
+bmw	traccion	6F1:19	619:F1	probable	55	0	obdb caruspex	0.40
+bmw	enlace	6F1:10	610:F1	dudoso	0	0	caruspex	0.40
+bmw	palanca	6F1:5E	65E:F1	dudoso	0	0	caruspex	0.40
+bmw	estacionamiento	6F1:64	664:F1	dudoso	0	0	caruspex	0.40
+bmw	techo	6F1:56	656:F1	probable	165	0	obdb caruspex	0.40
+bmw	radio	6F1:63	663:F1	probable	88	0	obdb caruspex	0.40
+bmw	bateriahibrida	6F1:07	607:F1	probable	72	0	obdb caruspex	0.40
+subaru	frenos	7B0	7B8	probable	78	15	obdb opendbc
+subaru	direccion	746	74E	probable	1	15	obdb opendbc
+subaru	caja	7E1	7E9	probable	0	12	opendbc iso15765	0.40
+subaru	caja	7A3	7AB	probable	18	2	obdb opendbc caruspex	0.40
+subaru	tablero	7C0	7C8	probable	3	0	obdb caruspex	0.40
+subaru	carroceria	752	75A	dudoso	0	0	caruspex	0.40
+subaru	airbag	780	788	dudoso	0	0	caruspex	0.40
+subaru	neumaticos	753	75B	probable	68	0	obdb caruspex	0.40
+subaru	neumaticos	750:2A	758:2A	probable	7	0	obdb caruspex	0.40
+subaru	servofreno	717	71F	dudoso	0	0	caruspex	0.40
+subaru	estacionamiento	786	78E	dudoso	0	0	caruspex	0.40
+subaru	camara	787	78F	probable	0	15	opendbc caruspex	0.40
+subaru	telematica	776	77E	dudoso	0	0	caruspex	0.40
+mitsubishi	frenos	784	785	probable	9	0	obdb caruspex	0.40
+mitsubishi	frenos	18DA2DF1	18DAF12D	probable	3	0	obdb caruspex	0.40
+mitsubishi	direccion	796	797	dudoso	0	0	caruspex	0.40
+mitsubishi	tablero	6A0	514	probable	10	0	obdb caruspex	0.40
+mitsubishi	tablero	743	763	probable	4	0	obdb caruspex	0.40
+mitsubishi	caja	7E1	7E9	probable	11	0	obdb iso15765	0.40
+mitsubishi	caja	18DA18F1	18DAF118	dudoso	1	0	obdb caruspex	0.40
+mitsubishi	carroceria	620	504	dudoso	0	0	caruspex	0.40
+mitsubishi	climatizador	688	511	probable	10	0	obdb caruspex	0.40
+mitsubishi	traccion	7B6	7B7	dudoso	2	0	obdb caruspex	0.40
+mitsubishi	neumaticos	600	500	probable	5	0	obdb caruspex	0.40
+mitsubishi	neumaticos	773	774	dudoso	0	0	caruspex	0.40
+mercedes	caja	7E1	7E9	probable	15	0	obdb iso15765	0.40
+mercedes	frenos	7E2	7EA	probable	28	0	obdb caruspex	0.40
+mazda	frenos	760	768	probable	47	6	obdb opendbc caruspex	0.40
+mazda	direccion	730	738	probable	16	6	obdb opendbc caruspex	0.40
+mazda	tablero	720	728	probable	92	0	obdb caruspex	0.40
+mazda	carroceria	726	72E	probable	54	0	obdb caruspex	0.40
+mazda	caja	7E1	7E9	probable	65	6	obdb opendbc iso15765	0.40
+mazda	airbag	737	73F	probable	17	0	obdb caruspex	0.40
+mazda	climatizador	733	73B	probable	14	0	obdb caruspex	0.40
+mazda	traccion	761	769	probable	8	0	obdb caruspex	0.40
+mazda	estacionamiento	736	73E	dudoso	0	0	caruspex	0.40
+mazda	porton	775	77D	dudoso	2	0	obdb caruspex	0.40
+mazda	camara	706	70E	probable	0	6	opendbc	0.40
+mazda	radar	764	76C	probable	0	6	opendbc	0.40
+volvo	frenos	760	768	dudoso	1	0	obdb caruspex	0.40
+volvo	frenos	1DD01631	1EC62E80	probable	6	0	obdb caruspex	0.40
+volvo	direccion	730	738	dudoso	1	0	obdb caruspex	0.40
+volvo	tablero	720	728	dudoso	1	0	obdb caruspex	0.40
+volvo	tablero	1DD01801	1F002E80	probable	17	0	obdb caruspex	0.40
+volvo	carroceria	726	72E	dudoso	1	0	obdb caruspex	0.40
+volvo	carroceria	1DD01A01	1F402E80	probable	17	0	obdb caruspex	0.40
+volvo	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
+volvo	caja	1DD01632	1EC64E80	probable	13	0	obdb caruspex	0.40
+volvo	airbag	737	73F	dudoso	1	0	obdb caruspex	0.40
+volvo	frenomano	756	75E	dudoso	1	0	obdb caruspex	0.40
+volvo	climatizador	733	73B	dudoso	0	0	caruspex	0.40
+volvo	climatizador	1DD01A11	1F422E80	probable	16	0	obdb caruspex	0.40
+volvo	traccion	795	79D	dudoso	0	0	caruspex	0.40
+volvo	traccion	1DD01638	1EC70E80	probable	6	0	obdb caruspex	0.40
+volvo	estacionamiento	736	73E	dudoso	1	0	obdb caruspex	0.40
+volvo	puertas	740	748	dudoso	0	0	caruspex	0.40
+volvo	porton	775	77D	dudoso	0	0	caruspex	0.40
+volvo	camara	764	76C	dudoso	0	0	caruspex	0.40
+volvo	radio	784	78C	dudoso	0	0	caruspex	0.40
+landrover	frenos	7E6	7EE	probable	8	0	obdb caruspex	0.40
+landrover	direccion	730	738	dudoso	0	0	caruspex	0.40
+landrover	tablero	720	728	dudoso	0	0	caruspex	0.40
+landrover	carroceria	726	72E	probable	10	0	obdb caruspex	0.40
+landrover	caja	7E1	7E9	probable	13	0	obdb iso15765	0.40
+landrover	airbag	737	73F	dudoso	0	0	caruspex	0.40
+landrover	climatizador	733	73B	dudoso	0	0	caruspex	0.40
+landrover	diferencial	795	79D	dudoso	0	0	caruspex	0.40
+landrover	suspension	710	718	dudoso	0	0	caruspex	0.40
+landrover	suspension	7D3	7DB	dudoso	0	0	caruspex	0.40
+landrover	neumaticos	751	759	probable	11	0	obdb caruspex	0.40
+landrover	palanca	732	73A	dudoso	0	0	caruspex	0.40
+landrover	estacionamiento	736	73E	dudoso	0	0	caruspex	0.40
+landrover	puertas	740	748	dudoso	0	0	caruspex	0.40
+landrover	porton	775	77D	dudoso	0	0	caruspex	0.40
+landrover	camara	706	70E	dudoso	0	0	caruspex	0.40
+landrover	radar	764	76C	dudoso	0	0	caruspex	0.40
+landrover	bateriahibrida	7E4	7EC	probable	7	0	obdb caruspex	0.40
+suzuki	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
+daihatsu	frenos	7B0	7B8	dudoso	2	0	obdb caruspex	0.40
+daihatsu	tablero	7C0	7C8	dudoso	2	0	obdb caruspex	0.40
+daihatsu	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
+chery	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
+mg	tablero	760	768	probable	5	0	obdb

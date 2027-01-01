@@ -53,8 +53,16 @@ namespace McKayCarScan
             // Lo del motor prendido: si esta es en contacto y la otra lo midió, vale lo que midió la otra
             if (!rv.EnMarcha && antes.EnMarcha && rv.Fecha.Date == antes.Fecha.Date) { rv.TensionApagado = rv.TensionBateria; rv.VolverA(antes); rv.SumoMotor = antes.SumoMotor == DateTime.MinValue ? antes.Fecha : antes.SumoMotor; algo = true; }
             else if (rv.EnMarcha && !antes.EnMarcha && double.IsNaN(rv.TensionApagado) && rv.Fecha.Date == antes.Fecha.Date) rv.TensionApagado = antes.TensionBateria;
+            algo |= DeLaLlegada(rv, antes); if (double.IsNaN(rv.AceiteQueda) && !double.IsNaN(antes.AceiteQueda) && rv.Fecha.Date == antes.Fecha.Date) { rv.AceiteQueda = antes.AceiteQueda; algo = true; } if (double.IsNaN(rv.KmSinCorte) && !double.IsNaN(antes.KmSinCorte) && rv.Fecha.Date == antes.Fecha.Date) { rv.KmSinCorte = antes.KmSinCorte; algo = true; }
             if (rv.ModulosPorque == Obd.ApagarloParaLeer && rv.Modulos.Exists(delegate(ModuloLeido m) { return m.De != DateTime.MinValue; })) rv.ModulosPorque = "";
             return algo;
+        }
+        // Cómo estaba al llegar lo dice la primera lectura del día. Si en una de antes ya anduvo, que ahora esté caliente no dice nada del que lo vende
+        static bool DeLaLlegada(Revision rv, Revision antes)
+        {
+            if (rv.Fecha.Date != antes.Fecha.Date) return false; bool algo = false; if (rv.Arrancada == null && antes.Arrancada != null) { rv.Arrancada = antes.Arrancada; algo = true; }
+            if (ReferenceEquals(rv.Llegada, antes.Llegada)) return algo; if (antes.Llegada != null && (rv.Llegada == null || antes.Llegada.Hora < rv.Llegada.Hora)) { rv.Llegada = antes.Llegada; return true; }
+            if (rv.Llegada != null && antes.Llegada == null && antes.Fecha < rv.Llegada.Hora && (antes.EnMarcha || antes.SumoMotor != DateTime.MinValue || antes.Arrancada != null)) { rv.Llegada = null; return true; } return algo;
         }
         static ModuloLeido De(Revision rv, Revision antes, ModuloLeido m)
         {
@@ -195,7 +203,7 @@ namespace McKayCarScan
             for (int i = 0; i < l.Count && i < CuantasJuntar; i++)
             {
                 avisar("Sumando lo que se leyó de este auto " + (l[i].Fecha.Date == b.Fecha.Date ? "a las " + l[i].Fecha.ToString("HH:mm") : "el " + l[i].Fecha.ToString("dd/MM/yyyy")) + "...", 60 + i * 12);
-                try { using (var o = new Obd(new CanalRepetido(l[i].Lectura))) { o.Conectar(null); var otra = o.Revisar(null, b.Patente, l[i].KmTablero); otra.Fecha = l[i].Fecha; if (Juntar.Conservar(rv, otra)) n++; } } catch (Exception) { }
+                try { using (var o = new Obd(new CanalRepetido(l[i].Lectura))) { o.Conectar(null); var otra = o.Revisar(null, b.Patente, l[i].KmTablero); otra.Fecha = l[i].Fecha; LoDelArranque(o, otra); if (Juntar.Conservar(rv, otra)) n++; } } catch (Exception) { }
             }
             return n;
         }
@@ -220,7 +228,7 @@ namespace McKayCarScan
                     Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
                     Obd.LeerApagado(rv, delegate(string s, int p) { t.Avisar(s, Math.Max(5, (p - 90) * 9)); });
                     if (!Obd.EsRegistro) { Registrador.Nota("Se sumó lo que se lee con el motor apagado: " + rv.Resultado); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro(); }
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });
@@ -237,7 +245,7 @@ namespace McKayCarScan
                     var i = Obd.FaltaProbar(rv); Registrador.Nota("Se prueba otro idioma, porque la persona lo pidió: " + (i == null ? "" : i.Id));
                     Obd.ProbarIdioma(rv, delegate(string s, int p) { t.Avisar(s, p); });
                     Registrador.Nota("Se probó otro idioma: " + rv.Resultado); foreach (var m in rv.Modulos) Registrador.Conocer(m.Vin); AnotarFichas(rv); Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); CopiarRegistro();
-                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch { }
+                    try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); GuardarLectura(rv); MemoriaKm.Guardar(rv); } catch (Exception ex) { NoGuardo(ex); }
                     return rv;
                 }
             });

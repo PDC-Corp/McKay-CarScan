@@ -506,8 +506,15 @@
                   <StackPanel>
                     <TextBlock x:Name="txtConError" Foreground="{{INK}}" FontSize="14.5" LineHeight="20" TextWrapping="Wrap"/>
                     <Button x:Name="btnDriver" Style="{StaticResource Btn}" Content="Abrir la página del driver" HorizontalAlignment="Left" Margin="0,10,0,2" Visibility="Collapsed"/>
+                    <StackPanel x:Name="spVwMudo" Margin="0,10,0,2" Visibility="Collapsed">
+                      <TextBlock Text="¿Es un Volkswagen, Audi o Seat viejo? Muchos no contestan de la forma de siempre. Se le puede preguntar de otra: la app le abre una charla, le lee los km y las fallas, y la cierra. No borra ni cambia nada. Con el contacto puesto y el motor apagado." Foreground="{{INK2}}" FontSize="13.5" LineHeight="19" TextWrapping="Wrap"/>
+                      <Button x:Name="btnVwMudo" Style="{StaticResource Btn}" Content="Probar como Volkswagen viejo" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+                    </StackPanel>
                   </StackPanel>
                 </DockPanel>
+              </Border>
+              <Border x:Name="bxVwMudo" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#F20D1318" BorderBrush="{{BORD}}" BorderThickness="1" CornerRadius="8" Padding="14,11" Visibility="Collapsed">
+                <TextBlock x:Name="txtVwMudo" Foreground="{{INK}}" FontSize="14.5" LineHeight="22" TextWrapping="Wrap"/>
               </Border>
             </StackPanel>
             <!-- Arriba a la derecha: con qué adaptador, y la ayuda. Cada uno abre su cuadro -->
@@ -616,6 +623,19 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
+          <!-- Autos guardados solo en esta computadora -->
+          <ContentControl x:Name="cdCopiaFalta" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+            <DockPanel>
+              <Button x:Name="btnCopiaNo" DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Content="Ahora no" ToolTip="Te lo vuelve a decir cuando leas otro auto" VerticalAlignment="Center" Margin="6,0,-6,0"/>
+              <Button x:Name="btnCopiaSi" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Guardar una copia" VerticalAlignment="Center" Margin="16,0,0,0"/>
+              <TextBlock Style="{StaticResource Ico}" Text="&#xE74E;" FontSize="20" Foreground="{{INK2}}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="txtCopiaFalta" FontWeight="SemiBold" FontSize="15.5" TextWrapping="Wrap"/>
+                <TextBlock Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0" Text="Si se rompe esta computadora, se pierde. La copia es un solo archivo: guardalo en un pendrive o en otra computadora."/>
+              </StackPanel>
+            </DockPanel>
+          </ContentControl>
+
           <ContentControl x:Name="spUltimos" Style="{StaticResource Card}" Margin="0,16,0,0">
             <StackPanel>
               <DockPanel>
@@ -674,6 +694,27 @@
               <DockPanel><TextBlock Style="{StaticResource Ico}" Text="&#xE789;" FontSize="17" Foreground="{{INK2}}" VerticalAlignment="Top" Margin="0,1,10,0"/><TextBlock x:Name="txtLlamado" Foreground="{{INK2}}" FontSize="15" TextWrapping="Wrap"/></DockPanel>
             </Button>
           </StackPanel>
+
+          <!-- Los km del tablero y la patente: se piden mientras lee, y si al terminar faltan los km queda arriba del informe -->
+          <Border x:Name="bxTablero" Background="{{SRF}}" CornerRadius="8" Padding="18,12,18,13" Margin="0,14,0,0" Visibility="Collapsed">
+            <c:Cabecera Minimo="250">
+              <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock x:Name="txtTablero" FontWeight="SemiBold" FontSize="15.5" TextWrapping="Wrap"/>
+                <TextBlock x:Name="txtTableroSub" Style="{StaticResource Mute}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Width="132">
+                  <TextBlock Text="Km del tablero" FontSize="13.5" Foreground="{{MUTE}}"/>
+                  <TextBox x:Name="txtKmLee" Style="{StaticResource Campo}" Margin="0,3,0,0" MaxLength="9" AutomationProperties.Name="Km del tablero"/>
+                </StackPanel>
+                <StackPanel Width="132" Margin="12,0,0,0">
+                  <TextBlock Text="Patente (opcional)" FontSize="13.5" Foreground="{{MUTE}}"/>
+                  <TextBox x:Name="txtPatenteLee" Style="{StaticResource Campo}" Margin="0,3,0,0" CharacterCasing="Upper" MaxLength="10" AutomationProperties.Name="Patente"/>
+                </StackPanel>
+                <Button x:Name="btnTablero" Style="{StaticResource Btn}" Content="Agregar" VerticalAlignment="Bottom" Margin="12,0,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+            </c:Cabecera>
+          </Border>
 
           <!-- El auto, una tarjeta por parte y la línea que las une (ver Escenario.cs). Es el mismo antes de leer, mientras lee y con el resultado -->
           <ContentControl x:Name="ccAuto" Focusable="False" Margin="0,16,0,0"/>
@@ -808,6 +849,11 @@
                 <ItemsControl x:Name="icMotorInf" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,20,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="0" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
+                <StackPanel x:Name="spArranque" Margin="0,12,0,0" Visibility="Collapsed">
+                  <TextBlock Text="Así arrancó" FontSize="15.5" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="txtArranque" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
+                  <c:Rejilla x:Name="grArranque" Minimo="330" Aire="40" AireV="18" Maximo="2" Margin="0,14,0,0"/>
+                </StackPanel>
                 <StackPanel x:Name="spMinuto" Margin="0,12,0,0" Visibility="Collapsed">
                   <TextBlock Text="Un minuto del motor" FontSize="15.5" FontWeight="SemiBold"/>
                   <TextBlock x:Name="txtMinuto" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
@@ -1662,6 +1708,22 @@
               </StackPanel>
             </c:Cabecera>
             <c:AutoVivo x:Name="avAuto" Grande="True" Height="380" Margin="0,8,0,10"/>
+            <ContentControl Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="¿Se van a poder comparar los km?" Style="{StaticResource H2}"/>
+                <ItemsControl x:Name="icAutoKm" Focusable="False" Margin="0,8,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,0,0,10">
+                        <TextBlock TextWrapping="Wrap" FontSize="15.5"><Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Anios, Mode=OneWay}" Foreground="{{MUTE}}" FontSize="14"/></TextBlock>
+                        <TextBlock Text="{Binding Texto}" Foreground="{{INK2}}" FontSize="14.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="txtAutoKm" Style="{StaticResource Mute}" FontSize="13.5" TextWrapping="Wrap" Margin="0,0,0,18" Text="Son lecturas de autos del mismo modelo, casi todos de otros países: el de acá puede ser distinto. Que los km coincidan ayuda, pero no prueba que nadie los haya tocado."/>
+              </StackPanel>
+            </ContentControl>
             <c:Rejilla Minimo="330" Aire="40" Maximo="2">
               <ContentControl Style="{StaticResource Card}">
                 <StackPanel>
@@ -2187,6 +2249,37 @@
                   <Button x:Name="btnRegistroCopias" Style="{StaticResource Btn}" Content="Copias automáticas" Margin="0,0,0,8" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
                 </WrapPanel>
                 <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,4,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13.5"/>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdEnchufe" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="btnEnchufe" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar" VerticalAlignment="Top" MinWidth="96"/>
+                <StackPanel Margin="0,0,24,0">
+                  <TextBlock Text="El enchufe del auto" Style="{StaticResource H2}"/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Los 16 contactos, con los nombres de la norma. Es para saberlo: no hace falta tocar nada."/>
+                </StackPanel>
+              </DockPanel>
+              <StackPanel x:Name="spEnchufe" Visibility="Collapsed" Margin="0,18,0,0">
+                <c:Rejilla Minimo="360" Aire="36" AireV="20" Maximo="2">
+                  <StackPanel>
+                    <c:EnchufeObd/>
+                    <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,12,0,0" Text="Mirando de frente el enchufe del auto. En blanco, los que usa la app con el vLinker FS; el 3 y el 11, solo en los Ford y Mazda que tienen ahí otra red."/>
+                  </StackPanel>
+                  <ItemsControl x:Name="icEnchufe" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,0,0,12">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Cuales}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/><TextBlock Text="{Binding Nota}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap"/></StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:Rejilla>
+                <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,6,0,0" Text="Lo dicen las normas SAE J1962 e ISO 15031-3, y vale para todos los autos con OBD2. Si un auto no usa el 2, el 6, el 7, el 10, el 14 o el 15 para esto, la marca le puede dar otro uso."/>
               </StackPanel>
             </StackPanel>
           </ContentControl>

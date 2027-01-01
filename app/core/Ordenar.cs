@@ -101,7 +101,7 @@ namespace McKayCarScan
             {
                 o.Conectar(null); var rv = o.Revisar(null, "", v["km del tablero"]); if (rv == null) return null; rv.DeBiblioteca = true; rv.Fecha = v.Fue(f) ? f : v.Fecha; rv.Usa = v["usa"]; rv.Notas = Nota(v); x.Rv = rv;
                 if (x.De != null) { rv.EsCopia = true; Sesion.DeQuienEs(rv, x.De); } else { rv.AnioCopia = Anio(v); Obd.Reconocer(rv); }
-                Sesion.ComoQuedo(o, rv, delegate(string s, int p) { }); x.Oyo = Sesion.OirLoGuardado(o, rv);
+                Sesion.LoDelArranque(o, rv); Sesion.ComoQuedo(o, rv, delegate(string s, int p) { }); x.Oyo = Sesion.OirLoGuardado(o, rv);
                 if (x.Oyo != null) { x.Oyo.Familia = rv.Familia; x.Oyo.Es(rv); Sesion.LoOido(rv, x.Oyo); }
                 Evaluador.Evaluar(rv);
             }

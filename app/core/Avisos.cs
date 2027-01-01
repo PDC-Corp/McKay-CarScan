@@ -234,13 +234,13 @@ namespace McKayCarScan
             foreach (var x in MalaFama.Todos)
             {
                 if (!Igual(x.Marca, a.Marca) || !Igual(x.Modelo, a.Modelo)) continue;
-                if (anio > 0 && (anio < x.Desde || (anio > x.Hasta && x.Hasta < Catalogo.UltimoAnio))) continue;
+                if (anio > 0 && (anio < x.Desde || (anio > x.Hasta && x.Hasta < MalaFama.SigueHasta))) continue;
                 bool seguro;
                 if (!PuedeSer(x, a, rv.Combustible, out seguro)) continue;
                 if (x.Falla.De.Length == 0 && string.Equals(x.Version, "todos", StringComparison.OrdinalIgnoreCase)) seguro = true;      // «El problema es de: Todos» no decía nada
                 var si = new List<string>();
                 if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
-                if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= Catalogo.UltimoAnio ? " en adelante" : ""));
+                if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= MalaFama.SigueHasta ? " en adelante" : ""));
                 // «Solo si es el 1.4 turbo» no decía si ese es el que falla o el que conviene: ahora dice de cuál es el problema
                 string de = seguro ? "" : "El problema es de: " + (x.Falla.De.Length > 0 ? x.Falla.De : x.Version.Replace(", todos", "")) + ". Falta saber si este es ese.";
                 string cond = (de + (si.Count > 0 ? " Fijate si " + Unir(si) + "." : "")).Trim();

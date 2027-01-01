@@ -94,7 +94,7 @@ namespace McKayCarScan
             foreach (var c in delMotor) Peor(nivel, c.Codigo, Evaluador.NivelDe(c, rv));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
-                Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");
+                Peor(nivel, e.Codigo, e.Ahora && LasDemas.DeSeguridad(m.Tipo) && e.Codigo[0] != 'U' ? "problema" : "atencion");
             return nivel;
         }
 
@@ -272,6 +272,11 @@ namespace McKayCarScan
             return v;
         }
 
+        // «Sin comunicación con el módulo de control del ABS A»: Módulo de control del ABS
+        public static string LaQueNoContesta(string titulo)
+        {
+            int i = titulo.IndexOf(" con ", StringComparison.Ordinal); string n = System.Text.RegularExpressions.Regex.Replace(titulo.Substring(i + 5), "^(el|la|los|las) | [A-Z]$", "").Replace("ECM/PCM (computadora del motor)", "computadora del motor"); return n.Length == 0 ? titulo : char.ToUpper(n[0], Es) + n.Substring(1);
+        }
         // Qué rueda, qué computadora: si el auto lo dijo, va con nombre
         static void PonerNombre(PiezaVista v, List<Aviso> l)
         {
@@ -281,7 +286,7 @@ namespace McKayCarScan
                 if (a.Nivel == "ok" || a.Titulo.Length == 0) continue;
                 string n = "";
                 if (v.Id == "freno") { var m = System.Text.RegularExpressions.Regex.Match(a.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); n = m.Success ? "Sensor de la " + m.Value : "-"; }
-                else if (v.Id == "red" && a.Parte == "computadora") { n = System.Text.RegularExpressions.Regex.Replace(a.Titulo.Substring(a.Titulo.IndexOf(" con ", StringComparison.Ordinal) + 5), "^(el|la|los|las) | [A-Z]$", "").Replace("ECM/PCM (computadora del motor)", "computadora del motor"); n = char.ToUpper(n[0], Es) + n.Substring(1); }
+                else if (v.Id == "red" && a.Parte == "computadora") n = LaQueNoContesta(a.Titulo);
                 else if (v.Id == "ecu") n = a.Donde == "Motor" ? "Computadora del motor" : a.Donde == "Caja" ? "Computadora de la caja" : "Una de las computadoras";
                 if (n.Length > 0 && !nombres.Contains(n)) nombres.Add(n);
             }

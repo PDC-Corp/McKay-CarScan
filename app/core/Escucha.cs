@@ -32,7 +32,9 @@ namespace McKayCarScan
             new RedAuto { Id = "50", Nombre = "50 kbps", Stn = new[] { "STP31", "STPBR50000" }, Elm = new[] { "ATTPC" } },
             new RedAuto { Id = "50x", Nombre = "50 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR50000" } }
         };
-        public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; return null; }
+        // Los contactos 3 y 11 de los Ford y los Mazda. Aparte: no se ofrecen para escuchar, son para saber a qué velocidad van antes de hablar por ahí
+        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Stn = new[] { "STP51", "STPBR500000" } } };
+        public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; foreach (var r in Segunda) if (r.Id == id) return r; return null; }
     }
 
     // Un mensaje: siempre lo manda la misma computadora, con el mismo número, muchas veces por segundo
@@ -529,7 +531,7 @@ namespace McKayCarScan
         // Lo único que se le manda al adaptador para escuchar. Ninguno de estos comandos le manda algo al auto
         public static bool SoloEscucha(string c)
         {
-            foreach (var x in new[] { "STP31", "STP32", "STPBR", "STCMM0", "STFAC", "STFPA", "STM", "ATTP", "ATCSM1", "ATCAF0", "ATS0", "ATCF", "ATCM", "ATMA" }) if (c.StartsWith(x, StringComparison.Ordinal)) return true;
+            foreach (var x in new[] { "STP31", "STP32", "STP51", "STPBR", "STCMM0", "STFAC", "STFPA", "STM", "ATTP", "ATCSM1", "ATCAF0", "ATS0", "ATCF", "ATCM", "ATMA" }) if (c.StartsWith(x, StringComparison.Ordinal)) return true;
             return false;
         }
 
@@ -753,6 +755,7 @@ namespace McKayCarScan
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
             // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»
             var rep = elm.Canal as CanalRepetido; if (rep != null && EsStn && !OirComoElm && !ids.Exists(delegate(string x) { return rep.SeGrabo("STFPA" + x + ",7FF"); })) { e.Estado = "notiene"; return e; }
+            if (rep != null && EsStn && !OirComoElm) ids.RemoveAll(delegate(string x) { return !rep.SeGrabo("STFPA" + x + ",7FF"); });      // los que se sumaron después no se le pueden pedir a una lectura de antes
             // En los mismos segundos, lo demás que sirve para revisarlo: si avisan que guardan fallas, la nafta y el medidor. Con un adaptador común se escucha de a uno, y no vale la espera
             if (linea == "500" && e.Familia == "psa" && EsStn && !OirComoElm && (rep == null || rep.SeGrabo("STFPA788,7FF"))) { ids.AddRange(VistazoPsa); if (rep == null || rep.SeGrabo("STFPA50D,7FF")) ids.AddRange(AvisosPsa); }
             var o = new Oyente(this);
@@ -801,7 +804,7 @@ namespace McKayCarScan
         {
             if (!LoOido(rv, e)) return;
             Evaluador.Evaluar(rv);
-            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch { }
+            try { UltimoInforme = Historial.Actualizar(rv, UltimoInforme); } catch (Exception ex) { NoGuardo(ex); }
         }
 
         public Tarea Escuchar()

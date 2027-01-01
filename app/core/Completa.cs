@@ -34,6 +34,8 @@ namespace McKayCarScan
         public List<ParteLeida> Mal { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo" || p.Estado == "parcial"; }); } }
         public List<ParteLeida> Calladas { get { return Partes.FindAll(delegate(ParteLeida p) { return p.Estado == "nocontesta"; }); } }
         static string Nombres(List<ParteLeida> l) { var s = new List<string>(); foreach (var p in l) s.Add(p.Nombre); return string.Join(", ", s.ToArray()); }
+        // Las que no contestaron pueden ser veinte: se nombran las primeras, que son las de siempre
+        static string Primeras(List<ParteLeida> l) { return l.Count <= 7 ? Nombres(l) : Nombres(l.GetRange(0, 5)) + " y " + (l.Count - 5) + " más"; }
         // En una frase, qué falló y con qué no se pudo hablar
         public string Texto
         {
@@ -44,7 +46,7 @@ namespace McKayCarScan
                 var no = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "fallo"; }); var medio = Mal.FindAll(delegate(ParteLeida p) { return p.Estado == "parcial"; });
                 if (no.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No se pudo leer: " + Nombres(no) + ".");
                 if (medio.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("Faltó algo en: " + Nombres(medio) + ".");
-                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Nombres(Calladas) + ". No es una falla: puede que este auto no las tenga.");
+                if (Calladas.Count > 0) s.Append(s.Length > 0 ? " " : "").Append("No contestaron: " + Primeras(Calladas) + ". No es una falla: puede que este auto no las tenga.");
                 if (Reinicios > 0) s.Append(s.Length > 0 ? " " : "").Append("El adaptador se reinició " + (Reinicios == 1 ? "una vez" : Reinicios + " veces") + ": fijate que esté bien enchufado.");
                 return s.Length > 0 ? s.ToString() : "El auto contestó todo lo que se le preguntó.";
             }
@@ -268,7 +270,7 @@ namespace McKayCarScan
             var l = new List<AQuien>();
             foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
             foreach (var d in ModulosDb.De(familia))
-                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
+                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !NoEsta(familia, d) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
             if (familia.Length == 0 || ModulosDb.De(familia).Count == 0)
             {
                 var s = Parte("Frenos, dirección y tablero"); s.Estado = "notiene"; s.Detalle = familia.Length == 0 ? "No se sabe la marca, y sin eso no se sabe dónde preguntarles." : "Todavía no sabemos dónde contestan en esta marca.";
@@ -544,8 +546,15 @@ namespace McKayCarScan
                 if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle);
                 if (rv.IdiomaNota.Length > 0) r("Otro idioma: " + rv.IdiomaNota);
                 if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
+                foreach (bool si in new[] { true, false }) { var q = rv.Preguntadas.FindAll(delegate(Preguntada x) { return x.Hablo == si; }); if (q.Count > 0) r((si ? "Se les preguntó y contestaron (" : "Se les preguntó y no contestaron (") + q.Count + "): " + string.Join(" · ", q.ConvertAll(delegate(Preguntada x) { return x.Nombre + " " + x.Pide + (x.Como == "contesto" ? ", sin dar sus fallas" : x.Como == "nose" ? ", no se pudo" : "") + (x.Por.Length > 0 ? ", " + x.Por : ""); }).ToArray())); }
+                if (rv.FallasNuevas.Count > 0) r("EL MOTOR ANOTÓ MIENTRAS SE LEÍA: " + string.Join(", ", rv.FallasNuevas.ToArray()) + " (antes de preguntarles a las demás no estaba)"); else if (rv.Modulos.Count > 0 && !rv.EsRegistro) r("Fallas del motor antes y después de preguntarles a las demás: las mismas");
+                if (rv.CodigoMotor.Length > 0) r("Código del motor: " + rv.CodigoMotor); if (rv.SerieMotor.Length > 0) r("Número de serie del motor: lo dio, termina en " + rv.SerieMotor.Substring(rv.SerieMotor.Length - 3));
                 foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
                 if (rv.Minuto != null) r("Un minuto del motor, quieto y regulando (" + rv.Minuto.Dura.ToString("0", ci) + " s): " + rv.Minuto.Resumen);
+                if (rv.Llegada != null) r("Al enchufarlo, con el motor apagado: " + (rv.Llegada.Sirve ? rv.Llegada.Numeros : "faltó un dato") + (rv.Llegada.NoEstabaFrio ? " · no estaba frío" : "") + (rv.Llegada.AfueraMal ? " · la temperatura de afuera marca -40" : ""));
+                if (rv.Arrancada != null) r("Al arrancar, los primeros " + rv.Arrancada.Motor.Dura.ToString("0", ci) + " s: " + rv.Arrancada.Resumen);
+                if (!double.IsNaN(rv.AceiteQueda)) r("Vida que le queda al aceite, según el auto: " + rv.AceiteQueda.ToString("0", ci) + " %");
+                if (!double.IsNaN(rv.KmSinCorte)) r("Km desde que le desconectaron la batería (a probar): " + rv.KmSinCorte.ToString("N0", ci) + (rv.KmSinCorte >= DeMarca.Tope ? " o más: es el tope" : ""));
                 if (rv.JuicioArranques.Titulo.Length > 0) r("Arranques: " + rv.JuicioArranques.Titulo);
             }
             if (rv != null && rv.Corriente != DateTime.MinValue) r("Con corriente, sin cortes, desde (a probar): " + rv.Corriente.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));

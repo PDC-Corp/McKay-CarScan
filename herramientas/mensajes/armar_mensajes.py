@@ -184,6 +184,7 @@ b,x,l=dbc('ford_cgea1_2_ptcan_2011.dbc',0x430,'OdometerMasterValue'); km('ford',
 b,x,l=dbc('ford_lincoln_base_pt.dbc',0x430,'OdometerMasterValue'); km('ford',0x430,b,x,'','opendbc','dudoso','16777215,16777214',l)
 b,x,l=dbc('vw_pq.dbc',0x520,'Kilometerstand'); km('vw',0x520,b,x,'','opendbc','dudoso','1048575,1048574',l)
 b,x,l=dbc('vw_mqb.dbc',0x6B7,'KBI_Kilometerstand'); km('vw',0x6B7,b,x,'','opendbc','dudoso','1048575,1048574',l)
+b,x,l=dbc('vw_mqb.dbc',0x6B2,'KBI_Kilometerstand'); km('vw',0x6B2,b,x,'','opendbc','dudoso','1048575,1048574',l)      # «Diagnose_01»: los mismos km, para que cada computadora los anote con sus fallas
 T='''# McKay CarScan - lo que las computadoras del auto se mandan solas por la red, y qué quiere decir. Armado con herramientas/mensajes/armar_mensajes.py (no editar a mano).
 # red: velocidad en kbps (x = números largos, de 29 bits) · largo: cuántos bytes tiene que tener · bits: lugar|cantidad@orden (0 Motorola, 1 Intel; - con signo)
 # nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · solo: en Peugeot y Citroën, si el mensaje es de una sola de las dos generaciones · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.

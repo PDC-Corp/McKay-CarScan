@@ -29,8 +29,8 @@ namespace McKayCarScan
         public string Etiqueta { get { return "fama|" + Id; } }
         public string Titulo { get { return Marca + " " + Modelo; } }
         public string Corta { get { return Falla.Corta; } }
-        // El listado de ARCA llega a 2025: de esos no se sabe si terminaron
-        public string Anios { get { return Hasta >= Catalogo.UltimoAnio ? "desde " + Desde : Desde + " a " + Hasta; } }
+        // La tabla se armó con años hasta 2025: de esos no se sabe si terminaron
+        public string Anios { get { return Hasta >= MalaFama.SigueHasta ? "desde " + Desde : Desde + " a " + Hasta; } }
         public string VerAfuera { get { return Falla.DeAca ? "Collapsed" : "Visible"; } }
         public string Pie { get { return Version + " · " + Anios; } }
         public string Imagen { get; set; }
@@ -47,6 +47,8 @@ namespace McKayCarScan
 
     public static class MalaFama
     {
+        // En fama-autos.tsv, un renglón que llega hasta este año quiere decir «y sigue». Va aparte del último año de la lista de ARCA: cuando salga la nueva, esto no cambia
+        public const int SigueHasta = 2025;
         static readonly List<AutoFama> lista = new List<AutoFama>();
         public static IList<AutoFama> Todos { get { return lista; } }
 
@@ -139,7 +141,7 @@ namespace McKayCarScan
                 {
                     int anio;
                     if (Empieza(c, p)) continue;
-                    if (conAnios && p.Length == 4 && int.TryParse(p, out anio) && anio >= x.Desde && (anio <= x.Hasta || x.Hasta >= Catalogo.UltimoAnio)) continue;
+                    if (conAnios && p.Length == 4 && int.TryParse(p, out anio) && anio >= x.Desde && (anio <= x.Hasta || x.Hasta >= MalaFama.SigueHasta)) continue;
                     return false;
                 }
                 return true;

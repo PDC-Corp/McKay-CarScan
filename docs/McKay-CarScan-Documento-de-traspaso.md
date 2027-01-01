@@ -14,7 +14,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 
 **Con el auto**
 1. Solo lectura. Nunca se mandan los servicios 04, 05, 08, 11, 14, 27, 28, 2E, 2F, 30, 31, 3B, 3E, 85 ni `10 02`.
-2. Abrir una charla con una computadora está permitido solo en estos casos, con el motor apagado y el auto quieto: `81`/`82` a `6A8`, `6A9`, `6AD` y `6B5` de Peugeot y Citroën; `10 81` a `7B0:85` y `7B0:04` de Fiat, si no contestan sin eso; y los idiomas de [Idiomas-por-marca.md](Idiomas-por-marca.md), si la persona toca «Probar otro idioma». Lo que se abre, se cierra.
+2. Abrir una charla con una computadora está permitido solo en estos casos, con el motor apagado y el auto quieto: `81`/`82` a `6A8`, `6A9`, `6AD` y `6B5` de Peugeot y Citroën; `10 81` a `7B0:85` y `7B0:04` de Fiat, si no contestan sin eso; y los idiomas de [Idiomas-por-marca.md](Idiomas-por-marca.md), si la persona toca «Probar otro idioma» o, cuando el auto no contesta nada, «Probar como Volkswagen viejo». Lo que se abre, se cierra.
 3. Al airbag nunca se le abre la charla: solo se lo lee, con el motor apagado.
 4. No se transmite a 50 kbps en una red que no se confirmó escuchando. No se conecta a camiones.
 5. Cada auto se lee una sola vez: nada puede depender de volver a leerlo.
@@ -52,9 +52,14 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | `Canales.cs`, `Buscador.cs` | El puerto USB, Bluetooth o WiFi. Encuentra el adaptador y dice por qué no, si no lo encuentra |
 | `Elm.cs` | Los comandos del adaptador y el armado de las respuestas |
 | `Obd.cs` | Conectar, leer y armar la `Revision`. El corazón de todo |
+| `VwViejos.cs` | Volkswagen, Audi y Seat viejos por el contacto 7, de a un byte |
+| `KmDeVida.cs` | Los km que el motor contó en toda su vida, si los ofrece |
+| `LasDemas.cs` | La regla única: a quién se le pregunta, en qué orden, qué se prueba si no contesta y qué queda anotado. Se lee junto con `Obd.PreguntarModulos` |
 | `Modulos.cs`, `Idiomas.cs`, `PiezasPsa.cs` | Las demás computadoras: a cuál se le pregunta, en qué idioma y qué dice su número de pieza |
 | `Escucha.cs` | Lo que se dicen las computadoras entre ellas. No manda nada |
 | `Llave.cs`, `Minuto.cs`, `Manejo.cs`, `Arranque.cs` | La llave en contacto, un minuto del motor, prueba de manejo y de batería |
+| `AlArrancar.cs` | Cómo estaba el motor al enchufarlo, y el arranque que se graba solo |
+| `DeMarca.cs`, `Enchufe.cs` | Vida del aceite (Ford) y km sin corte de batería (Toyota); el dibujo del enchufe |
 | `Registro.cs`, `Cinta.cs` | Graba toda la charla con el adaptador, tapa el chasis y la puede repetir (`CanalRepetido`) |
 | `AutoVirtual.cs` | Autos de mentira, para probar sin auto |
 
@@ -64,6 +69,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 |---|---|
 | `Datos.cs` | La base de códigos y el semáforo (`Evaluador`) |
 | `Kilometros.cs` | Compara los km de cada computadora con el tablero |
+| `KmModelos.cs` | Antes de ir a ver un auto: si en ese modelo se van a poder comparar los km |
 | `Modelos.cs`, `Imagenes.cs` | Qué auto es, qué motor tiene y qué foto le toca |
 | `Vivo.cs`, `Fuentes.cs` | Los límites con su fuente (`Limites`), y de dónde sale cada dato |
 | `Pids.cs`, `Modo06.cs`, `Calidad.cs`, `Piezas.cs` | Los datos del motor, sus autochequeos, si la lectura es confiable y qué pieza es |
@@ -120,8 +126,8 @@ Corren en Windows con cada push sin `[skip ci]` y tardan una hora. `ci/Probar.ps
 
 ## Qué falta
 
-**Ver en un auto de verdad:** los idiomas nuevos, «Un minuto del motor», cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
+**Ver en un auto de verdad:** todo lo de la 0.40 (las computadoras que no son de siempre, la pregunta a todas juntas, los números mezclados, Ford y Mazda por los contactos 3 y 11, Toyota con `13 81`, el código del motor de Volkswagen y las marcas nuevas), los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
 
-**Afuera por ahora:** los Ford viejos (Fiesta, EcoSport, Ka) y los Volkswagen viejos por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
+**Afuera por ahora:** las demás computadoras de los autos con conexión vieja, salvo Volkswagen, Renault y Fiat: no hay fuente. Los Ford viejos (Fiesta, EcoSport, Ka) por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
 
 **Después:** publicar la primera versión.

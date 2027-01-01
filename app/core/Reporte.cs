@@ -49,7 +49,16 @@ namespace McKayCarScan
                 string sola = DiceSola(rv, tipo); if (sola.Length > 0) f.Nota = (f.Nota + " " + sola).Trim();
             }
             // Las que contestaron y no son de las de siempre
-            foreach (var n in mapa) if (!usados.Contains(n)) r.Add(new Renglon { Nombre = n.Nombre, Valor = n.Detalle, Nivel = n.Nivel, Ficha = "norma:Computadoras que contestan a la norma OBD-II" });
+            foreach (var n in mapa)
+            {
+                if (usados.Contains(n)) continue; var m = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Contesto && x.Ecu == n.Direccion; });
+                if (m == null) { r.Add(new Renglon { Nombre = n.Nombre, Valor = n.Detalle, Nivel = n.Nivel, Ficha = "norma:Computadoras que contestan a la norma OBD-II" }); continue; }
+                int co = n.Detalle.IndexOf(" · ", StringComparison.Ordinal); var l = new List<string>(); foreach (var e in m.Errores) if (!l.Contains(e.Codigo) && l.Count < 8) l.Add(e.Codigo); string resto = co < 0 ? "" : n.Detalle.Substring(co + 3);
+                r.Add(new Renglon { Nombre = n.Nombre, Tipo = m.Tipo, Valor = co < 0 ? n.Detalle : n.Detalle.Substring(0, co), Nivel = n.Nivel, Ficha = m.Ficha, Nota = (string.Join(", ", l.ToArray()) + (l.Count > 0 ? ". " : "") + (Kilometros.OtroChasis(rv, m) ? "Tiene el chasis de otro auto." : resto.Length > 0 ? Mayus(resto) + "." : "")).Trim(), Sabe = m.Estado == "ok" });
+            }
+            // A quién más se le preguntó. Que no contesten no quiere decir nada malo: la mayoría de los autos no las tiene
+            var mudas = new List<string>(); foreach (var q in rv.Preguntadas) if (!q.Hablo && !LasDemas.EsDeSiempre(q.Tipo) && !q.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == q.Tipo && m.Contesto; }) && !mudas.Contains(q.Nombre.ToLowerInvariant())) mudas.Add(q.Nombre.ToLowerInvariant());
+            if (mudas.Count > 0) r.Add(new Renglon { Nombre = "Otras a las que se les preguntó", Tipo = "otras", Valor = mudas.Count == 1 ? "1 no contestó" : mudas.Count + " no contestaron", Nota = Mayus(Y(mudas)) + ". Muchos autos no las tienen: no es una falla.", Sabe = false });
             return r;
         }
 
@@ -200,24 +209,28 @@ namespace McKayCarScan
             return g;
         }
 
-        static GrupoInforme Uso(Revision rv)
+        internal static GrupoInforme Uso(Revision rv)
         {
             var g = new GrupoInforme { Id = "uso", Titulo = "Uso del motor" }; var no = new List<string>(); double km = rv.Km == null ? double.NaN : rv.Km.Referencia;
+            if (rv.CodigoMotor.Length > 0) Poner(g, "Código del motor", rv.CodigoMotor, "Comparalo con la cédula: en estos autos el número de motor empieza con esas letras, o con las tres primeras.", "dato");
+            if (rv.SerieMotor.Length > 0) Poner(g, "Número de serie del motor, según su computadora", rv.SerieMotor, "Comparalo con el número de motor de la cédula.", "dato");
             if (double.IsNaN(rv.HorasMotor)) no.Add("las horas de motor"); else Poner(g, "Horas de motor", N(rv.HorasMotor) + " horas", "", "dato");
             if (!double.IsNaN(rv.HorasMotor) && rv.HorasMotor >= 100 && km > 1000) Poner(g, "Velocidad promedio de toda su vida", N(km / rv.HorasMotor) + " km/h", "Es una cuenta: km dividido por horas de motor.", "dato");
             if (rv.ArranquesComo == "leido") Poner(g, "Arranques en toda su vida", N(rv.Arranques), double.IsNaN(rv.JuicioArranques.KmPor) ? "" : rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", Es) + " km por arranque.", "dato"); else no.Add("cuántas veces arrancó");
             if (rv.MotorProgramado != DateTime.MinValue) Poner(g, "Programa del motor cargado el", rv.MotorProgramado.ToString("dd/MM/yyyy", Es), "Es la última vez que lo programaron, según la computadora del motor.", "dato");
             if (rv.Corriente != DateTime.MinValue) Poner(g, "Con corriente, sin cortes, desde", rv.Corriente.ToString("dd/MM/yyyy", Es), "Antes de ese día se quedó sin batería o la desconectaron. A probar: sale de un reloj que el auto manda por la red.", "info");
+            if (DeMarca.SirveCorte(rv.KmSinCorte, km)) { Poner(g, "Km desde que le desconectaron la batería, a probar", N(rv.KmSinCorte) + (rv.KmSinCorte >= DeMarca.Tope ? " o más" : ""), rv.KmSinCorte >= DeMarca.Tope ? "Es el tope que cuenta." : rv.KmSinCorte < 500 ? "Fue hace poco: puede ser una batería nueva, o que la sacaron para borrar fallas. Preguntalo." : "", "info"); g.Filas[g.Filas.Count - 1].Ficha = "demarca:corte"; }
             Cerrar(g, no, no.Count == 2 ? "Este motor no informa " : "No informa "); return g;
         }
 
         static GrupoInforme Service(Revision rv)
         {
             var g = new GrupoInforme { Id = "service", Titulo = "Service" }; double km = rv.Km == null ? double.NaN : rv.Km.Referencia, v = rv.CuentaService;
-            if (double.IsNaN(v)) { g.Pie = "La app todavía no sabe leer cuándo toca el service en este auto.";
+            if (!double.IsNaN(rv.AceiteQueda)) { Poner(g, "Vida que le queda al aceite, según el auto", N(rv.AceiteQueda) + " %", rv.AceiteQueda < 1 ? "Pide cambiarlo, o nadie lo reinició en el último service." : "Cuenta desde que alguien lo reinició: no prueba que lo hayan cambiado.", "dato"); g.Filas[0].Ficha = "demarca:aceite"; }
+            if (double.IsNaN(v)) { if (g.Filas.Count == 0) g.Pie = "La app todavía no sabe leer cuándo toca el service en este auto.";
                 var s = rv.Red == null ? null : rv.Red.Datos.Find(delegate(DatoRed x) { return x.Senal.Dato == "service_due" && !x.Cambio; }); if (s != null) Poner(g, "Aviso de service, a probar", s.Texto, "Lo manda el auto por la red. Todavía no se comprobó en un auto con el service vencido.", s.Valor > 0 ? "atencion" : "info"); return g;
             }
-            Poner(g, "Próximo service, a probar", v < 0 ? "Vencido hace " + N(-v) + " km" : "Faltan " + N(v) + " km", (km > 0 && km + v > 0 ? "Sería a los " + N(km + v) + " km. " : "") + "Es una cuenta del tablero que baja igual que suben los km: falta confirmar que sea la del service.", "info"); g.Filas[0].Ficha = "service:fiat";
+            Poner(g, "Próximo service, a probar", v < 0 ? "Vencido hace " + N(-v) + " km" : "Faltan " + N(v) + " km", (km > 0 && km + v > 0 ? "Sería a los " + N(km + v) + " km. " : "") + "Es una cuenta del tablero que baja igual que suben los km: falta confirmar que sea la del service.", "info"); g.Filas[g.Filas.Count - 1].Ficha = "service:fiat";
             return g;
         }
 
@@ -239,6 +252,7 @@ namespace McKayCarScan
             // La mariposa, el avance, el aire y la presión del múltiple no dicen nada si no se sabe cuánto es lo de ese motor: quedan en «Ver lo técnico»
             foreach (int pid in new[] { 0x2F, 0x46 })
             { double v = Valor(rv, pid); if (double.IsNaN(v) || Pids.Imposible(pid, v) || (pid == 0x2F && v <= 0)) continue; r.Add(DeVivo(pid, v, Vivo.Nombre(pid), c)); }
+            if (rv.Llegada != null && rv.Llegada.Sirve) r.Add(new Renglon { Nombre = "Al enchufarlo, antes de arrancar", Tipo = "llegada", Valor = rv.Llegada.Agua.ToString("N0", Es) + " °C", Nivel = "dato", Nota = "El agua del motor. " + (double.IsNaN(rv.Llegada.Aire) ? "" : "El aire que entra, " + rv.Llegada.Aire.ToString("N0", Es) + " °C. ") + (double.IsNaN(rv.Llegada.Afuera) ? "" : "Afuera, " + rv.Llegada.Afuera.ToString("N0", Es) + " °C. ") + (rv.Llegada.NoEstabaFrio ? "No estaba frío." : ""), Ficha = "llegada:frio" });
             return r;
         }
         static Renglon DeVivo(int pid, double v, string nombre, ContextoVivo c, bool varias = false)

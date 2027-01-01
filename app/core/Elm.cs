@@ -42,6 +42,7 @@ namespace McKayCarScan
         public bool EsCan { get { return Protocolo >= 6 && Protocolo <= 9; } }
         public bool Es29Bits { get { return Protocolo == 7 || Protocolo == 9; } }
         public bool Extendida;         // BMW: el primer byte de cada mensaje dice para quién es (F1, nosotros)
+        public byte ParaMi = 0xF1;     // cuál es ese byte en lo que contestan. En Toyota es el número de la que contesta (758 40)
 
         public static string NombreProtocolo(int p)
         {
@@ -348,7 +349,7 @@ namespace McKayCarScan
                         resto = Sub(b, 4, b.Length - 4);
                     }
                     if (resto == null || resto.Length < 1) continue;
-                    if (Extendida) { if (resto[0] != 0xF1 || resto.Length < 2) continue; resto = Sub(resto, 1, resto.Length - 1); }
+                    if (Extendida) { if (resto[0] != ParaMi || resto.Length < 2) continue; resto = Sub(resto, 1, resto.Length - 1); }
                     tramas.Add(new KeyValuePair<string, byte[]>(ecu, resto));
                 }
                 else

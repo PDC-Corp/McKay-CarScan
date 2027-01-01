@@ -267,7 +267,7 @@ namespace McKayCarScan
                         {
                             Ultima.Bateria = p; if (!Ultima.Pruebas.Contains("batería al arrancar")) Ultima.Pruebas.Add("batería al arrancar");
                             Evaluador.Evaluar(Ultima);
-                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); GuardarLectura(Ultima); } catch { }
+                            try { UltimoInforme = Historial.Actualizar(Ultima, UltimoInforme); GuardarLectura(Ultima); } catch (Exception ex) { NoGuardo(ex); }
                         }
                         CopiarRegistro();
                         return p;

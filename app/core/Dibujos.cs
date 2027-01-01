@@ -504,7 +504,7 @@ namespace McKayCarScan
     public class GraficoMinuto : FrameworkElement
     {
         readonly SerieMinuto s; readonly double dura;
-        public GraficoMinuto(SerieMinuto s, double dura) { this.s = s; this.dura = Math.Max(1, dura); Height = 92; SnapsToDevicePixels = true; ToolTip = s.Nombre + ", durante un minuto"; }
+        public GraficoMinuto(SerieMinuto s, double dura) { this.s = s; this.dura = Math.Max(1, dura); Height = 92; SnapsToDevicePixels = true; ToolTip = s.Nombre + ", durante " + dura.ToString("0", CultureInfo.InvariantCulture) + " segundos"; }
         // La escala no se achica de más: si no, un motor parejo parecería que tiembla
         public static double[] Escala(SerieMinuto s)
         {

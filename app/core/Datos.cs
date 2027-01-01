@@ -115,8 +115,8 @@ namespace McKayCarScan
         }
 
         // Una falla de chasis o de carrocería leída en el idioma de la marca: el número puede querer decir otra cosa que en la norma. En Chevrolet, C0040 es el sensor de una rueda, y en la norma, el pedal
-        // de freno. Si la marca no lo dice, va sin explicación. familia es el idioma (gmlan, kwpcan, lineak, tp20). Los del motor (P) y los de la red (U) son los de siempre
-        public static bool PropioDelIdioma(string codigo, string familia) { return (familia == "gmlan" || familia == "kwpcan" || familia == "lineak" || familia == "tp20") && codigo.Length > 0 && codigo[0] != 'P' && codigo[0] != 'U'; }
+        // de freno. Si la marca no lo dice, va sin explicación. familia es el idioma (gmlan, kwpcan, lineak, tp20, vwviejo). Los del motor (P) y los de la red (U) son los de siempre
+        public static bool PropioDelIdioma(string codigo, string familia) { return (familia == "gmlan" || familia == "kwpcan" || familia == "lineak" || familia == "tp20" || familia == "vwviejo") && codigo.Length > 0 && codigo[0] != 'P' && codigo[0] != 'U'; }
         public static bool EsDeLaNorma(string codigo) { return tabla.ContainsKey(codigo); }
         public static IEnumerable<InfoCodigo> DeMarcas { get { return marcas.Values; } }
 
@@ -277,6 +277,8 @@ namespace McKayCarScan
                 else h.Add(new Hallazgo { Nivel = "dato", Titulo = string.Format(ci, "Batería: {0:N1} V", v), Detalle = nose + (v < Limites.BateriaMin ? "VARTA pide cargarla con menos de 12,4 V, pero medida en reposo. Con el contacto puesto siempre baja un poco: arrancá el motor y mirá si sube." : "Es más que los 12,4 V que pide VARTA. Si aguanta el arranque se ve en la prueba de batería.") });
             }
             if (rv.Bateria != null) h.Add(new Hallazgo { Nivel = rv.Bateria.Nivel, Titulo = rv.Bateria.Titulo, Detalle = rv.Bateria.Detalle, Certeza = rv.Bateria.Certeza, Porque = rv.Bateria.Porque, Ficha = "arranque:bateria" });
+            if (rv.Llegada != null) rv.Llegada.Sumar(h);
+            DeMarca.Sumar(rv, h);
             double temp = Valor(rv, 0x05);
             if (temp >= Limites.AguaCuidado)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Pará el motor y dejalo enfriar, y no abras la tapa del agua en caliente. Hasta cuánto aguanta depende de cada motor: fijate si se prendió la luz de temperatura del tablero. Que revisen el agua, el electroventilador y el termostato antes de seguir." });
@@ -318,6 +320,8 @@ namespace McKayCarScan
         {
             var todos = new List<ModuloLeido>(rv.Modulos);
             if (rv.Airbag != null) todos.Add(rv.Airbag);
+            if (rv.FallasNuevas.Count > 0)
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = rv.FallasNuevas.Count == 1 ? "El motor anotó una falla mientras la app leía" : "El motor anotó " + rv.FallasNuevas.Count + " fallas mientras la app leía", Detalle = string.Join(", ", rv.FallasNuevas.ToArray()) + ". Antes de preguntarles a las demás computadoras no estaba" + (rv.FallasNuevas.Count == 1 ? "" : "n") + ". Puede ser por haberles preguntado, y no una falla del auto: leelo de nuevo en otro momento, para ver si sigue.", Certeza = "probable", Porque = "Las fallas del motor se leyeron antes y después, dos veces.", Ficha = "norma:Fallas guardadas (modo 03)" });
             int bien = 0; var nombres = new List<string>();
             // La carrocería de un Palio decía «tensión de la batería, está pasando ahora» con 12,5 y 14,3 V medidos: vale lo medido
             foreach (var m in todos) foreach (var e in m.Errores) if (e.Codigo == "B1005" && e.Info != null && e.Info.Familia == "fiat50") e.Paso = rv.TensionBateria >= 12 && rv.TensionBateria <= Limites.CargaMax;
@@ -330,7 +334,7 @@ namespace McKayCarScan
             foreach (var m in todos)
             {
                 if (m.Estado == "ok" && m.Errores.Count == 0) { bien++; nombres.Add(m.EnTexto); }
-                if (m.Errores.Count == 0) continue;
+                if (m.Errores.Count == 0 || LasDemas.EsVieja(m)) continue;
                 bool ahora = false, red = true;
                 var l = new List<string>();
                 foreach (var e in m.Errores)
@@ -342,10 +346,17 @@ namespace McKayCarScan
                 // Un airbag que no contesta no se puede dar por bueno, y se comprueba fácil mirando una luz
                 var ab = m.Errores.Find(delegate(ErrorModulo e) { return e.Codigo == "U1726" && e.Info != null && e.Info.Familia == "fiat50"; });
                 if (ab != null) h.Add(new Hallazgo { Nivel = "atencion", Titulo = "Mirá la luz del airbag", Detalle = "La carrocería dice que no puede hablar con la computadora del airbag (U1726, " + ab.Cuando.ToLowerInvariant() + "). " + ab.Info.Frase, Certeza = "dudoso", Porque = "Lo dijo la carrocería, y falta confirmarlo mirando la luz.", Ficha = "marca:fiat50:U1726" });
-                bool seguridad = m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag";
+                bool seguridad = LasDemas.DeSeguridad(m.Tipo);
                 h.Add(new Hallazgo { Nivel = (seguridad || m.Tipo == "caja") && ahora ? "problema" : "atencion", Titulo = m.Nombre + ": " + Cant(m.Errores.Count, "falla", "fallas"),
                     Detalle = string.Join(". ", l.ToArray()) + (m.Errores.Count > l.Count ? ". Y " + (m.Errores.Count - l.Count) + " más" : "") + "." + (red ? " Son avisos de comunicación entre computadoras: muchas veces quedan de una batería baja o desconectada." : ahora ? "" : m.Tipo == "frenos" ? " No está pasando ahora, pero con el auto parado algunas fallas del ABS no se ven: andá unas cuadras y fijate si se prende la luz de ABS." : " No está pasando ahora: puede ser algo viejo que nunca se borró."),
                     Certeza = m.Certeza == "dudoso" ? "dudoso" : "probable", Porque = "Lo dio esa computadora y se leyó dos veces igual.", Ficha = m.Ficha });
+            }
+            // Las fallas viejas de la radio, la cámara o las puertas, todas en un renglón
+            var chicas = todos.FindAll(LasDemas.EsVieja);
+            if (chicas.Count > 0)
+            {
+                int n = 0; var cuales = new List<string>(); foreach (var m in chicas) { n += m.Errores.Count; var c = new List<string>(); foreach (var e in m.Errores) if (c.Count < 4 && !c.Contains(e.Codigo)) c.Add(e.Codigo); cuales.Add(m.Nombre + ": " + string.Join(", ", c.ToArray()) + (m.Errores.Count > c.Count ? " y más" : "")); }
+                h.Add(new Hallazgo { Nivel = "atencion", Titulo = (n == 1 ? "1 falla vieja" : n + " fallas viejas") + " en " + (chicas.Count == 1 ? chicas[0].EnTexto : "otras " + chicas.Count + " computadoras"), Detalle = string.Join(". ", cuales.ToArray()) + "." + (n == 1 ? " No está pasando ahora." : " No están pasando ahora.") + (chicas.Exists(delegate(ModuloLeido m) { return m.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal); }) ? "" : (n == 1 ? " No es" : " No son") + " del motor, de la caja, de los frenos ni de la dirección."), Certeza = "probable", Porque = "Las dieron esas computadoras, y se leyeron dos veces igual.", Ficha = "norma:Fallas de cada computadora (ISO 14229)" });
             }
             if (bien > 0)
                 h.Add(new Hallazgo { Nivel = "ok", Titulo = bien == 1 ? "Otra computadora sin fallas" : bien + " computadoras más, sin fallas", Detalle = "Contestaron que no tienen ninguna: " + string.Join(", ", nombres.ToArray()) + ".", Certeza = "probable", Porque = "Contestaron que no tienen fallas, dos veces.", Ficha = "norma:Fallas de cada computadora (ISO 14229)" });

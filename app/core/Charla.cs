@@ -169,7 +169,7 @@ namespace McKayCarScan
             var st = ch.Estado; string no = SinAuto(); bool mio = false;
             Func<string, string> nada = delegate(string s) { escribir("X | no se corrió | " + s); return "no se corrió: " + s; };
             if (no.Length > 0) return nada(no);
-            ch.Espera = true; st.Vuelta++; var reloj = System.Diagnostics.Stopwatch.StartNew();
+            ch.Espera = true; SoltarVigia(); st.Vuelta++; var reloj = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 while (!mio)

@@ -1,3 +1,37 @@
+0.40.0
+- Les pregunta a todas las computadoras del auto, con la misma regla en todas las marcas: motor, caja, frenos, dirección, tablero, carrocería y airbag, y ahora también freno de mano, 4x4, climatizador, neumáticos, suspensión, cámara, radar, luces, radio y otras. Si el auto no tiene alguna, no contesta: no es una falla.
+- Si una no contesta, prueba sola las otras formas que se conocen de esa marca. Con el motor apagado les hace además una pregunta a todas juntas, por si quedó alguna.
+- Se suman trece marcas: Alfa Romeo, Chrysler, Daewoo, Daihatsu, Isuzu, Land Rover, Lexus, Mazda, Opel, Rover, Smart, SsangYong y Volvo. Si el auto no da su chasis, también se pueden elegir a mano, con 113 modelos.
+- Los km se buscan en 79 lugares: 26 más que antes. Las cuentas se controlaron con más de 9.000 respuestas de autos reales.
+- Ford y Mazda: si se oye algo por los contactos 3 y 11, también les pregunta por ahí.
+- Toyota, a probar: cómo dan sus fallas los de 2006 a 2013.
+- Volkswagen, a probar: el código del motor, para compararlo con la cédula.
+- Compara las fallas del motor antes y después de leer. Si aparece una nueva, avisa.
+- Todo queda anotado en el informe y en la Memoria: a cuál se le preguntó, cuál contestó y cuál no.
+- Corregido: una falla de la caja, la carrocería o la radio que la app no conoce salía como «Airbag: 1 falla». Ahora dice en qué computadora está.
+- Corregido: si se desenchufaba el cable mientras leía, alguna vez la app se cerraba sola.
+
+0.39.0
+- El arranque se graba solo: si después de revisar el auto lo arrancás con el adaptador enchufado, la app se da cuenta y graba los primeros dos minutos. De paso mide la batería y lo que se ve con el motor prendido. Si no lo arrancás, no pide nada. Está a probar: todavía no se vio en un auto de verdad.
+- Avisa si el motor no estaba frío al enchufarlo. Compara la temperatura del agua con la del aire. Nunca dice que estaba frío: si no está claro, muestra los números y nada más.
+- Si la temperatura de afuera marca -40 °C, lo dice: puede ser el sensor.
+- Ford: cuánto le queda al aceite, según el auto. En doce modelos, desde los años en que contestó un auto real.
+- Toyota, a probar: los km desde que le desconectaron la batería. Si son más que los del tablero, avisa. En siete modelos.
+- Ajustes: un dibujo del enchufe del auto, con los 16 contactos y los nombres de la norma.
+
+0.38.0
+- Volkswagen, Audi y Seat viejos (Gol, Fox, Suran, Bora, Polo): la app aprendió a hablarles por la línea vieja, sin otro cable. Lee las fallas, los km del tablero y, si el tablero lo dice, el chasis. Solo si tocás el botón, con el motor apagado; al airbag no se le habla. Es nuevo y está a probar: todavía no leyó un auto así.
+- Si el auto no contesta de ninguna forma, ahora ofrece «Probar como Volkswagen viejo».
+- Km de toda la vida: algunos autos de 2021 en adelante los cuentan en el motor. Si el tuyo lo ofrece, la app los lee y avisa si son más que los del tablero.
+- Corregido el año de los autos de 1997 y 1998: decía 2027 y 2028. Con el año mal, tampoco salían bien el modelo, los llamados y la mala fama.
+- Si algo no se pudo guardar en la compu, ahora lo dice.
+
+0.37.0
+- Antes de ir a ver un auto: en «Autos», tocá el modelo y dice si se van a poder comparar los km. Sale de a qué autos de ese modelo se les preguntó y qué contestaron, con los años. Casi todos son de otros países: por eso dice «es probable», nunca «sí» a secas. Donde no hay ninguno, dice que no se sabe.
+- Los km del tablero y la patente se piden mientras lee el auto. Si al terminar faltan los km, los pide arriba del informe. Antes había que bajar hasta el final.
+- Un número a medio escribir cuando termina la lectura ya no entra solo en el informe.
+- Inicio avisa si hay autos sin copia de seguridad, con el botón para hacerla. «Ahora no» lo calla hasta que leas otro.
+
 0.36.2
 - «Consultar este auto» anda también en Citroën, DS, Jeep y Ram: tienen una página que sirve para cualquier llamado. Antes la app mandaba a la de los airbags.
 - Llamados de la marca: nueve más. Fiat Cronos 2022 y 2023 y Toro 2023 (cinturones de atrás), Peugeot Partner y Citroën C3 Aircross 1.0 turbo de 2024 (cables que se gastan), Jeep Renegade, Compass y Commander 2023 (bomba de combustible), Ram 1500 (tablero y airbag), Toyota Corolla Cross (semiejes) y Ford Maverick híbrida 2025 (se puede mover estando en P). Ya son 91. El del airbag del Renegade ahora se compara por el chasis.

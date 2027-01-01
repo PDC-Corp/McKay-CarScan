@@ -105,7 +105,7 @@ Connect-Virtual 'fiesta'; Show-Claude; $script:ClN = 0; $pedidos = '? 010C 0105'
 $claude = New-Object System.Windows.Threading.DispatcherTimer; $claude.Interval = [TimeSpan]::FromMilliseconds(1300)
 $claude.Add_Tick({ if ($Ses.Claude.Abierta) { $script:ClN++; try { [IO.File]::WriteAllText((Join-Path $CarpetaPuente "pedidos\azar$($script:ClN).txt"), $pedidos[$script:ClN % $pedidos.Count]) } catch { } } }); $claude.Start()
 $total += Invoke-Azar 170 $Largo; $claude.Stop(); Write-Va 'con Claude'; Stop-Todo; $ses0 = $Ses.Claude.Estado.Respuestas
-Connect-Virtual 'fiesta'; Test-Que ($script:Revision -and $script:Revision.Auto.Titulo -like 'Ford Fiesta*') "Después de $($script:ClN) pedidos de Claude en el medio, la app lee igual"; Hide-Claude
+Connect-Virtual 'fiesta'; <# los toques pueden haberle elegido otro modelo a este chasis: lo que importa es que se lo lea #> Test-Que ($script:Revision -and $script:Revision.Vin -like '3FADP4BJ*' -and $script:Revision.Auto.Reconocido) "Después de $($script:ClN) pedidos de Claude en el medio, la app lee igual ($(if ($script:Revision) { "$($script:Revision.Auto.Titulo), $($script:Revision.Auto.Como)" } else { "sin revisión: $($ui.txtConError.Text) $($ui.txtRevPaso.Text)" }))"; Hide-Claude
 # Un lectura guardada, que contesta distinto que un auto
 Start-Todo $false @('registro', $reg); Wait-Tarea 60; $total += Invoke-Azar 120 $Largo; Stop-Todo
 foreach ($r in $script:Rotas.Values) { Write-Host "  ROTA $r" }

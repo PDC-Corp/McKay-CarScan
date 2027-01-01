@@ -48,6 +48,13 @@ namespace McKayCarScan
         SerialPort sp;
         bool roto;   // falló al leer o al escribir: seguramente lo desenchufaron
 
+        // El hilo de .NET que vigila el puerto cerraba la app entera si el puerto dejaba de existir. Microsoft lo arregló en .NET 4.7.1, pero lo deja apagado en los programas que no dicen ser
+        // nuevos, y PowerShell es uno: hay que pedírselo antes de abrir el primer puerto («SerialPort background thread exceptions», en los cambios de la 4.7.1)
+        static CanalSerie()
+        {
+            try { var t = typeof(object).Assembly.GetType("System.AppContext"); if (t != null) t.GetMethod("SetSwitch").Invoke(null, new object[] { "Switch.System.IO.Ports.DoNotCatchSerialStreamThreadExceptions", false }); } catch { }
+        }
+
         public CanalSerie(string puerto, int baudios)
         {
             this.puerto = puerto;
@@ -235,7 +242,7 @@ namespace McKayCarScan
         public void Escribir(string texto)
         {
             string cmd = texto.Replace("\r", "").Replace("\n", "").Trim();
-            Thread.Sleep(auto.DemoraMs);
+            Thread.Sleep(auto.DemoraMs); if (auto.Desenchufado) throw new AdaptadorMudo();
             if (oyendo) { oyendo = false; pendiente = "\rSTOPPED\r\r>"; return; }
             if (cmd.Length == 0 && texto == " ") { pendiente = ""; return; }
             pendiente = auto.Responder(cmd);

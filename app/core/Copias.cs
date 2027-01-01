@@ -52,8 +52,8 @@ namespace McKayCarScan
             if (!propias && linea == "can")
                 foreach (var d in ModulosDb.De(familia))
                 {
-                    if (d.Tipo == "motor" || d.Pide.IndexOf(':') > 0 && familia != "bmw" && familia != "mini") continue;
-                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
+                    if (d.Tipo == "motor" || GuionPuente.Es50(d.Pide)) continue;
+                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = d.Otra || Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
                     if (d.Tipo != "airbag") foreach (var k in ModulosDb.KmDe(familia)) if (k.Pide == d.Pide && k.Contesta == d.Contesta && k.Pedido.StartsWith("22", StringComparison.Ordinal) && !x.Pedidos.Contains(k.Pedido)) x.Pedidos.Add(k.Pedido);
                     r.Add(x);
                 }
@@ -624,11 +624,11 @@ namespace McKayCarScan
             return double.NaN;
         }
 
-        public static string NombreDe(string contesta)
+        public static string NombreDe(string contesta, string familia = "")
         {
             if (contesta == "7E8" || contesta == "10" || contesta == "688" || contesta == "18DAF110") return "Motor"; if (contesta == "7E9" || contesta == "18" || contesta == "689") return "Caja";
             foreach (var d in ModulosDb.Linea50) if (d.Contesta == contesta) return ModulosDb.Nombre(d.Tipo);
-            foreach (var d in ModulosDb.Todas) if (d.Contesta == contesta) return ModulosDb.Nombre(d.Tipo); return contesta;
+            var m = ModulosDb.Mejor(delegate(DireccionModulo d) { return d.Contesta == contesta; }, familia); return m == null ? contesta : ModulosDb.Nombre(m.Tipo);
         }
 
         // ---- La planilla con cada dato: qué se preguntó, qué contestó y de dónde sale -----------------------------------------------

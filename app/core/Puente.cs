@@ -52,7 +52,7 @@ namespace McKayCarScan
             if (s == "01" || s == "06" || s == "09") return p.Length == 4;
             return s == "02" && p.Length == 6;
         }
-        public static bool SePuede(string p) { return DeLaNorma(p) || LectorModulos.SoloLee(p); }
+        public static bool SePuede(string p) { return DeLaNorma(p) || (LectorModulos.SoloLee(p) && p != "1901FF"); }      // esa se les hace a todas juntas: la manda solo la app, con el motor apagado (LasDemas.cs)
 
         static readonly Regex Corta = new Regex("^7[0-9A-F]{2}$"), Contesta11 = new Regex("^[67][0-9A-F]{2}$");
         static readonly Regex Fiat50 = new Regex("^7B0:([0-9A-F]{2})$"), Contesta50 = new Regex("^7[CD][0-9A-F]:F1$");
@@ -62,9 +62,10 @@ namespace McKayCarScan
         static readonly Regex Larga = new Regex("^(18DA|14DA)([0-9A-F]{2})F1$"), Bmw = new Regex("^6F1:([0-9A-F]{2})$"), Vieja = new Regex("^81([0-9A-F]{2})F1$");
 
         // Con qué número contesta, si no lo dicen. "": hay que decirlo
-        public static string ConQueContesta(string pide)
+        // familia: la misma dirección contesta distinto en cada marca. Sin saberla, la de las computadoras de siempre
+        public static string ConQueContesta(string pide, string familia = "")
         {
-            foreach (var d in ModulosDb.Todas) if (d.Pide == pide) return d.Contesta;
+            var mejor = ModulosDb.Mejor(delegate(DireccionModulo d) { return d.Pide == pide; }, familia); if (mejor != null) return mejor.Contesta;
             foreach (var d in De50) if (d[0] == pide) return d[1];
             Match m = Larga.Match(pide); if (m.Success) return m.Groups[1].Value + "F1" + m.Groups[2].Value;
             m = Bmw.Match(pide); if (m.Success) return "6" + m.Groups[1].Value + ":F1";
@@ -107,8 +108,9 @@ namespace McKayCarScan
         }
 
         int largo = 300;                           // hasta cuántas letras en cada «decir»
+        string familia = "";                       // la del auto, para saber con qué contesta cada una
         public static GuionPuente Leer(string texto) { return Leer(texto, 300); }
-        public static GuionPuente Leer(string texto, int largoDecir)
+        public static GuionPuente Leer(string texto, int largoDecir, string familia = "")
         {
             var g = new GuionPuente { largo = largoDecir }; bool deUna = false;      // si se le está hablando a una computadora sola
             var ls = (texto ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
@@ -163,7 +165,7 @@ namespace McKayCarScan
                     if (q == "motor" || q == "todas" || q == "todos") { o.Tipo = "motor"; deUna = false; return ""; }
                     o.Tipo = "a"; o.Pide = p[1].ToUpperInvariant(); int hay = p.Length; for (int k = 2; k < hay; k++) if (p[k][0] == '#') hay = k;
                     if (hay > 2 && SinTildes(p[hay - 1]) == "sola") { o.Sola = true; hay--; }
-                    o.Contesta = hay > 2 ? p[2].ToUpperInvariant() : ConQueContesta(o.Pide);
+                    o.Contesta = hay > 2 ? p[2].ToUpperInvariant() : ConQueContesta(o.Pide, familia);
                     if (o.Contesta.Length == 0) return "falta con qué número contesta";
                     if (o.Sola && !Vieja.IsMatch(o.Pide) && !LectorModulos.EsKwp(o.Pide) && !LectorModulos.SeAbre(o.Pide)) return "«sola» es para la línea vieja (a 8110F1 sola), para el motor, la caja, los frenos y la dirección de Peugeot y Citroën (a 6B5 sola), y para el tablero y la carrocería de los Fiat (a 7B0:85 sola)";
                     deUna = true; return PorQueNo(o.Pide, o.Contesta);
@@ -484,7 +486,7 @@ namespace McKayCarScan
         bool Adentro()
         {
             if (adentro) return true;
-            if (ford2 && !lector.PasarASegundaLinea()) return false;
+            if (ford2 && (obd.VelocidadDeLaSegunda().Length == 0 || !lector.PasarASegundaLinea(obd.VelocidadDeLaSegunda()))) return false;
             if (GuionPuente.Es50(pide) && !lector.PasarALinea50()) { lector.Salir(); return false; }
             bool abrir = sola && GuionPuente.Es50(pide);      // está en la red de 50, aunque el motor vaya por la línea vieja
             if (sola && !abrir && !elm.EsCan) Ver("Saludando solo a esa computadora: hay que esperar callado unos segundos...", iba);
@@ -1134,7 +1136,7 @@ namespace McKayCarScan
         public string PuenteDejado = "";
         public string PuenteDejar(string comienzo, string texto)
         {
-            var g = GuionPuente.Leer(texto); if (g.Mal.Count > 0) return string.Join("\n", g.Mal.ToArray());
+            var g = GuionPuente.Leer(texto, 300, FamiliaDelAuto); if (g.Mal.Count > 0) return string.Join("\n", g.Mal.ToArray());
             if (buzon == null || !Puente.Prendido) return "Primero tocá «Empezar».";
             PuenteDejado = buzon.Dejar(comienzo, texto); return PuenteDejado.Length > 0 ? "" : "No se pudo escribir en la carpeta.";
         }
@@ -1194,7 +1196,7 @@ namespace McKayCarScan
                             Action anotar = delegate { foreach (var m in st.Escrito(true)) sb.Append("P | la persona escribió | " + m.Hora.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + m.Texto.Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ') + "\r\n"); };
                             anotar();
                             Registrador.Nota("PUENTE: " + n); st.Anotar("# " + n); string corte;
-                            var g = GuionPuente.Leer(texto);
+                            var g = GuionPuente.Leer(texto, 300, c.Familia);
                             if (g.Mal.Count > 0) { corte = "no se corrió"; foreach (var m in g.Mal) { sb.Append("X | no se corrió | " + m + "\r\n"); st.Anotar("X | " + m); } }
                             else corte = c.Correr(g);
                             anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");

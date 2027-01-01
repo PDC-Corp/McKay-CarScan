@@ -28,15 +28,22 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv) Y EN QUÉ DIRECCIÓN CONTESTAN
-(app\datos\computadoras.tsv)
+KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv), EN QUÉ MODELOS LOS DIERON
+(app\datos\km-modelos.tsv), EN QUÉ DIRECCIÓN CONTESTAN (app\datos\computadoras.tsv)
+Y LOS DATOS SUELTOS DE FORD Y TOYOTA (app\datos\de-marca.tsv)
 OBDb: https://github.com/OBDb   (colaboradores de OBDb)
 Licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/deed.es
-Se juntaron los datos de 160 modelos, se eligieron los que contestó un auto real y se
-pasaron a una tabla propia. Esas dos tablas llevan esta licencia, no la de la app.
+Se juntaron los datos de 779 modelos, se eligieron los que contestó un auto real y se
+pasaron a una tabla propia. Esas cuatro tablas llevan esta licencia, no la de la app.
 Las direcciones se compararon además con opendbc: https://github.com/commaai/opendbc
-(MIT, Copyright (c) 2020, Comma.ai, Inc.)
+(MIT, Copyright (c) 2020, Comma.ai, Inc.), y las que no contestó ningún auto grabado
+salen de Caruspex (MIT, más abajo): la app las marca «a probar».
+La pregunta a todas juntas se hace como en Pleiades:
+https://github.com/briancorbin/pleiades (MIT). Cómo dan sus fallas los Toyota de 2006 a
+2013 lo vio el autor de OBDScanner: https://github.com/parhipov/OBDScanner
+(MIT, Copyright (c) 2026 Pavel Arkhipov). Dónde está el código del motor en un
+Volkswagen: https://github.com/bri3d/VW_Flash. De los tres se tomó solo el dato.
 En Renault, qué pedido da los km y los contadores sale además de la base de ecudocs:
 https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Los km de
 un Mercedes B 180 CDI, para confirmarlo: https://github.com/vicoMaz/w246-b180cdi-obd
@@ -51,8 +58,15 @@ Los errores de la carrocería de los Fiat Palio y parecidos
 También los números de pieza de las computadoras de Peugeot y Citroën, de qué autos son y
 dónde guardan los arranques (app\datos\psa-piezas.tsv).
 
+DE QUÉ MARCA ES UN CHASIS (app\datos\fabricantes.tsv)
+Caruspex, que los toma de Wikibooks (colaboradores de Wikibooks, CC BY-SA 4.0):
+https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)
+Quedaron afuera los códigos que valen para dos marcas que no son la misma familia. Esa tabla
+lleva esta licencia, no la de la app.
+
 LOS IDIOMAS DE CADA MARCA (app\datos\idiomas.tsv y app\core\Idiomas.cs)
-Volkswagen (TP 2.0) y las fallas de Chevrolet: Caruspex,
+Volkswagen (TP 2.0 y los viejos por el contacto 7, app\core\VwViejos.cs), los km de toda la
+vida (app\core\KmDeVida.cs) y las fallas de Chevrolet: Caruspex,
 https://github.com/SenseiIssei/Caruspex (MIT, Copyright (c) 2026 SenseiIssei).
 Chevrolet: gocan, https://github.com/roffe/gocan (MIT, Copyright (c) 2026 Joakim Karlsson).
 Renault y Nissan: DDT4All, https://github.com/cedricp/ddt4all (GPL-3.0), y opendbc (MIT).

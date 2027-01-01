@@ -103,7 +103,7 @@ namespace McKayCarScan
         public static List<string> SinImagenPropia()
         {
             var r = new List<string>();
-            foreach (var ma in Modelos.Marcas()) foreach (var mo in Modelos.ModelosDe(ma))
+            foreach (var ma in Modelos.Marcas()) if (!Modelos.SoloNombre(ma)) foreach (var mo in Modelos.ModelosDe(ma))
             {
                 bool hay = false;
                 foreach (var a in Imagenes.Todas) if (a.EsMarca == ma && a.EsModelo == mo) { hay = true; break; }

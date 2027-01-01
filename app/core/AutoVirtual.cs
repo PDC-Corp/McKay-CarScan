@@ -19,6 +19,7 @@ namespace McKayCarScan
         public List<string> Permanentes = new List<string>();
         public string Vin = "";
         public string Calibracion = "";
+        public string Serie = "";                           // el número de serie del motor: casi ningún auto lo da
         public int Pedazo = 1;                              // con qué número empieza el segundo pedazo de lo largo
         public int Arranques;                               // 0: no informa cuántas veces arrancó
         public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
@@ -39,6 +40,8 @@ namespace McKayCarScan
         public Dictionary<string, byte[]> Datos = new Dictionary<string, byte[]>();     // "22DD01" -> lo que guarda
         public List<string> Errores = new List<string>();     // "C0035-31-09": código, clase de falla y estado
         public bool Segunda;          // está en la segunda línea de los Ford (contactos 3 y 11)
+        public bool ATodas;           // contesta también a lo que se les pregunta a todas juntas
+        public int Veces;             // cuántas veces se le preguntó algo
         public bool DesdeCero;        // numera los pedazos de lo largo desde el 0, como los Fiat en la red de 50
         public bool Gm;               // habla el idioma de Chevrolet: 1A B0, 1A 90 y A9 81. Sus fallas van como «C0035-5A-10»: código, clase y estado de GM
         public bool Ocupada;          // con el motor en marcha dice que ahora no puede (22)
@@ -92,6 +95,7 @@ namespace McKayCarScan
         double arranque = double.NaN;         // en qué segundo le van a dar arranque
         bool seApago;
         public int DemoraMs = 8;
+        public bool Desenchufado;            // para las pruebas: se sacó el adaptador
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
         public bool Calienta;                // la temperatura sube hasta recalentar (mientras anda)
@@ -118,6 +122,8 @@ namespace McKayCarScan
         public bool Oyendo { get; private set; }
         bool porStn;                            // está mostrando la red con el comando propio del chip
         bool segunda;                           // está hablando por la segunda línea de los Ford
+        public int SegundaVa = 125; int segundaA;   // a qué velocidad va esa línea en este auto · a cuál se le está hablando
+        public int Molestias;                   // cuántas veces se habló por ahí a otra velocidad: en un auto de verdad puede dejar anotada una falla. Tiene que ser siempre cero
         string linea = "";                      // la que se eligió para escuchar
         readonly List<int[]> filtros = new List<int[]>();
         int filtroElm, mascaraElm;
@@ -159,13 +165,15 @@ namespace McKayCarScan
             {
                 if (!Stn) return "?\r\r>";
                 if (c == "STI") return "STN1170 v4.3.2\r\r>";
-                if (c == "STP53") { segunda = true; return ok; }
-                Cortar(); en50 = false;
+                if (c == "STP53") { segunda = true; segundaA = 125; return ok; }
+                if (!segunda || !c.StartsWith("STPBR", StringComparison.Ordinal)) { Cortar(); en50 = false; }
+                if (c == "STP31" || c == "STP32" || c == "STP33" || c == "STP51") segunda = false;
                 if (c == "STP33") { linea = "500"; tp33 = true; return ok; }
                 if (c.StartsWith("STP3", StringComparison.Ordinal)) tp33 = false;
                 if (c == "STP31" || c == "STP32" || c == "STP51") { linea = (c == "STP51" ? "ms125" : "500") + (c == "STP32" ? "x" : ""); return ok; }
+                if (c.StartsWith("STPBR", StringComparison.Ordinal) && (segunda || linea.StartsWith("ms", StringComparison.Ordinal))) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; if (segunda) segundaA = bps; else linea = "ms" + bps; return ok; }
                 if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int bps = int.Parse(c.Substring(5), CultureInfo.InvariantCulture) / 1000; linea = bps + (linea.EndsWith("x", StringComparison.Ordinal) ? "x" : ""); en50 = tp33 && bps == 50; return ok; }
-                if (c == "STCMM0") return ok;
+                if (c == "STCMM0" || c == "STP21" || c == "STP22") return ok; foreach (var x in new[] { "STPCB", "STIAT", "STPTRQ", "STIP" }) if (c.StartsWith(x, StringComparison.Ordinal)) return ok;      // para los Volkswagen viejos (VwViejos.cs)
                 if (c == "STFAC") { filtros.Clear(); return ok; }
                 if ((StnFalla == "filtros" && c.StartsWith("STFPA", StringComparison.Ordinal)) || (StnFalla == "stm" && c == "STM")) return "?\r\r>";
                 if (c.StartsWith("STFPA", StringComparison.Ordinal)) { var p = c.Substring(5).Split(','); filtros.Add(new[] { int.Parse(p[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture), int.Parse(p[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture) }); return ok; }
@@ -528,7 +536,7 @@ namespace McKayCarScan
                     a.Modulo("715", "77F", m.Vin).Error("B1000-1B-09");
                     break;
                 case "sinrespuesta":
-                    a.Nombre = "Contacto apagado";
+                    a.Nombre = "Contacto apagado"; a.Stn = true; a.Voltaje = "12.4V";
                     break;
                 default:
                     a.Id = "sano";
@@ -585,7 +593,7 @@ namespace McKayCarScan
                 if (c == "ATD") { cabecera = ""; filtro = ""; flujoPropio = false; prioridad = "18"; }
                 if (Clon && (c.StartsWith("ATCRA") || c.StartsWith("ATFC"))) return "?\r\r>";
                 if (c.StartsWith("ATCP")) prioridad = c.Substring(4);
-                if (c.StartsWith("ATSH")) { cabecera = c.Substring(4); if (cabecera == "7DF" || cabecera == "DB33F1" || cabecera == "C233F1") cabecera = ""; else if (cabecera.Length == 6 && EsCan) cabecera = prioridad + cabecera; }
+                if (c.StartsWith("ATSH")) { cabecera = c.Substring(4); if (cabecera == "7DF" || cabecera == "DB33F1" || cabecera == "C233F1") cabecera = ""; else if (cabecera.Length == 6 && EsCan) cabecera = prioridad + cabecera; if (cabecera.Length > 0) vecesVelocidad = 0; /* mientras se les pregunta a las demás, está parado */ }
                 if (c.StartsWith("ATCEA")) extendida = c.Substring(5);
                 if (c.StartsWith("ATFCSD")) flujoDatos = c.Substring(6);
                 if (c == "ATAR" || c == "ATD" || c == "ATZ" || c == "ATCRA") filtroElm = mascaraElm = 0;
@@ -604,10 +612,21 @@ namespace McKayCarScan
             else if (SinContacto) return "NO DATA\r\r>";
             if (en50) return ContestarModulo(pedido);
             if (SoloProtocoloFijo && protocoloElegido != Protocolo) return (protocoloElegido == 0 ? "SEARCHING...\r" : "BUS INIT: ...") + "UNABLE TO CONNECT\r\r>";
+            // La misma línea, con números del otro largo: las que los usan contestan, y las demás no dicen nada
+            if (EsCan && cabecera.Length > 0 && (protocoloElegido == 6 || protocoloElegido == 7) && (Protocolo == 6 || Protocolo == 7) && protocoloElegido != Protocolo) return ContestarModulo(pedido);
             if (protocoloElegido != 0 && protocoloElegido != Protocolo) return "UNABLE TO CONNECT\r\r>";
             var sb = new StringBuilder();
             if (pedido.Length > 1 && pedido[0] == 9 && pedido[1] == 2) vecesVelocidad = 0;      // empieza una revisión: está parado
             if (crudo) return FallasGm(c);
+            if (EsCan && cabecera.Length == 0 && (c == "1901FF" || c == "22F186"))
+            {
+                foreach (var m in Modulos)
+                {
+                    string id = m.Contesta.Split(':')[0]; int n; if (!m.ATodas || m.Segunda || m.Contesta.IndexOf(':') > 0 || (id.Length == 3) != (Protocolo == 6 || Protocolo == 8) || !int.TryParse(id, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out n) || (n & mascaraElm) != (filtroElm & mascaraElm)) continue;
+                    sb.Append(id + (c == "1901FF" ? " 06 59 01 FF 01 00 " + m.Errores.Count.ToString("X2") : " 04 62 F1 86 01") + "\r");
+                }
+                return sb.Length == 0 ? "NO DATA\r\r>" : sb.ToString() + "\r>";
+            }
             if (EsCan ? cabecera.Length > 0 || pedido[0] > 0x0A : cabecera.Length > 0) return ContestarModulo(pedido);
             if (!segunda) foreach (var e in Ecus)
             {
@@ -649,8 +668,8 @@ namespace McKayCarScan
 
         string ContestarModulo(byte[] p)
         {
-            string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : "");
-            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; });
+            string pide = cabecera + (extendida.Length > 0 ? ":" + extendida : ""); if (segunda && segundaA != SegundaVa) { Molestias++; return "CAN ERROR\r\r>"; }
+            var m = Modulos.Find(delegate(ModuloVirtual x) { return x.Pide == pide && x.Segunda == segunda; }); if (m != null) m.Veces++;
             // Con el filtro abierto también entra lo que el auto manda solo
             string solos = ""; if (EsCan && filtro.Length == 0 && mascaraElm != 0) foreach (var x in Red) if (x.Red == (en50 ? "50" : "500") && x.Cada <= 200) { int n = int.Parse(x.Id, NumberStyles.HexNumber, CultureInfo.InvariantCulture); if ((n & mascaraElm) == (filtroElm & mascaraElm)) solos += x.Id + " " + Hx(x.Datos("", 0)) + "\r"; }
             if (solos.Length > 0 && m == null) return solos + "\r>";
@@ -678,7 +697,7 @@ namespace McKayCarScan
             else if (m.Gm && (p[0] == 0x19 || p[0] == 0x22)) r = B(0x7F, p[0], 0x11);
             else if (m.Gm && c == "1A90" && m.Vin.Length > 0) r = Unir(B(0x5A, 0x90), Encoding.ASCII.GetBytes(m.Vin));
             else if (m.Gm && c == "A98112") { if (!m.Ocupada) return "NO DATA\r\r>"; r = B(0x7F, 0xA9, 0x22); }
-            else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18) no repiten lo que se les pidió: 58, cuántos, y de a tres
+            else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 || p[0] == 0x13 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18 y 13) no repiten lo que se les pidió: 58, cuántos, y de a tres
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad
             else if (p[0] == 0x19 && !m.SinErrores)
             {
@@ -759,7 +778,7 @@ namespace McKayCarScan
             {
                 int pid = p[1];
                 bool diesel = e.Pids.ContainsKey(0x51) && e.Pids[0x51][0] == 4;
-                if (pid == 0x00) { byte[] mapa = B(0x49, 0x00, 0x54 | (e.Arranques > 0 && !diesel ? 1 : 0), 0x40 | (e.Arranques > 0 && diesel ? 0x20 : 0), 0x00, 0x00); return EsCan ? mapa : Unir(B(0x49, 0x00, 0x01), Elm.Sub(mapa, 2, 4)); }
+                if (pid == 0x00) { byte[] mapa = B(0x49, 0x00, 0x54 | (e.Arranques > 0 && !diesel ? 1 : 0), 0x40 | (e.Arranques > 0 && diesel ? 0x20 : 0) | (e.Serie.Length > 0 ? 8 : 0), 0x00, 0x00); return EsCan ? mapa : Unir(B(0x49, 0x00, 0x01), Elm.Sub(mapa, 2, 4)); }
                 if (e.Arranques > 0 && pid == (diesel ? 0x0B : 0x08))
                 {
                     // Dieciséis datos de dos bytes: las veces que pudo chequear, los arranques y, de cada chequeo, las veces que se hizo y las que se podía
@@ -768,6 +787,7 @@ namespace McKayCarScan
                     return l.ToArray();
                 }
                 if (pid == 0x02 && e.Vin.Length > 0) return Unir(B(0x49, 0x02, 0x01), Encoding.ASCII.GetBytes(e.Vin));
+                if (pid == 0x0D && e.Serie.Length > 0) return Unir(B(0x49, 0x0D, 0x01), Encoding.ASCII.GetBytes(e.Serie));
                 if (pid == 0x04 && e.Calibracion.Length > 0) { var cal = (e.Calibracion + new string('\0', 16)).Substring(0, 16); return Unir(B(0x49, 0x04, 0x01), Encoding.ASCII.GetBytes(cal)); }
                 return null;
             }
@@ -850,7 +870,7 @@ namespace McKayCarScan
             var r = new List<string>();
             if (EsCan)
             {
-                string cab = (cabeceras ? e.Id + " " : "") + (extendida.Length > 0 && cabecera.Length > 0 ? "F1 " : ""); int menos = extendida.Length > 0 && cabecera.Length > 0 ? 1 : 0;
+                string cab = (cabeceras ? e.Id + " " : "") + (extendida.Length > 0 && cabecera.Length > 0 ? (cabecera == "750" ? extendida : "F1") + " " : ""); int menos = extendida.Length > 0 && cabecera.Length > 0 ? 1 : 0;
                 if (datos.Length <= 7 - menos) { r.Add(cab + datos.Length.ToString("X2") + " " + Hx(datos)); return r; }
                 var l = new List<byte> { (byte)(0x10 | (datos.Length >> 8 & 0x0F)), (byte)(datos.Length & 255) };
                 for (int i = 0; i < 6 - menos; i++) l.Add(datos[i]);
