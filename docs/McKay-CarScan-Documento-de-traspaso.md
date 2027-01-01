@@ -14,7 +14,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 
 **Con el auto**
 1. Solo lectura. Nunca se mandan los servicios 04, 05, 08, 11, 14, 27, 28, 2E, 2F, 30, 31, 3B, 3E, 85 ni `10 02`.
-2. Abrir una charla con una computadora está permitido solo en estos casos, con el motor apagado y el auto quieto: `81`/`82` a `6A8`, `6A9`, `6AD` y `6B5` de Peugeot y Citroën; `10 81` a `7B0:85` y `7B0:04` de Fiat, si no contestan sin eso; y los idiomas de [Idiomas-por-marca.md](Idiomas-por-marca.md), si la persona toca «Probar otro idioma». Lo que se abre, se cierra.
+2. Abrir una charla con una computadora está permitido solo en estos casos, con el motor apagado y el auto quieto: `81`/`82` a `6A8`, `6A9`, `6AD` y `6B5` de Peugeot y Citroën; `10 81` a `7B0:85` y `7B0:04` de Fiat, si no contestan sin eso; y los idiomas de [Idiomas-por-marca.md](Idiomas-por-marca.md), si la persona toca «Probar otro idioma» o, cuando el auto no contesta nada, «Probar como Volkswagen viejo». Lo que se abre, se cierra.
 3. Al airbag nunca se le abre la charla: solo se lo lee, con el motor apagado.
 4. No se transmite a 50 kbps en una red que no se confirmó escuchando. No se conecta a camiones.
 5. Cada auto se lee una sola vez: nada puede depender de volver a leerlo.
