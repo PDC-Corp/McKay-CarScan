@@ -34,7 +34,7 @@ namespace McKayCarScan
             if (NoEstabaFrio) h.Add(new Hallazgo { Nivel = "info", Titulo = "El motor no estaba frío al enchufarlo (" + G(Agua) + ")", Certeza = "probable", Ficha = "llegada:frio",
                 Detalle = "El aire estaba a " + G(Contra) + ": anduvo hace poco. Si no lo usaste vos, pedí verlo en frío, sin que lo arranquen antes. Hay ruidos, humo y fallas que en caliente se notan menos. No quiere decir que escondan algo.",
                 Porque = "El agua estaba más de 15 °C por encima del aire, que es hasta donde California lo toma como arranque en frío, y pasaba los 40 °C." });
-            if (AfueraMal) h.Add(new Hallazgo { Nivel = "info", Titulo = "La temperatura de afuera marca -40 °C", Certeza = "dudoso", Ficha = "llegada:afuera", Detalle = "Puede ser el sensor o su cable, o que este auto no lo tenga. Si tiene climatizador, probalo: usa ese dato.", Porque = "Es el número que da un sensor desconectado. Se preguntó dos veces." });
+            if (AfueraMal) h.Add(new Hallazgo { Nivel = "info", Titulo = "La temperatura de afuera marca -40 °C", Certeza = "dudoso", Ficha = "llegada:afuera", Detalle = "Puede ser el sensor o su cable, o que este auto no lo tenga. Si tiene climatizador, probalo: suele usar ese dato.", Porque = "Es el número que da un sensor desconectado. Se preguntó dos veces." });
         }
         static string N(double v) { return double.IsNaN(v) ? "" : v.ToString("0", CultureInfo.InvariantCulture); }
         public string ATexto() { return Hora.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + ";agua=" + N(Agua) + ";aire=" + N(Aire) + ";afuera=" + N(Afuera) + ";mal=" + (AfueraMal ? 1 : 0); }

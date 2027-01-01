@@ -1090,7 +1090,7 @@ namespace McKayCarScan
             if (avisar == null) avisar = delegate { };
             AsegurarAdaptador();
             rv.Modulos.Clear(); rv.MotorPropio = null; rv.FaltaMotorPropio = false; rv.KmSinLeer.Clear(); rv.ModulosPorque = rv.ModulosNota = ""; rv.ModulosFallo = false;
-            rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar != "red"; }); rv.CambiosKm = null;
+            rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar != "red"; }); rv.CambiosKm = null; rv.AceiteQueda = rv.KmSinCorte = double.NaN;      // eran del modelo que se creía
             rv.Lectura.Poner("computadoras", "encurso", "");
             try { LeerModulos(rv, avisar); }
             catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
