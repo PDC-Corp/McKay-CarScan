@@ -601,7 +601,7 @@ namespace McKayCarScan
                 // Peugeot y Citroën nuevos: el ABS de un Opel de la misma base (Mokka-e 2023, EscoEvObdScanner) contesta quién es y a las fallas no dice nada. El programa de la marca las pide
                 // con 19 02 09 (PSA-RE, diag/protocols/UDS.yml; PyPSADiag): se prueba así antes de decir que no las da. Si el servicio 19 entero no lo conoce (motivo 11), no
                 if (l == null && hablo && d.Familia == "psa" && !(negada && elm.UltimoMotivo == 0x11) && (elm.Canal as CanalRepetido == null || ((CanalRepetido)elm.Canal).Tiene("190209"))) { bool n9, m9; l = LeerErrores(d.Contesta, "190209", out n9, out m9); }
-                if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return r; }
+                if (l != null) { r.Estado = "ok"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; if (d.Familia == "psa") IdentificarNuevo(d, r); return r; }
                 // «No entiendo» a la forma nueva: puede que hable solo la de la marca. Pasó con el motor de un C3
                 if (negada) { if (EsKwp(d.Pide) ? LeerKwp(d, errores, r) : LeerDeAntes(d, r)) return r; r.Estado = "nosesabe"; r.Detalle = OtroIdioma; return r; }
             }
@@ -639,6 +639,14 @@ namespace McKayCarScan
         {
             var rep = elm.Canal as CanalRepetido; bool igual; r.Numero = PiezasPsa.Numero(d80); r.Pieza = PiezasPsa.De(d.Tipo, d80, null); if (r.Pieza != null || (rep != null && !rep.Tiene("21FE"))) return;
             r.Pieza = PiezasPsa.De(d.Tipo, d80, Dato("21FE", d.Contesta, out igual));
+        }
+
+        // Lo mismo en los nuevos, con la pregunta de ahora (22 F0 FE y 22 F0 80, PSA-RE): son datos de identificación, solo se leen
+        void IdentificarNuevo(DireccionModulo d, ModuloLeido r)
+        {
+            if (Array.IndexOf(CodigosPsa.Tipos, d.Tipo) < 0) return; var rep = elm.Canal as CanalRepetido; bool igual;
+            if (rep == null || rep.Tiene("22F0FE")) { r.Pieza = PiezasPsa.De(d.Tipo, null, Dato("22F0FE", d.Contesta, out igual)); if (r.Pieza != null) return; }
+            if (rep != null && !rep.Tiene("22F080")) return; var x = Dato("22F080", d.Contesta, out igual); r.Numero = PiezasPsa.Numero(x); r.Pieza = PiezasPsa.De(d.Tipo, x, null);
         }
 
         // El motor de un Peugeot o Citroën, en el idioma de la marca: su propia lista de fallas (la de la norma puede estar vacía y esta no), en qué momento apareció la primera y cuántas veces

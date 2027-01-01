@@ -321,6 +321,7 @@ namespace McKayCarScan
                 if (rv.MotorPropio.Pieza != null && rv.MotorPropio.Pieza.PideArranques.Length > 0 && ya.TryGetValue("688|" + rv.MotorPropio.Pieza.PideArranques, out i) && i.Caso == Caso.Contesto) { int n = PiezasPsa.Arranques(rv.MotorPropio.Pieza, i.Dato); if (n > 0 && n < 65535) { rv.Arranques = n; rv.ArranquesComo = "leido"; rv.ArranquesDe = "psa"; } }
             }
             Intercambio pr; DateTime fe; if (ya.TryGetValue("10|1A99", out pr) && pr.Caso == Caso.Contesto && LectorModulos.FechaBcd(pr.Dato, out fe)) rv.MotorProgramado = fe;
+            if (a.Familia == "psa") foreach (var c in rv.Codigos) if (!c.Info.Conocido) c.Info = CodigosDb.Buscar(c.Codigo, CodigosPsa.Familia("motor", rv.MotorPropio == null ? null : rv.MotorPropio.Pieza));
             var u = a.Ultima; if (u != null && !double.IsNaN(u.KmNumero)) rv.Km.Referencia = u.KmNumero; rv.CuentaService = a.CuentaService; Evaluador.Evaluar(rv); if (u != null && !double.IsNaN(u.KmNumero)) rv.Km.Referencia = u.KmNumero;
             return rv;
         }

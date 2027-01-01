@@ -152,6 +152,12 @@ namespace McKayCarScan
         public string MarcaAuto { get { return ModulosDb.MarcaPara(Auto, Marca); } }      // con la que se le habla: manda la del chasis
         public string FamiliaPreguntada = "";                     // con qué marca se les preguntó: si después se supo que es otra, hay que volver a preguntar
         public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
+        // Con qué se busca el significado de una falla propia: la marca y, en Peugeot, Citroën y DS, también la computadora que la dio (ver CodigosPsa.cs)
+        public string FamiliaDe(string tipo)
+        {
+            if (Familia != "psa") return Familia; PiezaPsa p = tipo == "motor" && MotorPropio != null ? MotorPropio.Pieza : null;
+            if (p == null) { var m = Modulos.Find(delegate(ModuloLeido x) { return x.Tipo == tipo; }); if (m != null) p = m.Pieza; } return CodigosPsa.Familia(tipo, p);
+        }
         public bool VinDudoso;
         public bool VinEscrito;                                   // lo escribió la persona, de la cédula: el auto no lo dio
         public string Imagen = "";                                // la imagen que le tocó, para el historial
@@ -161,7 +167,7 @@ namespace McKayCarScan
         public string VinOtro = "";                               // el que dio el auto, si no es el que escribió la persona
         public string VinDe = "";                                 // de dónde salió el chasis, si no lo dio el motor: «lo que se pasan las computadoras», «los frenos»...
         public EscuchaLeida Red;                                  // lo que se oyó en unos segundos mientras se revisaba
-        public List<PiezaPsa> PiezasPsa { get { var l = new List<PiezaPsa>(); if (MotorPropio != null) l.Add(MotorPropio.Pieza); foreach (var m in Modulos) l.Add(m.Pieza); l.RemoveAll(delegate(PiezaPsa p) { return p == null; }); return l; } }
+        public List<PiezaPsa> PiezasPsa { get { var l = new List<PiezaPsa>(); if (MotorPropio != null) l.Add(MotorPropio.Pieza); foreach (var m in Modulos) l.Add(m.Pieza); l.RemoveAll(delegate(PiezaPsa p) { return p == null || p.Tipo == "caja"; }); return l; } }
         // Quedó algo que solo se lee con el motor apagado y el contacto puesto. En una lectura guardada ya no se puede
         public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || ModulosPorque == Obd.ApagarloParaBuscar || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
         public AlLlegar Llegada;                                  // cómo estaba el motor al enchufarlo, apagado. null: estaba en marcha o faltó un dato
@@ -216,6 +222,8 @@ namespace McKayCarScan
         {
             var j = l.Find(delegate(CodigoJunto x) { return x.Codigo == codigo; });
             if (j == null) { j = new CodigoJunto { Codigo = codigo, Info = info ?? CodigosDb.Buscar(codigo) }; l.Add(j); }
+            else if (info != null && info.Conocido && !j.Info.Conocido) j.Info = info;
+            else if (info != null && info.Conocido && CodigosPsa.EsDe(info.Familia) && CodigosPsa.EsDe(j.Info.Familia) && !j.Donde.Contains(donde) && j.Info.Titulo.IndexOf(info.Titulo, StringComparison.Ordinal) < 0) j.Info = CodigosPsa.LosDos(j.Info, info, donde);
             if (!j.Donde.Contains(donde)) j.Donde.Add(donde);
             if (!j.Como.Contains(como)) j.Como.Add(como);
             if (clase.Length > 0 && !j.Clases.Contains(clase)) j.Clases.Add(clase);

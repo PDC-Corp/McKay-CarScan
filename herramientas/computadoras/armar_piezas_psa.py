@@ -31,16 +31,18 @@ def arranques(d):
             if v:
                 m=re.match(r'(\d+)\.7-(\d+)\.0$',v['bits']); return '21%s:%d:%d:%d'%(os.path.basename(f)[:-4],int(m.group(1))-1,int(m.group(2))-int(m.group(1))+1,a['length'])
     return ''
-g=collections.defaultdict(set)
+g=collections.defaultdict(set); TIPOS={'CMM':'motor','ABS':'frenos','DAE':'direccion','BVA':'caja'}
 for f in sorted(glob.glob(os.path.join(P,'diag','*','*','*','ecu.yml'))):
     _,_,tipo,ecu,_=f[len(P):].strip('/').split('/')
-    if tipo not in('CMM','ABS','DAE'): continue
+    if tipo not in TIPOS: continue
     y=yaml.safe_load(open(f,encoding='utf-8')); d=os.path.dirname(f); arr=arranques(d) if tipo=='CMM' else ''
     for v in (y.get('variants') or {}).values():
         s=set()
         for c in v.get('cars') or []: s|=autos.get(str(c),set())
         if not s: continue
-        for p in v.get('parts') or []: g[(str(p),{'CMM':'motor','ABS':'frenos','DAE':'direccion'}[tipo])].add((ecu,'EC5' if ecu.endswith('_EC5') else '',arr,tuple(sorted(s))))
+        for p in v.get('parts') or []:
+            if tipo=='BVA' and len(str(p))<5: continue      # en la AL4 hay números de programa de dos letras: no son piezas
+            g[(str(p),TIPOS[tipo])].add((ecu,'EC5' if ecu.endswith('_EC5') else '',arr,tuple(sorted(s))))
 filas=collections.defaultdict(list); choca=0
 for (p,tipo),l in g.items():
     if len({x[0] for x in l})>1: choca+=1; continue      # la misma pieza en dos computadoras distintas: no se usa

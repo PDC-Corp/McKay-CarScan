@@ -77,10 +77,16 @@ namespace McKayCarScan
                 Sumar(f, "caruspex", gm ? "gmobd" : "", i.Boletines.Replace("GM-", "").Length == i.Boletines.Length || i.Boletines.IndexOf(' ') > 0 ? "nhtsa" : "", lista ? "dtc-database" : "");
                 return f;
             }
+            if (i.Conocido && CodigosPsa.EsDe(i.Familia))
+            {
+                bool deEsa = i.Confirmado == "computadora"; f.Id = "marca:" + i.Familia + ":" + codigo; f.Certeza = deEsa ? "probable" : "dudoso";
+                f.Porque = deEsa ? "Lo dice la lista de esa misma computadora, que la app reconoce por su número de pieza. Es una sola fuente, por eso no llega a «seguro»." : "No se pudo saber qué computadora es la de este auto. Dos listas o más de Peugeot y Citroën tienen este código, y todas dicen lo mismo.";
+                Sumar(f, "psa-re"); return f;
+            }
             if (!i.Conocido)
             {
                 f.Id = "desconocido:" + codigo; f.Certeza = "sindato";
-                f.Porque = CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
+                f.Porque = CodigosPsa.Depende(codigo, i.Familia) ? "En Peugeot y Citroën este número quiere decir otra cosa según la computadora, y no se pudo saber cuál es la de este auto: preferimos no inventar." : CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
                 return f;
             }
             if (i.Familia == "fiat50")

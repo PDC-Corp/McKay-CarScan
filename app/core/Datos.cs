@@ -73,7 +73,7 @@ namespace McKayCarScan
                     var p = l.Split('\t'); InfoCodigo i;
                     if (p.Length > 1 && !p[0].StartsWith("#", StringComparison.Ordinal) && tabla.TryGetValue(p[0], out i)) i.Frase = p[1];
                 }
-            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarMarcas(Path.Combine(carpeta, "codigos-gmlan.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv"));
+            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarMarcas(Path.Combine(carpeta, "codigos-gmlan.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv")); CodigosPsa.Cargar(Path.Combine(carpeta, "codigos-psa.tsv"));
         }
 
         // Los de la carrocería de los Fiat que se lee por la red de 50 (Palio, Siena): son otros que los de los Fiat nuevos, y van con su propia familia
@@ -110,6 +110,8 @@ namespace McKayCarScan
                 i = SinExplicacion(codigo); i.Familia = familia; return i;
             }
             if (familia == "gmlan") familia = "gm";
+            // Peugeot, Citroën y DS: depende de qué computadora lo dio (ver CodigosPsa.cs)
+            if (CodigosPsa.EsDe(familia)) { if (tabla.TryGetValue(codigo, out i)) return i; i = CodigosPsa.Buscar(codigo, familia) ?? SinExplicacion(codigo); i.Familia = familia; return i; }
             if (!string.IsNullOrEmpty(familia) && !tabla.ContainsKey(codigo) && marcas.TryGetValue(familia + "|" + codigo, out i)) return i;
             return Buscar(codigo);
         }
@@ -172,9 +174,10 @@ namespace McKayCarScan
             int guardados = 0, pendientes = 0, permanentes = 0; bool luz = rv.Monitores != null && rv.Monitores.LuzFalla;
             var pistas = PistasDeBorrado(rv, ci);
             if (rv.Familia.Length == 0) rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
+            CodigosPsa.Poner(rv);
             foreach (var c in rv.Codigos)
             {
-                if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.Familia);
+                if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.FamiliaDe(c.Modulo == "Caja" ? "caja" : "motor"));
                 if (c.Tipo == "Guardado" || c.Tipo == CodigoLeido.DeLaMarca) guardados++;
                 else if (c.Tipo == "Pendiente") pendientes++;
                 else permanentes++;

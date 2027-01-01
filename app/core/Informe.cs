@@ -871,7 +871,7 @@ namespace McKayCarScan
         void AnotarFichas(Revision rv)
         {
             var ids = new List<string>();
-            foreach (var c in rv.Juntos()) { string id = Fichas.DeCodigo(c.Codigo, rv.Familia).Id; if (!ids.Contains(id)) ids.Add(id); }
+            foreach (var c in rv.Juntos()) { string id = Fichas.DeCodigo(c.Codigo, Piezas.Familia(c, rv)).Id; if (!ids.Contains(id)) ids.Add(id); }
             foreach (var k in rv.Kms) if (!ids.Contains(k.Ficha)) ids.Add(k.Ficha);
             foreach (var m in rv.Modulos) if (m.Contesto && !ids.Contains(m.Ficha)) ids.Add(m.Ficha);
             if (ids.Count > 0) Registrador.Nota("Fichas usadas: " + string.Join(" | ", ids.ToArray()));
@@ -917,7 +917,7 @@ namespace McKayCarScan
                     l.AddRange(Obd.LeerCodigos("07", "Pendiente"));
                     t.Avisar("Buscando fallas permanentes...", 85);
                     l.AddRange(Obd.LeerCodigos("0A", "Permanente"));
-                    if (Ultima != null) foreach (var c in l) if (!c.Info.Conocido) c.Info = CodigosDb.Buscar(c.Codigo, Ultima.Familia);
+                    if (Ultima != null) foreach (var c in l) if (!c.Info.Conocido) c.Info = CodigosDb.Buscar(c.Codigo, Ultima.FamiliaDe(c.Modulo == "Caja" ? "caja" : "motor"));
                     var falta = Obd.QueFaltaLeer(Obd.LeerMonitores(), l);
                     FaltoLeer = string.Join(", ", falta.ToArray());
                     if (l.Count == 0 && falta.Count > 0) throw new Exception("No se pudo leer: " + FaltoLeer + ". Que no aparezcan no quiere decir que el auto no los tenga. Probá de nuevo.");

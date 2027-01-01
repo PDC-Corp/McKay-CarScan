@@ -26,7 +26,7 @@ namespace McKayCarScan
         {
             Probar(r, "Listas de códigos", delegate
             {
-                if (CodigosDb.Cantidad < 9500 || CodigosDb.ConDetalle < 190 || CodigosDb.CantidadDeMarca < 700) return "falta una parte (" + CodigosDb.Cantidad + ", " + CodigosDb.ConDetalle + ", " + CodigosDb.CantidadDeMarca + ")";
+                if (CodigosDb.Cantidad < 9500 || CodigosDb.ConDetalle < 190 || CodigosDb.CantidadDeMarca < 700 || CodigosPsa.Cantidad < 1400) return "falta una parte (" + CodigosDb.Cantidad + ", " + CodigosDb.ConDetalle + ", " + CodigosDb.CantidadDeMarca + ")";
                 var i = CodigosDb.Buscar("P0420"); return i.Conocido && i.Titulo.IndexOf("catalizador", StringComparison.OrdinalIgnoreCase) >= 0 ? "" : "P0420 no dice lo que tiene que decir";
             });
             Probar(r, "De dónde sale cada código", delegate { return Fichas.CantidadFuentes >= 10 && Fichas.CantidadCodigos >= CodigosDb.Cantidad && Fichas.DeCodigo("P0420", "").Fuentes.Count >= 2 ? "" : "falta una parte"; });

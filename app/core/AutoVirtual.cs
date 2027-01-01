@@ -215,7 +215,7 @@ namespace McKayCarScan
         // Lo mismo, de uno copiado: las fallas que dieron todas sus computadoras
         public static string QueTiene(AutoCopiado a)
         {
-            var l = new List<string>(); foreach (var x in a.Mejores.Values) { if (x.Caso != Caso.Contesto) continue; var k = AutosCopiados.CodigosDe(x); if (k != null) foreach (var c in k) Copiado(l, c, Array.IndexOf(new[] { "7B0:04", "7C0:F1" }, x.Contesta) >= 0 && a.Familia == "fiat" ? "fiat50" : a.Familia); }
+            var l = new List<string>(); var ya = a.Mejores; foreach (var x in ya.Values) { if (x.Caso != Caso.Contesto) continue; var k = AutosCopiados.CodigosDe(x); if (k == null || k.Count == 0) continue; string f = Array.IndexOf(new[] { "7B0:04", "7C0:F1" }, x.Contesta) >= 0 && a.Familia == "fiat" ? "fiat50" : a.Familia == "psa" ? CodigosPsa.DeCopia(x.Contesta, ya) : a.Familia; foreach (var c in k) Copiado(l, c, f); }
             if (l.Count == 0) return "Sin fallas en lo que contestó"; return Lista_(l, false, "");
         }
 
