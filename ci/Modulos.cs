@@ -136,7 +136,7 @@ namespace McKayCarScan
             {
                 if (c.StartsWith("AT", StringComparison.Ordinal) || c.StartsWith("ST", StringComparison.Ordinal) || c.Length < 2 || c == "(espacio)") continue;
                 string s = c.Substring(0, 2);
-                if (Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "17", "18", "19", "1A", "21", "22", "A9" }, s) < 0) r.Add(c);
+                if (c != "1381" && Array.IndexOf(new[] { "01", "02", "03", "06", "07", "09", "0A", "17", "18", "19", "1A", "21", "22", "A9" }, s) < 0) r.Add(c);      // 13 81: Toyota, leer códigos
             }
             return string.Join(" ", r.ToArray());
         }

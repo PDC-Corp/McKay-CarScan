@@ -78,7 +78,7 @@ namespace McKayCarScan
             int menos = familia == "vw" ? 0x6A : familia == "nissan" || familia == "renault" || familia == "smart" ? 0x20 : familia == "mitsubishi" ? 1 : 8; return n - menos < 0x700 ? "" : (n - menos).ToString("X3");
         }
         // En estas marcas el número de la respuesta no sale de una cuenta, o las demás van por otros contactos: preguntarles a todas juntas no sirve
-        public static bool SirveATodas(string familia) { return Array.IndexOf(new[] { "bmw", "psa", "gm", "opel" }, familia) < 0; }
+        public static bool SirveATodas(string familia) { return Array.IndexOf(new[] { "bmw", "psa", "gm" }, familia) < 0; }
 
         // Las marcas donde se vieron autos con el motor en números largos y otras computadoras en números cortos, o al revés (OBDb: Clio 2019 a 2024, Qashqai 2021, Outlander 2022, Clase E 2017, XC40 2023)
         static readonly string[] mezclan = { "renault", "nissan", "mitsubishi", "mercedes", "volvo" };
@@ -108,11 +108,12 @@ namespace McKayCarScan
         }
 
         // Cómo se pedían las fallas antes de la norma de ahora (ISO 14230). Ya dijo que la de ahora no la entiende; no se le abre nada. Falso: así tampoco
-        static readonly string[] DeAntes = { "1800FF00", "1802FF00", "17FF00" };
+        // Toyota: la dirección, los frenos y el tablero de 2006 a 2013 dicen que no a la de ahora y a la 18; su programa oficial se las pide con 13 81 (ISO 14230-3, leer códigos). Lo vio el autor de OBDScanner (MIT) en un Pontiac Vibe 2009, que es un Corolla
+        static readonly string[] DeAntes = { "1800FF00", "1802FF00", "17FF00" }, DeToyota = { "1381", "1800FF00" };
         bool LeerDeAntes(DireccionModulo d, ModuloLeido r)
         {
             var rep = elm.Canal as CanalRepetido; bool negada, mal; if (!elm.EsCan || d.Familia == "renault" || d.Familia == "nissan" || d.Familia == "gm") return false;      // esas marcas tienen su propio idioma (Idiomas.cs)
-            foreach (var p in DeAntes)
+            foreach (var p in d.Familia == "toyota" ? DeToyota : DeAntes)
             {
                 if (rep != null && !rep.Tiene(p)) continue;      // las lecturas de antes no lo preguntaban
                 var l = LeerErrores(d.Contesta, p, out negada, out mal);

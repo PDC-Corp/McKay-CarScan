@@ -309,7 +309,7 @@ namespace McKayCarScan
             foreach (char c in pedido) if (!Uri.IsHexDigit(c)) return false;
             return (pedido.Length == 6 && (pedido.StartsWith("22", StringComparison.Ordinal) || pedido.StartsWith("1902", StringComparison.Ordinal))) || (pedido.Length == 4 && (pedido.StartsWith("21", StringComparison.Ordinal) || pedido.StartsWith("1A", StringComparison.Ordinal)))
                 || (pedido.Length == 8 && pedido.StartsWith("180", StringComparison.Ordinal) && pedido[3] <= '3' && pedido.EndsWith("FF00", StringComparison.Ordinal))
-                || pedido == "17FF00" || pedido == "1901FF" || pedido == "A98112" || (pedido.Length == 6 && pedido.StartsWith("2187", StringComparison.Ordinal))
+                || pedido == "17FF00" || pedido == "1381" || pedido == "1901FF" || pedido == "A98112" || (pedido.Length == 6 && pedido.StartsWith("2187", StringComparison.Ordinal))
                 || (pedido.Length == 12 && (pedido.StartsWith("1904", StringComparison.Ordinal) || pedido.StartsWith("1906", StringComparison.Ordinal)));
         }
 
@@ -782,8 +782,15 @@ namespace McKayCarScan
         }
 
         // 57 (o 58) <cuántos> y de a tres: código (2) y estado. En el 57, Qué quiere decir cada estado no está publicado: se dice nada más que quedó guardado, y el número va en el archivo de la lectura
+        // 53 <cuántos> y de a dos: el código solo, sin decir cuándo pasó
         public static List<ErrorModulo> ErroresKwp(byte[] d)
         {
+            if (d.Length >= 2 && d[0] == 0x53)
+            {
+                if (d.Length != 2 + 2 * d[1]) return null; var s = new List<ErrorModulo>();
+                for (int i = 2; i + 1 < d.Length; i += 2) { string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c != null && !s.Exists(delegate(ErrorModulo y) { return y.Codigo == c; })) s.Add(new ErrorModulo { Codigo = c, Estado = 0x08 }); }
+                return s;
+            }
             if (d.Length < 2 || (d[0] != 0x57 && d[0] != 0x58) || d.Length != 2 + 3 * d[1]) return null;
             var l = new List<ErrorModulo>();
             for (int i = 2; i + 2 < d.Length; i += 3)

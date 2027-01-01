@@ -112,6 +112,12 @@ namespace McKayCarScan
                 var a = Auto("KMH", 6); Apagar(a); var m = a.Modulo("7D1", "7D9", ""); m.SinErrores = true; m.Datos[p] = p[1] == '8' ? new byte[] { 1, 0x40, 0x35, 0x60 } : new byte[0]; if (p == "17FF00") { m.Datos.Remove(p); m.Datos["17FF00"] = null; m.Datos.Remove("17FF00"); m.Kwp = true; m.Errores.Add("C0035-60"); }
                 PruebaEscucha.Espia e; var rv = Leer(a, out e, false); var f = De(rv, "frenos"); Ver(f != null && f.Estado == "ok" && f.Errores.Count == 1 && f.Errores[0].Codigo == "C0035", "como antes, " + p + ": " + (f == null ? "nada" : f.Estado + " " + f.Detalle));
             }
+            // Toyota de 2006 a 2013: 13 81. Con una falla, sin ninguna, y una respuesta que no cierra (no se inventa nada)
+            foreach (var x in new[] { "1,82,113|1", "0|0", "2,82,113,82,114|2", "3,82,113|-1" })
+            {
+                var q = x.Split('|'); var a = Auto("8AJ", 6); Apagar(a); foreach (var y in new[] { "7B0|7B8", "7A1|7A9", "7C0|7C8" }) { var z = y.Split('|'); var m = a.Modulo(z[0], z[1], ""); m.SinErrores = true; m.Datos["1381"] = Array.ConvertAll(q[0].Split(','), byte.Parse); }
+                PruebaEscucha.Espia e; var rv = Leer(a, out e, false); foreach (var t in new[] { "frenos", "direccion", "tablero" }) { var f = De(rv, t); int n = int.Parse(q[1]); Ver(f != null && (n < 0 ? f.Contesto && f.Estado != "ok" : f.Estado == "ok" && f.Errores.Count == n && (n == 0 || (f.Errores[0].Codigo == "C1271" && f.Errores[0].Info != null))), "Toyota con 13 81, " + x + ", " + t + ": " + (f == null ? "nada" : f.Estado + " " + f.Detalle)); }
+            }
         }
 
         // Ford y Mazda por los contactos 3 y 11: se escucha antes, y se habla a la velocidad que va. Si no se oye nada, no se habla

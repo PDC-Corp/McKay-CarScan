@@ -696,7 +696,7 @@ namespace McKayCarScan
             else if (m.Gm && (p[0] == 0x19 || p[0] == 0x22)) r = B(0x7F, p[0], 0x11);
             else if (m.Gm && c == "1A90" && m.Vin.Length > 0) r = Unir(B(0x5A, 0x90), Encoding.ASCII.GetBytes(m.Vin));
             else if (m.Gm && c == "A98112") { if (!m.Ocupada) return "NO DATA\r\r>"; r = B(0x7F, 0xA9, 0x22); }
-            else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18) no repiten lo que se les pidió: 58, cuántos, y de a tres
+            else if (m.Datos.ContainsKey(c)) { r = Unir(p[0] == 0x18 || p[0] == 0x13 ? B(p[0]) : p, m.Datos[c]); r[0] += 0x40; }      // los errores de la línea vieja (18 y 13) no repiten lo que se les pidió: 58, cuántos, y de a tres
             else if (p[0] == 0x19 && !m.SinErrores && p.Length == 6) r = p[1] == 0x06 ? B(0x59, 0x06, p[2], p[3], p[4], 0x09, 0x01, 0x03) : B(0x59, 0x04, p[2], p[3], p[4], 0x09, 0x01, 0x01, 0xF4, 0x0D, 0x3C);      // cuántas veces, y a qué velocidad
             else if (p[0] == 0x19 && !m.SinErrores)
             {

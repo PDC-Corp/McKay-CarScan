@@ -52,7 +52,7 @@ namespace McKayCarScan
             if (s == "01" || s == "06" || s == "09") return p.Length == 4;
             return s == "02" && p.Length == 6;
         }
-        public static bool SePuede(string p) { return DeLaNorma(p) || LectorModulos.SoloLee(p); }
+        public static bool SePuede(string p) { return DeLaNorma(p) || (LectorModulos.SoloLee(p) && p != "1901FF"); }      // esa se les hace a todas juntas: la manda solo la app, con el motor apagado (LasDemas.cs)
 
         static readonly Regex Corta = new Regex("^7[0-9A-F]{2}$"), Contesta11 = new Regex("^[67][0-9A-F]{2}$");
         static readonly Regex Fiat50 = new Regex("^7B0:([0-9A-F]{2})$"), Contesta50 = new Regex("^7[CD][0-9A-F]:F1$");

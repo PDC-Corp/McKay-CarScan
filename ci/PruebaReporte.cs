@@ -24,7 +24,7 @@ namespace McKayCarScan
             {
                 o.Conectar(null); var rv = o.Revisar(null, "", "");
                 Que(rv.Airbag != null && rv.Airbag.Estado == "ok" && !rv.EnMarcha, "airbag solo con el motor apagado"); Que(Reporte.FaltaMedir(rv) == "apagado", "falta el motor prendido");
-                Que(Reporte.Computadoras(rv).Count == 7 && De(Reporte.Computadoras(rv), "Airbag").Sabe, "las siete computadoras");
+                var todas = Reporte.Computadoras(rv); Que(todas.FindAll(delegate(Renglon y) { return LasDemas.EsDeSiempre(y.Tipo); }).Count == 7 && todas.Count == 8 && De(todas, "Airbag").Sabe, "las siete computadoras"); var mudas = De(todas, "Otras a las que se les preguntó"); Que(mudas != null && !mudas.Sabe && mudas.Nota.IndexOf("Muchos autos no las tienen", StringComparison.Ordinal) > 0, "a quién más se le preguntó");
                 a.Obedece = false; int mods = rv.Modulos.Count, datos = rv.Instantaneos.Count; string dijo = ""; try { o.SumarMotor(rv, null); } catch (Exception ex) { dijo = ex.Message; }
                 Que(dijo == Obd.SigueApagado && rv.Instantaneos.Count == datos && rv.SumoMotor == DateTime.MinValue, "si sigue apagado lo dice y no pierde nada: " + dijo);
                 a.Ecus[0].Pids[0x0C] = rpm; o.SumarMotor(rv, null);
