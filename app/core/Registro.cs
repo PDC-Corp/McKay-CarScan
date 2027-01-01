@@ -697,6 +697,7 @@ namespace McKayCarScan
         static string Cabecera(string c, string actual)
         {
             if (c == "ATZ" || c == "ATD" || c == "ATWS") return "";
+            if (c.StartsWith("ATCEA", StringComparison.Ordinal)) { string a = actual.Split(':')[0]; return a.Length > 0 && c.Length > 5 ? a + ":" + c.Substring(5) : a; }      // detrás del mismo número hay varias (BMW, Fiat, Toyota)
             if (!c.StartsWith("ATSH", StringComparison.Ordinal)) return actual;
             string h = c.Substring(4);
             return h == "7DF" || h == "DB33F1" ? "" : h;

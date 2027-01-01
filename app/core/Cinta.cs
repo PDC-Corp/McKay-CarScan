@@ -59,7 +59,8 @@ namespace McKayCarScan
             public int Prot; public string Cab = "", Ext = "", Cp = "", Cra = "", Linea = ""; public bool Sola, Suelto;
             public void DeCero() { Cab = Ext = Cp = Cra = ""; Sola = Suelto = false; }
             public string Pide { get { return Cab.Length == 0 ? "" : Ext.Length > 0 ? Cab + ":" + Ext : Cab; } }
-            public string Espera { get { if (Cab.Length == 0) return ""; if (Cra.Length > 0) return Cra + (Ext.Length > 0 ? ":F1" : ""); return GuionPuente.ConQueContesta(Pide); } }
+            public string ParaMi { get { return Cab == "750" ? Ext : "F1"; } }      // en Toyota, la que contesta pone su propio número
+            public string Espera { get { if (Cab.Length == 0) return ""; if (Cra.Length > 0) return Cra + (Ext.Length > 0 ? ":" + ParaMi : ""); return GuionPuente.ConQueContesta(Pide); } }
         }
 
         static string NombreLinea(int p) { return p >= 1 && p <= 2 ? "J1850" : p >= 3 && p <= 5 ? "K" : p == 6 || p == 7 ? "500" : p == 8 || p == 9 ? "250" : ""; }
@@ -154,13 +155,13 @@ namespace McKayCarScan
         static readonly string[] NoContesta = { "NO DATA", "UNABLE TO CONNECT", "BUS INIT", "ERROR", "BUS ERROR", "FB ERROR" };
         void Separar(Intercambio x, string r, bool termino, Elm elm, Estado e, ref string principal, ref string motor)
         {
-            bool eco; var ls = Elm.Renglones(r, x.Pedido, out eco); elm.Protocolo = e.Prot; elm.Extendida = e.Ext.Length > 0; elm.Danada = false;
+            bool eco; var ls = Elm.Renglones(r, x.Pedido, out eco); elm.Protocolo = e.Prot; elm.Extendida = e.Ext.Length > 0; byte yo; elm.ParaMi = byte.TryParse(e.ParaMi, NumberStyles.HexNumber, Inv, out yo) ? yo : (byte)0xF1; elm.Danada = false;
             if (x.Pedido == "saludo") { x.Caso = ls.TrueForAll(delegate(string s) { return !Elm.EsError(s) && s.IndexOf("ERROR", StringComparison.OrdinalIgnoreCase) < 0; }) && termino ? Caso.Contesto : Caso.Callo; Todo.Add(x); return; }
             byte servicio = Convert.ToByte(x.Pedido.Substring(0, 2), 16); bool hubo = false, rara = false;
             foreach (var m in elm.ArmarMensajes(ls, x.Pedido))
             {
                 bool si = Elm.Corresponde(m, x.Pedido), no = !si && m.Datos.Length > 1 && m.Datos[0] == 0x7F && m.Datos[1] == servicio; if (!si && !no) { rara = true; continue; }
-                var y = (Intercambio)Copia(x); y.Contesta = m.Ecu + (e.Ext.Length > 0 ? ":F1" : ""); y.Datos = m.Datos; y.Danada = m.Danado;
+                var y = (Intercambio)Copia(x); y.Contesta = m.Ecu + (e.Ext.Length > 0 ? ":" + e.ParaMi : ""); y.Datos = m.Datos; y.Danada = m.Danado;
                 if (no) { y.Motivo = m.Datos.Length > 2 ? m.Datos[2] : 0x10; y.Caso = y.Motivo == 0x21 || y.Motivo == 0x23 || y.Motivo == 0x78 ? Caso.Callo : Caso.DijoQueNo; }      // ocupada, o «esperá»: no llegó a contestar
                 else y.Caso = m.Danado ? Caso.Adaptador : Caso.Contesto;
                 if (x.Pide.Length == 0 && (principal.Length == 0 || y.Contesta == "7E8") && (servicio == 1 || servicio == 9)) principal = y.Contesta;

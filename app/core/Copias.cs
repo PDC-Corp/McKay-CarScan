@@ -624,11 +624,11 @@ namespace McKayCarScan
             return double.NaN;
         }
 
-        public static string NombreDe(string contesta)
+        public static string NombreDe(string contesta, string familia = "")
         {
             if (contesta == "7E8" || contesta == "10" || contesta == "688" || contesta == "18DAF110") return "Motor"; if (contesta == "7E9" || contesta == "18" || contesta == "689") return "Caja";
             foreach (var d in ModulosDb.Linea50) if (d.Contesta == contesta) return ModulosDb.Nombre(d.Tipo);
-            foreach (var d in ModulosDb.Todas) if (d.Contesta == contesta) return ModulosDb.Nombre(d.Tipo); return contesta;
+            var m = ModulosDb.Mejor(delegate(DireccionModulo d) { return d.Contesta == contesta; }, familia); return m == null ? contesta : ModulosDb.Nombre(m.Tipo);
         }
 
         // ---- La planilla con cada dato: qué se preguntó, qué contestó y de dónde sale -----------------------------------------------

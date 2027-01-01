@@ -32,7 +32,9 @@ namespace McKayCarScan
             new RedAuto { Id = "50", Nombre = "50 kbps", Stn = new[] { "STP31", "STPBR50000" }, Elm = new[] { "ATTPC" } },
             new RedAuto { Id = "50x", Nombre = "50 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR50000" } }
         };
-        public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; return null; }
+        // Los contactos 3 y 11 de los Ford y los Mazda. Aparte: no se ofrecen para escuchar, son para saber a qué velocidad van antes de hablar por ahí
+        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Stn = new[] { "STP51", "STPBR500000" } } };
+        public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; foreach (var r in Segunda) if (r.Id == id) return r; return null; }
     }
 
     // Un mensaje: siempre lo manda la misma computadora, con el mismo número, muchas veces por segundo
@@ -529,7 +531,7 @@ namespace McKayCarScan
         // Lo único que se le manda al adaptador para escuchar. Ninguno de estos comandos le manda algo al auto
         public static bool SoloEscucha(string c)
         {
-            foreach (var x in new[] { "STP31", "STP32", "STPBR", "STCMM0", "STFAC", "STFPA", "STM", "ATTP", "ATCSM1", "ATCAF0", "ATS0", "ATCF", "ATCM", "ATMA" }) if (c.StartsWith(x, StringComparison.Ordinal)) return true;
+            foreach (var x in new[] { "STP31", "STP32", "STP51", "STPBR", "STCMM0", "STFAC", "STFPA", "STM", "ATTP", "ATCSM1", "ATCAF0", "ATS0", "ATCF", "ATCM", "ATMA" }) if (c.StartsWith(x, StringComparison.Ordinal)) return true;
             return false;
         }
 

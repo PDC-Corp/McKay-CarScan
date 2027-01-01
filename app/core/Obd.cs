@@ -122,6 +122,9 @@ namespace McKayCarScan
         public string ArranquesComo = "";                        // leido / noinforma / cero / dudoso / fallo / nosegrabo
         public JuicioArranques JuicioArranques = new JuicioArranques();
         public PruebaBateria Bateria;                            // solo si se hizo la prueba al arrancar
+        public List<Preguntada> Preguntadas = new List<Preguntada>();      // a quién se le preguntó y qué pasó (ver LasDemas.cs)
+        public List<string> FallasNuevas = new List<string>();             // las que el motor anotó mientras se les preguntaba a las demás
+        public string CodigoMotor = "", SerieMotor = "";                   // las letras del motor (Volkswagen) · su número de serie, en los que lo dan por la norma
         public double CuentaService = double.NaN;                // a probar: km que faltan para el service, o negativos si se pasó
         public double TensionApagado = double.NaN;               // la batería sola, antes de arrancar
         public DateTime SumoMotor = DateTime.MinValue;           // cuándo se le sumó lo que se mide con el motor prendido
@@ -379,7 +382,7 @@ namespace McKayCarScan
 
         void LeerMapas(List<Mensaje> primero)
         {
-            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = "";
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null;
             mapasIncompletos = false;
             LeerSoportados(primero, 0x00);
             foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
@@ -803,7 +806,7 @@ namespace McKayCarScan
             try { LeerModulos(rv, avisar); }
             catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
             catch (Exception ex) { rv.ModulosFallo = true; rv.ModulosPorque = "Algo falló mientras se les preguntaba (" + ex.Message + ")."; }
-            LeerAirbagSolo(rv, avisar);
+            LeerAirbagSolo(rv, avisar); MirarSiAparecio(rv);
             // Ninguno de los anteriores lo dio, pero alguna de las otras computadoras sí
             foreach (var m in rv.Modulos) if (m.Vin.Length == 17 && !m.VinDudoso && rv.Modulos.TrueForAll(delegate(ModuloLeido o) { return o.Vin.Length != 17 || o.Vin == m.Vin; })) { bool sin = rv.Vin.Length == 0; PonerChasisHallado(rv, m.Vin, m.EnTexto); if (sin && !rv.Auto.Reconocido) Reconocer(rv); break; }
             CerrarModulos(rv, q);
@@ -819,6 +822,7 @@ namespace McKayCarScan
         // --- Las demás computadoras del auto --------------------------------------------------
         static readonly string[] OrdenModulos = { "frenos", "direccion", "caja", "tablero", "carroceria" };
         static readonly string[] OrdenGm = { "carroceria", "frenos", "direccion", "caja", "tablero" };      // la carrocería la tienen todos: si ella no habla ese idioma, no hace falta insistir
+        static readonly string[] OrdenPsa = { "frenos", "direccion", "caja", "carroceria", "tablero" };     // al tablero se le pregunta solo si la carrocería contestó por los mismos contactos
 
         void LeerModulos(Revision rv, Action<string, int> avisar)
         {
@@ -923,13 +927,16 @@ namespace McKayCarScan
             try
             {
                 int hechos = 0, total = OrdenModulos.Length + 1, probadas = 0;
-                foreach (var tipo in rv.Familia == "gm" ? OrdenGm : OrdenModulos)
+                foreach (var tipo in rv.Familia == "gm" ? OrdenGm : rv.Familia == "psa" ? OrdenPsa : OrdenModulos)
                 {
                     avisar("Preguntándole a otra computadora: " + ModulosDb.Nombre(tipo).ToLowerInvariant().Replace("abs", "ABS") + "...", 91 + hechos++ * 7 / total);
-                    var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && lector.MismaForma(x.Pide); });
-                    if (d == null || (d.Idioma.Length > 0 && calladas >= 2 && hablaron == 0)) continue;
+                    // Si la marca tiene más de una dirección para la misma, se prueban en orden hasta que conteste una
+                    foreach (var d in dirs.FindAll(delegate(DireccionModulo x) { return x.Tipo == tipo && lector.MismaForma(x.Pide); }))
+                    {
+                    if (rv.Modulos.Exists(delegate(ModuloLeido x) { return x.Tipo == tipo && (x.Contesto || x.Fallo); })) break;
+                    if ((d.Idioma.Length > 0 && calladas >= 2 && hablaron == 0) || (d.Nueva && !SeLePregunto(reg, d.Pide)) || PorOtrosContactos(rv, d)) continue;
                     // Entre una y otra se vuelve a mirar que siga parado
-                    if (probadas++ > 0) { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "El motor dejó de contestar en el medio. Desconectá y volvé a conectar."; return; } bool sabe; if (SeMueve(out sabe) || !sabe) { rv.ModulosPorque = SeMovia; rv.ModulosFallo = true; return; } }
+                    if (probadas++ > 0 && !SigueParado(rv, lector)) return;
                     lector.MotorApagado = (rv.Familia == "psa" || d.Idioma.Length > 0) && EstaApagado();
                     var m = lector.Leer(d, true); if (d.Idioma.Length > 0) { if (m.Contesto) hablaron++; else calladas++; }
                     // Renault y Nissan: antes de decir que no, se le pregunta como a los más viejos, sin pedirle que abra nada
@@ -942,14 +949,20 @@ namespace McKayCarScan
                     if (rv.Familia == "psa" && !m.Contesto && !m.Fallo && !LectorModulos.EsKwp(d.Pide)) m.Detalle = ModulosDb.NoLlega;
                     if (lector.AdaptadorNoPuede) { rv.ModulosPorque = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos (pasa con los clones baratos)."; return; }
                     foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, m.Idioma.Length > 0 ? m.Idioma : rv.Familia);
-                    rv.Modulos.Add(m);
-                    if (m.Contesto && !m.Kwp) foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
+                    Anotar(rv, d.Pide, m, m.Idioma.Length > 0 ? "en el idioma de la marca" : d.Otra ? "en otra dirección" : ""); int ya = rv.Modulos.FindIndex(delegate(ModuloLeido x) { return x.Tipo == tipo; });
+                    if (ya < 0) rv.Modulos.Add(m); else if (m.Contesto || !rv.Modulos[ya].FaltoSaludo) rv.Modulos[ya] = m;
+                    if (m.Contesto) foreach (var k in kms) if (k.Pide == d.Pide && (!m.Kwp || k.Pedido.StartsWith("21", StringComparison.Ordinal))) LeerKm(rv, lector, k, leidos);
                     if (m.Contesto && tipo == "tablero" && rv.Familia == "renault" && Array.IndexOf(CambiosDeKm.Modelos, rv.Auto.Modelo) >= 0) LeerCambiosKm(rv, lector, d);
+                    }
                 }
                 if (rv.Familia == "psa") { probadas += LeerMotorPropio(rv, lector, dirs, probadas); if (rv.PiezasPsa.Count > 0) Reconocer(rv); }
+                if (!LeerLasDemas(rv, lector, dirs, kms, leidos, avisar) || !LeerOtraForma(rv, lector, dirs, kms, leidos, avisar)) return; if (rv.Preguntadas.Count > 0) probadas++;
                 avisar("Buscando los km guardados en cada computadora...", 97);
-                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide && Array.IndexOf(OrdenModulos, x.Tipo) >= 0; }) && lector.MismaForma(k.Pide)) { probadas++; LeerKm(rv, lector, k, leidos); }
-                if (rv.Familia == "ford" && !HayKmDelTablero(rv)) LeerSegundaLinea(rv, lector, dirs, kms, leidos);
+                // Las direcciones donde ya se vio que no hay nadie no se vuelven a llamar
+                foreach (var k in kms) if (!dirs.Exists(delegate(DireccionModulo x) { return x.Pide == k.Pide && Array.IndexOf(OrdenModulos, x.Tipo) >= 0; }) && lector.MismaForma(k.Pide) && !Callo(rv, k.Pide)) { probadas++; LeerKm(rv, lector, k, leidos); }
+                LeerCodigoMotor(rv, lector);
+                if (rv.Familia == "ford" || rv.Familia == "mazda") LeerSegundaLinea(rv, lector, dirs, kms, leidos);
+                LeerLasQueContestan(rv, lector, avisar); if (rv.ModulosFallo) return;
                 rv.KmSinLeer.RemoveAll(delegate(string x) { return leidos.Contains(x); });
                 LeerFallasMotor(rv, lector); SumarKmDeFallas(rv);
                 var rep = elm.Canal as CanalRepetido;
@@ -1016,18 +1029,31 @@ namespace McKayCarScan
             return "";
         }
 
-        // Si el tablero de un Ford no dijo nada por la línea de siempre, puede estar en la otra (contactos 3 y 11)
+        // Los contactos 3 y 11 de los Ford y los Mazda: ahí está lo que no contestó por la línea de siempre. En los de antes, el tablero y la carrocería, a 125; en los nuevos, los frenos y la dirección, a 500.
+        // A qué velocidad va se sabe escuchando: el adaptador no manda nada, ni avisa que recibió. «»: no pasa nada por ahí, o este adaptador no llega
+        string segundaVa;
+        public string VelocidadDeLaSegunda()
+        {
+            if (segundaVa != null) return segundaVa; string v = ""; if (!EsStn || !elm.EsCan) return segundaVa = v;
+            foreach (var r in new[] { "3y11-125", "3y11-500" })
+            {
+                var o = new Oyente(this, true); try { if (o.Entrar(RedAuto.Por(r)) && o.Pasa(900)) v = r.Substring(5); } finally { o.Salir(); }
+                if (v.Length > 0) break;
+            }
+            return segundaVa = v;
+        }
         void LeerSegundaLinea(Revision rv, LectorModulos lector, List<DireccionModulo> dirs, List<DatoKm> kms, HashSet<string> leidos)
         {
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("STP53")) return;
-            if (!lector.Salir()) return;      // el que llama vuelve a comprobar que el motor conteste, y lo dice
-            bool sabe; if (SeMueve(out sabe) || !sabe || !lector.PasarASegundaLinea()) return;
-            foreach (var tipo in new[] { "tablero", "carroceria" })
+            if (!lector.Salir() || lector.AdaptadorNoPuede) return;      // el que llama vuelve a comprobar que el motor conteste, y lo dice
+            bool sabe; if (SeMueve(out sabe) || !sabe) return; string va = VelocidadDeLaSegunda(); if (va.Length == 0 || !lector.PasarASegundaLinea(va)) return;
+            var orden = new List<string>(OrdenModulos); orden.AddRange(LasDemas.Orden);
+            foreach (var tipo in orden)
             {
                 int i = rv.Modulos.FindIndex(delegate(ModuloLeido x) { return x.Tipo == tipo; }); if (i >= 0 && rv.Modulos[i].Contesto) continue;
-                var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo; }); if (d == null) continue;
-                var m = lector.Leer(d, true); if (!m.Contesto) continue;
-                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
+                var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Idioma.Length == 0; }); if (d == null || (rep != null && !LasDemas.EsDeSiempre(tipo))) continue;
+                var m = lector.Tantear(d); if (!m.Contesto) continue;
+                foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, d.Pide, m, "por los contactos 3 y 11");
                 if (i >= 0) rv.Modulos[i] = m; else rv.Modulos.Add(m);
                 foreach (var k in kms) if (k.Pide == d.Pide) LeerKm(rv, lector, k, leidos);
             }
@@ -1128,7 +1154,7 @@ namespace McKayCarScan
         // De cada lugar alcanza con un dato que haya llegado bien
         static void LeerKm(Revision rv, LectorModulos lector, DatoKm k, HashSet<string> leidos)
         {
-            if (leidos.Contains(k.Lugar)) return;
+            if (leidos.Contains(k.Lugar)) return; var reg = lector.Canal as CanalRepetido; if (reg != null && k.Nuevo && !reg.SeGrabo((k.Pide.Length == 8 ? k.Pide.Substring(2) : k.Pide) + ">" + k.Pedido)) return;      // las lecturas de antes no lo preguntaban
             int anio; int.TryParse(rv.AnioModelo, out anio);
             if (anio > 0 && anio < k.DesdeAnio) return;
             if (!lector.Entrar(k.Pide, k.Contesta)) { if (!lector.AdaptadorNoPuede && !rv.KmSinLeer.Contains(k.Lugar)) rv.KmSinLeer.Add(k.Lugar); return; }
@@ -1659,11 +1685,20 @@ namespace McKayCarScan
             {"YV1","Volvo"},{"SAL","Land Rover"},{"SAJ","Jaguar"},{"ZAR","Alfa Romeo"},{"VSS","SEAT"},{"TMB","Škoda"},{"VR3","Peugeot (nuevo)"},{"VR7","Citroën (nuevo)"},{"9BM","Mercedes-Benz (Brasil)"}
         };
 
+        // Los demás, de la lista que va con la app (fabricantes.tsv)
+        static readonly Dictionary<string, string> mas = new Dictionary<string, string>();
+        public static int Fabricantes { get { return Wmi.Count + mas.Count; } }
+        public static void Cargar(string carpeta)
+        {
+            mas.Clear(); string f = Path.Combine(carpeta, "fabricantes.tsv"); if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length >= 2 && p[0].Length == 3 && !Wmi.ContainsKey(p[0])) mas[p[0]] = p[1]; }
+        }
+
         public static string Fabricante(string vin)
         {
             if (vin == null || vin.Length < 3) return "";
             string n;
-            if (Wmi.TryGetValue(vin.Substring(0, 3).ToUpperInvariant(), out n)) return n;
+            if (Wmi.TryGetValue(vin.Substring(0, 3).ToUpperInvariant(), out n) || mas.TryGetValue(vin.Substring(0, 3).ToUpperInvariant(), out n)) return n;
             if (Wmi.TryGetValue(vin.Substring(0, 2).ToUpperInvariant() + "0", out n)) return n;
             return "";
         }

@@ -238,7 +238,7 @@ namespace McKayCarScan
                 case "motor": case "devida": return "el motor"; case "tablero": return "el tablero"; case "airbag": return "el airbag"; case "hibrido": return "el sistema híbrido";
                 case "falla": return "una falla guardada";
                 case "frenos": case "ultimouso": return "los frenos"; case "direccion": return "la dirección"; case "caja": return "la caja"; case "carroceria": return "la carrocería";
-                case "bateriahibrida": return "la batería híbrida"; case "red": return "la red del auto"; default: return lugar;
+                case "bateriahibrida": return "la batería híbrida"; case "red": return "la red del auto"; default: return LasDemas.Articulo(lugar);
             }
         }
         // "La computadora de los frenos guardó una falla con 142.234 km, el 28/07/2018,"
