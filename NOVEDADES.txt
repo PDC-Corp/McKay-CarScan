@@ -8,6 +8,7 @@
 - Volkswagen, a probar: el código del motor, para compararlo con la cédula.
 - Compara las fallas del motor antes y después de leer. Si aparece una nueva, avisa.
 - Todo queda anotado en el informe y en la Memoria: a cuál se le preguntó, cuál contestó y cuál no.
+- Corregido: una falla de la caja, la carrocería o la radio que la app no conoce salía como «Airbag: 1 falla». Ahora dice en qué computadora está.
 
 0.39.0
 - El arranque se graba solo: si después de revisar el auto lo arrancás con el adaptador enchufado, la app se da cuenta y graba los primeros dos minutos. De paso mide la batería y lo que se ve con el motor prendido. Si no lo arrancás, no pide nada. Está a probar: todavía no se vio en un auto de verdad.

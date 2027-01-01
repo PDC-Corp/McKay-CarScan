@@ -490,6 +490,7 @@ Va de la más vieja a la más nueva.
   - **`19 01 FF` a todas:** contestan en un solo pedazo, así que no se pisan. Se escucha menos de un segundo y se corta: con la red ocupada, el adaptador no terminaría.
   - **Km en 79 lugares** (26 nuevos). `PruebaModulos.KmReales` los compara con más de 9.300 respuestas de autos reales.
   - **Antes y después:** `MirarSiAparecio` vuelve a pedir `03` y `07` al final. Una falla nueva tiene que salir dos veces para que se diga.
+  - **Errores de antes que salieron al probar con todas las computadoras llenas de fallas:** el título general de un código sin explicación nombra al airbag entre los ejemplos («carrocería (airbag, cierre, luces...)»), y `Repaso.DeLugar` buscaba esa palabra: cualquier código B desconocido iba a la tarjeta «Airbag». Ahora hace falta que el código sea conocido. «No contestan 3» se repetía en cada aviso: ahora cada uno nombra a la suya. En la hoja, la columna «Dónde» con nueve computadoras pasaba el alto y se encimaba: nombra dos y cuenta las demás. Lo controlan `PruebaMarcas.NoEsElAirbag` y `ConFallas`.
   - **El número de serie del motor** (`09 0D`, casi ningún auto lo da) queda tapado en lo que se guarda, igual que el chasis.
   - **Línea vieja:** se buscó y no hay. En un Toyota de 2006 los frenos (29) y el airbag (58) saludan y después no contestan nada (l0destar).
   - **Pruebas sin Windows:** `PruebaMarcas` corre en Mono en minuto y medio. `AutoVirtual.Molestias` cuenta lo que nunca tendría que pasar, como hablar a una velocidad que no es.
