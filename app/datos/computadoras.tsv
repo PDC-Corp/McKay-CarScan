@@ -294,18 +294,18 @@ daihatsu	tablero	7C0	7C8	dudoso	2	0	obdb caruspex	0.40
 daihatsu	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 chery	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 mg	tablero	760	768	probable	5	0	obdb
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	frenos	784	785	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	electrica	620	504	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	tablero	6A0	514	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	airbag	6E0	51C	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	palanca	788	789	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	climatizador	688	511	dudoso	1	0	openobd	0.41
-fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	radio	6B0	516	dudoso	1	0	openobd	0.41
-mazda ^JM.KF	frenomano	756	75E	dudoso	1	0	openobd	0.41
-mazda ^JM.KF	carroceria2	7B7	7BF	dudoso	1	0	openobd	0.41
-mazda ^JM.KF	puntociego	7C4	7CC	dudoso	1	0	openobd	0.41
-mazda ^JM.KF	puntociego2	7C6	7CE	dudoso	1	0	openobd	0.41
-mazda ^JM.KF	radio	784	78C	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	frenos	784	785	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	electrica	620	504	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	tablero	6A0	514	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	airbag	6E0	51C	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	palanca	788	789	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	climatizador	688	511	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	radio	6B0	516	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	frenomano	756	75E	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	carroceria2	7B7	7BF	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	puntociego	7C4	7CC	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	puntociego2	7C6	7CE	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	radio	784	78C	dudoso	1	0	openobd-ifritisz	0.41
 mercedes ^(WDD|W1K)176	frenos	632	486	dudoso	1	0	mearman	0.41
 mercedes ^(WDD|W1K)176	direccion	6B2	496	dudoso	1	0	mearman	0.41
 mercedes ^(WDD|W1K)176	tablero	60A	481	dudoso	1	0	mearman	0.41

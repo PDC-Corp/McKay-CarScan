@@ -360,14 +360,14 @@ for fam,tipo,p,c,otras in C:
 # Chrysler: de 2012 en adelante 1C4 con JW; antes, 1J4 o 1J8. El modelo que sigue (JL, 1C4 con JX) usa los números de los demás Jeep
 # Mazda CX-5 desde 2017 (openOBD: una de 2022 leída con un vLinker FS). Afuera: 731, que es la del botón de arranque
 # Mercedes Clase A W176, 2012 a 2018 (Mearman/obd, MIT, que lo tomó de lo que otro programa leyó en uno). Afuera: 612 y 68B, que son la llave, y las cuatro que no se sabe bien qué son
-DEL_CHASIS=[(r'!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])','openobd',1,'''
+DEL_CHASIS=[(r'!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])','openobd-ifritisz',1,'''
 fiat frenos 784 785
 fiat electrica 620 504
 fiat tablero 6A0 514
 fiat airbag 6E0 51C
 fiat palanca 788 789
 fiat climatizador 688 511
-fiat radio 6B0 516'''),(r'^JM.KF','openobd',1,'''
+fiat radio 6B0 516'''),(r'^JM.KF','openobd-ifritisz',1,'''
 mazda frenomano 756 75E
 mazda carroceria2 7B7 7BF
 mazda puntociego 7C4 7CC

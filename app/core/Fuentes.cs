@@ -120,6 +120,7 @@ namespace McKayCarScan
                 if (d == null) return f;
                 f.Titulo = ModulosDb.Nombre(d.Tipo) + ": dónde contesta (" + d.Pide + ")"; f.Certeza = d.Certeza;
                 f.Porque = d.Autos >= 3 ? "Contestó ahí en " + d.Autos + " modelos y años de autos reales de la marca." : d.Autos > 0 ? "Contestó ahí en muy pocos autos reales grabados." : "Lo dicen otros programas, pero no encontramos ningún auto real grabado.";
+                if (d.Chasis.Length > 0) f.Porque = "Este modelo tiene las computadoras en otros números que los demás de la marca, y la app lo reconoce por el chasis. Contestó ahí en un solo auto de verdad: tomalo como a probar.";
                 if (d.Idioma.Length > 0) { var i = IdiomasDb.Uno(d.Familia, d.Idioma); f.Porque = "Idioma nuevo (" + (i == null ? d.Familia : i.Nombre) + "): está publicado y otros lo probaron en autos de verdad. Esta app todavía no leyó ninguno así: tomalo como a probar."; }
                 Sumar(f, d.Fuentes.Split(' ')); if (d.Idioma.Length > 0) { if (d.Idioma == "gmlan") Sumar(f, "gmw3110", "gocan", "caruspex"); return f; } Sumar(f, "uds");
                 return f;
@@ -160,7 +161,7 @@ namespace McKayCarScan
             {
                 bool frio = p.Length > 1 && p[1] == "frio"; f.Certeza = frio ? "probable" : "dudoso"; f.Titulo = frio ? "El agua y el aire antes de arrancar (0105, 010F y 0146)" : "La temperatura de afuera (0146)";
                 f.Porque = frio ? "Son datos de la norma. California toma como arranque en frío el agua hasta 15 °C por encima del aire; la app avisa recién pasado eso y con más de 40 °C. Debajo del capó el aire también se calienta: por eso, si no llega, no dice que estuviera frío." : "Es un dato de la norma. -40 °C es lo que da cuando no le llega nada del sensor: puede estar desconectado, o el auto no tenerlo.";
-                if (frio) Sumar(f, "carb"); Sumar(f, "norma"); return f;
+                if (frio) Sumar(f, "carb-frio"); Sumar(f, "norma"); return f;
             }
             if (p[0] == "demarca" && p.Length > 2 && p[2] == "gm")
             {

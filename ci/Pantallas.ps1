@@ -667,6 +667,7 @@ try {
     Write-Host '--- Buscador y otras pantallas'
     Find-Codigo 'inyeccion'; Test-Que ($ui.lstCodigos.Items.Count -gt 50 -and $ui.txtErrSub.Text -like '*los primeros 80 de*') "Busca sin mirar los acentos: $($ui.txtErrSub.Text)"
     Find-Codigo 'xyzxyz'; Test-Que ($ui.ccErrVacio.Visibility -eq 'Visible' -and $ui.svDetalle.Visibility -eq 'Collapsed' -and $ui.ccErrVacio.Tag -eq 'Sin resultados') 'Si no encuentra nada, no deja a la vista el código anterior'
+    Find-Codigo 'C1301'; $q = @($ui.lstCodigos.ItemsSource); Test-Que ($q.Count -eq 2 -and $q[0].Sub -like '*Peugeot, Citroën, DS (computadora de los frenos)*' -and $q[0].Titulo -ne $q[1].Titulo) "De un código propio de Peugeot dice todo lo que puede querer decir, una vez cada cosa: $(@($q | ForEach-Object { $_.Titulo }) -join ' / ')"; Save-Captura '11c-codigo-peugeot'
     Find-Codigo 'P0301'
     Wait-Ui 300
     Test-Que ($ui.txtDetCodigo.Text -eq 'P0301') 'El buscador encuentra P0301'
