@@ -85,7 +85,7 @@ namespace McKayCarScan
                     Action<string, int> avisar = delegate(string s, int p) { st.Haciendo = s; t.Avisar(s, p); }; string corte = "";
                     try
                     {
-                        Registrador.Nota("COPIAR: empieza" + (st.Sigue ? ", sigue una que quedó a medias" : "")); avisar("Mirando que el auto esté parado...", 0); mirar();
+                        var empezoCopia = DateTime.Now.AddSeconds(-2); Registrador.Nota("COPIAR: empieza" + (st.Sigue ? ", sigue una que quedó a medias" : "")); avisar("Mirando que el auto esté parado...", 0); mirar();
                         var co = NuevoCorredor(st.Puente, rv); co.UnaVez = true; co.Familia = familia; co.Cortar = cortar; co.Avisar = avisar; co.Cuidar(true); c.Antes = double.IsNaN(c.Antes) ? co.Tension : c.Antes;
                         if (co.EnMarcha == true) corte = Correr(co, "pedir apagar\n");
                         if (corte.Length == 0 && co.EnMarcha == false) CompletarInforme(rv, false, avisar);
@@ -131,6 +131,8 @@ namespace McKayCarScan
                                 for (int v = 1; v <= PlanCopia.VueltasEnMarcha && corte.Length == 0; v++) { string que = suyas(v); if (que.Length > 0) corte = Correr(co, que + string.Format(medir, 3)); }
                                 if (corte.Length == 0) corte = Correr(co, "a motor\n? 03 07\nvoltaje\nescuchar\n"); mirar(); c.Momentos = Momentos(c, va);
                                 CompletarInforme(rv, true, avisar); mirar();
+                                // Si se lo vio arrancar, los primeros minutos salen de lo que ya contestó: no se pide ni se pregunta nada de más
+                                if (rv.Arrancada == null && (virt == null || VigilarVirtuales)) try { PonerArrancada(rv, Arrancada.DeCinta(va, empezoCopia)); } catch (Exception) { }
                             }
                         }
                         if (!double.IsNaN(co.Tension)) c.Despues = co.Tension;

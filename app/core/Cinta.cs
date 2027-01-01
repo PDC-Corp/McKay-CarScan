@@ -78,7 +78,7 @@ namespace McKayCarScan
         {
             var g = new Cinta { Archivo = archivo }; var e = new Estado(); bool real = false; DateTime hora = DateTime.MinValue; double base0 = double.NaN; string motor = "", principal = "";
             Intercambio va = null; var crudo = new StringBuilder(); bool termino = false; string cmd = ""; double desde = 0, fin = 0; int renglon = 0;
-            var elm = new Elm(null); var antes = new List<Intercambio>();
+            var elm = new Elm(null); var antes = new List<Intercambio>(); bool arranca = false;
             Action cerrar = delegate
             {
                 string r = crudo.ToString(); crudo.Length = 0; if (cmd.Length == 0) return; string c = cmd; cmd = "";
@@ -94,6 +94,7 @@ namespace McKayCarScan
                 {
                     if (l.StartsWith("# Versión de la app:", StringComparison.Ordinal)) g.Version = l.Substring(20).Trim().Split(' ')[0];
                     if (l.StartsWith("# Revisión terminada", StringComparison.Ordinal)) g.Revisada = true;
+                    if (l.StartsWith(Arrancada.Empieza, StringComparison.Ordinal)) { cerrar(); va = null; arranca = true; } else if (l.StartsWith(Arrancada.Termina, StringComparison.Ordinal) || l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) { if (arranca) { cerrar(); va = null; } arranca = false; }
                     if (!l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) continue;
                     cerrar(); va = null; e = new Estado(); real |= l.Contains("=== REAL"); g.Simulada |= l.Contains("=== SIMULADA"); motor = ""; base0 = double.NaN;
                     var p = l.Split(new[] { " · " }, StringSplitOptions.None); DateTime d; if (p.Length > 1 && DateTime.TryParseExact(p[1].Trim(), "yyyy-MM-dd HH:mm:ss", Inv, DateTimeStyles.None, out d)) { hora = d; if (g.Empezo == DateTime.MinValue) g.Empezo = d; }
@@ -106,6 +107,7 @@ namespace McKayCarScan
                 string cual = tx.Replace(" ", "").Replace("\r", "").Replace("\n", "").ToUpperInvariant();
                 if (cual.Length == 0) { continue; }      // el espacio con el que se frena una escucha
                 cerrar(); va = null; cmd = cual; termino = false; desde = fin = seg;
+                if (arranca && Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal)) { cmd = ""; continue; }      // lo que se grabó solo al arrancar está resumido en su renglón: no es que se haya medido el motor en marcha (ver AlArrancar.cs)
                 DateTime ahora = hora == DateTime.MinValue ? hora : hora.AddSeconds(Math.Max(0, seg - base0)); if (ahora > g.Termino) g.Termino = ahora;
                 if (e.Suelto && Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal)) { cmd = ""; continue; }      // tramas sueltas de un idioma nuevo (ver Idiomas.cs): no son una pregunta como las demás
                 bool saludo = cual == "ATFI" || cual == "ATSI";

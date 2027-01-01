@@ -455,7 +455,7 @@ function Update-Tira {
         $ui["icPaso$n"].Text = if ($hecho[$i]) { [string][char]0x2713 } else { "$n" }; $ui["icPaso$n"].Foreground = New-Pincel $tinta
         $ui["txtPaso$n"].Foreground = New-Pincel $(if ($hecho[$i]) { $Pal.INK2 } else { $tinta }); $ui["txtPaso$n"].FontWeight = if ($i -eq $toca) { 'SemiBold' } else { 'Normal' }
     }
-    $sinAirbag = Test-FaltaAirbag $rv; $otro = Get-OtroIdioma $rv
+    $sinAirbag = Test-FaltaAirbag $rv; $otro = Get-OtroIdioma $rv; $vig = $Ses.VigiaEstado
     $corta = [bool]($script:Tarea -and $script:Tarea.Corta); $sinContacto = $corta -and $script:Tarea.T.FaltaContacto
     $q = if ($corta -and $script:Tarea.T.Cancelada) { 'Cortando...', '', '' }
         elseif ($sinContacto) { 'Poné el contacto: sigo sola.', 'Cortar', 'cortar' }
@@ -463,14 +463,16 @@ function Update-Tira {
         elseif ($script:Tarea) { 'Buscando el auto...', $(if ($corta) { 'Cortar' } else { '' }), 'cortar' }
         elseif ($solo) { '', '', '' }
         elseif (-not $con) { 'Poné el contacto, sin arrancar.', 'Revisar el auto', 'conectar' }
+        elseif ($vig -eq 'graba') { "Arrancó: se está grabando solo. Quedan $($Ses.VigiaQuedan) s.", 'Medir ya', 'motor' }
         elseif ($apagar) { 'Falta: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'apagado' }
         elseif ($toca -eq 0) { 'Falta leer el auto.', 'Revisar', 'revisar' }
         elseif ($toca -eq 1 -and $sinAirbag) { 'Falta el airbag: se lee antes de arrancar.', 'Leer el airbag', 'airbag' }
         elseif ($toca -eq 1 -and $otro) { 'Unas computadoras no contestaron. Se puede probar otro idioma.', 'Ver', 'idioma' }
+        elseif ($toca -eq 1 -and $vig -in 'mira', 'arranca') { 'Si lo arrancás, se mide y se graba solo. No lo muevas.', 'Ya lo arranqué', 'motor' }
         elseif ($toca -eq 1) { 'Falta: arrancá el motor, sin mover el auto.', 'Ya lo arranqué', 'motor' }
         elseif ($falta -eq 'frio' -and -not $rv.EsSimulado) { 'La mezcla se mide en caliente: dejalo unos minutos.', 'Medir de nuevo', 'motor' }
         elseif ($sinAirbag) { if ($rv.EsSimulado) { 'Falta el airbag.', 'Leer el airbag', 'airbag' } else { 'Falta el airbag: apagá el motor y dejá el contacto puesto.', 'Ya lo apagué', 'airbag' } }
-        elseif (-not $rv.Minuto) { 'Listo. Si querés, grabá un minuto del motor.', 'Grabar', 'minuto' }
+        elseif (-not $rv.Minuto -and -not $rv.Arrancada) { 'Listo. Si querés, grabá un minuto del motor.', 'Grabar', 'minuto' }
         else { 'Listo: terminó la lectura.', '', '' }
     $ui.txtTira.Foreground = New-Pincel $(if ($sinContacto) { $Pal.WARN } else { $Pal.INK2 }); $ui.btnTira.IsEnabled = -not $script:Tarea -or $corta; $ui.btnTira.ToolTip = if ($corta) { 'También con la tecla Escape' } else { $null }
     $ui.txtTira.Text = $q[0]; $ui.btnTira.Content = $q[1]; $script:TiraIr = $q[2]; $ui.btnTira.Visibility = if ($q[1]) { 'Visible' } else { 'Collapsed' }
@@ -753,7 +755,7 @@ function Show-Informe($rv) {
     $ui.txtCompuInf.Text = "$(if ($si -eq 1) { 'Se leyó 1' } else { "Se leyeron $si" }) de $($l.Count)$(if ($con -eq 1) { ', y una tiene algo para revisar' } elseif ($con) { ", y $con tienen algo para revisar" } else { ', sin fallas' }). $([McKayCarScan.Reporte]::SobreLasQueNo($rv, $l))".TrimEnd()
     $ui.icCompuInf.ItemsSource = @(foreach ($f in $l) { ConvertTo-RenglonCompu $f $rv })
     if (-not $script:AirbagMal) { $ui.txtAirbag.Visibility = 'Collapsed' }
-    Set-Ver $ui.spAirbagInf (Test-FaltaAirbag $rv); Update-Idioma; Update-Minuto
+    Set-Ver $ui.spAirbagInf (Test-FaltaAirbag $rv); Update-Idioma; Update-Minuto; Update-Arranque
     # Historia del motor
     $ui.icHistoria.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Corta($rv)) { ConvertTo-Grupo $g }); $ui.icHistoriaTodo.ItemsSource = @(foreach ($g in [McKayCarScan.Reporte]::Historia($rv)) { ConvertTo-Grupo $g })
     # El motor en este momento
@@ -821,13 +823,39 @@ function Update-Minuto {
     $rv = $script:Revision; if (-not $rv) { return }; $m = $rv.Minuto; $vivo = [bool]($Ses.Obd -and $Ses.Obd.Conectado -and -not $Ses.Obd.EsRegistro -and $rv.EnMarcha); Set-Ver $ui.spMinuto ([bool]($m -or $vivo)); $ui.grMinuto.Children.Clear()
     $ui.txtMinuto.Text = if ($m) { 'Quieto y regulando. Es lo que hizo; no dice si está bien o mal.' } else { 'Con el auto quieto y regulando, graba cómo se mueven las vueltas, la temperatura, la carga y la mezcla. Queda en el informe.' }
     $ui.btnMinuto.Content = if ($m) { 'Grabar de nuevo' } else { 'Grabar un minuto' }; Set-Ver $ui.btnMinuto $vivo; Set-Ver $ui.grMinuto ([bool]$m); if (-not $m) { return }
+    Add-Graficos $ui.grMinuto $m
+}
+function Add-Graficos($Donde, $m) {
     foreach ($s in $m.Series) {
         $p = New-Object System.Windows.Controls.StackPanel; $d = New-Object System.Windows.Controls.DockPanel; $d.Margin = '0,0,0,6'
         $v = New-Object System.Windows.Controls.TextBlock; $v.Text = $s.Texto; $v.FontWeight = 'SemiBold'; [System.Windows.Controls.DockPanel]::SetDock($v, 'Right'); [void]$d.Children.Add($v)
         $n = New-Object System.Windows.Controls.TextBlock; $n.Text = $s.Nombre; $n.Foreground = New-Pincel $Pal.INK2; [void]$d.Children.Add($n)
-        [void]$p.Children.Add($d); [void]$p.Children.Add((New-Object McKayCarScan.GraficoMinuto $s, $m.Dura)); [void]$ui.grMinuto.Children.Add($p)
+        [void]$p.Children.Add($d); [void]$p.Children.Add((New-Object McKayCarScan.GraficoMinuto $s, $m.Dura)); [void]$Donde.Children.Add($p)
     }
 }
+# --- Al arrancar: mientras no haya otra cosa que hacer, la app mira la tensión. Si lo arrancan, graba sola; si no, no pide nada (ver AlArrancar.cs)
+function Update-Arranque {
+    $a = if ($script:Revision) { $script:Revision.Arrancada }; $ui.grArranque.Children.Clear(); Set-Ver $ui.spArranque ([bool]$a); if (-not $a) { return }
+    $ui.txtArranque.Text = $a.Explica; Add-Graficos $ui.grArranque $a.Motor
+}
+$script:Tecla = [DateTime]::MinValue; $Win.Add_PreviewKeyDown({ $script:Tecla = [DateTime]::UtcNow }); $script:VigiaVio = ''
+function Update-Vigia {
+    if ($script:Tarea -or $script:TareaVivo -or $script:PuAbierta -or $script:CoAbierta -or -not $script:Revision) { return }
+    if ($Ses.VigiaLista) {
+        # Está escribiendo: se espera a que termine, para no moverle la pantalla
+        if ([System.Windows.Input.Keyboard]::FocusedElement -is [System.Windows.Controls.TextBox] -and ([DateTime]::UtcNow - $script:Tecla).TotalSeconds -lt 6) { return }
+        Save-Datos $false; $script:ArranqueDeAntes = $script:Revision.Arrancada
+        Start-Tarea ($Ses.CerrarArrancada()) $ui.txtRevPaso $ui.pbRev {
+            param($t)
+            if ($t.Error -or -not $t.Resultado) { $ui.txtRevPaso.Text = ''; return }
+            Show-Revision $t.Resultado; $a = $t.Resultado.Arrancada
+            $ui.txtRevPaso.Text = if (-not $a -or [object]::ReferenceEquals($a, $script:ArranqueDeAntes)) { '' } elseif ($a.Corta) { "Arrancó y se apagó a los $([int]$a.Motor.Dura) segundos. Quedó grabado." } else { 'Arrancó, y quedó grabado en el informe.' }
+        }
+        return
+    }
+    [void]$Ses.Vigilar(); $e = "$($Ses.VigiaEstado) $($Ses.VigiaQuedan)"; if ($e -ne $script:VigiaVio) { $script:VigiaVio = $e; Update-Tira }
+}
+$RelojVigia = New-Object System.Windows.Threading.DispatcherTimer; $RelojVigia.Interval = [TimeSpan]::FromMilliseconds(400); $RelojVigia.Add_Tick({ Update-Vigia }); $RelojVigia.Start(); $Win.Add_Closed({ $RelojVigia.Stop() })
 function Start-Minuto {
     if (-not $Ses.Obd -or $Ses.Obd.EsRegistro -or -not $script:Revision -or $script:Tarea) { return }
     if (Test-Desenchufado) { Set-Texto $ui.txtMinutoMal ([McKayCarScan.Obd]::Desenchufado); return }
@@ -2911,6 +2939,7 @@ $ui.btnCoCortar.Add_Click({ if ($script:Tarea -and $script:CoAbierta) { $script:
 $ui.btnRegistro.Add_Click({ $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() })
 $ui.btnRegistroCopias.Add_Click({ New-Item -ItemType Directory ([McKayCarScan.Sesion]::CarpetaCopias) -Force | Out-Null; Start-Process explorer.exe ([McKayCarScan.Sesion]::CarpetaCopias) })
 $ui.btnRegistroCopiar.Add_Click({ if ($ui.txtRegistro.Text) { [System.Windows.Clipboard]::SetText($ui.txtRegistro.Text) } })
+$ui.icEnchufe.ItemsSource = [McKayCarScan.EnchufeObd]::Nombres(); $ui.btnEnchufe.Add_Click({ $si = $ui.spEnchufe.Visibility -ne 'Visible'; Set-Ver $ui.spEnchufe $si; $ui.btnEnchufe.Content = if ($si) { 'Ocultar' } else { 'Mostrar' } })
 $ui.btnRegistroVer.Add_Click({ $si = $ui.spRegTexto.Visibility -ne 'Visible'; $ui.spRegTexto.Visibility = if ($si) { 'Visible' } else { 'Collapsed' }; $ui.btnRegistroVer.Content = if ($si) { 'Ocultar' } else { 'Mostrar' }; if ($si) { $ui.txtRegistro.Text = $Ses.Registro(); $ui.txtRegistro.ScrollToEnd() } })
 # Copia de seguridad: todo en un archivo, y recuperarlo. No borra ni pisa nada (ver Respaldo.cs)
 $ArchivoRespaldo = Join-Path $Datos 'ultima-copia.txt'; $script:Recuperar = ''

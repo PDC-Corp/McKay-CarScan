@@ -550,7 +550,7 @@ namespace McKayCarScan
 
         void ExigirAdaptador()
         {
-            CharlaCeder(); SoltarVigia();
+            CharlaCeder(); CerrarVigia();
             if (Obd == null) throw new Exception("Primero conectá el adaptador.");
             if (!Obd.Enchufado) throw new Exception(McKayCarScan.Obd.Desenchufado);
         }

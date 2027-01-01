@@ -50,6 +50,7 @@ namespace McKayCarScan
     public class Arrancada
     {
         public const double Poco = 5;            // con menos segundos que esto no hay nada que mostrar
+        public const string Empieza = "# ARRANQUE, empieza", Termina = "# ARRANQUE, termina";      // en la lectura guardada, entre estos dos renglones está lo que se preguntó solo: no cuenta como haber medido el motor en marcha
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         public MinutoMotor Motor = new MinutoMotor();
         public PruebaBateria Bateria;            // solo si se vio bien la caída
@@ -65,7 +66,7 @@ namespace McKayCarScan
                 return s + (Fin == "apago" ? " · se apagó a los " + Motor.Dura.ToString("0", Inv) + " s" : "") + (double.IsNaN(SeApagoAntes) ? "" : " · antes había arrancado y se apagó a los " + SeApagoAntes.ToString("0", Inv) + " s");
             }
         }
-        public string Explica { get { return "Se grabó solo: los primeros " + Motor.Dura.ToString("0", Inv) + " segundos desde que arrancó. Es lo que hizo; no dice si está bien o mal." + (Fin == "apago" ? " Después se apagó, o lo apagaron." : Fin == "movio" ? " Se cortó porque el auto se movió." : Fin == "corto" ? " Se cortó porque el auto dejó de contestar." : "") + (double.IsNaN(SeApagoAntes) ? "" : " Antes había arrancado y se apagó a los " + SeApagoAntes.ToString("0", Inv) + " segundos."); } }
+        public string Explica { get { return "Se grabó solo: los primeros " + Motor.Dura.ToString("0", Inv) + " segundos desde que arrancó. Es lo que hizo; no dice si está bien o mal." + (Fin == "apago" ? " Después se apagó, o lo apagaron." : Fin == "movio" ? " Se cortó porque el auto se movió." : Fin == "corto" ? " Se cortó porque el auto dejó de contestar, o le sacaron el contacto." : "") + (double.IsNaN(SeApagoAntes) ? "" : " Antes había arrancado y se apagó a los " + SeApagoAntes.ToString("0", Inv) + " segundos."); } }
 
         // Queda en un renglón de la lectura guardada: así se vuelve a ver igual, sin el auto
         public string ATexto()
@@ -137,7 +138,7 @@ namespace McKayCarScan
         public volatile string Estado = "";      // mira · arranca · graba · listo · «»: no hay nada que mirar
         public volatile int Quedan;
         public volatile bool Soltar;             // hay otra cosa que hacer con el adaptador
-        internal Thread Hilo; internal Obd De; internal Revision Rv; internal Arrancada Grabo; internal bool Anda;      // Anda: al terminar, el motor seguía en marcha y nadie pidió otra cosa
+        internal Thread Hilo; internal Obd De; internal Revision Rv; internal Arrancada Grabo; internal bool Anda, YaAnda;      // Anda: al terminar, el motor seguía en marcha y nadie pidió otra cosa · YaAnda: lo que se vio no era un arranque
         readonly Stopwatch reloj = Stopwatch.StartNew(); internal double T { get { return reloj.Elapsed.TotalSeconds; } }
     }
 
@@ -181,7 +182,7 @@ namespace McKayCarScan
             bool hay = false;
             try
             {
-                var ult = new List<double[]>(); int nada = 0;
+                if (!EstaApagado(g)) return; var ult = new List<double[]>(); int nada = 0;
                 while (!g.Soltar && g.T < MinutosVigilando * 60)
                 {
                     double v = Mirar(g), t = g.T; if (g.Soltar) break;
@@ -192,7 +193,7 @@ namespace McKayCarScan
                         if (v <= r - McKayCarScan.Bateria.Caida || (v >= r + 0.6 && v > 13))
                         {
                             g.Estado = "arranca"; ult.Add(new[] { t, v }); if (Arranco(g, r, ult)) { hay = true; break; }
-                            if (g.Soltar) break; g.Estado = "mira"; ult.Clear(); continue;      // fue otra cosa: las luces, el aire, un intento que no arrancó
+                            if (g.Soltar || g.YaAnda) break; g.Estado = "mira"; ult.Clear(); continue;      // fue otra cosa: las luces, el aire, un intento que no arrancó
                         }
                     }
                     ult.Add(new[] { t, v }); if (ult.Count > 30) ult.RemoveAt(0); Thread.Sleep(Entre);
@@ -205,6 +206,12 @@ namespace McKayCarScan
                 if (g.Grabo != null && !g.Grabo.Sirve && g.Grabo.Bateria == null) g.Grabo = null;
                 if (hay || g.Grabo != null) g.Estado = "listo"; else { g.Estado = ""; if (!g.Soltar) yaMiro = g.Rv; if (vigia == g && !g.Soltar) vigia = null; }
             }
+        }
+        // Una sola pregunta antes de ponerse a mirar. Si ya está en marcha no se lo vio arrancar: en los autos nuevos el alternador carga de a ratos, y eso se parece a un arranque
+        bool EstaApagado(Vigia g)
+        {
+            if (!g.De.Elm.EsCan) return true;      // en la línea vieja preguntar puede tardar, y ahí el alternador carga siempre: alcanza con la tensión
+            lock (this) { if (g.Soltar) return false; var r = g.De.LeerPidMotor(0x0C); return r == null || r.Valor == 0; }
         }
         static double Reposo(List<double[]> l) { var o = l.ConvertAll(delegate(double[] x) { return x[1]; }); o.Sort(); return o[o.Count / 2]; }
 
@@ -219,6 +226,11 @@ namespace McKayCarScan
                 if (double.IsNaN(fin) && (McKayCarScan.Bateria.Terminada(b.Puntos, reposo) >= 0 || v >= reposo + 0.8)) fin = t + 2.5; if (t > fin || t > empezo + 15) break; Thread.Sleep(15);
             }
             if (g.Soltar) return false; double giro = double.IsNaN(fin) ? empezo : fin - 2.5;
+            Registrador.Nota(Arrancada.Empieza.Substring(2)); try { return Mide(g, reposo, b, giro, reinicios); } finally { Registrador.Nota(Arrancada.Termina.Substring(2)); }
+        }
+        bool Mide(Vigia g, double reposo, PruebaBateria b, double giro, int reinicios)
+        {
+            var o = g.De;
             // En la línea vieja el arranque suele cortar la charla: se saluda de nuevo, como al sumar el motor a mano
             int si = 0, no = 0; double hasta = g.T + 12;
             while (!g.Soltar && si < 2 && no < 3 && g.T < hasta)
@@ -226,11 +238,13 @@ namespace McKayCarScan
                 ValorPid r = null; try { lock (this) { if (g.Soltar) break; if (!o.Elm.EsCan && si == 0) o.AdaptadorSucio = true; r = o.LeerPidMotor(0x0C); } } catch (AdaptadorMudo) { throw; } catch (Exception) { }
                 if (r == null) { Thread.Sleep(300); continue; } if (r.Valor > 300) si++; else { no++; Thread.Sleep(400); }
             }
-            if (si < 2) return false;
+            if (si < 2) return false; if (YaVenia(g, giro)) { g.YaAnda = true; return false; }
             b.EnMarcha = true; if (o.Elm.Reinicios > reinicios) b = null; else { b.Puntos = Recortar(b.Puntos, reposo); McKayCarScan.Bateria.Juzgar(b); if (!Arrancada.Vale(b) || b.Hasta - b.Desde > 6) b = null; }      // tanto rato abajo no es un arranque solo: pueden ser los calentadores de un diésel
             g.Grabo = new Arrancada { Bateria = b }; var vieja = g.Rv.Arrancada; if (vieja != null && vieja.Corta) { g.Grabo.SeApagoAntes = vieja.Motor.Dura; if (b == null) g.Grabo.Bateria = vieja.Bateria; }
             Grabar(g, giro); return true;
         }
+        // Si el auto cuenta hace cuánto que arrancó y es más que lo que se vio, ya estaba en marcha: lo que se movió fue otra cosa
+        bool YaVenia(Vigia g, double giro) { lock (this) { if (g.Soltar || !g.De.Soporta(0x1F)) return false; var r = g.De.LeerPidMotor(0x1F); return r != null && r.Valor > g.T - giro + 15; } }
         // Un segundo antes de la caída y todo lo que sigue, hasta que se recuperó
         static List<double[]> Recortar(List<double[]> l, double reposo)
         {
@@ -247,7 +261,7 @@ namespace McKayCarScan
                 while (true)
                 {
                     double t = g.T - giro; if (t >= McKayCarScan.Obd.SegundosArranque) { g.Anda = true; break; } if (g.Soltar) { a.Fin = "otra"; break; } g.Quedan = (int)Math.Ceiling(McKayCarScan.Obd.SegundosArranque - t); double empezo = g.T;
-                    var r = pide(0x0C); if (g.Soltar) { a.Fin = "otra"; break; } if (r == null) { if (++callado >= 4) { a.Fin = "corto"; break; } continue; } callado = 0;
+                    var r = pide(0x0C); if (g.Soltar) { a.Fin = "otra"; break; } if (r == null) { if (++callado >= 4) { a.Fin = "corto"; break; } Thread.Sleep(250); continue; } callado = 0;
                     if (r.Valor < 300) { r = pide(0x0C); if (r != null && r.Valor < 300) { a.Fin = "apago"; break; } if (r == null) continue; }
                     suma(0, r.Valor); ValorPid x;
                     switch (vuelta++ % 6)
@@ -265,6 +279,7 @@ namespace McKayCarScan
             }
             finally
             {
+                if (!g.Anda && a.Fin.Length == 0) a.Fin = "corto";      // se desenchufó
                 if (rara) { m.Series[3].Puntos.Clear(); a.Regula = double.NaN; } var v0 = m.Series[0].Puntos; m.Dura = v0.Count == 0 ? 0 : v0[v0.Count - 1].Key; m.Series.RemoveAll(delegate(SerieMinuto s) { return s.Puntos.Count < 2; }); g.Quedan = 0; Energia.Soltar();
             }
         }

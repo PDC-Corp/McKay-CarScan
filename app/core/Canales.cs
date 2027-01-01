@@ -235,7 +235,7 @@ namespace McKayCarScan
         public void Escribir(string texto)
         {
             string cmd = texto.Replace("\r", "").Replace("\n", "").Trim();
-            Thread.Sleep(auto.DemoraMs);
+            Thread.Sleep(auto.DemoraMs); if (auto.Desenchufado) throw new AdaptadorMudo();
             if (oyendo) { oyendo = false; pendiente = "\rSTOPPED\r\r>"; return; }
             if (cmd.Length == 0 && texto == " ") { pendiente = ""; return; }
             pendiente = auto.Responder(cmd);

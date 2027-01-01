@@ -62,7 +62,7 @@ namespace McKayCarScan
         {
             if (rv.Fecha.Date != antes.Fecha.Date) return false; bool algo = false; if (rv.Arrancada == null && antes.Arrancada != null) { rv.Arrancada = antes.Arrancada; algo = true; }
             if (ReferenceEquals(rv.Llegada, antes.Llegada)) return algo; if (antes.Llegada != null && (rv.Llegada == null || antes.Llegada.Hora < rv.Llegada.Hora)) { rv.Llegada = antes.Llegada; return true; }
-            if (rv.Llegada != null && antes.Llegada == null && antes.Fecha < rv.Llegada.Hora && (antes.EnMarcha || antes.SumoMotor != DateTime.MinValue)) { rv.Llegada = null; return true; } return algo;
+            if (rv.Llegada != null && antes.Llegada == null && antes.Fecha < rv.Llegada.Hora && (antes.EnMarcha || antes.SumoMotor != DateTime.MinValue || antes.Arrancada != null)) { rv.Llegada = null; return true; } return algo;
         }
         static ModuloLeido De(Revision rv, Revision antes, ModuloLeido m)
         {

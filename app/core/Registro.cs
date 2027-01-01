@@ -820,13 +820,14 @@ namespace McKayCarScan
         void Cargar(List<string> ls)
         {
             bool empezo = false;   // lo anterior al ATZ es la búsqueda del adaptador
-            string prot = "", cab = "", oye = "", clave = ""; bool apagado = false;
+            string prot = "", cab = "", oye = "", clave = ""; bool apagado = false, arranca = false;
             Respuesta r = null;
             foreach (var l in ls)
             {
                 string signo, texto; double seg;
                 Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
                 im = l.IndexOf("# LLEGADA: ", StringComparison.Ordinal); if (im >= 0 && Llegada.Length == 0) Llegada = l.Substring(im + 11); im = l.IndexOf("# ARRANQUE: ", StringComparison.Ordinal); if (im >= 0) Arranque = l.Substring(im + 12);      // de la llegada vale la primera: después ya lo pudieron usar
+                if (l.Contains(Arrancada.Empieza)) { arranca = true; r = null; } else if (l.Contains(Arrancada.Termina) || l.Contains(Registrador.MarcaConexion)) { arranca = false; r = null; }
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {
@@ -837,6 +838,7 @@ namespace McKayCarScan
                     if (c.StartsWith("ATSP", StringComparison.Ordinal) || c == "STP53" || c == "STP33") prot = c;
                     cab = Cabecera(c, cab); oye = Oido(c, oye);
                     TieneModulos |= cab.Length > 0; TieneEscucha |= Chasis.EsEscucha(c);
+                    if (arranca && !c.StartsWith("AT", StringComparison.Ordinal) && !c.StartsWith("ST", StringComparison.Ordinal)) continue;      // lo que se grabó solo al arrancar está en su renglón (ver AlArrancar.cs)
                     c = Clave(c, cab, oye);
                     r = new Respuesta();
                     clave = prot + "|" + c; Sumar(porEstado, clave, r);

@@ -92,6 +92,7 @@ namespace McKayCarScan
         double arranque = double.NaN;         // en qué segundo le van a dar arranque
         bool seApago;
         public int DemoraMs = 8;
+        public bool Desenchufado;            // para las pruebas: se sacó el adaptador
         public bool Clon;                    // se hace pasar por un ELM327 trucho (le faltan comandos)
         public bool SoloProtocoloFijo;       // no se detecta con ATSP0: hay que elegir el protocolo a mano
         public bool Calienta;                // la temperatura sube hasta recalentar (mientras anda)

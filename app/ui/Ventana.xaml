@@ -849,6 +849,11 @@
                 <ItemsControl x:Name="icMotorInf" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,20,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="0" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
+                <StackPanel x:Name="spArranque" Margin="0,12,0,0" Visibility="Collapsed">
+                  <TextBlock Text="Así arrancó" FontSize="15.5" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="txtArranque" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
+                  <c:Rejilla x:Name="grArranque" Minimo="330" Aire="40" AireV="18" Maximo="2" Margin="0,14,0,0"/>
+                </StackPanel>
                 <StackPanel x:Name="spMinuto" Margin="0,12,0,0" Visibility="Collapsed">
                   <TextBlock Text="Un minuto del motor" FontSize="15.5" FontWeight="SemiBold"/>
                   <TextBlock x:Name="txtMinuto" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
@@ -2244,6 +2249,37 @@
                   <Button x:Name="btnRegistroCopias" Style="{StaticResource Btn}" Content="Copias automáticas" Margin="0,0,0,8" ToolTip="La app guarda sola una copia de cada conexión con un adaptador real. Quedan las últimas 20."/>
                 </WrapPanel>
                 <TextBox x:Name="txtRegistro" Style="{StaticResource Campo}" Height="200" Margin="0,4,0,0" IsReadOnly="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="13.5"/>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+          <ContentControl x:Name="cdEnchufe" Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="btnEnchufe" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Mostrar" VerticalAlignment="Top" MinWidth="96"/>
+                <StackPanel Margin="0,0,24,0">
+                  <TextBlock Text="El enchufe del auto" Style="{StaticResource H2}"/>
+                  <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,4,0,0" Text="Los 16 contactos, con los nombres de la norma. Es para saberlo: no hace falta tocar nada."/>
+                </StackPanel>
+              </DockPanel>
+              <StackPanel x:Name="spEnchufe" Visibility="Collapsed" Margin="0,18,0,0">
+                <c:Rejilla Minimo="360" Aire="36" AireV="20" Maximo="2">
+                  <StackPanel>
+                    <c:EnchufeObd/>
+                    <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,12,0,0" Text="Mirando de frente el enchufe del auto. En blanco, los que usa la app con el vLinker FS; el 3 y el 11, solo en los Ford y Mazda que tienen ahí otra red."/>
+                  </StackPanel>
+                  <ItemsControl x:Name="icEnchufe" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,0,0,12">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Cuales}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                          <StackPanel Grid.Column="1"><TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/><TextBlock Text="{Binding Nota}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap"/></StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:Rejilla>
+                <TextBlock Style="{StaticResource Mute}" FontSize="14" Margin="0,6,0,0" Text="Lo dicen las normas SAE J1962 e ISO 15031-3, y vale para todos los autos con OBD2. Si un auto no usa el 2, el 6, el 7, el 10, el 14 o el 15 para esto, la marca le puede dar otro uso."/>
               </StackPanel>
             </StackPanel>
           </ContentControl>
