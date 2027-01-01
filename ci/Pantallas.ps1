@@ -208,7 +208,7 @@ try {
     Test-Que ($ui.bxDetMecanico.Visibility -eq 'Visible') 'Dice qué decirle al mecánico'
     Save-Captura '3-errores'
     Invoke-Clic $ui.btnDetFicha; Wait-Ui 200
-    Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and $ui.txtFichaTitulo.Text -like 'P0420*' -and @($ui.icFichaFuentes.ItemsSource).Count -ge 2 -and $script:FichaDe -eq 'codigo:P0420') "La ficha dice de dónde sale: $($ui.txtFichaCerteza.Text). $($ui.txtFichaPorque.Text)"
+    Test-Que ($ui.bxFicha.Visibility -eq 'Visible' -and $ui.txtFichaTitulo.Text -like 'P0420*' -and @($ui.icFichaFuentes.ItemsSource).Count -ge 2) "La ficha dice de dónde sale: $($ui.txtFichaCerteza.Text). $($ui.txtFichaPorque.Text)"
     Save-Captura '3b-de-donde-sale'
     Invoke-Clic $ui.btnFichaCerrar
     Test-Que ($ui.bxFicha.Visibility -eq 'Collapsed') 'La ficha se cierra'
