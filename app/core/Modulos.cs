@@ -55,6 +55,7 @@ namespace McKayCarScan
             }
             if (todoFF || n == 0xFFFE || (n == 0xFFFF && largo > 2) || n == 0xFFFFFE || (n == 0xFFFFFF && largo > 3)) return double.NaN;      // "no lo sé"
             if (Orden == "normal28") n %= 268435456;             // los cuatro bits de más arriba son otra cosa
+            if (Familia == "renault" && Pedido == "220207" && largo == 3 && d[2] == 0 && n > 500000) n = d[1] * 256 + d[0];      // el Dacia Spring (acá, el Kwid eléctrico) los da al revés: 2F 93 00 son 37.679 (OBDb)
             if (LargoMax > Largo && largo == Largo) n *= 10;     // el mismo dato, en la forma corta, viene de a 10 km
             crudo = n * Multiplica / Divide;
             if (Unidad == "byte") { if (d[0] == 2) millas = true; else if (d[0] != 1) return double.NaN; }

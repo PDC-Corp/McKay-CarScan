@@ -755,6 +755,7 @@ namespace McKayCarScan
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
             // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»
             var rep = elm.Canal as CanalRepetido; if (rep != null && EsStn && !OirComoElm && !ids.Exists(delegate(string x) { return rep.SeGrabo("STFPA" + x + ",7FF"); })) { e.Estado = "notiene"; return e; }
+            if (rep != null && EsStn && !OirComoElm) ids.RemoveAll(delegate(string x) { return !rep.SeGrabo("STFPA" + x + ",7FF"); });      // los que se sumaron después no se le pueden pedir a una lectura de antes
             // En los mismos segundos, lo demás que sirve para revisarlo: si avisan que guardan fallas, la nafta y el medidor. Con un adaptador común se escucha de a uno, y no vale la espera
             if (linea == "500" && e.Familia == "psa" && EsStn && !OirComoElm && (rep == null || rep.SeGrabo("STFPA788,7FF"))) { ids.AddRange(VistazoPsa); if (rep == null || rep.SeGrabo("STFPA50D,7FF")) ids.AddRange(AvisosPsa); }
             var o = new Oyente(this);

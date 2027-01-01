@@ -458,6 +458,7 @@ ED={
  **{('volvo',x):('dudoso','obdb','') for x in ('720','726','760','730','756','736')},
  ('mitsubishi','743'):('dudoso','obdb',''),
  # El mismo pedido y el mismo lugar que en Peugeot: es la misma familia de computadoras (Corsa y Mokka desde 2019). OBDb lo tiene para probar
+ ('volvo','ultimoservice'):('dudoso','obdb',''),
  ('opel','6A8'):('dudoso','obdb',''),('opel','6A9'):('dudoso','obdb',''),
 }
 # Los que no están en OBDb. Van con la misma forma, más la certeza, los autos donde se vio y las fuentes
@@ -503,6 +504,7 @@ def calc(k,resp):
     # Con un lugar de más (VW y Renault desde 2020), OBDb toma solo los primeros: un A4 2022 daba 523 km. La app usa el número entero
     entero=d if desde==0 and len(d)==n+1 else x
     N=lambda b:(int.from_bytes(b,'little' if orden=='reves' else 'big')&(0xFFFFFFF if orden=='normal28' else -1))*m/div
+    if k[:1]==('renault',) and ped=='220207' and len(d)==3 and d[2]==0 and N(x)>500000: v=d[1]*256+d[0]; return v,d,v      # el Dacia Spring los da al revés (ver DatoKm.Leer)
     return N(x),d,N(entero)
 def conf_de(x):
     r=collections.defaultdict(set)
@@ -526,7 +528,7 @@ for k in K:
         if abs(r[0]-v)<=max(1,.0001*v) or (ped=='22043B' and abs(r[0]-v*1.609344)<=15) or (ped=='221160' and abs(r[0]*1000-v)<2) or ((fam,pide) in COMPARA and any(abs(r[0]-o)<=max(60,.01*o) for o in otros[(m,a)])): ok+=1; autos[m].add(a); pruebas.append((fam,lugar,ped,m,a,re.sub(r'\s*\n\s*',' / ',resp.replace(' ','').strip()),round(v) if r[2]==r[0] and ped not in('22043B','221160') and (fam,pide) not in COMPARA else round(r[2])))
         else: mal+=1; malos.append((m,a,resp[:40],v,r[0]))
     n=sum(len(x) for x in autos.values()); print(fam,lugar,ped,'bien',ok,'distinto',mal,'modelos-año',n,malos[:2]); MALOS[(fam,lugar,pide,ped)]=malos
-    e=ED.get((fam,pide)) or E.get((fam,ped)); assert n>=3 or e,k
+    e=ED.get((fam,lugar)) or ED.get((fam,pide)) or E.get((fam,ped)); assert n>=3 or e,k
     if e and e[2] and ':' in e[2]:
         for a,b in conf_de(e[2]).items(): autos['X-'+a.replace(' ','-')]|=b
     v=antes.get(tuple(k[:5]))
