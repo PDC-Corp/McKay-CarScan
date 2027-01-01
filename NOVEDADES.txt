@@ -1,3 +1,11 @@
+0.39.0
+- El arranque se graba solo: si después de revisar el auto lo arrancás con el adaptador enchufado, la app se da cuenta y graba los primeros dos minutos. De paso mide la batería y lo que se ve con el motor prendido. Si no lo arrancás, no pide nada. Está a probar: todavía no se vio en un auto de verdad.
+- Avisa si el motor no estaba frío al enchufarlo. Compara la temperatura del agua con la del aire. Nunca dice que estaba frío: si no está claro, muestra los números y nada más.
+- Si la temperatura de afuera marca -40 °C, lo dice: puede ser el sensor.
+- Ford: cuánto le queda al aceite, según el auto. En doce modelos, desde los años en que contestó un auto real.
+- Toyota, a probar: los km desde que le desconectaron la batería. Si son más que los del tablero, avisa. En siete modelos.
+- Ajustes: un dibujo del enchufe del auto, con los 16 contactos y los nombres de la norma.
+
 0.38.0
 - Volkswagen, Audi y Seat viejos (Gol, Fox, Suran, Bora, Polo): la app aprendió a hablarles por la línea vieja, sin otro cable. Lee las fallas, los km del tablero y, si el tablero lo dice, el chasis. Solo si tocás el botón, con el motor apagado; al airbag no se le habla. Es nuevo y está a probar: todavía no leyó un auto así.
 - Si el auto no contesta de ninguna forma, ahora ofrece «Probar como Volkswagen viejo».

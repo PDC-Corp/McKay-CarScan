@@ -52,6 +52,10 @@ Si la marca llamó a revisar ese modelo, un renglón lo dice. Más abajo, en est
 - Si una computadora no contesta, la app prueba el idioma de esa marca. Si para eso hay que
   pedirle que abra una charla, aparece el botón "Probar otro idioma": lo decidís vos, con
   el motor apagado. Lo que se lee así dice "Idioma nuevo".
+- Si después de revisar lo arrancás con el adaptador enchufado, la app graba sola los
+  primeros dos minutos y mide la batería. Si no lo arrancás, no pasa nada: no es obligatorio.
+- Si el motor no estaba frío al enchufarlo, lo dice. Si no dice nada, no quiere decir que
+  estuviera frío: mirá los números.
 - "Un minuto del motor": con el auto quieto y regulando, graba cómo se mueven las vueltas,
   la temperatura, la carga y la mezcla, y lo deja dibujado.
 - Si el auto no dice su número de chasis, tocá "Elegir el modelo" y escribí el de la

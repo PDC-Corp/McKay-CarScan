@@ -358,6 +358,7 @@ $inf = [McKayCarScan.PruebaInforme]::Todo(); Test-Que ($inf -eq '') "Cada cuadro
 $idi = [McKayCarScan.PruebaIdiomas]::Casos(); Test-Que ($idi -eq '') "Idiomas nuevos: el orden de cada marca, sin permiso no se abre ninguna charla, lo que se abre se cierra y nunca al airbag; y un minuto del motor $idi"
 $ord = [McKayCarScan.PruebaOrden]::Todo((Join-Path $PSScriptRoot 'datos'), (Join-Path $env:TEMP 'McKay-orden')); Test-Que ($ord -eq '') "La Memoria se pone al día sola sin tocar las lecturas, y la copia de seguridad se guarda, se comprueba y se recupera sin pisar nada $ord"
 $vis = [McKayCarScan.PruebaVisita]::Todo((Join-Path $env:TEMP 'carscan-visita'), $app); Test-Que ($vis -eq '') "Sin dato no hay verde, el chasis lo busca sola, y en una visita no se pierde nada $vis"
+$arr = [McKayCarScan.PruebaAlArrancar]::Todo((Join-Path $env:TEMP 'carscan-arranque')); Test-Que ($arr -eq '') "Cómo estaba al enchufarlo, el arranque que se graba solo y lo de Ford y Toyota, también cuando algo sale mal $arr"
 $cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'

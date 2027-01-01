@@ -157,8 +157,7 @@ namespace McKayCarScan
         public bool Vigilar()
         {
             var o = Obd; var rv = Ultima; if (vigia != null || o == null || rv == null || ReferenceEquals(rv, yaMiro) || !o.Conectado || !o.Enchufado || o.EsRegistro || (o.EsVirtual && !VigilarVirtuales) || Claude.Espera || Claude.ConElAuto) return false;
-            if (rv.EnMarcha || rv.DeBiblioteca || (rv.Arrancada != null && !rv.Arrancada.Corta)) return false;
-            double rpm = double.NaN; foreach (var v in rv.Instantaneos) if (v.Pid == 0x0C) rpm = v.Valor; if (rpm != 0) return false;      // no se sabe si estaba apagado
+            if (rv.DeBiblioteca || (rv.Arrancada != null && !rv.Arrancada.Corta)) return false;      // si ahora está apagado se lo pregunta al motor, una vez: lo que dice el informe puede ser de otra lectura del día
             var g = new Vigia { De = o, Rv = rv, Estado = "mira" }; vigia = g; g.Hilo = new Thread(delegate() { VigiaCorrer(g); }) { IsBackground = true, Name = "Vigía" }; g.Hilo.Start(); return true;
         }
         // Lo que la persona pide va primero. Lo que se haya grabado hasta acá queda
@@ -218,16 +217,22 @@ namespace McKayCarScan
         bool Arranco(Vigia g, double reposo, List<double[]> antes)
         {
             var o = g.De; int reinicios = o.Elm.Reinicios; var b = new PruebaBateria { Reposo = reposo, EsVirtual = o.EsVirtual }; double t0 = antes[0][0]; foreach (var x in antes) b.Puntos.Add(new[] { x[0] - t0, x[1] });
-            double empezo = g.T, fin = double.NaN;
-            while (!g.Soltar)
+            double empezo = g.T, fin = double.NaN, otra = 0; var vueltas = new List<KeyValuePair<double, double>>(); Registrador.Nota(Arrancada.Empieza.Substring(2));
+            try
             {
-                double v = Mirar(g), t = g.T; if (!double.IsNaN(v)) b.Puntos.Add(new[] { t - t0, v });
-                if (double.IsNaN(fin) && (McKayCarScan.Bateria.Terminada(b.Puntos, reposo) >= 0 || v >= reposo + 0.8)) fin = t + 2.5; if (t > fin || t > empezo + 15) break; Thread.Sleep(15);
+                while (!g.Soltar)
+                {
+                    double v = Mirar(g), t = g.T; if (!double.IsNaN(v)) b.Puntos.Add(new[] { t - t0, v });
+                    if (double.IsNaN(fin) && (McKayCarScan.Bateria.Terminada(b.Puntos, reposo) >= 0 || v >= reposo + 0.8)) fin = t + 2.5; if (t > fin || t > empezo + 15) break;
+                    // Ya no gira el burro: las vueltas del primer momento, entre medida y medida. En la línea vieja no, que tarda
+                    if (!double.IsNaN(fin) && o.Elm.EsCan && o.Elm.Reinicios == reinicios && t >= otra) { otra = t + 0.3; try { lock (this) { var r = g.Soltar ? null : o.LeerPidMotor(0x0C); if (r != null && r.Valor > 0) vueltas.Add(new KeyValuePair<double, double>(g.T, r.Valor)); } } catch (AdaptadorMudo) { throw; } catch (Exception) { } }
+                    Thread.Sleep(15);
+                }
+                return !g.Soltar && Mide(g, reposo, b, double.IsNaN(fin) ? empezo : fin - 2.5, reinicios, vueltas);
             }
-            if (g.Soltar) return false; double giro = double.IsNaN(fin) ? empezo : fin - 2.5;
-            Registrador.Nota(Arrancada.Empieza.Substring(2)); try { return Mide(g, reposo, b, giro, reinicios); } finally { Registrador.Nota(Arrancada.Termina.Substring(2)); }
+            finally { Registrador.Nota(Arrancada.Termina.Substring(2)); }
         }
-        bool Mide(Vigia g, double reposo, PruebaBateria b, double giro, int reinicios)
+        bool Mide(Vigia g, double reposo, PruebaBateria b, double giro, int reinicios, List<KeyValuePair<double, double>> vueltas)
         {
             var o = g.De;
             // En la línea vieja el arranque suele cortar la charla: se saluda de nuevo, como al sumar el motor a mano
@@ -240,19 +245,20 @@ namespace McKayCarScan
             if (si < 2) return false; if (YaVenia(g, giro)) { g.YaAnda = true; return false; }
             b.EnMarcha = true; if (o.Elm.Reinicios > reinicios) b = null; else { b.Puntos = Recortar(b.Puntos, reposo); McKayCarScan.Bateria.Juzgar(b); if (!Arrancada.Vale(b) || b.Hasta - b.Desde > 6) b = null; }      // tanto rato abajo no es un arranque solo: pueden ser los calentadores de un diésel
             g.Grabo = new Arrancada { Bateria = b }; var vieja = g.Rv.Arrancada; if (vieja != null && vieja.Corta) { g.Grabo.SeApagoAntes = vieja.Motor.Dura; if (b == null) g.Grabo.Bateria = vieja.Bateria; }
-            Grabar(g, giro); return true;
+            Grabar(g, giro, vueltas.ConvertAll(delegate(KeyValuePair<double, double> x) { return new KeyValuePair<double, double>(Math.Max(0, x.Key - giro), x.Value); })); return true;
         }
         // Si el auto cuenta hace cuánto que arrancó y es más que lo que se vio, ya estaba en marcha: lo que se movió fue otra cosa
         bool YaVenia(Vigia g, double giro) { lock (this) { if (g.Soltar || !g.De.Soporta(0x1F)) return false; var r = g.De.LeerPidMotor(0x1F); return r != null && r.Valor > g.T - giro + 15; } }
-        // Un segundo antes de la caída y todo lo que sigue, hasta que se recuperó
+        // Un segundo antes de la caída y todo lo que sigue, hasta que se recuperó. De ahí en más alcanza con diez por segundo
         static List<double[]> Recortar(List<double[]> l, double reposo)
         {
-            int i = l.FindIndex(delegate(double[] x) { return x[1] <= reposo - McKayCarScan.Bateria.Caida; }); if (i < 0) return l; double d = Math.Max(0, l[i][0] - 1); var r = new List<double[]>(); foreach (var x in l) if (x[0] >= d) r.Add(new[] { Math.Round(x[0] - d, 2), x[1] }); return r;
+            int i = l.FindIndex(delegate(double[] x) { return x[1] <= reposo - McKayCarScan.Bateria.Caida; }); if (i < 0) return l; double d = Math.Max(0, l[i][0] - 1); int f = McKayCarScan.Bateria.Terminada(l, reposo); var r = new List<double[]>(); double va = -1;
+            for (int k = 0; k < l.Count; k++) { double s = Math.Round(l[k][0] - d, 2); if (s < 0 || (f >= 0 && k > f + 1 && s - va < 0.1)) continue; r.Add(new[] { s, l[k][1] }); va = s; } return r;
         }
 
-        void Grabar(Vigia g, double giro)
+        void Grabar(Vigia g, double giro, List<KeyValuePair<double, double>> vueltas)
         {
-            var o = g.De; var a = g.Grabo; var m = a.Motor; m.Fecha = DateTime.Now; m.Series.AddRange(MinutoMotor.Vacias()); g.Quedan = (int)McKayCarScan.Obd.SegundosArranque; g.Estado = "graba"; Energia.NoSuspender();
+            var o = g.De; var a = g.Grabo; var m = a.Motor; m.Fecha = DateTime.Now; m.Series.AddRange(MinutoMotor.Vacias()); m.Series[0].Puntos.AddRange(vueltas); g.Quedan = (int)McKayCarScan.Obd.SegundosArranque; g.Estado = "graba"; Energia.NoSuspender();
             bool nafta = g.Rv.Combustible != "Diésel", regula = false, rara = false; double larga = double.NaN; int vuelta = 0, callado = 0, quieto = 0; Action<int, double> suma = delegate(int cual, double v) { m.Series[cual].Puntos.Add(new KeyValuePair<double, double>(Math.Max(0, g.T - giro), v)); };
             Func<int, ValorPid> pide = delegate(int pid) { lock (this) { if (g.Soltar) return null; return pid == 0x0C || o.Soporta(pid) ? o.LeerPidMotor(pid) : null; } };
             try
@@ -292,7 +298,7 @@ namespace McKayCarScan
                 lock (this)
                 {
                     bool algo = PonerArrancada(rv, g.Grabo);
-                    if (g.Anda && !rv.EnMarcha && ReferenceEquals(Obd, g.De) && Obd.Enchufado)
+                    if (g.Anda && (!rv.EnMarcha || Reporte.FaltaMedir(rv).Length > 0) && ReferenceEquals(Obd, g.De) && Obd.Enchufado)
                         try { Obd.SumarMotor(rv, delegate(string s, int p) { t.Avisar(s, p); }); algo = true; Registrador.Nota("Se sumó lo del motor prendido: " + rv.Resultado); AnotarFichas(rv); }
                         catch (Exception) { }      // queda el botón de siempre
                     if (algo) GuardarArrancada(rv);

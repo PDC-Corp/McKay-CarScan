@@ -57,6 +57,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | `Modulos.cs`, `Idiomas.cs`, `PiezasPsa.cs` | Las demás computadoras: a cuál se le pregunta, en qué idioma y qué dice su número de pieza |
 | `Escucha.cs` | Lo que se dicen las computadoras entre ellas. No manda nada |
 | `Llave.cs`, `Minuto.cs`, `Manejo.cs`, `Arranque.cs` | La llave en contacto, un minuto del motor, prueba de manejo y de batería |
+| `AlArrancar.cs` | Cómo estaba el motor al enchufarlo, y el arranque que se graba solo |
+| `DeMarca.cs`, `Enchufe.cs` | Vida del aceite (Ford) y km sin corte de batería (Toyota); el dibujo del enchufe |
 | `Registro.cs`, `Cinta.cs` | Graba toda la charla con el adaptador, tapa el chasis y la puede repetir (`CanalRepetido`) |
 | `AutoVirtual.cs` | Autos de mentira, para probar sin auto |
 
@@ -123,7 +125,7 @@ Corren en Windows con cada push sin `[skip ci]` y tardan una hora. `ci/Probar.ps
 
 ## Qué falta
 
-**Ver en un auto de verdad:** los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
+**Ver en un auto de verdad:** los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
 
 **Afuera por ahora:** los Ford viejos (Fiesta, EcoSport, Ka) por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
 

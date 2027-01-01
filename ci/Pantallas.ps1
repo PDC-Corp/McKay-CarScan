@@ -982,6 +982,19 @@ try {
     # Vuelve a verse sin el auto
     $g = $script:Revision.Minuto.Resumen; $t = $Ses.Registrador.Texto(0); Test-Que ($t -like '*# MINUTO: *' -and $Ses.Registrador.Resumen -like '*IDIOMA NUEVO: gmlan*' -and $Ses.Registrador.Resumen -like '*Un minuto del motor*' -and [McKayCarScan.MinutoMotor]::De([regex]::Match($t, '# MINUTO: (.+)').Groups[1].Value).Resumen -eq $g) 'El minuto y el idioma quedan en la lectura guardada'
     [McKayCarScan.Obd]::SegundosMinuto = 60
+    # El arranque: si lo arrancan se graba solo, y si no, no pide nada
+    $dur = [McKayCarScan.Obd]::SegundosArranque; Connect-Virtual 'sano'; $a = $Ses.Obd.Elm.Canal.Dentro.Auto; $a.Obedece = $false; $a.DemoraMs = 1; $a.Quieto = $true; $a.Voltaje = '12.4V'; $a.VoltReposo = 12.4; $m = $a.Ecus[0]; $m.Pids[12] = [byte[]](0, 0); $m.Pids[13] = [byte[]](0); [void]$m.Pids.Remove(31)
+    $antes = $Ses.VigiaEstado; [McKayCarScan.Sesion]::VigilarVirtuales = $true; [McKayCarScan.Obd]::SegundosArranque = 8; Show-Pagina 'navRevisar'; Invoke-Clic $ui.btnRevisar; Wait-Tarea 60; Wait-Puente { $Ses.VigiaEstado -eq 'mira' } 10
+    Test-Que ($antes -eq '' -and $Ses.VigiaEstado -eq 'mira' -and -not $script:Tarea -and -not $ui.spArranque.IsVisible) "Mira si lo arrancan, sin trabar nada ($($Ses.VigiaEstado))"
+    $ui.txtKm.Text = '87'; [void]$ui.txtKm.Focus(); $a.EmpezarArranque(); $m.Pids[12] = [byte[]](13, 72); $a.Voltaje = '14.1V'; Wait-Puente { $Ses.VigiaEstado -eq 'graba' } 20
+    Test-Que ($ui.txtTira.Text -like 'Arrancó: se está grabando solo*' -and $ui.txtKm.Text -eq '87' -and -not $script:Tarea) "Se da cuenta sola y lo dice: $($ui.txtTira.Text)"; Save-Captura '25h-arranco'; $ui.txtKm.Text = ''
+    Wait-Puente { $script:Revision.Arrancada -and -not $script:Tarea } 40; Show-Seccion 'cdMotorInforme'; $w = $script:Revision.Arrancada
+    Test-Que ($w -and $w.Fin -eq '' -and $script:Revision.EnMarcha -and $script:Revision.Bateria -and $ui.spArranque.IsVisible -and $ui.grArranque.Children.Count -eq $w.Motor.Series.Count -and $ui.txtArranque.Text -like 'Se grabó solo*') "Así arrancó: $($w.Resumen) · $($ui.txtRevPaso.Text)"; $ui.spArranque.BringIntoView(); Wait-Ui 200; Save-Captura '25i-asi-arranco'
+    Test-Que ($Ses.Registrador.Resumen -like '*Al arrancar, los primeros*' -and [IO.File]::ReadAllText($Ses.UltimoInforme) -like '*Cómo arrancó, los primeros*' -and $ui.txtTira.Text -notlike '*grabá un minuto*') 'Queda en el informe y en la lectura'
+    [McKayCarScan.Sesion]::VigilarVirtuales = $false; [McKayCarScan.Obd]::SegundosArranque = $dur
+    # El enchufe, en Ajustes: cerrado hasta que lo piden, y con los 16 contactos nombrados una vez
+    Show-Pagina 'navAjustes'; Test-Que ($ui.spEnchufe.Visibility -eq 'Collapsed') 'El enchufe no aparece si no lo piden'; Invoke-Clic $ui.btnEnchufe; $ui.cdEnchufe.BringIntoView(); Wait-Ui 300
+    $nums = @([regex]::Matches((@($ui.icEnchufe.ItemsSource | ForEach-Object Cuales) -join ' '), '\d+') | ForEach-Object { [int]$_.Value } | Sort-Object); Test-Que ($ui.spEnchufe.IsVisible -and ($nums -join ',') -eq ((1..16) -join ',')) "Están los 16 contactos ($($nums -join ','))"; Save-Captura '11d-enchufe'; Invoke-Clic $ui.btnEnchufe; $ui.pgAjustes.ScrollToHome(); Show-Pagina 'navRevisar'
     # Otro idioma: se ofrece, se explica, y con «Ahora no» no insiste
     [McKayCarScan.Obd]::OfrecerEnVirtual = $true; Connect-Virtual 'sano'; $av = $Ses.Obd.Elm.Canal.Dentro.Auto; $av.Modulos.RemoveAll([Predicate[McKayCarScan.ModuloVirtual]] { param($m) $m.Pide -in '713', '714', '715' }) | Out-Null; $Ses.OlvidarLoDeHoy(); $null = Invoke-Revision '' ''
     Show-Seccion 'cdFallas'; Test-Que ($ui.spIdioma.IsVisible -and $ui.txtIdiomaQue.Text -like '*Los Volkswagen de algunos años*' -and $ui.txtIdiomaQue.Text -like '*no borra ni cambia nada*') "Ofrece otro idioma y lo explica: $($ui.txtIdiomaQue.Text)"; $ui.spIdioma.BringIntoView(); Wait-Ui 200; Save-Captura '25h-otro-idioma'
