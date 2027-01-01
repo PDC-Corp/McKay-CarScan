@@ -46,7 +46,7 @@ Un auto nunca tiene todas. Que estén en la tabla quiere decir que se sabe dónd
 
 # Qué idioma se prueba en cada marca, y en qué orden
 
-Son los que no siguen la norma. **Ninguno se vio todavía en un auto con esta app:** lo leído así lleva el cartel «Idioma nuevo» y va como dudoso.
+Son los que no siguen la norma. Los que ya se vieron en un auto lo dicen en la tabla. **Los demás no se vieron todavía con esta app:** lo leído así lleva el cartel «Idioma nuevo» y va como dudoso.
 
 | Marca | 1.º | 2.º | 3.º |
 |---|---|---|---|
