@@ -259,7 +259,7 @@ namespace McKayCarScan
 
         void CompletaComputadoras(string marca, Action<string, int> avisar)
         {
-            string familia = ModulosDb.Familia(marca);
+            string familia = FamiliaActual = ModulosDb.Familia(marca);
             if (elm.Protocolo == 0 || !elm.EsCan)
             {
                 CompletaMotorViejo(familia, avisar);
@@ -476,7 +476,7 @@ namespace McKayCarScan
                 lock (this)
                 {
                     var rv = Ultima; Completa = null;
-                    string marca = rv == null ? "" : rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca;
+                    string marca = rv == null ? "" : rv.MarcaAuto;
                     var c = Obd.LeerCompleta(marca, SegundosEnVivo, delegate { return t.Cancelada; }, delegate(string s, int p) { t.Avisar(s, p); }, Registrador.Nota);
                     t.Avisar("Guardando el archivo...", 99);
                     Completa = c;

@@ -46,6 +46,7 @@ namespace McKayCarScan
         public static Idioma Uno(string familia, string id) { return todos.Find(delegate(Idioma i) { return i.Familia == familia && i.Id == id; }); }
         // Los que vienen después del de la norma, en orden, para la forma en que está conectado este auto
         public static List<Idioma> Siguen(string familia, Elm elm) { return todos.FindAll(delegate(Idioma i) { return i.Familia == familia && i.Nuevo && i.Vale(elm); }); }
+        public static bool Habla(string familia, string pide) { return todos.Exists(delegate(Idioma i) { return i.Familia == familia && i.En.Exists(delegate(DireccionModulo d) { return d.Pide == pide; }); }); }      // ¿es de una computadora de esa marca, en otro idioma?
         public static DireccionModulo Direccion(string ficha) { foreach (var i in todos) { var d = i.En.Find(delegate(DireccionModulo x) { return x.Id == ficha; }); if (d != null) return d; } return null; }
     }
 

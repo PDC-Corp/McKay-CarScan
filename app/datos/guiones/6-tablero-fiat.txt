@@ -9,8 +9,8 @@ a 7B0:85 7C3:F1 sola
 ? 2121 1A80 1A99 1800FF00
 a 7B0:04 7C0:F1 sola
 ? 1A80 1A99 1800FF00 213B
-paso 3 de 4 Ver quién más contesta
-direcciones todas
+paso 3 de 4 Qué más dicen
+direcciones
 cada 1A80 1A87 1A88 1A89 1A90 1A91 1A92 1A93 1A94 1A95 1A97
 cada 1800FF00
 paso 4 de 4 Buscar los km

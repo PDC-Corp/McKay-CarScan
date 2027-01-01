@@ -1,5 +1,5 @@
 ﻿# nombre: Conocer al auto (de 2 a 4 minutos)
-# detalle: Busca qué computadoras tiene y le pregunta a cada una quién es y qué fallas guarda. Al final escucha lo que se dicen entre ellas. Es la primera que conviene hacer en un auto nuevo.
+# detalle: Escucha lo que se dicen las computadoras, mira cuáles tiene de las que se conocen en su marca y le pregunta a cada una quién es y qué fallas guarda. Es la primera que conviene hacer en un auto nuevo.
 # para: todas
 paso 1 de 4 Lo que sabe el motor
 app
@@ -8,13 +8,13 @@ a motor
 ? 0100 0120 0140 0160 0180 01A0 01C0
 ? 0900 0902 0904 0906 090A
 ? 03 07 0A
-paso 2 de 4 Qué computadoras tiene
+paso 2 de 4 Escuchar lo que se dicen
+escuchar
+paso 3 de 4 Qué computadoras tiene
 direcciones
-paso 3 de 4 Preguntarle a cada una
+paso 4 de 4 Preguntarle a cada una
 cada 22F190 22F187 22F188 22F189 22F18A 22F18B 22F18C 22F191 22F192 22F193 22F194 22F195 22F197 22F19E
 cada 1A80 1A87 1A90 1A91
 cada 1902FF
 cada 1800FF00 17FF00
 a motor
-paso 4 de 4 Escuchar lo que se dicen
-escuchar

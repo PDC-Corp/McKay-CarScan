@@ -94,7 +94,7 @@ namespace McKayCarScan
                         st.Fase = 0; bool entera = Completa != null && Completa.Corte.Length == 0 && Completa.Escucha != null;
                         if (corte.Length == 0 && !entera && !(st.Sigue && PlanCopia.Faltan(PlanCopia.Para(familia, linea, ya), ya, true).Length == 0))
                         {
-                            var l = Obd.LeerCompleta(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca, SegundosAlCopiar, cortar, avisar, Registrador.Nota); Completa = l;
+                            var l = Obd.LeerCompleta(rv.MarcaAuto, SegundosAlCopiar, cortar, avisar, Registrador.Nota); Completa = l;
                             if (l.Escucha != null) { Escucha = l.Escucha; Aprende = null; SumarKmOidos(rv, l.Escucha); if (l.Escucha.Estado == "ok") AnotarOido(l.Escucha); co.Escucha = l.Escucha; }
                             if (l.LaCortaron) corte = Lacorto; else if (l.Corte.Length > 0) corte = l.Corte;
                         }

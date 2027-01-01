@@ -149,6 +149,7 @@ namespace McKayCarScan
         public string AvisoAdaptador = "";
         public AutoReconocido Auto = new AutoReconocido();
         // Las demás computadoras del auto y los km que guarda cada una
+        public string MarcaAuto { get { return ModulosDb.MarcaPara(Auto, Marca); } }      // con la que se le habla: manda la del chasis
         public string FamiliaPreguntada = "";                     // con qué marca se les preguntó: si después se supo que es otra, hay que volver a preguntar
         public string Familia = "";                               // "vw", "ford"... "" = no sabemos cómo preguntarle
         public bool VinDudoso;
@@ -379,11 +380,12 @@ namespace McKayCarScan
         readonly List<string> ecus = new List<string>();     // las que contestaron el 0100
         bool mapasIncompletos;                               // no se pudo leer toda la lista de datos que ofrece el auto
         string vinConectado = "";
+        public string FamiliaActual = "";   // con qué marca se le está hablando a este auto
         public string ChasisEscrito = "";                    // lo escribió la persona, de la cédula, porque este auto no lo da
 
         void LeerMapas(List<Mensaje> primero)
         {
-            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null; calladas.Clear();
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null; calladas.Clear(); FamiliaActual = "";
             mapasIncompletos = false;
             LeerSoportados(primero, 0x00);
             foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
@@ -896,7 +898,7 @@ namespace McKayCarScan
 
         void PreguntarModulos(Revision rv, Action<string, int> avisar, bool deNuevo = false)
         {
-            rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
+            FamiliaActual = rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
             // Lo que da la norma, si el auto lo tiene
             if (!double.IsNaN(rv.Odometro) && !deNuevo)
             {
@@ -1241,7 +1243,7 @@ namespace McKayCarScan
         void LeerAirbagSolo(Revision rv, Action<string, int> avisar, bool apagado = false)
         {
             if (rv.Airbag != null || rv.AirbagNoLlega || rv.ModulosFallo || rv.RegistroIncompleto || (rv.EnMarcha && !apagado) || !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) return;
-            string marca = rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca; var d = AirbagDe(ModulosDb.Familia(marca)); if (d == null || d.Certeza == "dudoso") return;      // sola, únicamente donde ya se comprobó en autos reales que ese es el airbag
+            string marca = rv.MarcaAuto; var d = AirbagDe(ModulosDb.Familia(marca)); if (d == null || d.Certeza == "dudoso") return;      // sola, únicamente donde ya se comprobó en autos reales que ese es el airbag
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo("ATSH" + (d.Pide.Length > 6 ? d.Pide.Substring(d.Pide.Length - 6) : d.Pide))) return;      // las lecturas de antes no le preguntaban
             try { rv.Airbag = LeerAirbag(marca, avisar); } catch (Exception) { }      // es un agregado: si no se pudo, la revisión vale igual
         }
@@ -1249,7 +1251,7 @@ namespace McKayCarScan
         // ¿Se sabe por dónde preguntarle al airbag de este auto? Si no, no tiene sentido pedir que apaguen el motor
         public bool PuedeAirbag(Revision rv)
         {
-            string f = ModulosDb.Familia(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca);      // no le pregunta nada al auto: la ventana lo mira seguido
+            string f = ModulosDb.Familia(rv.MarcaAuto);      // no le pregunta nada al auto: la ventana lo mira seguido
             var d = AirbagDe(f); return d != null && (d.Idioma.Length == 0 || rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Idioma == d.Idioma; }));      // en un idioma nuevo, solo si alguna ya lo habló
         }
         DireccionModulo AirbagDe(string familia)
@@ -1268,7 +1270,7 @@ namespace McKayCarScan
         public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
         {
             string familia = ModulosDb.Familia(marca), no = PorQueNoModulos(familia, marca ?? "");
-            if (no.Length > 0) throw new Exception(no);
+            if (no.Length > 0) throw new Exception(no); FamiliaActual = familia;
             var d = AirbagDe(familia);
             if (d == null) throw new Exception("Todavía no sabemos preguntarle al airbag de esta marca.");
             var llave = LlaveVirtual(false);

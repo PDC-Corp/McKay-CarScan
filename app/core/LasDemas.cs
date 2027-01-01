@@ -147,7 +147,7 @@ namespace McKayCarScan
                 foreach (var m in elm.ArmarMensajes(Elm.Renglones(elm.Suelta(p, 900, null), p, out eco), p))
                 {
                     if (!Elm.Corresponde(m, p) || r.Exists(delegate(string[] x) { return x[1] == m.Ecu; })) continue;
-                    string pide = LasDemas.PideDe(familia, m.Ecu); if (pide.Length > 0) r.Add(new[] { pide, m.Ecu });
+                    string pide = LasDemas.PideDe(familia, m.Ecu); if (pide.Length > 0) { r.Add(new[] { pide, m.Ecu }); contestaron.Add(pide); }
                 }
             }
             return r;

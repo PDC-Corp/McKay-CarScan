@@ -47,6 +47,7 @@ for f in glob.glob(B+'/opendbc/opendbc/car/*/fingerprints.py'):
 
 # ---- 2. Computadoras que la app sabe buscar ---------------------------------------------------------------
 # familia, tipo, pide, contesta, fuentes que la nombran además de las contadas. Si hay más de una para lo mismo, se prueban en este orden hasta que conteste una
+# Tampoco está el climatizador de Peugeot y Citroën (76D): en los de antes, por los contactos 6 y 14, ese número es el que usa el ABS para avisar sus fallas (ver app/core/NoTocar.cs).
 # Las de la llave y el inmovilizador se saben, pero no están a propósito: la app no les habla. Jeep, RAM y Dodge con números cortos contestan 280 más abajo (opendbc, CHRYSLER_RX_OFFSET)
 C=[tuple(x.split()[:4])+(' '.join(x.split()[4:]),) for x in """
 ford frenos 760 768
@@ -186,7 +187,6 @@ psa radar 6B6 696 psa-diag caruspex
 psa luces 6B7 697 psa-diag
 psa adblue 6A1 681 psa-diag caruspex
 psa tablero 75F 65F psa-diag
-psa climatizador 76D 66D psa-diag
 psa estacionamiento 75D 65D psa-diag
 psa volante 742 642 psa-diag
 psa puertas 74B 64B psa-diag

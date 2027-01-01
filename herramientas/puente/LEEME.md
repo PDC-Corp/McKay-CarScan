@@ -18,7 +18,7 @@ Ratos de 20 o 30 minutos: con el motor apagado la app corta sola a los 30, o si 
 ## En qué orden conviene preguntar
 
 1. `app` y las preguntas de la norma: ¿lo que muestra la app es lo que dijo el auto y lo que se ve en el tablero?
-2. `direcciones`, y con el motor apagado `direcciones todas`: ¿quién contesta?
+2. `escuchar` y `direcciones`: ¿quién contesta? La app llama solo a los números que se conocen de esa marca. Hasta la 0.40 había `direcciones todas`, que llamaba a los 256: se sacó, porque entre esos hay números que los autos usan para avisar una falla o para calibrar el sensor del volante (`app/core/NoTocar.cs`).
 3. `cada 22F190 22F187 22F195 1902FF`: quién es cada una y qué errores guarda.
 4. Los km: la app ya busca el número del tablero en todo lo que conteste. Primero los rangos cortos; los de 1.024 llevan casi dos minutos cada uno.
 5. Lo que se oye y no se sabe qué es: `probar` (la persona hace algo y la app se queda con lo que cambió y volvió) y `comparar` (con el motor en marcha, qué mensajes se mueven igual que las vueltas o la temperatura).
