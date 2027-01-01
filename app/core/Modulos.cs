@@ -76,6 +76,7 @@ namespace McKayCarScan
         public static List<DatoKm> Kms { get { return kms; } }
         public static int DatosKm { get { return kms.Count; } }
 
+        static bool EsPatron(string t) { if (t.Length < 3) return false; try { new System.Text.RegularExpressions.Regex(t); return true; } catch (ArgumentException) { return false; } }
         public static void Cargar(string carpeta)
         {
             direcciones.Clear(); kms.Clear(); Vin.Cargar(carpeta); PiezasPsa.Cargar(carpeta); IdiomasDb.Cargar(carpeta); DeMarca.Cargar(carpeta);
@@ -85,8 +86,9 @@ namespace McKayCarScan
                 {
                     var p = l.Split('\t');
                     if (p.Length < 8 || l.StartsWith("#", StringComparison.Ordinal)) continue;
+                    string chasis = ""; int lugar = p[0].IndexOf(' '); if (lugar > 0) { chasis = p[0].Substring(lugar + 1); p[0] = p[0].Substring(0, lugar); if (!EsPatron(chasis.TrimStart('!'))) continue; }
                     var d = new DireccionModulo { Familia = p[0], Tipo = p[1], Pide = p[2], Contesta = p[3], Certeza = p[4], Autos = Entero(p[5]) + Entero(p[6]), Fuentes = p[7], Nueva = p.Length > 8 && p[8].Length > 0 };
-                    if (p.Length > 9 && p[9].Length > 0) { d.Sola = p[9][0] == '!'; d.Chasis = p[9].TrimStart('!'); }
+                    if (chasis.Length > 0) { d.Sola = chasis[0] == '!'; d.Chasis = chasis.TrimStart('!'); }
                     d.Otra = d.Chasis.Length == 0 && direcciones.Exists(delegate(DireccionModulo x) { return x.Familia == d.Familia && x.Tipo == d.Tipo && x.Chasis.Length == 0; }); direcciones.Add(d);
                 }
             f = Path.Combine(carpeta, "kilometros.tsv");
@@ -120,7 +122,7 @@ namespace McKayCarScan
             var l = De(familia); var suyas = Suyas(familia, vin); if (suyas.Count == 0) return l; if (suyas[0].Sola) l.RemoveAll(delegate(DireccionModulo d) { return !DeLaNorma(d.Pide); });
             l.RemoveAll(delegate(DireccionModulo d) { return suyas.Exists(delegate(DireccionModulo s) { return s.Pide == d.Pide; }); }); l.InsertRange(0, suyas); return l;
         }
-        static List<DireccionModulo> Suyas(string familia, string vin) { return string.IsNullOrEmpty(vin) || vin.Length != 17 ? new List<DireccionModulo>() : direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia && d.Chasis.Length > 0 && System.Text.RegularExpressions.Regex.IsMatch(vin, d.Chasis, System.Text.RegularExpressions.RegexOptions.CultureInvariant); }); }
+        static List<DireccionModulo> Suyas(string familia, string vin) { return string.IsNullOrEmpty(vin) || vin.Length < 10 ? new List<DireccionModulo>() : direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia && d.Chasis.Length > 0 && System.Text.RegularExpressions.Regex.IsMatch(vin, d.Chasis, System.Text.RegularExpressions.RegexOptions.CultureInvariant); }); }
         static bool DeLaNorma(string pide) { return pide.Length == 3 && string.CompareOrdinal(pide, "7E0") >= 0 && string.CompareOrdinal(pide, "7E7") <= 0; }
         // El tablero y la carrocería de los Fiat con el motor en la línea vieja (Palio, Siena, Punto): contestan por los contactos 6 y 14, a 50. Van aparte de las demás
         // porque se les habla solo si esa red se oyó a esa velocidad. Contestaron en un Palio 2017 (26/12/2026), y son las mismas direcciones que da PSA-RE para el Ducato

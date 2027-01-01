@@ -1,7 +1,7 @@
 ﻿# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).
 # Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.
-# chasis: vale nada más que si el chasis empieza así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).
-# familia	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes	desde qué versión	chasis
+# Si al lado de la marca hay un chasis, vale nada más que para los que empiezan así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).
+# familia [chasis]	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes	desde qué versión
 ford	frenos	760	768	probable	149	11	obdb opendbc
 ford	direccion	730	738	probable	33	11	obdb opendbc
 ford	tablero	720	728	probable	96	0	obdb
@@ -294,31 +294,31 @@ daihatsu	tablero	7C0	7C8	dudoso	2	0	obdb caruspex	0.40
 daihatsu	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 chery	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 mg	tablero	760	768	probable	5	0	obdb
-fiat	frenos	784	785	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	electrica	620	504	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	tablero	6A0	514	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	airbag	6E0	51C	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	palanca	788	789	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	climatizador	688	511	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-fiat	radio	6B0	516	dudoso	1	0	openobd	0.41	!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])
-mazda	frenomano	756	75E	dudoso	1	0	openobd	0.41	^JM.KF
-mazda	carroceria2	7B7	7BF	dudoso	1	0	openobd	0.41	^JM.KF
-mazda	puntociego	7C4	7CC	dudoso	1	0	openobd	0.41	^JM.KF
-mazda	puntociego2	7C6	7CE	dudoso	1	0	openobd	0.41	^JM.KF
-mazda	radio	784	78C	dudoso	1	0	openobd	0.41	^JM.KF
-mercedes	frenos	632	486	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	direccion	6B2	496	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	tablero	60A	481	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	airbag	64A	489	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	frenomano	732	4A6	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	neumaticos	642	488	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	climatizador	6A3	4D4	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	volante	622	484	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	estacionamiento	78A	4B1	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	radar	65A	48B	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	puertaizq	703	4E0	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	puertader	70B	4E1	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	faroizq	76A	4AD	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	faroder	772	4AE	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	radio	652	48A	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
-mercedes	telematica	60B	58B	dudoso	1	0	mearman	0.41	^(WDD|W1K)176
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	frenos	784	785	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	electrica	620	504	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	tablero	6A0	514	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	airbag	6E0	51C	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	palanca	788	789	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	climatizador	688	511	dudoso	1	0	openobd	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	radio	6B0	516	dudoso	1	0	openobd	0.41
+mazda ^JM.KF	frenomano	756	75E	dudoso	1	0	openobd	0.41
+mazda ^JM.KF	carroceria2	7B7	7BF	dudoso	1	0	openobd	0.41
+mazda ^JM.KF	puntociego	7C4	7CC	dudoso	1	0	openobd	0.41
+mazda ^JM.KF	puntociego2	7C6	7CE	dudoso	1	0	openobd	0.41
+mazda ^JM.KF	radio	784	78C	dudoso	1	0	openobd	0.41
+mercedes ^(WDD|W1K)176	frenos	632	486	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	direccion	6B2	496	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	tablero	60A	481	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	airbag	64A	489	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	frenomano	732	4A6	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	neumaticos	642	488	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	climatizador	6A3	4D4	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	volante	622	484	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	estacionamiento	78A	4B1	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	radar	65A	48B	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	puertaizq	703	4E0	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	puertader	70B	4E1	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	faroizq	76A	4AD	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	faroder	772	4AE	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	radio	652	48A	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	telematica	60B	58B	dudoso	1	0	mearman	0.41

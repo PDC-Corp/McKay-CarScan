@@ -39,9 +39,9 @@ namespace McKayCarScan
         static readonly string[] Todas = { "motor", "tablero", "carroceria", "frenos", "direccion", "airbag" };
         public const string NoSabemos = "Todavía no sabemos cómo preguntarle a la de este auto.";
 
-        // linea: can · vieja
-        public static List<PlanCompu> Para(string familia, string linea, Cinta c) { return Para(familia, linea, c == null ? null : Mejores(new[] { c })); }
-        public static List<PlanCompu> Para(string familia, string linea, Dictionary<string, Intercambio> ya)
+        // linea: can · vieja. chasis: alcanza con los diez primeros lugares, hay modelos que tienen las computadoras en otros números
+        public static List<PlanCompu> Para(string familia, string linea, Cinta c, string chasis = "") { return Para(familia, linea, c == null ? null : Mejores(new[] { c }), chasis); }
+        public static List<PlanCompu> Para(string familia, string linea, Dictionary<string, Intercambio> ya, string chasis = "")
         {
             var r = new List<PlanCompu>(); var motor = new PlanCompu { Tipo = "motor", AQuien = "motor" }; string ecu; motor.Pedidos.AddRange(DeLaNorma(ya, out ecu)); motor.Contesta = ecu; r.Add(motor); bool propias = false;
             foreach (var p in filas)
@@ -50,11 +50,11 @@ namespace McKayCarScan
                 var x = new PlanCompu { Tipo = p[2], AQuien = p[3], Contesta = p[4], Puede = p[6] == "puede", PorQueNo = p[7] }; x.Pedidos.AddRange(Abrir(p[5])); r.Add(x);
             }
             if (!propias && linea == "can")
-                foreach (var d in ModulosDb.De(familia))
+                foreach (var d in ModulosDb.De(familia, chasis))
                 {
                     if (d.Tipo == "motor" || GuionPuente.Es50(d.Pide)) continue;
                     var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = d.Otra || Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
-                    if (d.Tipo != "airbag") foreach (var k in ModulosDb.KmDe(familia)) if (k.Pide == d.Pide && k.Contesta == d.Contesta && k.Pedido.StartsWith("22", StringComparison.Ordinal) && !x.Pedidos.Contains(k.Pedido)) x.Pedidos.Add(k.Pedido);
+                    if (d.Tipo != "airbag") foreach (var k in ModulosDb.KmDe(familia, chasis)) if (k.Pide == d.Pide && k.Contesta == d.Contesta && k.Pedido.StartsWith("22", StringComparison.Ordinal) && !x.Pedidos.Contains(k.Pedido)) x.Pedidos.Add(k.Pedido);
                     r.Add(x);
                 }
             if (!propias) foreach (var t in Todas) if (!r.Exists(delegate(PlanCompu y) { return y.Tipo == t; })) r.Add(new PlanCompu { Tipo = t, PorQueNo = NoSabemos });
@@ -251,7 +251,7 @@ namespace McKayCarScan
         public Dictionary<string, Intercambio> Mejores { get { var l = new List<Cinta>(); foreach (var c in Copias) l.AddRange(c.Cintas); return PlanCopia.Mejores(l); } }
 
         List<CompuCopiada> compus; double porcentaje;
-        public List<CompuCopiada> Compus { get { if (compus == null) compus = AutosCopiados.Contar(Familia, Linea, Mejores, out porcentaje); return compus; } }
+        public List<CompuCopiada> Compus { get { if (compus == null) compus = AutosCopiados.Contar(Familia, Linea, Mejores, out porcentaje, Chasis); return compus; } }
         public double Porcentaje { get { var x = Compus; return x == null ? 0 : porcentaje; } }
         public string PorcentajeTexto { get { return AutosCopiados.Entero(Porcentaje) + " %"; } }
         public int DatosCopiados { get { int n = 0; foreach (var c in Compus) n += c.Datos; return n; } }
@@ -485,9 +485,9 @@ namespace McKayCarScan
 
         // ---- Cuánto se copió -------------------------------------------------------------------------------------------------
         public static int Entero(double p) { return p >= 99.95 ? 100 : (int)Math.Min(99, Math.Round(p)); }      // 100 es todo: con una sola que falte, 99
-        public static List<CompuCopiada> Contar(string familia, string linea, Dictionary<string, Intercambio> ya, out double porcentaje)
+        public static List<CompuCopiada> Contar(string familia, string linea, Dictionary<string, Intercambio> ya, out double porcentaje, string chasis = "")
         {
-            var r = new List<CompuCopiada>(); var plan = PlanCopia.Para(familia, linea.Length > 0 ? linea : "can", ya);
+            var r = new List<CompuCopiada>(); var plan = PlanCopia.Para(familia, linea.Length > 0 ? linea : "can", ya, chasis);
             foreach (var p in plan)
             {
                 var c = r.Find(delegate(CompuCopiada x) { return x.Tipo == p.Tipo; }); int total = 0, copiadas = 0, calladas = 0, datos = 0;

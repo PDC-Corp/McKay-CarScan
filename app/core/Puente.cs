@@ -404,7 +404,7 @@ namespace McKayCarScan
         {
             if (p.Length == 0 || !elm.EsCan || vivas.ContainsKey(p)) return ""; if (oidos.Contains(p)) return "ese número lo usa el auto para hablar solo: no se le pregunta"; if (p.Length != 3) return "";
             string no = NoTocar.PorQue(Familia, p); if (no.Length > 0 || (string.CompareOrdinal(p, "7E0") >= 0 && string.CompareOrdinal(p, "7E7") <= 0)) return no;
-            if (ModulosDb.De(Familia, obd.ChasisActual).Exists(delegate(DireccionModulo d) { return d.Pide == p; }) || ModulosDb.KmDe(Familia).Exists(delegate(DatoKm k) { return k.Pide == p; }) || IdiomasDb.Habla(Familia, p)) return "";
+            if (ModulosDb.De(Familia, obd.ChasisActual).Exists(delegate(DireccionModulo d) { return d.Pide == p; }) || ModulosDb.KmDe(Familia, obd.ChasisActual).Exists(delegate(DatoKm k) { return k.Pide == p; }) || IdiomasDb.Habla(Familia, p)) return "";
             return "no está en la lista de esta marca: puede ser un número que el auto usa para otra cosa, y no se le habla";
         }
         public readonly List<string> Vins = new List<string>();
@@ -607,7 +607,7 @@ namespace McKayCarScan
             if (d.Length > salta)
             {
                 byte[] dato = Elm.Sub(d, salta, d.Length - salta);
-                foreach (var k in ModulosDb.KmDe(Familia))
+                foreach (var k in ModulosDb.KmDe(Familia, obd.ChasisActual))
                 {
                     if (k.Pedido != pedido || (pide.Length > 0 ? k.Pide != pide : k.Contesta != obd.EcuMotor)) continue;
                     double crudo; bool millas; double n = k.Leer(dato, out crudo, out millas);

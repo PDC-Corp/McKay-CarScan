@@ -279,7 +279,7 @@ namespace McKayCarScan
                 var s = new SenalRed { Familia = p[0], Red = p[1], Id = p[2], Dato = p[4], Por = Numero(p[6]), Mas = Numero(p[7]), Unidad = p[8], Grupo = p[11], Certeza = p[12], Visto = p[13], Fuentes = p[14], Nombre = p[15], Solo = p.Length > 16 ? p[16] : "" };
                 var g = p[3].Split(':');
                 if (p[3].Length > 0) { s.Desde = Entero(g[0]); s.Hasta = Entero(g[g.Length - 1]); }
-                int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@');
+                int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@'); if (barra < 1 || arroba < barra + 2 || arroba + 1 >= p[5].Length) continue;      // un renglón roto no se usa
                 s.Inicio = Entero(p[5].Substring(0, barra)); s.Cuantos = Entero(p[5].Substring(barra + 1, arroba - barra - 1));
                 s.Intel = p[5][arroba + 1] == '1'; s.ConSigno = p[5].EndsWith("-", StringComparison.Ordinal);
                 foreach (var x in p[9].Split(',')) if (x.Trim().Length > 0) s.Nada.Add(Numero(x));

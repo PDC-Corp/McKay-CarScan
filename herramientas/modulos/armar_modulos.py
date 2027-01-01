@@ -392,8 +392,9 @@ mercedes telematica 60B 58B''')]
 for ch,fu,n,t in DEL_CHASIS:
     re.compile(ch.lstrip('!'))
     for l in t.split('\n'):
-        if l: filas.append('\t'.join(l.split()+['dudoso',str(n),'0',fu,'0.41',ch]))
-cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# chasis: vale nada más que si el chasis empieza así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).\n# familia\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\tchasis\n'
+        # el chasis va adelante, al lado de la marca: si la tabla queda cortada, el renglón se pierde entero y nunca pasa a valer para todos
+        if l: q=l.split(); filas.append('\t'.join([q[0]+' '+ch]+q[1:]+['dudoso',str(n),'0',fu,'0.41']))
+cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# Si al lado de la marca hay un chasis, vale nada más que para los que empiezan así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).\n# familia [chasis]\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\n'
 def esc(n,t): open(os.path.join(R,n),'wb').write(t.encode('utf-8-sig'))
 esc('app/datos/computadoras.tsv',cab+'\n'.join(filas)+'\n')
 

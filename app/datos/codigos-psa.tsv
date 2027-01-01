@@ -3,10 +3,10 @@
 # tipo	codigo	titulo	pieza	computadoras
 caja	C1325	Falla de comunicación con el ABS o el ESP		* BVA_AM6 BVA_AM6_AT6_EURO5
 caja	C1335	Falla de comunicación con el ABS o el ESP		* BVA_AM6 BVA_AM6_AT6_EURO5
-caja	C1395	Pedal del acelerador: contacto del punto duro (limitador de velocidad)		BVA_AL4
+caja	C1395	Pedal del acelerador: contacto de fondo (kick-down)		BVA_AL4
 caja	C13A3	Pedal de freno: interruptor		CFC300P
 caja	C164C	Pedal de freno: interruptor		* BVA_AM6_AT6_UDS DCT_6DCT200
-caja	P090E	Caja: bomba de embrague	caja|todo	DCT_6DCT200
+caja	P090E	Caja: bomba que acciona el embrague	caja|todo	DCT_6DCT200
 caja	P1167	Caja: regulación de la presión	caja|todo	BVA_AL4
 caja	P1208	Falla de comunicación con la computadora del motor: manda datos con error		CFC300P
 caja	P1213	Falla de comunicación con el ABS o el ESP: manda datos con error		BVA_AM6_AT6_EURO5
@@ -72,22 +72,21 @@ caja	P1718	Palanca de cambios: posición		* BVMP CFC300P CFC300P_HY MAPS_UDS BVA
 caja	P1719	Palanca de cambios: posición		* BVMP CFC300P MAPS_UDS
 caja	P171A	Pedal de freno: interruptor		CFC300P
 caja	P1720	Computadora de la caja	caja|todo	BVA_ZF
-caja	P1722	Vueltas del motor (rpm)		BVA_ZF
 caja	P1723	Velocidad del vehículo		BVMP_MCP_UDS CFC300P CFC300P_HY
-caja	P1723	Vueltas del motor (rpm)		BVA_ZF
+caja	P1723	Salida para el cuentavueltas		BVA_ZF
 caja	P1724	Actuadores de la caja: posición	caja|todo	* CFC300P CFC300P_HY
 caja	P1725	Actuador que pone las marchas	caja|todo	* DCT_6DCT200
 caja	P1725	Actuador que pone las marchas: posición	caja|todo	BVMP
 caja	P1726	Actuadores de la caja: posición	caja|todo	CFC300P CFC300P_HY
 caja	P1726	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P1727	Falla de comunicación con la computadora del motor		BVA_AL4 BVA_AM6 BVA_AM6_AT6_EURO5 BVA_ZF
-caja	P1727	Torque del motor: no coincide con lo pedido		BVA_AXN8 BVA_EATN8
+caja	P1727	Torque del motor		BVA_AXN8 BVA_EATN8
 caja	P1728	Falla de comunicación con la computadora del motor		BVA_ZF
 caja	P1729	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P172A	Embrague 1 de la caja: temperatura	caja|todo	DCT_6DCT200
 caja	P172B	Embrague 2 de la caja: temperatura	caja|todo	DCT_6DCT200
-caja	P172C	Caja: temperatura de la bomba de embrague	caja|todo	DCT_6DCT200
-caja	P172D	Caja: temperatura de la bomba de embrague	caja|todo	DCT_6DCT200
+caja	P172C	Caja: temperatura de la bomba que acciona el embrague	caja|todo	DCT_6DCT200
+caja	P172D	Caja: temperatura de la bomba que acciona el embrague	caja|todo	DCT_6DCT200
 caja	P1730	Computadora de la caja	caja|todo	BVA_ZF
 caja	P1731	Actuadores de la caja: posición	caja|todo	* CFC300P CFC300P_HY
 caja	P1732	Actuadores de la caja: posición	caja|todo	CFC300P CFC300P_HY
@@ -122,18 +121,21 @@ caja	P1760	Caja: regulación de la presión	caja|todo	BVA_AL4
 caja	P1761	Actuador que pone las marchas	caja|todo	BVMP
 caja	P1761	Caja: regulación de la presión	caja|todo	BVA_AL4
 caja	P1762	Caja: indicador del tablero	caja|todo	BVA_AL4
-caja	P1763	Traba de la llave		* BVA_AL4 BVA_ZF
-caja	P1764	Actuador que elige la marcha	caja|todo	* BVMP CFC300P CFC300P_HY
-caja	P1765	Actuador que elige la marcha	caja|todo	* CFC300P CFC300P_HY
-caja	P1766	Actuador que elige la marcha	caja|todo	* BVMP CFC300P CFC300P_HY
-caja	P1767	Actuador que elige la marcha	caja|todo	* BVMP CFC300P CFC300P_HY
+caja	P1763	Traba de la llave		BVA_ZF
+caja	P1764	Caja: electroválvula que elige la marcha	caja|todo	CFC300P CFC300P_HY
+caja	P1764	Actuador que elige la marcha	caja|todo	BVMP
+caja	P1765	Caja: electroválvula que elige la marcha	caja|todo	* CFC300P CFC300P_HY
+caja	P1766	Caja: electroválvula que elige la marcha	caja|todo	CFC300P CFC300P_HY
+caja	P1766	Actuador que elige la marcha	caja|todo	BVMP
+caja	P1767	Caja: selección de la marcha	caja|todo	CFC300P CFC300P_HY
+caja	P1767	Actuador que elige la marcha	caja|todo	BVMP
 caja	P1768	Traba de la palanca		* BVA_AL4 BVA_ZF BVA_AXN8
 caja	P1769	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P1770	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P1770	Caja: aceite gastado	caja|todo	BVA_AL4
-caja	P1771	Caja: punto muerto automático al frenar	caja|todo	BVA_AM6 BVA_AM6_AT6_EURO5
+caja	P1771	Caja: reducción del arrastre (punto muerto automático)	caja|todo	BVA_AM6 BVA_AM6_AT6_EURO5
 caja	P1771	Actuador del embrague	caja|todo	BVMP
-caja	P1772	Actuador que elige la marcha	caja|todo	CFC300P CFC300P_HY
+caja	P1772	Caja: electroválvula que elige la marcha	caja|todo	CFC300P CFC300P_HY
 caja	P1772	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P1781	Caja: control del cambio de marcha	caja|todo	BVA_ZF
 caja	P1782	Caja: control del cambio de marcha	caja|todo	BVA_ZF
@@ -156,22 +158,22 @@ caja	P17A1	Traba de la llave		BVA_AM6_AT6_EURO5
 caja	P17A2	Caja: falla hidráulica o mecánica	caja|todo	BVA_AM6_AT6_EURO5
 caja	P17A3	Caja	caja|todo	*
 caja	P17A3	Caja: falla en una marcha	caja|todo	BVA_AM6_AT6_UDS
-caja	P17A3	Caja: punto muerto automático al frenar	caja|todo	BVA_AM6_AT6_EURO5
+caja	P17A3	Caja: reducción del arrastre (punto muerto automático)	caja|todo	BVA_AM6_AT6_EURO5
 caja	P17A5	Caja: falla en una marcha	caja|todo	BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8
 caja	P17A5	Caja	caja|todo	*
 caja	P17A5	Caja: falla hidráulica o mecánica	caja|todo	BVA_AM6_AT6_EURO5
 caja	P17A6	Palanca de cambios: posición		BVA_AL4
-caja	P17A7	Caja: bomba de embrague	caja|todo	DCT_6DCT200
-caja	P17A8	Caja: bomba de aceite eléctrica	caja|todo	BVMP_MCP_UDS CFC300P CFC300P_HY
+caja	P17A7	Caja: bomba que enfría el embrague	caja|todo	DCT_6DCT200
+caja	P17A8	Caja: motor de la electrobomba	caja|todo	BVMP_MCP_UDS CFC300P CFC300P_HY
 caja	P17A8	Caja	caja|todo	*
-caja	P17A8	Caja: bomba de embrague	caja|todo	DCT_6DCT200
-caja	P17A9	Caja: punto muerto automático al frenar	caja|todo	BVA_AM6_AT6_EURO5
-caja	P17AA	Caja: punto muerto automático al frenar	caja|todo	BVA_AM6_AT6_EURO5
+caja	P17A8	Caja: bomba que enfría el embrague	caja|todo	DCT_6DCT200
+caja	P17A9	Caja: reducción del arrastre (punto muerto automático)	caja|todo	BVA_AM6_AT6_EURO5
+caja	P17AA	Caja: reducción del arrastre (punto muerto automático)	caja|todo	BVA_AM6_AT6_EURO5
 caja	P17AB	Palanca de cambios: alimentación		* CFC300P CFC300P_HY
 caja	P17AE	Caja: velocidad de entrada	caja|todo	BVMP
 caja	P17CC	Sensor de presión de los frenos		BVMP_MCP_UDS
-caja	P17CD	Caja: bomba de aceite eléctrica	caja|todo	* BVA_AM6_AT6_UDS BVA_AXN8
-caja	P17CE	Caja: bomba de aceite eléctrica	caja|todo	BVA_AM6_AT6_UDS
+caja	P17CD	Caja: bomba de aceite adicional	caja|todo	* BVA_AM6_AT6_UDS BVA_AXN8
+caja	P17CE	Caja: bomba de aceite adicional	caja|todo	BVA_AM6_AT6_UDS
 caja	P17CF	Caja: control del cambio de marcha	caja|todo	MAPS_UDS
 caja	P17DF	Caja: no pone la marcha	caja|todo	* BVMP MAPS_UDS
 caja	P1800	Caja: aprendizaje	caja|todo	BVMP BVMP_MCP_UDS CFC300P CFC300P_HY BVA_AM6_AT6_EURO5 MAPS_UDS BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8
@@ -187,19 +189,19 @@ caja	P1830	Velocidad del vehículo		CFC300P CFC300P_HY
 caja	P1832	Vueltas del motor (rpm)		* BVMP_MCP_UDS CFC300P CFC300P_HY
 caja	P1837	Levas de cambio en el volante	distribucion|variador	* CFC300P CFC300P_HY MAPS_UDS BVA_AXN8 BVA_EATN8
 caja	P1838	Caja: falla hidráulica o mecánica	caja|todo	* BVA_AM6 BVA_AM6_AT6_EURO5
-caja	P1839	Caja: punto muerto automático al frenar	caja|todo	* BVA_AM6 BVA_AM6_AT6_EURO5
+caja	P1839	Caja: reducción del arrastre (punto muerto automático)	caja|todo	* BVA_AM6 BVA_AM6_AT6_EURO5
 caja	P1842	Computadora de la caja: alimentación		CFC300P CFC300P_HY
 caja	P1842	Actuadores de la caja: alimentación	caja|todo	BVMP
-caja	P1843	Caja: al volver a arrancar	caja|todo	CFC300P CFC300P_HY
+caja	P1843	Falla de afuera de la caja, al volver a arrancar		CFC300P CFC300P_HY
 caja	P1843	Computadora de la caja: alimentación		BVMP_MCP_UDS
 caja	P1844	Caja: cambió de marcha sola	caja|todo	* CFC300P_HY BVA_EATN8
-caja	P1877	Caja: bomba de embrague	caja|todo	DCT_6DCT200
-caja	P1878	Caja: bomba de embrague	caja|todo	DCT_6DCT200
+caja	P1877	Caja: bomba que enfría el embrague	caja|todo	DCT_6DCT200
+caja	P1878	Caja: bomba que enfría el embrague	caja|todo	DCT_6DCT200
 caja	P1898	Actuador que pone las marchas	caja|todo	DCT_6DCT200
 caja	P1922	Embrague 1 de la caja: sensor de presión de aceite	caja|todo	DCT_6DCT200
 caja	P1925	Embrague 2 de la caja: sensor de presión de aceite	caja|todo	DCT_6DCT200
-caja	P1945	Caja: bomba de embrague	caja|todo	DCT_6DCT200
-caja	P1946	Caja: bomba de embrague	caja|todo	DCT_6DCT200
+caja	P1945	Caja: bomba que acciona el embrague	caja|todo	DCT_6DCT200
+caja	P1946	Caja: bomba que acciona el embrague	caja|todo	DCT_6DCT200
 caja	P1B46	Computadora de la caja	caja|todo	DCT_6DCT200
 caja	P1B47	Computadora de la caja	caja|todo	DCT_6DCT200
 caja	P1B48	Computadora de la caja	caja|todo	DCT_6DCT200
@@ -220,10 +222,11 @@ caja	U1108	Red CAN del auto: falla de comunicación	red|cable	BVA_ZF
 caja	U1109	Falla de comunicación con la computadora del motor	red|computadora	BVA_EATN8
 caja	U110A	Red CAN del híbrido: falla de comunicación	red|cable	BVA_EATN8
 caja	U1110	Falla de comunicación con el mando eléctrico de la caja	red|computadora	* BVA_AL4 BVA_AM6 BVA_AM6_AT6_EURO5 BVA_AM6_AT6_UDS
-caja	U1113	Falla de comunicación con el ABS o el ESP	red|computadora	BVMP BVMP_MCP_UDS CFC300P CFC300P_HY BVA_AL4 BVA_AM6 BVA_AM6_AT6_EURO5 BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
+caja	U1113	Falla de comunicación con el ABS o el ESP	red|computadora	BVMP BVMP_MCP_UDS CFC300P CFC300P_HY BVA_AM6 BVA_AM6_AT6_EURO5 BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
+caja	U1113	Falla de comunicación con la computadora de la carrocería (BSI), el ABS o el ESP	red|computadora	BVA_AL4
 caja	U1113	Red CAN del auto: falla de comunicación	red|cable	BVA_ZF
 caja	U1118	Falla de comunicación con la computadora de la carrocería (BSI)	red|computadora	BVMP BVMP_MCP_UDS CFC300P CFC300P_HY BVA_AM6 BVA_AM6_AT6_EURO5 BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
-caja	U1118	Falla de comunicación con el ABS o el ESP	red|computadora	BVA_AL4
+caja	U1118	Falla de comunicación con la computadora de la carrocería (BSI), el ABS o el ESP	red|computadora	BVA_AL4
 caja	U1118	Falla de comunicación con la computadora de la carrocería (BSI): manda datos con error	red|computadora	MAPS_UDS
 caja	U1118	Red CAN del auto: falla de comunicación	red|cable	BVA_ZF
 caja	U112A	Falla de comunicación con la palanca de cambios	red|computadora	BVA_AXN8
@@ -247,11 +250,11 @@ caja	U1208	Falla de comunicación con la computadora del motor	red|computadora	*
 caja	U1208	Falla de comunicación con la computadora del motor: manda datos con error	red|computadora	BVMP CFC300P CFC300P_HY BVA_AM6 BVA_AM6_AT6_EURO5 MAPS_UDS
 caja	U1213	Falla de comunicación con el ABS o el ESP	red|computadora	BVMP_MCP_UDS BVA_AL4 BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
 caja	U1213	Falla de comunicación con el ABS o el ESP: manda datos con error	red|computadora	BVMP CFC300P_HY BVA_AM6 BVA_AM6_AT6_EURO5 MAPS_UDS
-caja	U1213	Falla de comunicación con el freno de mano eléctrico: manda datos con error	red|computadora	CFC300P
+caja	U1213	Falla de comunicación con el ABS, el ESP o el freno de mano eléctrico: manda datos con error	red|computadora	CFC300P
 caja	U1218	Falla de comunicación con la computadora de la carrocería (BSI): manda datos con error	red|computadora	BVMP BVMP_MCP_UDS CFC300P CFC300P_HY MAPS_UDS
 caja	U1218	Falla de comunicación con la computadora de la carrocería (BSI)	red|computadora	BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
 caja	U1218	Falla de comunicación con la computadora del motor	red|computadora	BVA_AM6
-caja	U1218	Temperatura de afuera: el dato no llega por la red		BVA_AM6_AT6_EURO5
+caja	U1218	Temperatura de afuera: el dato que llega por la red		BVA_AM6_AT6_EURO5
 caja	U122A	Falla de comunicación con la palanca de cambios	red|computadora	* BVA_AXN8 BVA_EATN8 DCT_6DCT200
 caja	U1262	Control de velocidad o limitador		BVA_AXN8
 caja	U12A0	Falla de comunicación con la computadora del motor	red|computadora	BVA_EATN8
@@ -261,9 +264,10 @@ caja	U1308	Falla de comunicación con el mando eléctrico de la caja	red|computa
 caja	U1308	Falla de comunicación con la computadora del motor: manda datos con error	red|computadora	MAPS_UDS
 caja	U1309	Falla de comunicación con la computadora del motor	red|computadora	BVA_EATN8
 caja	U1310	Falla de comunicación con el mando eléctrico de la caja	red|computadora	* BVA_AL4 BVA_AM6 BVA_AM6_AT6_EURO5 BVA_AM6_AT6_UDS
-caja	U1313	Falla de comunicación con el ABS o el ESP	red|computadora	BVA_AL4 BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
+caja	U1313	Falla de comunicación con el ABS o el ESP	red|computadora	BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
 caja	U1313	Falla de comunicación con el ABS o el ESP: manda datos con error	red|computadora	MAPS_UDS
 caja	U1313	Falla de comunicación con el mando eléctrico de la caja	red|computadora	BVA_AM6_AT6_EURO5
+caja	U1313	Falla de comunicación con la computadora de la carrocería (BSI), el ABS o el ESP	red|computadora	BVA_AL4
 caja	U1318	Falla de comunicación con la computadora de la carrocería (BSI)	red|computadora	BVA_AM6_AT6_UDS BVA_AXN8 BVA_EATN8 DCT_6DCT200
 caja	U1318	Falla de comunicación con el mando eléctrico de la caja	red|computadora	BVA_AM6_AT6_EURO5
 caja	U1318	Falla de comunicación con la computadora de la carrocería (BSI): manda datos con error	red|computadora	MAPS_UDS
@@ -336,7 +340,8 @@ direccion	C1418	Sensor de ángulo del volante		DAE_A515
 direccion	C1419	Dirección asistida: no coincide con el ESP	direccion|todo	DAE
 direccion	C141A	Dirección asistida: relé de potencia	direccion|todo	DAE_A515
 direccion	C1554	Sensor de temperatura de la dirección asistida	direccion|todo	GEP
-direccion	C1566	Dirección asistida: corte de alimentación	direccion|todo	DAE_UDS GEP_UDS
+direccion	C1566	Dirección asistida: corte de alimentación	direccion|todo	DAE_UDS
+direccion	C1566	Pedido de la BSI de cortar o reducir el consumo		GEP_UDS
 direccion	C1566	Red CAN del auto: falla de comunicación		DAE_BVH2
 direccion	C1638	Red CAN del auto: falla de comunicación		DAE_BVH2
 direccion	C163A	Dirección asistida recalentada	direccion|todo	DAE_A515 DAE DAE_BVH2
@@ -357,8 +362,7 @@ direccion	U1118	Falla de comunicación con la computadora de la carrocería (BSI
 direccion	U111D	Falla de comunicación con la ayuda para estacionar	red|computadora	* DAE DAE_BVH2 DAE_UDS
 direccion	U1205	Falla de comunicación con el sensor de ángulo del volante	red|computadora	* GEP DAE DAE_BVH2 DAE_UDS GEP_UDS
 direccion	U1208	Falla de comunicación con la computadora del motor	red|computadora	* DAE_A515 GEP DAE DAE_BVH2 DAE_UDS GEP_UDS
-direccion	U1213	Falla de comunicación con el ABS o el ESP	red|computadora	DAE_A515 GEP DAE_UDS GEP_UDS
-direccion	U1213	Falla de comunicación con la dirección asistida	red|computadora	DAE DAE_BVH2
+direccion	U1213	Falla de comunicación con el ABS o el ESP	red|computadora	* DAE_A515 GEP DAE DAE_BVH2 DAE_UDS GEP_UDS
 direccion	U1218	Falla de comunicación con la computadora de la carrocería (BSI)	red|computadora	DAE_UDS
 direccion	U121D	Falla de comunicación con la ayuda para estacionar	red|computadora	* DAE DAE_BVH2 DAE_UDS
 direccion	U1305	Falla de comunicación con el sensor de ángulo del volante	red|computadora	* GEP DAE DAE_BVH2 DAE_UDS GEP_UDS
@@ -404,7 +408,7 @@ frenos	C1220	Sensores de velocidad de las ruedas: sin comunicación entre ellos	
 frenos	C1221	Torque del motor: no responde al pedido del ESP		* ABS81 ESP81
 frenos	C1261	Sensor de ángulo del volante		*
 frenos	C1282	Sensor de giro del auto (guiñada)		*
-frenos	C1283	Sensor de giro del auto (guiñada)		*
+frenos	C1283	Sensor de giro y aceleración		*
 frenos	C1300	Sensor de presión de los frenos		* ABSMK70_1 ESPMK60_O ABS8_BOSCH ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K ESP90
 frenos	C1301	Sensor de presión de los frenos		ABSMK70_1 ESPMK100 ESPMK60_O ESP_EBC_440_CAN ESP_EBC_440_K ABSMK100 ESP90
 frenos	C1301	No coinciden la luz de freno y la presión de los frenos		ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH
@@ -505,7 +509,7 @@ frenos	C1508	Velocidad del vehículo		* ABS81 ESP81
 frenos	C1510	Red CAN del auto: falla de comunicación		* ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K
 frenos	C1520	Pedal de embrague: interruptor		*
 frenos	C1544	Freno de mano eléctrico: quedó en modo para cambiar pastillas		ESPMK100_UDS
-frenos	C1545	Freno de mano usado con el auto andando		* ABS81 ESP81 ESP90 ESPMK100_UDS
+frenos	C1545	El ESP detectó una frenada dinámica		* ABS81 ESP81 ESP90 ESPMK100_UDS
 frenos	C1546	Sensor de presión del freno de la rueda delantera derecha		ESP90
 frenos	C1547	Sensor de presión del freno de la rueda delantera izquierda		ESP90
 frenos	C1548	Freno de mano eléctrico		* ESP90 ESPMK100_UDS
@@ -519,7 +523,7 @@ frenos	C1561	Freno de mano eléctrico: motor de la pinza derecha		ESP90
 frenos	C1562	Freno de mano eléctrico: sensores		ESP90
 frenos	C1564	Freno de mano eléctrico: motor de la pinza izquierda		ESP90
 frenos	C1565	Freno de mano eléctrico: motor de la pinza derecha		ESP90
-frenos	C1566	Computadora del ABS o del ESP: corte de alimentación	abs|todo	* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
+frenos	C1566	Pedido de la BSI de cortar o reducir el consumo		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
 frenos	C1567	Frenado automático de emergencia		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
 frenos	C1568	Frenado automático de emergencia		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
 frenos	C1569	Frenado automático de emergencia		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
@@ -544,11 +548,12 @@ frenos	C163B	Sensor de velocidad de la rueda trasera derecha	freno|todo	* ESPMK1
 frenos	C163C	Sensor de velocidad de la rueda trasera izquierda	freno|todo	* ESPMK100 ABSMK100
 frenos	C163D	Sensor de giro del auto (guiñada)		* ESP90
 frenos	C1640	Sensores de velocidad de las ruedas: sentido de giro	freno|todo	* ESP90
-frenos	C1641	Bloque del ABS: no es el que corresponde a su computadora	abs|todo	* ESPMK100 ABSMK100 ABSMK100_UDS ESPMK100_UDS
+frenos	C1641	Bloque del ABS: emparejamiento con sus electroválvulas	abs|todo	* ESPMK100 ABSMK100 ABSMK100_UDS ESPMK100_UDS
 frenos	C1642	Sensor de giro del auto (guiñada)		* ESPMK100 ABSMK100
-frenos	C1649	Bomba del ABS: su motor no anda como debería	abs|todo	* ESPMK100 ABSMK100
+frenos	C1649	Bomba del ABS: motor fuera de especificación	abs|todo	* ESPMK100 ABSMK100
 frenos	C164A	Control de presión de los neumáticos		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
-frenos	C164B	Control de presión de los neumáticos		* ESPMK100 ABSMK100 ESP90 ESPMK100_UDS
+frenos	C164B	Control de presión de los neumáticos		ESPMK100 ABSMK100
+frenos	C164B	Neumáticos: compatibilidad		ESP90 ESPMK100_UDS
 frenos	C1651	Control de presión de los neumáticos		* ESPMK100 ABSMK100
 frenos	C1652	Control de presión de los neumáticos		* ESPMK100 ABSMK100
 frenos	C1653	Sistema ESP		* ESPMK100 ABSMK100
@@ -562,18 +567,18 @@ frenos	C2380	Electroválvulas del ABS	abs|todo	*
 frenos	C2420	Freno de mano eléctrico: motor de la pinza izquierda		*
 frenos	C2421	Freno de mano eléctrico: motor de la pinza derecha		*
 frenos	P1181	Sensor de vacío del servofreno		* ABS81 ESP81
-frenos	P1182	Sensor de vacío del servofreno		* ESP90
 frenos	P1182	Sensor de vacío del servofreno: no coinciden los dos		ABS81 ESP81
+frenos	P1182	Sensor de presión de los frenos		ESP90
 frenos	P1183	Sensor de vacío del servofreno		ABS81 ESP81 ESP90
 frenos	P1184	Sensor de vacío del servofreno		ABS81 ESP81 ESP90
-frenos	P11B6	Bomba de vacío del servofreno: dejó de andar		* ABS81 ESP81
+frenos	P11B6	Bomba de vacío del servofreno: pérdida del control		* ABS81 ESP81
 frenos	P1509	Computadora del ABS o del ESP: tensión de alimentación	abs|todo	* ESPMK100 ABS81 ESP81 ABSMK100 ESPMK100_UDS
 frenos	P160A	Computadora del ABS o del ESP: configuración	abs|todo	ESP90
 frenos	P160E	Computadora del ABS o del ESP: corte de alimentación	abs|todo	* ESPMK100 ABSMK100
 frenos	P160F	Computadora del ABS o del ESP: configuración	abs|todo	ESP90
 frenos	P1613	Computadora del ABS o del ESP: configuración	abs|todo	ABSMK70_1 ESPMK100 ESPMK60_O ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K ABSMK100 ESPMK100_UDS
 frenos	P1702	Computadora del ABS o del ESP: tensión de alimentación	abs|todo	ESP90
-frenos	P17E0	Computadora del motor: avisó una falla al ABS		ESP90
+frenos	P17E0	Computadora del motor	ecu|todo	ESP90
 frenos	P3131	Computadora del ABS o del ESP	abs|todo	ESPMK100_UDS
 frenos	U1000	Red CAN del auto: falla de comunicación	red|cable	* ABSMK70_1 ESPMK100 ESPMK60_O ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K ABSMK100 ABSMK100_UDS ESP90 ESPMK100_UDS
 frenos	U1003	Red CAN del auto: falla de comunicación	red|cable	ABSMK70_1 ESPMK100 ESPMK60_O ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K ABSMK100
@@ -600,7 +605,7 @@ frenos	U1124	Falla de comunicación con la suspensión	red|computadora	* ABS81 E
 frenos	U1125	Falla de comunicación con el sensor de giro y aceleración	red|computadora	ABSMK70_1 ESPMK60_O ABS81 ABS8_BOSCH ESP81 ESP8_BOSCH ESP_EBC_440_CAN ESP_EBC_440_K ESP90
 frenos	U1125	Sensor de velocidad de la rueda trasera izquierda		ESPMK100 ABSMK100
 frenos	U112A	Falla de comunicación con la palanca de cambios	red|computadora	ESP90
-frenos	U1141	Falla de comunicación con la llave manos libres	red|computadora	ESPMK100_UDS
+frenos	U1141	Falla de comunicación con la unidad de manos libres	red|computadora	ESPMK100_UDS
 frenos	U1148	Falla de comunicación con la computadora del motor	red|computadora	* ESP90 ESPMK100_UDS
 frenos	U1149	Falla de comunicación con la computadora de la caja	red|computadora	ESP90
 frenos	U1157	Falla de comunicación con la parte híbrida o eléctrica	red|computadora	* ABS81 ESP81
@@ -829,14 +834,15 @@ motor	P1153	Cuerpo de mariposa: aprendizaje de los topes	admision|mariposa	J34P 
 motor	P1153	Cuerpo de mariposa	admision|mariposa	* S2000PM2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1154	Cuerpo de mariposa	admision|mariposa	* MM6LP MM6LPB MM6LPC
 motor	P1155	Cuerpo de mariposa	admision|mariposa	MM6LP MM6LPB MM6LPC
-motor	P1155	Stop & Start		MM6KP
+motor	P1155	Stop & Start: combustible sin quemar al arrancar		MM6KP
 motor	P1156	Cuerpo de mariposa: sensor de posición	admision|mariposa	* MM6LP MM6LPB MM6LPC
 motor	P1157	Cuerpo de mariposa: sensor de posición	admision|mariposa	* J34P ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC ME745_EC5
 motor	P1158	Cuerpo de mariposa: sensor de posición	admision|mariposa	* J34P ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC ME745_EC5
 motor	P1160	Mariposa de admisión: no coincide con la presión del múltiple	admision|mariposa	MM6LP MM6LPB MM6LPC
 motor	P1160	Múltiple de admisión		MM6KP
-motor	P1161	Cuerpo de mariposa: sensor de posición	admision|mariposa	J34P MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC ME745_EC5
 motor	P1161	Cuerpo de mariposa	admision|mariposa	S2000PM2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_2 MEVD17_4_4
+motor	P1161	Cuerpo de mariposa: regulación de la posición	admision|mariposa	J34P MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
+motor	P1161	Cuerpo de mariposa: sensor de posición	admision|mariposa	MM6KP MM6LP MM6LPB MM6LPC
 motor	P1161	Mariposa de la EGR: posición		EDC16C3
 motor	P1161	Mariposa del intercooler		EDC16C3DV4
 motor	P1161	Mariposa dosificadora de aire: posición	admision|mariposa	EDC16CP39
@@ -858,10 +864,13 @@ motor	P1169	Computadora del motor: convertidor de tensión	ecu|todo	SID201
 motor	P1170	Computadora del motor: tensión para los inyectores	ecu|todo	EDC15C2
 motor	P1171	Prueba de corte de la inyección		EDC15C2
 motor	P1176	Circuito de combustible		HDI_SID807_BR2
-motor	P1181	Sensor de vacío del servofreno		* DCM35_HY HDI_SID807_BR2 ME749_EC5 V46 V46_21 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 ME745_EC5 V46_32 V46_52
+motor	P1181	Sensor de vacío del servofreno		DCM35_HY HDI_SID807_BR2 V46 V46_21 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 V46_32 V46_52
+motor	P1181	Sensor de presión de los frenos		ME749_EC5 ME745_EC5
 motor	P1182	Sensor de vacío del servofreno		* V46 V46_21 VD46 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 V46_32 V46_52
-motor	P1183	Sensor de vacío del servofreno		* DCM35_HY HDI_SID807_BR2 ME749_EC5 V46 V46_21 VD46 V46_6 EDC17C10_BR2 ME745_EC5 V46_32 V46_52
-motor	P1184	Sensor de vacío del servofreno		* DCM35_HY HDI_SID807_BR2 ME749_EC5 V46 V46_21 VD46 V46_6 EDC17C10_BR2 ME745_EC5 V46_32 V46_52
+motor	P1183	Sensor de vacío del servofreno		DCM35_HY HDI_SID807_BR2 V46 V46_21 VD46 V46_6 EDC17C10_BR2 V46_32 V46_52
+motor	P1183	Sensor de presión de los frenos		ME749_EC5 ME745_EC5
+motor	P1184	Sensor de vacío del servofreno		DCM35_HY HDI_SID807_BR2 V46 V46_21 VD46 V46_6 EDC17C10_BR2 V46_32 V46_52
+motor	P1184	Sensor de presión de los frenos		ME749_EC5 ME745_EC5
 motor	P1186	Mezcla de aire y combustible: corrección		MEV17_4_EURO4 MEV17_4_EURO5 MED17_4_2 MEVD17_4_2
 motor	P1186	Fallas de encendido: en varios cilindros o sin decir en cuál	motor|varios	MED17_4_EURO4 MED17_4_EURO5
 motor	P1192	Prueba de corte de la inyección		HDI_SID803 HDI_SID803A SID201
@@ -1087,8 +1096,8 @@ motor	P1376	Inyector del cilindro 3	inyeccion|iny3	EDC17CP11
 motor	P1377	Vueltas del motor (rpm)		V46 V46_21 V46_6 V46_32 V46_52
 motor	P1377	Inyector del cilindro 6	inyeccion|iny6	EDC17CP11
 motor	P1378	Fallas de encendido: en varios cilindros o sin decir en cuál	motor|varios	* J34P MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 S2000PM2 MED17_4_2 MEVD17_4_2
-motor	P1379	Arranque del motor: no sale como se espera		ME749_EC5
-motor	P1380	Arranque del motor: no sale como se espera		ME749_EC5
+motor	P1379	Arranque del motor		ME749_EC5
+motor	P1380	Arranque del motor		ME749_EC5
 motor	P1382	Correa de accesorios		* HDI_SID807_BR2 V46 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 DCM62
 motor	P1383	Correa de accesorios		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
 motor	P1385	Detonación muy fuerte (superdetonación)		MED17_4_EURO4 MED17_4_EURO5 V46 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
@@ -1097,11 +1106,11 @@ motor	P1385	Detonación: regulación	detonacion|todo	J34P V343 V341
 motor	P1386	Sensor de detonación	detonacion|todo	V46_21 V46_6 V46_32 V46_52
 motor	P1386	Detonación: regulación	detonacion|todo	J34P V343 V341
 motor	P1386	Detonación muy fuerte (superdetonación)		V46 VD46
-motor	P1393	Bloqueo de arranque		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P1393	Bloqueo de arranque: lo pide la caja		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1393	Red CAN del auto: falla de comunicación		EDC16C3DV4 DCM35_HY DCM35_BR2
 motor	P1393	Stop & Start: pedido de parar el motor		EDC17C60 DCM62
-motor	P1393	Caja: avisó una falla al motor	caja|todo	EDC16C3
-motor	P1394	Caja: avisó una falla al motor	caja|todo	EDC16C3
+motor	P1393	Computadora de la caja	caja|todo	EDC16C3
+motor	P1394	Computadora de la caja	caja|todo	EDC16C3
 motor	P1394	Red CAN del auto: falla de comunicación		EDC16C3DV4
 motor	P1395	Detonación muy fuerte (superdetonación)		* MED17_4_EURO4 MED17_4_EURO5 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P1396	Detonación muy fuerte (superdetonación)		* MED17_4_EURO4 MED17_4_EURO5 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
@@ -1142,11 +1151,12 @@ motor	P13B9	Computadora del motor	ecu|todo	* V46 V46_21 V46_6 V46_32 V46_52
 motor	P13BA	Computadora del motor	ecu|todo	V46 V46_21 VD46 V46_6 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4 V46_32 V46_52
 motor	P13BA	Batería	bateria|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P13BA	Módulo que sostiene la tensión (Stop & Start)		EDC17C60 DCM62
-motor	P13BB	Batería	bateria|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
+motor	P13BB	Batería: corriente en el último arranque	bateria|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P13BB	Computadora del motor	ecu|todo	V46 V46_21 VD46 V46_6 V46_32 V46_52
+motor	P13BB	Batería	bateria|todo	DCM62
 motor	P13BC	Módulo que sostiene la tensión (Stop & Start)		* V46 V46_21 V46_6 V46_32 V46_52
 motor	P13BD	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
-motor	P13BE	Batería	bateria|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P13BE	Batería: regulación de la tensión	bateria|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P13BE	Computadora del motor	ecu|todo	V46 V46_21 VD46 V46_6 V46_32 V46_52
 motor	P13BE	Stop & Start: permiso para arrancar		MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P13BE	Módulo que sostiene la tensión (Stop & Start)		EDC17C60 DCM62
@@ -1277,24 +1287,25 @@ motor	P14B2	Válvula EGR 2	egr|valvula	EDC17CP11
 motor	P14BF	Bomba eléctrica de refrigerante		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1500	Posición de la palanca de cambios		DCM34_P DCM34
 motor	P1500	Red CAN del auto: falla de comunicación		HDI_SID803 HDI_SID803A
-motor	P1501	Dirección asistida: avisó una falla al motor	direccion|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P1501	Dirección asistida eléctrica	direccion|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1505	Red CAN del auto: falla de comunicación		EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 V46_21 VD46 EDC17CP11 V46_6 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4 V46_32 V46_52
-motor	P1505	Se detectó un choque		V46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P1505	Detección de un choque		V46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1505	Parada del motor pedida por la red		EDC16C3DV4 EDC16C3 EDC16CP39
 motor	P1505	Stop & Start: pedido de parar el motor		EDC17C60 DCM62
 motor	P1506	Red CAN del auto: falla de comunicación		HDI_SID807 HDI_SID807_BR2 V46 EDC16CP39
 motor	P1506	Aire acondicionado: control del compresor	aire|compresor	EDC16C3
 motor	P1506	Calefacción o ventilación		EDC16C3DV4
-motor	P1507	Motor recalentado	refrigeracion|agua	* V46 V46_21 EDC15C2 V46_6 V46_32 V46_52
+motor	P1507	Motor recalentado	refrigeracion|agua	V46 V46_21 V46_6 V46_32 V46_52
+motor	P1507	Refrigerante: función para que no hierva		EDC15C2
 motor	P1510	Falla de comunicación con la computadora de la caja		HDI_SID803 HDI_SID803A
-motor	P1510	Caja: avisó una falla al motor	caja|todo	SID201
+motor	P1510	Datos que manda la computadora de la caja		SID201
 motor	P1511	Computadora del motor: alimentación		J34P V343 V341 EDC15C2
 motor	P1511	Orden de despertar a las computadoras (RCD)		S2000PM2
 motor	P1512	Inmovilizador (llave codificada)		EDC16CP39
 motor	P1517	Inmovilizador (llave codificada)		* EDC15C2 EDC16CP39
-motor	P1519	Electroventilador: controlado por la computadora del motor	refrigeracion|ventilador	* DCN2 EDC15C2
+motor	P1519	Refrigeración del motor: función de la computadora		* DCN2 EDC15C2
 motor	P151A	Inmovilizador (llave codificada)		EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
-motor	P151A	Arranque del motor: no sale como se espera		EDC17CP42 HDI_SID807_BR2 V46 V46_21 V46_6 EDC17C10_BR2 V46_32 V46_52
+motor	P151A	Control del arranque		EDC17CP42 HDI_SID807_BR2 V46 V46_21 V46_6 EDC17C10_BR2 V46_32 V46_52
 motor	P1521	Pedal de embrague: interruptor		EDC15C2
 motor	P1526	Alternador: carga	alternador|todo	J34P V343 EDC16C3 V341 ME745 ME749 S2000PM2
 motor	P1526	Alternador	alternador|todo	* EDC16C3DV4 EDC17CP42 DCM34 EDC16CP39 EDC17C10_BR2
@@ -1324,27 +1335,33 @@ motor	P1590	Caudalímetro (MAF)	admision|caudal	* EDC16C3DV4 EDC16C3 EDC16CP39
 motor	P1597	Electroválvula del circuito de refrigerante		* HDI_SID803 HDI_SID803A
 motor	P1598	Electroválvula del circuito de refrigerante		* HDI_SID803 HDI_SID803A
 motor	P1599	Electroválvula del circuito de refrigerante		* HDI_SID803 HDI_SID803A
-motor	P15A0	Presión de aceite del motor	aceite|aceite	* EDC17C60 MEV17_4_2 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15A0	Presión de aceite del motor	aceite|aceite	EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
+motor	P15A0	Sistema de lubricación del motor		MEV17_4_2 VD46 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A0	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO5
-motor	P15A1	Presión de aceite del motor	aceite|aceite	* EDC17C60 MEV17_4_2 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15A1	Presión de aceite del motor	aceite|aceite	EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
+motor	P15A1	Sistema de lubricación del motor		MEV17_4_2 VD46 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A1	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO5
-motor	P15A2	Presión de aceite del motor	aceite|aceite	* EDC17C60 MEV17_4_2 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15A2	Presión de aceite del motor	aceite|aceite	EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
+motor	P15A2	Sistema de lubricación del motor		MEV17_4_2 VD46 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A2	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO5
 motor	P15A3	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	* EDC17C60 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO5 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A4	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	* EDC17C60 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO5 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A5	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO5 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_2 MEVD17_4_2
-motor	P15A5	Presión de aceite del motor	aceite|aceite	* MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
-motor	P15A6	Presión de aceite del motor	aceite|aceite	* MEV17_4_2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2
+motor	P15A5	Sistema de lubricación del motor		MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
+motor	P15A6	Presión de aceite del motor	aceite|aceite	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P15A6	Sistema de lubricación del motor		MEV17_4_2 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2
 motor	P15A6	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO5
-motor	P15A7	Presión de aceite del motor	aceite|aceite	* EDC17C60 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO5 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
-motor	P15A8	Presión de aceite del motor	aceite|aceite	* EDC17C60 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO5 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15A7	Presión de aceite del motor	aceite|aceite	EDC17C60 MED17_4_EURO5 MEV17_4_EURO5 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62
+motor	P15A7	Sistema de lubricación del motor		MEV17_4_2 VD46 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15A8	Presión de aceite del motor	aceite|aceite	EDC17C60 MED17_4_EURO5 MEV17_4_EURO5 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62
+motor	P15A8	Sistema de lubricación del motor		MEV17_4_2 VD46 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15A9	Sensor de presión de aceite del motor	aceite|sensor	MEV17_4_2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_2 MEVD17_4_2
 motor	P15A9	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P15A9	Presión de aceite del motor	aceite|aceite	MED17_4_EURO5 MEV17_4_EURO5
 motor	P15AA	Sensor de presión de aceite del motor	aceite|sensor	MEV17_4_2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15AA	Presión de aceite del motor	aceite|aceite	MED17_4_EURO5 MEV17_4_EURO5
 motor	P15AB	Sensor de presión de aceite del motor	aceite|sensor	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P15AB	Presión de aceite del motor	aceite|aceite	MEV17_4_2 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P15AB	Sistema de lubricación del motor		MEV17_4_2 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
 motor	P15AB	Presión de aceite del motor: regulación (electroválvula)	aceite|aceite	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO5
 motor	P15B3	Aditivo del filtro de partículas: cantidad		DCM35_HY EDC17C10 EDC17C60 HDI_SID807 HDI_SID807_BR2 DCM35_BR2 EDC17CP11 EDC17C10_BR2 DCM62
 motor	P15B3	Aditivo del filtro de partículas: tanque		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
@@ -1361,7 +1378,7 @@ motor	P1601	Alimentación de los actuadores		J34P
 motor	P1601	Relé de alimentación		S2000PM2
 motor	P1602	Testigo de precalentamiento		DCN2
 motor	P1603	Sensor de temperatura del refrigerante	refrigeracion|sensor	* DCN2
-motor	P1605	Torque del motor: no coincide con lo pedido		DCN2
+motor	P1605	Torque del motor: lo que pide el conductor		DCN2
 motor	P1606	Testigo de falla del motor		EDC15C2
 motor	P1607	Control de velocidad o limitador		EDC16C3DV4 J34P DCM34_P EDC16C3 DCM34 EDC16CP39 MM6KP MM6LP MM6LPB MM6LPC
 motor	P1607	Red CAN del auto: falla de comunicación		HDI_SID803 HDI_SID803A
@@ -1379,8 +1396,10 @@ motor	P1612	Computadora del motor	ecu|todo	DCM35_HY EDC17CP42 HDI_SID807_BR2 V46
 motor	P1613	Computadora del motor: configuración		DCN2 EDC16C3DV4 J34P EDC16C3 EDC17C60 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 DCM34 EDC15C2 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC S2000PM2 SID201 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62 ME745_EC5 MED17_4_2 MEVD17_4_4
 motor	P1613	Computadora del motor	ecu|todo	*
 motor	P1613	Computadora del motor: memoria	ecu|todo	DCM34_P
-motor	P1614	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 J34P EDC16C3 EDC17C60 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC S2000PM2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
+motor	P1614	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 J34P EDC16C3 EDC17C60 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
+motor	P1614	Interruptor del limitador de velocidad		MM6LP MM6LPB MM6LPC
 motor	P1614	Alimentación de los sensores (5 V)		DCN2 EDC15C2
+motor	P1614	Interruptor del limitador de velocidad: trabado		S2000PM2
 motor	P1615	Computadora del motor	ecu|todo	EDC16C3DV4 EDC16C3
 motor	P1615	Inmovilizador (llave codificada)		EDC16CP39
 motor	P1616	Sensor de presión y temperatura de aceite del motor	aceite|sensor	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
@@ -1390,7 +1409,7 @@ motor	P1621	Computadora del motor	ecu|todo	DCM34_P DCM35_HY EDC17C10 EDC17C60 ED
 motor	P1622	Computadora del motor	ecu|todo	EDC17CP42 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 EDC17CP11 ME745 ME747 ME749 EDC17C10_BR2 ME745_EC5
 motor	P1622	Mariposa de admisión: no coincide con la presión del múltiple	admision|mariposa	MM6KP MM6LP MM6LPB MM6LPC
 motor	P1623	Computadora del motor	ecu|todo	EDC17C10 EDC17CP42 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 EDC17CP11 EDC17C10_BR2 MED17_4_2 MEVD17_4_2
-motor	P1623	Torque del motor: no coincide con lo pedido		MM6KP MM6LP MM6LPB MM6LPC
+motor	P1623	Torque del motor		MM6KP MM6LP MM6LPB MM6LPC
 motor	P1624	Computadora del motor	ecu|todo	EDC17C10 EDC17CP42 EDC17CP11 HDI_SID803 HDI_SID803A EDC17C10_BR2
 motor	P1624	Pedido del ESP: no coincide		MM6KP MM6LP MM6LPB MM6LPC
 motor	P1624	Circuito de combustible		MEV17_4_2 MED17_4_2 MEVD17_4_2
@@ -1402,19 +1421,19 @@ motor	P1625	Red CAN del auto: falla de comunicación		EDC16C3 EDC16CP39
 motor	P1625	Control de velocidad o limitador		SID201
 motor	P1625	Falla de comunicación con el ABS o el ESP		EDC16C3DV4
 motor	P1626	Computadora del motor	ecu|todo	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5 MED17_4_2 MEVD17_4_2
-motor	P1626	Caja: avisó una falla al motor	caja|todo	MM6KP MM6LP MM6LPB MM6LPC
+motor	P1626	Datos de la caja que no coinciden		MM6KP MM6LP MM6LPB MM6LPC
 motor	P1627	Computadora del motor	ecu|todo	EDC17CP42 ME749_EC5 MEV17_4_2 V46 V46_21 VD46 HDI_SID803 HDI_SID803A ME745 ME747 ME749 V46_6 ME745_EC5 MED17_4_2 MEVD17_4_2 V46_32 V46_52
 motor	P1627	Pedal del acelerador: sensor de posición	pedal|todo	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 SID201
 motor	P1627	Torque del motor: no coincide con lo pedido		MM6KP MM6LP MM6LPB MM6LPC
 motor	P1628	Pedal del acelerador: no coincide con el freno	pedal|todo	* MM6KP MM6LP MM6LPB MM6LPC
-motor	P1629	Motor: le cuesta girar más de lo esperado		* MM6KP MM6LP MM6LPB MM6LPC
+motor	P1629	Motor: el roce medido no coincide con el esperado		* MM6KP MM6LP MM6LPB MM6LPC
 motor	P162A	Computadora del motor	ecu|todo	* DCM35_HY EDC17CP42 V46 V46_21 VD46 DCM35 DCM35_BR2 V46_6 V46_32 V46_52
 motor	P162C	Computadora del motor	ecu|todo	* VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1630	Control de velocidad: no coincide		MM6KP MM6LP MM6LPB MM6LPC
 motor	P1631	Computadora del motor	ecu|todo	* EDC16C3DV4 V343 DCM35_HY EDC16C3 EDC17C10 EDC17C60 HDI_SID807 HDI_SID807_BR2 ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 V341 V344 V345 DCM35 DCM35_BR2 EDC16CP39 HDI_SID803 HDI_SID803A MM6KP MM6LP MM6LPB MM6LPC S2000PM2 SID201 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62 MED17_4_2 MEVD17_4_2
 motor	P1631	Computadora del motor: su parte de la red	ecu|todo	J34P
 motor	P1632	Computadora del motor	ecu|todo	EDC17C60 MEV17_4_2 V46 V46_21 VD46 ME745 ME747 ME749 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MED17_4_2 MEVD17_4_2 MEVD17_4_4 V46_32 V46_52
-motor	P1632	Torque del motor: no coincide con lo pedido		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
+motor	P1632	Torque del motor: limitado por su computadora		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
 motor	P1632	Pedal del acelerador: no coincide con la mariposa	pedal|todo	J34P S2000PM2
 motor	P1633	Computadora del motor	ecu|todo	* EDC16C3DV4 EDC16C3
 motor	P1634	Computadora del motor	ecu|todo	* EDC16C3DV4 EDC16C3
@@ -1423,14 +1442,19 @@ motor	P1636	Bomba de vacío del servofreno		* ME749_EC5 ME745_EC5
 motor	P1637	Bomba de vacío del servofreno		ME749_EC5 ME745_EC5
 motor	P1637	Computadora del motor	ecu|todo	EDC16C3DV4 EDC16C3
 motor	P1638	Computadora del motor	ecu|todo	* EDC16C3DV4 EDC16C3
-motor	P1639	Relé de alimentación de la inyección		* EDC16C3DV4 EDC16C3 EDC16CP39
-motor	P1640	Relé de alimentación de la inyección		* EDC16C3DV4 EDC16C3 EDC16CP39
+motor	P1639	Relé de alimentación de la inyección		EDC16C3 EDC16CP39
+motor	P1639	Relé de alimentación: parte de potencia		EDC16C3DV4
+motor	P1640	Relé de alimentación de la inyección		EDC16C3 EDC16CP39
+motor	P1640	Relé de alimentación: parte de potencia		EDC16C3DV4
 motor	P1641	Computadora del motor	ecu|todo	EDC16C3DV4 EDC16C3 EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 EDC17CP11 HDI_SID803 HDI_SID803A EDC17C10_BR2
 motor	P1641	Inyectores		EDC16CP39 SID201
 motor	P1642	Testigo de falla del motor		* EDC16C3DV4 V46
-motor	P1643	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 J34P EDC16C3 EDC17C60 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC S2000PM2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
-motor	P1644	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	* EDC16C3DV4 J34P EDC16C3 EDC17C60 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC S2000PM2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
-motor	P1645	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 EDC16C3 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC ME745_EC5
+motor	P1643	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 J34P EDC16C3 EDC17C60 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
+motor	P1643	Interruptor del limitador de velocidad		MM6LP MM6LPB MM6LPC S2000PM2
+motor	P1644	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 J34P EDC16C3 EDC17C60 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MEVD17_4_4
+motor	P1644	Interruptor del limitador de velocidad		MM6LP MM6LPB MM6LPC S2000PM2
+motor	P1645	Pedal del acelerador: contacto del punto duro (limitador de velocidad)	pedal|todo	EDC16C3DV4 EDC16C3 ME749_EC5 VD46 EDC16CP39 HDI_SID803 HDI_SID803A ME745 ME747 ME749 MM6KP ME745_EC5
+motor	P1645	Interruptor del limitador de velocidad		MM6LP MM6LPB MM6LPC
 motor	P1645	Pedal del acelerador: no coincide con el contacto del punto duro	pedal|todo	J34P
 motor	P1648	Computadora del motor	ecu|todo	* MEV17_4_2 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_2 MEVD17_4_2
 motor	P1648	Computadora del motor: configuración		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
@@ -1438,9 +1462,12 @@ motor	P1650	Alternador reversible (Stop & Start)	alternador|todo	* CMM_MG1CS032 
 motor	P1652	Computadora del motor	ecu|todo	* ME745 ME747 ME749
 motor	P1653	Computadora del motor	ecu|todo	* MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5 MED17_4_2 MEVD17_4_2
 motor	P1654	Computadora del motor	ecu|todo	* ME745 ME747 ME749 ME745_EC5
-motor	P1655	Señal de motor en marcha		* J34P DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 V46 V46_21 VD46 EDC16CP39 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MED17_4_2 MEVD17_4_2 MEVD17_4_4 V46_32 V46_52
-motor	P1656	Señal de motor en marcha		* DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 VD46 EDC16CP39 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
-motor	P1657	Señal de motor en marcha		* DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 V46 V46_21 VD46 EDC16CP39 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4 V46_32 V46_52
+motor	P1655	Señal de motor en marcha		J34P DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 V46 V46_21 VD46 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 ME745_EC5 MED17_4_2 MEVD17_4_2 MEVD17_4_4 V46_32 V46_52
+motor	P1655	Arranque controlado por la computadora		EDC16CP39
+motor	P1656	Señal de motor en marcha		DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 VD46 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4
+motor	P1656	Arranque controlado por la computadora		EDC16CP39
+motor	P1657	Señal de motor en marcha		DCM35_HY EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_2 MEV17_4_EURO4 MEV17_4_EURO5 V46 V46_21 VD46 EDC17CP11 MM6KP MM6LP MM6LPB MM6LPC CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 MED17_4_4_EP8 DCM62 MED17_4_2 MEVD17_4_2 MEVD17_4_4 V46_32 V46_52
+motor	P1657	Arranque controlado por la computadora		EDC16CP39
 motor	P1664	Computadora del motor	ecu|todo	EDC17CP42 ME749_EC5 MEV17_4_2 ME745 ME747 ME749 ME745_EC5 MED17_4_2 MEVD17_4_2
 motor	P1664	Torque del motor: no coincide con lo pedido		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
 motor	P1667	Computadora del motor	ecu|todo	* EDC16C3DV4 EDC16C3 EDC17C10 EDC17CP42 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 EDC16CP39 EDC17CP11 HDI_SID803 HDI_SID803A ME745 ME747 ME749 SID201 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 ME745_EC5 MED17_4_2 MEVD17_4_4
@@ -1467,29 +1494,26 @@ motor	P1679	Bomba eléctrica de refrigerante		DCM35_HY
 motor	P167B	Control de velocidad: no coincide		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1680	Sensor de nivel de aceite del motor	aceite|sensor	J34P
 motor	P1687	Bomba de inyección: módulo sin emparejar	bombaalta|todo	DCN2
-motor	P1689	Bomba de inyección: módulo bloqueado por la llave codificada	bombaalta|todo	DCN2
+motor	P1689	Bomba de inyección: módulo bloqueado	bombaalta|todo	DCN2
 motor	P1690	Bomba de alta presión de combustible: relé	bombaalta|todo	DCN2
 motor	P1691	Bomba de alta presión de combustible: relé	bombaalta|todo	DCN2
 motor	P1692	Bomba de alta presión de combustible: relé	bombaalta|todo	DCN2
-motor	P1693	Arranque controlado por la computadora		EDC16C3DV4 DCM35 EDC17CP11 ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC SID201 ME745_EC5 MED17_4_2
+motor	P1693	Arranque controlado por la computadora		EDC16C3DV4 EDC16C3 DCM35 EDC17CP11 ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC SID201 ME745_EC5 MED17_4_2
 motor	P1693	Orden de despertar a las computadoras (RCD)		DCM34 HDI_SID803 HDI_SID803A S2000PM2
 motor	P1693	Stop & Start		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
-motor	P1693	Señal de motor en marcha		EDC16C3 VD46
 motor	P1693	Falla de comunicación con la computadora de la carrocería (BSI): manda datos con error		J34P
-motor	P1694	Arranque controlado por la computadora		EDC16C3DV4 J34P DCM34_P EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 DCM35 DCM35_BR2 EDC17CP11 ME745 ME747 ME749 MM6LP MM6LPB MM6LPC SID201 EDC17C10_BR2 ME745_EC5
+motor	P1693	Señal de motor en marcha		VD46
+motor	P1694	Arranque controlado por la computadora		EDC16C3DV4 J34P DCM34_P DCM35_HY EDC16C3 EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 DCM35 DCM35_BR2 EDC16CP39 EDC17CP11 ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC SID201 EDC17C10_BR2 ME745_EC5
 motor	P1694	Motor de arranque	arranque|todo	MEV17_4_2 V46 V46_21 V46_6 MED17_4_2 MEVD17_4_2 V46_32 V46_52
 motor	P1694	Orden de despertar a las computadoras (RCD)		DCM34 HDI_SID803 HDI_SID803A S2000PM2
-motor	P1694	Señal de motor en marcha		DCM35_HY EDC16C3 EDC16CP39 MM6KP
-motor	P1694	Arranque del motor: no sale como se espera		V344 V345
-motor	P1695	Arranque controlado por la computadora		EDC16C3DV4 J34P DCM34_P EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 DCM35 DCM35_BR2 EDC17CP11 ME745 ME747 ME749 MM6LP MM6LPB MM6LPC SID201 EDC17C10_BR2 ME745_EC5
+motor	P1694	Arranque del motor		V344 V345
+motor	P1695	Arranque controlado por la computadora		EDC16C3DV4 J34P DCM34_P DCM35_HY EDC16C3 EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 DCM35 DCM35_BR2 EDC16CP39 EDC17CP11 ME745 ME747 ME749 MM6KP MM6LP MM6LPB MM6LPC SID201 EDC17C10_BR2 ME745_EC5
 motor	P1695	Motor de arranque	arranque|todo	MEV17_4_2 V46 V46_21 V46_6 MED17_4_2 MEVD17_4_2 V46_32 V46_52
-motor	P1695	Arranque del motor: no sale como se espera		V343 V341 V344 V345
+motor	P1695	Arranque del motor		V343 V341 V344 V345
 motor	P1695	Orden de despertar a las computadoras (RCD)		DCM34 HDI_SID803 HDI_SID803A S2000PM2
-motor	P1695	Señal de motor en marcha		DCM35_HY EDC16C3 EDC16CP39 MM6KP
-motor	P1696	Arranque controlado por la computadora		EDC16C3DV4 EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 DCM35_BR2 ME747 MM6KP CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2
+motor	P1696	Arranque controlado por la computadora		EDC16C3DV4 DCM34_P DCM35_HY EDC16C3 EDC17C10 EDC17C60 EDC17CP42 HDI_SID807 HDI_SID807_BR2 DCM35_BR2 ME747 MM6KP CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2
 motor	P1696	Motor de arranque	arranque|todo	V46 VD46 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4
-motor	P1696	Arranque del motor: no sale como se espera		V46_21 V46_6 V46_32 V46_52
-motor	P1696	Señal de motor en marcha		DCM34_P DCM35_HY EDC16C3 EDC17C60
+motor	P1696	Arranque del motor		V46_21 V46_6 V46_32 V46_52
 motor	P1696	Orden de despertar a las computadoras (RCD)		S2000PM2
 motor	P1697	Soporte de motor controlado de adelante		SID201
 motor	P1697	Soportes de motor controlados		EDC17CP11
@@ -1497,7 +1521,7 @@ motor	P1698	Soporte de motor controlado de atrás		SID201
 motor	P1698	Soportes de motor controlados		EDC17CP11
 motor	P169A	Computadora del motor: salida de los inyectores	ecu|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P169B	Computadora del motor: salida de los inyectores	ecu|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P16A0	El motor se aceleró solo quemando su propio aceite		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P16A0	El motor aspira aceite		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P16A0	Motor pasado de vueltas		EDC16C3 EDC16CP39
 motor	P16A1	Sensor de presión del turbo	turbo|sensor	EDC16CP39
 motor	P16A3	Computadora del motor	ecu|todo	HDI_SID807_BR2
@@ -1525,7 +1549,8 @@ motor	P16C7	Control de velocidad o limitador		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS
 motor	P16CE	Sensor de vacío del servofreno		V46_21 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 V46_32 V46_52
 motor	P16CE	Sensor de presión de los frenos		V46
 motor	P16CF	Alternador reversible (Stop & Start)	alternador|todo	* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
-motor	P16D0	Volante bimasa dañado		* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4
+motor	P16D0	Volante bimasa dañado		EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
+motor	P16D0	Volante bimasa		MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P16D1	Motor parado: tiempo o posición de parada mal		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 DCM62
 motor	P16D1	Vueltas del motor (rpm)		EDC17C60
 motor	P16D2	Salida de agua motorizada		* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
@@ -1534,10 +1559,10 @@ motor	P16D4	Salida de agua motorizada: posición		* EDC17C60 CMM_MG1CS032 CMM_DC
 motor	P16D5	Salida de agua motorizada: posición		* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P16D6	Aceite del motor deteriorado	aceite|aceite	* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P16D8	Motor de arranque	arranque|todo	V46 V46_21 VD46 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4 V46_32 V46_52
-motor	P16D8	Señal de motor en marcha		EDC17C60 DCM62
+motor	P16D8	Arranque controlado por la computadora		EDC17C60 DCM62
 motor	P16D9	Motor de arranque	arranque|todo	VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P16D9	Motor trabado: no gira		V46 V46_21 V46_6 V46_32 V46_52
-motor	P16D9	Señal de motor en marcha		EDC17C60 DCM62
+motor	P16D9	Arranque controlado por la computadora		EDC17C60 DCM62
 motor	P16DA	Alimentación de los sensores (5 V)		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P16DB	Alimentación de los sensores (5 V)		* EDC17C60 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P16DC	Alimentación de los sensores (5 V)		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
@@ -1551,8 +1576,8 @@ motor	P16E6	Computadora del motor	ecu|todo	EDC17C60 VD46 CMM_MG1CS032 CMM_DCM71 
 motor	P16E8	Sensor de presión del filtro de partículas	dpf|sensor	* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P16E9	Inyección: demasiadas a la vez		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P16E9	Fallas de encendido: en varios cilindros o sin decir en cuál	motor|varios	EDC17C60 DCM62
-motor	P16EA	Sistema de urea (AdBlue): limpia mal los gases (amoníaco)	scr|urea	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P16EA	Sistema de urea (AdBlue): limpia mal los gases	scr|urea	EDC17C60 DCM62
+motor	P16EA	Sistema de urea (AdBlue): limpieza de los gases (amoníaco)	scr|urea	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P16EA	Sistema de urea (AdBlue): limpieza de los gases	scr|urea	EDC17C60 DCM62
 motor	P16EA	Sistema de urea (AdBlue)	scr|urea	*
 motor	P16EB	Presión de combustible demasiado alta		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P16EB	Circuito de alta presión de combustible		DCM62
@@ -1568,11 +1593,11 @@ motor	P1710	Sensor de presión del aire acondicionado	aire|sensor	DCM34
 motor	P1711	Pedal de embrague: interruptor		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
 motor	P1711	Pedal de embrague		*
 motor	P1711	Pedal de embrague: sensor		MED17_4_2
-motor	P171B	Pedal de freno: detecta mal cuándo se aprieta		* V46_21 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P171C	Pedal de freno: detecta mal cuándo se suelta		* V46_21 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P171B	Pedal de freno: detección de cuándo se aprieta		* V46_21 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P171C	Pedal de freno: detección de cuándo se suelta		* V46_21 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1727	Red CAN del auto: falla de comunicación		* EDC16C3DV4 EDC16C3 EDC16CP39
 motor	P1728	Red CAN del auto: falla de comunicación		* EDC16C3DV4 EDC16C3 EDC17CP42 HDI_SID807 HDI_SID807_BR2 EDC16CP39 EDC17CP11 EDC17C10_BR2
-motor	P1737	Marcha puesta: no coincide		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
+motor	P1737	Marcha puesta		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
 motor	P1737	Interruptor de marcha atrás		MED17_4_2
 motor	P1739	Motor de arranque	arranque|todo	ME747
 motor	P1740	Motor de arranque	arranque|todo	ME747
@@ -1587,19 +1612,20 @@ motor	P17E0	Computadora del motor	ecu|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003
 motor	P17ED	El motor se paró solo		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17EE	Batería	bateria|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17EF	Fusible de la segunda batería		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P17F0	Sistema híbrido o eléctrico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P17F1	Caja: avisó una falla al motor	caja|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P17F0	Circuito de tracción		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P17F1	Caja del híbrido: en modo de protección	caja|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F2	Correa de accesorios: tensor gastado en parte		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F3	Correa de accesorios: tensor gastado, estado crítico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F4	Batería	bateria|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P17F6	Caja: avisó una falla al motor	caja|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P17F6	Caja del híbrido	caja|todo	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F7	Escape: demasiada agua condensada		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F8	Refrigeración de la batería de tracción		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17F9	Refrigeración de la batería de tracción		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17FA	Bomba eléctrica de refrigerante		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17FB	Bomba eléctrica de refrigerante		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P17FC	Bomba eléctrica de refrigerante		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P1828	Bloqueo de arranque		* HDI_SID807_BR2 DCM35_BR2 EDC17C10_BR2
+motor	P1828	Permiso para arrancar		HDI_SID807_BR2 EDC17C10_BR2
+motor	P1828	Bloqueo de arranque		DCM35_BR2
 motor	P1829	Bloqueo de arranque		DCM35_BR2
 motor	P1840	Bloqueo de arranque		DCM35_BR2
 motor	P1A54	Relé de alimentación		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
@@ -1610,9 +1636,11 @@ motor	P1A85	Alternador reversible (Stop & Start)	alternador|todo	* HDI_SID807_BR
 motor	P1A86	Alternador reversible (Stop & Start)	alternador|todo	* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A87	Alternador reversible (Stop & Start)	alternador|todo	* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A88	Alternador reversible (Stop & Start)	alternador|todo	* HDI_SID807_BR2 EDC17C10_BR2
-motor	P1A89	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 MED17_4_4 DCM62
-motor	P1A8A	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 MED17_4_4 DCM62
-motor	P1A8B	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
+motor	P1A89	Acumulador de energía o módulo que sostiene la tensión (Stop & Start)		EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 DCM62
+motor	P1A89	Módulo que sostiene la tensión (Stop & Start)		MED17_4_4
+motor	P1A8A	Acumulador de energía o módulo que sostiene la tensión (Stop & Start)		EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 DCM62
+motor	P1A8A	Módulo que sostiene la tensión (Stop & Start)		MED17_4_4
+motor	P1A8B	Acumulador de energía o módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A8D	Motor de arranque	arranque|todo	V46 V46_21 VD46 V46_6 V46_32 V46_52
 motor	P1A8D	Alternador reversible (Stop & Start)	alternador|todo	EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 DCM62 MEVD17_4_4
 motor	P1A8E	Motor de arranque	arranque|todo	V46 V46_21 VD46 V46_6 V46_32 V46_52
@@ -1632,7 +1660,7 @@ motor	P1A99	Alternador reversible (Stop & Start)	alternador|todo	CMM_MG1CS032 CM
 motor	P1A99	Stop & Start		EDC17C60 HDI_SID807_BR2 EDC17C10_BR2 DCM62
 motor	P1A9A	Stop & Start		* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A9B	Alternador reversible (Stop & Start)	alternador|todo	* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
-motor	P1A9C	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
+motor	P1A9C	Acumulador de energía (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
 motor	P1A9D	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A9E	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1A9F	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
@@ -1640,7 +1668,7 @@ motor	P1AA0	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 ED
 motor	P1AA1	Módulo que sostiene la tensión (Stop & Start)		* HDI_SID807_BR2 EDC17C10_BR2
 motor	P1AA2	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 MED17_4_4 DCM62
 motor	P1AA3	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62 MEVD17_4_4
-motor	P1AA4	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
+motor	P1AA4	Acumulador de energía o módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
 motor	P1AA5	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
 motor	P1AA6	Módulo que sostiene la tensión (Stop & Start)		* EDC17C60 HDI_SID807_BR2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 EDC17C10_BR2 DCM62
 motor	P1AB3	Sistema híbrido o eléctrico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
@@ -1652,7 +1680,7 @@ motor	P1AC2	Sistema híbrido o eléctrico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003
 motor	P1ACD	Bomba eléctrica de refrigerante		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1ACF	Sistema híbrido o eléctrico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1AEA	Sistema híbrido o eléctrico		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	P1AEF	Se detectó un choque		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P1AEF	Detección de un choque		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1B40	Computadora del motor	ecu|todo	* VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P1B41	Computadora del motor	ecu|todo	* MED17_4_4 MEVD17_4_4
 motor	P1B42	Computadora del motor	ecu|todo	* MED17_4_4 MEVD17_4_4
@@ -1689,11 +1717,11 @@ motor	P300B	Circuito de admisión de aire		EDC17CP11
 motor	P300E	Caudalímetro (MAF)	admision|caudal	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MEVD17_4_2 MEVD17_4_4
 motor	P3010	Cuerpo de mariposa: trabado o fuera de posición	admision|mariposa	MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME749
 motor	P3010	Cuerpo de mariposa	admision|mariposa	* MEV17_4_2 MED17_4_2 MEVD17_4_2
-motor	P3010	Cuerpo de mariposa: sensor de posición	admision|mariposa	ME749_EC5 ME747 ME745_EC5
+motor	P3010	Cuerpo de mariposa: regulación de la posición	admision|mariposa	ME749_EC5 ME747 ME745_EC5
 motor	P3011	Cuerpo de mariposa	admision|mariposa	* MEV17_4_2 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
-motor	P3011	Cuerpo de mariposa: sensor de posición	admision|mariposa	ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
+motor	P3011	Cuerpo de mariposa: regulación de la posición	admision|mariposa	ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
 motor	P3012	Cuerpo de mariposa	admision|mariposa	* MEV17_4_2 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MED17_4_2 MEVD17_4_2 MEVD17_4_4
-motor	P3012	Cuerpo de mariposa: sensor de posición	admision|mariposa	ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
+motor	P3012	Cuerpo de mariposa: regulación de la posición	admision|mariposa	ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
 motor	P3013	Cuerpo de mariposa: aprendizaje de los topes	admision|mariposa	ME749_EC5 MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5 ME745 ME747 ME749 ME745_EC5
 motor	P3013	Cuerpo de mariposa	admision|mariposa	* MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P3013	Cuerpo de mariposa: sensor de posición	admision|mariposa	MEV17_4_2 MED17_4_2 MEVD17_4_2
@@ -1716,10 +1744,10 @@ motor	P3024	Regulador de presión de combustible	bombaalta|todo	EDC17CP42
 motor	P3025	Regulador de caudal de combustible	bombaalta|todo	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P3025	Regulador de presión de combustible	bombaalta|todo	EDC16CP39
 motor	P3026	Circuito de admisión de aire		DCM35_HY EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 DCM35 DCM35_BR2 EDC17C10_BR2
-motor	P3026	Caudal de aire que entra: no coincide		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P3026	Circuito de admisión de aire: caudal		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3026	Caudalímetro (MAF)	admision|caudal	DCM34_P DCM34
 motor	P3027	Circuito de admisión de aire		DCM35_HY EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 DCM35 DCM35_BR2 EDC17C10_BR2
-motor	P3027	Caudal de aire que entra: no coincide		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P3027	Circuito de admisión de aire: caudal		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3027	Caudalímetro (MAF)	admision|caudal	DCM34_P DCM34
 motor	P3028	Programa del motor modificado por un cliente		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3028	Computadora del motor	ecu|todo	EDC17C60 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
@@ -1790,7 +1818,7 @@ motor	P3053	Sistema de urea (AdBlue): presión	scr|urea	* EDC17C60 CMM_MG1CS032 
 motor	P3054	Sistema de urea (AdBlue): presión	scr|urea	* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 DCM62
 motor	P3055	Sistema de urea (AdBlue): presión	scr|urea	DCM62
 motor	P3056	Sistema de urea (AdBlue): presión	scr|urea	DCM62
-motor	P3057	Filtro de partículas: demasiado cargado	dpf|filtro	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P3057	Filtro de partículas: cálculo de la carga	dpf|filtro	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3057	Filtro de partículas	dpf|filtro	* EDC17C60 DCM62
 motor	P3058	Sistema de urea (AdBlue): inyector	scr|urea	DCM62
 motor	P3059	Stop & Start		VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
@@ -1845,7 +1873,7 @@ motor	U100A	Red CAN del híbrido: falla de comunicación	red|cable	* DCM35_HY CM
 motor	U100B	Red CAN del híbrido: falla de comunicación	red|cable	* DCM35_HY CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	U1073	Red CAN del auto: falla de comunicación	red|cable	* MED17_4_2 MEVD17_4_2
 motor	U1101	Falla de comunicación con el servofreno eléctrico	red|computadora	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	U1103	Stop & Start		MM6LP MM6LPB MM6LPC
+motor	U1103	Falla de comunicación con la computadora del Stop & Start	red|computadora	MM6LP MM6LPB MM6LPC
 motor	U1103	Falla de comunicación con el alternador	red|computadora	MM6KP
 motor	U1105	Falla de comunicación con el sensor de ángulo del volante	red|computadora	EDC17C60 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4
 motor	U1105	Red CAN del auto: falla de comunicación	red|cable	DCM34_P DCM35_HY HDI_SID807_BR2 MEV17_4_2 V46 DCM35_BR2 EDC17C10_BR2 MED17_4_2
@@ -1890,7 +1918,7 @@ motor	U11DD	Falla de comunicación con el módulo que sostiene la tensión	red|c
 motor	U11DE	Red CAN del híbrido: falla de comunicación	red|cable	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	U1200	Falla de comunicación con el sistema de urea (AdBlue)	red|computadora	* EDC17C60 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	U1203	Falla de comunicación con el sensor de NOx	red|computadora	CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
-motor	U1203	Stop & Start		MM6LP MM6LPB MM6LPC
+motor	U1203	Falla de comunicación con la computadora del Stop & Start	red|computadora	MM6LP MM6LPB MM6LPC
 motor	U1203	Falla de comunicación con el alternador	red|computadora	MM6KP
 motor	U1205	Falla de comunicación con el sensor de ángulo del volante	red|computadora	EDC17C60 VD46 CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4
 motor	U1205	Red CAN del auto: falla de comunicación	red|cable	DCM34_P DCM35_HY HDI_SID807_BR2 MEV17_4_2 V46 DCM35_BR2 EDC17C10_BR2 MED17_4_2
@@ -1939,7 +1967,7 @@ motor	U1308	Control de velocidad o limitador		V46_21 V46_6 V46_32 V46_52
 motor	U1308	Pedal de freno: no coincide con el control de velocidad		V343 V341
 motor	U1309	Falla de comunicación con la computadora de la caja	red|computadora	EDC17C60 V46_21 VD46 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4 V46_32 V46_52
 motor	U1309	Red CAN del auto: falla de comunicación	red|cable	DCM35_HY EDC17CP42 HDI_SID807_BR2 MEV17_4_2 V46 DCM35 DCM35_BR2 EDC17CP11 EDC17C10_BR2 MED17_4_2 MEVD17_4_2
-motor	U1309	Torque del motor: no coincide con lo pedido		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
+motor	U1309	Torque del motor		MED17_4_EURO4 MED17_4_EURO5 MEV17_4_EURO4 MEV17_4_EURO5
 motor	U1311	Falla de comunicación con el sensor de presión y temperatura de aceite	red|computadora	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	U1312	Red CAN del auto: falla de comunicación	red|cable	* V343 MEV17_4_2 V341 V46
 motor	U1313	Falla de comunicación con el ABS o el ESP	red|computadora	V343 EDC17C60 V341 V46_21 VD46 CMM_MG1CS032 V46_6 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MED17_4_4 MED17_4_4_EP8 DCM62 MEVD17_4_4 V46_32 V46_52
@@ -1996,7 +2024,7 @@ motor	U1536	Falla de comunicación con el sensor de NOx	red|computadora	CMM_MG1C
 motor	U1536	Falla de comunicación con el sistema de urea (AdBlue)	red|computadora	EDC17C60 DCM62
 motor	U1536	Red CAN del auto: falla de comunicación	red|cable	MED17_4_4
 motor	U1802	Falla de comunicación con el ABS o el ESP	red|computadora	* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56 MEVD17_4_4
-motor	U180B	Se detectó un choque		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	U180B	Detección de un choque		* CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	U1F42	Red CAN del auto: falla de comunicación	red|cable	V46
 motor	U1F43	Red CAN del auto: falla de comunicación	red|cable	V46
 motor	U1F49	Red CAN del auto: falla de comunicación	red|cable	V46

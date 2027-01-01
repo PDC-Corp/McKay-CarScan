@@ -67,7 +67,7 @@ Un auto nunca tiene todas. Que estén en la tabla quiere decir que se sabe dónd
 
 ## Los modelos que las tienen en otros números
 
-Los reconoce el chasis (columna «chasis» de `computadoras.tsv`, `ModulosDb.De(familia, vin)`). Los tres están a probar.
+Los reconoce el chasis, que en `computadoras.tsv` va al lado de la marca (`ModulosDb.De(familia, vin)`). Los tres están a probar.
 
 | Modelo | Chasis | Qué cambia |
 |---|---|---|

@@ -15,7 +15,7 @@ namespace McKayCarScan
 
         public static string Todo()
         {
-            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas, LuzMazda, PorChasis }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
+            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas, LuzMazda, PorChasis, CopiarPorChasis, TablaRota }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
             return string.Join("; ", mal.ToArray());
         }
 
@@ -155,6 +155,40 @@ namespace McKayCarScan
             rv = Con("WDD1760421J123456", out ll, "632 486", "6B2 496", "60A 481", "732 4A6", "703 4E0", "70B 4E1", "76A 4AD", "772 4AE"); s = Leidas(rv); Que(s == "direccion faroder faroizq frenomano frenos puertader puertaizq tablero" && !ll.Contains("612") && !ll.Contains("68B") && !ll.Contains("64A"), "Clase A: " + s); rv = Con("WDD2050421J123456", out ll, "632 486"); Que(!ll.Contains("632") && !ll.Contains("6B2"), "a un Clase C, no: " + string.Join(",", ll.ToArray()) + " " + rv.Auto.Titulo + " " + rv.Familia);
             // Nada de esto se mezcla con los nombres de las demás marcas
             foreach (var n in new[] { "504", "514", "481", "486", "785" }) { var x = ModulosDb.Mejor(delegate(DireccionModulo d) { return d.Contesta == n; }, "fiat"); Que(x == null || x.Chasis.Length == 0, "los nombres sueltos no salen de acá: " + n); } foreach (var d in ModulosDb.Todas) if (d.Chasis.Length > 0) { Que(!LasDemas.EsLlave(d.Familia, d.Pide) && ModulosDb.Nombre(d.Tipo) != d.Tipo && Fichas.De(d.Id).Porque.Length > 10 && Fichas.De(d.Id).Fuentes.Count >= 2, d.Id); Que(ModulosDb.DireccionPorId(d.Id) == d, "se repite: " + d.Id); }
+        }
+
+        // «Copiar el auto» y «Aprender con Claude» van a las mismas: si el plan tuviera una de las otras, la app se negaría a preguntarle y la copia se cortaría
+        static void CopiarPorChasis()
+        {
+            foreach (var x in new[] { "fiat 1C4BJWEG0EL123456 7", "mazda JM3KFBDM5N0123456 5", "mercedes WDD1760421J123456 16", "fiat 988611157FK123456 0" })
+            {
+                var q = x.Split(' '); var plan = PlanCopia.Para(q[0], "can", (Cinta)null, q[1]); var suyas = ModulosDb.De(q[0], q[1]); int n = 0;
+                foreach (var p in plan) { if (p.Norma || p.AQuien.Length == 0) continue; var d = suyas.Find(delegate(DireccionModulo y) { return y.Pide == p.AQuien.Split(' ')[0]; }); if (d == null) Que(false, "el plan de " + q[1] + " tiene la " + p.AQuien); else if (d.Chasis.Length > 0) n++; }
+                Que(n.ToString() == q[2] && PlanCopia.Para(q[0], "can", (Cinta)null, q[1].Substring(0, 10)).Count == plan.Count, "el plan de " + q[1] + ": " + n + " (y alcanza con los diez primeros, que es lo que queda en una copia)");
+            }
+            var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Quieto = true; a.Modulos.Clear(); a.Red.Clear(); var m = a.Ecus[0]; m.Vin = "1C4BJWEG0EL123456"; m.Pids[0x0C] = new byte[] { 0, 0 }; a.Voltaje = "12.6V"; a.Modulo("784", "785", ""); a.Modulo("6A0", "514", "");
+            PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); e.Mandado.Clear(); var ya = new Dictionary<string, Intercambio>(); foreach (var c in new[] { "785", "514" }) ya[c + "|3E"] = new Intercambio { Contesta = c, Caso = Caso.Contesto }; var dice = new List<string>(); var co = new CorredorPuente(o) { Familia = rv.Familia, Escribir = delegate(string t) { dice.Add(t); } };
+            var pl = PlanCopia.Para(rv.Familia, "can", ya, o.ChasisActual); string corte = co.Correr(GuionPuente.Leer(PlanCopia.Faltan(pl, ya, true) + PlanCopia.Faltan(pl, ya, false))); var ll = Llamados(e);
+            Que(corte.Length == 0 && !dice.Exists(delegate(string t) { return t.Contains("no se le habla"); }) && ll.Contains("784") && ll.Contains("6A0") && !ll.Contains("747") && !ll.Contains("742") && !ll.Contains("600"), "copiar un Wrangler: " + corte + " llamó a " + string.Join(",", ll.ToArray()));
+        }
+
+        // Una tabla que quedó cortada o rota (un disco lleno, un antivirus): se pierde el renglón, pero ninguno pasa a valer para otro auto ni se cae nada
+        static void TablaRota()
+        {
+            string buena = PruebaPuente.Carpeta, c = Path.Combine(Path.GetTempPath(), "carscan-rota-" + Guid.NewGuid().ToString("N")); if (buena.Length == 0) return; Directory.CreateDirectory(c);
+            try
+            {
+                string t = File.ReadAllText(Path.Combine(buena, "computadoras.tsv"), Encoding.UTF8); int desde = t.IndexOf("fiat !", StringComparison.Ordinal), sanas = ModulosDb.De("fiat").Count, sanasM = ModulosDb.De("mazda").Count, sanasB = ModulosDb.De("mercedes").Count; Que(desde > 0 && sanas > 5, "está la tabla");
+                for (int i = desde; i < t.Length; i += 3)
+                {
+                    File.WriteAllText(Path.Combine(c, "computadoras.tsv"), t.Substring(0, i), Encoding.UTF8); ModulosDb.Cargar(c); if (ModulosDb.De("fiat").Count != sanas || ModulosDb.De("mazda").Count != sanasM || ModulosDb.De("mercedes").Count != sanasB) { Que(false, "cortada en " + i + ": " + t.Substring(t.LastIndexOf('\n', i - 1) + 1, i - t.LastIndexOf('\n', i - 1) - 1)); break; }
+                    ModulosDb.De("fiat", "1C4BJWEG0EL123456"); ModulosDb.De("mazda", "JM3KFBDM5N0123456"); ModulosDb.De("mercedes", "WDD1760421J123456");      // que no se caiga
+                }
+                File.WriteAllText(Path.Combine(c, "mensajes.tsv"), "mazda\t500\t415\t\tabs\tsin lugar\t1\t0\t\t\t0=a;=;b\taviso\tdudoso\t\topendbc\tAbs\nmazda\t500\t415\t\tabs\t3@\t1\t0\t\t\t\taviso\tdudoso\t\topendbc\tAbs\n", Encoding.UTF8); MensajesDb.Cargar(c); Que(MensajesDb.Cantidad == 0, "un mensaje roto no se usa: " + MensajesDb.Cantidad);
+                File.WriteAllText(Path.Combine(c, "codigos-psa.tsv"), "frenos\tC1320\nfrenos\tC1320\tTítulo\t\t\nfrenos\tC1321\tOtro\n\t\t\t\t\n", Encoding.UTF8); CodigosPsa.Cargar(Path.Combine(c, "codigos-psa.tsv")); Que(CodigosPsa.Buscar("C1320", "psa/frenos") == null && CodigosPsa.Buscar("C1321", "psa/frenos/ESP81") == null, "un código roto no explica nada");
+            }
+            finally { ModulosDb.Cargar(buena); MensajesDb.Cargar(buena); CodigosPsa.Cargar(Path.Combine(buena, "codigos-psa.tsv")); try { Directory.Delete(c, true); } catch (IOException) { } }
+            Que(ModulosDb.Direcciones >= 320 && MensajesDb.Cantidad >= 115 && CodigosPsa.Cantidad >= 1400, "quedó todo como estaba");
         }
 
         static string Numero(string tipo, string cual) { return Buscar(tipo, cual, 6); }

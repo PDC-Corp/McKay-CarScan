@@ -21,7 +21,7 @@ Se corren con `python3 -I` y necesitan `pyyaml`. Cada repositorio se baja con `g
 - **Desde qué año:** si el mismo pedido quería decir otra cosa antes, la última columna dice desde qué año vale.
 - **Códigos de marca:** tienen que decir lo mismo dos fuentes que no se copien entre sí. Quedan afuera los que cambian según el modelo.
 - **Códigos de Peugeot, Citroën y DS:** son de una sola base, y el mismo número cambia según la computadora. Por eso se dice cuál es solo si se reconoció la computadora por su número de pieza, o si dos listas o más lo tienen y todas dicen lo mismo (la marca `*`).
-- **Modelos con las computadoras en otros números:** la columna `chasis` dice de qué chasis son. Con `!` adelante, en ese modelo no vale ninguna otra de la marca.
+- **Modelos con las computadoras en otros números:** al lado de la marca dice de qué chasis son. Con `!` adelante, en ese modelo no vale ninguna otra de la marca.
 - **Números que no se tocan:** antes de sumar una dirección de tres cifras, mirar que esa marca no la use para otra cosa (`app/core/NoTocar.cs`). Las bases de mensajes lo dicen: PSA-RE y opendbc.
 - **Código de la norma:** nivel 3 (lo confirma un documento de una marca o las dos listas), 2 (otra lista dice lo mismo) o 1 (una sola fuente: la app lo marca como dudoso).
 

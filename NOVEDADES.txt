@@ -1,5 +1,5 @@
 0.41.0
-- Peugeot, Citroën y DS: ahora la app dice qué quieren decir 1.448 fallas propias de la marca. El mismo número puede ser una cosa o la otra según qué computadora lo dio, así que primero reconoce la computadora. Si no la reconoce, lo dice solo cuando todas las listas dicen lo mismo, y avisa que no es seguro. Si no, no inventa.
+- Peugeot, Citroën y DS: ahora la app dice qué quieren decir 1.447 fallas propias de la marca. El mismo número puede ser una cosa o la otra según qué computadora lo dio, así que primero reconoce la computadora. Si no la reconoce, lo dice solo cuando todas las listas dicen lo mismo, y avisa que no es seguro. Si no, no inventa.
 - Corregido: «Aprender con Claude» ya no busca computadoras llamando a todos los números. Algunos autos usan esos números para otra cosa. Ahora la app tiene una lista de los que no se tocan en cada marca, y antes de hablar por una línea nueva siempre escucha.
 - Corregido: en Peugeot y Citroën, el climatizador. El número estaba mal y se sacó.
 - Corregido: si elegiste mal la marca, manda la del chasis.
