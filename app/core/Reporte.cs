@@ -49,7 +49,16 @@ namespace McKayCarScan
                 string sola = DiceSola(rv, tipo); if (sola.Length > 0) f.Nota = (f.Nota + " " + sola).Trim();
             }
             // Las que contestaron y no son de las de siempre
-            foreach (var n in mapa) if (!usados.Contains(n)) r.Add(new Renglon { Nombre = n.Nombre, Valor = n.Detalle, Nivel = n.Nivel, Ficha = "norma:Computadoras que contestan a la norma OBD-II" });
+            foreach (var n in mapa)
+            {
+                if (usados.Contains(n)) continue; var m = rv.Modulos.Find(delegate(ModuloLeido x) { return x.Contesto && x.Ecu == n.Direccion; });
+                if (m == null) { r.Add(new Renglon { Nombre = n.Nombre, Valor = n.Detalle, Nivel = n.Nivel, Ficha = "norma:Computadoras que contestan a la norma OBD-II" }); continue; }
+                int co = n.Detalle.IndexOf(" · ", StringComparison.Ordinal); var l = new List<string>(); foreach (var e in m.Errores) if (!l.Contains(e.Codigo) && l.Count < 8) l.Add(e.Codigo); string resto = co < 0 ? "" : n.Detalle.Substring(co + 3);
+                r.Add(new Renglon { Nombre = n.Nombre, Tipo = m.Tipo, Valor = co < 0 ? n.Detalle : n.Detalle.Substring(0, co), Nivel = n.Nivel, Ficha = m.Ficha, Nota = (string.Join(", ", l.ToArray()) + (l.Count > 0 ? ". " : "") + (Kilometros.OtroChasis(rv, m) ? "Tiene el chasis de otro auto." : resto.Length > 0 ? Mayus(resto) + "." : "")).Trim(), Sabe = m.Estado == "ok" });
+            }
+            // A quién más se le preguntó. Que no contesten no quiere decir nada malo: la mayoría de los autos no las tiene
+            var mudas = new List<string>(); foreach (var q in rv.Preguntadas) if (!q.Hablo && !LasDemas.EsDeSiempre(q.Tipo) && !q.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == q.Tipo && m.Contesto; }) && !mudas.Contains(q.Nombre.ToLowerInvariant())) mudas.Add(q.Nombre.ToLowerInvariant());
+            if (mudas.Count > 0) r.Add(new Renglon { Nombre = "Otras a las que se les preguntó", Valor = mudas.Count == 1 ? "1 no contestó" : mudas.Count + " no contestaron", Nota = Mayus(Y(mudas)) + ". Muchos autos no las tienen: no es una falla.", Sabe = false });
             return r;
         }
 

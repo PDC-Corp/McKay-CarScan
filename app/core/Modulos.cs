@@ -328,6 +328,7 @@ namespace McKayCarScan
             obd.AdaptadorSucio = true; aQuien = "";
             if (!adentro) { antes = elm.Configuracion == null ? new List<string>() : new List<string>(elm.Configuracion); adentro = true; }
             var cab = new List<string>(); int dos = pide.IndexOf(':'); quien = contesta.Split(':')[0];
+            if (dos < 0 && elm.EsCan && elm.Extendida) cab.Add("ATCEA");      // la anterior estaba detrás de otro número, y esta no
             elm.Extendida = dos > 0; if (dos > 0) elm.ParaMi = Convert.ToByte(contesta.Substring(contesta.IndexOf(':') + 1), 16);
             if (!elm.EsCan) { quien = contesta; cab.Add("ATSH" + pide); }
             else if (dos > 0)

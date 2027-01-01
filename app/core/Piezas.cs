@@ -94,7 +94,7 @@ namespace McKayCarScan
             foreach (var c in delMotor) Peor(nivel, c.Codigo, Evaluador.NivelDe(c, rv));
             var todos = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) todos.Add(rv.Airbag);
             foreach (var m in todos) foreach (var e in m.Errores)
-                Peor(nivel, e.Codigo, e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion");
+                Peor(nivel, e.Codigo, e.Ahora && LasDemas.DeSeguridad(m.Tipo) && e.Codigo[0] != 'U' ? "problema" : "atencion");
             return nivel;
         }
 

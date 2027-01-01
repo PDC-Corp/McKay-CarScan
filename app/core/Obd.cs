@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Threading;
 
@@ -161,7 +162,7 @@ namespace McKayCarScan
         public EscuchaLeida Red;                                  // lo que se oyó en unos segundos mientras se revisaba
         public List<PiezaPsa> PiezasPsa { get { var l = new List<PiezaPsa>(); if (MotorPropio != null) l.Add(MotorPropio.Pieza); foreach (var m in Modulos) l.Add(m.Pieza); l.RemoveAll(delegate(PiezaPsa p) { return p == null; }); return l; } }
         // Quedó algo que solo se lee con el motor apagado y el contacto puesto. En una lectura guardada ya no se puede
-        public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
+        public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || ModulosPorque == Obd.ApagarloParaBuscar || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
         public AlLlegar Llegada;                                  // cómo estaba el motor al enchufarlo, apagado. null: estaba en marcha o faltó un dato
         public Arrancada Arrancada;                               // lo que se grabó solo cuando lo arrancaron. null: no lo arrancaron
         public double AceiteQueda = double.NaN;                   // Ford: cuánto le queda al aceite, en %, según el auto
@@ -382,7 +383,7 @@ namespace McKayCarScan
 
         void LeerMapas(List<Mensaje> primero)
         {
-            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null;
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null; calladas.Clear();
             mapasIncompletos = false;
             LeerSoportados(primero, 0x00);
             foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
@@ -893,17 +894,16 @@ namespace McKayCarScan
             return false;
         }
 
-        void PreguntarModulos(Revision rv, Action<string, int> avisar)
+        void PreguntarModulos(Revision rv, Action<string, int> avisar, bool deNuevo = false)
         {
             rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
             // Lo que da la norma, si el auto lo tiene
-            if (!double.IsNaN(rv.Odometro))
+            if (!double.IsNaN(rv.Odometro) && !deNuevo)
             {
                 var o = LeerPidMotor(0xA6);
                 rv.Kms.Add(new KmLeido { Lugar = "motor", Ecu = EcuMotor, Km = rv.Odometro, Certeza = "seguro", Ficha = "norma:Kilómetros totales (01A6)", Dudoso = o != null && Math.Abs(o.Valor - rv.Odometro) > 5 });
             }
-            LeerKmDeVida(rv);
-            if (Soporta(0x7F)) rv.HorasMotor = LeerHoras();
+            if (!deNuevo) { LeerKmDeVida(rv); if (Soporta(0x7F)) rv.HorasMotor = LeerHoras(); LeerSerieMotor(rv); }
 
             var reg = elm.Canal as CanalRepetido;
             if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura está cortada: le falta el final de la revisión."; return; }
@@ -914,7 +914,7 @@ namespace McKayCarScan
                 var ch = rv.Lectura.Paso("chasis");
                 if (rv.Familia.Length == 0 && elm.EsCan && ch != null && (ch.Estado == "fallo" || ch.Estado == "dudoso")) { rv.ModulosFallo = true; rv.ModulosPorque = "No llegó el número de chasis, y sin eso no se sabe a qué computadoras preguntarles."; }
                 if (no == NoSeSabeSiEstaParado || no == SeMovia) rv.ModulosFallo = true;
-                if (!elm.EsCan) LeerMotorViejo(rv, avisar);
+                if (!elm.EsCan) LeerMotorViejo(rv, avisar); else if (!deNuevo && (no == NoSeSabeLaMarca || no == MarcaSinLista)) BuscarSinLista(rv, avisar);
                 return;
             }
 
@@ -1115,13 +1115,13 @@ namespace McKayCarScan
         {
             if (avisar == null) avisar = delegate { };
             AsegurarAdaptador();
-            rv.Modulos.Clear(); rv.MotorPropio = null; rv.FaltaMotorPropio = false; rv.KmSinLeer.Clear(); rv.ModulosPorque = rv.ModulosNota = ""; rv.ModulosFallo = false;
+            rv.Preguntadas = new List<Preguntada>(); rv.FallasNuevas = new List<string>(); rv.Modulos.Clear(); rv.MotorPropio = null; rv.FaltaMotorPropio = false; rv.KmSinLeer.Clear(); rv.ModulosPorque = rv.ModulosNota = ""; rv.ModulosFallo = false;
             rv.Kms.RemoveAll(delegate(KmLeido k) { return k.Lugar != "red"; }); rv.CambiosKm = null; rv.AceiteQueda = rv.KmSinCorte = double.NaN;      // eran del modelo que se creía
             rv.Lectura.Poner("computadoras", "encurso", "");
             try { LeerModulos(rv, avisar); }
             catch (AdaptadorMudo) { rv.ModulosFallo = true; rv.ModulosPorque = "El adaptador dejó de contestar mientras se les preguntaba."; }
             catch (Exception ex) { rv.ModulosFallo = true; rv.ModulosPorque = "Algo falló mientras se les preguntaba (" + ex.Message + ")."; }
-            CerrarModulos(rv, rv.Lectura);
+            MirarSiAparecio(rv); CerrarModulos(rv, rv.Lectura);
         }
 
         // Se revisó con el motor en marcha: ahora está apagado, y se les pregunta a las computadoras que solo contestan así. Lo que ya se había leído queda
@@ -1188,8 +1188,8 @@ namespace McKayCarScan
         {
             if (elm.Protocolo == 0) return "No se pudo saber cómo habla este auto. Desconectá, volvé a conectar y probá otra vez.";
             if (!elm.EsCan) return ConexionVieja;
-            if (familia.Length == 0) return marca.Length == 0 ? NoSeSabeLaMarca : "Todavía no sabemos preguntarles a las computadoras de esta marca.";
-            if (ModulosDb.De(familia).Count == 0 && ModulosDb.KmDe(familia).Count == 0) return "Todavía no sabemos preguntarles a las computadoras de esta marca.";
+            if (familia.Length == 0) return marca.Length == 0 ? NoSeSabeLaMarca : MarcaSinLista;
+            if (ModulosDb.De(familia).Count == 0 && ModulosDb.KmDe(familia).Count == 0) return MarcaSinLista;
             var c = elm.Canal as CanalRepetido;
             if (c != null && !c.TieneModulos) return "Esta lectura no tiene esa parte.";
             bool seSabe, anda = SeMueve(out seSabe);
@@ -1254,9 +1254,15 @@ namespace McKayCarScan
         }
         DireccionModulo AirbagDe(string familia)
         {
-            var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
-            if (d == null) foreach (var i in IdiomasDb.Siguen(familia, elm)) if (!i.Saluda && d == null) d = i.En.Find(delegate(DireccionModulo x) { return x.Tipo == "airbag"; });
-            return d;
+            var l = AirbagsDe(familia); return l.Count == 0 ? null : l[0];
+        }
+        // En el orden en que se prueban: primero las que tienen números como los del motor
+        List<DireccionModulo> AirbagsDe(string familia)
+        {
+            var l = ModulosDb.De(familia).FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
+            if (l.Count == 0 && LasDemas.Mezcla(familia) && (elm.Protocolo == 6 || elm.Protocolo == 7)) l = ModulosDb.De(familia).FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag" && x.Pide.IndexOf(':') < 0; });
+            if (l.Count == 0) foreach (var i in IdiomasDb.Siguen(familia, elm)) if (!i.Saluda && l.Count == 0) l = i.En.FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag"; });
+            return l;
         }
         // Los errores del airbag, con el auto parado y el motor apagado. Solo se lee
         public ModuloLeido LeerAirbag(string marca, Action<string, int> avisar)
@@ -1276,8 +1282,16 @@ namespace McKayCarScan
             var lector = new LectorModulos(this) { MotorApagado = true };
             try
             {
-                var m = lector.Leer(d, true);
+                ModuloLeido m = null; var reg = elm.Canal as CanalRepetido;
+                foreach (var x in AirbagsDe(familia))
+                {
+                    if (m != null && (m.Contesto || (x.Nueva && !SeLePregunto(reg, x.Pide)))) break; if (!lector.MismaForma(x.Pide) && (!lector.Salir() || !lector.PasarAOtraForma())) break;
+                    m = lector.Leer(x, true); if (lector.AdaptadorNoPuede) break;
+                }
+                if (m == null) m = lector.Leer(d, true);
                 if (lector.AdaptadorNoPuede) throw new Exception("Este adaptador no puede preguntarle al airbag: le faltan comandos (pasa con los clones baratos).");
+                // En los Ford y los Mazda puede estar por los contactos 3 y 11 (un Fusion 2018)
+                if (!m.Contesto && (familia == "ford" || familia == "mazda") && (reg == null || reg.SeGrabo("STP53")) && lector.Salir()) { string va = VelocidadDeLaSegunda(); if (va.Length > 0 && lector.PasarASegundaLinea(va)) { var m2 = lector.Leer(d, true); if (m2.Contesto) m = m2; } }
                 foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, m.Idioma.Length > 0 ? m.Idioma : familia);
                 return m;
             }

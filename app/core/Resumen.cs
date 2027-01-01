@@ -122,12 +122,13 @@ namespace McKayCarScan
             var otras = new List<ModuloLeido>(rv.Modulos); if (rv.Airbag != null) otras.Add(rv.Airbag);
             foreach (var m in otras)
             {
-                string zm = m.Tipo == "frenos" || m.Tipo == "direccion" ? "frenos" : m.Tipo == "airbag" ? "airbag" : m.Tipo == "caja" ? "caja" : "red";
-                if (m.Estado == "ok" && m.Errores.Count == 0 && m.Tipo != "tablero" && m.Tipo != "carroceria") Subir(z, zm, "ok", m.Nombre + ": contestó sin fallas");
-                if (m.Estado == "nosesabe" && z[zm].Nivel == "info" && zm != "red") { z[zm].Detalle = m.Nombre + ": " + m.Detalle; z[zm].SinChequear = true; }
+                // Que el freno de mano o el climatizador contesten bien no dice nada de los frenos ni de la red: de esos van solo las fallas
+                string zm = LasDemas.DeSeguridad(m.Tipo) && m.Tipo != "airbag" ? "frenos" : m.Tipo == "airbag" ? "airbag" : m.Tipo == "caja" ? "caja" : "red"; bool extra = !LasDemas.EsDeSiempre(m.Tipo);
+                if (m.Estado == "ok" && m.Errores.Count == 0 && m.Tipo != "tablero" && m.Tipo != "carroceria" && !extra) Subir(z, zm, "ok", m.Nombre + ": contestó sin fallas");
+                if (m.Estado == "nosesabe" && z[zm].Nivel == "info" && zm != "red" && !extra) { z[zm].Detalle = m.Nombre + ": " + m.Detalle; z[zm].SinChequear = true; }
                 foreach (var e in m.Errores)
                 {
-                    string n = e.Ahora && (m.Tipo == "frenos" || m.Tipo == "direccion" || m.Tipo == "airbag") && e.Codigo[0] != 'U' ? "problema" : "atencion";
+                    string n = e.Ahora && LasDemas.DeSeguridad(m.Tipo) && e.Codigo[0] != 'U' ? "problema" : "atencion";
                     Subir(z, e.Codigo[0] == 'U' ? "red" : zm, n, m.Nombre + ": " + e.Codigo + (e.Info != null && e.Info.Conocido ? " " + e.Info.Titulo : ""));
                 }
             }
@@ -208,7 +209,7 @@ namespace McKayCarScan
                     continue;
                 }
                 // Una lamparita quemada está pasando ahora, pero no es lo mismo que los frenos: donde se sabe qué tan grave es, vale eso
-                string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && (e.Info != null && e.Info.Familia == "fiat50" ? e.Info.Gravedad == "problema" : e.Codigo[0] != 'U'); }) ? "problema" : "atencion";
+                string nv = m.Estado != "ok" ? "info" : m.Errores.Count == 0 ? "ok" : m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && (e.Info != null && e.Info.Familia == "fiat50" ? e.Info.Gravedad == "problema" : e.Codigo[0] != 'U'); }) && !LasDemas.DeComodidad(m.Tipo) ? "problema" : "atencion";
                 bool ajena = Kilometros.OtroChasis(rv, m); if (ajena && nv != "problema") nv = "atencion";
                 l.Add(new NodoMapa { Nombre = m.Nombre, Direccion = m.Ecu, Nivel = nv, Detalle = ajena ? (m.Errores.Count > 0 ? m.Detalle + " · es de otro auto" : "Es de otro auto") : m.Estado != "ok" ? "Contesta, sin leer" : m.Detalle + (m.Nota.Length > 0 ? " · " + char.ToLowerInvariant(m.Nota[0]) + m.Nota.Substring(1) : "") });
             }

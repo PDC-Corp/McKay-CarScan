@@ -114,8 +114,11 @@ namespace McKayCarScan
             r.Buscar("motor").Bien.Imagen = motor.Length > 0 ? motor : "ecu";       // no se sabe qué motor es: en vez de inventar uno, su computadora
             if (escape.Length > 0) r.Buscar("escape").Bien.Imagen = escape;
             // 1. Los códigos, cada uno una sola vez
+            var viejas = new HashSet<string>(); foreach (var m in rv.Modulos) if (LasDemas.EsVieja(m)) foreach (var e in m.Errores) viejas.Add(e.Codigo);
+            foreach (var m in rv.Modulos) if (!LasDemas.EsVieja(m)) foreach (var e in m.Errores) viejas.Remove(e.Codigo); foreach (var c in rv.Codigos) viejas.Remove(c.Codigo); if (rv.Airbag != null) foreach (var e in rv.Airbag.Errores) viejas.Remove(e.Codigo);
             foreach (var j in rv.Juntos())
             {
+                if (viejas.Contains(j.Codigo)) continue;      // las viejas de la radio, la cámara o las puertas van todas juntas, en un aviso
                 PiezaVista p = piezas.Find(delegate(PiezaVista x) { return x.Codigos.Contains(j.Codigo); }); string n; if (!niveles.TryGetValue(j.Codigo, out n)) n = "atencion"; if (p != null) usadas.Add(p);
                 var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver causas y síntomas" : "Ver el código" };
                 c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, Piezas.Familia(j, rv)) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
@@ -226,7 +229,7 @@ namespace McKayCarScan
             if (j.Info != null && j.Info.Titulo.IndexOf("airbag", StringComparison.OrdinalIgnoreCase) >= 0) return "airbag";
             string d = j.Donde.Count > 0 ? j.Donde[0].ToLowerInvariant() : "motor";
             if (d.StartsWith("motor", StringComparison.Ordinal) || d.StartsWith("caja", StringComparison.Ordinal)) { string z = Resumen.ZonaDeCodigo(j.Codigo); return z == "motor" && d.StartsWith("caja", StringComparison.Ordinal) ? "caja" : z; }
-            return d.IndexOf("abs", StringComparison.Ordinal) >= 0 || d.StartsWith("freno", StringComparison.Ordinal) ? "frenos" : d.StartsWith("direcc", StringComparison.Ordinal) ? "direccion" : d.StartsWith("tablero", StringComparison.Ordinal) ? "tablero" : d.StartsWith("airbag", StringComparison.Ordinal) ? "airbag" : d.StartsWith("carrocer", StringComparison.Ordinal) ? "carroceria" : "red";
+            return d.IndexOf("abs", StringComparison.Ordinal) >= 0 || d.StartsWith("freno", StringComparison.Ordinal) ? "frenos" : d.StartsWith("direcc", StringComparison.Ordinal) ? "direccion" : d.StartsWith("tablero", StringComparison.Ordinal) ? "tablero" : d.StartsWith("airbag", StringComparison.Ordinal) ? "airbag" : d.StartsWith("carrocer", StringComparison.Ordinal) ? "carroceria" : LasDemas.Tarjeta(d);
         }
         // «Sensor», «Bomba», «Válvula»: solos no dicen de qué
         static readonly string[] Sueltas = { "Sensor", "Bomba", "Válvula", "Filtro", "Enfriador", "Catalizador", "Múltiple", "Sensor de presión", "Control de presión" };

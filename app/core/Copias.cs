@@ -52,8 +52,8 @@ namespace McKayCarScan
             if (!propias && linea == "can")
                 foreach (var d in ModulosDb.De(familia))
                 {
-                    if (d.Tipo == "motor" || d.Pide.IndexOf(':') > 0 && familia != "bmw" && familia != "mini") continue;
-                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
+                    if (d.Tipo == "motor" || GuionPuente.Es50(d.Pide)) continue;
+                    var x = new PlanCompu { Tipo = d.Tipo, AQuien = d.Pide + " " + d.Contesta, Contesta = d.Contesta, Vivas = true, Puede = d.Otra || Array.IndexOf(Todas, d.Tipo) < 0 }; x.Pedidos.AddRange(Quien);
                     if (d.Tipo != "airbag") foreach (var k in ModulosDb.KmDe(familia)) if (k.Pide == d.Pide && k.Contesta == d.Contesta && k.Pedido.StartsWith("22", StringComparison.Ordinal) && !x.Pedidos.Contains(k.Pedido)) x.Pedidos.Add(k.Pedido);
                     r.Add(x);
                 }

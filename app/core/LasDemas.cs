@@ -32,6 +32,17 @@ namespace McKayCarScan
 
         public static readonly List<string> Orden = new List<string>(Array.ConvertAll(t, delegate(string[] x) { return x[0]; }));
         public static bool EsDeSiempre(string tipo) { return Array.IndexOf(DeSiempre, tipo) >= 0; }
+        // Las que paran y doblan el auto, y el airbag: si están fallando ahora, va en rojo
+        public static bool DeSeguridad(string tipo) { return Array.IndexOf(new[] { "frenos", "direccion", "airbag", "frenomano", "servofreno" }, tipo) >= 0; }
+        // Las demás (radio, cámara, puertas...): sus fallas viejas se cuentan todas juntas, así no tapan a las que importan
+        static readonly string[] importan = { "frenomano", "servofreno", "traccion", "diferencial", "suspension", "palanca", "hibrido", "bateriahibrida" };
+        public static bool DeComodidad(string tipo) { return !EsDeSiempre(tipo) && Array.IndexOf(importan, tipo) < 0; }
+        public static bool EsVieja(ModuloLeido m) { return m.Errores.Count > 0 && DeComodidad(m.Tipo) && !m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora && e.Codigo[0] != 'U'; }); }
+        // En qué tarjeta va lo que dijo cada una (ver Repaso.cs). donde: su nombre, en minúsculas
+        public static string Tarjeta(string donde)
+        {
+            foreach (var x in new[] { "servofreno|frenos", "luces|luces", "climatizador|carroceria", "puertas|carroceria", "portón|carroceria", "asientos|carroceria", "techo|carroceria", "distribución eléctrica|carroceria", "ayuda para estacionar|carroceria" }) if (donde.StartsWith(x.Split('|')[0], StringComparison.Ordinal)) return x.Split('|')[1]; return "red";
+        }
         public static string Nombre(string tipo)
         {
             if (tipo == "ultimoservice") return "Tablero (último service)";
@@ -155,8 +166,16 @@ namespace McKayCarScan
         {
             if (reg == null) return true; int dos = pide.IndexOf(':'); return dos > 0 ? reg.SeGrabo("ATCEA" + pide.Substring(dos + 1)) : reg.SeGrabo("ATSH" + (pide.Length == 8 ? pide.Substring(2) : pide));
         }
-        static void Anotar(Revision rv, string pide, ModuloLeido m, string por)
+        readonly HashSet<string> calladas = new HashSet<string>();      // en esta conexión, las que no contestaron
+        // «Leer todo» no vuelve a llamar a las que ya se sabe que no están
+        bool NoEsta(string familia, DireccionModulo d)
         {
+            var reg = elm.Canal as CanalRepetido; if (d.Nueva && !SeLePregunto(reg, d.Pide)) return true; if (familia == "psa" && d.Nueva && d.Pide[0] == '7' && calladas.Contains("752")) return true;
+            return calladas.Contains(d.Pide) && (d.Otra || !LasDemas.EsDeSiempre(d.Tipo));
+        }
+        void Anotar(Revision rv, string pide, ModuloLeido m, string por)
+        {
+            if (m.Estado == "nocontesta" && !m.FaltoSaludo) calladas.Add(pide); else if (m.Contesto) calladas.Remove(pide);
             rv.Preguntadas.RemoveAll(delegate(Preguntada x) { return x.Pide == pide && x.Tipo == m.Tipo; });
             rv.Preguntadas.Add(new Preguntada { Tipo = m.Tipo, Pide = pide, Por = por, Como = m.Estado == "ok" ? "leida" : m.Contesto ? "contesto" : m.Estado == "nocontesta" ? "callada" : "nose" });
         }
@@ -218,7 +237,9 @@ namespace McKayCarScan
         void LeerLasQueContestan(Revision rv, LectorModulos lector, Action<string, int> avisar)
         {
             var reg = elm.Canal as CanalRepetido; if (!LasDemas.SirveATodas(rv.Familia) || lector.AdaptadorNoPuede || (reg != null && !reg.SeGrabo("1901FF"))) return;
-            if (!SigueParado(rv, lector) || !EstaApagado()) return; avisar("Mirando si hay alguna otra computadora...", 97);
+            if (!SigueParado(rv, lector)) return;
+            if (!EstaApagado()) { if (!EsRegistro && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && (rv.ModulosPorque.Length == 0 || rv.ModulosPorque == MarcaSinLista)) rv.ModulosPorque = ApagarloParaBuscar; return; }
+            avisar("Mirando si hay alguna otra computadora...", 97);
             lector.MotorApagado = true; var hay = lector.QuienEsta(rv.Familia); if (!lector.Salir() || hay.Count == 0) return;
             foreach (var h in hay)
             {
@@ -227,13 +248,26 @@ namespace McKayCarScan
                 var c = ModulosDb.De(rv.Familia).Find(delegate(DireccionModulo x) { return x.Pide == pide; }); if (c != null && c.Tipo == "airbag") continue;      // el airbag se lee aparte
                 var d = c ?? new DireccionModulo { Familia = rv.Familia, Tipo = LasDemas.Otra + contesta, Pide = pide, Contesta = contesta, Certeza = "probable", Fuentes = "uds" };
                 if (!lector.MismaForma(pide)) continue; var m = lector.Tantear(d); if (lector.AdaptadorNoPuede) break; if (!m.Contesto) { Anotar(rv, pide, m, "preguntándoles a todas"); continue; }
-                m.Nota = lector.SeLlama(contesta); string tipo = c != null ? "" : LasDemas.TipoPorNombre(m.Nota); if (tipo == "airbag") { m.Tipo = tipo; if (rv.Airbag == null) rv.Airbag = m; foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, pide, m, "preguntándoles a todas"); continue; }
+                string dice = lector.SeLlama(contesta), tipo = c != null ? "" : LasDemas.TipoPorNombre(dice); if (dice.Length > 0) m.Nota = "Dice llamarse «" + dice + "»"; if (tipo == "airbag") { m.Tipo = tipo; if (rv.Airbag == null) rv.Airbag = m; foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, pide, m, "preguntándoles a todas"); continue; }
                 if (tipo.Length > 0 && !rv.Modulos.Exists(delegate(ModuloLeido x) { return x.Tipo == tipo && x.Contesto; })) { m.Tipo = tipo; rv.Modulos.RemoveAll(delegate(ModuloLeido x) { return x.Tipo == tipo; }); }
                 if (c == null) m.Ficha = "norma:Computadoras que contestan a la norma OBD-II";
                 foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, pide, m, "preguntándoles a todas");
                 rv.Modulos.RemoveAll(delegate(ModuloLeido x) { return x.Tipo == m.Tipo && !x.Contesto; }); rv.Modulos.Add(m);
             }
         }
+        // No hay una lista para este auto, o no se sabe qué auto es: lo único que queda es preguntarles a todas juntas. Si una da el chasis, ya se sabe a quién más preguntarle
+        public const string MarcaSinLista = "Todavía no sabemos preguntarles a las computadoras de esta marca.", ApagarloParaBuscar = "A las demás computadoras de este auto se las busca con el motor apagado y el contacto puesto.";
+        void BuscarSinLista(Revision rv, Action<string, int> avisar)
+        {
+            string era = rv.ModulosPorque; bool fallo = rv.ModulosFallo; var lector = new LectorModulos(this);
+            try { LeerLasQueContestan(rv, lector, avisar); } finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
+            if (rv.Airbag == null && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) return;
+            var con = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Vin.Length == 17 && !m.VinDudoso; });
+            if (rv.Vin.Length == 0 && con != null) { PonerChasisHallado(rv, con.Vin, con.EnTexto); Reconocer(rv); }
+            if (rv.ModulosPorque == era) { rv.ModulosPorque = ""; rv.ModulosFallo = false; }
+            string f = ModulosDb.FamiliaDe(rv.Auto, rv.Marca); if (rv.Familia.Length == 0 && f.Length > 0 && !rv.ModulosFallo && ModulosDb.De(f).Count > 0) { PreguntarModulos(rv, avisar, true); rv.Modulos.RemoveAll(delegate(ModuloLeido m) { return m.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && rv.Modulos.Exists(delegate(ModuloLeido x) { return x != m && x.Ecu == m.Ecu && x.Contesto; }); }); }
+        }
+
         // Después de hablar con todas, ¿el motor anotó algo que antes no tenía? Hasta ahora no pasó nunca: si pasa, hay que saberlo
         void MirarSiAparecio(Revision rv)
         {

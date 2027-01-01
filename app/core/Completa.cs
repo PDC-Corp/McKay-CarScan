@@ -268,7 +268,7 @@ namespace McKayCarScan
             var l = new List<AQuien>();
             foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
             foreach (var d in ModulosDb.De(familia))
-                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
+                if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !NoEsta(familia, d) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
             if (familia.Length == 0 || ModulosDb.De(familia).Count == 0)
             {
                 var s = Parte("Frenos, dirección y tablero"); s.Estado = "notiene"; s.Detalle = familia.Length == 0 ? "No se sabe la marca, y sin eso no se sabe dónde preguntarles." : "Todavía no sabemos dónde contestan en esta marca.";
@@ -544,6 +544,9 @@ namespace McKayCarScan
                 if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle);
                 if (rv.IdiomaNota.Length > 0) r("Otro idioma: " + rv.IdiomaNota);
                 if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
+                foreach (bool si in new[] { true, false }) { var q = rv.Preguntadas.FindAll(delegate(Preguntada x) { return x.Hablo == si; }); if (q.Count > 0) r((si ? "Se les preguntó y contestaron (" : "Se les preguntó y no contestaron (") + q.Count + "): " + string.Join(" · ", q.ConvertAll(delegate(Preguntada x) { return x.Nombre + " " + x.Pide + (x.Como == "contesto" ? ", sin dar sus fallas" : x.Como == "nose" ? ", no se pudo" : "") + (x.Por.Length > 0 ? ", " + x.Por : ""); }).ToArray())); }
+                if (rv.FallasNuevas.Count > 0) r("EL MOTOR ANOTÓ MIENTRAS SE LEÍA: " + string.Join(", ", rv.FallasNuevas.ToArray()) + " (antes de preguntarles a las demás no estaba)"); else if (rv.Modulos.Count > 0 && !rv.EsRegistro) r("Fallas del motor antes y después de preguntarles a las demás: las mismas");
+                if (rv.CodigoMotor.Length > 0) r("Código del motor: " + rv.CodigoMotor); if (rv.SerieMotor.Length > 0) r("Número de serie del motor: lo dio, termina en " + rv.SerieMotor.Substring(rv.SerieMotor.Length - 3));
                 foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
                 if (rv.Minuto != null) r("Un minuto del motor, quieto y regulando (" + rv.Minuto.Dura.ToString("0", ci) + " s): " + rv.Minuto.Resumen);
                 if (rv.Llegada != null) r("Al enchufarlo, con el motor apagado: " + (rv.Llegada.Sirve ? rv.Llegada.Numeros : "faltó un dato") + (rv.Llegada.NoEstabaFrio ? " · no estaba frío" : "") + (rv.Llegada.AfueraMal ? " · la temperatura de afuera marca -40" : ""));
