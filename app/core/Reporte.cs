@@ -229,7 +229,7 @@ namespace McKayCarScan
         static GrupoInforme Service(Revision rv)
         {
             var g = new GrupoInforme { Id = "service", Titulo = "Service" }; double km = rv.Km == null ? double.NaN : rv.Km.Referencia, v = rv.CuentaService;
-            if (!double.IsNaN(rv.AceiteQueda)) { Poner(g, "Vida que le queda al aceite, según el auto", N(rv.AceiteQueda) + " %", rv.AceiteQueda < 1 ? "Pide cambiarlo, o nadie lo reinició en el último service." : "Cuenta desde que alguien lo reinició: no prueba que lo hayan cambiado.", "dato"); g.Filas[0].Ficha = "demarca:aceite"; }
+            if (!double.IsNaN(rv.AceiteQueda)) { Poner(g, "Vida que le queda al aceite, según el auto", N(rv.AceiteQueda) + " %", rv.AceiteQueda < 1 ? "Pide cambiarlo, o nadie lo reinició en el último service." : "Cuenta desde que alguien lo reinició: no prueba que lo hayan cambiado.", "dato"); g.Filas[0].Ficha = "demarca:aceite" + (rv.Familia == "gm" ? ":gm" : ""); }
             if (double.IsNaN(v)) { if (g.Filas.Count == 0) g.Pie = "La app todavía no sabe leer cuándo toca el service en este auto.";
                 var s = rv.Red == null ? null : rv.Red.Datos.Find(delegate(DatoRed x) { return x.Senal.Dato == "service_due" && !x.Cambio; }); if (s != null) Poner(g, "Aviso de service, a probar", s.Texto, "Lo manda el auto por la red. Todavía no se comprobó en un auto con el service vencido.", s.Valor > 0 ? "atencion" : "info"); return g;
             }

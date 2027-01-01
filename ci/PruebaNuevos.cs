@@ -15,7 +15,7 @@ namespace McKayCarScan
 
         public static string Todo()
         {
-            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
+            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas, LuzMazda }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
             return string.Join("; ", mal.ToArray());
         }
 
@@ -110,6 +110,19 @@ namespace McKayCarScan
             Que(Math.Round(Obd.Horas(ranger)) == 3742 && Math.Round(Obd.Regulando(ranger)) == 1298, "la Ranger 2021: " + Obd.Horas(ranger) + " " + Obd.Regulando(ranger)); Que(Obd.Horas(bmw) > 2000 && double.IsNaN(Obd.Regulando(bmw)), "una BMW que solo da las de marcha"); Que(double.IsNaN(Obd.Horas(nada)) && double.IsNaN(Obd.Regulando(nada)), "si dice que no las trae, no"); Que(!double.IsNaN(Obd.Horas(mal_)) && double.IsNaN(Obd.Regulando(mal_)), "regulando no puede ser más que en marcha");
             Que(double.IsNaN(Obd.Regulando(null)) && double.IsNaN(Obd.Regulando(new byte[] { 3, 0, 1 })), "cortado");
             var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Ecus[0].Pids[0x7F] = ranger; PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); var f = Reporte.Uso(rv).Filas.Find(delegate(Renglon x) { return x.Nombre == "De esas, regulando"; }); Que(f != null && f.Valor == "1.298 horas" && f.Nota.Contains("35 %"), "se ve en Uso: " + (f == null ? "no" : f.Valor + " " + f.Nota));
+        }
+
+        // ---- La luz del ABS en un Mazda: 1 es prendida. Con el motor apagado, o en otra marca, no se dice nada ----
+        static bool Abs(string vin, int rpm, string datos)
+        {
+            var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Quieto = true; a.Modulos.Clear(); a.Red.Clear(); var m = a.Ecus[0]; m.Vin = vin; m.Guardados.Clear(); m.Pendientes.Clear(); m.Pids[0x0C] = new[] { (byte)(rpm * 4 >> 8), (byte)(rpm * 4 & 255) };
+            var d = Elm.Hex(datos); var n = new int[d.Length]; for (int i = 0; i < d.Length; i++) n[i] = d[i]; a.Manda("500", "415", 100, n); PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", "");
+            string raro = PruebaPuente.LoRaro(e.Mandado.FindAll(delegate(string x) { return x != "1901FF"; })); Que(raro.Length == 0, "solo lee: " + raro); return rv.Hallazgos.Exists(delegate(Hallazgo h) { return h.Titulo == "El ABS pide prender su luz" && h.Nivel == "atencion" && h.Certeza == "dudoso" && h.Porque.Contains("opendbc"); });
+        }
+        static void LuzMazda()
+        {
+            const string cx5 = "JM3KFBDM5N0123456"; Que(Abs(cx5, 800, "0100000000000000"), "prendida y con el motor en marcha, avisa"); Que(!Abs(cx5, 0, "0100000000000000"), "en contacto es normal: no avisa"); foreach (var x in new[] { "0000000000000000", "0200000000000000", "0300000000000000", "FC00000000000000", "0000000000000001" }) Que(!Abs(cx5, 800, x), "no avisa con " + x);
+            Que(!Abs(cx5, 800, "01000000"), "si tiene otro largo, es otro mensaje"); Que(!Abs("KMHDH41EABU123456", 800, "0100000000000000") && !Abs("8AFAR23N5CJ123456", 800, "0100000000000000"), "en un Hyundai o un Ford, ese número es otra cosa");
         }
 
         static string Numero(string tipo, string cual) { return Buscar(tipo, cual, 6); }

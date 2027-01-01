@@ -162,6 +162,12 @@ namespace McKayCarScan
                 f.Porque = frio ? "Son datos de la norma. California toma como arranque en frío el agua hasta 15 °C por encima del aire; la app avisa recién pasado eso y con más de 40 °C. Debajo del capó el aire también se calienta: por eso, si no llega, no dice que estuviera frío." : "Es un dato de la norma. -40 °C es lo que da cuando no le llega nada del sensor: puede estar desconectado, o el auto no tenerlo.";
                 if (frio) Sumar(f, "carb"); Sumar(f, "norma"); return f;
             }
+            if (p[0] == "demarca" && p.Length > 2 && p[2] == "gm")
+            {
+                f.Certeza = "probable"; f.Titulo = "Cuánto le queda al aceite (22 4DC0 del motor)";
+                f.Porque = "En un Onix 2022 dio 85 %, igual que el tablero, y lo contestaron otros 31 Chevrolet y GMC nuevos de diez modelos. Es la cuenta del propio auto desde que alguien la reinició: no prueba que hayan cambiado el aceite.";
+                Sumar(f, "obd2-scanner", "obdb", "uds"); return f;
+            }
             if (p[0] == "demarca")
             {
                 bool ac = p.Length > 1 && p[1] == "aceite"; f.Certeza = ac ? "probable" : "dudoso"; f.Titulo = ac ? "Cuánto le queda al aceite (22 054B del motor)" : "Km desde que se desconectó la batería (22 106C del motor)";

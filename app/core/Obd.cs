@@ -840,7 +840,7 @@ namespace McKayCarScan
         {
             PreguntarModulos(rv, avisar); if (!rv.RegistroIncompleto && !rv.ModulosFallo) try { LeerDeMarca(rv); } catch (AdaptadorMudo) { throw; } catch (Exception) { }      // son agregados: si no se puede, la revisión vale igual
             // En varias marcas el tablero manda los km solo, sin que nadie se los pida: alcanza con escuchar unos segundos
-            if (rv.RegistroIncompleto || rv.ModulosFallo || (HayKmDelTablero(rv) && rv.Familia != "psa")) return;      // en Peugeot y Citroën, por ahí también avisan si guardan fallas
+            if (rv.RegistroIncompleto || rv.ModulosFallo || (HayKmDelTablero(rv) && MensajesDb.IdsAviso(rv.Familia, "500").Count == 0)) return;      // en Peugeot, Citroën y Mazda, por ahí también se oyen luces de falla
             avisar("Escuchando lo que el auto manda solo...", 98);
             EscuchaLeida e = null;
             try { e = EscucharKm(rv.Familia); if (e.Estado == "ok") PonerRed(rv, e); SumarKmDeLaRed(rv, e); }
