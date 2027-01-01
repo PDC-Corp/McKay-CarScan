@@ -6,7 +6,7 @@
 import sys,os,re,glob,json,collections,subprocess,yaml
 B=sys.argv[1]; R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 FAM={'Volkswagen':'vw','Audi':'vw','SEAT':'vw','Skoda':'vw','Ford':'ford','Toyota':'toyota','Peugeot':'psa','Citroen':'psa','Renault':'renault','Dacia':'renault','Nissan':'nissan','Honda':'honda','Fiat':'fiat','Jeep':'fiat','Ram':'fiat','Dodge':'fiat','Chrysler':'fiat','Chevrolet':'gm','GMC':'gm','Hyundai':'hyundai','Kia':'hyundai','BMW':'bmw','MINI':'bmw','Mercedes':'mercedes','Subaru':'subaru','Mitsubishi':'mitsubishi','MG':'mg',
- 'Seat':'vw','Cupra':'vw','Lexus':'toyota','Scion':'toyota','DS':'psa','Infiniti':'nissan','Acura':'honda','Alfa':'fiat','Abarth':'fiat','Holden':'gm','Mini':'bmw','Mazda':'mazda','Volvo':'volvo','Land':'landrover','Jaguar':'landrover','Opel':'opel','Vauxhall':'opel','VauxhallOpel':'opel','Suzuki':'suzuki','Daihatsu':'daihatsu'}
+ 'Seat':'vw','Cupra':'vw','Lexus':'toyota','Scion':'toyota','DS':'psa','Infiniti':'nissan','Acura':'honda','Alfa':'fiat','Abarth':'fiat','Holden':'gm','Mini':'bmw','Mazda':'mazda','Volvo':'volvo','Land':'landrover','Jaguar':'landrover','Suzuki':'suzuki','Daihatsu':'daihatsu'}
 def git(d,f): 
     try: return subprocess.check_output(['git','-C',os.path.join(B,d),'log','-1','--format='+f],text=True).strip()
     except Exception: return ''
@@ -228,14 +228,6 @@ gm frenos 14DA28F1 142AF128 caruspex
 gm carroceria 18DA40F1 18DAF140 caruspex
 gm palanca 7E3 7EB caruspex
 gm servofreno 7E5 7ED caruspex
-opel frenos 243 643 caruspex
-opel frenos 6AD 68D caruspex psa-diag
-opel direccion 242 642 caruspex
-opel direccion 6B5 695 caruspex psa-diag
-opel carroceria 241 641 caruspex
-opel carroceria 752 652 psa-diag
-opel caja 7E2 7EA caruspex
-opel caja 6A9 689 caruspex psa-diag
 hyundai frenos 7D1 7D9
 hyundai direccion 7D4 7DC
 hyundai tablero 7C6 7CE
@@ -441,8 +433,6 @@ K=[
  ('subaru','motor','7A2','7AA','2210E5',0,'2','normal',2,1,'km','131070','La cuenta de a 2 km'),
  ('gm','carroceria','18DA40F1','18DAF140','22448F',0,'4','normal',1,64,'km','4194304',''),
  ('mitsubishi','tablero','743','763','220E01',0,'3','normal',1,1,'tablero','',''),
- ('opel','motor','6A8','688','22D49C',0,'4','normal',1,1,'km','',''),
- ('opel','caja','6A9','689','22D802',0,'3','normal',1,1,'km','',''),
 ]
 # Los que tienen menos de tres autos reales, o ninguno grabado en OBDb: con qué se respaldan. La app los pregunta igual y avisa que falta confirmarlos
 E={
@@ -457,9 +447,7 @@ ED={
  # Un V60: seis computadoras dieron lo mismo, y la dirección (que alguna vez se cambió) otro número
  **{('volvo',x):('dudoso','obdb','') for x in ('720','726','760','730','756','736')},
  ('mitsubishi','743'):('dudoso','obdb',''),
- # El mismo pedido y el mismo lugar que en Peugeot: es la misma familia de computadoras (Corsa y Mokka desde 2019). OBDb lo tiene para probar
  ('volvo','ultimoservice'):('dudoso','obdb',''),
- ('opel','6A8'):('dudoso','obdb',''),('opel','6A9'):('dudoso','obdb',''),
 }
 # Los que no están en OBDb. Van con la misma forma, más la certeza, los autos donde se vio y las fuentes
 X=[

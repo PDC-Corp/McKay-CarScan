@@ -1,0 +1,116 @@
+﻿# McKay CarScan - modelos de las marcas que se sumaron en la 0.40, para elegirlos a mano si el auto no da su chasis. Salen del listado de ARCA (arca.tsv), con los nombres escritos como los usa la marca.
+# Los años son los del listado, que empieza en 2001. No están cargados sus motores ni sus imágenes.
+# marca	modelo	forma	años en el listado
+Alfa Romeo	145	hatchback	2001-2002
+Alfa Romeo	146	hatchback	2001-2002
+Alfa Romeo	147	hatchback	2001-2010
+Alfa Romeo	156	sedan	2001-2006
+Alfa Romeo	159	sedan	2006-2014
+Alfa Romeo	166	sedan	2001-2006
+Alfa Romeo	Brera	coupe	2007-2011
+Alfa Romeo	Giulia	sedan	2018-2025
+Alfa Romeo	Giulietta	hatchback	2011-2020
+Alfa Romeo	GT	coupe	2001-2010
+Alfa Romeo	GTV	coupe	2001-2003
+Alfa Romeo	MiTo	hatchback	2009-2019
+Alfa Romeo	Spider	coupe	2001-2011
+Alfa Romeo	Stelvio	suv	2017-2025
+Chrysler	300	sedan	2001-2017
+Chrysler	300C	sedan	2006-2011
+Chrysler	Caravan	rural	2001-2012
+Chrysler	Crossfire	coupe	2006-2008
+Chrysler	Neon	sedan	2001-2003
+Chrysler	Pacifica	rural	2001-2009
+Chrysler	PT Cruiser	hatchback	2001-2012
+Chrysler	Sebring	sedan	2001-2006
+Chrysler	Stratus	sedan	2001-2002
+Chrysler	Town & Country	rural	2001-2017
+Chrysler	Voyager	rural	2001-2012
+Daewoo	Cielo	sedan	2001-2002
+Daewoo	Damas	utilitario	2001-2004
+Daewoo	Kalos	hatchback	2001-2004
+Daewoo	Labo	pickupchica	2001-2003
+Daewoo	Lanos	hatchback	2001-2003
+Daewoo	Leganza	sedan	2001-2003
+Daewoo	Matiz	hatchback	2001-2007
+Daewoo	Nubira	sedan	2001-2003
+Daewoo	Tico	hatchback	2001
+Daihatsu	Applause	sedan	2001
+Daihatsu	Delta	utilitario	2001-2003
+Daihatsu	Feroza	suv	2001
+Daihatsu	Gran Move	rural	2001-2005
+Daihatsu	Mira	hatchback	2001-2003
+Daihatsu	Move	hatchback	2001-2003
+Daihatsu	Rocky	suv	2001-2004
+Daihatsu	Sirion	hatchback	2001-2005
+Daihatsu	Terios	suv	2001-2003
+Isuzu	Amigo	suv	2001-2003
+Isuzu	Axiom	suv	2001-2003
+Isuzu	D-Max	pickup	2019-2021
+Isuzu	Pick-up	pickup	2001-2007
+Isuzu	Rodeo	suv	2001-2002
+Isuzu	Trooper	suv	2001-2004
+Isuzu	VehiCross	suv	2001-2003
+Land Rover	Defender	suv	2001-2025
+Land Rover	Discovery	suv	2001-2019
+Land Rover	Discovery Sport	suv	2015-2024
+Land Rover	Freelander	suv	2001-2015
+Land Rover	Range Rover	suv	2001-2013
+Land Rover	Range Rover Evoque	suv	2012-2025
+Land Rover	Range Rover Sport	suv	2003-2024
+Land Rover	Range Rover Velar	suv	2019-2024
+Lexus	ES	sedan	2001-2024
+Lexus	GS	sedan	2001-2025
+Lexus	GX	suv	2025
+Lexus	IS	sedan	2001-2025
+Lexus	LBX	suv	2024-2025
+Lexus	LC	coupe	2020-2024
+Lexus	LS	sedan	2001-2025
+Lexus	LX	suv	2019-2025
+Lexus	NX	suv	2019-2025
+Lexus	RC	coupe	2019-2024
+Lexus	RX	suv	2001-2025
+Lexus	UX	suv	2019-2025
+Mazda	2	hatchback	2001-2010
+Mazda	3	sedan	2003-2014
+Mazda	5	rural	2006-2008
+Mazda	323	sedan	2001-2003
+Mazda	626	sedan	2001-2003
+Mazda	MPV	rural	2001-2003
+Mazda	MX-5	coupe	2007-2012
+Mazda	Pick-up B	pickup	2001-2004
+Mazda	Premacy	rural	2001-2003
+Opel	Astra	hatchback	2001-2012
+Opel	Combo	utilitario	2001-2013
+Opel	Corsa	hatchback	2001-2009
+Opel	Meriva	rural	2003-2013
+Opel	Vectra	sedan	2001-2006
+Opel	Vivaro	utilitario	2001-2013
+Opel	Zafira	rural	2001-2013
+Rover	25	hatchback	2001-2004
+Rover	45	sedan	2001-2004
+Rover	75	sedan	2001-2005
+Smart	Forfour	hatchback	2016-2018
+Smart	Fortwo	hatchback	2003-2018
+SsangYong	Actyon	suv	2011-2013
+SsangYong	Chairman	sedan	2001-2002
+SsangYong	Istana	utilitario	2001-2003
+SsangYong	Korando	suv	2001-2015
+SsangYong	Kyron	suv	2011-2013
+SsangYong	Musso	suv	2001-2008
+SsangYong	Rexton	suv	2004-2008
+SsangYong	Rodius	rural	2001-2008
+Volvo	C30	hatchback	2007-2013
+Volvo	C70	coupe	2007-2009
+Volvo	S40	sedan	2001-2013
+Volvo	S60	sedan	2001-2019
+Volvo	S80	sedan	2001-2011
+Volvo	S90	sedan	2017-2018
+Volvo	V40	hatchback	2001-2019
+Volvo	V50	rural	2004-2011
+Volvo	V60	rural	2013-2014
+Volvo	V70	rural	2001-2009
+Volvo	XC40	suv	2018-2025
+Volvo	XC60	suv	2010-2025
+Volvo	XC70	rural	2001-2015
+Volvo	XC90	suv	2003-2025

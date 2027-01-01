@@ -1051,7 +1051,7 @@ namespace McKayCarScan
             foreach (var tipo in orden)
             {
                 int i = rv.Modulos.FindIndex(delegate(ModuloLeido x) { return x.Tipo == tipo; }); if (i >= 0 && rv.Modulos[i].Contesto) continue;
-                var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Idioma.Length == 0; }); if (d == null || (rep != null && !LasDemas.EsDeSiempre(tipo))) continue;
+                var d = dirs.Find(delegate(DireccionModulo x) { return x.Tipo == tipo && x.Idioma.Length == 0; }); if (d == null || d.Pide.StartsWith("7E", StringComparison.Ordinal) || (rep != null && !LasDemas.EsDeSiempre(tipo))) continue;
                 var m = lector.Tantear(d); if (!m.Contesto) continue;
                 foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, d.Pide, m, "por los contactos 3 y 11");
                 if (i >= 0) rv.Modulos[i] = m; else rv.Modulos.Add(m);

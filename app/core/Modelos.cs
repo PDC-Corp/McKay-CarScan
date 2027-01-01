@@ -86,6 +86,9 @@ namespace McKayCarScan
             f = Path.Combine(carpeta, "cual-es.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 4 && !l.StartsWith("#") && p[0].StartsWith("ci-", StringComparison.Ordinal)) SumarSinMotores(p[1], p[2], p[3]); }
+            // Las marcas que se sumaron en la 0.40, del listado de ARCA
+            f = Path.Combine(carpeta, "otros-modelos.tsv");
+            if (File.Exists(f)) foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var p = l.Split('\t'); if (p.Length > 2 && !l.StartsWith("#", StringComparison.Ordinal)) SumarSinMotores(p[0], p[1], p[2]); }
         }
 
         static void SumarSinMotores(string marca, string modelo, string carroceria)

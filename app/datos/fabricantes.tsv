@@ -23,6 +23,7 @@
 1FD	Ford	caruspex
 1FL	Ford	caruspex
 1FM	Ford	caruspex
+1G0	Chevrolet / GMC / Buick / Cadillac / Opel	caruspex
 1G4	Buick	caruspex
 1G5	GMC	caruspex
 1G6	Cadillac	caruspex
@@ -433,6 +434,7 @@ VYE	Jeep	wikibooks
 VYF	Fiat	wikibooks
 VYS	Renault	caruspex
 W04	Buick	caruspex
+W06	Cadillac / Opel	caruspex
 W08	Opel	caruspex
 W0L	Opel	caruspex
 W0S	Opel	wikibooks
@@ -476,10 +478,12 @@ XMC	Mitsubishi	wikibooks
 XMD	Mitsubishi	caruspex
 XNB	Mitsubishi	wikibooks
 XNC	Mitsubishi	caruspex
+XUF	Chevrolet / Opel	wikibooks
 XW7	Toyota	wikibooks
 XW8	Volkswagen / Škoda	wikibooks
 XWB	Daewoo / Chevrolet	wikibooks
 XWE	Kia / Hyundai	wikibooks
+XWF	Chevrolet / Cadillac / Opel	wikibooks
 XWW	Škoda	wikibooks
 Y6U	Škoda / Volkswagen / SEAT	wikibooks
 YAR	Toyota	wikibooks

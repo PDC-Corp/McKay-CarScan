@@ -134,9 +134,9 @@ namespace McKayCarScan
             string[][] t = {
                 new[] { "vw", "volkswagen", "audi", "seat", "škoda", "skoda" }, new[] { "ford", "ford" }, new[] { "toyota", "toyota", "lexus" },
                 new[] { "nissan", "nissan" }, new[] { "renault", "renault", "dacia" }, new[] { "psa", "peugeot", "citroën", "citroen", " ds " },
-                new[] { "honda", "honda" }, new[] { "fiat", "fiat", "jeep", "alfa romeo", "chrysler", "dodge", " ram " }, new[] { "gm", "chevrolet", " gmc ", "cadillac", "buick" },
+                new[] { "honda", "honda" }, new[] { "fiat", "fiat", "jeep", "alfa romeo", "chrysler", "dodge", " ram " }, new[] { "gm", "chevrolet", " gmc ", "cadillac", "buick", " opel " },
                 new[] { "hyundai", "hyundai", " kia " }, new[] { "mitsubishi", "mitsubishi" }, new[] { "mercedes", "mercedes" }, new[] { "bmw", " bmw ", " mini " }, new[] { "subaru", "subaru" }, new[] { "mg", " mg " },
-                new[] { "mazda", "mazda" }, new[] { "volvo", "volvo" }, new[] { "landrover", "land rover", "jaguar" }, new[] { "opel", " opel " }, new[] { "smart", " smart " }, new[] { "suzuki", "suzuki" }, new[] { "daihatsu", "daihatsu" }, new[] { "chery", "chery" } };
+                new[] { "mazda", "mazda" }, new[] { "volvo", "volvo" }, new[] { "landrover", "land rover", "jaguar" }, new[] { "smart", " smart " }, new[] { "suzuki", "suzuki" }, new[] { "daihatsu", "daihatsu" }, new[] { "chery", "chery" } };
             foreach (var f in t) for (int i = 1; i < f.Length; i++) if (m.Contains(f[i])) return f[0];
             return "";
         }

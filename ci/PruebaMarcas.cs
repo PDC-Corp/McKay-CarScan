@@ -15,7 +15,7 @@ namespace McKayCarScan
         static readonly string[] Marcas = {
             "Volkswagen|9BW|vw", "Audi|WAU|vw", "SEAT|VSS|vw", "Chevrolet|8AG|gm", "Fiat|8AP|fiat", "Jeep|988|fiat", "RAM|3C6|fiat", "Dodge|3D4|fiat", "Alfa Romeo|ZAR|fiat", "Chrysler|1A8|fiat", "Renault|8A1|renault", "Citroën|8BC|psa", "Peugeot|8AD|psa", "DS|VR1|psa",
             "Ford|8AF|ford", "Toyota|8AJ|toyota", "Lexus|JTH|toyota", "Nissan|8AN|nissan", "Kia|KNA|hyundai", "Hyundai|KMH|hyundai", "Chery|LVV|chery", "Honda|93H|honda", "Suzuki|JS3|suzuki", "BMW|WBA|bmw", "MINI|WMW|bmw", "Subaru|JF1|subaru", "Mercedes|WDD|mercedes",
-            "Mitsubishi|MMB|mitsubishi", "Land Rover|SAL|landrover", "Mazda|JM1|mazda", "Smart|WME|smart", "Volvo|YV1|volvo", "Daihatsu|JDA|daihatsu", "Opel|W0L|opel", "Isuzu|JAA|", "Daewoo|UU6|", "Rover|SAR|", "SsangYong|KPT|" };
+            "Mitsubishi|MMB|mitsubishi", "Land Rover|SAL|landrover", "Mazda|JM1|mazda", "Smart|WME|smart", "Volvo|YV1|volvo", "Daihatsu|JDA|daihatsu", "Opel|W0L|gm", "Isuzu|JAA|", "Daewoo|UU6|", "Rover|SAR|", "SsangYong|KPT|" };
 
         static AutoVirtual Auto(string wmi, int protocolo)
         {

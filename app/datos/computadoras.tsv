@@ -180,14 +180,6 @@ gm	frenos	14DA28F1	142AF128	probable	28	0	obdb caruspex	0.40
 gm	carroceria	18DA40F1	18DAF140	probable	20	0	obdb caruspex	0.40
 gm	palanca	7E3	7EB	probable	3	0	obdb caruspex	0.40
 gm	servofreno	7E5	7ED	dudoso	0	0	caruspex	0.40
-opel	frenos	243	643	dudoso	1	0	obdb caruspex	0.40
-opel	frenos	6AD	68D	dudoso	0	0	caruspex psa-diag	0.40
-opel	direccion	242	642	dudoso	1	0	obdb caruspex	0.40
-opel	direccion	6B5	695	dudoso	0	0	caruspex psa-diag	0.40
-opel	carroceria	241	641	dudoso	1	0	obdb caruspex	0.40
-opel	carroceria	752	652	dudoso	0	0	psa-diag	0.40
-opel	caja	7E2	7EA	dudoso	0	0	caruspex	0.40
-opel	caja	6A9	689	dudoso	0	0	caruspex psa-diag	0.40
 hyundai	frenos	7D1	7D9	probable	212	19	obdb opendbc
 hyundai	direccion	7D4	7DC	probable	202	40	obdb opendbc
 hyundai	tablero	7C6	7CE	probable	233	0	obdb

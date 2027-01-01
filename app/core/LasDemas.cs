@@ -111,12 +111,12 @@ namespace McKayCarScan
         static readonly string[] DeAntes = { "1800FF00", "1802FF00", "17FF00" };
         bool LeerDeAntes(DireccionModulo d, ModuloLeido r)
         {
-            var rep = elm.Canal as CanalRepetido; bool negada, mal; if (!elm.EsCan) return false;
+            var rep = elm.Canal as CanalRepetido; bool negada, mal; if (!elm.EsCan || d.Familia == "renault" || d.Familia == "nissan" || d.Familia == "gm") return false;      // esas marcas tienen su propio idioma (Idiomas.cs)
             foreach (var p in DeAntes)
             {
                 if (rep != null && !rep.Tiene(p)) continue;      // las lecturas de antes no lo preguntaban
                 var l = LeerErrores(d.Contesta, p, out negada, out mal);
-                if (l != null) { r.Estado = "ok"; r.Kwp = true; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return true; }
+                if (l != null) { r.Estado = "ok"; r.Kwp = true; r.Certeza = "dudoso"; r.Nota = "Contestó con la norma de antes, a probar"; r.Errores = l; r.Detalle = l.Count == 0 ? "Sin fallas" : l.Count == 1 ? "1 falla" : l.Count + " fallas"; return true; }
                 if (!negada && !mal) return false;      // se quedó callada: no se insiste
             }
             return false;
@@ -141,8 +141,9 @@ namespace McKayCarScan
             foreach (var c in elm.Es29Bits ? new[] { "ATCFC0", "ATAT0", "ATST32", "ATCF18DAF100", "ATCM1FFFFF00", "ATCP18", "ATSHDB33F1" } : new[] { "ATCFC0", "ATAT0", "ATST32", "ATCF700", "ATCM700", "ATSH7DF" }) if (!Ok(c, ref no) && !Ok(c, ref no)) return r;
             foreach (var p in new[] { "1901FF", "22F186" })
             {
-                if (!SoloLee(p)) continue;
-                foreach (var m in elm.ArmarMensajes(elm.Comando(p, 3000), p))
+                // Se escucha menos de un segundo y se corta: en una red con mucho movimiento el adaptador no terminaría nunca
+                bool eco; if (!SoloLee(p)) continue;
+                foreach (var m in elm.ArmarMensajes(Elm.Renglones(elm.Suelta(p, 900, null), p, out eco), p))
                 {
                     if (!Elm.Corresponde(m, p) || r.Exists(delegate(string[] x) { return x[1] == m.Ecu; })) continue;
                     string pide = LasDemas.PideDe(familia, m.Ecu); if (pide.Length > 0) r.Add(new[] { pide, m.Ecu });
@@ -188,11 +189,11 @@ namespace McKayCarScan
         {
             var reg = elm.Canal as CanalRepetido; if (!rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto && m.Idioma.Length == 0; })) return true;      // si ninguna de las de siempre habla así, estas tampoco
             var l = new List<DireccionModulo>(); foreach (var tipo in LasDemas.Orden) foreach (var d in dirs) if (d.Tipo == tipo && d.Idioma.Length == 0 && lector.MismaForma(d.Pide) && SeLePregunto(reg, d.Pide) && !PorOtrosContactos(rv, d)) l.Add(d);
-            for (int i = 0; i < l.Count; i++)
+            for (int i = 0, van = 0; i < l.Count; i++)
             {
                 var d = l[i]; if (rv.Modulos.Exists(delegate(ModuloLeido x) { return x.Tipo == d.Tipo && x.Contesto; }) || rv.Modulos.Exists(delegate(ModuloLeido x) { return x.Ecu == d.Contesta && x.Contesto; })) continue;
                 avisar("Preguntándoles a las demás computadoras: " + ModulosDb.Nombre(d.Tipo).ToLowerInvariant() + "...", 96);
-                if (i % 5 == 0 && !SigueParado(rv, lector)) return false;
+                if (van++ % 5 == 0 && !SigueParado(rv, lector)) return false;
                 var m = lector.Tantear(d); if (lector.AdaptadorNoPuede) return true;
                 Sumar(rv, lector, d, m, "", kms, leidos);
             }
@@ -217,17 +218,18 @@ namespace McKayCarScan
         {
             if (!LasDemas.Mezcla(rv.Familia) || (elm.Protocolo != 6 && elm.Protocolo != 7)) return true; var reg = elm.Canal as CanalRepetido; bool cortos = elm.Protocolo == 7;
             var l = new List<DireccionModulo>(); var orden = new List<string>(OrdenModulos); orden.AddRange(LasDemas.Orden);
-            foreach (var tipo in orden) foreach (var d in dirs) if (d.Tipo == tipo && d.Idioma.Length == 0 && d.Pide.IndexOf(':') < 0 && (d.Pide.Length == 3) == cortos && SeLePregunto(reg, d.Pide) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == tipo && m.Contesto; })) l.Add(d);
-            if (l.Count == 0) return true; int calladas = 0; bool hablo = false;
+            foreach (var tipo in orden) foreach (var d in dirs) if (d.Tipo == tipo && d.Idioma.Length == 0 && d.Pide.IndexOf(':') < 0 && (d.Pide.Length == 3) == cortos && (!cortos || d.Pide[0] == '7') && SeLePregunto(reg, d.Pide) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == tipo && m.Contesto; })) l.Add(d);
+            // Los números cortos de menos de 700 no: en los autos nuevos las computadoras los usan para hablar entre ellas
+            if (l.Count == 0) return true; int mudas = 0, van = 0; bool hablo = false;
             for (int i = 0; i < l.Count; i++)
             {
                 var d = l[i]; if (rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == d.Tipo && m.Contesto; })) continue;
                 if (!hablo && !LasDemas.EsDeSiempre(d.Tipo)) break;      // si ninguna de las de siempre contestó así, este auto no los mezcla
                 avisar("Preguntando de otra forma: " + ModulosDb.Nombre(d.Tipo).ToLowerInvariant().Replace("abs", "ABS") + "...", 96);
-                if (i % 5 == 0 && !SigueParado(rv, lector)) return false;
-                if (i % 5 == 0 && !lector.PasarAOtraForma()) return true;
+                if (van % 5 == 0 && !SigueParado(rv, lector)) return false;
+                if (van++ % 5 == 0 && !lector.PasarAOtraForma()) return true;
                 var m2 = lector.Tantear(d); if (lector.AdaptadorNoPuede) return true;
-                if (m2.Contesto) hablo = true; else if (!hablo && ++calladas >= 6) break;
+                if (m2.Contesto) hablo = true; else if (!hablo && ++mudas >= 6) break;
                 Sumar(rv, lector, d, m2, cortos ? "con números cortos" : "con números largos", kms, leidos);
             }
             return SigueParado(rv, lector);
@@ -238,7 +240,7 @@ namespace McKayCarScan
         {
             var reg = elm.Canal as CanalRepetido; if (!LasDemas.SirveATodas(rv.Familia) || lector.AdaptadorNoPuede || (reg != null && !reg.SeGrabo("1901FF"))) return;
             if (!SigueParado(rv, lector)) return;
-            if (!EstaApagado()) { if (!EsRegistro && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && (rv.ModulosPorque.Length == 0 || rv.ModulosPorque == MarcaSinLista)) rv.ModulosPorque = ApagarloParaBuscar; return; }
+            if (!EstaApagado()) { if (!EsRegistro && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; }) && (rv.ModulosPorque == MarcaSinLista || (rv.ModulosPorque.Length == 0 && ModulosDb.De(rv.Familia).Count <= 3))) rv.ModulosPorque = ApagarloParaBuscar; return; }      // en las marcas con lista ya se probó todo lo que se conoce: no vale la pena pedir que lo apaguen
             avisar("Mirando si hay alguna otra computadora...", 97);
             lector.MotorApagado = true; var hay = lector.QuienEsta(rv.Familia); if (!lector.Salir() || hay.Count == 0) return;
             foreach (var h in hay)
@@ -259,13 +261,14 @@ namespace McKayCarScan
         public const string MarcaSinLista = "Todavía no sabemos preguntarles a las computadoras de esta marca.", ApagarloParaBuscar = "A las demás computadoras de este auto se las busca con el motor apagado y el contacto puesto.";
         void BuscarSinLista(Revision rv, Action<string, int> avisar)
         {
-            string era = rv.ModulosPorque; bool fallo = rv.ModulosFallo; var lector = new LectorModulos(this);
+            string era = rv.ModulosPorque; var lector = new LectorModulos(this);
             try { LeerLasQueContestan(rv, lector, avisar); } finally { if (!lector.Salir()) { rv.ModulosFallo = true; rv.ModulosPorque = "Después de preguntarles, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }
             if (rv.Airbag == null && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Contesto; })) return;
             var con = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Vin.Length == 17 && !m.VinDudoso; });
             if (rv.Vin.Length == 0 && con != null) { PonerChasisHallado(rv, con.Vin, con.EnTexto); Reconocer(rv); }
-            if (rv.ModulosPorque == era) { rv.ModulosPorque = ""; rv.ModulosFallo = false; }
-            string f = ModulosDb.FamiliaDe(rv.Auto, rv.Marca); if (rv.Familia.Length == 0 && f.Length > 0 && !rv.ModulosFallo && ModulosDb.De(f).Count > 0) { PreguntarModulos(rv, avisar, true); rv.Modulos.RemoveAll(delegate(ModuloLeido m) { return m.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && rv.Modulos.Exists(delegate(ModuloLeido x) { return x != m && x.Ecu == m.Ecu && x.Contesto; }); }); }
+            // Si sigue sin saberse qué auto es, se lo sigue pidiendo
+            string f = ModulosDb.FamiliaDe(rv.Auto, rv.Marca); if (rv.ModulosPorque == era && (f.Length > 0 || era == MarcaSinLista)) { rv.ModulosPorque = ""; rv.ModulosFallo = false; }
+            if (rv.Familia.Length == 0 && f.Length > 0 && !rv.ModulosFallo && ModulosDb.De(f).Count > 0) { PreguntarModulos(rv, avisar, true); rv.Modulos.RemoveAll(delegate(ModuloLeido m) { return m.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && rv.Modulos.Exists(delegate(ModuloLeido x) { return x != m && x.Ecu == m.Ecu && x.Contesto; }); }); }
         }
 
         // Después de hablar con todas, ¿el motor anotó algo que antes no tenía? Hasta ahora no pasó nunca: si pasa, hay que saberlo
