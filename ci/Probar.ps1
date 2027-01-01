@@ -430,10 +430,10 @@ if (@($pc | Where-Object { $_.Nombre -in 'COM21', 'COM22' }).Count -eq 2) {
     Test-Que ((Get-Content ([McKayCarScan.AdaptadorRecordado]::Archivo)) -eq 'COM21@115200') 'Recuerda el puerto y la velocidad'
     $t = $ses.Conectar('serie', 'COM21@38400'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto y la velocidad a mano $($t.Error)"; $ses.Desconectar()
     $t = $ses.Conectar('serie', 'COM21@'); $t.Esperar(60000); Test-Que (-not $t.Error) "Eligiendo el puerto con velocidad automática $($t.Error)"; $ses.Desconectar()
-    # Tres veces, porque antes de la 0.9.2 se cerraba la app de golpe
+    # Tres veces, porque antes de la 0.9.2 se cerraba la app de golpe. Las dos últimas, escribiendo justo cuando se corta: así se cerraba 15 de cada 100 veces hasta la 0.40 (ci\Desenchufes.ps1)
     foreach ($vez in 1..3) {
         $sal = Join-Path $env:TEMP "carscan-desenchufe-$vez.txt"
-        $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$(Join-Path $PSScriptRoot 'Desenchufe.ps1')`"" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
+        $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$(Join-Path $PSScriptRoot 'Desenchufe.ps1')`"$(if ($vez -gt 1) { ' -Justo 2' })" -RedirectStandardOutput $sal -RedirectStandardError "$sal.err" -PassThru
         $mango = $p.Handle
         if (-not $p.WaitForExit(120000)) { $p.Kill() }
         $dijo = (Get-Content $sal, "$sal.err" -ErrorAction SilentlyContinue) -join ' '
