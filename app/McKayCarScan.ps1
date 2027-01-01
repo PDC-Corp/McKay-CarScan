@@ -752,7 +752,7 @@ function Show-Informe($rv) {
     Set-Ver $ui.btnKmInfAnotar (-not $rv.KmTablero)
     # Computadoras
     $l = [McKayCarScan.Reporte]::Computadoras($rv); $si = @($l | Where-Object { $_.Sabe }).Count; $con = @($l | Where-Object { $_.Sabe -and $_.Nivel -in 'problema', 'atencion' }).Count
-    $ui.txtCompuInf.Text = "$(if ($si -eq 1) { 'Se leyó 1' } else { "Se leyeron $si" }) de $($l.Count)$(if ($con -eq 1) { ', y una tiene algo para revisar' } elseif ($con) { ", y $con tienen algo para revisar" } else { ', sin fallas' }). $([McKayCarScan.Reporte]::SobreLasQueNo($rv, $l))".TrimEnd()
+    $ui.txtCompuInf.Text = "$(if ($si -eq 1) { 'Se leyó 1' } else { "Se leyeron $si" }) de $(@($l | Where-Object { $_.Tipo -ne 'otras' }).Count)$(if ($con -eq 1) { ', y una tiene algo para revisar' } elseif ($con) { ", y $con tienen algo para revisar" } else { ', sin fallas' }). $([McKayCarScan.Reporte]::SobreLasQueNo($rv, $l))".TrimEnd()
     $ui.icCompuInf.ItemsSource = @(foreach ($f in $l) { ConvertTo-RenglonCompu $f $rv })
     if (-not $script:AirbagMal) { $ui.txtAirbag.Visibility = 'Collapsed' }
     Set-Ver $ui.spAirbagInf (Test-FaltaAirbag $rv); Update-Idioma; Update-Minuto; Update-Arranque

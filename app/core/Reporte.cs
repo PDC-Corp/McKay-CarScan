@@ -58,7 +58,7 @@ namespace McKayCarScan
             }
             // A quién más se le preguntó. Que no contesten no quiere decir nada malo: la mayoría de los autos no las tiene
             var mudas = new List<string>(); foreach (var q in rv.Preguntadas) if (!q.Hablo && !LasDemas.EsDeSiempre(q.Tipo) && !q.Tipo.StartsWith(LasDemas.Otra, StringComparison.Ordinal) && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == q.Tipo && m.Contesto; }) && !mudas.Contains(q.Nombre.ToLowerInvariant())) mudas.Add(q.Nombre.ToLowerInvariant());
-            if (mudas.Count > 0) r.Add(new Renglon { Nombre = "Otras a las que se les preguntó", Valor = mudas.Count == 1 ? "1 no contestó" : mudas.Count + " no contestaron", Nota = Mayus(Y(mudas)) + ". Muchos autos no las tienen: no es una falla.", Sabe = false });
+            if (mudas.Count > 0) r.Add(new Renglon { Nombre = "Otras a las que se les preguntó", Tipo = "otras", Valor = mudas.Count == 1 ? "1 no contestó" : mudas.Count + " no contestaron", Nota = Mayus(Y(mudas)) + ". Muchos autos no las tienen: no es una falla.", Sabe = false });
             return r;
         }
 
