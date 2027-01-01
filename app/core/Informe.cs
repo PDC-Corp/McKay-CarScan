@@ -820,7 +820,7 @@ namespace McKayCarScan
         }
 
         // El auto no dio su chasis y la persona dijo qué es: ahora sí se sabe a qué computadoras preguntarles
-        public bool FaltaPreguntar { get { var rv = Ultima; return rv != null && Obd != null && !Obd.EsRegistro && !rv.DeBiblioteca && FamiliaDelAuto.Length > 0 && rv.FamiliaPreguntada != FamiliaDelAuto; } }
+        public bool FaltaPreguntar { get { var rv = Ultima; return rv != null && Obd != null && !Obd.EsRegistro && !rv.DeBiblioteca && (FamiliaDelAuto.Length > 0 || rv.Auto.Marca.Length > 0) && rv.FamiliaPreguntada != FamiliaDelAuto; } }
         public Tarea PreguntarAhora()
         {
             return Tarea.Iniciar(delegate(Tarea t)
