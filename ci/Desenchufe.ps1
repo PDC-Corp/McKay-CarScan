@@ -1,11 +1,11 @@
 ﻿#requires -version 5.1
 # MCKAY CARSCAN - Se corta el puerto COM mientras la app habla (como al desenchufar el USB) y se mira que no se cierre sola
 # Copyright (c) 2026 PDC. Licencia GPL-3.0. Lo llama ci\Probar.ps1 en otro proceso: si algo lo cierra de golpe, se ve en el código de salida.
-param([string]$Puerto = 'COM21')
+param([string]$Puerto = 'COM21', [string]$Dll = '')      # Dll: la app ya compilada, para repetirla muchas veces (ci\Desenchufes.ps1)
 $app = Join-Path (Split-Path $PSScriptRoot -Parent) 'app'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
-Add-Type -Path @(Get-ChildItem (Join-Path $app 'core\*.cs') | ForEach-Object FullName) -ReferencedAssemblies $refs -IgnoreWarnings
+if ($Dll) { Add-Type -Path $Dll } else { Add-Type -Path @(Get-ChildItem (Join-Path $app 'core\*.cs') | ForEach-Object FullName) -ReferencedAssemblies $refs -IgnoreWarnings }
 # Se corta y en el mismo número queda algo nuestro: si no, Windows se lo da a cualquier archivo y al cerrar el puerto se cerraría eso otro
 Add-Type -Name K -Namespace P -MemberDefinition @'
 [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
