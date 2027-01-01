@@ -49,6 +49,11 @@ Si la marca llamó a revisar ese modelo, un renglón lo dice. Más abajo, en est
   todo lo que se midió, para el mecánico.
 - El airbag se lee con el contacto puesto y el motor apagado. Donde está comprobado a
   quién preguntarle se lee solo; si no, está el botón "Leer el airbag".
+- Les pregunta a todas las computadoras que se conocen de esa marca: motor, caja, frenos,
+  dirección, tablero, carrocería, airbag, freno de mano, 4x4, climatizador y otras. Un auto
+  nunca las tiene todas: que una no conteste no es una falla.
+- Si apagás el motor y dejás el contacto puesto, llega a más: recién ahí puede buscar las
+  que no están en su lista.
 - Si una computadora no contesta, la app prueba el idioma de esa marca. Si para eso hay que
   pedirle que abra una charla, aparece el botón "Probar otro idioma": lo decidís vos, con
   el motor apagado. Lo que se lee así dice "Idioma nuevo".

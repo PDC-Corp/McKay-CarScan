@@ -1,11 +1,12 @@
 # Tablas de computadoras, km y códigos de marca
 
-Cuatro programas arman las tablas de `app/datos/`. No hace falta correrlos para usar la app: solo si se quieren actualizar.
+Cinco programas arman las tablas de `app/datos/`. No hace falta correrlos para usar la app: solo si se quieren actualizar.
 
 | Programa | Qué arma | De dónde |
 |---|---|---|
 | `armar_modulos.py <carpeta>` | `computadoras.tsv`, `kilometros.tsv`, `fuentes.tsv` y `ci/datos/obdb-km.tsv` | Los repositorios de OBDb (cada uno en una carpeta `g_<Marca-Modelo>`), `opendbc`, `Caruspex`, `arduino-psa-diag`, `obd2-reader` y `ecudocs` |
 | `km_modelos.py <carpeta>` | `km-modelos.tsv`: en qué modelos se pueden comparar los km | Los mismos repositorios de OBDb y `kilometros.tsv`. Se corre después de `armar_modulos.py` |
+| `armar_fabricantes.py <Caruspex>` | `fabricantes.tsv`: de qué marca es cada código de chasis | `data/wmi/wmi.csv` de Caruspex, que sale de Wikibooks (CC BY-SA 4.0) |
 | `armar_marca.py <Caruspex> <dtc-database>` | `codigos-marca.tsv` | Boletines de las marcas (NHTSA), tomados de Caruspex |
 | `armar_origen.py <OBDex> <Caruspex> <dtc-database>` | `codigos-origen.tsv` | Compara OBDex con otras dos listas |
 
@@ -23,6 +24,11 @@ Se corren con `python3 -I` y necesitan `pyyaml`. Cada repositorio se baja con `g
 Cuando un auto real confirme o desmienta algo, se anota acá y se corrige la tabla.
 
 ## Lo que ya se comprobó
+
+- **Nissan Frontier de EE.UU. (2022 en adelante) y Titan:** dan los km de a diez. La Navara y la Frontier de acá, no.
+- **Hyundai y Kia `22B002`:** en los últimos seis lugares vienen los km y después las millas.
+- **VW, los km de la caja (`223841` y `223887`):** corridos cerca de un 2 % contra el tablero. No se usan.
+- **Toyota de 2006 a 2013:** la dirección, los frenos y el tablero se niegan a `19` y a `18`. El programa oficial les pide las fallas con `13 81` y contestan `53`, cuántas, y de a dos. Visto por el autor de OBDScanner en un Pontiac Vibe 2009. **Falta verlo con esta app.**
 
 - **VW `22295A` con 4 lugares** (autos desde 2020): OBDb lee solo los 3 primeros y da 523 km en un A4 2022. El mismo auto da 133.931,8 km por la norma (`01A6`), igual que los 4 lugares juntos.
 - **Renault `220207` con 4 lugares:** los números tienen sentido, pero ningún otro dato del mismo auto lo confirma.

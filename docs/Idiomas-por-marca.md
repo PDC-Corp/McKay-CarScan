@@ -1,6 +1,52 @@
+# A quién le pregunta la app, y qué hace si no contesta
+
+**La app solo lee.** La regla es la misma en todas las marcas (`app/core/LasDemas.cs`, `Obd.PreguntarModulos`). Las direcciones están en `app/datos/computadoras.tsv`, cada una con su fuente; los idiomas de cada marca, en `app/datos/idiomas.tsv` (`app/core/Idiomas.cs`). Pruebas: `ci/PruebaMarcas.cs` y `ci/PruebaIdiomas.cs`.
+
+## La regla
+
+1. **A cada una, donde más autos contestaron.** Primero las de siempre: caja, frenos, dirección, tablero, carrocería. El airbag, con el motor apagado.
+2. **Si no contesta, las otras direcciones** que se conocen de esa marca. En Renault, Nissan, Mitsubishi, Mercedes y Volvo, que mezclan, también con números cortos o largos.
+3. **Si contesta pero no entiende la pregunta,** se le piden las fallas como decía la norma de antes (18 y 17), y a los Toyota, como lo hace su programa oficial (13 81).
+4. **Las demás** (freno de mano, 4x4, climatizador...), con una pregunta corta: muchos autos no las tienen. Si ninguna de las de siempre contestó, ese auto no las muestra por ahí y no se insiste.
+5. **Una sola pregunta a todas juntas** (`19 01 FF`), por si quedó alguna fuera de la lista. Solo con el motor apagado, porque entre ellas puede estar el airbag. En las marcas sin lista es lo único que hay.
+6. **Ford y Mazda por los contactos 3 y 11:** primero se escucha, y se habla a la velocidad que se oyó. Si no se oye nada, no se habla.
+7. **Lo que se dicen entre ellas** se escucha sin mandar nada (`Escucha.cs`).
+8. **Lo que necesita abrir una charla,** solo si la persona toca «Probar otro idioma». Está más abajo.
+
+A la llave, al inmovilizador y a la alarma no se les habla, aunque se sepa dónde están (`LasDemas.EsLlave`). Cada cinco preguntas se mira que el motor siga contestando y que el auto siga quieto. Las fallas del motor se comparan antes y después de leer: si aparece una nueva, se avisa. A quién se le preguntó y qué pasó queda en la lectura, en el informe y en la Memoria (`Revision.Preguntadas`).
+
+| Marca | A cuáles se les pregunta, además del motor |
+|---|---|
+| Volkswagen, Audi, Seat | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, diferencial, suspensión, neumáticos, climatizador, columna del volante, enlace entre computadoras, cámara, radar, radio, conexión a internet, híbrido, batería híbrida, cargador |
+| Ford | frenos, dirección, tablero, carrocería, caja, airbag, 4x4, climatizador, palanca de cambios, columna del volante, enlace entre computadoras, ayuda para estacionar, cámara, radar, luces, puertas, portón, asientos, radio, conexión a internet, híbrido, batería híbrida |
+| Toyota, Lexus | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, servofreno, neumáticos, climatizador, columna del volante, enlace entre computadoras, ayuda para estacionar, cámara, radar, radio, híbrido, batería híbrida |
+| Nissan | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, diferencial, suspensión, neumáticos, climatizador, palanca de cambios, distribución eléctrica, enlace entre computadoras, ayuda para estacionar, cámara, radar, luces, radio, batería híbrida |
+| Renault | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, diferencial, suspensión, neumáticos, climatizador, palanca de cambios, distribución eléctrica, enlace entre computadoras, ayuda para estacionar, cámara, radar, luces, radio, batería híbrida |
+| Smart | frenos, dirección, tablero, carrocería, caja, airbag, neumáticos, climatizador, batería híbrida |
+| Peugeot, Citroën, DS | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, suspensión, neumáticos, climatizador, columna del volante, AdBlue, ayuda para estacionar, radar, luces, puertas, portón, radio, batería híbrida |
+| Honda | frenos, dirección, tablero, caja, airbag, servofreno, neumáticos, palanca de cambios, enlace entre computadoras, cámara, radar, batería híbrida |
+| Fiat, Alfa Romeo, Jeep, Ram, Dodge, Chrysler | frenos, dirección, tablero, carrocería, caja, airbag, neumáticos, radar |
+| Chevrolet, Opel | frenos, carrocería, caja, servofreno, palanca de cambios. En los que hablan el idioma GM, también dirección, tablero y airbag |
+| Hyundai, Kia | frenos, dirección, tablero, carrocería, caja, airbag, 4x4, neumáticos, climatizador, palanca de cambios, ayuda para estacionar, cámara, radar, puertas, híbrido, batería híbrida |
+| BMW, Mini | frenos, dirección, tablero, carrocería, caja, airbag, 4x4, climatizador, palanca de cambios, enlace entre computadoras, ayuda para estacionar, techo, radio, batería híbrida |
+| Subaru | frenos, dirección, tablero, carrocería, caja, airbag, servofreno, neumáticos, ayuda para estacionar, cámara, conexión a internet |
+| Mitsubishi | frenos, dirección, tablero, carrocería, caja, 4x4, neumáticos, climatizador |
+| Mercedes-Benz | frenos, caja |
+| Mazda | frenos, dirección, tablero, carrocería, caja, airbag, 4x4, climatizador, ayuda para estacionar, cámara, radar, portón |
+| Volvo | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, climatizador, ayuda para estacionar, cámara, puertas, portón, radio |
+| Land Rover | frenos, dirección, tablero, carrocería, caja, airbag, diferencial, suspensión, neumáticos, climatizador, palanca de cambios, ayuda para estacionar, cámara, radar, puertas, portón, batería híbrida |
+| Daihatsu | frenos, tablero, caja |
+| Suzuki | caja |
+| Chery | caja |
+| Isuzu, Daewoo, Rover, SsangYong | No hay ninguna lista con fuente: solo la pregunta a todas juntas |
+
+Un auto nunca tiene todas. Que estén en la tabla quiere decir que se sabe dónde preguntarles, no que ese auto las tenga.
+
+**La conexión vieja (contacto 7):** por ahí solo se llega al motor, y a más en Volkswagen, Renault y Fiat. En las demás marcas no hay una fuente que diga cómo preguntarles. En Toyota se sabe que los frenos están en la 29 y el airbag en la 58, pero no en qué forma contestan.
+
 # Qué idioma se prueba en cada marca, y en qué orden
 
-La tabla que usa la app es `app/datos/idiomas.tsv`; el código, `app/core/Idiomas.cs`; las pruebas, `ci/PruebaIdiomas.cs`. **La app solo lee.** Ningún idioma nuevo se vio todavía en un auto con esta app: lo leído así lleva el cartel «Idioma nuevo» y va como dudoso.
+Son los que no siguen la norma. **Ninguno se vio todavía en un auto con esta app:** lo leído así lleva el cartel «Idioma nuevo» y va como dudoso.
 
 | Marca | 1.º | 2.º | 3.º |
 |---|---|---|---|

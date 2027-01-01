@@ -481,3 +481,14 @@ Va de la más vieja a la más nueva.
   - **Copiar:** no pide nada nuevo. La serie sale de lo que ya contestó.
   - **`DeMarca.cs` y `de-marca.tsv`:** Ford `22054B` en `7E0` y Toyota `22106C` en `700`, solo en los modelos y años donde contestó un auto real (OBDb). Afuera: Yaris y Yaris Cross, que acá son otro auto, y el Fiesta 2015, que dio 0. En Volkswagen `22106C` es otra cosa.
   - **`Enchufe.cs`:** uno solo para todos. Por marca no se hizo: cambia por modelo y año, y de 220 modelos había datos firmes de 7.
+- **0.40.0 — Todas las computadoras (rama `todas-las-marcas-0.40`, sale de `arranque-0.39`):** el dueño pidió que no lea solo el motor: que intente con todas, en todas las marcas, y que si una forma no anda pruebe otra. Afuera quedaron las marcas chinas menos Chery, Porsche y Jaguar.
+  - **`LasDemas.cs`, una sola regla** para todas, en vez de un camino por marca. Está contada en [Idiomas-por-marca.md](Idiomas-por-marca.md).
+  - **292 direcciones** (233 nuevas) de 779 modelos de OBDb, opendbc y Caruspex. Las que no contestó ningún auto grabado van como dudosas.
+  - **Opel va con Chevrolet** (`gm`): los de acá son los mismos autos. Se había armado aparte con direcciones de los Opel del grupo Stellantis, que acá no están.
+  - **Lo que estaba mal de antes:** Ford por los contactos 3 y 11 hablaba a 125 sin escuchar, y en los nuevos esa línea va a 500. En Toyota, después de hablar con la carrocería (`750:40`) quedaba puesta la dirección larga y las siguientes no contestaban. En las marcas sin lista, se cortaba antes de preguntar.
+  - **Números mezclados:** OBDb tiene autos con el motor en números largos y los frenos en cortos, o al revés. Se prueban las dos formas solo en esas marcas.
+  - **`19 01 FF` a todas:** contestan en un solo pedazo, así que no se pisan. Se escucha menos de un segundo y se corta: con la red ocupada, el adaptador no terminaría.
+  - **Km en 79 lugares** (26 nuevos). `PruebaModulos.KmReales` los compara con más de 9.300 respuestas de autos reales.
+  - **Antes y después:** `MirarSiAparecio` vuelve a pedir `03` y `07` al final. Una falla nueva tiene que salir dos veces para que se diga.
+  - **Línea vieja:** se buscó y no hay. En un Toyota de 2006 los frenos (29) y el airbag (58) saludan y después no contestan nada (l0destar).
+  - **Pruebas sin Windows:** `PruebaMarcas` corre en Mono en minuto y medio. `AutoVirtual.Molestias` cuenta lo que nunca tendría que pasar, como hablar a una velocidad que no es.

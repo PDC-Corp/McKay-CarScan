@@ -285,7 +285,7 @@ Test-Que ($t3.Error -like '*el auto no contesta*') 'Un auto real que no contest�
 Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 
 Write-Host '== 2d. Kilómetros y las demás computadoras'
-Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 300 -and [McKayCarScan.ModulosDb]::DatosKm -ge 80 -and [McKayCarScan.Vin]::Fabricantes -ge 670 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
+Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 285 -and [McKayCarScan.ModulosDb]::DatosKm -ge 75 -and [McKayCarScan.Vin]::Fabricantes -ge 670 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
 $k = [McKayCarScan.PruebaModulos]::KmReales((Join-Path $PSScriptRoot 'datos\obdb-km.tsv'))
 Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 9300) "Km que contestaron autos reales: $k"
 $marcas = [McKayCarScan.PruebaMarcas]::Todo(); Test-Que ($marcas -eq '') "Las 38 marcas: se les pregunta a todas las computadoras que se conocen, con las otras direcciones si no contestan, y nunca se manda otra cosa que leer. $marcas"; Write-Host "       $([McKayCarScan.PruebaMarcas]::Tardo | Where-Object { $_ -notlike '*pedidos*' })"
