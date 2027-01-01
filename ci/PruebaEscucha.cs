@@ -255,11 +255,11 @@ namespace McKayCarScan
             foreach (var x in new[] { "stn|si", "elm|no", "stn sin nada ahí|no", "stn y el tablero en la de siempre|nunca" })
             {
                 var p = x.Split('|'); var a = AutoVirtual.Crear("fiesta"); a.Stn = p[0].StartsWith("stn", StringComparison.Ordinal);
-                var t = a.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }); if (p[1] == "si") t.Segunda = true; else if (p[1] == "no") a.Modulos.Remove(t);
+                var t = a.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }); if (p[1] == "si") { t.Segunda = true; a.SegundaVa = 125; a.Manda("ms125", "433", 100, 1, 2, 3, 4); } else if (p[1] == "no") a.Modulos.Remove(t);
                 Espia e; var o = Conectar(a, out e); var rv = o.Revisar(null, "", "92100"); var mt = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == "tablero"; });
                 var km = rv.Kms.Find(delegate(KmLeido k) { return k.Lugar == "tablero"; });
                 Ver((km != null) == (p[1] != "no") && (km == null || km.Km == 45377) && mt != null && mt.Contesto == (p[1] != "no") && rv.Lectura.Nivel == "ok" && !rv.ModulosFallo, "Ford, segunda línea " + x + ": " + (km == null ? "sin km" : km.Km.ToString()) + " " + rv.Lectura.Nivel + " " + rv.ModulosPorque);
-                Ver(e.Mandado.Contains("STP53") == (p[0].StartsWith("stn", StringComparison.Ordinal) && p[1] != "nunca") && o.LeerPidMotor(5) != null && PruebaModulos.NoEsLeer(e.Mandado) == "", "Ford, segunda línea " + x + ": lo que se mandó");
+                Ver(e.Mandado.Contains("STP53") == (p[1] == "si") /* si por ahí no se oye nada, no se habla */ && o.LeerPidMotor(5) != null && PruebaModulos.NoEsLeer(e.Mandado) == "", "Ford, segunda línea " + x + ": lo que se mandó");
             }
             // Si el chip no entiende sus propios comandos para escuchar, o no muestra nada, se usan los comunes
             foreach (var x in new[] { "filtros", "stm", "mudo", "" })
@@ -277,7 +277,7 @@ namespace McKayCarScan
                 int si = es.Datos.FindAll(delegate(DatoRed d) { return d.Confirmada; }).Count; Ver(rv.Auto.Modelo == p[1] && si > int.Parse(p[2]) && si < int.Parse(p[3]) && es.Datos.Count > 20, "lo que se oye en un " + p[1] + ": " + rv.Auto.Titulo + ", " + si + " de " + es.Datos.Count + " sin «a probar»");
             }
             // Lo guardado se vuelve a abrir igual
-            var v = AutoVirtual.Crear("fiesta"); v.Stn = true; v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }).Segunda = true;
+            var v = AutoVirtual.Crear("fiesta"); v.Stn = true; v.Modulos.Find(delegate(ModuloVirtual m) { return m.Pide == "720"; }).Segunda = true; v.SegundaVa = 125; v.Manda("ms125", "433", 100, 1, 2, 3, 4);
             var reg = new Registrador(); reg.EmpezarConexion("prueba", false); var or = new Obd(new CanalRegistrado(new CanalVirtual(v), reg)); or.Conectar(null); reg.Conectado("prueba"); or.Revisar(null, "", ""); reg.Nota("Revisión terminada: prueba");
             string f = Path.GetTempFileName(); reg.Guardar(f); var r2 = new Obd(new CanalRepetido(f)); r2.Conectar(null); var rv2 = r2.Revisar(null, "", ""); File.Delete(f);
             Ver(rv2.Kms.Exists(delegate(KmLeido k) { return k.Lugar == "tablero" && k.Km == 45377; }) && !rv2.ModulosFallo, "Ford, segunda línea guardada: " + rv2.Kms.Count + " " + rv2.ModulosPorque);
