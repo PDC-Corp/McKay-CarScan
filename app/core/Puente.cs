@@ -404,7 +404,7 @@ namespace McKayCarScan
         {
             if (p.Length == 0 || !elm.EsCan || vivas.ContainsKey(p)) return ""; if (oidos.Contains(p)) return "ese número lo usa el auto para hablar solo: no se le pregunta"; if (p.Length != 3) return "";
             string no = NoTocar.PorQue(Familia, p); if (no.Length > 0 || (string.CompareOrdinal(p, "7E0") >= 0 && string.CompareOrdinal(p, "7E7") <= 0)) return no;
-            if (ModulosDb.De(Familia).Exists(delegate(DireccionModulo d) { return d.Pide == p; }) || ModulosDb.KmDe(Familia).Exists(delegate(DatoKm k) { return k.Pide == p; }) || IdiomasDb.Habla(Familia, p)) return "";
+            if (ModulosDb.De(Familia, obd.ChasisActual).Exists(delegate(DireccionModulo d) { return d.Pide == p; }) || ModulosDb.KmDe(Familia).Exists(delegate(DatoKm k) { return k.Pide == p; }) || IdiomasDb.Habla(Familia, p)) return "";
             return "no está en la lista de esta marca: puede ser un número que el auto usa para otra cosa, y no se le habla";
         }
         public readonly List<string> Vins = new List<string>();
@@ -932,7 +932,7 @@ namespace McKayCarScan
             // Primero se escucha: a un número que el auto usa para hablar solo no se le pregunta nada. Los de avisar una falla salen solo cuando hay una, y por eso además está NoTocar
             if (!elm.Es29Bits && Escucha == null) { R("N", "primero se escucha, para saber qué números usa el auto para hablar solo"); Escuchar(new OrdenPuente { Tipo = "escuchar" }, va, de); }
             string p0 = pide, c0 = contesta; bool f0 = ford2; ford2 = false; var l = new List<string[]>(); buscadas = true;
-            foreach (var d in ModulosDb.De(Familia)) if (LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(string[] x) { return x[0] == d.Pide; })) l.Add(new[] { d.Pide, d.Contesta, ModulosDb.Nombre(d.Tipo), d.Tipo });
+            foreach (var d in ModulosDb.De(Familia, obd.ChasisActual)) if (LectorModulos.MismaForma(elm, d.Pide) && !l.Exists(delegate(string[] x) { return x[0] == d.Pide; })) l.Add(new[] { d.Pide, d.Contesta, ModulosDb.Nombre(d.Tipo), d.Tipo });
             if (elm.EsCan && !elm.Es29Bits) for (int i = 0; i < 8; i++) { string x = "7E" + i; if (!l.Exists(delegate(string[] y) { return y[0] == x; })) l.Add(new[] { x, GuionPuente.ConQueContesta(x), i == 0 ? "Motor" : i == 1 ? "suele ser la caja" : "", "" }); }
             for (int i = 0; i < l.Count; i++)
             {

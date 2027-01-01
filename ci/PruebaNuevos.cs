@@ -15,7 +15,7 @@ namespace McKayCarScan
 
         public static string Todo()
         {
-            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas, LuzMazda }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
+            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas, LuzMazda, PorChasis }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
             return string.Join("; ", mal.ToArray());
         }
 
@@ -123,6 +123,38 @@ namespace McKayCarScan
         {
             const string cx5 = "JM3KFBDM5N0123456"; Que(Abs(cx5, 800, "0100000000000000"), "prendida y con el motor en marcha, avisa"); Que(!Abs(cx5, 0, "0100000000000000"), "en contacto es normal: no avisa"); foreach (var x in new[] { "0000000000000000", "0200000000000000", "0300000000000000", "FC00000000000000", "0000000000000001" }) Que(!Abs(cx5, 800, x), "no avisa con " + x);
             Que(!Abs(cx5, 800, "01000000"), "si tiene otro largo, es otro mensaje"); Que(!Abs("KMHDH41EABU123456", 800, "0100000000000000") && !Abs("8AFAR23N5CJ123456", 800, "0100000000000000"), "en un Hyundai o un Ford, ese número es otra cosa");
+        }
+
+        // ---- Los modelos que tienen las computadoras en otros números que los demás de la marca: lo dice el chasis ----
+        static List<string> Llamados(PruebaEscucha.Espia e) { var r = new List<string>(); foreach (var m in e.Mandado) { string x = m.Replace(" ", "").ToUpperInvariant(); if (x.StartsWith("ATSH", StringComparison.Ordinal) && x.Length == 7 && x != "ATSH7DF" && !r.Contains(x.Substring(4))) r.Add(x.Substring(4)); } return r; }
+        static Revision Con(string vin, out List<string> llamo, params string[] compus)
+        {
+            var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Quieto = true; a.Modulos.Clear(); a.Red.Clear(); var m = a.Ecus[0]; m.Vin = vin; m.Guardados.Clear(); m.Pendientes.Clear(); m.Pids[0x01] = new byte[] { 0, 7, 0x65, 0 }; m.Pids[0x0C] = new byte[] { 0, 0 }; a.Voltaje = "12.6V";
+            foreach (var c in compus) { var q = c.Split(' '); var v = a.Modulo(q[0], q[1], ""); if (q.Length > 2) { v.SinErrores = true; v.Datos["1800FF00"] = Elm.Hex(q[2]); } }
+            PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); llamo = Llamados(e); string raro = PruebaPuente.LoRaro(e.Mandado.FindAll(delegate(string x) { return x != "1901FF"; })); Que(raro.Length == 0, vin + ", solo lee: " + raro); return rv;
+        }
+        static string Leidas(Revision rv) { var l = new List<string>(); foreach (var m in rv.Modulos) if (m.Estado == "ok") l.Add(m.Tipo); l.Sort(StringComparer.Ordinal); return string.Join(" ", l.ToArray()); }
+        static void PorChasis()
+        {
+            List<string> ll; const string jk = "1C4BJWEG0EL123456", jl = "1C4HJXDG0JW000000", renegade = "988611157FK123456";
+            // Un Wrangler de 2014: contestan las suyas, con la pregunta de antes (18 00), y a los números de los otros Jeep no se los llama
+            var rv = Con(jk, out ll, "784 785 01523440", "788 789 00", "620 504 01B210D0", "6A0 514 00", "688 511 00", "6B0 516 00"); string s = Leidas(rv);
+            Que(rv.Familia == "fiat" && s == "climatizador electrica frenos palanca radio tablero", "Wrangler 2014: " + rv.Familia + " " + s); foreach (var n in new[] { "747", "742", "75A", "761", "744", "740", "753", "600", "622", "6E0" }) Que(!ll.Contains(n), "en un Wrangler 2014 llamó al " + n);
+            var fr = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == "frenos"; }); Que(fr != null && fr.Errores.Count == 1 && fr.Errores[0].Codigo == "C1234", "la falla del ABS: " + (fr == null || fr.Errores.Count == 0 ? "no" : fr.Errores[0].Codigo));
+            foreach (var n in new[] { "608", "67F", "6FA", "6FB", "6FD", "6FE", "6FF", "700", "702", "7B8" }) Que(!ll.Contains(n), "ese número lo usa el Wrangler para hablar solo: " + n);
+            // El que sigue (JL) y un Renegade: los de siempre, y ninguno de los del otro
+            foreach (var v in new[] { jl, renegade }) { rv = Con(v, out ll, "747 4C7", "742 4C2"); Que(Leidas(rv).Contains("frenos") && ll.Contains("747") && !ll.Contains("784") && !ll.Contains("620") && !ll.Contains("6A0") && !ll.Contains("688") && !ll.Contains("6B0"), v + ": " + Leidas(rv) + " llamó a " + string.Join(",", ll.ToArray())); }
+            // El chasis se mira entero: uno de 2011 que empieza como los nuevos no existe, y un TJ de 2006 tampoco es
+            Func<string, string, int> cuantas = delegate(string f, string v) { return ModulosDb.De(f, v).FindAll(delegate(DireccionModulo d) { return d.Chasis.Length > 0; }).Count; };
+            foreach (var x in new[] { "1C4BJWA50BL000000|0", "1J4BA5H10BL000000|7", "1C4BJWA50CL000000|7", "1C4BJWDG0JL000000|7", "1C4HJXDG0JW000000|0", "1J4FA49S86P700000|0", "1J4AA2D17AL100000|7", "988611157FK123456|0", "1C4BJW|0", "|0" }) { var p = x.Split('|'); int n = cuantas("fiat", p[0]); Que(n.ToString() == p[1], p[0] + ": " + n); }
+            Que(ModulosDb.De("fiat", jk).TrueForAll(delegate(DireccionModulo d) { return d.Chasis.Length > 0 || d.Pide == "7E1"; }) && ModulosDb.KmDe("fiat", jk).TrueForAll(delegate(DatoKm k) { return k.Pide.StartsWith("7E", StringComparison.Ordinal); }) && ModulosDb.De("fiat", renegade).Count == ModulosDb.De("fiat").Count, "en el Wrangler, solo las suyas");
+            // La CX-5 nueva: las de todos los Mazda y las suyas. La del botón de arranque, no
+            rv = Con("JM3KFBDM5N0123456", out ll, "760 768", "756 75E", "784 78C", "7B7 7BF", "7C4 7CC", "7C6 7CE"); s = Leidas(rv); Que(s.Contains("frenos") && s.Contains("frenomano") && s.Contains("carroceria2") && s.Contains("puntociego puntociego2") && s.Contains("radio") && !ll.Contains("731"), "CX-5 2022: " + s);
+            rv = Con("JM3KE2CY5F0123456", out ll, "760 768", "756 75E"); Que(!ll.Contains("756") && !ll.Contains("7C4") && Leidas(rv).Contains("frenos"), "a una CX-5 de 2015, no: " + Leidas(rv));
+            // El Clase A de 2012 a 2018. En otro Mercedes no
+            rv = Con("WDD1760421J123456", out ll, "632 486", "6B2 496", "60A 481", "732 4A6", "703 4E0", "70B 4E1", "76A 4AD", "772 4AE"); s = Leidas(rv); Que(s == "direccion faroder faroizq frenomano frenos puertader puertaizq tablero" && !ll.Contains("612") && !ll.Contains("68B") && !ll.Contains("64A"), "Clase A: " + s); rv = Con("WDD2050421J123456", out ll, "632 486"); Que(!ll.Contains("632") && !ll.Contains("6B2"), "a un Clase C, no: " + string.Join(",", ll.ToArray()) + " " + rv.Auto.Titulo + " " + rv.Familia);
+            // Nada de esto se mezcla con los nombres de las demás marcas
+            foreach (var n in new[] { "504", "514", "481", "486", "785" }) { var x = ModulosDb.Mejor(delegate(DireccionModulo d) { return d.Contesta == n; }, "fiat"); Que(x == null || x.Chasis.Length == 0, "los nombres sueltos no salen de acá: " + n); } foreach (var d in ModulosDb.Todas) if (d.Chasis.Length > 0) { Que(!LasDemas.EsLlave(d.Familia, d.Pide) && ModulosDb.Nombre(d.Tipo) != d.Tipo && Fichas.De(d.Id).Porque.Length > 10 && Fichas.De(d.Id).Fuentes.Count >= 2, d.Id); Que(ModulosDb.DireccionPorId(d.Id) == d, "se repite: " + d.Id); }
         }
 
         static string Numero(string tipo, string cual) { return Buscar(tipo, cual, 6); }

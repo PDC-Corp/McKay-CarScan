@@ -355,7 +355,45 @@ for fam,tipo,p,c,otras in C:
     fu=[x for x,n in (('obdb',a),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
     assert fu,(fam,tipo)
     filas.append('\t'.join([fam,tipo,p,c,cert,str(a),str(o),' '.join(fu),(v[8] if len(v)>8 else '') if v else DESDE_VERSION]).rstrip('\t'))
-cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# familia\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\n'
+# ---- Los modelos que tienen las suyas en otros números: valen solo para los chasis que empiezan así. «!»: y en esos no vale ninguna otra de la marca -----------------
+# Jeep Wrangler JK, 2007 a 2018 (IfritisZ/openOBD, MIT: contestaron en uno de 2012). Afuera: 600, que es la llave, y 622, que dice quién es pero no da fallas. El chasis, de las tablas de
+# Chrysler: de 2012 en adelante 1C4 con JW; antes, 1J4 o 1J8. El modelo que sigue (JL, 1C4 con JX) usa los números de los demás Jeep
+# Mazda CX-5 desde 2017 (openOBD: una de 2022 leída con un vLinker FS). Afuera: 731, que es la del botón de arranque
+# Mercedes Clase A W176, 2012 a 2018 (Mearman/obd, MIT, que lo tomó de lo que otro programa leyó en uno). Afuera: 612 y 68B, que son la llave, y las cuatro que no se sabe bien qué son
+DEL_CHASIS=[(r'!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])','openobd',1,'''
+fiat frenos 784 785
+fiat electrica 620 504
+fiat tablero 6A0 514
+fiat airbag 6E0 51C
+fiat palanca 788 789
+fiat climatizador 688 511
+fiat radio 6B0 516'''),(r'^JM.KF','openobd',1,'''
+mazda frenomano 756 75E
+mazda carroceria2 7B7 7BF
+mazda puntociego 7C4 7CC
+mazda puntociego2 7C6 7CE
+mazda radio 784 78C'''),(r'^(WDD|W1K)176','mearman',1,'''
+mercedes frenos 632 486
+mercedes direccion 6B2 496
+mercedes tablero 60A 481
+mercedes airbag 64A 489
+mercedes frenomano 732 4A6
+mercedes neumaticos 642 488
+mercedes climatizador 6A3 4D4
+mercedes volante 622 484
+mercedes estacionamiento 78A 4B1
+mercedes radar 65A 48B
+mercedes puertaizq 703 4E0
+mercedes puertader 70B 4E1
+mercedes faroizq 76A 4AD
+mercedes faroder 772 4AE
+mercedes radio 652 48A
+mercedes telematica 60B 58B''')]
+for ch,fu,n,t in DEL_CHASIS:
+    re.compile(ch.lstrip('!'))
+    for l in t.split('\n'):
+        if l: filas.append('\t'.join(l.split()+['dudoso',str(n),'0',fu,'0.41',ch]))
+cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# chasis: vale nada más que si el chasis empieza así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).\n# familia\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\tchasis\n'
 def esc(n,t): open(os.path.join(R,n),'wb').write(t.encode('utf-8-sig'))
 esc('app/datos/computadoras.tsv',cab+'\n'.join(filas)+'\n')
 

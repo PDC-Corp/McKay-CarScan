@@ -24,8 +24,8 @@ namespace McKayCarScan
             new[] { "servofreno", "Servofreno", "el servofreno" }, new[] { "suspension", "Suspensión", "la suspensión" }, new[] { "neumaticos", "Presión de los neumáticos", "el control de los neumáticos" },
             new[] { "climatizador", "Climatizador", "el climatizador" }, new[] { "palanca", "Palanca de cambios", "la palanca de cambios" }, new[] { "volante", "Columna del volante", "la columna del volante" },
             new[] { "electrica", "Distribución eléctrica", "la distribución eléctrica" }, new[] { "enlace", "Enlace entre computadoras", "el enlace entre computadoras" }, new[] { "adblue", "AdBlue", "el AdBlue" },
-            new[] { "estacionamiento", "Ayuda para estacionar", "la ayuda para estacionar" }, new[] { "camara", "Cámara delantera", "la cámara delantera" }, new[] { "radar", "Radar delantero", "el radar delantero" },
-            new[] { "luces", "Luces", "las luces" }, new[] { "puertas", "Puertas", "las puertas" }, new[] { "porton", "Portón", "el portón" }, new[] { "asientos", "Asientos", "los asientos" }, new[] { "techo", "Techo", "el techo" },
+            new[] { "estacionamiento", "Ayuda para estacionar", "la ayuda para estacionar" }, new[] { "camara", "Cámara delantera", "la cámara delantera" }, new[] { "radar", "Radar delantero", "el radar delantero" }, new[] { "puntociego", "Radar de punto ciego", "el radar de punto ciego" }, new[] { "puntociego2", "Radar de punto ciego, el otro lado", "el radar de punto ciego del otro lado" }, new[] { "carroceria2", "Carrocería, la segunda", "la segunda computadora de la carrocería" },
+            new[] { "luces", "Luces", "las luces" }, new[] { "puertas", "Puertas", "las puertas" }, new[] { "porton", "Portón", "el portón" }, new[] { "puertaizq", "Puerta izquierda", "la puerta izquierda" }, new[] { "puertader", "Puerta derecha", "la puerta derecha" }, new[] { "faroizq", "Faro izquierdo", "el faro izquierdo" }, new[] { "faroder", "Faro derecho", "el faro derecho" }, new[] { "asientos", "Asientos", "los asientos" }, new[] { "techo", "Techo", "el techo" },
             new[] { "radio", "Radio y pantalla", "la radio" }, new[] { "telematica", "Conexión a internet", "la conexión a internet" },
             new[] { "hibrido", "Sistema híbrido", "el sistema híbrido" }, new[] { "bateriahibrida", "Batería híbrida", "la batería híbrida" }, new[] { "cargador", "Cargador", "el cargador" } };
         public const string Otra = "otra ";      // una que contestó y no está en la lista: «otra 7B0»
@@ -41,7 +41,7 @@ namespace McKayCarScan
         // En qué tarjeta va lo que dijo cada una (ver Repaso.cs). donde: su nombre, en minúsculas
         public static string Tarjeta(string donde)
         {
-            foreach (var x in new[] { "servofreno|frenos", "luces|carroceria" /* a «Luces» van solo los códigos que nombran una luz */, "climatizador|carroceria", "puertas|carroceria", "portón|carroceria", "asientos|carroceria", "techo|carroceria", "distribución eléctrica|carroceria", "ayuda para estacionar|carroceria" }) if (donde.StartsWith(x.Split('|')[0], StringComparison.Ordinal)) return x.Split('|')[1]; return "red";
+            foreach (var x in new[] { "servofreno|frenos", "luces|carroceria" /* a «Luces» van solo los códigos que nombran una luz */, "climatizador|carroceria", "puerta|carroceria", "faro|carroceria", "carrocería|carroceria", "portón|carroceria", "asientos|carroceria", "techo|carroceria", "distribución eléctrica|carroceria", "ayuda para estacionar|carroceria" }) if (donde.StartsWith(x.Split('|')[0], StringComparison.Ordinal)) return x.Split('|')[1]; return "red";
         }
         public static string Nombre(string tipo)
         {
@@ -65,15 +65,15 @@ namespace McKayCarScan
         }
 
         // Las de la llave, el inmovilizador y la alarma: se sabe dónde están, y a propósito no se les habla
-        static readonly Dictionary<string, string> llaves = new Dictionary<string, string> { { "ford", "731 751" }, { "landrover", "731" }, { "hyundai", "7A5" }, { "subaru", "7B4 7C1" }, { "nissan", "799 750" }, { "renault", "799 750" }, { "smart", "799 750" } };
+        static readonly Dictionary<string, string> llaves = new Dictionary<string, string> { { "ford", "731 751" }, { "landrover", "731" }, { "hyundai", "7A5" }, { "subaru", "7B4 7C1" }, { "nissan", "799 750" }, { "renault", "799 750" }, { "smart", "799 750" }, { "mazda", "731" }, { "mercedes", "612 68B" }, { "fiat", "600" } };
         public static bool EsLlave(string familia, string pide) { string s; return llaves.TryGetValue(familia ?? "", out s) && Array.IndexOf(s.Split(' '), pide) >= 0; }
 
         // A qué número se le habla a la que contestó con ese. En cada marca la cuenta es otra; si no se sabe cuál es, lo más común. Después se comprueba hablándole
-        public static string PideDe(string familia, string contesta)
+        public static string PideDe(string familia, string contesta, string vin = "")
         {
             if (contesta.Length == 8 && contesta.StartsWith("18DAF1", StringComparison.Ordinal)) return "18DA" + contesta.Substring(6) + "F1";
             int n; if (contesta.Length != 3 || !int.TryParse(contesta, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out n)) return "";
-            var d = ModulosDb.De(familia).Find(delegate(DireccionModulo x) { return x.Contesta == contesta; }); if (d != null) return d.Pide;
+            var d = ModulosDb.De(familia, vin).Find(delegate(DireccionModulo x) { return x.Contesta == contesta; }); if (d != null) return d.Pide;
             if (n >= 0x7E8 && n <= 0x7EF) return (n - 8).ToString("X3");
             int menos = familia == "vw" ? 0x6A : familia == "nissan" || familia == "renault" || familia == "smart" ? 0x20 : familia == "mitsubishi" ? 1 : 8; return n - menos < 0x700 ? "" : (n - menos).ToString("X3");
         }
@@ -147,7 +147,7 @@ namespace McKayCarScan
                 foreach (var m in elm.ArmarMensajes(Elm.Renglones(elm.Suelta(p, 900, null), p, out eco), p))
                 {
                     if (!Elm.Corresponde(m, p) || r.Exists(delegate(string[] x) { return x[1] == m.Ecu; })) continue;
-                    string pide = LasDemas.PideDe(familia, m.Ecu); if (pide.Length > 0) { r.Add(new[] { pide, m.Ecu }); contestaron.Add(pide); }
+                    string pide = LasDemas.PideDe(familia, m.Ecu, obd.ChasisActual); if (pide.Length > 0) { r.Add(new[] { pide, m.Ecu }); contestaron.Add(pide); }
                 }
             }
             return r;
@@ -248,7 +248,7 @@ namespace McKayCarScan
             {
                 string pide = h[0], contesta = h[1]; if (contesta == EcuMotor || LasDemas.EsLlave(rv.Familia, pide)) continue;
                 var ya = rv.Preguntadas.Find(delegate(Preguntada x) { return x.Pide == pide; }); if (ya != null && ya.Hablo) continue;
-                var c = ModulosDb.De(rv.Familia).Find(delegate(DireccionModulo x) { return x.Pide == pide; }); if (c != null && c.Tipo == "airbag") continue;      // el airbag se lee aparte
+                var c = ModulosDb.De(rv.Familia, ChasisActual).Find(delegate(DireccionModulo x) { return x.Pide == pide; }); if (c != null && c.Tipo == "airbag") continue;      // el airbag se lee aparte
                 var d = c ?? new DireccionModulo { Familia = rv.Familia, Tipo = LasDemas.Otra + contesta, Pide = pide, Contesta = contesta, Certeza = "probable", Fuentes = "uds" };
                 if (!lector.MismaForma(pide)) continue; var m = lector.Tantear(d); if (lector.AdaptadorNoPuede) break; if (!m.Contesto) { Anotar(rv, pide, m, "preguntándoles a todas"); continue; }
                 string dice = lector.SeLlama(contesta), tipo = c != null ? "" : LasDemas.TipoPorNombre(dice); if (dice.Length > 0) m.Nota = "Dice llamarse «" + dice + "»"; if (tipo == "airbag") { m.Tipo = tipo; if (rv.Airbag == null) rv.Airbag = m; foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia); Anotar(rv, pide, m, "preguntándoles a todas"); continue; }

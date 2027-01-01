@@ -888,6 +888,7 @@ namespace McKayCarScan
                 lock (this)
                 {
                     Obd.EsperarContacto(delegate(string s, int p) { t.Avisar(s, p); t.FaltaContacto = Obd.FaltaContacto; }, delegate { return t.Cancelada; }); t.FaltaContacto = false;
+                    if (Obd.ChasisActual.Length == 0 && !rv.VinDudoso) Obd.ChasisActual = rv.Vin;      // se volvió a conectar después de revisar
                     var m = Obd.LeerAirbag(rv.MarcaAuto, delegate(string s, int p) { t.Avisar(s, p); });
                     rv.Airbag = m;
                     if (!Obd.EsRegistro) Registrador.Nota("Airbag: " + m.Estado + " · " + m.Detalle);

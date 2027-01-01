@@ -390,11 +390,12 @@ namespace McKayCarScan
         bool mapasIncompletos;                               // no se pudo leer toda la lista de datos que ofrece el auto
         string vinConectado = "";
         public string FamiliaActual = "";   // con qué marca se le está hablando a este auto
+        public string ChasisActual = "";    // y su chasis: hay modelos que tienen las computadoras en otros números que los demás de la marca
         public string ChasisEscrito = "";                    // lo escribió la persona, de la cédula, porque este auto no lo da
 
         void LeerMapas(List<Mensaje> primero)
         {
-            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null; calladas.Clear(); FamiliaActual = "";
+            soportados.Clear(); NombreEcu.Clear(); ecus.Clear(); EcuMotor = ""; segundaVa = null; calladas.Clear(); FamiliaActual = ChasisActual = "";
             mapasIncompletos = false;
             LeerSoportados(primero, 0x00);
             foreach (var m in primero) if (m.Datos.Length >= 2 && m.Datos[0] == 0x41 && !ecus.Contains(m.Ecu)) { ecus.Add(m.Ecu); NombreEcu[m.Ecu] = AdivinarModulo(m.Ecu); }
@@ -907,7 +908,7 @@ namespace McKayCarScan
 
         void PreguntarModulos(Revision rv, Action<string, int> avisar, bool deNuevo = false)
         {
-            FamiliaActual = rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
+            FamiliaActual = rv.FamiliaPreguntada = rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca); ChasisActual = rv.VinDudoso ? "" : rv.Vin;
             // Lo que da la norma, si el auto lo tiene
             if (!double.IsNaN(rv.Odometro) && !deNuevo)
             {
@@ -930,10 +931,10 @@ namespace McKayCarScan
             }
 
             var lector = new LectorModulos(this);
-            var dirs = ModulosDb.De(rv.Familia); int calladas = 0, hablaron = 0;
+            var dirs = ModulosDb.De(rv.Familia, ChasisActual); int calladas = 0, hablaron = 0;
             // Chevrolet: las que hablan su idioma se leen sin pedirles nada, así que van con las demás. Las lecturas de antes no les preguntaban
             foreach (var i in IdiomasDb.Siguen(rv.Familia, elm)) if (!i.Saluda && (reg == null || reg.SeGrabo("ATSH" + i.En[0].Pide))) dirs.AddRange(i.En);
-            var kms = ModulosDb.KmDe(rv.Familia).FindAll(delegate(DatoKm k) { return !GuionPuente.Es50(k.Pide); });
+            var kms = ModulosDb.KmDe(rv.Familia, ChasisActual).FindAll(delegate(DatoKm k) { return !GuionPuente.Es50(k.Pide); });
             var leidos = new HashSet<string>();
             try
             {
@@ -1276,7 +1277,7 @@ namespace McKayCarScan
         // En el orden en que se prueban: primero las que tienen números como los del motor
         List<DireccionModulo> AirbagsDe(string familia)
         {
-            var l = ModulosDb.De(familia).FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
+            var l = ModulosDb.De(familia, ChasisActual).FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag" && LectorModulos.MismaForma(elm, x.Pide); });
             if (l.Count == 0 && LasDemas.Mezcla(familia) && (elm.Protocolo == 6 || elm.Protocolo == 7)) l = ModulosDb.De(familia).FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag" && x.Pide.IndexOf(':') < 0; });
             if (l.Count == 0) foreach (var i in IdiomasDb.Siguen(familia, elm)) if (!i.Saluda && l.Count == 0) l = i.En.FindAll(delegate(DireccionModulo x) { return x.Tipo == "airbag"; });
             return l;

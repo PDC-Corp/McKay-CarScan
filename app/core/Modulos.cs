@@ -19,7 +19,9 @@ namespace McKayCarScan
         public string Idioma = "";  // cómo se le habla, si no es como dice la norma (ver Idiomas.cs)
         public bool Nueva;           // se sumó en la 0.40: las lecturas de antes no le preguntaban
         public bool Otra;            // la marca ya tiene una dirección para eso: esta se prueba si aquella no contesta
-        public string Id { get { return "computadora:" + Familia + ":" + Tipo + (Idioma.Length > 0 ? ":" + Idioma : Pide.StartsWith("7B0:", StringComparison.Ordinal) ? ":50" : Otra ? ":" + Pide : ""); } }
+        public string Chasis = "";   // vale nada más que para los chasis que empiezan así: un modelo que no es como los demás de la marca. "": para todos
+        public bool Sola;            // y en ese modelo no vale ninguna de las otras de la marca
+        public string Id { get { return "computadora:" + Familia + ":" + Tipo + (Idioma.Length > 0 ? ":" + Idioma : Pide.StartsWith("7B0:", StringComparison.Ordinal) ? ":50" : Otra || Chasis.Length > 0 ? ":" + Pide : ""); } }
     }
 
     // Dónde guarda los km
@@ -84,7 +86,8 @@ namespace McKayCarScan
                     var p = l.Split('\t');
                     if (p.Length < 8 || l.StartsWith("#", StringComparison.Ordinal)) continue;
                     var d = new DireccionModulo { Familia = p[0], Tipo = p[1], Pide = p[2], Contesta = p[3], Certeza = p[4], Autos = Entero(p[5]) + Entero(p[6]), Fuentes = p[7], Nueva = p.Length > 8 && p[8].Length > 0 };
-                    d.Otra = direcciones.Exists(delegate(DireccionModulo x) { return x.Familia == d.Familia && x.Tipo == d.Tipo; }); direcciones.Add(d);
+                    if (p.Length > 9 && p[9].Length > 0) { d.Sola = p[9][0] == '!'; d.Chasis = p[9].TrimStart('!'); }
+                    d.Otra = d.Chasis.Length == 0 && direcciones.Exists(delegate(DireccionModulo x) { return x.Familia == d.Familia && x.Tipo == d.Tipo && x.Chasis.Length == 0; }); direcciones.Add(d);
                 }
             f = Path.Combine(carpeta, "kilometros.tsv");
             if (File.Exists(f))
@@ -107,15 +110,26 @@ namespace McKayCarScan
         // La que cumple, primero en esa marca; si no, entre las computadoras que tiene cualquier auto
         public static DireccionModulo Mejor(Predicate<DireccionModulo> es, string familia)
         {
-            DireccionModulo r = null; foreach (var d in direcciones) { if (!es(d)) continue; if (familia.Length > 0 && d.Familia == familia) return d; if (r == null || (!LasDemas.EsDeSiempre(r.Tipo) && LasDemas.EsDeSiempre(d.Tipo))) r = d; } return r;
+            DireccionModulo r = null; foreach (var d in direcciones) { if (d.Chasis.Length > 0 || !es(d)) continue; if (familia.Length > 0 && d.Familia == familia) return d; if (r == null || (!LasDemas.EsDeSiempre(r.Tipo) && LasDemas.EsDeSiempre(d.Tipo))) r = d; } return r;
         }
-        public static List<DireccionModulo> De(string familia) { return direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia; }); }
+        // Las de cualquier auto de la marca
+        public static List<DireccionModulo> De(string familia) { return direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia && d.Chasis.Length == 0; }); }
+        // Las de este auto: si es de un modelo que tiene las suyas, esas van primero. En el Jeep Wrangler de 2007 a 2018 son las únicas, además de las que fija la norma: las de los otros Jeep y Fiat ahí no son nada
+        public static List<DireccionModulo> De(string familia, string vin)
+        {
+            var l = De(familia); var suyas = Suyas(familia, vin); if (suyas.Count == 0) return l; if (suyas[0].Sola) l.RemoveAll(delegate(DireccionModulo d) { return !DeLaNorma(d.Pide); });
+            l.RemoveAll(delegate(DireccionModulo d) { return suyas.Exists(delegate(DireccionModulo s) { return s.Pide == d.Pide; }); }); l.InsertRange(0, suyas); return l;
+        }
+        static List<DireccionModulo> Suyas(string familia, string vin) { return string.IsNullOrEmpty(vin) || vin.Length != 17 ? new List<DireccionModulo>() : direcciones.FindAll(delegate(DireccionModulo d) { return d.Familia == familia && d.Chasis.Length > 0 && System.Text.RegularExpressions.Regex.IsMatch(vin, d.Chasis, System.Text.RegularExpressions.RegexOptions.CultureInvariant); }); }
+        static bool DeLaNorma(string pide) { return pide.Length == 3 && string.CompareOrdinal(pide, "7E0") >= 0 && string.CompareOrdinal(pide, "7E7") <= 0; }
         // El tablero y la carrocería de los Fiat con el motor en la línea vieja (Palio, Siena, Punto): contestan por los contactos 6 y 14, a 50. Van aparte de las demás
         // porque se les habla solo si esa red se oyó a esa velocidad. Contestaron en un Palio 2017 (26/12/2026), y son las mismas direcciones que da PSA-RE para el Ducato
         public static readonly DireccionModulo[] Linea50 = {
             new DireccionModulo { Familia = "fiat", Tipo = "tablero", Pide = "7B0:85", Contesta = "7C3:F1", Certeza = "probable", Fuentes = "lecturas psa-re", Autos = 1 },
             new DireccionModulo { Familia = "fiat", Tipo = "carroceria", Pide = "7B0:04", Contesta = "7C0:F1", Certeza = "probable", Fuentes = "lecturas psa-re", Autos = 1 } };
         public static List<DatoKm> KmDe(string familia) { return kms.FindAll(delegate(DatoKm d) { return d.Familia == familia; }); }
+        // En un modelo que tiene solo las suyas, los km de las otras de la marca tampoco se piden
+        public static List<DatoKm> KmDe(string familia, string vin) { var s = Suyas(familia, vin); return KmDe(familia).FindAll(delegate(DatoKm k) { return s.Count == 0 || !s[0].Sola || DeLaNorma(k.Pide) || s.Exists(delegate(DireccionModulo d) { return d.Pide == k.Pide; }); }); }
         public static DatoKm KmPorId(string id) { return kms.Find(delegate(DatoKm d) { return d.Id == id; }); }
         public static DireccionModulo DireccionPorId(string id) { return direcciones.Find(delegate(DireccionModulo d) { return d.Id == id; }) ?? Array.Find(Linea50, delegate(DireccionModulo d) { return d.Id == id; }) ?? IdiomasDb.Direccion(id); }
 

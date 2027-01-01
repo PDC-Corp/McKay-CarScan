@@ -269,7 +269,7 @@ namespace McKayCarScan
             }
             var l = new List<AQuien>();
             foreach (var e in ecus) { string d = DireccionDe(e); if (d.Length > 0) { string n = Modulo(e); l.Add(new AQuien { Nombre = n == "Motor" ? "Computadora del motor" : n == "Caja" ? "Computadora de la caja" : n, Pide = d, Contesta = e }); } }
-            foreach (var d in ModulosDb.De(familia))
+            foreach (var d in ModulosDb.De(familia, ChasisActual))
                 if (d.Tipo != "airbag" && LectorModulos.MismaForma(elm, d.Pide) && !NoEsta(familia, d) && !l.Exists(delegate(AQuien x) { return x.Pide == d.Pide; })) l.Add(new AQuien { Nombre = d.Tipo == "motor" ? "Lo que guarda la computadora del motor" : ModulosDb.Nombre(d.Tipo), Pide = d.Pide, Contesta = d.Contesta, DeLaMarca = true });
             if (familia.Length == 0 || ModulosDb.De(familia).Count == 0)
             {
