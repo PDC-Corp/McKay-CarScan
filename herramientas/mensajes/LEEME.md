@@ -19,6 +19,7 @@ Necesita `pyyaml`. Los lugares exactos de cada dato se leen de esas bases: en el
 - Cada dato vale como confirmado solo en los autos de la generación donde se vio: la del 207 o la del 208 (`RedPsa.Visto`, en `Escucha.cs`). Qué red tiene cada modelo lo anota PSA-RE.
 - `largo` es cuántos bytes tiene que tener el mensaje. Si llega más corto que el dato, no se usa.
 - Un valor de la columna `nada` no dice nada (por ejemplo, 255 = la computadora no lo sabe).
+- **Una luz de falla** entra si la fuente dice qué número es «prendida» y en qué modelos. De las que se miraron quedó una: la del ABS en los Mazda.
 
 ## La app solo escucha
 

@@ -17,7 +17,8 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 2. Abrir una charla con una computadora está permitido solo en estos casos, con el motor apagado y el auto quieto: `81`/`82` a `6A8`, `6A9`, `6AD` y `6B5` de Peugeot y Citroën; `10 81` a `7B0:85` y `7B0:04` de Fiat, si no contestan sin eso; y los idiomas de [Idiomas-por-marca.md](Idiomas-por-marca.md), si la persona toca «Probar otro idioma» o, cuando el auto no contesta nada, «Probar como Volkswagen viejo». Lo que se abre, se cierra.
 3. Al airbag nunca se le abre la charla: solo se lo lee, con el motor apagado.
 4. No se transmite a 50 kbps en una red que no se confirmó escuchando. No se conecta a camiones.
-5. Cada auto se lee una sola vez: nada puede depender de volver a leerlo.
+5. Nunca un barrido. Se le habla solo a una dirección de la tabla, y nunca a un número que el auto usa para otra cosa (`NoTocar.cs`).
+6. Cada auto se lee una sola vez: nada puede depender de volver a leerlo.
 
 **Con lo que se muestra**
 1. Verde o rojo, solo si lo dijo el auto. Con una fuente que dé el límite, amarillo como mucho. Sin fuente, el número solo.
@@ -55,11 +56,12 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | `VwViejos.cs` | Volkswagen, Audi y Seat viejos por el contacto 7, de a un byte |
 | `KmDeVida.cs` | Los km que el motor contó en toda su vida, si los ofrece |
 | `LasDemas.cs` | La regla única: a quién se le pregunta, en qué orden, qué se prueba si no contesta y qué queda anotado. Se lee junto con `Obd.PreguntarModulos` |
-| `Modulos.cs`, `Idiomas.cs`, `PiezasPsa.cs` | Las demás computadoras: a cuál se le pregunta, en qué idioma y qué dice su número de pieza |
+| `Modulos.cs`, `Idiomas.cs`, `PiezasPsa.cs` | Las demás computadoras: a cuál se le pregunta, en qué idioma y qué dice su número de pieza. Hay modelos que las tienen en otros números: los reconoce el chasis |
+| `NoTocar.cs` | Los números con los que no se habla en cada marca, y para qué los usa el auto |
 | `Escucha.cs` | Lo que se dicen las computadoras entre ellas. No manda nada |
 | `Llave.cs`, `Minuto.cs`, `Manejo.cs`, `Arranque.cs` | La llave en contacto, un minuto del motor, prueba de manejo y de batería |
 | `AlArrancar.cs` | Cómo estaba el motor al enchufarlo, y el arranque que se graba solo |
-| `DeMarca.cs`, `Enchufe.cs` | Vida del aceite (Ford) y km sin corte de batería (Toyota); el dibujo del enchufe |
+| `DeMarca.cs`, `Filtro.cs`, `Enchufe.cs` | Vida del aceite (Ford y Chevrolet nuevos) y km sin corte de batería (Toyota); cada cuánto se limpia el filtro de partículas; el dibujo del enchufe |
 | `Registro.cs`, `Cinta.cs` | Graba toda la charla con el adaptador, tapa el chasis y la puede repetir (`CanalRepetido`) |
 | `AutoVirtual.cs` | Autos de mentira, para probar sin auto |
 
@@ -68,6 +70,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 | Archivo | Qué hace |
 |---|---|
 | `Datos.cs` | La base de códigos y el semáforo (`Evaluador`) |
+| `CodigosPsa.cs` | Los códigos propios de Peugeot, Citroën y DS: el significado depende de qué computadora lo dio |
 | `Kilometros.cs` | Compara los km de cada computadora con el tablero |
 | `KmModelos.cs` | Antes de ir a ver un auto: si en ese modelo se van a poder comparar los km |
 | `Modelos.cs`, `Imagenes.cs` | Qué auto es, qué motor tiene y qué foto le toca |
@@ -109,7 +112,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 
 ## Pruebas
 
-Corren en Windows con cada push sin `[skip ci]` y tardan una hora. `ci/Probar.ps1` revisa la sintaxis y las tablas, compila, corre las pruebas de C# (`ci/Prueba*.cs`), habla con un emulador de ELM327 independiente, y abre la app de verdad con `-Prueba` para recorrer cada pantalla (`ci/Pantallas.ps1`), apretar botones al azar (`ci/Romper.ps1`) y sacar capturas. Al final arma el `.zip`.
+Corren en Windows con cada push sin `[skip ci]` y tardan una hora y media. `ci/Probar.ps1` revisa la sintaxis y las tablas, compila, corre las pruebas de C# (`ci/Prueba*.cs`), habla con un emulador de ELM327 independiente, y abre la app de verdad con `-Prueba` para recorrer cada pantalla (`ci/Pantallas.ps1`), apretar botones al azar (`ci/Romper.ps1`) y sacar capturas. Al final arma el `.zip`.
 
 - El `.zip` y las capturas salen también en el registro, en pedazos: `ZIP64:archivo:número:base64` y `CAPTURA64:...`.
 - Con `[vistazo]` en el mensaje solo se sacan capturas (`ci/Vistazo.ps1`), en unos 4 minutos.
@@ -126,7 +129,7 @@ Corren en Windows con cada push sin `[skip ci]` y tardan una hora. `ci/Probar.ps
 
 ## Qué falta
 
-**Ver en un auto de verdad:** todo lo de la 0.40 (las computadoras que no son de siempre, la pregunta a todas juntas, los números mezclados, Ford y Mazda por los contactos 3 y 11, Toyota con `13 81`, el código del motor de Volkswagen y las marcas nuevas), los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
+**Ver en un auto de verdad:** lo de la 0.41 (los códigos de Peugeot y Citroën, las fallas del ABS de los nuevos, la caja y el aceite del Onix, el filtro de partículas, las horas regulando, la luz del ABS en un Mazda y los tres modelos que se reconocen por el chasis), todo lo de la 0.40 (las computadoras que no son de siempre, la pregunta a todas juntas, los números mezclados, Ford y Mazda por los contactos 3 y 11, Toyota con `13 81`, el código del motor de Volkswagen y las marcas nuevas), los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
 
 **Afuera por ahora:** las demás computadoras de los autos con conexión vieja, salvo Volkswagen, Renault y Fiat: no hay fuente. Los Ford viejos (Fiesta, EcoSport, Ka) por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
 

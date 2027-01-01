@@ -1721,7 +1721,7 @@ motor	P3026	Caudalímetro (MAF)	admision|caudal	DCM34_P DCM34
 motor	P3027	Circuito de admisión de aire		DCM35_HY EDC17C10 EDC17CP42 HDI_SID807 HDI_SID807_BR2 DCM35 DCM35_BR2 EDC17C10_BR2
 motor	P3027	Caudal de aire que entra: no coincide		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3027	Caudalímetro (MAF)	admision|caudal	DCM34_P DCM34
-motor	P3028	Programa del motor modificado: lo reprogramó alguien que no es la marca		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
+motor	P3028	Programa del motor modificado por un cliente		CMM_MG1CS032 CMM_DCM71 CMM_MD1CS003 CMM_MG1CS042 CMM_MG1CS042_PHEV CMM_V56 CMM_VD56
 motor	P3028	Computadora del motor	ecu|todo	EDC17C60 MED17_4_4 MED17_4_4_EP8 MEVD17_4_4
 motor	P3031	Arranque en frío a alcohol: relé		ME745 ME749
 motor	P3031	Arranque en frío a alcohol		*

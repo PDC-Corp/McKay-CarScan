@@ -32,7 +32,7 @@ foreach ($f in Get-ChildItem $raiz -Recurse -Include '*.ps1', '*.cs', '*.xaml' |
 }
 
 Write-Host '== 2. Motor en C# 5'
-$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAlArrancar.cs') + (Join-Path $PSScriptRoot 'PruebaMarcas.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs') + (Join-Path $PSScriptRoot 'PruebaOrden.cs')
+$fuentes = @(Get-ChildItem (Join-Path $app 'core') -Filter '*.cs' | ForEach-Object FullName) + (Join-Path $PSScriptRoot 'Falsos.cs') + (Join-Path $PSScriptRoot 'Modulos.cs') + (Join-Path $PSScriptRoot 'PruebaPiezas.cs') + (Join-Path $PSScriptRoot 'PruebaArranque.cs') + (Join-Path $PSScriptRoot 'PruebaAlArrancar.cs') + (Join-Path $PSScriptRoot 'PruebaMarcas.cs') + (Join-Path $PSScriptRoot 'PruebaAvisos.cs') + (Join-Path $PSScriptRoot 'PruebaEscucha.cs') + (Join-Path $PSScriptRoot 'PruebaLetra.cs') + (Join-Path $PSScriptRoot 'PruebaPuente.cs') + (Join-Path $PSScriptRoot 'PruebaCopia.cs') + (Join-Path $PSScriptRoot 'PruebaReporte.cs') + (Join-Path $PSScriptRoot 'PruebaVisita.cs') + (Join-Path $PSScriptRoot 'PruebaInforme.cs') + (Join-Path $PSScriptRoot 'PruebaIdiomas.cs') + (Join-Path $PSScriptRoot 'PruebaOrden.cs') + (Join-Path $PSScriptRoot 'PruebaNuevos.cs')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.IO.Compression
 $refs = @('System.dll', [System.Windows.Window].Assembly.Location, [System.Windows.Media.Brush].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location, [System.IO.Compression.ZipArchive].Assembly.Location)
 try { Add-Type -Path $fuentes -ReferencedAssemblies $refs -IgnoreWarnings; Test-Que $true 'Compila el motor' }
@@ -287,7 +287,7 @@ Test-Que ($t3.Error -like '*el auto no contesta*') 'Un auto real que no contest�
 Remove-Item $a1, $a2, $a3 -ErrorAction SilentlyContinue
 
 Write-Host '== 2d. Kilómetros y las demás computadoras'
-Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 285 -and [McKayCarScan.ModulosDb]::DatosKm -ge 75 -and [McKayCarScan.Vin]::Fabricantes -ge 670 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
+Test-Que ([McKayCarScan.ModulosDb]::Direcciones -ge 314 -and [McKayCarScan.ModulosDb]::DatosKm -ge 75 -and [McKayCarScan.Vin]::Fabricantes -ge 670 -and [McKayCarScan.Fichas]::CantidadFuentes -ge 10) "Carga $([McKayCarScan.ModulosDb]::Direcciones) direcciones, $([McKayCarScan.ModulosDb]::DatosKm) datos de km y $([McKayCarScan.Fichas]::CantidadFuentes) fuentes"
 $k = [McKayCarScan.PruebaModulos]::KmReales((Join-Path $PSScriptRoot 'datos\obdb-km.tsv'))
 Test-Que ($k -match '^bien (\d+) mal 0 ' -and [int]$Matches[1] -gt 9300) "Km que contestaron autos reales: $k"
 $marcas = [McKayCarScan.PruebaMarcas]::Todo(); Test-Que ($marcas -eq '') "Las 38 marcas: se les pregunta a todas las computadoras que se conocen, con las otras direcciones si no contestan, y nunca se manda otra cosa que leer. $marcas"; Write-Host "       $([McKayCarScan.PruebaMarcas]::Tardo | Where-Object { $_ -notlike '*pedidos*' })"
@@ -363,6 +363,7 @@ $ord = [McKayCarScan.PruebaOrden]::Todo((Join-Path $PSScriptRoot 'datos'), (Join
 $vis = [McKayCarScan.PruebaVisita]::Todo((Join-Path $env:TEMP 'carscan-visita'), $app); Test-Que ($vis -eq '') "Sin dato no hay verde, el chasis lo busca sola, y en una visita no se pierde nada $vis"
 $arr = [McKayCarScan.PruebaAlArrancar]::Todo((Join-Path $env:TEMP 'carscan-arranque')); Test-Que ($arr -eq '') "Cómo estaba al enchufarlo, el arranque que se graba solo y lo de Ford y Toyota, también cuando algo sale mal $arr"
 $cop = [McKayCarScan.PruebaCopia]::Todo((Join-Path $env:TEMP 'carscan-copia')); Test-Que ($cop -eq '') "Copiar un auto, cortarlo y seguirlo, usar la copia, compararla y compartirla sin datos de la persona $cop"
+$nue = [McKayCarScan.PruebaNuevos]::Todo(); Test-Que ($nue -eq '' -and [McKayCarScan.CodigosPsa]::Cantidad -ge 1400) "Los $([McKayCarScan.CodigosPsa]::Cantidad) códigos de Peugeot y Citroën según qué computadora los dio, el Onix nuevo, el filtro de partículas, las horas regulando, la luz del ABS de los Mazda y los autos que se reconocen por el chasis $nue"
 
 Write-Host '== 2e. De dónde sale cada código, y el QR'
 $sinF = @([McKayCarScan.CodigosDb]::Todos | Where-Object { [McKayCarScan.Fichas]::DeCodigo($_.Codigo, '').Fuentes.Count -eq 0 }).Count

@@ -53,7 +53,7 @@ namespace McKayCarScan
         // Está en la lista, pero con más de un significado
         public static bool Depende(string codigo, string familia) { var f = (familia ?? "").Split('/'); return f.Length > 1 && f[0] == "psa" && tabla.ContainsKey(f[1] + "|" + codigo) && Buscar(codigo, familia) == null; }
 
-        // Buscado a mano, sin un auto: todo lo que puede querer decir, y en qué computadora
+        // Buscado a mano, sin un auto: todo lo que puede querer decir, cada cosa una sola vez, y en qué computadoras
         public static List<InfoCodigo> Todos(string codigo)
         {
             var r = new List<InfoCodigo>();
@@ -63,14 +63,20 @@ namespace McKayCarScan
                 foreach (var d in l)
                 {
                     string una = ""; foreach (var c in d.En) { una = c; break; } if (una.Length == 0 && l.Count > 1) continue;      // lo que tienen en común ya está dicho en las demás
-                    var i = Info(codigo, "psa/" + t + (una.Length > 0 ? "/" + una : ""), d, una.Length > 0);
-                    i.QueEs = "Es un código propio de Peugeot, Citroën y DS" + (l.Count > 1 ? ". Según qué computadora lo dé, puede querer decir otra cosa: por eso aparece más de una vez." : ", dado por la computadora " + De(t) + "."); r.Add(i);
+                    if (!r.Exists(delegate(InfoCodigo x) { return x.Titulo == d.Titulo; })) r.Add(Info(codigo, "psa/" + t + (una.Length > 0 ? "/" + una : ""), d, una.Length > 0));
                 }
             }
+            foreach (var i in r) i.QueEs = "Es un código propio de Peugeot, Citroën y DS" + (r.Count > 1 ? ". Según qué computadora lo dé, puede querer decir otra cosa: por eso aparece más de una vez." : ", dado por la computadora " + Cuales(i) + ".");
             return r;
         }
+        // Las computadoras que usan ese número para decir eso: «de los frenos y de la dirección»
+        static string Cuales(InfoCodigo i)
+        {
+            var q = new List<string>(); foreach (var t in Tipos) { List<Dice> l; if (tabla.TryGetValue(t + "|" + i.Codigo, out l) && l.Exists(delegate(Dice x) { return x.Titulo == i.Titulo; })) q.Add(De(t)); }
+            return q.Count < 2 ? string.Join("", q.ToArray()) : string.Join(", ", q.GetRange(0, q.Count - 1).ToArray()) + " y " + q[q.Count - 1];
+        }
         static string De(string tipo) { return tipo == "motor" ? "del motor" : tipo == "caja" ? "de la caja" : tipo == "frenos" ? "de los frenos" : "de la dirección"; }
-        public static string DeQuien(string familia) { var f = familia.Split('/'); return "Peugeot, Citroën, DS" + (f.Length > 1 ? " (computadora " + De(f[1]) + ")" : ""); }
+        public static string DeQuien(InfoCodigo i) { string c = Cuales(i); return "Peugeot, Citroën, DS" + (c.Length > 0 ? " (computadora " + c + ")" : ""); }
 
         // Las fallas de una revisión: cada una, con la lista de la computadora que la dio
         public static void Poner(Revision rv)

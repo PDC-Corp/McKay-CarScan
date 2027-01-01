@@ -30,7 +30,7 @@ SOFTWARE.
 
 KILÓMETROS DE CADA COMPUTADORA (app\datos\kilometros.tsv), EN QUÉ MODELOS LOS DIERON
 (app\datos\km-modelos.tsv), EN QUÉ DIRECCIÓN CONTESTAN (app\datos\computadoras.tsv)
-Y LOS DATOS SUELTOS DE FORD Y TOYOTA (app\datos\de-marca.tsv)
+Y LOS DATOS SUELTOS DE FORD, TOYOTA Y CHEVROLET (app\datos\de-marca.tsv)
 OBDb: https://github.com/OBDb   (colaboradores de OBDb)
 Licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/deed.es
@@ -44,6 +44,13 @@ https://github.com/briancorbin/pleiades (MIT). Cómo dan sus fallas los Toyota d
 2013 lo vio el autor de OBDScanner: https://github.com/parhipov/OBDScanner
 (MIT, Copyright (c) 2026 Pavel Arkhipov). Dónde está el código del motor en un
 Volkswagen: https://github.com/bri3d/VW_Flash. De los tres se tomó solo el dato.
+También se tomó solo el dato de estos cuatro. La caja y la vida del aceite del Onix nuevo:
+https://github.com/samuvieceli/obd2-scanner (GPL-3.0). Dónde están las computadoras del
+Jeep Wrangler de 2007 a 2018 y de la Mazda CX-5: https://github.com/IfritisZ/openOBD
+(MIT, Copyright (c) 2026 IfritisZ and openOBD contributors). Las del Mercedes Clase A de
+2012 a 2018: https://github.com/Mearman/obd (MIT, Copyright (c) Joseph Mearman).
+Cómo contesta el ABS de un Opel hecho sobre la base de los Peugeot nuevos:
+https://github.com/EsaHub/EscoEvObdScanner (MIT, Copyright (c) 2026 Esa Pelttari).
 En Renault, qué pedido da los km y los contadores sale además de la base de ecudocs:
 https://github.com/laravelcompany/ecudocs.com (GPL-3.0). Se tomó solo ese dato. Los km de
 un Mercedes B 180 CDI, para confirmarlo: https://github.com/vicoMaz/w246-b180cdi-obd
@@ -56,7 +63,8 @@ solo ese dato.
 Los errores de la carrocería de los Fiat Palio y parecidos
 (app\datos\codigos-fiat50.tsv) salen de PSA-RE, con los textos escritos de nuevo.
 También los números de pieza de las computadoras de Peugeot y Citroën, de qué autos son y
-dónde guardan los arranques (app\datos\psa-piezas.tsv).
+dónde guardan los arranques (app\datos\psa-piezas.tsv), y qué números usa el auto para otra
+cosa (app\core\NoTocar.cs; los de las demás marcas salen de opendbc).
 
 DE QUÉ MARCA ES UN CHASIS (app\datos\fabricantes.tsv)
 Caruspex, que los toma de Wikibooks (colaboradores de Wikibooks, CC BY-SA 4.0):
@@ -90,6 +98,10 @@ Las demás marcas:
   fiat-ducato-x250-wican: https://github.com/danderik88/fiat-ducato-x250-wican
   (MIT, Copyright (c) 2026 danderik88)
 El texto de la licencia MIT está más arriba, en «Nissan Versa 2012».
+
+CÓDIGOS PROPIOS DE PEUGEOT, CITROËN Y DS (app\datos\codigos-psa.tsv)
+PSA-RE (Apache 2.0, más arriba). De ahí salen los números y en qué computadora vale cada uno.
+Lo que quiere decir cada uno está escrito de nuevo, con palabras propias.
 
 CÓDIGOS PROPIOS DE CADA MARCA (app\datos\codigos-marca.tsv)
 Caruspex: https://github.com/SenseiIssei/Caruspex

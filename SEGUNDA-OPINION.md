@@ -12,7 +12,7 @@ McKay CarScan es una app para Windows que lee un auto por el enchufe OBD2. La us
 |---|---|
 | Lo que se aprendió de cada auto, separado en comprobado y a probar | `aprendido/autos/` |
 | Cómo es la app hoy: qué hace cada archivo, reglas y pruebas | `docs/McKay-CarScan-Documento-de-traspaso.md` |
-| Cómo se le habla a cada marca, y en qué orden | `docs/Idiomas-por-marca.md` |
+| Cómo se le habla a cada marca, en qué orden, y a qué números no se les habla | `docs/Idiomas-por-marca.md` |
 | Por qué se decidió cada cosa, versión por versión | `docs/Historia.md` |
 | Qué cambió en cada versión, para el que la usa | `NOVEDADES.txt` |
 | Qué se le pregunta a cada computadora al copiar un auto | `app/datos/copiar.tsv` |
@@ -21,7 +21,7 @@ McKay CarScan es una app para Windows que lee un auto por el enchufe OBD2. La us
 
 El código está en `app/core/` (C# 5) y `app/McKayCarScan.ps1` (PowerShell 5.1 con WPF). Las pruebas, en `ci/`.
 
-**Al 1/1/2027:** versión 0.40.0, sin publicar todavía. Desde esta versión les pregunta a todas las computadoras que se conocen de cada marca, con una sola regla ([docs/Idiomas-por-marca.md](docs/Idiomas-por-marca.md)). Eso, los idiomas nuevos, «Un minuto del motor», el arranque que se graba solo y los datos de Ford y Toyota están probados con computadoras simuladas, pero nunca con un auto de verdad.
+**Al 1/1/2027:** versión 0.41.0, en una rama aparte y sin publicar todavía. Les pregunta a todas las computadoras que se conocen de cada marca, con una sola regla, y nunca a un número que el auto use para otra cosa ([docs/Idiomas-por-marca.md](docs/Idiomas-por-marca.md)). Eso, los códigos propios de Peugeot y Citroën, los idiomas nuevos, «Un minuto del motor», el arranque que se graba solo y los datos de Chevrolet, Ford y Toyota están probados con computadoras simuladas, pero nunca con un auto de verdad.
 
 ## Reglas que no se cambian
 
@@ -53,7 +53,8 @@ El código está en `app/core/` (C# 5) y `app/McKayCarScan.ps1` (PowerShell 5.1 
 6. **208, datos propios** (`21xx`) del motor, los frenos y la dirección: ¿qué quieren decir?
 7. **Ford Fiesta, EcoSport y Ka de antes de 2013:** ¿hay alguna fuente que diga cómo se arma la pregunta por fallas y km en su idioma (contactos 3 y 11)?
 8. **Volkswagen viejos por el contacto 7** (`VwViejos.cs`): ¿aguanta la computadora los tiempos de un chip STN1170 por USB, que manda de a un byte? ¿Qué tablero usa cada modelo vendido en Argentina, y en cuáles el grupo 2 trae los km?
-9. **¿Qué otra señal, además de los km, ayuda a sospechar de un tablero cambiado o retocado** en autos donde los km están en un solo lugar?
+9. **Los números que no se tocan** (`app/core/NoTocar.cs`): ¿falta alguno, en alguna marca?
+10. **¿Qué otra señal, además de los km, ayuda a sospechar de un tablero cambiado o retocado** en autos donde los km están en un solo lugar?
 
 ## Cómo conviene contestar
 
