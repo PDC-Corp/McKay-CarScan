@@ -159,6 +159,10 @@ namespace McKayCarScan
         public List<PiezaPsa> PiezasPsa { get { var l = new List<PiezaPsa>(); if (MotorPropio != null) l.Add(MotorPropio.Pieza); foreach (var m in Modulos) l.Add(m.Pieza); l.RemoveAll(delegate(PiezaPsa p) { return p == null; }); return l; } }
         // Quedó algo que solo se lee con el motor apagado y el contacto puesto. En una lectura guardada ya no se puede
         public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
+        public AlLlegar Llegada;                                  // cómo estaba el motor al enchufarlo, apagado. null: estaba en marcha o faltó un dato
+        public Arrancada Arrancada;                               // lo que se grabó solo cuando lo arrancaron. null: no lo arrancaron
+        public double AceiteQueda = double.NaN;                   // Ford: cuánto le queda al aceite, en %, según el auto
+        public double KmSinCorte = double.NaN;                    // Toyota, a probar: km desde que le desconectaron la batería. 65.535 es el tope: esos o más
         public MinutoMotor Minuto;                                // un minuto del motor quieto y regulando. null: no se grabó
         public bool IdiomaProbado;                                // ya se probó con otro idioma: no se ofrece de nuevo
         public string IdiomaNota = "";                            // qué pasó al probarlo
@@ -818,7 +822,7 @@ namespace McKayCarScan
 
         void LeerModulos(Revision rv, Action<string, int> avisar)
         {
-            PreguntarModulos(rv, avisar);
+            PreguntarModulos(rv, avisar); if (!rv.RegistroIncompleto && !rv.ModulosFallo) try { LeerDeMarca(rv); } catch (AdaptadorMudo) { throw; } catch (Exception) { }      // son agregados: si no se puede, la revisión vale igual
             // En varias marcas el tablero manda los km solo, sin que nadie se los pida: alcanza con escuchar unos segundos
             if (rv.RegistroIncompleto || rv.ModulosFallo || (HayKmDelTablero(rv) && rv.Familia != "psa")) return;      // en Peugeot y Citroën, por ahí también avisan si guardan fallas
             avisar("Escuchando lo que el auto manda solo...", 98);
@@ -1415,7 +1419,7 @@ namespace McKayCarScan
             catch { q.Poner("autochequeos", "fallo", "La respuesta no se pudo entender."); }
 
             avisar("Leyendo temperatura, mezcla y otros datos...", 90);
-            LeerAhora(rv, q);
+            LeerAhora(rv, q); try { LeerAlLlegar(rv); } catch (AdaptadorMudo) { throw; } catch (Exception) { }
             foreach (var n in new[] { new KeyValuePair<int, string>(0x31, "Km desde el borrado"), new KeyValuePair<int, string>(0xA6, "Odómetro"), new KeyValuePair<int, string>(0x21, "Km con la luz de falla"), new KeyValuePair<int, string>(0x30, "Arranques desde el borrado") })
                 if (!Soporta(n.Key) && (n.Key != 0xA6 || double.IsNaN(rv.Odometro))) rv.NoSoportado.Add(n.Value);
 

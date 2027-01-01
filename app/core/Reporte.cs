@@ -208,16 +208,18 @@ namespace McKayCarScan
             if (rv.ArranquesComo == "leido") Poner(g, "Arranques en toda su vida", N(rv.Arranques), double.IsNaN(rv.JuicioArranques.KmPor) ? "" : rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", Es) + " km por arranque.", "dato"); else no.Add("cuántas veces arrancó");
             if (rv.MotorProgramado != DateTime.MinValue) Poner(g, "Programa del motor cargado el", rv.MotorProgramado.ToString("dd/MM/yyyy", Es), "Es la última vez que lo programaron, según la computadora del motor.", "dato");
             if (rv.Corriente != DateTime.MinValue) Poner(g, "Con corriente, sin cortes, desde", rv.Corriente.ToString("dd/MM/yyyy", Es), "Antes de ese día se quedó sin batería o la desconectaron. A probar: sale de un reloj que el auto manda por la red.", "info");
+            if (DeMarca.SirveCorte(rv.KmSinCorte, km)) { Poner(g, "Km desde que le desconectaron la batería, a probar", N(rv.KmSinCorte) + (rv.KmSinCorte >= DeMarca.Tope ? " o más" : ""), rv.KmSinCorte >= DeMarca.Tope ? "Es el tope que cuenta." : rv.KmSinCorte < 500 ? "Fue hace poco: puede ser una batería nueva, o que la sacaron para borrar fallas. Preguntalo." : "", "info"); g.Filas[g.Filas.Count - 1].Ficha = "demarca:corte"; }
             Cerrar(g, no, no.Count == 2 ? "Este motor no informa " : "No informa "); return g;
         }
 
         static GrupoInforme Service(Revision rv)
         {
             var g = new GrupoInforme { Id = "service", Titulo = "Service" }; double km = rv.Km == null ? double.NaN : rv.Km.Referencia, v = rv.CuentaService;
-            if (double.IsNaN(v)) { g.Pie = "La app todavía no sabe leer cuándo toca el service en este auto.";
+            if (!double.IsNaN(rv.AceiteQueda)) { Poner(g, "Vida que le queda al aceite, según el auto", N(rv.AceiteQueda) + " %", rv.AceiteQueda < 1 ? "Pide cambiarlo, o nadie lo reinició en el último service." : "Cuenta desde que alguien lo reinició: no prueba que lo hayan cambiado.", "dato"); g.Filas[0].Ficha = "demarca:aceite"; }
+            if (double.IsNaN(v)) { if (g.Filas.Count == 0) g.Pie = "La app todavía no sabe leer cuándo toca el service en este auto.";
                 var s = rv.Red == null ? null : rv.Red.Datos.Find(delegate(DatoRed x) { return x.Senal.Dato == "service_due" && !x.Cambio; }); if (s != null) Poner(g, "Aviso de service, a probar", s.Texto, "Lo manda el auto por la red. Todavía no se comprobó en un auto con el service vencido.", s.Valor > 0 ? "atencion" : "info"); return g;
             }
-            Poner(g, "Próximo service, a probar", v < 0 ? "Vencido hace " + N(-v) + " km" : "Faltan " + N(v) + " km", (km > 0 && km + v > 0 ? "Sería a los " + N(km + v) + " km. " : "") + "Es una cuenta del tablero que baja igual que suben los km: falta confirmar que sea la del service.", "info"); g.Filas[0].Ficha = "service:fiat";
+            Poner(g, "Próximo service, a probar", v < 0 ? "Vencido hace " + N(-v) + " km" : "Faltan " + N(v) + " km", (km > 0 && km + v > 0 ? "Sería a los " + N(km + v) + " km. " : "") + "Es una cuenta del tablero que baja igual que suben los km: falta confirmar que sea la del service.", "info"); g.Filas[g.Filas.Count - 1].Ficha = "service:fiat";
             return g;
         }
 
@@ -239,6 +241,7 @@ namespace McKayCarScan
             // La mariposa, el avance, el aire y la presión del múltiple no dicen nada si no se sabe cuánto es lo de ese motor: quedan en «Ver lo técnico»
             foreach (int pid in new[] { 0x2F, 0x46 })
             { double v = Valor(rv, pid); if (double.IsNaN(v) || Pids.Imposible(pid, v) || (pid == 0x2F && v <= 0)) continue; r.Add(DeVivo(pid, v, Vivo.Nombre(pid), c)); }
+            if (rv.Llegada != null && rv.Llegada.Sirve) r.Add(new Renglon { Nombre = "Al enchufarlo, antes de arrancar", Tipo = "llegada", Valor = rv.Llegada.Agua.ToString("N0", Es) + " °C", Nivel = "dato", Nota = "El agua del motor. " + (double.IsNaN(rv.Llegada.Aire) ? "" : "El aire que entra, " + rv.Llegada.Aire.ToString("N0", Es) + " °C. ") + (double.IsNaN(rv.Llegada.Afuera) ? "" : "Afuera, " + rv.Llegada.Afuera.ToString("N0", Es) + " °C. ") + (rv.Llegada.NoEstabaFrio ? "No estaba frío." : ""), Ficha = "llegada:frio" });
             return r;
         }
         static Renglon DeVivo(int pid, double v, string nombre, ContextoVivo c, bool varias = false)

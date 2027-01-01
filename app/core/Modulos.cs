@@ -72,7 +72,7 @@ namespace McKayCarScan
 
         public static void Cargar(string carpeta)
         {
-            direcciones.Clear(); kms.Clear(); PiezasPsa.Cargar(carpeta); IdiomasDb.Cargar(carpeta);
+            direcciones.Clear(); kms.Clear(); PiezasPsa.Cargar(carpeta); IdiomasDb.Cargar(carpeta); DeMarca.Cargar(carpeta);
             string f = Path.Combine(carpeta, "computadoras.tsv");
             if (File.Exists(f))
                 foreach (var l in File.ReadAllLines(f, Encoding.UTF8))

@@ -546,6 +546,10 @@ namespace McKayCarScan
                 if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
                 foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
                 if (rv.Minuto != null) r("Un minuto del motor, quieto y regulando (" + rv.Minuto.Dura.ToString("0", ci) + " s): " + rv.Minuto.Resumen);
+                if (rv.Llegada != null) r("Al enchufarlo, con el motor apagado: " + (rv.Llegada.Sirve ? rv.Llegada.Numeros : "faltó un dato") + (rv.Llegada.NoEstabaFrio ? " · no estaba frío" : "") + (rv.Llegada.AfueraMal ? " · la temperatura de afuera marca -40" : ""));
+                if (rv.Arrancada != null) r("Al arrancar, los primeros " + rv.Arrancada.Motor.Dura.ToString("0", ci) + " s: " + rv.Arrancada.Resumen);
+                if (!double.IsNaN(rv.AceiteQueda)) r("Vida que le queda al aceite, según el auto: " + rv.AceiteQueda.ToString("0", ci) + " %");
+                if (!double.IsNaN(rv.KmSinCorte)) r("Km desde que le desconectaron la batería (a probar): " + rv.KmSinCorte.ToString("N0", ci) + (rv.KmSinCorte >= DeMarca.Tope ? " o más: es el tope" : ""));
                 if (rv.JuicioArranques.Titulo.Length > 0) r("Arranques: " + rv.JuicioArranques.Titulo);
             }
             if (rv != null && rv.Corriente != DateTime.MinValue) r("Con corriente, sin cortes, desde (a probar): " + rv.Corriente.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));

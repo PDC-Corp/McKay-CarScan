@@ -40,3 +40,6 @@ openobd	OpenOBD, la lectura de una camioneta GM	https://github.com/Ohio15/OpenOB
 gmlan11	Lista de computadoras de General Motors (mattatcha)	https://github.com/mattatcha/gmlan/blob/master/GMLAN_11bit.h		2026-12-08		En qué número contesta cada computadora de General Motors.
 pcmhacking	Foro pcmhacking.net	https://pcmhacking.net/forums/viewtopic.php?t=7951		2026-12-30		En qué número contesta cada computadora de General Motors, contado por gente que las leyó.
 ddt4all	DDT4All	https://github.com/cedricp/ddt4all	ebcdaf1	2026-12-20	GPL-3.0	Cómo hablan los Renault viejos y en qué número contesta cada computadora.
+carb	CARB (California), norma OBD II, 13 CCR 1968.2	https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2021/obd2021/fro-obdii.pdf	orden final de 2021	2027-01-01		Qué es un arranque en frío: el agua del motor, hasta 15 °C por encima de la temperatura de afuera.
+fordescape	Dueños de Ford Escape (foro)	https://www.fordescape.org/threads/oil-life-monitor-on-torque-pro-app.108138/		2027-01-01		Con qué número dicen leer la vida del aceite en su propia camioneta.
+toyotadatos	Toyota, manual de taller del Camry, lista de datos del motor		2009	2027-01-01		El motor cuenta los km desde que se desconectó el cable de la batería, hasta 65.535.

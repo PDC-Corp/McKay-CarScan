@@ -277,6 +277,8 @@ namespace McKayCarScan
                 else h.Add(new Hallazgo { Nivel = "dato", Titulo = string.Format(ci, "Batería: {0:N1} V", v), Detalle = nose + (v < Limites.BateriaMin ? "VARTA pide cargarla con menos de 12,4 V, pero medida en reposo. Con el contacto puesto siempre baja un poco: arrancá el motor y mirá si sube." : "Es más que los 12,4 V que pide VARTA. Si aguanta el arranque se ve en la prueba de batería.") });
             }
             if (rv.Bateria != null) h.Add(new Hallazgo { Nivel = rv.Bateria.Nivel, Titulo = rv.Bateria.Titulo, Detalle = rv.Bateria.Detalle, Certeza = rv.Bateria.Certeza, Porque = rv.Bateria.Porque, Ficha = "arranque:bateria" });
+            if (rv.Llegada != null) rv.Llegada.Sumar(h);
+            DeMarca.Sumar(rv, h);
             double temp = Valor(rv, 0x05);
             if (temp >= Limites.AguaCuidado)
                 h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format(ci, "Motor muy caliente ({0:N0} °C)", temp), Detalle = "Pará el motor y dejalo enfriar, y no abras la tapa del agua en caliente. Hasta cuánto aguanta depende de cada motor: fijate si se prendió la luz de temperatura del tablero. Que revisen el agua, el electroventilador y el termostato antes de seguir." });

@@ -1,0 +1,23 @@
+﻿# McKay CarScan - datos sueltos que solo dan algunos modelos (ver app\core\DeMarca.cs).
+# Origen: OBDb (https://github.com/OBDb). Licencia de ESTE archivo: CC BY-SA 4.0. Cambios: se eligieron los modelos que se venden en la Argentina y desde el primer año en que contestó un auto real.
+# Afuera a propósito: Yaris y Yaris Cross (los de acá son otro auto que los que contestaron) y el Fiesta 2015 (el único dio 0). En los Volkswagen y los Audi, 22 106C es otra cosa.
+# marca	modelo	desde	que	pide	contesta	pedido	largo	vistos
+Ford	Bronco Sport	2022	aceite	7E0	7E8	22054B	1	2022 2024 2025
+Ford	EcoSport	2018	aceite	7E0	7E8	22054B	1	2018 2019
+Ford	F-150	2014	aceite	7E0	7E8	22054B	1	2014 a 2026
+Ford	Fiesta	2017	aceite	7E0	7E8	22054B	1	2017 a 2022
+Ford	Focus	2013	aceite	7E0	7E8	22054B	1	2013 2016 2017 2018 2020 2021 2022 2024 2025
+Ford	Kuga	2014	aceite	7E0	7E8	22054B	1	2014 a 2017, 2019 a 2025
+Ford	Maverick	2022	aceite	7E0	7E8	22054B	1	2022 a 2026
+Ford	Mondeo	2015	aceite	7E0	7E8	22054B	1	2015 a 2019
+Ford	Mustang	2015	aceite	7E0	7E8	22054B	1	2015 2016 2019 2024 2025 2026
+Ford	Ranger	2020	aceite	7E0	7E8	22054B	1	2020 a 2025
+Ford	S-Max	2015	aceite	7E0	7E8	22054B	1	2015 2018
+Ford	Transit	2015	aceite	7E0	7E8	22054B	1	2015 2016 2018 2021 2023 2024 2025
+Toyota	C-HR	2019	corte	700	708	22106C	2	2019 2024
+Toyota	Corolla	2020	corte	700	708	22106C	2	2020 a 2026
+Toyota	Corolla Cross	2021	corte	700	708	22106C	2	2021 a 2026
+Toyota	Hilux	2020	corte	700	708	22106C	2	2020 2022 2024
+Toyota	Prius	2016	corte	700	708	22106C	2	2016 2020 2021 2024 2025
+Toyota	RAV4	2020	corte	700	708	22106C	2	2020 2021 2023 2024
+Toyota	SW4	2022	corte	700	708	22106C	2	2022 (como Fortuner)

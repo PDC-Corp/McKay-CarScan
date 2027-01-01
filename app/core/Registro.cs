@@ -623,6 +623,7 @@ namespace McKayCarScan
         readonly Registrador reg;
         public CanalRegistrado(ICanal canal, Registrador reg) { this.canal = canal; this.reg = reg; }
         public ICanal Dentro { get { return canal; } }
+        public bool Callado;      // no anotar: mientras se mira la tensión esperando un arranque serían miles de renglones iguales (ver AlArrancar.cs)
         public string Descripcion { get { return canal.Descripcion; } }
         public bool EsVirtual { get { return canal.EsVirtual; } }
         public bool EsRegistro { get { return canal.EsRegistro; } }
@@ -639,7 +640,7 @@ namespace McKayCarScan
         }
         public void Escribir(string texto)
         {
-            reg.Enviado(texto);
+            if (!Callado) reg.Enviado(texto);
             try { canal.Escribir(texto); }
             catch (Exception ex) { reg.Nota("ERROR al mandar: " + ex.Message); throw; }
         }
@@ -648,13 +649,13 @@ namespace McKayCarScan
             string r;
             try { r = canal.LeerHastaPrompt(milisegundos); }
             catch (Exception ex) { reg.Nota("ERROR al leer: " + ex.Message); throw; }
-            reg.Recibido(r, canal.Termino);
+            if (!Callado) reg.Recibido(r, canal.Termino);
             return r;
         }
         public string Vaciar()
         {
             string r = canal.Vaciar();
-            reg.Descartado(r);
+            if (!Callado) reg.Descartado(r);
             return r;
         }
         public void Dispose() { canal.Dispose(); }
@@ -688,6 +689,7 @@ namespace McKayCarScan
         public bool TieneEscucha { get; private set; }     // se escuchó la red
         public bool HayOtroIdioma { get; private set; }    // la persona pidió probar otro idioma (ver Idiomas.cs)
         public string Minuto = "";                         // lo que se grabó del motor quieto y regulando (ver Minuto.cs)
+        public string Llegada = "", Arranque = "";         // el agua y el aire al enchufarlo, y lo que se grabó al arrancar (ver AlArrancar.cs)
         public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
         // El mismo pedido vale distinto según a qué computadora se le esté hablando
@@ -824,6 +826,7 @@ namespace McKayCarScan
             {
                 string signo, texto; double seg;
                 Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
+                im = l.IndexOf("# LLEGADA: ", StringComparison.Ordinal); if (im >= 0 && Llegada.Length == 0) Llegada = l.Substring(im + 11); im = l.IndexOf("# ARRANQUE: ", StringComparison.Ordinal); if (im >= 0) Arranque = l.Substring(im + 12);      // de la llegada vale la primera: después ya lo pudieron usar
                 if (!Partir(l, out seg, out signo, out texto)) continue;
                 if (signo == ">")
                 {
