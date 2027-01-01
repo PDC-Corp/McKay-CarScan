@@ -553,6 +553,8 @@ namespace McKayCarScan
                 if (rv.Minuto != null) r("Un minuto del motor, quieto y regulando (" + rv.Minuto.Dura.ToString("0", ci) + " s): " + rv.Minuto.Resumen);
                 if (rv.Llegada != null) r("Al enchufarlo, con el motor apagado: " + (rv.Llegada.Sirve ? rv.Llegada.Numeros : "faltó un dato") + (rv.Llegada.NoEstabaFrio ? " · no estaba frío" : "") + (rv.Llegada.AfueraMal ? " · la temperatura de afuera marca -40" : ""));
                 if (rv.Arrancada != null) r("Al arrancar, los primeros " + rv.Arrancada.Motor.Dura.ToString("0", ci) + " s: " + rv.Arrancada.Resumen);
+                if (!double.IsNaN(rv.HorasMotor)) r("Horas de motor: " + rv.HorasMotor.ToString("N0", ci) + (double.IsNaN(rv.HorasRegulando) ? "" : " · de esas, regulando: " + rv.HorasRegulando.ToString("N0", ci)));
+                if (rv.Filtro != null) r("Filtro de partículas: " + (rv.Filtro.Cada.Length > 0 ? "se limpia solo cada " + rv.Filtro.Cada + " en promedio" + (rv.Filtro.Km > 0 && rv.Filtro.Minutos > 0 ? " (" + rv.Filtro.Minutos + " minutos)" : "") : "") + (rv.Filtro.Limpiando ? " · se estaba limpiando" : ""));
                 if (!double.IsNaN(rv.AceiteQueda)) r("Vida que le queda al aceite, según el auto: " + rv.AceiteQueda.ToString("0", ci) + " %");
                 if (!double.IsNaN(rv.KmSinCorte)) r("Km desde que le desconectaron la batería (a probar): " + rv.KmSinCorte.ToString("N0", ci) + (rv.KmSinCorte >= DeMarca.Tope ? " o más: es el tope" : ""));
                 if (rv.JuicioArranques.Titulo.Length > 0) r("Arranques: " + rv.JuicioArranques.Titulo);

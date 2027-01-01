@@ -172,7 +172,7 @@ namespace McKayCarScan
         public bool FaltaApagado { get { return !EsRegistro && (FaltaMotorPropio || ModulosPorque == Obd.ApagarloParaLeer || ModulosPorque == Obd.ApagarloParaBuscar || Modulos.Exists(delegate(ModuloLeido m) { return m.FaltoSaludo; })); } }
         public AlLlegar Llegada;                                  // cómo estaba el motor al enchufarlo, apagado. null: estaba en marcha o faltó un dato
         public Arrancada Arrancada;                               // lo que se grabó solo cuando lo arrancaron. null: no lo arrancaron
-        public double AceiteQueda = double.NaN;                   // Ford: cuánto le queda al aceite, en %, según el auto
+        public double AceiteQueda = double.NaN;                   // Ford y Chevrolet nuevos: cuánto le queda al aceite, en %, según el auto
         public double KmSinCorte = double.NaN;                    // Toyota, a probar: km desde que le desconectaron la batería. 65.535 es el tope: esos o más
         public MinutoMotor Minuto;                                // un minuto del motor quieto y regulando. null: no se grabó
         public bool IdiomaProbado;                                // ya se probó con otro idioma: no se ofrece de nuevo
@@ -188,7 +188,8 @@ namespace McKayCarScan
         public List<KmLeido> Kms = new List<KmLeido>();
         public CambiosDeKm CambiosKm;                             // null: este auto no lo cuenta, o no se sabe preguntarle
         public JuicioKm Km = new JuicioKm();
-        public double HorasMotor = double.NaN;
+        public double HorasMotor = double.NaN, HorasRegulando = double.NaN;      // de toda su vida, según el motor. Regulando: en marcha y parado
+        public FiltroParticulas Filtro;                           // cada cuánto se limpia solo. null: no lo dice
         public double KmAntes;                                    // la vez anterior que se vio este auto
         public DateTime KmAntesFecha;
 
@@ -913,7 +914,7 @@ namespace McKayCarScan
                 var o = LeerPidMotor(0xA6);
                 rv.Kms.Add(new KmLeido { Lugar = "motor", Ecu = EcuMotor, Km = rv.Odometro, Certeza = "seguro", Ficha = "norma:Kilómetros totales (01A6)", Dudoso = o != null && Math.Abs(o.Valor - rv.Odometro) > 5 });
             }
-            if (!deNuevo) { LeerKmDeVida(rv); if (Soporta(0x7F)) rv.HorasMotor = LeerHoras(); LeerSerieMotor(rv); }
+            if (!deNuevo) { LeerKmDeVida(rv); if (Soporta(0x7F)) LeerHoras(rv); rv.Filtro = LeerFiltro(); LeerSerieMotor(rv); }
 
             var reg = elm.Canal as CanalRepetido;
             if (reg != null && !reg.Completo) { rv.RegistroIncompleto = true; rv.ModulosFallo = true; rv.ModulosPorque = "Esta lectura está cortada: le falta el final de la revisión."; return; }
@@ -1180,10 +1181,10 @@ namespace McKayCarScan
             if (!mal && igual) leidos.Add(k.Lugar);
         }
 
-        double LeerHoras()
+        void LeerHoras(Revision rv)
         {
-            double a = Horas(LeerCrudo("017F", 0x41, 0x7F)), b = Horas(LeerCrudo("017F", 0x41, 0x7F));
-            return Math.Abs(a - b) < 1 ? b : double.NaN;      // si falta una de las dos, tampoco
+            byte[] x = LeerCrudo("017F", 0x41, 0x7F), y = LeerCrudo("017F", 0x41, 0x7F); double a = Horas(x), b = Horas(y); rv.HorasMotor = Math.Abs(a - b) < 1 ? b : double.NaN;      // si falta una de las dos, tampoco
+            a = Regulando(x); b = Regulando(y); rv.HorasRegulando = !double.IsNaN(rv.HorasMotor) && Math.Abs(a - b) < 1 ? b : double.NaN;
         }
         // El primer byte dice qué contadores tiene; los cuatro siguientes, los segundos en marcha de toda la vida
         public static double Horas(byte[] d)
@@ -1191,6 +1192,12 @@ namespace McKayCarScan
             if (d == null || d.Length < 5 || (d[0] & 1) == 0) return double.NaN;
             double s = ((double)d[1] * 16777216) + d[2] * 65536 + d[3] * 256 + d[4];
             return s >= 4294967295.0 || s < 3600 || s > 3600.0 * 60000 ? double.NaN : s / 3600;
+        }
+        // De esas, las que estuvo regulando: los cuatro bytes que siguen, si el primero dice que los trae. No pueden ser más que las de marcha
+        public static double Regulando(byte[] d)
+        {
+            if (d == null || d.Length < 9 || (d[0] & 2) == 0) return double.NaN; double h = Horas(d), s = ((double)d[5] * 16777216) + d[6] * 65536 + d[7] * 256 + d[8];
+            return double.IsNaN(h) || s < 3600 || s / 3600 > h ? double.NaN : s / 3600;
         }
 
         // "" = se puede. Nunca se le pregunta a los frenos o a la dirección con el auto andando

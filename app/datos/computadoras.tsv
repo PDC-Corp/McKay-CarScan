@@ -175,6 +175,7 @@ fiat	neumaticos	740	4C0	probable	47	0	obdb caruspex	0.40
 fiat	radar	753	4D3	probable	0	9	opendbc	0.40
 gm	caja	7E2	7EA	probable	92	0	obdb
 gm	caja	14DA18F1	142AF118	probable	31	0	obdb caruspex	0.40
+gm	caja	18DA18F1	18DAF118	dudoso	2	0	obdb obd2-scanner	0.41
 gm	frenos	14DA28F1	142AF128	probable	28	0	obdb caruspex	0.40
 gm	carroceria	18DA40F1	18DAF140	probable	20	0	obdb caruspex	0.40
 gm	palanca	7E3	7EB	probable	3	0	obdb caruspex	0.40

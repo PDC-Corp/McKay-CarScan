@@ -48,7 +48,8 @@ namespace McKayCarScan
             if (rv.Fecha.Date == antes.Fecha.Date) foreach (var k in antes.Kms) if (!k.Descartado && !k.Dudoso && !rv.Kms.Exists(delegate(KmLeido x) { return x.Lugar == k.Lugar && x.De == k.De && !x.Descartado; })) { rv.Kms.Add(k); rv.KmSinLeer.Remove(k.Lugar); algo = true; }
             if (rv.CambiosKm == null && antes.CambiosKm != null) { rv.CambiosKm = antes.CambiosKm; algo = true; }
             if (rv.Red == null && antes.Red != null) { rv.Red = antes.Red; if (rv.Fecha.Date != antes.Fecha.Date && rv.Red.De == DateTime.MinValue) rv.Red.De = antes.Fecha; rv.CorrienteSeg = antes.CorrienteSeg; rv.CorrienteEn = antes.CorrienteEn == DateTime.MinValue ? antes.Fecha : antes.CorrienteEn; algo = true; }
-            if (double.IsNaN(rv.HorasMotor) && !double.IsNaN(antes.HorasMotor)) { rv.HorasMotor = antes.HorasMotor; algo = true; }
+            if (double.IsNaN(rv.HorasMotor) && !double.IsNaN(antes.HorasMotor)) { rv.HorasMotor = antes.HorasMotor; rv.HorasRegulando = antes.HorasRegulando; algo = true; }
+            if (rv.Filtro == null && antes.Filtro != null) { rv.Filtro = new FiltroParticulas { Km = antes.Filtro.Km, Minutos = antes.Filtro.Minutos }; algo = true; }      // que se estuviera limpiando era de ese momento
             if (rv.Foto == null && antes.Foto != null && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Codigo == antes.Foto.CodigoQueLaProvoco; })) { rv.Foto = antes.Foto; algo = true; }
             // Lo del motor prendido: si esta es en contacto y la otra lo midió, vale lo que midió la otra
             if (!rv.EnMarcha && antes.EnMarcha && rv.Fecha.Date == antes.Fecha.Date) { rv.TensionApagado = rv.TensionBateria; rv.VolverA(antes); rv.SumoMotor = antes.SumoMotor == DateTime.MinValue ? antes.Fecha : antes.SumoMotor; algo = true; }

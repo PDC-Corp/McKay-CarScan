@@ -2235,7 +2235,7 @@ function Update-Ficha($rv) {
         Dato 'Calibración del motor' $(if ($rv.Calibraciones.Count) { $rv.Calibraciones -join ', ' } else { '—' })
         Dato 'Computadoras' ((@($rv.Computadoras) + @($rv.Modulos | Where-Object { $_.Contesto } | ForEach-Object { "$($_.Ecu) · $($_.Nombre)" })) -join "`n")
         Dato 'Arranques del motor, en toda su vida' $(if ($rv.ArranquesComo -eq 'leido') { $rv.Arranques.ToString('N0', $es) } else { '—' })
-        Dato 'Horas de motor' $(if ([double]::IsNaN($rv.HorasMotor)) { '—' } else { $rv.HorasMotor.ToString('N0', $es) })
+        Dato 'Horas de motor' $(if ([double]::IsNaN($rv.HorasMotor)) { '—' } else { $rv.HorasMotor.ToString('N0', $es) + $(if ([double]::IsNaN($rv.HorasRegulando)) { '' } else { " ($($rv.HorasRegulando.ToString('N0', $es)) regulando)" }) })
         Dato 'Minutos con la luz de falla' (Num $rv.MinutosConLuz ' min')
         Dato 'Adaptador' $rv.Adaptador
     )

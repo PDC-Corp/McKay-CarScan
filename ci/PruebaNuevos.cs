@@ -15,7 +15,7 @@ namespace McKayCarScan
 
         public static string Todo()
         {
-            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
+            mal.Clear(); foreach (var p in new Action[] { CodigosPeugeot, PeugeotEntero, PeugeotNuevo, OnixNuevo, Filtro, Horas }) try { p(); } catch (Exception ex) { mal.Add(p.Method.Name + ": " + ex.GetType().Name + " " + ex.Message); }
             return string.Join("; ", mal.ToArray());
         }
 
@@ -78,6 +78,40 @@ namespace McKayCarScan
             var t = new List<string>(); foreach (var j in rv.Juntos()) t.Add(j.Codigo + " " + j.Titulo + " " + j.Info.Confirmado); string s = string.Join(" / ", t.ToArray()); Que(s.Contains("C1391 Torque del motor: no responde al pedido del ESP computadora") && s.Contains("C1202 Dirección asistida recalentada computadora"), "y dice qué es: " + s);
             Que(PruebaPuente.LoRaro(e.Mandado).Length == 0, "solo lee: " + PruebaPuente.LoRaro(e.Mandado));
         }
+        // ---- El Onix nuevo: habla con números largos. La caja y la vida del aceite, como en uno de 2022 ----
+        static AutoVirtual Chevrolet(string vin, int protocolo, string motor) { var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Protocolo = protocolo; a.Modulos.Clear(); a.Quieto = true; var m = a.Ecus[0]; m.Id = motor; m.Vin = vin; m.Guardados.Clear(); m.Pendientes.Clear(); m.Pids[0x01] = new byte[] { 0, 7, 0x65, 0 }; return a; }
+        static void OnixNuevo()
+        {
+            var a = Chevrolet("9BGEA48A0NG123456", 7, "18DAF111"); a.Modulo("18DA11F1", "18DAF111", "9BGEA48A0NG123456").Datos["224DC0"] = new byte[] { 0xD9 }; a.Modulo("18DA18F1", "18DAF118", "9BGEA48A0NG123456").Errores.Add("P0741-00-09");
+            PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); var c = rv.Modulos.Find(delegate(ModuloLeido m) { return m.Tipo == "caja"; });
+            Que(rv.Auto.Modelo == "Onix" && rv.AceiteQueda == 85, "Onix 2022, vida del aceite: " + rv.Auto.Titulo + " " + rv.AceiteQueda); Que(c != null && c.Contesto && c.Ecu == "18DAF118" && c.Errores.Count == 1, "la caja: " + (c == null ? "no está" : c.Estado + " " + c.Ecu + " " + c.Errores.Count)); Que(PruebaPuente.LoRaro(e.Mandado).Length == 0, "solo lee: " + PruebaPuente.LoRaro(e.Mandado));
+            Que(Reporte.Historia(rv).Exists(delegate(GrupoInforme g) { return g.Id == "service" && g.Filas.Exists(delegate(Renglon f) { return f.Valor == "85 %" && f.Nivel == "dato"; }); }), "se ve en Service");
+            // El Onix de antes (Joy) habla con números cortos: no se le pregunta. Y si contesta otra cosa, no se cree
+            a = Chevrolet("9BGKS48A0LG123456", 6, "7E8"); o = PruebaEscucha.Conectar(a, out e); rv = o.Revisar(null, "", ""); Que(double.IsNaN(rv.AceiteQueda) && !e.Mandado.Contains("224DC0"), "a un Joy no se le pregunta"); var q = DeMarca.Todos.Find(delegate(DatoDeMarca x) { return x.Marca == "Chevrolet"; });
+            Que(q != null && DeMarca.Valor(q, new byte[] { 0xD9 }) == 85 && DeMarca.Valor(q, new byte[] { 255 }) == 100 && DeMarca.Valor(q, new byte[] { 0 }) == 0 && double.IsNaN(DeMarca.Valor(q, new byte[] { 1, 2 })) && double.IsNaN(DeMarca.Valor(q, null)), "la cuenta");
+            Que(DeMarca.Para(new AutoReconocido { Marca = "Chevrolet", Modelo = "Onix", Anio = "2022" }, "", false) == null && DeMarca.Para(new AutoReconocido { Marca = "Chevrolet", Modelo = "Onix", Anio = "2018" }, "", true) == null && DeMarca.Para(new AutoReconocido { Marca = "Fiat", Modelo = "Argo", Anio = "2022" }, "", true) == null, "solo los de números largos, desde 2020");
+        }
+
+        // ---- El filtro de partículas: los números son de autos de verdad (OBDb) ----
+        static string F(string hexa) { var f = FiltroParticulas.De(Elm.Hex(hexa)); return f == null ? "nada" : f.Km + " km " + f.Minutos + " min" + (f.Limpiando ? " limpiando" : ""); }
+        static void Filtro()
+        {
+            foreach (var x in new[] { "7F000000DE005D|93 km 222 min", "7F002B010400CA|202 km 260 min", "7F0096027702 3C|572 km 631 min".Replace(" 3C", "3C"), "7302820 39E0320|800 km 926 min".Replace(" ", ""), "5F00BA000000CD|205 km -1 min", "1F00FF00000000|nada", "00000000000000|nada", "0300000000 0000|nada".Replace(" ", ""), "53 00FF00000123|291 km -1 min".Replace(" ", ""), "7F01FF01A10114|276 km 417 min limpiando", "7F0000FFFFFFFF|nada", "7F0000|nada" })
+            { var p = x.Split('|'); string s = F(p[0]), debe = p[1].Replace("km", " km ").Replace("min", " min").Replace("  ", " ").Trim(); Que(s.Replace(" ", "") == debe.Replace(" ", ""), p[0] + ": " + s + " y era " + debe); }
+            var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Ecus[0].Pids[0x8B] = Elm.Hex("7F000000DE005D"); PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); var g = Reporte.Uso(rv).Filas.Find(delegate(Renglon f) { return f.Nombre.StartsWith("El filtro de partículas", StringComparison.Ordinal); });
+            Que(g != null && g.Valor == "93 km" && g.Nivel == "dato" && g.Nota.Contains("222 minutos"), "se ve en Uso: " + (g == null ? "no" : g.Valor + " " + g.Nota + " " + g.Nivel));
+            a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; o = PruebaEscucha.Conectar(a, out e); rv = o.Revisar(null, "", ""); Que(rv.Filtro == null && !e.Mandado.Contains("018B") && !Reporte.Uso(rv).Filas.Exists(delegate(Renglon f) { return f.Nombre.Contains("filtro"); }), "si no lo tiene, no se pregunta ni aparece");
+        }
+
+        // ---- Las horas: 017F trae las de marcha y, a veces, las que estuvo regulando ----
+        static void Horas()
+        {
+            byte[] ranger = Elm.Hex("0300CD935C004751FB00000000"), bmw = Elm.Hex("0100866F3000000000FFFFFFFF"), nada = Elm.Hex("0000941BA400112A8000000000"), mal_ = Elm.Hex("03000F42400010000000000000");
+            Que(Math.Round(Obd.Horas(ranger)) == 3742 && Math.Round(Obd.Regulando(ranger)) == 1298, "la Ranger 2021: " + Obd.Horas(ranger) + " " + Obd.Regulando(ranger)); Que(Obd.Horas(bmw) > 2000 && double.IsNaN(Obd.Regulando(bmw)), "una BMW que solo da las de marcha"); Que(double.IsNaN(Obd.Horas(nada)) && double.IsNaN(Obd.Regulando(nada)), "si dice que no las trae, no"); Que(!double.IsNaN(Obd.Horas(mal_)) && double.IsNaN(Obd.Regulando(mal_)), "regulando no puede ser más que en marcha");
+            Que(double.IsNaN(Obd.Regulando(null)) && double.IsNaN(Obd.Regulando(new byte[] { 3, 0, 1 })), "cortado");
+            var a = AutoVirtual.Crear("fiesta"); a.DemoraMs = 0; a.Ecus[0].Pids[0x7F] = ranger; PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", ""); var f = Reporte.Uso(rv).Filas.Find(delegate(Renglon x) { return x.Nombre == "De esas, regulando"; }); Que(f != null && f.Valor == "1.298 horas" && f.Nota.Contains("35 %"), "se ve en Uso: " + (f == null ? "no" : f.Valor + " " + f.Nota));
+        }
+
         static string Numero(string tipo, string cual) { return Buscar(tipo, cual, 6); }
         static string NumeroLargo(string tipo, string cual) { return Buscar(tipo, cual, 10); }
         static string Buscar(string tipo, string cual, int cifras)

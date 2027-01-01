@@ -224,6 +224,7 @@ fiat neumaticos 740 4C0 caruspex
 fiat radar 753 4D3 opendbc
 gm caja 7E2 7EA
 gm caja 14DA18F1 142AF118 caruspex
+gm caja 18DA18F1 18DAF118 obd2-scanner
 gm frenos 14DA28F1 142AF128 caruspex
 gm carroceria 18DA40F1 18DAF140 caruspex
 gm palanca 7E3 7EB caruspex
@@ -345,9 +346,11 @@ mg tablero 760 768
 def tabla(n): 
     f=os.path.join(R,n); return [l.split('\t') for l in open(f,encoding='utf-8-sig').read().split('\n') if l and l[0]!='#'] if os.path.exists(f) else []
 antes={tuple(x[:4]):x for x in tabla('app/datos/computadoras.tsv')}
-filas=[]; DESDE_VERSION='0.40'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
+# Contestaron ahí, pero no están en lo grabado con ese pedido: la caja de un Onix 2022 (obd2-scanner) y la de un Onix 2021 (OBDb, a la pregunta para todas)
+VISTOS={('gm','caja','18DA18F1','18DAF118'):2}
+filas=[]; DESDE_VERSION='0.41'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
 for fam,tipo,p,c,otras in C:
-    v=antes.get((fam,tipo,p,c)); a=max(len(obdb.get((fam,p,c),())),int(v[5]) if v else 0); o=max(len(odbc.get((fam,p),())),int(v[6]) if v else 0)
+    v=antes.get((fam,tipo,p,c)); a=max(len(obdb.get((fam,p,c),())),int(v[5]) if v else 0,VISTOS.get((fam,tipo,p,c),0)); o=max(len(odbc.get((fam,p),())),int(v[6]) if v else 0)
     cert='probable' if a+o>=3 else 'dudoso'
     fu=[x for x,n in (('obdb',a),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
     assert fu,(fam,tipo)

@@ -215,7 +215,10 @@ namespace McKayCarScan
             if (rv.CodigoMotor.Length > 0) Poner(g, "Código del motor", rv.CodigoMotor, "Comparalo con la cédula: en estos autos el número de motor empieza con esas letras, o con las tres primeras.", "dato");
             if (rv.SerieMotor.Length > 0) Poner(g, "Número de serie del motor, según su computadora", rv.SerieMotor, "Comparalo con el número de motor de la cédula.", "dato");
             if (double.IsNaN(rv.HorasMotor)) no.Add("las horas de motor"); else Poner(g, "Horas de motor", N(rv.HorasMotor) + " horas", "", "dato");
+            if (!double.IsNaN(rv.HorasRegulando) && !double.IsNaN(rv.HorasMotor)) Poner(g, "De esas, regulando", N(rv.HorasRegulando) + " horas", "En marcha y sin moverse: el " + N(rv.HorasRegulando * 100 / rv.HorasMotor) + " % del tiempo.", "dato");
             if (!double.IsNaN(rv.HorasMotor) && rv.HorasMotor >= 100 && km > 1000) Poner(g, "Velocidad promedio de toda su vida", N(km / rv.HorasMotor) + " km/h", "Es una cuenta: km dividido por horas de motor.", "dato");
+            if (rv.Filtro != null && rv.Filtro.Cada.Length > 0) Poner(g, "El filtro de partículas se limpia solo cada", rv.Filtro.Cada, rv.Filtro.Nota, "dato");
+            if (rv.Filtro != null && rv.Filtro.Limpiando) Poner(g, "El filtro de partículas, cuando se leyó", "Se estaba limpiando", "", "info");
             if (rv.ArranquesComo == "leido") Poner(g, "Arranques en toda su vida", N(rv.Arranques), double.IsNaN(rv.JuicioArranques.KmPor) ? "" : rv.JuicioArranques.KmPor.ToString(rv.JuicioArranques.KmPor < 10 ? "N1" : "N0", Es) + " km por arranque.", "dato"); else no.Add("cuántas veces arrancó");
             if (rv.MotorProgramado != DateTime.MinValue) Poner(g, "Programa del motor cargado el", rv.MotorProgramado.ToString("dd/MM/yyyy", Es), "Es la última vez que lo programaron, según la computadora del motor.", "dato");
             if (rv.Corriente != DateTime.MinValue) Poner(g, "Con corriente, sin cortes, desde", rv.Corriente.ToString("dd/MM/yyyy", Es), "Antes de ese día se quedó sin batería o la desconectaron. A probar: sale de un reloj que el auto manda por la red.", "info");
