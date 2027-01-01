@@ -121,7 +121,7 @@ namespace McKayCarScan
                 if (junta.Count > 0 && cmd.Length >= 4 && !cmd.StartsWith("AT", StringComparison.Ordinal) && !cmd.StartsWith("ST", StringComparison.Ordinal) && !cmd.StartsWith("0902", StringComparison.Ordinal) && !cmd.StartsWith("22F190", StringComparison.Ordinal))
                 {
                     var sb = new StringBuilder(); foreach (int j in junta) sb.Append(l[j].Texto);
-                    string antes = sb.ToString(), ya = Chasis.TaparDatos(antes, vins);
+                    string antes = sb.ToString(), ya = cmd.StartsWith("090D", StringComparison.Ordinal) ? Chasis.TaparSerie(antes) : Chasis.TaparDatos(antes, vins);
                     if (ya != antes) { int p = 0; foreach (int j in junta) { int n = l[j].Texto.Length; l[j] = new Linea { Seg = l[j].Seg, Signo = l[j].Signo, Texto = ya.Substring(p, n) }; p += n; } }
                 }
                 junta.Clear();
@@ -330,7 +330,10 @@ namespace McKayCarScan
         static readonly Regex EnRed = new Regex("^ *([0-9A-F]{3}|1[0-9A-F] ?[0-9A-F]{2} ?[0-9A-F]{2} ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
         static readonly Regex SoloBytes = new Regex("^ *[0-9A-F]{2}(?: ?[0-9A-F]{2})+ *$");
         class Hilo { public readonly List<byte> D = new List<byte>(); public readonly List<int[]> Donde = new List<int[]>(); }
-        public static string TaparDatos(string texto, List<string> vins)
+        public static string TaparDatos(string texto, List<string> vins) { return TaparCon(texto, delegate(byte[] d) { return Lugares(d, vins); }); }
+        // El número de serie del motor (09 0D) está en la cédula, igual que el chasis: quedan las primeras cuatro letras y nada más
+        public static string TaparSerie(string texto) { return TaparCon(texto, delegate(byte[] d) { var r = new List<int>(); int n = 0; for (int i = 3; i < d.Length; i++) if (Alfanumerico(d[i]) && ++n > 4) r.Add(i); return r; }); }
+        static string TaparCon(string texto, Func<byte[], List<int>> cuales)
         {
             var ls = texto.Split('\r'); var c = new char[ls.Length][]; var hilos = new List<Hilo>(); var de = new Dictionary<string, Hilo>(); var viejos = new List<int>();
             for (int i = 0; i < ls.Length; i++)
@@ -351,7 +354,7 @@ namespace McKayCarScan
                 for (int k = desde; k < b.Length; k++) { h.D.Add(b[k]); h.Donde.Add(new[] { i, pos[k * 2], pos[k * 2 + 1] }); }
             }
             bool algo = false;
-            foreach (var h in hilos) foreach (int k in Lugares(h.D.ToArray(), vins)) { var p = h.Donde[k]; c[p[0]][p[1]] = '3'; c[p[0]][p[2]] = '0'; algo = true; }
+            foreach (var h in hilos) foreach (int k in cuales(h.D.ToArray())) { var p = h.Donde[k]; c[p[0]][p[1]] = '3'; c[p[0]][p[2]] = '0'; algo = true; }
             if (!algo) return texto;
             for (int i = 0; i < ls.Length; i++)
             {

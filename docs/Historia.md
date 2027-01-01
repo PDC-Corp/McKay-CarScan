@@ -490,5 +490,6 @@ Va de la más vieja a la más nueva.
   - **`19 01 FF` a todas:** contestan en un solo pedazo, así que no se pisan. Se escucha menos de un segundo y se corta: con la red ocupada, el adaptador no terminaría.
   - **Km en 79 lugares** (26 nuevos). `PruebaModulos.KmReales` los compara con más de 9.300 respuestas de autos reales.
   - **Antes y después:** `MirarSiAparecio` vuelve a pedir `03` y `07` al final. Una falla nueva tiene que salir dos veces para que se diga.
+  - **El número de serie del motor** (`09 0D`, casi ningún auto lo da) queda tapado en lo que se guarda, igual que el chasis.
   - **Línea vieja:** se buscó y no hay. En un Toyota de 2006 los frenos (29) y el airbag (58) saludan y después no contestan nada (l0destar).
   - **Pruebas sin Windows:** `PruebaMarcas` corre en Mono en minuto y medio. `AutoVirtual.Molestias` cuenta lo que nunca tendría que pasar, como hablar a una velocidad que no es.

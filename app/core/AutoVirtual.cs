@@ -19,6 +19,7 @@ namespace McKayCarScan
         public List<string> Permanentes = new List<string>();
         public string Vin = "";
         public string Calibracion = "";
+        public string Serie = "";                           // el número de serie del motor: casi ningún auto lo da
         public int Pedazo = 1;                              // con qué número empieza el segundo pedazo de lo largo
         public int Arranques;                               // 0: no informa cuántas veces arrancó
         public Dictionary<int, byte[]> Foto = new Dictionary<int, byte[]>();
@@ -777,7 +778,7 @@ namespace McKayCarScan
             {
                 int pid = p[1];
                 bool diesel = e.Pids.ContainsKey(0x51) && e.Pids[0x51][0] == 4;
-                if (pid == 0x00) { byte[] mapa = B(0x49, 0x00, 0x54 | (e.Arranques > 0 && !diesel ? 1 : 0), 0x40 | (e.Arranques > 0 && diesel ? 0x20 : 0), 0x00, 0x00); return EsCan ? mapa : Unir(B(0x49, 0x00, 0x01), Elm.Sub(mapa, 2, 4)); }
+                if (pid == 0x00) { byte[] mapa = B(0x49, 0x00, 0x54 | (e.Arranques > 0 && !diesel ? 1 : 0), 0x40 | (e.Arranques > 0 && diesel ? 0x20 : 0) | (e.Serie.Length > 0 ? 8 : 0), 0x00, 0x00); return EsCan ? mapa : Unir(B(0x49, 0x00, 0x01), Elm.Sub(mapa, 2, 4)); }
                 if (e.Arranques > 0 && pid == (diesel ? 0x0B : 0x08))
                 {
                     // Dieciséis datos de dos bytes: las veces que pudo chequear, los arranques y, de cada chequeo, las veces que se hizo y las que se podía
@@ -786,6 +787,7 @@ namespace McKayCarScan
                     return l.ToArray();
                 }
                 if (pid == 0x02 && e.Vin.Length > 0) return Unir(B(0x49, 0x02, 0x01), Encoding.ASCII.GetBytes(e.Vin));
+                if (pid == 0x0D && e.Serie.Length > 0) return Unir(B(0x49, 0x0D, 0x01), Encoding.ASCII.GetBytes(e.Serie));
                 if (pid == 0x04 && e.Calibracion.Length > 0) { var cal = (e.Calibracion + new string('\0', 16)).Substring(0, 16); return Unir(B(0x49, 0x04, 0x01), Encoding.ASCII.GetBytes(cal)); }
                 return null;
             }

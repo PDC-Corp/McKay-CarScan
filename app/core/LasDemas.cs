@@ -290,7 +290,8 @@ namespace McKayCarScan
         }
         void LeerSerieMotor(Revision rv)
         {
-            var reg = elm.Canal as CanalRepetido; if (reg != null && !reg.SeGrabo("090D")) return; var m = elm.Pedir("0900", 2500).Find(delegate(Mensaje x) { return x.Ecu == EcuMotor && !x.Danado && x.Datos.Length >= 6; });
+            if (elm.Canal is CanalRepetido) return;      // en lo guardado está tapado, como el chasis
+            var m = elm.Pedir("0900", 2500).Find(delegate(Mensaje x) { return x.Ecu == EcuMotor && !x.Danado && x.Datos.Length >= 6; });
             if (m == null || (m.Datos[m.Datos.Length - 3] & 0x08) == 0) return;      // no anuncia que lo tenga
             string t = LeerTextoModo9(0x0D); if (t.Length >= 5 && t.Length <= 20 && t.Trim(t[0]).Length > 0 && t == LeerTextoModo9(0x0D)) rv.SerieMotor = t;
         }

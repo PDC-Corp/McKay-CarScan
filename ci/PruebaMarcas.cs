@@ -144,6 +144,20 @@ namespace McKayCarScan
             Ver(rv.FallasNuevas.Count == 1 && rv.FallasNuevas[0] == "U0121" && rv.Hallazgos.Exists(delegate(Hallazgo h) { return (h.Titulo + h.Detalle).Contains("U0121"); }), "no avisó que el motor anotó una falla: " + string.Join(",", rv.FallasNuevas.ToArray()));
         }
 
+        // El código del motor (Volkswagen) y su número de serie (por la norma): salen si tienen sentido, y el de serie no queda entero en lo que se guarda
+        static void DelMotor()
+        {
+            foreach (var x in new[] { "CFZA|CFZA", "CFZ |CFZ", "CF|", "AAAA|", "C1ZA|", "\0\0\0\0|", "CFZAB|" })
+            {
+                var p = x.Split('|'); var a = Auto("9BW", 6); Apagar(a); a.Modulo("713", "77D", a.Ecus[0].Vin); a.Modulo("7E0", "7E8", a.Ecus[0].Vin).Datos["22F1AD"] = Encoding.ASCII.GetBytes(p[0]); PruebaEscucha.Espia e; var rv = Leer(a, out e, false);
+                Ver(rv.CodigoMotor == p[1], "código del motor «" + p[0] + "»: dio «" + rv.CodigoMotor + "»"); Ver(Reporte.Uso(rv).Filas.Exists(delegate(Renglon r) { return r.Nombre == "Código del motor" && r.Valor == p[1]; }) == (p[1].Length > 0), "código del motor «" + p[0] + "» en el informe");
+            }
+            var s = Auto("8AJ", 6); Apagar(s); s.Ecus[0].Serie = "1KDU765432109"; var reg = new Registrador(); reg.EmpezarConexion("prueba", false); s.DemoraMs = 0; var o = new Obd(new CanalRegistrado(new CanalVirtual(s), reg)); o.Conectar(null); reg.Conectado("prueba"); var v = o.Revisar(null, "", ""); reg.Nota("Revisión terminada: prueba");
+            Ver(v.SerieMotor == "1KDU765432109", "serie del motor: " + v.SerieMotor); string f = System.IO.Path.GetTempFileName(); reg.Guardar(f); string t = System.IO.File.ReadAllText(f); int en = t.IndexOf("090D", StringComparison.Ordinal);
+            Ver(en > 0 && t.IndexOf("31 4B 44", en, StringComparison.Ordinal) > 0 && !t.Contains("37 36 35") && !t.Contains("33 32 31") && !t.Contains("765432"), "la serie del motor quedó en lo guardado");
+            var r2 = new Obd(new CanalRepetido(f)); r2.Conectar(null); var v2 = r2.Revisar(null, "", ""); System.IO.File.Delete(f); Ver(v2.SerieMotor == "" && !v2.ModulosFallo && v2.Lectura.Nivel == v.Lectura.Nivel, "lo guardado no abre igual: " + v2.SerieMotor + " " + v2.ModulosPorque + " " + v2.Lectura.Nivel);
+        }
+
         // Todos los lugares de km, uno por uno, en un auto de esa marca
         static void Kilometros_()
         {
@@ -177,7 +191,7 @@ namespace McKayCarScan
         public static string Todo(int cual)
         {
             mal = new List<string>(); Tardo.Clear();
-            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas };
+            var l = new Action[] { TodasLasMarcas, SoloElMotor, Mezclados, Desconocidas, DeAntes, SegundaLinea, Aparecidas, Kilometros_, Roturas, DelMotor };
             for (int i = 0; i < l.Length; i++)
             {
                 if (cual > 0 && cual != i + 1) continue; var reloj = System.Diagnostics.Stopwatch.StartNew();

@@ -209,7 +209,7 @@ namespace McKayCarScan
             return g;
         }
 
-        static GrupoInforme Uso(Revision rv)
+        internal static GrupoInforme Uso(Revision rv)
         {
             var g = new GrupoInforme { Id = "uso", Titulo = "Uso del motor" }; var no = new List<string>(); double km = rv.Km == null ? double.NaN : rv.Km.Referencia;
             if (rv.CodigoMotor.Length > 0) Poner(g, "Código del motor", rv.CodigoMotor, "Comparalo con la cédula: en estos autos el número de motor empieza con esas letras, o con las tres primeras.", "dato");
