@@ -138,7 +138,7 @@ namespace McKayCarScan
             if (p.IndexOf("caja", StringComparison.Ordinal) >= 0 && p.IndexOf("manual", StringComparison.Ordinal) >= 0 && d == "manual" && !rv.CajaManual && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == "caja" && m.Contesto; })) { rv.CajaManual = true; return true; }
             var n = Regex.Match(d, "^(\\d)[.,](\\d)\\b"); if (p.IndexOf("motor", StringComparison.Ordinal) < 0 || !n.Success || rv.Auto.Motor.Length > 0) return false;
             var l = rv.Auto.MotoresPosibles.FindAll(delegate(string m) { return m.StartsWith(n.Groups[1].Value + "." + n.Groups[2].Value, StringComparison.Ordinal); }); if (l.Count != 1) return false;
-            rv.Auto.Motor = l[0]; rv.MotorDicho = true; return true;
+            rv.MotorDicho = l[0]; Obd.PonerMotorDicho(rv); return true;
         }
         static double Promedio(List<double> l) { double s = 0; foreach (double x in l) s += x; return s / l.Count; }
     }

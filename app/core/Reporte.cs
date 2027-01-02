@@ -73,9 +73,14 @@ namespace McKayCarScan
         // Fallas · último borrado · uso · service: lo que se le pregunta a cualquier usado
         public static List<GrupoInforme> Historia(Revision rv)
         {
-            var r = new List<GrupoInforme>(); r.Add(Fallas(rv)); r.Add(Borrado(rv)); r.Add(Uso(rv)); r.Add(Service(rv)); var o = Oido(rv); if (o.Filas.Count > 0) r.Add(o); return r;
+            var r = new List<GrupoInforme>(); r.Add(Fallas(rv)); r.Add(Borrado(rv)); r.Add(Uso(rv)); r.Add(Service(rv)); var o = Oido(rv); if (o.Filas.Count > 0) r.Add(o); if (rv.EnVivo != null) r.Add(EnVivo(rv.EnVivo)); return r;
         }
 
+        // Lo que se vio en «Datos en vivo»: entre qué valores anduvo cada uno. Sin opinar
+        static GrupoInforme EnVivo(ResumenVivo v)
+        {
+            var g = new GrupoInforme { Id = "vivo", Titulo = "Datos en vivo", Pie = "Lo que se midió en " + v.Dura + "." }; foreach (var u in v.Datos.Values) if (u.Veces >= 3) Poner(g, Vivo.Nombre(u.Pid), ResumenVivo.Valor(u), ResumenVivo.Nota(u), "dato"); return g;
+        }
         // Lo que las computadoras se cuentan entre ellas. Solo lo que se comprobó en un auto como este, y los avisos solo si alguno está prendido
         static readonly string[] SeMuestra = { "fuel_level", "fuel_level_display", "fuel_low", "engine_oil_temperature", "outside_air_temperature" };
         static GrupoInforme Oido(Revision rv)
@@ -99,7 +104,7 @@ namespace McKayCarScan
         // Lo que se ve de entrada: sin las listas de fallas, que ya están una por una arriba, y sin lo que este auto no da. Todo junto queda en «Ver el detalle»
         public static List<GrupoInforme> Corta(Revision rv)
         {
-            var r = new List<GrupoInforme>(); foreach (var g in Historia(rv)) if (g.Id != "fallas" && g.Filas.Count > 0) { if (g.Id != "red") g.Pie = ""; r.Add(g); } return r;
+            var r = new List<GrupoInforme>(); foreach (var g in Historia(rv)) if (g.Id != "fallas" && g.Id != "vivo" && g.Filas.Count > 0) { if (g.Id != "red") g.Pie = ""; r.Add(g); } return r;
         }
         // Al pie de «Fallas»: la luz si está prendida, los km que anduvo así y la foto del momento
         public static List<Renglon> DeLasFallas(Revision rv) { return Fallas(rv).Filas.FindAll(delegate(Renglon f) { return (f.Nivel == "problema" || f.Nivel == "atencion") && (f.Nombre == "Luz de falla" || f.Nombre == "Foto del momento de la falla" || f.Nombre.EndsWith("con la luz prendida", StringComparison.Ordinal)); }); }

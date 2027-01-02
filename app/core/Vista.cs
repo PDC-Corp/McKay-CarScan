@@ -457,11 +457,14 @@ namespace McKayCarScan
         }
 
         // Las fallas, cada una en la parte del auto donde está
-        public static List<CartelGarage> CartelesCodigos(Revision rv)
+        public static List<CartelGarage> CartelesCodigos(Revision rv) { return CartelesCodigos(rv, true); }
+        // viejas: también las que quedaron guardadas de antes
+        public static List<CartelGarage> CartelesCodigos(Revision rv, bool viejas)
         {
             var l = new List<CartelGarage>(); if (rv == null) return l; var niveles = Piezas.Niveles(rv); var piezas = Piezas.Ver(rv); var cods = new Dictionary<string, List<string>>();
             foreach (var c in rv.Juntos())
             {
+                if (!viejas && c.Grupo == Grupos.DeAntes) continue;
                 string lugar = "", nombre = ""; string[] q;
                 foreach (var p in piezas) if (p.Codigos.Contains(c.Codigo) && Donde.TryGetValue(p.Id, out q)) { lugar = q[1] == "+" ? q[0] : q[1]; nombre = p.Donde.Length > 0 && p.Donde.Length <= 20 ? p.Donde : ""; break; }
                 if (lugar.Length == 0) { string z = Resumen.ZonaDeCodigo(c.Codigo); bool motor = c.Donde.Count == 0 || c.Donde[0].StartsWith("Motor", StringComparison.Ordinal); lugar = motor ? (z == "frenos" ? "c-frenos" : z) : LugarDe(c.Donde[0]); if (!motor) nombre = c.Donde[0].Replace(" (ABS)", ""); }

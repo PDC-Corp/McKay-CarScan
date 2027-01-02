@@ -92,6 +92,11 @@ namespace McKayCarScan
             return n <= 2000000 ? n : double.NaN;
         }
 
+        // De quién es el número de km que se muestra. Siempre con las mismas palabras, en toda la app: que un número anotado no parezca leído
+        public const string Leidos = "leídos del auto", Anotado = "anotados por vos", AnotadoIgual = "anotados por vos, y el auto dice lo mismo", AnotadoOtro = "anotados por vos: el auto dice otra cosa";
+        public static string DeQuien(bool anotado, string resultado) { return !anotado ? Leidos : resultado == "coincide" ? AnotadoIgual : resultado == "nocoincide" ? AnotadoOtro : Anotado; }
+        public static string DeQuien(Revision rv) { return double.IsNaN(rv.Km.Referencia) ? "" : DeQuien(rv.Km.DelTablero == "anotado", rv.Km.Resultado); }
+        internal static string Mayus1(string s) { return s.Length == 0 ? s : char.ToUpper(s[0]) + s.Substring(1); }
         static bool Copian(string familia) { return familia == "ford" || familia == "mazda" || familia == "volvo" || familia == "landrover"; }
         static bool DelTablero(KmLeido k) { return k.Lugar == "tablero" || k.Lugar == "red"; }
         static string DiceElTablero(KmLeido t) { return t.Lugar == "red" ? "por la red del auto pasan " : "la computadora del tablero dice "; }

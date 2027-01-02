@@ -47,6 +47,12 @@ namespace McKayCarScan
         public string Patente = "";
         public string KmTablero = "";
         public string Notas = "";
+        public string Arreglo = "", ArregloKm = "";      // un arreglo grande, anotado por la persona: qué le hicieron y a qué km
+        public string MotorNumero = "";                  // el número de motor, anotado de la cédula. Si el auto lo da, está en SerieMotor
+        public double KmArreglo { get { return Arreglo.Trim().Length == 0 && ArregloKm.Trim().Length == 0 ? double.NaN : Kilometros.Anotados(ArregloKm); } }
+        // «Arreglo que anotaste: motor hecho, a los 224.900 km.»
+        public string ArregloTexto { get { string q = Arreglo.Trim(); double k = KmArreglo; if (q.Length == 0 && double.IsNaN(k)) return ""; return "Arreglo que anotaste" + (q.Length > 0 ? ": " + q.TrimEnd('.') : "") + (double.IsNaN(k) ? "" : ", a los " + k.ToString("N0", new CultureInfo("es-AR")) + " km"); } }
+        public ResumenVivo EnVivo;                       // lo último que se vio en «Datos en vivo», resumido
         public string Usa = "";          // lo dice la persona: Nafta, Nafta y GNC o Diésel
         public bool DeBiblioteca;        // se volvió a abrir desde el Historial: no se guarda de nuevo
         public readonly List<string> Pruebas = new List<string>();      // qué más se le hizo: batería al arrancar
@@ -166,7 +172,7 @@ namespace McKayCarScan
         public string Imagen = "";                                // la imagen que le tocó, para el historial
         public List<ModuloLeido> Modulos = new List<ModuloLeido>();
         public ModuloLeido MotorPropio;                           // el motor, en el idioma de la marca (Peugeot, Citroën y los Fiat de línea vieja). null: no se le pudo preguntar así
-        public bool MotorDicho;                                   // qué motor es lo dijo la persona, charlando con Claude
+        public string MotorDicho = "";                                   // qué motor es lo dijo la persona, charlando con Claude
         public bool FaltaMotorPropio;                             // se le puede preguntar, pero con el motor apagado
         public string VinOtro = "";                               // el que dio el auto, si no es el que escribió la persona
         public string VinDe = "";                                 // de dónde salió el chasis, si no lo dio el motor: «lo que se pasan las computadoras», «los frenos»...
@@ -227,6 +233,8 @@ namespace McKayCarScan
         public int Grupo { get { return Grupos.De(this); } }
         // Con cuántos km quedó guardada: la primera que lo diga, y la que más km tenga si son varias
         public ErrorModulo ConKm { get { ErrorModulo r = null; foreach (var c in Casos) if (!double.IsNaN(c.Value.Km) && (r == null || c.Value.Km > r.Km)) r = c.Value; return r; } }
+        // Lo que va después de «quedó guardado»: si el auto no guardó los km, y si es de antes o de después del arreglo que se anotó
+        public string MasTexto(double arreglo) { string a = Grupos.ConArreglo(ConKm, arreglo); return (SinKm ? " · el auto no guardó con cuántos km" : "") + (a.Length > 0 ? " · " + a : ""); }
         public bool SinKm { get { return ConKm == null && Casos.Exists(delegate(KeyValuePair<string, ErrorModulo> c) { return c.Value.SinKm; }); } }
         public int Fuerza;                                   // 3: está pasando o es permanente · 2: guardado · 1: pendiente
         public string Titulo { get { return Info == null ? "" : Info.Titulo + (Clases.Count > 0 ? " (" + string.Join(" / ", Clases.ToArray()) + ")" : ""); } }
@@ -1690,6 +1698,14 @@ namespace McKayCarScan
             string comb = rv.Combustible == "Diésel" ? "diesel" : rv.Combustible == "Nafta" ? "nafta" : "";
             try { rv.Auto = Modelos.Reconocer(rv.Vin, rv.Patente, rv.Marca, rv.AnioModelo, comb, cilLeidos, rv.Calibraciones.Count > 0 ? rv.Calibraciones[0] : "", rv.PiezasPsa); } catch { }
             if (rv.AnioCopia.Length > 0 && rv.Auto.Reconocido && rv.Auto.Anio.Length == 0) rv.Auto.Anio = rv.AnioCopia;
+            PonerMotorDicho(rv);
+        }
+        // El motor que dijo la persona charlando con Claude. Vale solo si es uno de los que puede llevar ese modelo: si no, se deja lo que había
+        internal static void PonerMotorDicho(Revision rv)
+        {
+            var a = rv.Auto; if (rv.MotorDicho.Length == 0 || a == null || a.Motor.Length > 0 || !a.MotoresPosibles.Contains(rv.MotorDicho)) return;
+            a.Motor = rv.MotorDicho; a.MotoresPosibles.Clear(); a.MotoresPosibles.Add(rv.MotorDicho);
+            foreach (var m in Modelos.MotoresDe(a.Marca, a.Modelo)) if (m.Texto == rv.MotorDicho && a.Cilindros == 0 && m.Cilindros > 0) { a.Cilindros = m.Cilindros; a.Disposicion = m.Disposicion; a.ComoCilindros = "según el modelo"; }
         }
 
         static bool HayGuardados(Revision rv)

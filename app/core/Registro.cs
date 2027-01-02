@@ -695,6 +695,7 @@ namespace McKayCarScan
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
         public bool TieneEscucha { get; private set; }     // se escuchó la red
         public bool HayOtroIdioma { get; private set; }    // la persona pidió probar otro idioma (ver Idiomas.cs)
+        public string EnVivo = "", Dijo = "";              // el resumen de «Datos en vivo» (ver EnVivo.cs) · lo que la persona contestó del auto, charlando con Claude
         public string Minuto = "";                         // lo que se grabó del motor quieto y regulando (ver Minuto.cs)
         public DateTime Dia = DateTime.MinValue;           // cuándo se guardó. MinValue: no lo dice
         public string Llegada = "", Arranque = "";         // el agua y el aire al enchufarlo, y lo que se grabó al arrancar (ver AlArrancar.cs)
@@ -836,6 +837,7 @@ namespace McKayCarScan
             {
                 string signo, texto; double seg;
                 Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
+                im = l.IndexOf("# EN VIVO: ", StringComparison.Ordinal); if (im >= 0) EnVivo = l.Substring(im + 11).Trim(); im = l.IndexOf("# DIJO: ", StringComparison.Ordinal); if (im >= 0) Dijo = (Dijo.Length > 0 ? Dijo + ";" : "") + l.Substring(im + 8).Trim();
                 im = l.IndexOf("# LLEGADA: ", StringComparison.Ordinal); if (im >= 0 && Llegada.Length == 0) Llegada = l.Substring(im + 11); im = l.IndexOf("# ARRANQUE: ", StringComparison.Ordinal); if (im >= 0) Arranque = l.Substring(im + 12);      // de la llegada vale la primera: después ya lo pudieron usar
                 if (l.Contains(Arrancada.Empieza)) { arranca = true; r = null; } else if (l.Contains(Arrancada.Termina) || l.Contains(Registrador.MarcaConexion)) { arranca = false; r = null; }
                 if (!Partir(l, out seg, out signo, out texto)) continue;

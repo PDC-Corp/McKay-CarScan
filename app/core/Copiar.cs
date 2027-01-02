@@ -202,7 +202,7 @@ namespace McKayCarScan
         }
         void PrepararCorredor(CorredorPuente c, Revision rv)
         {
-            c.Rv = rv; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
+            c.Rv = rv; c.Anota = Registrador.Nota; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
             double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
             if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
             if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);

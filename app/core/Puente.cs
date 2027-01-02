@@ -813,7 +813,7 @@ namespace McKayCarScan
         void Preguntar(OrdenPuente o, int va, int de)
         {
             string como = Esperar(o.Texto, "", false, o.Opciones, va, de), dijo = Estado.Contesto; if (como.Length > 0 && dijo.Length > 0) Estado.Hablar("Vos", dijo);
-            if (como.Length > 0) SeSupoAlgo |= Juntar.DeLoQueDijo(Rv, o.Texto, dijo);
+            if (como.Length > 0 && Juntar.DeLoQueDijo(Rv, o.Texto, dijo)) { SeSupoAlgo = true; if (Anota != null) Anota("DIJO: " + (Rv.MotorDicho.Length > 0 ? "motor=" + Rv.MotorDicho.Replace(';', ',') : "") + (Rv.MotorDicho.Length > 0 && Rv.CajaManual ? ";" : "") + (Rv.CajaManual ? "caja=manual" : "")); }
             R("N", "se le preguntó: " + o.Texto + " · " + (como.Length == 0 ? "no contestó en 4 minutos" : "contestó: " + (dijo.Length == 0 ? "(nada)" : dijo)));
             Estado.Escrito(true);      // esa respuesta ya quedó acá
         }
@@ -933,6 +933,7 @@ namespace McKayCarScan
             return true;
         }
         bool? oyo50;
+        public Action<string> Anota;      // para dejarlo escrito en la lectura
         public bool SeSupoAlgo;      // la persona contestó algo del auto que va en el informe
 
         // A las computadoras que se conocen de esta marca, y a las que la norma reserva
@@ -1228,7 +1229,7 @@ namespace McKayCarScan
             r("auto", AutoTexto(rv) + (rv != null && rv.EsSimulado ? " · AUTO VIRTUAL" : "")); r("marca", c.Familia); r("chasis", rv != null && rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : "");
             r("línea", ProtocoloCorto(Obd.Elm) + " · " + Obd.Elm.ProtocoloTexto); r("adaptador", Obd.Chip.Length > 0 ? Obd.Chip : Obd.Elm.Version);
             r("voltaje", double.IsNaN(c.Tension) ? "" : c.Tension.ToString("0.0", ci)); r("motor", c.EnMarcha == null ? "no se sabe" : c.EnMarcha == true ? "en marcha" : "apagado"); r("minutos con el motor apagado", st.Minutos + " de " + CorredorPuente.MinutosApagado);
-            r("km que marca el tablero", rv != null && rv.KmTablero.Length > 0 ? rv.KmTablero : "la persona no los anotó"); r("última respuesta", ultimo); if (st.Pide.Length > 0) r("esperando a la persona", st.Pide);
+            r("km que marca el tablero", rv != null && rv.KmTablero.Length > 0 ? rv.KmTablero + " (los anotó la persona)" : "la persona no los anotó"); r("última respuesta", ultimo); if (st.Pide.Length > 0) r("esperando a la persona", st.Pide);
             if (st.De > 0) r("etapa", st.Paso + " de " + st.De + " · " + st.Etapa);
             r("minutos desde que se empezó", st.Van + " de " + EstadoPuente.Tope + (st.Van >= EstadoPuente.Tope - 5 ? " · hay que ir terminando" : ""));
             foreach (var m in st.Escrito(false)) r("la persona escribió (" + m.Hora.ToString("HH:mm:ss", ci) + ")", m.Texto.Replace('\r', ' ').Replace('\n', ' '));

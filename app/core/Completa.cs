@@ -552,16 +552,19 @@ namespace McKayCarScan
                 foreach (var k in rv.Kms) r("Km en " + k.Nombre + ": " + k.Km.ToString("N0", ci) + (k.Dudoso ? " (dudoso)" : "") + (k.Descartado ? " (descartado)" : "") + " · " + k.Ficha);
                 if (rv.CambiosKm != null) r("Cambios de km que cuenta el tablero: con un aparato " + rv.CambiosKm.ConAparato + ", otra computadora " + rv.CambiosKm.OtraComputadora + ", antes " + rv.CambiosKm.Antes.ToString("0", CultureInfo.InvariantCulture));
                 if (rv.KmSinLeer.Count > 0) r("Km que no llegaron: " + string.Join(", ", rv.KmSinLeer.ToArray()));
-                foreach (var x in rv.Juntos()) r("Error " + x.Codigo + " · " + x.DondeTexto + " · " + x.ComoTexto + " · " + x.Titulo);
+                foreach (var x in rv.Juntos()) r("Error " + x.Codigo + " · " + x.DondeTexto + " · " + x.ComoTexto + x.MasTexto(rv.KmArreglo) + " · " + x.Titulo + " · [" + Grupos.Titulo(x.Grupo) + "]");
                 foreach (var m in rv.Modulos) r("Computadora " + m.Nombre + ": " + m.Estado + " · " + m.Detalle + (m.Idioma.Length > 0 ? " · IDIOMA NUEVO: " + m.Idioma + " (" + m.IdiomaNombre + "), a probar" : ""));
                 if (rv.MotorPropio != null) r("Motor, en el idioma de la marca: " + rv.MotorPropio.Estado + " · " + rv.MotorPropio.Errores.Count + " en su lista propia" + (rv.MotorPropio.Pieza != null ? " · " + rv.MotorPropio.Pieza.Computadora : "") + (rv.CajaManual ? " · caja manual" : ""));
-                if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle);
+                if (rv.Airbag != null) r("Computadora Airbag: " + rv.Airbag.Estado + " · " + rv.Airbag.Detalle); else if (!rv.AirbagNoLlega && rv.Modulos.Count > 0) r("Computadora Airbag: " + (rv.EsRegistro ? "no se le preguntó" : "falta leerla · se lee con el motor apagado y el contacto puesto"));
                 if (rv.IdiomaNota.Length > 0) r("Otro idioma: " + rv.IdiomaNota);
                 if (rv.ModulosPorque.Length > 0) r("Otras computadoras: " + rv.ModulosPorque);
                 foreach (bool si in new[] { true, false }) { var q = rv.Preguntadas.FindAll(delegate(Preguntada x) { return x.Hablo == si; }); if (q.Count > 0) r((si ? "Se les preguntó y contestaron (" : "Se les preguntó y no contestaron (") + q.Count + "): " + string.Join(" · ", q.ConvertAll(delegate(Preguntada x) { return x.Nombre + " " + x.Pide + (x.Como == "contesto" ? ", sin dar sus fallas" : x.Como == "nose" ? ", no se pudo" : "") + (x.Por.Length > 0 ? ", " + x.Por : ""); }).ToArray())); }
                 if (rv.FallasNuevas.Count > 0) r("EL MOTOR ANOTÓ MIENTRAS SE LEÍA: " + string.Join(", ", rv.FallasNuevas.ToArray()) + " (antes de preguntarles a las demás no estaba)"); else if (rv.Modulos.Count > 0 && !rv.EsRegistro) r("Fallas del motor antes y después de preguntarles a las demás: las mismas");
                 if (rv.CodigoMotor.Length > 0) r("Código del motor: " + rv.CodigoMotor); if (rv.SerieMotor.Length > 0) r("Número de serie del motor: lo dio, termina en " + rv.SerieMotor.Substring(rv.SerieMotor.Length - 3));
                 foreach (var v in rv.Instantaneos) r("Dato: " + v.Nombre + " = " + (string.IsNullOrEmpty(v.Texto) ? v.Valor.ToString("0.##", ci) + " " + v.Unidad : v.Texto));
+                if (rv.Arreglo.Length + rv.ArregloKm.Length > 0) r("Arreglo grande (lo anotó la persona): " + SinPatente(rv.Arreglo, rv.Patente) + (rv.ArregloKm.Length > 0 ? " · a los " + rv.ArregloKm + " km" : ""));
+                if (rv.MotorDicho.Length > 0) r("Motor (lo dijo la persona, charlando con Claude): " + rv.MotorDicho);
+                if (rv.EnVivo != null) r("Datos en vivo, " + rv.EnVivo.Dura + ": " + rv.EnVivo.Resumen);
                 if (rv.Minuto != null) r("Un minuto del motor, quieto y regulando (" + rv.Minuto.Dura.ToString("0", ci) + " s): " + rv.Minuto.Resumen);
                 if (rv.Llegada != null) r("Al enchufarlo, con el motor apagado: " + (rv.Llegada.Sirve ? rv.Llegada.Numeros : "faltó un dato") + (rv.Llegada.NoEstabaFrio ? " · no estaba frío" : "") + (rv.Llegada.AfueraMal ? " · la temperatura de afuera marca -40" : ""));
                 if (rv.Arrancada != null) r("Al arrancar, los primeros " + rv.Arrancada.Motor.Dura.ToString("0", ci) + " s: " + rv.Arrancada.Resumen);

@@ -548,11 +548,11 @@ namespace McKayCarScan
                 var q = Donde(a, c.Lugar); if (q == null) continue; string col = Paleta.Nivel(c.Nivel); bool normal = c.Nivel != "problema" && c.Nivel != "atencion"; if (normal && c.Nivel != "ok") col = "#B9CBD4";
                 var p = new Puesto { C = c, En = P(q.Value.X, q.Value.Y), Col = col, A = Paleta.T(c.Titulo, c.Grande ? 20 : 17, normal ? Paleta.Texto : col, true), B = Paleta.T(c.Detalle, 13.5, Paleta.Texto2, false) }; p.A.MaxTextWidth = p.B.MaxTextWidth = 230; p.B.MaxLineCount = 2; p.B.Trimming = TextTrimming.CharacterEllipsis; p.X = p.En.X; todos.Add(p);
                 double fx = q.Value.X / 1280; bool sube = c.Lugar == "motor" || c.Lugar == "bateria" || c.Lugar == "c-motor" || c.Lugar == "c-tablero" || c.Lugar == "airbag" || c.Lugar == "c-airbag" || c.Lugar == "refrigeracion";
-                if (fx < .30 && c.Lugar.StartsWith("c-", StringComparison.Ordinal) && izq - 24 - p.W > z.Left + 20 && TextoHasta < z.Bottom - 130) lad.Add(p); else if (sube) arr.Add(p); else aba.Add(p);
+                if (fx < .30 && c.Lugar.StartsWith("c-", StringComparison.Ordinal) && izq - 24 - p.W > (TextoHasta > 0 ? z.Left + 20 : fin + 8) /* la lista de al lado no se tapa */ && TextoHasta < z.Bottom - 130) lad.Add(p); else if (sube) arr.Add(p); else aba.Add(p);
             }
             double yA = Math.Max(z.Top + Tope, techo - 66), yB = Math.Min(z.Bottom - 46, piso + 34); if (arr.Count > 0) { double med = (P(500, 0).X + P(900, 0).X) / 2; foreach (var p in arr) p.X += (p.En.X - med) * .7; }
             foreach (var p in aba) p.X += (p.En.X - (izq + der) / 2) * .35;
-            Repartir(arr, Math.Max(fin + 14, z.Left + 34), z.Right - 26); Repartir(aba, z.Left + 34, z.Right - 26);
+            Repartir(arr, Math.Max(fin + 14, z.Left + 34), z.Right - 26); Repartir(aba, TextoHasta > 0 ? z.Left + 34 : fin + 14, z.Right - 26);
             if (cables && todos.Count > 1)
             {
                 var o = new List<Puesto>(todos); string[] orden = { "c-frenos", "c-motor", "c-direccion", "c-caja", "c-tablero", "c-airbag", "c-carroceria" }; o.Sort(delegate(Puesto x, Puesto y) { return Array.IndexOf(orden, x.C.Lugar).CompareTo(Array.IndexOf(orden, y.C.Lugar)); });

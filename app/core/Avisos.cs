@@ -239,7 +239,7 @@ namespace McKayCarScan
                 if (!PuedeSer(x, a, rv.Combustible, out seguro)) continue;
                 if (x.Falla.De.Length == 0 && string.Equals(x.Version, "todos", StringComparison.OrdinalIgnoreCase)) seguro = true;      // «El problema es de: Todos» no decía nada
                 var si = new List<string>();
-                if (NoEsSeguro(a)) si.Add("el modelo es " + a.Modelo);
+                if (NoEsSeguro(a) && !a.Como.StartsWith("por el VIN", StringComparison.Ordinal)) si.Add("el modelo es " + a.Modelo);      // si lo dice el chasis ya se sabe qué es, y arriba se pregunta si es ese
                 if (anio == 0) si.Add("es " + x.Anios.Replace("desde ", "de ") + (x.Hasta >= MalaFama.SigueHasta ? " en adelante" : ""));
                 // «Solo si es el 1.4 turbo» no decía si ese es el que falla o el que conviene: ahora dice de cuál es el problema
                 string de = seguro ? "" : "El problema es de: " + (x.Falla.De.Length > 0 ? x.Falla.De : x.Version.Replace(", todos", "")) + ". Falta saber si este es ese.";

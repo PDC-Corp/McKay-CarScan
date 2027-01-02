@@ -50,6 +50,22 @@ namespace McKayCarScan
         public static int Cosas(List<CodigoJunto> l, int grupo) { var v = new HashSet<string>(); foreach (var j in l) if (De(j) == grupo) { string t = Tema(j); v.Add(t.Length > 0 ? t : j.Codigo); } return v.Count; }
         public static int Cuantas(List<CodigoJunto> l, int grupo) { int n = 0; foreach (var j in l) if (De(j) == grupo) n++; return n; }
 
+        // En pocas palabras, para un cuadro o un renglón: lo que conviene mirar primero. El número solo cuando todas son del mismo grupo
+        public static string Corto(List<CodigoJunto> j)
+        {
+            int mirar = Cuantas(j, Mirar), sin = Cuantas(j, SinExplicar), arreglar = Cosas(j, Arreglar); if (j.Count == 0) return "Sin fallas";
+            if (mirar == j.Count || sin == j.Count) return j.Count == 1 ? "1 falla" : j.Count + " fallas";
+            return mirar > 0 ? Cosas(j, Mirar) + " para mirar" : sin > 0 ? sin + " sin explicar" : arreglar > 0 ? arreglar + " para arreglar" : Cuantas(j, DeAntes) + " de antes";
+        }
+        // El número del menú: lo que hay que mirar o, si no hay nada de eso, lo que no se sabe explicar
+        public static int ParaElMenu(List<CodigoJunto> j) { int n = Cosas(j, Mirar); return n > 0 ? n : Cuantas(j, SinExplicar); }
+        // Arriba de la lista de «Fallas»
+        public static string Frase(List<CodigoJunto> j)
+        {
+            int n = Cosas(j, Mirar); string r = Resto(j, n > 0 ? Mirar : 0); if (n == 0) return j.Count == 0 ? "" : r.Replace("Además hay", "Hay");
+            return (n == 1 ? "1 cosa" : n + " cosas") + " para mirar antes de comprar." + (r.Length > 0 ? " " + r : "");
+        }
+
         // «Además hay 2 cosas para arreglar con menos apuro y 6 fallas guardadas de antes.» menos: el grupo que ya está en el título
         public static string Resto(List<CodigoJunto> l, int menos)
         {
