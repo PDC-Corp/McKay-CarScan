@@ -62,7 +62,7 @@ function Invoke-Azar([int]$Veces, [int]$Segundos, [string[]]$NoTocar = @()) {
 function Stop-Todo {
     $ui.bxFicha.Visibility = 'Collapsed'
     if ($script:Tarea -and ($script:Tarea.Bateria -or $script:PuAbierta)) { $script:Tarea.T.Cancelada = $true }
-    Wait-Tarea 60; Stop-Vivo
+    Wait-Tarea 240; if ($script:Tarea) { Add-Rota 'Una tarea no terminó en 4 minutos' }; Stop-Vivo      # los toques pueden haber empezado a copiar un auto: en una máquina lenta tarda más de un minuto
 }
 # Lo que no entra en su lugar y sale cortado
 function Get-Cortados {
