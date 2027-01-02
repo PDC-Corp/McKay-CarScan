@@ -50,7 +50,7 @@ namespace McKayCarScan
         public string Arreglo = "", ArregloKm = "";      // un arreglo grande, anotado por la persona: qué le hicieron y a qué km
         public string MotorNumero = "";                  // el número de motor, anotado de la cédula. Si el auto lo da, está en SerieMotor
         public double KmArreglo { get { return Arreglo.Trim().Length == 0 && ArregloKm.Trim().Length == 0 ? double.NaN : Kilometros.Anotados(ArregloKm); } }
-        // «Arreglo que anotaste: motor hecho, a los 224.900 km.»
+        // «Arreglo que anotaste: motor hecho, a los 150.000 km.»
         public string ArregloTexto { get { string q = Arreglo.Trim(); double k = KmArreglo; if (q.Length == 0 && double.IsNaN(k)) return ""; return "Arreglo que anotaste" + (q.Length > 0 ? ": " + q.TrimEnd('.') : "") + (double.IsNaN(k) ? "" : ", a los " + k.ToString("N0", new CultureInfo("es-AR")) + " km"); } }
         public ResumenVivo EnVivo;                       // lo último que se vio en «Datos en vivo», resumido
         public string Usa = "";          // lo dice la persona: Nafta, Nafta y GNC o Diésel
@@ -1102,7 +1102,7 @@ namespace McKayCarScan
             var reg = lector.Canal as CanalRepetido; if (reg != null && reg.Dia != DateTime.MinValue) lector.Hoy = reg.Dia; lector.Detallar(m.Errores, m.Ecu, rv.Familia, tope);
         }
 
-        // La lista propia del motor, pedida como a las demás (19 02). Puede tener guardadas fallas que la lista común (03 y 07) no muestra: en una Ranger 2013 con 3 guardadas, la común decía que no había ninguna.
+        // La lista propia del motor, pedida como a las demás (19 02). Puede tener guardadas fallas que la lista común (03 y 07) no muestra: en una Ranger 2013 con varias guardadas, la común decía que no había ninguna.
         // En Volkswagen las nombra con números propios: ahí solo interesan los km y la fecha. En Peugeot y Citroën tiene su propio idioma (LeerMotorPropio) y en BMW los números también son otros
         void LeerFallasMotor(Revision rv, LectorModulos lector)
         {

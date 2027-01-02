@@ -192,7 +192,7 @@ namespace McKayCarScan
                 bool vw = p.Length > 1 && p[1] == "vw"; if (p.Length > 1 && p[1] == "ford")
                 {
                     f.Titulo = "Km con los que quedó guardada una falla (19 04)"; f.Certeza = "probable";
-                    f.Porque = "Los Ford guardan, junto con cada falla, los km y el reloj del auto. Son el mismo dato que se les pide suelto, y el programa FORScan también los muestra. Se comprobó en una Ranger 2013: once fallas de cuatro computadoras, todas en orden y ninguna con más km que el tablero. La fecha es una cuenta con ese reloj: puede errar, sobre todo si le desconectaron la batería. Son los km de cuando quedó guardada, no los de la última vez.";
+                    f.Porque = "Los Ford guardan, junto con cada falla, los km y el reloj del auto. Son el mismo dato que se les pide suelto, y el programa FORScan también los muestra. Se comprobó en una Ranger 2013: todas en orden, y ninguna con más km que el tablero. La fecha es una cuenta con ese reloj: puede errar, sobre todo si le desconectaron la batería. Son los km de cuando quedó guardada, no los de la última vez.";
                     Sumar(f, "lecturas", "ford-foro", "uds"); return f;
                 }
                 f.Titulo = "Km con los que quedó guardada una falla (19 06)"; f.Certeza = vw ? "probable" : "dudoso";

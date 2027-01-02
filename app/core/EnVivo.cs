@@ -45,7 +45,7 @@ namespace McKayCarScan
         static string Unidad(int pid) { DefPid d; return pid == Vivo.Bateria || pid == 0x42 ? " V" : Pids.Tabla.TryGetValue(pid, out d) && d.Unidad.Length > 0 ? (d.Unidad == "°" ? "" : " ") + d.Unidad : ""; }
         public static string Valor(Uno u) { string a = Numero(u.Pid, u.Min), b = Numero(u.Pid, u.Max), q = Unidad(u.Pid); return a == b ? a + q : "De " + a + " a " + b + q; }
         public static string Nota(Uno u) { return "Promedio " + Numero(u.Pid, u.Promedio) + Unidad(u.Pid) + ", en " + u.Veces.ToString("N0", Es) + " medidas."; }
-        public string Dura { get { return Segundos >= 90 ? Math.Round(Segundos / 60).ToString("N0", Es) + " minutos" : Segundos.ToString("N0", Es) + " segundos"; } }
+        public string Dura { get { return Segundos < 2 ? "un momento" : Segundos >= 90 ? Math.Round(Segundos / 60).ToString("N0", Es) + " minutos" : Segundos.ToString("N0", Es) + " segundos"; } }
         public string Resumen { get { var l = new List<string>(); foreach (var u in Datos.Values) if (u.Veces >= 3) { string v = Valor(u); l.Add(Vivo.Nombre(u.Pid) + ": " + char.ToLower(v[0], Es) + v.Substring(1) + ", promedio " + Numero(u.Pid, u.Promedio)); } return string.Join(" · ", l.ToArray()); } }
     }
 }

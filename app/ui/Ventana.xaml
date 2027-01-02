@@ -958,7 +958,7 @@
                 <!-- Un arreglo grande y el número de motor: los sabe la persona, el auto no los dice -->
                 <Grid Grid.Row="1" Grid.ColumnSpan="6" Margin="0,12,0,0">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="150"/><ColumnDefinition Width="14"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
-                  <StackPanel><TextBlock Text="Arreglos grandes (opcional): qué le hicieron" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/><TextBox x:Name="txtArreglo" Style="{StaticResource Campo}" Margin="0,5,0,0" MaxLength="200" ToolTip="Por ejemplo: motor hecho, embrague. Con los km, cada falla dice si es de antes o de después del arreglo"/></StackPanel>
+                  <StackPanel><TextBlock Text="Arreglos grandes (opcional)" FontSize="14" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis"/><TextBox x:Name="txtArreglo" Style="{StaticResource Campo}" Margin="0,5,0,0" MaxLength="200" ToolTip="Qué le hicieron. Por ejemplo: motor hecho, embrague. Con los km, cada falla dice si es de antes o de después del arreglo"/></StackPanel>
                   <StackPanel Grid.Column="2"><TextBlock Text="¿A qué km?" FontSize="14" Foreground="{{MUTE}}"/><TextBox x:Name="txtArregloKm" Style="{StaticResource Campo}" Margin="0,5,0,0" MaxLength="9"/></StackPanel>
                   <StackPanel Grid.Column="4"><TextBlock Text="Número de motor (opcional)" FontSize="14" Foreground="{{MUTE}}"/><TextBox x:Name="txtMotorNumero" Style="{StaticResource Campo}" Margin="0,5,0,0" CharacterCasing="Upper" MaxLength="30" ToolTip="Está en la cédula"/></StackPanel>
                 </Grid>

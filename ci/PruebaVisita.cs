@@ -79,7 +79,7 @@ namespace McKayCarScan
             var a = Auto("sano", 0); a.Modulos.Clear(); var m = a.Ecus[0]; m.Vin = ""; foreach (int x in new[] { 0x31, 0x30, 0x4E, 0x21, 0x4D, 0x05, 0x42 }) m.Pids.Remove(x); m.Arranques = -1;
             PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", "100.000"); string nv, de, corto = Reporte.BorradoCorto(rv, out nv, out de);
             Que(corto == "No se sabe" && nv == "info", "sin contadores no hay verde en el borrado: " + corto + " " + nv);
-            var km = Informe.Cuadros(rv)[0]; Que(km[3] == "info" && km[4] == "Lo anotaste vos", "los km anotados no parecen leídos: " + km[2] + " " + km[4]);
+            var km = Informe.Cuadros(rv)[0]; Que(km[3] == "info" && km[4] == "Anotados por vos", "los km anotados no parecen leídos: " + km[2] + " " + km[4]);
             foreach (var t in Repaso.De(rv).Tarjetas) if (t.Nivel == "ok" && Array.IndexOf(new[] { "motor", "escape", "tanque", "bateria", "caja" }, t.Id) < 0) mal.Add("verde sin dato en " + t.Nombre + ": " + t.Estado);
             Que(rv.Resultado != "ok" || !rv.ResultadoTexto.StartsWith("No se encontraron", StringComparison.Ordinal), "con el motor apagado no dice «No se encontraron problemas»: " + rv.ResultadoTexto);
             a = Auto("sano", 0); o = PruebaEscucha.Conectar(a, out e); rv = o.Revisar(null, "", ""); Que(rv.Resultado == "ok" && rv.ResultadoTexto.StartsWith("Sin fallas guardadas: falta medir", StringComparison.Ordinal) && !rv.Completo, "motor apagado: " + rv.ResultadoTexto);

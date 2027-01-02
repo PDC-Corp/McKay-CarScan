@@ -217,7 +217,7 @@ namespace McKayCarScan
     // Volkswagen: documentado en ODIS-project-explorer y en ediabaslib, que además trae dos respuestas de una Touran de 2011: 37.651 km el 11/05/2018 y
     // 42.234 km el 28/07/2018. Renault: base de computadoras de la marca (ecudocs); falta verlo en un auto
     // Ford: la foto de cada falla (19 04) trae los km en DD01 y el reloj del auto en DD00. Son los mismos datos que se piden sueltos con 22 DD01 y 22 DD00, y FORScan los nombra «Total distance» y
-    // «Event time». Comprobado en una Ranger 2013 (01/01/2027): once fallas de cuatro computadoras, siempre en orden y ninguna con más km que el tablero
+    // «Event time». Comprobado en una Ranger 2013 (01/01/2027): siempre en orden, y ninguna con más km que el tablero
     public static class DetalleFalla
     {
         public static bool Sabe(string familia) { return familia == "vw" || familia == "renault" || familia == "ford"; }

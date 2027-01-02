@@ -239,18 +239,19 @@ namespace McKayCarScan
             var j = Fallas(rv, McKayCarScan.Piezas.Niveles(rv)); var que = QueRevisar(rv); var lugares = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado && !lugares.Contains(k.Lugar) && lugares.Count < 6) lugares.Add(k.Lugar);
             var h = new Hoja { Codigos = rv.Bateria != null ? 8 : 9, Revisar = que.Count };
             int filas = lugares.Count + (rv.KmTablero.Length > 0 ? 1 : 0) + (rv.ArranquesComo == "leido" ? 1 : 0), aviso = (Math.Min(2, rv.Km.Avisos.Count) + (double.IsNaN(Reporte.BorradoEn(rv)) ? 0 : 1)) * 27, modelo = Math.Min(3, Avisos.DeCampanas(rv).Count + Avisos.DeFama(rv).Count);
+            int minimo = Math.Min(7, Grupos.Cuantas(j, Grupos.Mirar));      // lo que hay que mirar antes de comprar va siempre: se acorta lo demás
             bool largo = ComoLargo(j, rv); string km = rv.Km.Titulo + ". " + Oraciones(rv.Km.Detalle, 430);
             double fijo = 440 + (rv.SinRevisarTexto.Length > 0 ? 28 : 0) + (rv.EsVirtual ? 22 : 0) + (rv.Bateria != null ? 34 : 0) + (rv.Notas.Length > 0 ? 45 + Renglones(Corta(rv.Notas, 260), 104) * 27 : 0) + (rv.Lectura.Terminada && rv.Lectura.Nivel != "ok" ? 70 : 0) + (rv.AvisoAdaptador.Length > 0 ? 70 : 0);
             for (; ; )
             {
                 double w = fijo + (modelo > 0 && !h.ModeloAtras ? 50 + modelo * 40 : 0) + (filas > 0 ? 20 + Math.Max(35 + Renglones(km, 52) * 27 + aviso * 2, filas * 33) : 45 + Renglones(km, 104) * 27 + aviso);
-                w += j.Count == 0 ? 75 : 85; { int ant = 0; if (j.Count > 0 && j.Exists(delegate(CodigoJunto x) { return x.Grupo != j[0].Grupo; })) for (int i = 0; i < j.Count && i < h.Codigos; i++) if (j[i].Grupo != ant) { ant = j[i].Grupo; w += 34; } } for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + Math.Max(26 * Renglones(Corta(j[i].Titulo, 105), largo ? 50 : 61) + (h.Frases && j[i].Info != null && j[i].Info.Frase.Length > 0 ? largo ? 23 * Renglones(j[i].Info.Frase, 72) : 23 : 0), 26 * Math.Max(Renglones(Donde(j[i].Donde), 13), Renglones(Como(j[i], rv), largo ? 33 : 17))); if (j.Count > h.Codigos) w += 33;
+                w += j.Count == 0 ? 75 : 85; { int ant = 0; if (j.Count > 0 && j.Exists(delegate(CodigoJunto x) { return x.Grupo != j[0].Grupo; })) for (int i = 0; i < j.Count && i < h.Codigos; i++) if (j[i].Grupo != ant) { ant = j[i].Grupo; w += 34; } } for (int i = 0; i < j.Count && i < h.Codigos; i++) w += 7 + Math.Max(26 * Renglones(Corta(j[i].Titulo, 105), largo ? 39 : 61) + (h.Frases && j[i].Info != null && j[i].Info.Frase.Length > 0 ? largo ? 23 * Renglones(j[i].Info.Frase, 42) : 23 : 0), 26 * Math.Max(Renglones(Donde(j[i].Donde), 13), Renglones(Como(j[i], rv), largo ? 41 : 22))); if (j.Count > h.Codigos) w += 33;
                 if (!h.RevisarAtras) w += 45 + (que.Count > h.Revisar ? 27 : 0); for (int i = 0; !h.RevisarAtras && i < que.Count && i < h.Revisar; i++) w += 27 * Renglones(que[i], 102);
                 h.Libre = 1486 - w; if (h.Libre >= 400) return h;
                 // Para que el auto se vea bien, lo del modelo y qué preguntar pasan a la segunda hoja
                 if (modelo > 0 && !h.ModeloAtras) { h.ModeloAtras = true; continue; } if (!h.RevisarAtras) { h.RevisarAtras = true; continue; } if (h.Libre >= 190) return h;
                 // Si igual no entra: primero se van las frases sencillas (están en la app). Después se acortan las listas, y se dice que el resto está en la app
-                if (h.Frases) h.Frases = false; else if (h.Codigos > 6 && j.Count > 6) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Revisar > 4) h.Revisar--; else if (h.Codigos > 4 && j.Count > 4) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else return h;
+                if (h.Frases) h.Frases = false; else if (h.Codigos > Math.Max(6, minimo) && j.Count > Math.Max(6, minimo)) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else if (h.Revisar > 4) h.Revisar--; else if (h.Codigos > Math.Max(4, minimo) && j.Count > Math.Max(4, minimo)) h.Codigos = Math.Min(h.Codigos, j.Count) - 1; else return h;
             }
         }
         // El alto del auto, sobre 1000 de ancho: se queda con lo que sobra de la hoja

@@ -24,7 +24,8 @@ namespace McKayCarScan
 
         // Las que paran, doblan o mueven el auto, y el airbag
         static bool Importa(string tipo) { return tipo == "motor" || tipo == "caja" || LasDemas.DeSeguridad(tipo) || !LasDemas.DeComodidad(tipo) && !LasDemas.EsDeSiempre(tipo); }
-        static readonly Regex Freno = new Regex("luz de freno", RegexOptions.IgnoreCase);
+        // Una falla que sigue y habla de los frenos, del airbag, de la dirección o del motor también, aunque la haya anotado otra computadora: la carrocería avisa que no se puede hablar con el airbag
+        static readonly Regex Freno = new Regex("freno|airbag|\\bABS\\b|dirección (asistida|eléctrica)|ángulo de dirección|dinámica del vehículo|control de estabilidad|\\b(ECM|PCM|TCM)\\b|computadora del motor", RegexOptions.IgnoreCase);
         public static int De(CodigoJunto j)
         {
             if (j.DeLaNorma) return Mirar; bool sigue = false, info = j.Info != null && j.Info.Conocido;
