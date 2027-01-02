@@ -71,6 +71,8 @@ toyota	traccion	7B1	7B9	220103	1	3	normal	1	1	byte			probable	10	GR Corolla:2023
 subaru	motor	7A2	7AA	2210E5	0	2	normal	2	1	km	131070	La cuenta de a 2 km	probable	23	Ascent:2023,2024,2025;BRZ:2023,2024,2026;Crosstrek:2024,2025,2026;Forester:2025,2026;Impreza:2024,2025;Legacy:2023,2024;Outback:2022,2023,2024,2025,2026;WRX:2022,2023,2026	obdb		0.40
 gm	carroceria	18DA40F1	18DAF140	22448F	0	4	normal	1	64	km	4194304		probable	3	Silverado 2500:2025,2026;Silverado EV:2025	obdb		0.40
 mitsubishi	tablero	743	763	220E01	0	3	normal	1	1	tablero			dudoso	1	Outlander PHEV:2023	obdb		0.40
+ford	tablero	720	728	22DD01	0	3	normal	1	1	km			probable	0	Fiesta:2011,2013,2014,2015,2016,2017,2019;Ranger:2013	obdb lecturas		0.42
+ford	puertas	740	748	22DD01	0	3	normal	1	1	km		Se vio en un solo auto	dudoso	0	Ranger:2013	lecturas		0.42
 fiat	motor	8110F1	10	2103	0	3	normal	1	10	km		En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más	dudoso	0	Fiat con motor Bosch ME7	fiatforum multiecuscan
 fiat	tablero	7B0:85	7C3:F1	2121	0	3	normal	1	1	km			probable	0	Palio:2017	lecturas psa-re
 fiat	motor	18DA10F1	18DAF110	222001	0	3	normal	1	10	km			dudoso	0		obdb

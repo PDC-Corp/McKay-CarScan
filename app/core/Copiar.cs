@@ -105,7 +105,7 @@ namespace McKayCarScan
                         if (corte.Length == 0)
                         {
                             var plan = PlanCopia.Para(familia, linea, ya, chasis); string que = PlanCopia.Faltan(plan, ya, true) + PlanCopia.Faltan(plan, ya, false); if (que.Length > 0) corte = Correr(co, que);
-                            mirar();
+                            mirar(); SumarLoPreguntado(rv, va, empezoCopia);      // el airbag, por ejemplo, se lee al copiar: tiene que estar en el informe
                         }
                         // Lo que quedó escrito después de estudiarlo. Pasa por el mismo control que todo: si algo no es de solo lectura, no se corre nada
                         if (corte.Length == 0 && File.Exists(a.ParaProbar))
@@ -167,8 +167,9 @@ namespace McKayCarScan
         // Los mismos errores que ya se leyeron, a las que contestaron
         static string ErroresDe(string familia, string linea, Dictionary<string, Intercambio> ya, string chasis)
         {
-            var s = new StringBuilder(); foreach (var p in PlanCopia.Para(familia, linea, ya, chasis)) if (!p.Norma && p.AQuien.Length > 0) foreach (var q in new[] { "1800FF00", "17FF00", "1902FF" }) { Intercambio x; if (p.Pedidos.Contains(q) && ya.TryGetValue(p.Contesta + "|" + q, out x) && x.Caso == Caso.Contesto) s.Append("a ").Append(p.AQuien).Append("\n? ").Append(q).Append('\n'); }
-            return s.ToString();
+            var s = new StringBuilder(); var otra = new StringBuilder();      // las que contestaron por 3 y 11, al final
+            foreach (var p in PlanCopia.Para(familia, linea, ya, chasis)) if (!p.Norma && p.AQuien.Length > 0) foreach (var q in new[] { "1800FF00", "17FF00", "1902FF" }) { Intercambio x; if (p.Pedidos.Contains(q) && ya.TryGetValue(p.Contesta + "|" + q, out x) && x.Caso == Caso.Contesto) (PlanCopia.EnLaSegunda(p, ya) ? otra : s).Append("a ").Append(p.AQuien).Append("\n? ").Append(q).Append('\n'); }
+            return s + (otra.Length > 0 ? "linea ford2\n" + otra : "");
         }
 
         // Lo que cambia con el motor en marcha, de lo que este motor da

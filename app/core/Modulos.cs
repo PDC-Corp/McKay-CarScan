@@ -192,27 +192,56 @@ namespace McKayCarScan
         public int Estado;
         public bool Ahora { get { return (Estado & 0x01) != 0 && !Paso; } }
         public bool Confirmado { get { return (Estado & 0x08) != 0; } }
+        // Lo que dice el número de estado de la norma (ISO 14229). En el idioma viejo de Peugeot y Citroën no se sabe qué quiere decir
+        public bool SinEstado;
+        public bool Volvio { get { return !Paso && !SinEstado && (Estado & 0x05) != 0; } }      // está fallando, o falló en este uso del auto o en el anterior
+        public bool SinProbar { get { return !SinEstado && (Estado & 0x40) != 0; } }             // en este uso del auto todavía no se fijó: que no esté fallando no dice nada
         public bool Paso;                       // la computadora dice que está pasando, pero lo que se midió dice que no
-        public string Cuando { get { string k = Detalle; return Paso ? "Quedó guardado" + (k.Length > 0 ? " " + k : "") : Ahora ? "Está pasando ahora" + (k.Length > 0 ? "; quedó guardado " + k : "") : (Confirmado ? "Quedó guardado" : k.Length > 0 ? "Pendiente," : "Pendiente") + (k.Length > 0 ? " " + k : ""); } }
+        // Los km son los de cuando quedó guardada, y no los de la última vez: una de hace mucho puede seguir apareciendo
+        public string Cuando { get { string k = Detalle; if (k.Length > 0) k = " " + k; return Paso ? "Quedó guardado" + k : Ahora ? "Está pasando ahora" + (k.Length > 0 ? "; quedó guardado" + k : "") : Confirmado ? "Quedó guardado" + k + (Volvio ? "; volvió a aparecer hace poco" : "") : k.Length > 0 ? "Apareció" + k + ", sin confirmar" : "Pendiente"; } }
         // Lo que algunas marcas anotan junto con cada falla (ver DetalleFalla)
         public byte[] Id;                       // los tres números con los que la computadora la nombra
         public double Km = double.NaN;          // cuántos km tenía el auto
         public DateTime? Fecha;                 // según el reloj del auto
         public int Veces;                       // cuántas veces pasó; 0: no se sabe
         public bool SinConfirmar;               // en esta marca todavía no se vio en un auto real
-        public string Detalle { get { return double.IsNaN(Km) ? "" : "a los " + Km.ToString("N0", new CultureInfo("es-AR")) + " km" + (Fecha == null ? "" : " (" + Fecha.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + ")") + (SinConfirmar ? ", a probar" : ""); } }
+        public bool FechaCerca;                 // la fecha sale de una cuenta con el reloj del auto (Ford)
+        public bool SinKm;                      // se le preguntó con cuántos km apareció, y contestó que no lo tiene
+        public string Detalle { get { return double.IsNaN(Km) ? "" : "a los " + Km.ToString("N0", new CultureInfo("es-AR")) + " km" + (Fecha == null ? "" : " (" + (FechaCerca ? "cerca del " : "") + Fecha.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + ")") + (SinConfirmar ? ", a probar" : ""); } }
         public InfoCodigo Info;
         public string Clave { get { return Codigo + "-" + TipoFalla.ToString("X2"); } }
         public string Texto { get { string t = TipoDeFalla.Texto(TipoFalla); return Codigo + (t.Length > 0 ? " (" + t + ")" : ""); } }
     }
 
-    // Con cuántos km, qué día y cuántas veces quedó guardada cada falla (19 06, solo lectura). Si a un tablero le bajan los km, esto no cambia.
+    // Con cuántos km, qué día y cuántas veces quedó guardada cada falla (19 06 y, en Ford, 19 04; solo lectura). Si a un tablero le bajan los km, esto no cambia.
     // Volkswagen: documentado en ODIS-project-explorer y en ediabaslib, que además trae dos respuestas de una Touran de 2011: 37.651 km el 11/05/2018 y
     // 42.234 km el 28/07/2018. Renault: base de computadoras de la marca (ecudocs); falta verlo en un auto
+    // Ford: la foto de cada falla (19 04) trae los km en DD01 y el reloj del auto en DD00. Son los mismos datos que se piden sueltos con 22 DD01 y 22 DD00, y FORScan los nombra «Total distance» y
+    // «Event time». Comprobado en una Ranger 2013 (01/01/2027): once fallas de cuatro computadoras, siempre en orden y ninguna con más km que el tablero
     public static class DetalleFalla
     {
-        public const int Tope = 4;      // de cada computadora alcanza con unas pocas
-        public static bool Sabe(string familia) { return familia == "vw" || familia == "renault"; }
+        public static bool Sabe(string familia) { return familia == "vw" || familia == "renault" || familia == "ford"; }
+        public static int Tope(string familia) { return familia == "ford" ? 8 : 4; }      // de cada computadora alcanza con unas pocas
+        public static string Pide(string familia, byte[] id) { return (familia == "ford" ? "1904" : "1906") + id[0].ToString("X2") + id[1].ToString("X2") + id[2].ToString("X2") + "FF"; }
+
+        // La foto de Ford: número de foto, cuántos datos trae y los datos, cada uno con su nombre de dos bytes. tope: los km que se sabe que tiene el auto. ahora: lo que marca el reloj de esa computadora
+        public static bool LeerFord(byte[] d, double tope, long ahora, DateTime hoy, ErrorModulo e)
+        {
+            if (d == null || d.Length < 13 || d[2] != 0xDD || d[3] != 0x00 || d[8] != 0xDD || d[9] != 0x01) return false;
+            long reloj = d[4] * 16777216L + d[5] * 65536 + d[6] * 256 + d[7]; double km = KmFord(d[10], d[11], d[12], tope); if (double.IsNaN(km)) return false;      // todo en cero: no anotó ninguno de los dos
+            e.Km = km;
+            // El reloj cuenta de a una décima de segundo y vuelve a empezar cada 13,6 años: la resta da bien igual
+            if (reloj > 0 && ahora > 0) { double dias = ((ahora - reloj) & 0xFFFFFFFFL) / 864000.0; if (dias < 4000) { e.Fecha = hoy.AddDays(-dias); e.FechaCerca = true; } }
+            return true;
+        }
+        // En las fotos del tablero de esa Ranger los km vienen al revés, y en las demás computadoras no. Se prueban las dos formas, y solo vale si una sola puede ser
+        public const double KmMaximo = 1500000;
+        public static double KmFord(byte a, byte b, byte c, double tope)
+        {
+            double x = a * 65536 + b * 256 + c, y = c * 65536 + b * 256 + a; bool sx = x >= 1 && x <= KmMaximo, sy = y >= 1 && y <= KmMaximo; if (sx && x == y) return x;
+            if (sx && sy) { if (double.IsNaN(tope)) return double.NaN; sx = x <= tope + 5; sy = y <= tope + 5; }
+            return sx == sy ? double.NaN : sx ? x : y;
+        }
 
         // d: lo que sigue al nombre de la falla y su estado. Son registros uno atrás del otro: un número que dice cuál es y sus datos
         public static bool Leer(string familia, byte[] d, ErrorModulo e)
@@ -687,20 +716,27 @@ namespace McKayCarScan
         public DateTime FechaPropia(string contesta) { bool igual; DateTime f; var x = Dato("1A99", contesta, out igual); return igual && FechaBcd(x, out f) ? f : DateTime.MinValue; }
 
         // De cada falla, con cuántos km y cuándo quedó guardada. Si la primera no lo dice, no se insiste
-        public void Detallar(List<ErrorModulo> l, string contesta, string familia)
+        // tope: los km que se sabe que tiene el auto
+        public void Detallar(List<ErrorModulo> l, string contesta, string familia, double tope = double.NaN)
         {
             if (!DetalleFalla.Sabe(familia)) return;
-            var rep = elm.Canal as CanalRepetido; int van = 0;
-            foreach (var e in l)
+            var rep = elm.Canal as CanalRepetido; int van = 0; bool ford = familia == "ford"; long reloj = -1;
+            // Primero las que están pasando o volvieron a aparecer
+            var orden = new List<ErrorModulo>(l.FindAll(delegate(ErrorModulo e) { return e.Volvio; })); orden.AddRange(l.FindAll(delegate(ErrorModulo e) { return !e.Volvio; }));
+            foreach (var e in orden)
             {
-                if (e.Id == null || van++ >= DetalleFalla.Tope) continue;
-                string pedido = "1906" + e.Id[0].ToString("X2") + e.Id[1].ToString("X2") + e.Id[2].ToString("X2") + "FF"; bool igual;
+                if (e.Id == null || van++ >= DetalleFalla.Tope(familia)) continue;
+                string pedido = DetalleFalla.Pide(familia, e.Id); bool igual;
                 if (rep != null && !rep.Tiene(pedido)) continue;      // las lecturas de antes no lo preguntaban
                 var d = Dato(pedido, contesta, out igual);
-                if (d == null) return;
-                if (igual) DetalleFalla.Leer(familia, d, e);
+                // En Ford, de una sola falla puede no haber foto (motivo 31). Si no conoce la pregunta, no se insiste
+                if (d == null) { if (!ford) return; e.SinKm = DijoQueNo; if (!DijoQueNo || elm.UltimoMotivo != 0x31) { if (DijoQueNo) foreach (var x in l) if (double.IsNaN(x.Km)) x.SinKm = true; return; } continue; }
+                if (!igual) continue; if (!ford) { DetalleFalla.Leer(familia, d, e); continue; }
+                if (reloj < 0) { reloj = 0; if (rep == null || rep.Tiene("22DD00")) { bool ig; var r = Dato("22DD00", contesta, out ig); if (r != null && r.Length == 4) reloj = r[0] * 16777216L + r[1] * 65536 + r[2] * 256 + r[3]; } }
+                if (!DetalleFalla.LeerFord(d, tope, reloj, Hoy, e)) e.SinKm = true;
             }
         }
+        public DateTime Hoy = DateTime.Now;      // cuándo se está leyendo. En una lectura guardada, el día en que se guardó
 
         internal static string TextoVin(byte[] d)
         {
@@ -717,7 +753,8 @@ namespace McKayCarScan
         // viejo: con qué se le piden en el idioma viejo (17 FF 00 en Peugeot y Citroën, 18 00 FF 00 en Fiat), o de otra forma de la norma (19 02 09). Vacío: la de siempre, 19 02 0D
         List<ErrorModulo> LeerErrores(string contesta, string viejo, out bool negada, out bool mal)
         {
-            negada = false; mal = false;
+            negada = false; mal = false; var rep = elm.Canal as CanalRepetido;
+            if (viejo.Length == 0 && rep != null && !rep.Tiene("19020D") && rep.Tiene("1902FF")) viejo = "1902FF";      // en una copia, a algunas se les pidió la lista entera: trae las mismas, con su estado
             List<ErrorModulo> a = null;
             for (int i = 0; i < 4; i++)
             {
@@ -746,7 +783,7 @@ namespace McKayCarScan
             if (d.Length >= 2 && d[0] == 0x53)
             {
                 if (d.Length != 2 + 2 * d[1]) return null; var s = new List<ErrorModulo>();
-                for (int i = 2; i + 1 < d.Length; i += 2) { string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c != null && !s.Exists(delegate(ErrorModulo y) { return y.Codigo == c; })) s.Add(new ErrorModulo { Codigo = c, Estado = 0x08 }); }
+                for (int i = 2; i + 1 < d.Length; i += 2) { string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c != null && !s.Exists(delegate(ErrorModulo y) { return y.Codigo == c; })) s.Add(new ErrorModulo { Codigo = c, Estado = 0x08, SinEstado = true }); }
                 return s;
             }
             if (d.Length < 2 || (d[0] != 0x57 && d[0] != 0x58) || d.Length != 2 + 3 * d[1]) return null;
@@ -756,7 +793,7 @@ namespace McKayCarScan
                 string c = d[i] == 0 && d[i + 1] == 0 ? null : Pids.Dtc(d[i], d[i + 1]); if (c == null) continue;
                 // En el 18 (ISO 14230-3) los bits 5 y 6 dicen si está pasando (11), si quedó guardado (01) o si todavía no es seguro (10). En el Palio, la luz de patente quemada vino con 11
                 int cuando = d[0] == 0x58 ? d[i + 2] >> 5 & 3 : 1;
-                var e = new ErrorModulo { Codigo = c, Estado = cuando == 3 ? 0x09 : cuando == 2 ? 0x04 : 0x08 }; if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
+                var e = new ErrorModulo { Codigo = c, Estado = cuando == 3 ? 0x09 : cuando == 2 ? 0x04 : 0x08, SinEstado = d[0] == 0x57 }; if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
             }
             return l;
         }
@@ -767,6 +804,21 @@ namespace McKayCarScan
             return null;
         }
 
+        // 59 02 y de a cuatro: código (2), clase de falla, estado. null: no es una lista de esas
+        public static List<ErrorModulo> DeLaLista(byte[] d)
+        {
+            if (d == null || d.Length < 3 || d[0] != 0x59 || d[1] != 0x02 || (d.Length - 3) % 4 != 0) return null; var l = new List<ErrorModulo>();
+            for (int i = 3; i + 3 < d.Length; i += 4)
+            {
+                int estado = d[i + 3];
+                if ((estado & 0x0D) == 0) continue;       // solo dice que todavía no lo probó
+                string c = Pids.Dtc(d[i], d[i + 1]);
+                if (c == null) continue;
+                var e = new ErrorModulo { Codigo = c, TipoFalla = d[i + 2], Estado = estado, Id = Elm.Sub(d, i, 3) };
+                if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
+            }
+            return l;
+        }
         List<ErrorModulo> Lista(string contesta, string pedido, out bool negada, out bool mal)
         {
             var ms = Pedir(pedido, contesta);
@@ -776,16 +828,7 @@ namespace McKayCarScan
             {
                 // 59 02 <qué estados maneja> y de a cuatro: código (2), clase de falla, estado
                 if (m.Danado || m.Datos.Length < 3 || (m.Datos.Length - 3) % 4 != 0) { mal = true; continue; }
-                var l = new List<ErrorModulo>();
-                for (int i = 3; i + 3 < m.Datos.Length; i += 4)
-                {
-                    int estado = m.Datos[i + 3];
-                    if ((estado & 0x0D) == 0) continue;       // solo dice que todavía no lo probó
-                    string c = Pids.Dtc(m.Datos[i], m.Datos[i + 1]);
-                    if (c == null) continue;
-                    var e = new ErrorModulo { Codigo = c, TipoFalla = m.Datos[i + 2], Estado = estado, Id = Elm.Sub(m.Datos, i, 3) };
-                    if (!l.Exists(delegate(ErrorModulo y) { return y.Clave == e.Clave; })) l.Add(e);
-                }
+                var l = DeLaLista(m.Datos);
                 if (elm.UltimaDanada) { mal = true; return null; }
                 return l;
             }

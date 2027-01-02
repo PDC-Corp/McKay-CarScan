@@ -7,17 +7,17 @@ ford	direccion	730	738	probable	33	11	obdb opendbc
 ford	tablero	720	728	probable	96	0	obdb
 ford	carroceria	726	72E	probable	235	0	obdb
 ford	caja	7E1	7E9	probable	23	0	obdb iso15765
-ford	airbag	737	73F	dudoso	0	0	caruspex obd2-reader
+ford	airbag	737	73F	probable	3	0	wtfault caruspex obd2-reader lecturas
 ford	climatizador	733	73B	dudoso	0	0	caruspex	0.40
 ford	traccion	703	70B	probable	11	0	obdb caruspex	0.40
-ford	estacionamiento	736	73E	dudoso	0	0	caruspex	0.40
+ford	estacionamiento	736	73E	dudoso	1	0	caruspex lecturas	0.40
 ford	enlace	716	71E	dudoso	0	0	caruspex	0.40
 ford	palanca	732	73A	dudoso	0	0	caruspex	0.40
 ford	volante	724	72C	dudoso	0	0	caruspex	0.40
 ford	camara	706	70E	probable	0	11	opendbc caruspex	0.40
 ford	radar	764	76C	probable	42	11	obdb opendbc caruspex	0.40
 ford	luces	734	73C	dudoso	0	0	caruspex	0.40
-ford	puertas	740	748	dudoso	0	0	caruspex	0.40
+ford	puertas	740	748	dudoso	1	0	caruspex lecturas	0.40
 ford	porton	775	77D	dudoso	0	0	caruspex	0.40
 ford	asientos	744	74C	dudoso	0	0	caruspex	0.40
 ford	radio	7D0	7D8	probable	34	0	obdb caruspex	0.40

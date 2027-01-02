@@ -73,7 +73,7 @@ namespace McKayCarScan
                     var p = l.Split('\t'); InfoCodigo i;
                     if (p.Length > 1 && !p[0].StartsWith("#", StringComparison.Ordinal) && tabla.TryGetValue(p[0], out i)) i.Frase = p[1];
                 }
-            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarMarcas(Path.Combine(carpeta, "codigos-gmlan.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv")); CodigosPsa.Cargar(Path.Combine(carpeta, "codigos-psa.tsv"));
+            CargarMarcas(Path.Combine(carpeta, "codigos-marca.tsv")); CargarMarcas(Path.Combine(carpeta, "codigos-gmlan.tsv")); CargarFiat50(Path.Combine(carpeta, "codigos-fiat50.tsv")); CargarFord(Path.Combine(carpeta, "codigos-ford.tsv")); CodigosPsa.Cargar(Path.Combine(carpeta, "codigos-psa.tsv"));
         }
 
         // Los de la carrocería de los Fiat que se lee por la red de 50 (Palio, Siena): son otros que los de los Fiat nuevos, y van con su propia familia
@@ -85,6 +85,17 @@ namespace McKayCarScan
                 var p = l.Split('\t'); if (p.Length < 5 || p[0].StartsWith("#", StringComparison.Ordinal)) continue;
                 marcas["fiat50|" + p[0]] = new InfoCodigo { Codigo = p[0], Titulo = p[1], Gravedad = p[2], Frase = p[3], Conocido = true, Familia = "fiat50", Confirmado = p[4],
                     QueEs = (p[4] == "palio" ? "Se vio en un Fiat Palio leído con esta app." : "El significado sale de la carrocería de otro Fiat (el Ducato) que contesta igual: falta confirmarlo en este modelo.") };
+            }
+        }
+
+        // Los de la carrocería y la red de los Ford de 2011 en adelante (ver CodigosFord)
+        static void CargarFord(string f)
+        {
+            if (!File.Exists(f)) return;
+            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            {
+                var p = l.Split('\t'); if (p.Length < 5 || p[0].StartsWith("#", StringComparison.Ordinal)) continue;
+                marcas[CodigosFord.Familia + "|" + p[0]] = new InfoCodigo { Codigo = p[0], Titulo = p[1], Gravedad = p[2], Frase = p[3], Conocido = true, Familia = CodigosFord.Familia, Confirmado = p[4], QueEs = "Es un código propio de Ford. El significado sale de sus manuales de taller." };
             }
         }
 
@@ -174,11 +185,12 @@ namespace McKayCarScan
             int guardados = 0, pendientes = 0, permanentes = 0; bool luz = rv.Monitores != null && rv.Monitores.LuzFalla;
             var pistas = PistasDeBorrado(rv, ci);
             if (rv.Familia.Length == 0) rv.Familia = ModulosDb.FamiliaDe(rv.Auto, rv.Marca);
-            CodigosPsa.Poner(rv);
+            CodigosPsa.Poner(rv); CodigosFord.Poner(rv); Grupos.Poner(rv);
             foreach (var c in rv.Codigos)
             {
                 if (c.Info == null || !c.Info.Conocido || c.Info.Boletines.Length > 0) c.Info = CodigosDb.Buscar(c.Codigo, rv.FamiliaDe(c.Modulo == "Caja" ? "caja" : "motor"));
-                if (c.Tipo == "Guardado" || c.Tipo == CodigoLeido.DeLaMarca) guardados++;
+                if (c.Tipo == "Guardado" || (c.Tipo == CodigoLeido.DeLaMarca && (c.E == null || c.E.Confirmado))) guardados++;
+                else if (c.Tipo == CodigoLeido.DeLaMarca) pendientes++;
                 else if (c.Tipo == "Pendiente") pendientes++;
                 else permanentes++;
             }
@@ -193,7 +205,7 @@ namespace McKayCarScan
             {
                 // Cada código una sola vez, aunque esté guardado, pendiente y permanente
                 var del = new List<CodigoJunto>(); var partes = new List<string>();
-                foreach (var c in rv.Codigos) CodigoJunto.Sumar(del, c.Codigo, c.Info, c.Modulo, c.Tipo, 0, "");
+                foreach (var c in rv.Codigos) CodigoJunto.Sumar(del, c.Codigo, c.Info, c.Modulo, c.Como, 0, "");
                 foreach (var c in del) partes.Add(c.Codigo + " (" + c.ComoTexto.ToLowerInvariant() + (c.Info != null && c.Info.Titulo.Length > 0 ? ": " + c.Info.Titulo : "") + ")");
                 string det = string.Join(" · ", partes.ToArray());
                 if (permanentes > 0 || (guardados > 0 && luz))      // rojo solo si el auto tiene la luz prendida o la falla no se puede borrar
@@ -203,7 +215,7 @@ namespace McKayCarScan
                     h.Add(new Hallazgo { Nivel = "problema", Titulo = string.Format("Tiene {0}", Cant(unicos.Count, "falla", "fallas")), Detalle = det });
                 }
                 else if (guardados > 0)
-                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardada{1}", Cant(guardados, "falla", "fallas"), guardados > 1 ? "s" : ""), Detalle = det + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca; }) ? ". Está en la lista propia del motor, que la lectura común no muestra. No se sabe si está pasando ahora." + Tanque(rv) : "") });
+                    h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} guardada{1}", Cant(guardados, "falla", "fallas"), guardados > 1 ? "s" : ""), Detalle = det + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca; }) ? ". " + (guardados == 1 ? "Está" : "Hay") + (guardados == 1 ? "" : " alguna") + " en la lista propia del motor, que la lectura común no muestra." + (rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Tipo == CodigoLeido.DeLaMarca && c.E == null; }) ? " No se sabe si está pasando ahora." : "") + Tanque(rv) : "") });
                 else
                     h.Add(new Hallazgo { Nivel = "atencion", Titulo = string.Format("{0} pendiente{1}", Cant(pendientes, "falla", "fallas"), pendientes > 1 ? "s" : ""), Detalle = "Pendiente es la que el auto vio una vez y todavía no confirmó. " + det });
             }
@@ -229,7 +241,7 @@ namespace McKayCarScan
             else if (rv.KmDesdeBorrado >= 65535 && double.IsNaN(rv.ArranquesDesdeBorrado) && double.IsNaN(rv.MinutosDesdeBorrado))
                 h.Add(new Hallazgo { Nivel = "info", Titulo = "No se sabe si borraron las fallas", Detalle = "El contador de km desde el último borrado está en el máximo. Puede hacer mucho que no se borran, o que este auto no lleve la cuenta.", Certeza = "sindato", Porque = "Ese contador no sirve en este auto." });
             else if (!double.IsNaN(rv.KmDesdeBorrado))
-                h.Add(new Hallazgo { Nivel = "dato", Titulo = "No hay señales de borrado reciente", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran las fallas.", rv.KmDesdeBorrado) });
+                h.Add(new Hallazgo { Nivel = "dato", Titulo = "Último borrado de fallas", Detalle = rv.KmDesdeBorrado >= 65535 ? "Los otros contadores no son nuevos. El de km está en el máximo: puede ser que este auto no lo use." : string.Format(ci, "Hace {0:N0} km que no se borran las fallas.", rv.KmDesdeBorrado) });
 
             if (rv.Monitores != null && rv.Monitores.Lista.Count > 0 && incompletos <= 1 && !rv.PuedeBorrado)
             {

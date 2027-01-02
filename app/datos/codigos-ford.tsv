@@ -1,0 +1,15 @@
+﻿# McKay CarScan - códigos propios de Ford, de la carrocería y de la red. Hecho a mano, leyendo cada fuente. Los textos son nuestros.
+# Solo para los Ford de 2011 en adelante que contestan con la norma nueva: en los de antes el mismo número quería decir otra cosa (ver CodigosFord, en Grupos.cs).
+# de donde sale: los manuales de taller de Ford que la nombran así. +informe: además, el informe de otra Ranger leída con escáner.
+# codigo	titulo	gravedad	frase	de donde sale
+B1D00	Luz baja izquierda	atencion	La computadora no ve que esa luz gaste lo normal: puede ser el foco, la ficha o el cable. Fijate si prende. En una Ranger con bajas LED aparecía igual, aunque alumbraban.	Fiesta 2014 y Mustang 2024+informe
+B1D01	Luz baja derecha	atencion	La computadora no ve que esa luz gaste lo normal: puede ser el foco, la ficha o el cable. Fijate si prende. En una Ranger con bajas LED aparecía igual, aunque alumbraban.	Fiesta 2014 y Mustang 2024+informe
+C111A	Luz de freno derecha	atencion	La computadora no ve que esa luz gaste lo normal: puede ser el foco, la ficha o el cable. Fijate si prende.	Focus 2012+informe
+C111B	Luz de freno izquierda	atencion	La computadora no ve que esa luz gaste lo normal: puede ser el foco, la ficha o el cable. Fijate si prende.	Focus 2012+informe
+B1115	Tercera luz de freno	atencion	Es la de arriba, en el medio. La computadora no ve que esa luz gaste lo normal: puede ser el foco, la ficha o el cable. Fijate si prende.	Focus 2012, Ranger 2019 y Mustang 2024+informe
+B1287	Lucecita del botón del cierre centralizado	atencion	Es la que alumbra el botón. El cierre puede andar igual.	Focus 2012+informe
+B1B44	Sensor de estacionar trasero derecho, el de afuera	atencion	Probá los sensores: contacto, marcha atrás y alguien que se acerque de a poco.	Fiesta 2014, Fusion, Flex 2014 y F-150 2012
+B1B46	Sensor de estacionar trasero derecho, el de adentro	atencion	Probá los sensores: contacto, marcha atrás y alguien que se acerque de a poco.	Fiesta 2014, Fusion, Flex 2014 y F-150 2012
+B1B48	Sensor de estacionar trasero izquierdo, el de afuera	atencion	Probá los sensores: contacto, marcha atrás y alguien que se acerque de a poco.	Fiesta 2014, Fusion, Flex 2014 y F-150 2012
+B1B50	Sensor de estacionar trasero izquierdo, el de adentro	atencion	Probá los sensores: contacto, marcha atrás y alguien que se acerque de a poco.	Fiesta 2014, Fusion, Flex 2014 y F-150 2012
+U2200	Memoria de configuración dañada en esa computadora	atencion	El manual de Ford pide borrarla y mirar si vuelve: si vuelve, es la computadora.	Fiesta 2014 y EcoSport+informe

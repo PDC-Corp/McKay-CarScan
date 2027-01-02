@@ -55,17 +55,17 @@ ford direccion 730 738
 ford tablero 720 728
 ford carroceria 726 72E
 ford caja 7E1 7E9 iso15765
-ford airbag 737 73F caruspex obd2-reader
+ford airbag 737 73F wtfault caruspex obd2-reader lecturas
 ford climatizador 733 73B caruspex
 ford traccion 703 70B caruspex
-ford estacionamiento 736 73E caruspex
+ford estacionamiento 736 73E caruspex lecturas
 ford enlace 716 71E caruspex
 ford palanca 732 73A caruspex
 ford volante 724 72C caruspex
 ford camara 706 70E caruspex
 ford radar 764 76C caruspex
 ford luces 734 73C caruspex
-ford puertas 740 748 caruspex
+ford puertas 740 748 caruspex lecturas
 ford porton 775 77D caruspex
 ford asientos 744 74C caruspex
 ford radio 7D0 7D8 caruspex
@@ -347,12 +347,13 @@ def tabla(n):
     f=os.path.join(R,n); return [l.split('\t') for l in open(f,encoding='utf-8-sig').read().split('\n') if l and l[0]!='#'] if os.path.exists(f) else []
 antes={tuple(x[:4]):x for x in tabla('app/datos/computadoras.tsv')}
 # Contestaron ahí, pero no están en lo grabado con ese pedido: la caja de un Onix 2022 (obd2-scanner) y la de un Onix 2021 (OBDb, a la pregunta para todas)
-VISTOS={('gm','caja','18DA18F1','18DAF118'):2}
-filas=[]; DESDE_VERSION='0.41'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
+# El airbag de Ford: una F-250 2019 (wtfault-scanner), un Fusion 2018 (nepeat) y una Ranger 2013 (esta app). En esa Ranger también contestaron la ayuda para estacionar y las puertas
+VISTOS={('gm','caja','18DA18F1','18DAF118'):2,('ford','airbag','737','73F'):3,('ford','estacionamiento','736','73E'):1,('ford','puertas','740','748'):1}
+filas=[]; DESDE_VERSION='0.42'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
 for fam,tipo,p,c,otras in C:
     v=antes.get((fam,tipo,p,c)); a=max(len(obdb.get((fam,p,c),())),int(v[5]) if v else 0,VISTOS.get((fam,tipo,p,c),0)); o=max(len(odbc.get((fam,p),())),int(v[6]) if v else 0)
     cert='probable' if a+o>=3 else 'dudoso'
-    fu=[x for x,n in (('obdb',a),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
+    fu=[x for x,n in (('obdb',a if fam!='ford' or (fam,tipo,p,c) not in VISTOS else 0),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
     assert fu,(fam,tipo)
     filas.append('\t'.join([fam,tipo,p,c,cert,str(a),str(o),' '.join(fu),(v[8] if len(v)>8 else '') if v else DESDE_VERSION]).rstrip('\t'))
 # ---- Los modelos que tienen las suyas en otros números: valen solo para los chasis que empiezan así. «!»: y en esos no vale ninguna otra de la marca -----------------
@@ -493,6 +494,10 @@ ED={
 }
 # Los que no están en OBDb. Van con la misma forma, más la certeza, los autos donde se vio y las fuentes
 X=[
+ # El tablero de Ford, con el mismo pedido que las demás: lo contestaron siete años de Fiesta (OBDb, 720.728.22DD01.yaml; está la respuesta, sin el número calculado) y una Ranger 2013 leída con la app
+ (('ford','tablero','720','728','22DD01',0,'3','normal',1,1,'km','',''),'probable','Fiesta:2011,2013,2014,2015,2016,2017,2019;Ranger:2013','obdb lecturas'),
+ # Las puertas de Ford: una Ranger 2013 leída con la app dio el mismo número que el tablero, el motor y la carrocería
+ (('ford','puertas','740','748','22DD01',0,'3','normal',1,1,'km','','Se vio en un solo auto'),'dudoso','Ranger:2013','lecturas'),
  # Fiat con el motor por la línea vieja. Dos motores Bosch contestaron así (fiatforum, hilo 127308); Multiecuscan le lee los km al de un Palio 1.4 2010
  (('fiat','motor','8110F1','10','2103',0,'3','normal',1,10,'km','','En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más'),'dudoso','Fiat con motor Bosch ME7','fiatforum multiecuscan'),
  # El tablero de los Fiat con el motor en la línea vieja, por la red de 50 (contactos 6 y 14). Palio 2017 leído con la app: 156.666, igual que lo que mostraba. Es el mismo pedido que da PSA-RE para el Ducato (FIAT.full/CMB/CLUSTER_CAN_FIAT)

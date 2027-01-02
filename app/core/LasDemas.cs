@@ -37,7 +37,7 @@ namespace McKayCarScan
         // Las demás (radio, cámara, puertas...): sus fallas viejas se cuentan todas juntas, así no tapan a las que importan
         static readonly string[] importan = { "frenomano", "servofreno", "traccion", "diferencial", "suspension", "palanca", "hibrido", "bateriahibrida" };
         public static bool DeComodidad(string tipo) { return !EsDeSiempre(tipo) && Array.IndexOf(importan, tipo) < 0; }
-        public static bool EsVieja(ModuloLeido m) { return m.Errores.Count > 0 && DeComodidad(m.Tipo) && !m.Errores.Exists(delegate(ErrorModulo e) { return e.Ahora; }); }
+        public static bool EsVieja(ModuloLeido m) { return m.Errores.Count > 0 && DeComodidad(m.Tipo) && !m.Errores.Exists(delegate(ErrorModulo e) { return e.Volvio || e.SinEstado; }); }
         // En qué tarjeta va lo que dijo cada una (ver Repaso.cs). donde: su nombre, en minúsculas
         public static string Tarjeta(string donde)
         {
@@ -203,10 +203,10 @@ namespace McKayCarScan
         void Sumar(Revision rv, LectorModulos lector, DireccionModulo d, ModuloLeido m, string por, List<DatoKm> kms, HashSet<string> leidos)
         {
             Anotar(rv, d.Pide, m, por); int i = rv.Modulos.FindIndex(delegate(ModuloLeido x) { return x.Tipo == d.Tipo; }); if (!m.Contesto) return;
-            if (m.Errores.Count > 0) lector.Detallar(m.Errores, d.Contesta, rv.Familia);
             foreach (var e in m.Errores) e.Info = CodigosDb.Buscar(e.Codigo, rv.Familia);
             if (i < 0) rv.Modulos.Add(m); else if (!rv.Modulos[i].Contesto) rv.Modulos[i] = m; else return;
             foreach (var k in kms) if (k.Pide == d.Pide && (!m.Kwp || k.Pedido.StartsWith("21", StringComparison.Ordinal))) LeerKm(rv, lector, k, leidos);
+            Detallar(rv, lector, m);
         }
         bool SigueParado(Revision rv, LectorModulos lector)
         {

@@ -185,7 +185,7 @@ namespace McKayCarScan
             var c = Viendo; string n = datos.Modo == "leyendo" ? "leyendo" : c == null ? "" : cosa != null ? c.Nivel : elegida.Nivel, col = Color(n); int i = cosa == null ? -1 : datos.Cosas.IndexOf(cosa);
             string k = firma + "|" + Elegida + "|" + i + "|" + lado; if (k == panelDe) return; panelDe = k;
             var top = new DockPanel { LastChildFill = false, MinHeight = lado ? 32 : 0 }; cabeza = top;
-            if (i >= 0) { var q = T(datos.Cosas.Count == 1 ? "Lo que hay para mirar" : (i + 1) + " de " + datos.Cosas.Count + " para mirar", 14, Paleta.Mudo, false); q.VerticalAlignment = VerticalAlignment.Center; top.Children.Add(q); }
+            if (i >= 0) { var q = T(datos.Donde(cosa), 14, Paleta.Mudo, false); q.VerticalAlignment = VerticalAlignment.Center; top.Children.Add(q); }
             else if (datos.Modo == "resultado" && lado) { var q = T(elegida.Nombre, 14, Paleta.Mudo, false); q.VerticalAlignment = VerticalAlignment.Center; top.Children.Add(q); }
             if (i >= 0 && datos.Cosas.Count > 1 || i < 0 && datos.Cosas.Count > 0)
             {

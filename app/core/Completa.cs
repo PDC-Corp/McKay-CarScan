@@ -275,7 +275,7 @@ namespace McKayCarScan
             {
                 var s = Parte("Frenos, dirección y tablero"); s.Estado = "notiene"; s.Detalle = familia.Length == 0 ? "No se sabe la marca, y sin eso no se sabe dónde preguntarles." : "Todavía no sabemos dónde contestan en esta marca.";
             }
-            var lector = new LectorModulos(this);
+            var lector = new LectorModulos(this); var mudas = new List<KeyValuePair<ParteLeida, AQuien>>();
             ParteLeida p = null;
             try
             {
@@ -290,6 +290,18 @@ namespace McKayCarScan
                     if (anda || !sabe) { p.Estado = "fallo"; p.Detalle = anda ? SeMovia : NoSeSabeSiEstaParado; break; }
                     lector.MotorApagado = familia == "psa" && LectorModulos.EsKwp(a.Pide) && EstaApagado(); LeerUna(p, a, lector, familia);
                     if (lector.AdaptadorNoPuede) { p.Estado = "fallo"; p.Detalle = "Este adaptador no puede preguntarle a cada computadora: le faltan comandos."; break; }
+                    if (p.Estado == "nocontesta") mudas.Add(new KeyValuePair<ParteLeida, AQuien>(p, a));
+                }
+                // En los Ford y los Mazda, las que no contestaron pueden estar por los contactos 3 y 11, igual que al revisar
+                var reg = elm.Canal as CanalRepetido; if ((familia == "ford" || familia == "mazda") && mudas.Count > 0 && !lector.AdaptadorNoPuede && (reg == null || reg.SeGrabo("STP53")) && lector.Salir())
+                {
+                    string va = VelocidadDeLaSegunda();
+                    for (int i = 0; va.Length > 0 && i < mudas.Count; i++)
+                    {
+                        p = mudas[i].Key; var a = mudas[i].Value; if (a.Pide.StartsWith("7E", StringComparison.Ordinal)) continue;
+                        avisar("Preguntándole por otros contactos: " + a.Nombre.ToLowerInvariant().Replace("abs", "ABS") + "...", 78); if (!lector.Salir()) break; bool sabe; if (SeMueve(out sabe) || !sabe) break;
+                        if (!lector.PasarASegundaLinea(va)) break; p.Falto.Clear(); LeerUna(p, a, lector, familia);
+                    }
                 }
             }
             finally { if (!lector.Salir() && lc.Corte.Length == 0 && p != null) { p.Estado = "parcial"; p.Detalle = "Después de preguntarle, el motor no volvió a contestar. Desconectá y volvé a conectar."; } }

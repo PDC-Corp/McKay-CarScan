@@ -96,6 +96,12 @@ namespace McKayCarScan
                 f.Porque = patente ? "No está en ninguna lista que hayamos encontrado: lo dio un Fiat Palio 2017, y tenía quemada una lamparita de la patente." : "Es el significado que tiene en la carrocería del Ducato, que contesta en la misma dirección y de la misma forma." + (palio ? " Lo dio un Fiat Palio 2017 leído con la app, pero falta comprobar qué lo causó." : " Falta verlo en un auto de estos.");
                 Sumar(f, patente ? "" : "psa-re", palio ? "lecturas" : ""); return f;
             }
+            if (i.Familia == CodigosFord.Familia)
+            {
+                f.Id = "marca:" + i.Familia + ":" + codigo; f.Certeza = "probable";
+                f.Porque = "Así la nombra el manual de taller de Ford de " + i.Confirmado.Split('+')[0] + (i.Confirmado.IndexOf("informe", StringComparison.Ordinal) >= 0 ? ", y los informes de otras dos Ranger leídas con escáner" : "") + ". Vale para los Ford de 2011 en adelante: en los de antes, el mismo número puede ser otra cosa.";
+                Sumar(f, "ford-taller", i.Confirmado.IndexOf("informe", StringComparison.Ordinal) >= 0 ? "dekra-ranger" : ""); return f;
+            }
             int n; origen.TryGetValue(codigo, out n);
             f.Id = "codigo:" + codigo;
             f.Certeza = n == 3 ? "seguro" : n == 2 ? "probable" : "dudoso";
@@ -183,7 +189,12 @@ namespace McKayCarScan
             }
             if (p[0] == "kmfalla")
             {
-                bool vw = p.Length > 1 && p[1] == "vw";
+                bool vw = p.Length > 1 && p[1] == "vw"; if (p.Length > 1 && p[1] == "ford")
+                {
+                    f.Titulo = "Km con los que quedó guardada una falla (19 04)"; f.Certeza = "probable";
+                    f.Porque = "Los Ford guardan, junto con cada falla, los km y el reloj del auto. Son el mismo dato que se les pide suelto, y el programa FORScan también los muestra. Se comprobó en una Ranger 2013: once fallas de cuatro computadoras, todas en orden y ninguna con más km que el tablero. La fecha es una cuenta con ese reloj: puede errar, sobre todo si le desconectaron la batería. Son los km de cuando quedó guardada, no los de la última vez.";
+                    Sumar(f, "lecturas", "ford-foro", "uds"); return f;
+                }
                 f.Titulo = "Km con los que quedó guardada una falla (19 06)"; f.Certeza = vw ? "probable" : "dudoso";
                 f.Porque = (vw ? "Las computadoras de Volkswagen, Audi, Seat y Skoda anotan los km y la fecha junto con cada falla. Lo dicen dos programas abiertos, y uno trae dos respuestas de una Touran de 2011 que tienen sentido. " : "La base de computadoras de Renault dice que anotan los km junto con cada falla. Todavía no lo vimos en un auto. ") + "La fecha sale del reloj del auto, que puede estar mal. Si la computadora vino de otro auto, puede traer fallas de ese otro.";
                 if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");

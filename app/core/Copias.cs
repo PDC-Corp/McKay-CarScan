@@ -129,15 +129,22 @@ namespace McKayCarScan
             return s.ToString();
         }
 
+        // ¿Contestó por los contactos 3 y 11? En los Ford y los Mazda hay computadoras que por 6 y 14 no están. Vale por dónde contestó, no por dónde se la llamó
+        public static bool EnLaSegunda(PlanCompu p, Dictionary<string, Intercambio> ya)
+        {
+            bool si = false; if (p.Norma || p.Contesta.Length == 0 || ya == null) return false;
+            foreach (var x in ya.Values) if (x.Contesta == p.Contesta && (x.Caso == Caso.Contesto || x.Caso == Caso.DijoQueNo)) { if (x.Linea != "3/11") return false; si = true; } return si;
+        }
         // Lo que falta, escrito como un pedido para el que le pregunta al auto. "": no falta nada
         public static string Faltan(List<PlanCompu> plan, Dictionary<string, Intercambio> ya, bool norma)
         {
-            var s = new StringBuilder();
-            foreach (var p in plan)
+            var s = new StringBuilder(); bool segunda = false; var orden = new List<PlanCompu>(plan.FindAll(delegate(PlanCompu p) { return !EnLaSegunda(p, ya); })); orden.AddRange(plan.FindAll(delegate(PlanCompu p) { return EnLaSegunda(p, ya); }));
+            foreach (var p in orden)
             {
                 if (p.AQuien.Length == 0 || p.Norma != norma) continue;
                 if (p.Vivas) { bool viva = false; foreach (var x in ya.Values) viva |= x.Contesta == p.Contesta && (x.Caso == Caso.Contesto || x.Caso == Caso.DijoQueNo); if (!viva) continue; }
                 var f = p.Pedidos.FindAll(delegate(string q) { Intercambio x; return !ya.TryGetValue(p.Contesta + "|" + q, out x) || !x.Copiada; }); if (f.Count == 0) continue;
+                if (!segunda && EnLaSegunda(p, ya)) { segunda = true; s.Append("linea ford2\n"); }
                 s.Append("a ").Append(p.AQuien).Append('\n'); var sueltas = new List<string>();
                 for (int i = 0; i < f.Count; )
                 {
@@ -162,7 +169,7 @@ namespace McKayCarScan
         public double Porcentaje { get { return Total == 0 ? 0 : 100.0 * Copiadas / Total; } }
         // copiada · parte · callada · sinpreguntar · nollega
         public string Estado = "sinpreguntar";
-        public bool Cuenta = true;
+        public bool Cuenta = true, Habla;      // Habla: a otra cosa sí contestó, así que está
         public DateTime? Fecha;          // cuándo dice que la programaron o la hicieron
         public bool FechaAProbar;        // se vio en pocos autos
         public DateTime? OtraFecha;      // los mismos números, leídos de la otra forma, también dan una fecha posible
@@ -499,19 +506,21 @@ namespace McKayCarScan
                 // Se le habló de todas las formas y por ese número no hay nadie: si la misma contesta por otro lado, ese no cuenta
                 Intercambio sal; bool nadie = copiadas == 0 && !p.Norma && p.AQuien.EndsWith(" sola", StringComparison.Ordinal) && (ya.TryGetValue(p.Contesta + "|81", out sal) || ya.TryGetValue(p.Contesta + "|1081", out sal) || ya.TryGetValue(p.Contesta + "|saludo", out sal)) && sal.Caso != Caso.Contesto;
                 if (nadie && c != null && c.Copiadas > 0) continue;
+                bool habla = false; if (copiadas == 0 && p.Contesta.Length > 0 && !p.Norma) foreach (var o in ya.Values) habla |= o.Contesta == p.Contesta && (o.Caso == Caso.Contesto || o.Caso == Caso.DijoQueNo);
                 int otras = 0; if (copiadas == 0 && p.Contesta.Length > 0 && !p.Norma) foreach (var o in ya.Values) if (o.Contesta == p.Contesta && !o.Copiada && !p.Pedidos.Contains(o.Pedido)) otras++;
                 bool otraPuerta = c != null && !p.Norma && !(c.Contesta == "" || c.Contesta == "norma");      // la misma computadora puede estar en dos números, según el auto: vale el que contestó
                 if (c == null) { c = new CompuCopiada { Tipo = p.Tipo, Cuenta = !p.Puede, Contesta = p.Norma ? "norma" : p.Contesta, Detalle = p.PorQueNo }; r.Add(c); }
                 else if (otraPuerta) { if (copiadas <= c.Copiadas) continue; c.Total = c.Copiadas = c.Calladas = c.Datos = 0; c.Contesta = p.Contesta; }
+                c.Habla |= habla;
                 c.Total += total; c.Copiadas += copiadas; c.Calladas += calladas; c.Datos += datos; c.Otras += otras;
                 if (p.AQuien.Length == 0) c.Estado = "nollega";
             }
             double suma = 0; int cuentan = 0;
             foreach (var c in r)
             {
-                if (c.Estado != "nollega") c.Estado = c.Copiadas == 0 ? c.Calladas + c.Otras > 0 ? "callada" : "sinpreguntar" : c.Porcentaje >= 97 ? "copiada" : "parte";
+                if (c.Estado != "nollega") c.Estado = c.Copiadas == 0 ? c.Habla ? "parte" : c.Calladas + c.Otras > 0 ? "callada" : "sinpreguntar" : c.Porcentaje >= 97 ? "copiada" : "parte";
                 if (c.Estado != "nollega" || c.Copiadas > 0) c.Detalle = Explicar(c);
-                Ficha(c, familia, ya); if (c.Copiadas > 0) c.Cuenta = true; else if (!c.Cuenta) c.Detalle += (c.Detalle.Length > 0 ? " " : "") + "Puede que este auto no la tenga: no se cuenta.";
+                Ficha(c, familia, ya); if (c.Copiadas > 0 || c.Habla) c.Cuenta = true; else if (!c.Cuenta) c.Detalle += (c.Detalle.Length > 0 ? " " : "") + "Puede que este auto no la tenga: no se cuenta.";
                 // Los de caja manual no tienen esta computadora: que no conteste es lo normal, y no falta nada
                 if (c.Tipo == "caja" && c.Estado == "callada" && !c.Cuenta) { c.Estado = "sincompu"; c.Calladas = 0; c.Detalle = "No contestó. Los autos de caja manual no tienen esta computadora. No se cuenta."; }
                 if (c.Cuenta) { cuentan++; suma += c.Porcentaje; }
@@ -521,7 +530,7 @@ namespace McKayCarScan
         static string Preguntas(int n) { return n == 1 ? "1 pregunta" : n.ToString("N0", Es) + " preguntas"; }
         static string Explicar(CompuCopiada c)
         {
-            if (c.Estado == "sinpreguntar") return "Todavía no se le preguntó nada.";
+            if (c.Estado == "sinpreguntar") return "Todavía no se le preguntó nada."; if (c.Copiadas == 0 && c.Habla) return "Contestó al revisar el auto, pero falta hacerle las preguntas de la copia.";
             if (c.Estado == "callada") return "Se le hicieron " + Preguntas(c.Calladas + c.Otras) + " y no contestó." + (c.SinPreguntar > 0 ? " Falta" + (c.SinPreguntar == 1 ? " otra" : "n otras " + c.SinPreguntar) + " por probar." : "");
             var l = new List<string>(); if (c.Calladas > 0) l.Add(c.Calladas == 1 ? "1 quedó sin contestar" : c.Calladas + " quedaron sin contestar"); if (c.SinPreguntar > 0) l.Add(c.SinPreguntar == 1 ? "1 no se preguntó" : c.SinPreguntar + " no se preguntaron");
             // Lo que vale son los datos: a la mayoría de las preguntas dice que eso no lo tiene
@@ -641,7 +650,7 @@ namespace McKayCarScan
             string sabe; if (Sabidos.TryGetValue(x.Contesta + "|" + x.Pedido, out sabe) && d.Length == 2) l.Add(sabe);
             if (km >= 1000 && d.Length <= 64) { var k = BuscaKm.En(d, 0, km); if (k.Count > 0) l.Add(k[0]); }
             List<string> o; if (d.Length >= 3 && !Vacio(d) && iguales.TryGetValue(BitConverter.ToString(d), out o) && o.Count > 1) { var otras = o.FindAll(delegate(string s) { return s != NombreDe(x.Contesta) + " " + x.Pedido; }); if (otras.Count > 0 && otras.Count <= 4) l.Add("es igual a: " + string.Join(", ", otras.ToArray())); }
-            if (Vacio(d) && d.Length > 0) l.Add("vacío"); return string.Join(" · ", l.ToArray());
+            if (x.Tapado) return "contestó: la app lo tapó, para no guardar el chasis"; if (Vacio(d) && d.Length > 0) l.Add("vacío"); return string.Join(" · ", l.ToArray());
         }
         static bool Vacio(byte[] d) { foreach (byte b in d) if (b != d[0]) return false; return d.Length == 0 || d[0] == 0 || d[0] == 0xFF || d[0] == 0x20; }
 

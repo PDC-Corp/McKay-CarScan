@@ -33,7 +33,7 @@ namespace McKayCarScan
             new RedAuto { Id = "50x", Nombre = "50 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR50000" } }
         };
         // Los contactos 3 y 11 de los Ford y los Mazda. Aparte: no se ofrecen para escuchar, son para saber a qué velocidad van antes de hablar por ahí
-        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Stn = new[] { "STP51", "STPBR500000" } } };
+        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Tandas = 2, Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Tandas = 4, Stn = new[] { "STP51", "STPBR500000" } } };
         public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; foreach (var r in Segunda) if (r.Id == id) return r; return null; }
     }
 

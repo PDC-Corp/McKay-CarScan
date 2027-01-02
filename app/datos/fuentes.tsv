@@ -51,3 +51,7 @@ wikibooks	Wikibooks, códigos de chasis	https://en.wikibooks.org/wiki/Vehicle_Id
 pleiades	Pleiades	https://github.com/briancorbin/pleiades		2026-08-03	MIT	Cómo preguntarles a todas las computadoras a la vez cuántas fallas tienen. Lo hizo en un Subaru Forester 2022.
 vwflash	VW_Flash	https://github.com/bri3d/VW_Flash		2026-08-03		En qué dato guarda un Volkswagen el código de su motor. Se tomó solo ese dato.
 obdscanner	OBDScanner	https://github.com/parhipov/OBDScanner	af1ca44	2026-11-01	MIT	Cómo les pide las fallas el programa de Toyota a los frenos, la dirección y el tablero. Su autor lo vio en un Pontiac Vibe 2009, que por dentro es un Toyota.
+ford-taller	Manuales de taller de Ford			2027-01-01		Cómo nombra Ford sus propias fallas de luces, sensores y red: Fiesta 2014, Focus 2012, Fusion, Flex 2014, F-150 2012 y Ranger 2019, Mustang 2024 y EcoSport. Se tomó solo el dato.
+dekra-ranger	Informes de DEKRA de otras dos Ranger	https://mfcauctions.co.za/dekra-reports/DIGAFAPXXMJ2PEB24054.pdf		2027-01-01		La lectura con escáner de dos Ranger usadas que se vendieron en un remate. Nombran igual varias de estas fallas. Se tomó solo el dato.
+ford-foro	Dueños de Ford (foro), con lecturas de FORScan	https://www.fordownersclub.com/forums/topic/151376-immobilizer-malfunction-after-reshell-mk3-st/		2027-01-01		Muestra que los Ford guardan con cada falla los km y el reloj del auto. Se tomó solo el dato.
+wtfault	wtfault-scanner	https://github.com/christianOrona/wtfault-scanner		2027-01-01		Trae qué computadoras contestaron en una F-250 2019. Se tomó solo el dato.
