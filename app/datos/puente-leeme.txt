@@ -28,7 +28,7 @@ La app controla cada pregunta y no manda nada que no esté en esta lista. No se 
 Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor apagado, si pasan 30 minutos con el motor apagado o 15 sin preguntas.
 
 ÓRDENES PARA LA PERSONA
-  decir texto                  se lo dice en la pantalla
+  decir texto                  se lo dice en la pantalla (hasta 700 letras: lo más largo se corta en el fin de una frase. Mejor en varios «decir» cortos)
   paso 2 de 5 Buscar los km    en qué etapa va
   pedir puerta                 le pide algo con su dibujo y espera a que toque «Listo» (hasta 4 minutos)
   pedir puerta Abrí la tuya    lo mismo, con otras palabras
@@ -59,12 +59,12 @@ Se corta solo si el auto se mueve, si la batería baja de 11,7 V con el motor ap
   comparar 10                  con el motor en marcha: mide 10 veces lo que da la norma y lo que pasa por la red, y dice qué mensajes se mueven igual que las vueltas, la
                                temperatura, el acelerador... Mientras tanto, que la persona suba y baje las vueltas de a poco («decir»). Tarda de 1 a 2 minutos
   repetir 20 0.5 010C 010D     20 veces, con medio segundo entre una y otra: para ver qué cambia
-  direcciones                  busca las computadoras conocidas de esta marca
-  direcciones todas            llama a los 256 números de diagnóstico (motor apagado; antes escucha)
-  escuchar                     escucha la línea entera: de 5 a 40 segundos
+  direcciones                  busca las computadoras conocidas de esta marca (antes escucha). Después de «linea ford2», las de la segunda línea. A los números que no están en la lista de la marca la app no les habla:
+                               hay algunos que los autos usan para avisar una falla o para calibrar el sensor del volante
+  escuchar                     escucha la línea entera: de 5 a 40 segundos. Sin nombrar mensajes, «escuchar 500 10» también. Después de «linea ford2», escucha por los contactos 3 y 11
   escuchar 500 10 412 4D2      línea, segundos y mensajes (hasta 16). Líneas: 500 500x 250 250x 125 50 50x
   terminar si no se oye        no sigue con el resto si la última vez no se oyó nada
-  linea ford2                  solo Ford: la segunda línea (contactos 3 y 11). Después «a 720 728». Se vuelve con «a motor»
+  linea ford2                  solo Ford y Mazda: la segunda línea (contactos 3 y 11). Después «a 720 728». Se vuelve con «a motor»
   km 87420                     busca ese número en todo lo que conteste. Si la persona lo anotó, ya se busca solo
   app                          lo que entendió la app en la revisión: para comparar
   voltaje    esperar 5    nota texto

@@ -13,8 +13,10 @@ namespace McKayCarScan
     public class Cosa
     {
         public string Nivel = "", Titulo = "", Sub = "", Texto = "", Mecanico = "", Codigo = "";
+        internal string Frase = "";                             // la explicación, sin los km
         public string Ir = "", IrTexto = "";                    // a dónde lleva el renglón de abajo
         public string Imagen = "", EnPantalla = ""; public List<ParteVista> Partes; public bool Apagada;
+        public int Grupo = Grupos.Mirar; public string Tema = ""; public List<string> Codigos = new List<string>(); public List<CodigoJunto> Juntas = new List<CodigoJunto>();      // en qué grupo va (ver Grupos.cs) · si junta varias fallas de lo mismo, cuáles
         public Revision Km;                                     // con los km de cada computadora, en barras
         public string Rueda = "";                               // «delantera izquierda»: si el auto dijo cuál es
         public Tarjeta De;
@@ -113,12 +115,10 @@ namespace McKayCarScan
             string motor = Piezas.MotorDe(rv), escape = Piezas.EscapeDe(rv);
             r.Buscar("motor").Bien.Imagen = motor.Length > 0 ? motor : "ecu";       // no se sabe qué motor es: en vez de inventar uno, su computadora
             if (escape.Length > 0) r.Buscar("escape").Bien.Imagen = escape;
-            // 1. Los códigos, cada uno una sola vez
-            var viejas = new HashSet<string>(); foreach (var m in rv.Modulos) if (LasDemas.EsVieja(m)) foreach (var e in m.Errores) viejas.Add(e.Codigo);
-            foreach (var m in rv.Modulos) if (!LasDemas.EsVieja(m)) foreach (var e in m.Errores) viejas.Remove(e.Codigo); foreach (var c in rv.Codigos) viejas.Remove(c.Codigo); if (rv.Airbag != null) foreach (var e in rv.Airbag.Errores) viejas.Remove(e.Codigo);
-            foreach (var j in rv.Juntos())
+            // 1. Los códigos, cada uno una sola vez. Las guardadas de antes no van en el dibujo: están en la lista, con sus km
+            var juntos = rv.Juntos(); var deAntes = new List<KeyValuePair<string, CodigoJunto>>();
+            foreach (var j in juntos)
             {
-                if (viejas.Contains(j.Codigo)) continue;      // las viejas de la radio, la cámara o las puertas van todas juntas, en un aviso
                 PiezaVista p = piezas.Find(delegate(PiezaVista x) { return x.Codigos.Contains(j.Codigo); }); string n; if (!niveles.TryGetValue(j.Codigo, out n)) n = "atencion"; if (p != null) usadas.Add(p);
                 var c = new Cosa { Nivel = n, Codigo = j.Codigo, Ir = "cod|" + j.Codigo, IrTexto = j.Info != null && j.Info.Causas.Count > 0 ? "Ver causas y síntomas" : "Ver el código" };
                 c.Titulo = p != null && p.Codigos.Count == 1 ? NombreDe(p) : p != null ? DeParte(p, j.Codigo, Piezas.Familia(j, rv)) : j.Info != null && j.Info.Conocido ? j.Info.Titulo : "Falla propia de la marca";
@@ -128,7 +128,8 @@ namespace McKayCarScan
                 if (j.SoloMarca) c.Texto += " La guarda el motor en su propia lista: no se sabe si está pasando ahora.";
                 c.Mecanico = j.Info == null ? "" : Frases(j.Info.Mecanico, 190);
                 var rueda = j.Info == null ? Match.Empty : Regex.Match(j.Info.Titulo, "rueda (delantera|trasera) (izquierda|derecha)"); if (rueda.Success) { c.Rueda = rueda.Value.Substring(6); if (c.Rueda.EndsWith("derecha", StringComparison.Ordinal)) c.Texto += " Está del otro lado del que se ve."; }
-                string va = p != null ? TarjetaDe(p.Id) : DeLugar(j);
+                c.Grupo = j.Grupo; c.Tema = Grupos.Tema(j); c.Codigos.Add(j.Codigo); c.Juntas.Add(j); c.Frase = Punto(c.Texto); if (!j.SoloMarca) c.Texto = (Punto(c.Texto) + " " + Cuando(j)).Trim();
+                string va = p != null ? TarjetaDe(p.Id) : DeLugar(j); if (c.Grupo == Grupos.DeAntes) { deAntes.Add(new KeyValuePair<string, CodigoJunto>(va, j)); continue; }
                 if (va == "luces") { c.Rueda = p != null && (p.Id == "farotrasero" || p.Id == "luzpatente") || p == null && Atras.IsMatch(j.Info.Titulo) ? "atras" : "adelante"; c.Titulo = Prolijo(j.Info.Titulo); }      // el código dice cuál es y de qué lado
                 r.Sumar(va, c, p); if (va == "luces" && p == null && c.Rueda == "atras") c.Imagen = "farotrasero";
             }
@@ -149,37 +150,86 @@ namespace McKayCarScan
             foreach (var z in zonas) foreach (var m in z.Motivos)
                 if (m.Texto.EndsWith(" no pasa su autochequeo", StringComparison.Ordinal)) { string que = m.Texto.Substring(0, m.Texto.Length - 23); if (!piezas.Exists(delegate(PiezaVista x) { return x.Dice.Exists(delegate(string s) { return s.IndexOf(que, StringComparison.Ordinal) >= 0; }); })) r.Sumar(z.Id, new Cosa { Nivel = m.Nivel, Titulo = "Autochequeo que no pasa", Sub = "Para atender", Texto = "El auto midió esto y le dio fuera de lo normal: " + que + ".", Ir = "sec|cdHallazgos", IrTexto = "Verlo en el informe" }, null); }
             r.Kilometros(rv);
-            r.LoDemas(rv, zonas);
+            r.LoDemas(rv, zonas); r.DeAntes(deAntes);
             foreach (var t in r.Tarjetas)
             {
                 if (t.Cosas.Count == 0) continue;
                 Ordenar(t.Cosas); t.Nivel = t.Cosas[0].Nivel; if (t.Id == "tablero" && t.Cosas[0].Km == null) t.Nombre = "Tablero";
-                if (t.Id != "tablero" || t.Cosas[0].Km == null) t.Estado = t.Cosas.Count > 1 ? t.Cosas.Count + (t.Cosas.TrueForAll(delegate(Cosa c) { return c.Codigo.Length > 0; }) ? " fallas" : " cosas") : t.Cosas[0].Codigo.Length > 0 ? "1 falla" : "Para mirar";
+                if (t.Id != "tablero" || t.Cosas[0].Km == null) { int n = 0; foreach (var c in t.Cosas) n += Math.Max(1, c.Codigos.Count); t.Estado = n > 1 ? n + (t.Cosas.TrueForAll(delegate(Cosa c) { return c.Codigo.Length > 0; }) ? " fallas" : " cosas") : t.Cosas[0].Codigo.Length > 0 ? "1 falla" : "Para mirar"; }
                 // La carrocería avisa que no puede hablar con el airbag: no es una falla que haya guardado el airbag
                 if (t.Id == "airbag" && t.Cosas.Count == 1 && t.Cosas[0].Codigo == "U1726") { bool ya = rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Errores.Exists(delegate(ErrorModulo e) { return e.Codigo == "U1726" && e.Ahora; }); }); t.Estado = ya ? "No se comunica" : "No se comunicó"; }
                 r.Cosas.AddRange(t.Cosas);
             }
             Ordenar(r.Cosas); var km = r.Cosas.Find(delegate(Cosa c) { return c.Km != null; }); if (km != null) { r.Cosas.Remove(km); r.Cosas.Insert(0, km); }     // los km, siempre primero
-            int q = r.Cosas.Count - (km != null ? 1 : 0); string cuantas = q == 1 ? "1 cosa" : q + " cosas";
-            r.Titulo = km != null ? (rv.Km.Resultado == "nocoincide" ? "Los km no coinciden" : rv.Km.Titulo) : q > 0 ? cuantas + " para mirar" : "";
-            if (km != null && q > 0) r.Tambien = "Además hay " + cuantas + " para mirar.";
+            // En el título va solo lo que conviene mirar antes de comprar. Si no hay nada de eso, lo que sigue, dicho como lo que es
+            int q = r.Del(Grupos.Mirar) - (km != null ? 1 : 0), sin = r.Del(Grupos.SinExplicar), arreglar = r.Del(Grupos.Arreglar), antes = deAntes.Count, grupo = q > 0 || km != null ? Grupos.Mirar : sin > 0 ? Grupos.SinExplicar : arreglar > 0 ? Grupos.Arreglar : antes > 0 ? Grupos.DeAntes : 0;
+            string cuantas = q == 1 ? "1 cosa" : q + " cosas";
+            r.Titulo = km != null ? (rv.Km.Resultado == "nocoincide" ? "Los km no coinciden" : rv.Km.Titulo) : grupo == Grupos.Mirar ? cuantas + " para mirar" : grupo == Grupos.SinExplicar ? (sin == 1 ? "1 falla sin explicación" : sin + " fallas sin explicación") : grupo == Grupos.Arreglar ? (arreglar == 1 ? "1 cosa para arreglar" : arreglar + " cosas para arreglar") : grupo == Grupos.DeAntes ? (antes == 1 ? "1 falla guardada de antes" : antes + " fallas guardadas de antes") : "";
+            r.Tambien = (km != null && q > 0 ? "Además hay " + cuantas + " para mirar. " : "") + Grupos.Resto(juntos, grupo); r.Tambien = r.Tambien.Trim();
             return r;
+        }
+        int Del(int grupo) { return Cosas.FindAll(delegate(Cosa c) { return c.Grupo == grupo; }).Count; }
+        // «2 de 3 para mirar»: en su grupo
+        public string Donde(Cosa c)
+        {
+            var l = Cosas.FindAll(delegate(Cosa x) { return x.Grupo == c.Grupo; }); string que = c.Grupo == Grupos.Arreglar ? " para arreglar" : c.Grupo == Grupos.SinExplicar ? " sin explicación" : " para mirar";
+            return l.Count == 1 ? c.Grupo == Grupos.Arreglar ? "Para arreglar, con menos apuro" : c.Grupo == Grupos.SinExplicar ? "Sin explicación en la app" : "Lo que hay para mirar" : (l.IndexOf(c) + 1) + " de " + l.Count + que;
+        }
+        // Con cuántos km quedó guardada y si volvió. Si no se sabe ninguna de las dos cosas, nada
+        static string Cuando(CodigoJunto j)
+        {
+            var e = j.ConKm; bool volvio = j.Casos.Exists(delegate(KeyValuePair<string, ErrorModulo> c) { return c.Value.Volvio; }), ahora = j.Casos.Exists(delegate(KeyValuePair<string, ErrorModulo> c) { return c.Value.Ahora; });
+            return e == null ? j.SinKm ? "El auto no guardó con cuántos km apareció." : "" : !e.Confirmado ? "Apareció " + e.Detalle + (ahora ? ", y está pasando ahora." : ". El auto todavía no la confirmó.") : "Quedó guardada " + e.Detalle + (ahora ? ", y está pasando ahora." : volvio ? ", y volvió a aparecer hace poco." : ".");
+        }
+        // Dos, cada una con lo suyo; más, entre qué km aparecieron. La explicación va una sola vez
+        static string DeVarias(Cosa c)
+        {
+            var s = new List<string>(); double min = double.NaN, max = double.NaN;
+            foreach (var j in c.Juntas)
+            {
+                string k = Cuando(j); var e = j.ConKm; if (e != null) { if (!(min <= e.Km)) min = e.Km; if (!(max >= e.Km)) max = e.Km; }
+                s.Add(Prolijo(j.Info.Titulo) + (k.Length > 0 ? ": " + char.ToLower(k[0], Es) + k.Substring(1) : "."));
+            }
+            bool dice = c.Frase.Length > 0 && !c.Juntas.Exists(delegate(CodigoJunto j) { return Punto(j.Info.Titulo) == c.Frase; }); string frase = dice ? c.Frase : "";
+            if (s.Count <= 2) return string.Join(" ", s.ToArray()) + (dice ? " " + frase : "");
+            return (frase + (double.IsNaN(min) ? "" : " Aparecieron " + (max - min < 1 ? "a los " + max.ToString("N0", Es) : "entre los " + min.ToString("N0", Es) + " y los " + max.ToString("N0", Es)) + " km.")).Trim();
+        }
+        // La parte que solo tiene fallas guardadas de antes: ni verde ni amarilla, y lo dice
+        void DeAntes(List<KeyValuePair<string, CodigoJunto>> l)
+        {
+            foreach (var t in Tarjetas)
+            {
+                var suyas = new List<string>(); foreach (var x in l) if (x.Key == t.Id) suyas.Add(x.Value.Codigo); if (suyas.Count == 0) continue;
+                string dice = (t.Id == "tablero" ? "La computadora del tablero" : t.Id == "red" ? "El auto" : "Su computadora") + (suyas.Count == 1 ? " tiene una falla guardada de antes" : " tiene " + suyas.Count + " fallas guardadas de antes") + " (" + (suyas.Count > 4 ? string.Join(", ", suyas.GetRange(0, 4).ToArray()) + " y más" : string.Join(", ", suyas.ToArray())) + "): cuando se leyó no estaba" + (suyas.Count == 1 ? "" : "n") + " volviendo a aparecer.";
+                if (t.Cosas.Count > 0) continue;
+                if (t.Id == "tablero") { t.Bien.Texto = (Punto(t.Bien.Texto) + " " + dice).Trim(); continue; }
+                t.Nivel = "dato"; t.Estado = suyas.Count + " de antes"; Contar(t, dice);
+            }
         }
         void Sumar(string tarjeta, Cosa c, PiezaVista p)
         {
             var t = Traer(tarjeta); c.De = t;
+            // Dos fallas de lo mismo son una sola cosa para mirar
+            var ya = c.Tema.Length == 0 ? null : t.Cosas.Find(delegate(Cosa x) { return x.Tema == c.Tema && x.Grupo == c.Grupo; });
+            if (ya != null)
+            {
+                ya.Codigos.Add(c.Codigo); ya.Juntas.AddRange(c.Juntas); ya.Titulo = c.Tema; if (Peso(c.Nivel) > Peso(ya.Nivel)) ya.Nivel = c.Nivel;
+                ya.Sub = (ya.Nivel == "problema" ? "Importante" : "Para atender") + ", códigos " + string.Join(", ", ya.Codigos.GetRange(0, ya.Codigos.Count - 1).ToArray()) + " y " + c.Codigo;
+                ya.Texto = DeVarias(ya); return;
+            }
             if (p != null && p.HayImagen) { c.Imagen = p.Imagen; c.Partes = p.Partes; c.EnPantalla = p.EnPantalla; } else c.Imagen = t.Bien.Imagen;
             t.Cosas.Add(c);
         }
-        // A igual importancia, primero los códigos y después el orden en que vinieron: List.Sort no lo respeta
-        static void Ordenar(List<Cosa> l) { var o = new List<Cosa>(); for (int n = 3; n >= 0; n--) foreach (bool cod in new[] { true, false }) foreach (var c in l) if (Peso(c.Nivel) == n && c.Codigo.Length > 0 == cod) o.Add(c); l.Clear(); l.AddRange(o); }
+        // Primero por grupo (ver Grupos.cs). A igual importancia, primero los códigos y después el orden en que vinieron: List.Sort no lo respeta
+        static void Ordenar(List<Cosa> l) { var o = new List<Cosa>(); foreach (int g in Grupos.Orden) for (int n = 3; n >= 0; n--) foreach (bool cod in new[] { true, false }) foreach (var c in l) if (c.Grupo == g && Peso(c.Nivel) == n && c.Codigo.Length > 0 == cod) o.Add(c); l.Clear(); l.AddRange(o); }
 
         void Kilometros(Revision rv)
         {
             var t = Buscar("tablero"); var k = rv.Km; bool hay = rv.Kms.Exists(delegate(KmLeido x) { return !x.Descartado; }); string pantalla = "";
             double a = McKayCarScan.Kilometros.Anotados(rv.KmTablero); if (!double.IsNaN(a)) pantalla = a.ToString("N0", Es); else foreach (var x in rv.Kms) if (x.Lugar == "tablero" && !x.Descartado && !x.Dudoso) pantalla = x.Km.ToString("N0", Es);
             t.Estado = k.Resultado != "nosesabe" ? k.Corto : pantalla.Length > 0 ? pantalla + " km" : !double.IsNaN(k.Referencia) ? k.Referencia.ToString("N0", Es) + " km" : "No se sabe"; t.Nivel = Peso(k.Nivel) > 0 ? k.Nivel : hay ? "dato" : "info";      // lo que se anotó a mano no lo dijo el auto
-            var c = new Cosa { Nivel = k.Nivel, Titulo = "Kilómetros", Sub = k.Titulo, Texto = Frases(k.Detalle, 330), EnPantalla = pantalla, Km = hay ? rv : null, Ir = "sec|cdKmInforme", IrTexto = "Ver más de los km", Imagen = "tablero", Apagada = !hay && pantalla.Length == 0 };
+            string quien = McKayCarScan.Kilometros.DeQuien(rv); if (!hay && !double.IsNaN(a)) t.Estado = pantalla + ", anotados";
+            var c = new Cosa { Nivel = k.Nivel, Titulo = "Kilómetros", Sub = k.Titulo + (quien.Length > 0 && pantalla.Length > 0 ? ". " + pantalla + " km, " + quien : ""), Texto = Frases(k.Detalle, 330), EnPantalla = pantalla, Km = hay ? rv : null, Ir = "sec|cdKmInforme", IrTexto = "Ver más de los km", Imagen = "tablero", Apagada = !hay && pantalla.Length == 0 };
             if (Peso(k.Nivel) < 2) { t.Bien = c; return; }
             c.Km = rv; c.De = t; c.Partes = new List<ParteVista> { new ParteVista { Id = "todo", Nivel = k.Nivel } }; t.Cosas.Add(c);
         }
@@ -222,7 +272,7 @@ namespace McKayCarScan
         public static string TarjetaDe(string pieza) { string t; return DePieza.TryGetValue(pieza, out t) ? t : "motor"; }
         // Las luces de afuera: las nombra el título del código. Las de adentro, el baúl y las puertas quedan en «Carrocería»
         static readonly Regex Luces = new Regex("^(Circuito de (la )?)?(Tercera luz|Luz|Luces|Faro) (?!de techo|del baúl|de las puertas|interior|de falla|indicadora|del alternador|de regener|de toma)", RegexOptions.IgnoreCase), Atras = new Regex("freno|tras|patente", RegexOptions.IgnoreCase);
-        static string Prolijo(string t) { t = Regex.Replace(t, "^(Circuito|Control) de(l| la| las| los)? ", ""); return char.ToUpper(t[0], Es) + t.Substring(1); }
+        static string Prolijo(string t) { t = Regex.Replace(t, "^(Circuito|Control) de(l| la| las| los)? ", "").Replace("/abierto", ""); return char.ToUpper(t[0], Es) + t.Substring(1); }
         // De un código sin explicación, por lo menos en qué computadora está
         static string DeQuien(Revision rv, CodigoJunto j)
         {

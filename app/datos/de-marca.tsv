@@ -1,7 +1,10 @@
 ﻿# McKay CarScan - datos sueltos que solo dan algunos modelos (ver app\core\DeMarca.cs).
 # Origen: OBDb (https://github.com/OBDb). Licencia de ESTE archivo: CC BY-SA 4.0. Cambios: se eligieron los modelos que se venden en la Argentina y desde el primer año en que contestó un auto real.
+# Chevrolet: solo los que hablan con números largos (Onix, Onix Plus, Tracker y Montana nuevos). Ahí 22 4DC0 es la vida del aceite en 32 autos de 11 modelos; en un Onix 2022 dio 85 %, igual que el tablero (samuvieceli/obd2-scanner). «*»: cualquier modelo de la marca.
+# lleno: el número que quiere decir 100 %. Vacío: ya viene en %.
 # Afuera a propósito: Yaris y Yaris Cross (los de acá son otro auto que los que contestaron) y el Fiesta 2015 (el único dio 0). En los Volkswagen y los Audi, 22 106C es otra cosa.
-# marca	modelo	desde	que	pide	contesta	pedido	largo	vistos
+# marca	modelo	desde	que	pide	contesta	pedido	largo	vistos	lleno
+Chevrolet	*	2020	aceite	18DA11F1	18DAF111	224DC0	1	Onix 2022; Colorado, Silverado, Tahoe, Corvette y otros, 2022 a 2026	255
 Ford	Bronco Sport	2022	aceite	7E0	7E8	22054B	1	2022 2024 2025
 Ford	EcoSport	2018	aceite	7E0	7E8	22054B	1	2018 2019
 Ford	F-150	2014	aceite	7E0	7E8	22054B	1	2014 a 2026

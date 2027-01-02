@@ -12,7 +12,7 @@ namespace McKayCarScan
 {
     public class PiezaPsa
     {
-        public string Tipo = "", Computadora = "", Motor = "";      // motor, frenos o dirección · su nombre en la base · «EC5» si se sabe
+        public string Tipo = "", Computadora = "", Motor = "";      // motor, caja, frenos o dirección · su nombre en la base · «EC5» si se sabe
         public string[] Autos = new string[0];                       // «Citroën C3», «Peugeot 208»...
         public string PideArranques = ""; public int Desde, Cuantos, Largo;      // «21C4», y en qué lugar de la respuesta está la cuenta. Vacío: no la lleva
     }
@@ -34,10 +34,11 @@ namespace McKayCarScan
             }
         }
 
-        // Los números con los que se nombra: los cinco primeros bytes de 21 80 y los tres últimos de 21 FE
+        // Los números con los que se nombra: los cinco primeros bytes de 21 80 (así vino en dos autos de verdad) o del octavo al duodécimo (así lo dice PSA-RE para otras), y los tres
+        // últimos de 21 FE. Probar los dos lugares no confunde: tiene que ser un número de diez cifras que esté en la tabla, en ese tipo de computadora
         public static PiezaPsa De(string tipo, byte[] d80, byte[] dFE)
         {
-            PiezaPsa x; if (d80 != null && d80.Length >= 5 && tabla.TryGetValue(tipo + ":" + Hexa(d80, 0, 5), out x)) return x;
+            PiezaPsa x; if (d80 != null && d80.Length >= 5 && (tabla.TryGetValue(tipo + ":" + Hexa(d80, 0, 5), out x) || (d80.Length >= 12 && tabla.TryGetValue(tipo + ":" + Hexa(d80, 7, 5), out x)))) return x;
             return dFE != null && dFE.Length >= 24 && tabla.TryGetValue(tipo + ":" + Hexa(dFE, 21, 3).TrimStart('0'), out x) ? x : null;
         }
         public static string Numero(byte[] d80) { return d80 == null || d80.Length < 5 ? "" : Hexa(d80, 0, 5); }

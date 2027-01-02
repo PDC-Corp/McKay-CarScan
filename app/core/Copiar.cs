@@ -48,7 +48,7 @@ namespace McKayCarScan
                     st.Trabajando = true; var virt = Obd.Elm.Canal is CanalRegistrado ? ((CanalRegistrado)Obd.Elm.Canal).Dentro as CanalVirtual : null; bool quieto = virt != null && virt.Auto.Quieto; byte[] rpmDeAntes = null; DateTime pidio = DateTime.MinValue;
                     if (virt != null) virt.Auto.Quieto = true;
                     AutoCopiado a = AutosCopiados.Buscar(id); if (a == null) a = AutosCopiados.Crear(nombre, rv.Auto.Reconocido ? rv.Auto.Marca : rv.Marca, rv.Auto.Modelo, rv.Auto.Reconocido ? rv.Auto.Anio : rv.AnioModelo);
-                    AutosCopiados.Poner(a, rv, Obd.Elm.EsCan); a.Guardar(); st.Auto = a.Id; string familia = a.Familia.Length > 0 ? a.Familia : FamiliaDelAuto, linea = a.Linea;
+                    AutosCopiados.Poner(a, rv, Obd.Elm.EsCan); a.Guardar(); st.Auto = a.Id; string familia = a.Familia.Length > 0 ? a.Familia : FamiliaDelAuto, linea = a.Linea, chasis = Obd.ChasisActual.Length > 0 ? Obd.ChasisActual : a.Chasis;
                     // Si la última quedó a medias hace poco, se sigue esa: no se pregunta de nuevo lo que ya contestó
                     var c = a.Ultima; st.Sigue = c != null && (!c.Termino || (SeguirLaCopia && c.Momentos.IndexOf("en marcha", StringComparison.Ordinal) < 0)) && c.Lecturas.Count > 0 && Math.Abs((DateTime.Now - c.Fecha).TotalHours) < HorasParaSeguir;
                     if (st.Sigue) { if (a.Copias.Count > 1) st.Anterior = a.Copias[1].Nombre; }
@@ -65,7 +65,7 @@ namespace McKayCarScan
                     Dictionary<string, Intercambio> ya = null; Cinta va = null; var miro = DateTime.MinValue; double espera = 3; var guardo = DateTime.UtcNow;
                     Action mirar = delegate
                     {
-                        var r = System.Diagnostics.Stopwatch.StartNew(); va = Cinta.DeTexto(Registrador.Texto(0), ""); var l = new List<Cinta>(deAntes); l.Add(va); ya = PlanCopia.Mejores(l); double p; st.Compus = AutosCopiados.Contar(familia, linea, ya, out p); st.Porcentaje = p;
+                        var r = System.Diagnostics.Stopwatch.StartNew(); va = Cinta.DeTexto(Registrador.Texto(0), ""); var l = new List<Cinta>(deAntes); l.Add(va); ya = PlanCopia.Mejores(l); double p; st.Compus = AutosCopiados.Contar(familia, linea, ya, out p, chasis); st.Porcentaje = p;
                         espera = Math.Max(3, r.Elapsed.TotalSeconds * 12); miro = DateTime.UtcNow;      // con una lectura larga se mira más espaciado: copiar va primero
                     };
                     Action guardar = delegate { Registrador.Resumen = ResumenDe(rv, Completa, Escucha, Aprendido); Registrador.Copiar(copiaRuta); c.Guardar(); guardo = DateTime.UtcNow; };
@@ -92,9 +92,9 @@ namespace McKayCarScan
 
                         // 1. Lo que da el motor por la norma, y lo que se dicen las computadoras entre ellas
                         st.Fase = 0; bool entera = Completa != null && Completa.Corte.Length == 0 && Completa.Escucha != null;
-                        if (corte.Length == 0 && !entera && !(st.Sigue && PlanCopia.Faltan(PlanCopia.Para(familia, linea, ya), ya, true).Length == 0))
+                        if (corte.Length == 0 && !entera && !(st.Sigue && PlanCopia.Faltan(PlanCopia.Para(familia, linea, ya, chasis), ya, true).Length == 0))
                         {
-                            var l = Obd.LeerCompleta(rv.Auto.Marca.Length > 0 ? rv.Auto.Marca : rv.Marca, SegundosAlCopiar, cortar, avisar, Registrador.Nota); Completa = l;
+                            var l = Obd.LeerCompleta(rv.MarcaAuto, SegundosAlCopiar, cortar, avisar, Registrador.Nota); Completa = l;
                             if (l.Escucha != null) { Escucha = l.Escucha; Aprende = null; SumarKmOidos(rv, l.Escucha); if (l.Escucha.Estado == "ok") AnotarOido(l.Escucha); co.Escucha = l.Escucha; }
                             if (l.LaCortaron) corte = Lacorto; else if (l.Corte.Length > 0) corte = l.Corte;
                         }
@@ -104,8 +104,8 @@ namespace McKayCarScan
                         st.Fase = 1;
                         if (corte.Length == 0)
                         {
-                            var plan = PlanCopia.Para(familia, linea, ya); string que = PlanCopia.Faltan(plan, ya, true) + PlanCopia.Faltan(plan, ya, false); if (que.Length > 0) corte = Correr(co, que);
-                            mirar();
+                            var plan = PlanCopia.Para(familia, linea, ya, chasis); string que = PlanCopia.Faltan(plan, ya, true) + PlanCopia.Faltan(plan, ya, false); if (que.Length > 0) corte = Correr(co, que);
+                            mirar(); SumarLoPreguntado(rv, va, empezoCopia);      // el airbag, por ejemplo, se lee al copiar: tiene que estar en el informe
                         }
                         // Lo que quedó escrito después de estudiarlo. Pasa por el mismo control que todo: si algo no es de solo lectura, no se corre nada
                         if (corte.Length == 0 && File.Exists(a.ParaProbar))
@@ -115,7 +115,7 @@ namespace McKayCarScan
                             File.WriteAllText(Path.Combine(c.Carpeta, "respuestas.txt"), r.ToString(), new UTF8Encoding(true)); if (g.Mal.Count > 0 || corte.Length == 0) try { File.Move(a.ParaProbar, Path.Combine(c.Carpeta, "probado.txt")); } catch (IOException) { } mirar();
                         }
                         // Los errores otra vez: si apareció alguno nuevo, que se sepa
-                        if (corte.Length == 0) { corte = Correr(co, "a motor\n? 03 07\n" + ErroresDe(familia, linea, ya)); mirar(); c.Errores = AntesYDespues(va); }
+                        if (corte.Length == 0) { corte = Correr(co, "a motor\n? 03 07\n" + ErroresDe(familia, linea, ya, chasis)); mirar(); c.Errores = AntesYDespues(va); }
                         c.Momentos = Momentos(c, va); guardar();
 
                         // 3. Con el motor en marcha, sin mover el auto
@@ -165,10 +165,11 @@ namespace McKayCarScan
         }
 
         // Los mismos errores que ya se leyeron, a las que contestaron
-        static string ErroresDe(string familia, string linea, Dictionary<string, Intercambio> ya)
+        static string ErroresDe(string familia, string linea, Dictionary<string, Intercambio> ya, string chasis)
         {
-            var s = new StringBuilder(); foreach (var p in PlanCopia.Para(familia, linea, ya)) if (!p.Norma && p.AQuien.Length > 0) foreach (var q in new[] { "1800FF00", "17FF00", "1902FF" }) { Intercambio x; if (p.Pedidos.Contains(q) && ya.TryGetValue(p.Contesta + "|" + q, out x) && x.Caso == Caso.Contesto) s.Append("a ").Append(p.AQuien).Append("\n? ").Append(q).Append('\n'); }
-            return s.ToString();
+            var s = new StringBuilder(); var otra = new StringBuilder();      // las que contestaron por 3 y 11, al final
+            foreach (var p in PlanCopia.Para(familia, linea, ya, chasis)) if (!p.Norma && p.AQuien.Length > 0) foreach (var q in new[] { "1800FF00", "17FF00", "1902FF" }) { Intercambio x; if (p.Pedidos.Contains(q) && ya.TryGetValue(p.Contesta + "|" + q, out x) && x.Caso == Caso.Contesto) (PlanCopia.EnLaSegunda(p, ya) ? otra : s).Append("a ").Append(p.AQuien).Append("\n? ").Append(q).Append('\n'); }
+            return s + (otra.Length > 0 ? "linea ford2\n" + otra : "");
         }
 
         // Lo que cambia con el motor en marcha, de lo que este motor da
@@ -201,7 +202,7 @@ namespace McKayCarScan
         }
         void PrepararCorredor(CorredorPuente c, Revision rv)
         {
-            c.Rv = rv; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
+            c.Rv = rv; c.Anota = Registrador.Nota; c.Familia = FamiliaDelAuto; c.Escucha = Escucha; c.Resumen = rv == null ? "" : ResumenDe(rv, Completa, Escucha, Aprendido); c.Vins.Clear();
             double kmT; if (rv != null && double.TryParse(rv.KmTablero.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out kmT) && kmT >= 1000) c.Km = kmT;      // si los anotó, se buscan solos
             if (rv != null) { c.Vins.Add(rv.Vin); foreach (var m in rv.Modulos) c.Vins.Add(m.Vin); }
             if (Obd.VinLeido.Length == 17) c.Vins.Add(Obd.VinLeido);

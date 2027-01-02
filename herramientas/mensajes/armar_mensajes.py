@@ -185,6 +185,12 @@ b,x,l=dbc('ford_lincoln_base_pt.dbc',0x430,'OdometerMasterValue'); km('ford',0x4
 b,x,l=dbc('vw_pq.dbc',0x520,'Kilometerstand'); km('vw',0x520,b,x,'','opendbc','dudoso','1048575,1048574',l)
 b,x,l=dbc('vw_mqb.dbc',0x6B7,'KBI_Kilometerstand'); km('vw',0x6B7,b,x,'','opendbc','dudoso','1048575,1048574',l)
 b,x,l=dbc('vw_mqb.dbc',0x6B2,'KBI_Kilometerstand'); km('vw',0x6B2,b,x,'','opendbc','dudoso','1048575,1048574',l)      # «Diagnose_01»: los mismos km, para que cada computadora los anote con sus fallas
+# ---- La luz del ABS en los Mazda -------------------------------------------------------------------------
+# Solo se pone una luz si la fuente dice qué número es «prendida» y se puede oír por el enchufe. Quedaron afuera: Hyundai y Kia (ABS_W_LAMP, TPMS_W_LAMP, BAT_LAMP_STAT: opendbc no dice
+# qué vale cada número, y nadie lo comprobó); Ford (en los de 2011 a 2016 es el 420 y no dice qué vale; en los nuevos es el 421, y en esos el 420 es otra cosa); y Volkswagen (Bremse_1,
+# Kombi_01: está bien documentado, pero el enchufe de esos autos no deja pasar lo que las computadoras hablan entre ellas)
+b,x,l=dbc('mazda_2017.dbc',0x415,'ABS_MALFUNCTION')
+fila(familia='mazda',id='415',largo=l,dato='abs_fault_lamp_request',bits=b,valores='0=Apagada;1=!El ABS pide prenderla;2=Parpadea despacio;3=Parpadea rápido',grupo='aviso',fuente='opendbc',nombre='Luz del ABS')
 T='''# McKay CarScan - lo que las computadoras del auto se mandan solas por la red, y qué quiere decir. Armado con herramientas/mensajes/armar_mensajes.py (no editar a mano).
 # red: velocidad en kbps (x = números largos, de 29 bits) · largo: cuántos bytes tiene que tener · bits: lugar|cantidad@orden (0 Motorola, 1 Intel; - con signo)
 # nada: valores que no dicen nada · valores: «!» es para avisar, «*» cualquier otro · solo: en Peugeot y Citroën, si el mensaje es de una sola de las dos generaciones · visto: autos reales donde se vio. Sin eso, sale solo de una base de datos.

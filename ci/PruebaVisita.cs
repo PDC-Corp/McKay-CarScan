@@ -79,7 +79,7 @@ namespace McKayCarScan
             var a = Auto("sano", 0); a.Modulos.Clear(); var m = a.Ecus[0]; m.Vin = ""; foreach (int x in new[] { 0x31, 0x30, 0x4E, 0x21, 0x4D, 0x05, 0x42 }) m.Pids.Remove(x); m.Arranques = -1;
             PruebaEscucha.Espia e; var o = PruebaEscucha.Conectar(a, out e); var rv = o.Revisar(null, "", "100.000"); string nv, de, corto = Reporte.BorradoCorto(rv, out nv, out de);
             Que(corto == "No se sabe" && nv == "info", "sin contadores no hay verde en el borrado: " + corto + " " + nv);
-            var km = Informe.Cuadros(rv)[0]; Que(km[3] == "info" && km[4] == "Lo anotaste vos", "los km anotados no parecen leídos: " + km[2] + " " + km[4]);
+            var km = Informe.Cuadros(rv)[0]; Que(km[3] == "info" && km[4] == "Anotados por vos", "los km anotados no parecen leídos: " + km[2] + " " + km[4]);
             foreach (var t in Repaso.De(rv).Tarjetas) if (t.Nivel == "ok" && Array.IndexOf(new[] { "motor", "escape", "tanque", "bateria", "caja" }, t.Id) < 0) mal.Add("verde sin dato en " + t.Nombre + ": " + t.Estado);
             Que(rv.Resultado != "ok" || !rv.ResultadoTexto.StartsWith("No se encontraron", StringComparison.Ordinal), "con el motor apagado no dice «No se encontraron problemas»: " + rv.ResultadoTexto);
             a = Auto("sano", 0); o = PruebaEscucha.Conectar(a, out e); rv = o.Revisar(null, "", ""); Que(rv.Resultado == "ok" && rv.ResultadoTexto.StartsWith("Sin fallas guardadas: falta medir", StringComparison.Ordinal) && !rv.Completo, "motor apagado: " + rv.ResultadoTexto);
@@ -150,7 +150,7 @@ namespace McKayCarScan
                 { "B1017", "" }, { "B1019", "" }, { "B101A", "" }, { "B101D", "" }, { "B1025", "" }, { "B1010", "" }, { "B0260", "" }, { "B0240", "" }, { "B1006", "tanque" }, { "B1020", "alternador" }, { "B1029", "puerta" } };
             foreach (var kv in de)
             {
-                rv = new Revision { Familia = "fiat" }; var m = new ModuloLeido { Tipo = "carroceria", Estado = "ok" }; m.Errores.Add(new ErrorModulo { Codigo = kv.Key, Info = CodigosDb.Buscar(kv.Key, kv.Key[1] == '0' ? "" : "fiat50") }); rv.Modulos.Add(m); r = Repaso.De(rv);
+                rv = new Revision { Familia = "fiat" }; var m = new ModuloLeido { Tipo = "carroceria", Estado = "ok" }; m.Errores.Add(new ErrorModulo { Codigo = kv.Key, Estado = 0x0D, Info = CodigosDb.Buscar(kv.Key, kv.Key[1] == '0' ? "" : "fiat50") }); rv.Modulos.Add(m); r = Repaso.De(rv);
                 var t = r.Tarjetas.Find(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo == kv.Key; }); }); string ti = t == null ? "nada" : t.Id, im = t == null ? "" : t.Cosas[0].Imagen; bool luz = kv.Value == "optica" || kv.Value == "farotrasero" || kv.Value == "antiniebla" || kv.Value == "luzpatente";
                 Que((ti == "luces") == luz && (kv.Value.Length == 0 ? ti == "carroceria" && im == "ecu" : im == kv.Value), kv.Key + " va en " + ti + " con " + im);
             }

@@ -150,7 +150,7 @@ namespace McKayCarScan
         public static void Llenar(Vez v, Revision rv)
         {
             string f = Minuto(rv.Fecha); if (v["fecha"].Length == 0) v["fecha"] = f; if (!v.Fue(rv.Fecha)) v["revisiones"] = (v["revisiones"].Length > 0 ? v["revisiones"] + ", " : "") + f;
-            v["auto"] = Titulo(rv); v["marca"] = rv.Auto.Reconocido ? rv.Auto.Marca : rv.Marca; v["modelo"] = rv.Auto.Reconocido ? rv.Auto.Modelo : ""; v["año"] = rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo; v["motor"] = rv.Auto.Motor; if (rv.Usa.Length > 0) v["usa"] = rv.Usa;
+            v["auto"] = Titulo(rv); v["marca"] = rv.Auto.Reconocido ? rv.Auto.Marca : rv.Marca; v["modelo"] = rv.Auto.Reconocido ? rv.Auto.Modelo : ""; v["año"] = rv.Auto.Anio.Length > 0 ? rv.Auto.Anio : rv.AnioModelo; v["motor"] = rv.Auto.Motor; if (rv.Usa.Length > 0) v["usa"] = rv.Usa; if (rv.Arreglo.Length > 0) v["arreglo grande"] = Tapar(rv.Arreglo, rv.Patente); if (rv.ArregloKm.Length > 0) v["km del arreglo"] = rv.ArregloKm;
             if (rv.KmTablero.Length > 0) v["km del tablero"] = rv.KmTablero; var km = new List<string>(); foreach (var k in rv.Kms) if (!k.Descartado) km.Add(k.Nombre + " " + k.Km.ToString("0", Inv) + (k.Dudoso ? " (dudoso)" : "")); v["km de las computadoras"] = string.Join(", ", km.ToArray()); v["km"] = rv.Km.Titulo;
             v["motor al leer"] = rv.MotorAlLeer; v["resultado"] = rv.ResultadoTexto.Split(':')[0]; var fa = new List<string>(); foreach (var c in rv.Juntos()) fa.Add(c.Codigo); v["fallas"] = string.Join(", ", fa.ToArray());
             var co = new List<string>(); foreach (var m in rv.Modulos) co.Add(m.Nombre + " " + m.Estado); v["computadoras"] = string.Join(", ", co.ToArray());

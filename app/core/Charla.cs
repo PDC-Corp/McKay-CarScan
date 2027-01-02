@@ -211,7 +211,7 @@ namespace McKayCarScan
             r("app", "McKay CarScan " + Registrador.Version);
             r("charla", !st.Prendido ? "cerrada" : ch.Espera ? "abierta · " + ahora + " espera su turno: la app está ocupada" : ahora.Length > 0 ? "abierta · corriendo " + ahora + (ch.ConElAuto ? " (" + pct + "%) · " + st.Haciendo : "") : "abierta");
             r("auto", AutoTexto(rv) + (rv != null && rv.EsSimulado ? " · AUTO VIRTUAL" : "")); r("dónde está", DondeEsta); r("se le puede preguntar al auto", no.Length == 0 ? "sí" : "no: " + no);
-            if (rv != null) { r("chasis", rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : "no llegó"); r("km que marca el tablero", rv.KmTablero.Length > 0 ? rv.KmTablero : "la persona no los anotó"); }
+            if (rv != null) { r("chasis", rv.Vin.Length == 17 ? rv.Vin.Substring(0, 10) + "0000000" : "no llegó"); r("km que marca el tablero", rv.KmTablero.Length > 0 ? rv.KmTablero + " (los anotó la persona, no los leyó la app)" : "la persona no los anotó"); }
             if (no.Length == 0 && o != null) { r("marca", FamiliaDelAuto); r("línea", ProtocoloCorto(o.Elm) + " · " + o.Elm.ProtocoloTexto); if (c != null) { r("voltaje", double.IsNaN(c.Tension) ? "" : c.Tension.ToString("0.0", ci)); r("motor", c.EnMarcha == null ? "no se sabe" : c.EnMarcha == true ? "en marcha" : "apagado"); } }
             r("informe.txt", ch.InformeDe == DateTime.MinValue ? "todavía no está" : "actualizado a las " + ch.InformeDe.ToString("HH:mm:ss", ci));
             if (ch.Ocupada.Length > 0) r("la app está haciendo", ch.Ocupada); if (ch.Mirando.Length > 0) r("la persona está mirando", ch.Mirando);

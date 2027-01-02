@@ -77,10 +77,16 @@ namespace McKayCarScan
                 Sumar(f, "caruspex", gm ? "gmobd" : "", i.Boletines.Replace("GM-", "").Length == i.Boletines.Length || i.Boletines.IndexOf(' ') > 0 ? "nhtsa" : "", lista ? "dtc-database" : "");
                 return f;
             }
+            if (i.Conocido && CodigosPsa.EsDe(i.Familia))
+            {
+                bool deEsa = i.Confirmado == "computadora"; f.Id = "marca:" + i.Familia + ":" + codigo; f.Certeza = deEsa ? "probable" : "dudoso";
+                f.Porque = deEsa ? "Lo dice la lista de esa misma computadora, que la app reconoce por su número de pieza. Es una sola fuente, por eso no llega a «seguro»." : "No se pudo saber qué computadora es la de este auto. Dos listas o más de Peugeot y Citroën tienen este código, y todas dicen lo mismo.";
+                Sumar(f, "psa-re"); return f;
+            }
             if (!i.Conocido)
             {
                 f.Id = "desconocido:" + codigo; f.Certeza = "sindato";
-                f.Porque = CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
+                f.Porque = CodigosPsa.Depende(codigo, i.Familia) ? "En Peugeot y Citroën este número quiere decir otra cosa según la computadora, y no se pudo saber cuál es la de este auto: preferimos no inventar." : CodigosDb.PropioDelIdioma(codigo, i.Familia) ? "La computadora lo dijo en el idioma de la marca, y ahí el mismo número puede ser otra cosa que en la norma. No encontramos dos documentos de la marca que lo expliquen: preferimos no inventar." : "No está en la norma y no encontramos dos fuentes que digan lo mismo. Preferimos no inventar: el código lo dio el auto, pero no sabemos qué quiere decir.";
                 return f;
             }
             if (i.Familia == "fiat50")
@@ -89,6 +95,12 @@ namespace McKayCarScan
                 f.Id = "marca:fiat50:" + codigo; f.Certeza = patente ? "probable" : "dudoso";
                 f.Porque = patente ? "No está en ninguna lista que hayamos encontrado: lo dio un Fiat Palio 2017, y tenía quemada una lamparita de la patente." : "Es el significado que tiene en la carrocería del Ducato, que contesta en la misma dirección y de la misma forma." + (palio ? " Lo dio un Fiat Palio 2017 leído con la app, pero falta comprobar qué lo causó." : " Falta verlo en un auto de estos.");
                 Sumar(f, patente ? "" : "psa-re", palio ? "lecturas" : ""); return f;
+            }
+            if (i.Familia == CodigosFord.Familia)
+            {
+                f.Id = "marca:" + i.Familia + ":" + codigo; f.Certeza = "probable";
+                f.Porque = "Así la nombra el manual de taller de Ford de " + i.Confirmado.Split('+')[0] + (i.Confirmado.IndexOf("informe", StringComparison.Ordinal) >= 0 ? ", y los informes de otras dos Ranger leídas con escáner" : "") + ". Vale para los Ford de 2011 en adelante: en los de antes, el mismo número puede ser otra cosa.";
+                Sumar(f, "ford-taller", i.Confirmado.IndexOf("informe", StringComparison.Ordinal) >= 0 ? "dekra-ranger" : ""); return f;
             }
             int n; origen.TryGetValue(codigo, out n);
             f.Id = "codigo:" + codigo;
@@ -114,6 +126,7 @@ namespace McKayCarScan
                 if (d == null) return f;
                 f.Titulo = ModulosDb.Nombre(d.Tipo) + ": dónde contesta (" + d.Pide + ")"; f.Certeza = d.Certeza;
                 f.Porque = d.Autos >= 3 ? "Contestó ahí en " + d.Autos + " modelos y años de autos reales de la marca." : d.Autos > 0 ? "Contestó ahí en muy pocos autos reales grabados." : "Lo dicen otros programas, pero no encontramos ningún auto real grabado.";
+                if (d.Chasis.Length > 0) f.Porque = "Este modelo tiene las computadoras en otros números que los demás de la marca, y la app lo reconoce por el chasis. Contestó ahí en un solo auto de verdad: tomalo como a probar.";
                 if (d.Idioma.Length > 0) { var i = IdiomasDb.Uno(d.Familia, d.Idioma); f.Porque = "Idioma nuevo (" + (i == null ? d.Familia : i.Nombre) + "): está publicado y otros lo probaron en autos de verdad. Esta app todavía no leyó ninguno así: tomalo como a probar."; }
                 Sumar(f, d.Fuentes.Split(' ')); if (d.Idioma.Length > 0) { if (d.Idioma == "gmlan") Sumar(f, "gmw3110", "gocan", "caruspex"); return f; } Sumar(f, "uds");
                 return f;
@@ -154,7 +167,13 @@ namespace McKayCarScan
             {
                 bool frio = p.Length > 1 && p[1] == "frio"; f.Certeza = frio ? "probable" : "dudoso"; f.Titulo = frio ? "El agua y el aire antes de arrancar (0105, 010F y 0146)" : "La temperatura de afuera (0146)";
                 f.Porque = frio ? "Son datos de la norma. California toma como arranque en frío el agua hasta 15 °C por encima del aire; la app avisa recién pasado eso y con más de 40 °C. Debajo del capó el aire también se calienta: por eso, si no llega, no dice que estuviera frío." : "Es un dato de la norma. -40 °C es lo que da cuando no le llega nada del sensor: puede estar desconectado, o el auto no tenerlo.";
-                if (frio) Sumar(f, "carb"); Sumar(f, "norma"); return f;
+                if (frio) Sumar(f, "carb-frio"); Sumar(f, "norma"); return f;
+            }
+            if (p[0] == "demarca" && p.Length > 2 && p[2] == "gm")
+            {
+                f.Certeza = "probable"; f.Titulo = "Cuánto le queda al aceite (22 4DC0 del motor)";
+                f.Porque = "En un Onix 2022 dio 85 %, igual que el tablero, y lo contestaron otros 31 Chevrolet y GMC nuevos de diez modelos. Es la cuenta del propio auto desde que alguien la reinició: no prueba que hayan cambiado el aceite.";
+                Sumar(f, "obd2-scanner", "obdb", "uds"); return f;
             }
             if (p[0] == "demarca")
             {
@@ -170,7 +189,12 @@ namespace McKayCarScan
             }
             if (p[0] == "kmfalla")
             {
-                bool vw = p.Length > 1 && p[1] == "vw";
+                bool vw = p.Length > 1 && p[1] == "vw"; if (p.Length > 1 && p[1] == "ford")
+                {
+                    f.Titulo = "Km con los que quedó guardada una falla (19 04)"; f.Certeza = "probable";
+                    f.Porque = "Los Ford guardan, junto con cada falla, los km y el reloj del auto. Son el mismo dato que se les pide suelto, y el programa FORScan también los muestra. Se comprobó en una Ranger 2013: todas en orden, y ninguna con más km que el tablero. La fecha es una cuenta con ese reloj: puede errar, sobre todo si le desconectaron la batería. Son los km de cuando quedó guardada, no los de la última vez.";
+                    Sumar(f, "lecturas", "ford-foro", "uds"); return f;
+                }
                 f.Titulo = "Km con los que quedó guardada una falla (19 06)"; f.Certeza = vw ? "probable" : "dudoso";
                 f.Porque = (vw ? "Las computadoras de Volkswagen, Audi, Seat y Skoda anotan los km y la fecha junto con cada falla. Lo dicen dos programas abiertos, y uno trae dos respuestas de una Touran de 2011 que tienen sentido. " : "La base de computadoras de Renault dice que anotan los km junto con cada falla. Todavía no lo vimos en un auto. ") + "La fecha sale del reloj del auto, que puede estar mal. Si la computadora vino de otro auto, puede traer fallas de ese otro.";
                 if (vw) Sumar(f, "ediabaslib", "odis", "uds"); else Sumar(f, "ecudocs", "uds");

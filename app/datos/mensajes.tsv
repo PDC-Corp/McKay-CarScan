@@ -117,3 +117,4 @@ ford	500	430	8	km	15|24@0	1	0	km	16777215,16777214		km	dudoso		opendbc	Km que ma
 vw	500	520	8	km	40|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero	
 vw	500	6B7	8	km	0|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero	
 vw	500	6B2	8	km	8|20@1	1	0	km	1048575,1048574		km	dudoso		opendbc	Km que manda el tablero	
+mazda	500	415	8	abs_fault_lamp_request	1|2@0	1	0			0=Apagada;1=!El ABS pide prenderla;2=Parpadea despacio;3=Parpadea rápido	aviso	dudoso		opendbc	Luz del ABS	

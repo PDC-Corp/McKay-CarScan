@@ -33,7 +33,7 @@ namespace McKayCarScan
             new RedAuto { Id = "50x", Nombre = "50 kbps, números largos", Largos = true, Stn = new[] { "STP32", "STPBR50000" } }
         };
         // Los contactos 3 y 11 de los Ford y los Mazda. Aparte: no se ofrecen para escuchar, son para saber a qué velocidad van antes de hablar por ahí
-        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Stn = new[] { "STP51", "STPBR500000" } } };
+        static readonly RedAuto[] Segunda = { new RedAuto { Id = "3y11-125", Nombre = "3 y 11, a 125 kbps", Tandas = 2, Stn = new[] { "STP51" } }, new RedAuto { Id = "3y11-500", Nombre = "3 y 11, a 500 kbps", Tandas = 4, Stn = new[] { "STP51", "STPBR500000" } } };
         public static RedAuto Por(string id) { foreach (var r in Todas) if (r.Id == id) return r; foreach (var r in Segunda) if (r.Id == id) return r; return null; }
     }
 
@@ -213,7 +213,7 @@ namespace McKayCarScan
         }
         public static void Agregar(Revision rv, List<Hallazgo> h)
         {
-            foreach (var d in Prendidos(rv)) { var x = De(d.Senal.Dato); h.Add(new Hallazgo { Nivel = "atencion", Titulo = x[3], Detalle = x[4] + " Lo mandó una computadora del auto por la red. A probar: la app todavía no lo comprobó en un auto con ese problema.", Certeza = "dudoso", Porque = "Sale de la base PSA-RE, y todavía no se vio en un auto que lo tuviera.", Ficha = d.Senal.Ficha }); }
+            foreach (var d in Prendidos(rv)) { var x = De(d.Senal.Dato); h.Add(new Hallazgo { Nivel = "atencion", Titulo = x[3], Detalle = x[4] + " Lo mandó una computadora del auto por la red. A probar: la app todavía no lo comprobó en un auto con ese problema.", Certeza = "dudoso", Porque = "Sale de la base " + (d.Senal.Fuentes == "opendbc" ? "opendbc" : "PSA-RE") + ", y todavía no se vio en un auto que lo tuviera.", Ficha = d.Senal.Ficha }); }
         }
     }
 
@@ -279,7 +279,7 @@ namespace McKayCarScan
                 var s = new SenalRed { Familia = p[0], Red = p[1], Id = p[2], Dato = p[4], Por = Numero(p[6]), Mas = Numero(p[7]), Unidad = p[8], Grupo = p[11], Certeza = p[12], Visto = p[13], Fuentes = p[14], Nombre = p[15], Solo = p.Length > 16 ? p[16] : "" };
                 var g = p[3].Split(':');
                 if (p[3].Length > 0) { s.Desde = Entero(g[0]); s.Hasta = Entero(g[g.Length - 1]); }
-                int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@');
+                int barra = p[5].IndexOf('|'), arroba = p[5].IndexOf('@'); if (barra < 1 || arroba < barra + 2 || arroba + 1 >= p[5].Length) continue;      // un renglón roto no se usa
                 s.Inicio = Entero(p[5].Substring(0, barra)); s.Cuantos = Entero(p[5].Substring(barra + 1, arroba - barra - 1));
                 s.Intel = p[5][arroba + 1] == '1'; s.ConSigno = p[5].EndsWith("-", StringComparison.Ordinal);
                 foreach (var x in p[9].Split(',')) if (x.Trim().Length > 0) s.Nada.Add(Numero(x));
@@ -293,6 +293,11 @@ namespace McKayCarScan
         public static List<SenalRed> De(string familia, string red) { return todas.FindAll(delegate(SenalRed s) { return s.Familia == familia && (red.Length == 0 || s.Red == red); }); }
         public static SenalRed PorFicha(string ficha) { return todas.Find(delegate(SenalRed s) { return s.Ficha == ficha; }); }
         // Los mensajes que traen los km en esta marca
+        // Las luces de falla que se oyen en esa línea
+        public static List<string> IdsAviso(string familia, string red)
+        {
+            var l = new List<string>(); foreach (var s in De(familia, red)) if (s.Grupo == "aviso" && !l.Contains(s.Id)) l.Add(s.Id); return l;
+        }
         public static List<string> IdsKm(string familia, string red)
         {
             var l = new List<string>();
@@ -751,6 +756,7 @@ namespace McKayCarScan
             // Los Fiat con el motor en la línea vieja (Palio, Siena) tienen por 6 y 14 la línea del tablero, a 50
             string linea = !elm.EsCan ? "50" : elm.Protocolo == 6 || elm.Protocolo == 7 ? "500" : "";
             var ids = linea.Length == 0 ? new List<string>() : MensajesDb.IdsKm(e.Familia, linea);
+            if (linea == "500" && e.Familia != "psa") foreach (var x in MensajesDb.IdsAviso(e.Familia, linea)) if (!ids.Contains(x)) ids.Add(x);      // Mazda: la luz del ABS. Peugeot y Citroën tienen su propia lista, más abajo
             if (ids.Count == 0) { e.Estado = "notiene"; return e; }
             if (SinEscuchaGuardada) { e.Estado = "notiene"; return e; }
             // Una lectura guardada donde se escuchó todo, pero no esto: si se pidiera acá, después no quedaría para «Escuchar al auto»

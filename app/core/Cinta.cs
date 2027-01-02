@@ -22,6 +22,7 @@ namespace McKayCarScan
         public Caso Caso; public byte[] Datos = new byte[0]; public bool Danada;
         public string Motor = "";        // apagado · marcha · "": todavía no se sabía
         public bool EnMarcha { get { return Motor == "marcha"; } }
+        public bool Tapado;              // contestó, y acá no se ve qué: la app lo tapó porque es el chasis, o venía pegado a él
         public bool Despierta;           // se quedó callada, pero antes y después contestó otras cosas: es así como dice que eso no lo tiene
         public string Clave { get { return Contesta + "|" + Pedido; } }
         // ¿Se sabe qué contesta a esto? Es lo que hace falta para poder repetirlo
@@ -132,7 +133,7 @@ namespace McKayCarScan
             }
             else if (c == "STP53") { e.Prot = 6; e.Linea = "3/11"; }
             else if (c.StartsWith("STP3", StringComparison.Ordinal)) { e.Prot = 6; e.Linea = "500"; e.Cab = e.Ext = e.Cra = ""; }
-            else if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int n; if (int.TryParse(c.Substring(5), out n)) e.Linea = (n / 1000).ToString(Inv); }
+            else if (c.StartsWith("STPBR", StringComparison.Ordinal)) { int n; if (e.Linea != "3/11" && int.TryParse(c.Substring(5), out n)) e.Linea = (n / 1000).ToString(Inv); }
             else if (c.StartsWith("ATSH", StringComparison.Ordinal))
             {
                 string h = c.Substring(4); bool largo = (e.Prot == 7 || e.Prot == 9) && h.Length == 6;
@@ -152,6 +153,8 @@ namespace McKayCarScan
             else if (c == "ATRV") { double v; if (double.TryParse(r.TrimEnd('V', 'v'), NumberStyles.Float, Inv, out v) && v > 5 && v < 20) { Tensiones.Add(v); if (motorAhora == "marcha") cargas.Add(new KeyValuePair<DateTime, double>(cuando, v)); } }
         }
 
+        // «72E 00 00 00 00 00 00 00 00»
+        static bool EnCeros(string s) { s = s.Replace(" ", ""); int cab = s.Length % 2 == 1 ? 3 : 8; if (s.Length < cab + 16) return false; for (int i = cab; i < s.Length; i++) if (s[i] != '0') return false; return true; }
         static readonly string[] NoContesta = { "NO DATA", "UNABLE TO CONNECT", "BUS INIT", "ERROR", "BUS ERROR", "FB ERROR" };
         void Separar(Intercambio x, string r, bool termino, Elm elm, Estado e, ref string principal, ref string motor)
         {
@@ -169,6 +172,11 @@ namespace McKayCarScan
                 Todo.Add(y); hubo = true;
             }
             if (hubo) return;
+            // En las lecturas hasta la 0.41 el chasis de un Ford quedaba tapado entero, también el principio de la respuesta: contestó, no falló el adaptador
+            if (termino && ls.Count >= 3 && x.Pide.Length > 0 && ls.TrueForAll(delegate(string s) { return EnCeros(s); }))
+            {
+                int n = x.Pedido.Length / 2; x.Datos = new byte[n + 17]; for (int i = 0; i < n; i++) x.Datos[i] = Convert.ToByte(x.Pedido.Substring(i * 2, 2), 16); x.Datos[0] += 0x40; x.Tapado = true; x.Caso = Caso.Contesto; Todo.Add(x); return;
+            }
             if (x.Contesta.Length == 0 && x.Pide.Length == 0) x.Contesta = principal;
             bool callo = termino && !rara && ls.Count > 0; foreach (var s in ls) callo &= Array.Exists(NoContesta, delegate(string n) { return s.StartsWith(n, StringComparison.OrdinalIgnoreCase); });
             x.Caso = callo ? Caso.Callo : Caso.Adaptador; Todo.Add(x);

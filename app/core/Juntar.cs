@@ -48,7 +48,8 @@ namespace McKayCarScan
             if (rv.Fecha.Date == antes.Fecha.Date) foreach (var k in antes.Kms) if (!k.Descartado && !k.Dudoso && !rv.Kms.Exists(delegate(KmLeido x) { return x.Lugar == k.Lugar && x.De == k.De && !x.Descartado; })) { rv.Kms.Add(k); rv.KmSinLeer.Remove(k.Lugar); algo = true; }
             if (rv.CambiosKm == null && antes.CambiosKm != null) { rv.CambiosKm = antes.CambiosKm; algo = true; }
             if (rv.Red == null && antes.Red != null) { rv.Red = antes.Red; if (rv.Fecha.Date != antes.Fecha.Date && rv.Red.De == DateTime.MinValue) rv.Red.De = antes.Fecha; rv.CorrienteSeg = antes.CorrienteSeg; rv.CorrienteEn = antes.CorrienteEn == DateTime.MinValue ? antes.Fecha : antes.CorrienteEn; algo = true; }
-            if (double.IsNaN(rv.HorasMotor) && !double.IsNaN(antes.HorasMotor)) { rv.HorasMotor = antes.HorasMotor; algo = true; }
+            if (double.IsNaN(rv.HorasMotor) && !double.IsNaN(antes.HorasMotor)) { rv.HorasMotor = antes.HorasMotor; rv.HorasRegulando = antes.HorasRegulando; algo = true; }
+            if (rv.Filtro == null && antes.Filtro != null) { rv.Filtro = new FiltroParticulas { Km = antes.Filtro.Km, Minutos = antes.Filtro.Minutos }; algo = true; }      // que se estuviera limpiando era de ese momento
             if (rv.Foto == null && antes.Foto != null && rv.Codigos.Exists(delegate(CodigoLeido c) { return c.Codigo == antes.Foto.CodigoQueLaProvoco; })) { rv.Foto = antes.Foto; algo = true; }
             // Lo del motor prendido: si esta es en contacto y la otra lo midió, vale lo que midió la otra
             if (!rv.EnMarcha && antes.EnMarcha && rv.Fecha.Date == antes.Fecha.Date) { rv.TensionApagado = rv.TensionBateria; rv.VolverA(antes); rv.SumoMotor = antes.SumoMotor == DateTime.MinValue ? antes.Fecha : antes.SumoMotor; algo = true; }
@@ -97,6 +98,47 @@ namespace McKayCarScan
             if (rv.Combustible != "Diésel" && b1.Count >= 5) { rv.MezclaB1 = Promedio(b1); rv.MedidasMezcla = b1.Count; rv.MezclaPorque = ""; rv.MezclaFria = double.NaN; algo = true; if (b2.Count >= 5) rv.MezclaB2 = Promedio(b2); }
             if (algo) rv.SumoMotor = fin;
             return algo;
+        }
+        // Lo que contestaron las computadoras mientras se copiaba o se charlaba con Claude, y la revisión no tenía: el airbag, una que no se había leído, los km que guarda otra y con cuántos apareció cada falla.
+        // No cambia nada de lo que la revisión leyó. Verdadero: se sumó algo
+        public static bool DeLasPreguntas(Revision rv, Cinta g, DateTime desde)
+        {
+            if (rv == null || g == null || rv.Familia.Length == 0 || rv.Familia == "psa") return false; bool algo = false; var l = g.Todo.FindAll(delegate(Intercambio x) { return x.Hora >= desde && x.Caso == Caso.Contesto && !x.Danada && !x.Tapado && x.Pide.Length > 0; }); if (l.Count == 0) return false;
+            foreach (var d in ModulosDb.De(rv.Familia, rv.VinDudoso ? "" : rv.Vin))
+            {
+                bool bolsa = d.Tipo == "airbag"; if (d.Tipo == "motor" || d.Idioma.Length > 0 || (bolsa ? rv.Airbag != null && rv.Airbag.Estado == "ok" : rv.Modulos.Exists(delegate(ModuloLeido m) { return (m.Tipo == d.Tipo || m.Ecu == d.Contesta) && m.Estado == "ok"; }))) continue;
+                var x = l.FindLast(delegate(Intercambio y) { return y.Contesta == d.Contesta && (y.Pedido == "1902FF" || y.Pedido == "19020D"); }); var e = x == null ? null : LectorModulos.DeLaLista(x.Datos); if (e == null) continue;
+                var n = new ModuloLeido { Tipo = d.Tipo, Ecu = d.Contesta, Certeza = d.Certeza, Ficha = d.Id, Estado = "ok", Errores = e, Detalle = e.Count == 0 ? "Sin fallas" : e.Count == 1 ? "1 falla" : e.Count + " fallas" }; foreach (var q in e) q.Info = CodigosDb.Buscar(q.Codigo, rv.Familia);
+                if (bolsa) rv.Airbag = n; else { rv.Modulos.RemoveAll(delegate(ModuloLeido m) { return m.Tipo == d.Tipo; }); rv.Modulos.Add(n); } algo = true;
+            }
+            foreach (var k in ModulosDb.KmDe(rv.Familia, rv.VinDudoso ? "" : rv.Vin))
+            {
+                if (rv.Kms.Exists(delegate(KmLeido y) { return y.Lugar == k.Lugar && !y.Descartado && !y.Dudoso; })) continue; var s = l.FindAll(delegate(Intercambio y) { return y.Contesta == k.Contesta && y.Pedido == k.Pedido; }); if (s.Count == 0) continue;
+                // Vale si lo dijo dos veces igual, o si es el mismo número que ya dio otra
+                double dijo; bool millas; double km = k.Leer(s[s.Count - 1].Dato, out dijo, out millas); if (double.IsNaN(km) || km < 1) continue; bool dos = s.Count > 1 && s[s.Count - 1].Hexa == s[s.Count - 2].Hexa; if (!dos && !rv.Kms.Exists(delegate(KmLeido y) { return !y.Descartado && !y.Dudoso && Math.Abs(y.Km - km) <= 5; })) continue;
+                rv.Kms.RemoveAll(delegate(KmLeido y) { return y.Lugar == k.Lugar; }); rv.KmSinLeer.Remove(k.Lugar); rv.Kms.Add(new KmLeido { Lugar = k.Lugar, Ecu = k.Contesta, Km = km, Dijo = dijo, Millas = millas, Certeza = k.Certeza, Ficha = k.Id, Nota = k.Nota }); algo = true;
+            }
+            if (rv.Familia == "ford")
+            {
+                double tope = Kilometros.Anotados(rv.KmTablero); foreach (var k in rv.Kms) if (!k.Dudoso && !k.Descartado && k.Lugar != "falla" && !(k.Km <= tope)) tope = k.Km;
+                var todos = new List<ModuloLeido>(rv.Modulos); if (rv.MotorPropio != null) todos.Add(rv.MotorPropio);
+                foreach (var m in todos) foreach (var e in m.Errores)
+                {
+                    if (!double.IsNaN(e.Km) || e.Id == null) continue; string p = DetalleFalla.Pide("ford", e.Id); var x = l.FindLast(delegate(Intercambio y) { return y.Contesta == m.Ecu && y.Pedido == p; }); if (x == null) continue;
+                    var r = l.FindLast(delegate(Intercambio y) { return y.Contesta == m.Ecu && y.Pedido == "22DD00" && y.Dato.Length == 4; }); var t = r == null ? null : r.Dato; if (DetalleFalla.LeerFord(x.Dato, tope, t == null ? 0 : t[0] * 16777216L + t[1] * 65536 + t[2] * 256 + t[3], r == null ? x.Hora : r.Hora, e)) { e.SinKm = false; algo = true; }
+                }
+            }
+            return algo;
+        }
+
+        // Lo que la persona le contestó a Claude sobre su auto y el auto no puede decir: qué motor tiene, si es el único posible con ese número, y si la caja es manual
+        public static bool DeLoQueDijo(Revision rv, string pregunta, string dijo)
+        {
+            if (rv == null || (dijo ?? "").Trim().Length == 0) return false; string p = PasoAuto.Llano(pregunta ?? ""), d = PasoAuto.Llano(dijo).Trim();
+            if (p.IndexOf("caja", StringComparison.Ordinal) >= 0 && p.IndexOf("manual", StringComparison.Ordinal) >= 0 && d == "manual" && !rv.CajaManual && !rv.Modulos.Exists(delegate(ModuloLeido m) { return m.Tipo == "caja" && m.Contesto; })) { rv.CajaManual = true; return true; }
+            var n = Regex.Match(d, "^(\\d)[.,](\\d)\\b"); if (p.IndexOf("motor", StringComparison.Ordinal) < 0 || !n.Success || rv.Auto.Motor.Length > 0) return false;
+            var l = rv.Auto.MotoresPosibles.FindAll(delegate(string m) { return m.StartsWith(n.Groups[1].Value + "." + n.Groups[2].Value, StringComparison.Ordinal); }); if (l.Count != 1) return false;
+            rv.MotorDicho = l[0]; Obd.PonerMotorDicho(rv); return true;
         }
         static double Promedio(List<double> l) { double s = 0; foreach (double x in l) s += x; return s / l.Count; }
     }
@@ -257,11 +299,17 @@ namespace McKayCarScan
             catch (AdaptadorMudo) { throw; }
             catch (Exception) { }      // la copia sigue igual
         }
-        // Al terminar cada pedido de Claude con el motor en marcha
+        // Al terminar la copia: lo que contestaron las computadoras y la revisión no tenía
+        void SumarLoPreguntado(Revision rv, Cinta g, DateTime desde)
+        {
+            try { if (!Juntar.DeLasPreguntas(rv, g, desde)) return; Evaluador.Evaluar(rv); Registrador.Nota("El informe sumó lo que se leyó al copiar: " + rv.Resultado); UltimoInforme = Historial.Actualizar(rv, UltimoInforme); }
+            catch (Exception) { }      // la copia sigue igual
+        }
+        // Al terminar cada pedido de Claude
         void SumarDeLaCharla(CorredorPuente c, DateTime empezo)
         {
-            var rv = Ultima; if (rv == null || c == null || c.EnMarcha != true || Obd == null || Obd.EsRegistro) return;
-            try { if (!Juntar.DeLaCharla(rv, Cinta.DeTexto(Registrador.Texto(0), ""), empezo > rv.Fecha ? empezo : rv.Fecha)) return; Evaluador.Evaluar(rv); Registrador.Nota("Lo que se midió en la charla entró en el resultado: " + rv.Resultado); UltimoInforme = Historial.Actualizar(rv, UltimoInforme); }
+            var rv = Ultima; if (rv == null || c == null || Obd == null || Obd.EsRegistro) return;
+            try { var g = Cinta.DeTexto(Registrador.Texto(0), ""); var desde = empezo > rv.Fecha ? empezo : rv.Fecha; bool algo = Juntar.DeLasPreguntas(rv, g, desde) | c.SeSupoAlgo; c.SeSupoAlgo = false; if (c.EnMarcha == true) algo |= Juntar.DeLaCharla(rv, g, desde); if (!algo) return; Evaluador.Evaluar(rv); Registrador.Nota("Lo que se supo en la charla entró en el resultado: " + rv.Resultado); UltimoInforme = Historial.Actualizar(rv, UltimoInforme); }
             catch (Exception) { }      // es un agregado: la charla sigue igual
         }
     }

@@ -1,3 +1,30 @@
+0.42.0
+- Las fallas van en grupos: «Para mirar antes de comprar», «Para arreglar, con menos apuro» y «Guardadas de antes», que entran cerradas. El número de arriba cuenta solo las primeras. Las que la app no sabe explicar van aparte.
+- Cada falla dice si está pasando ahora, si volvió a aparecer hace poco o si quedó guardada. En los Ford también dice a qué km apareció. Si el auto no lo guardó, lo dice.
+- Ahora también lee las fallas que el motor guarda en su propia lista. Algunos autos no las muestran en la lista común.
+- Ford: explica once fallas más, como las luces de freno y los sensores de estacionar. Y los km del tablero y de las puertas.
+- Ford y Mazda: «Leer todo», «Copiar» y «Aprender con Claude» también preguntan por los contactos 3 y 11.
+- Los km dicen siempre de quién son: «leídos del auto», «anotados por vos» o «anotados por vos, y el auto dice lo mismo».
+- El chasis, el número de motor, la patente y los demás datos están a la vista en el informe, con un botón para copiar cada uno o todos juntos.
+- Nuevo para anotar: un arreglo grande y a qué km se lo hicieron. Cada falla dice si es de antes o de después.
+- Lo que se vio en «Datos en vivo» queda en el informe: el mínimo, el promedio y el máximo de cada uno.
+- Corregido: lo que se leía al copiar o charlando con Claude no pasaba al informe. Ahora pasa: los km, el airbag, qué motor tiene y si la caja es manual.
+- Corregido: en «Aprender con Claude» quedaban los botones de una pregunta ya contestada, y el mensaje final salía cortado.
+- Corregido: «Mala fama» pedía fijarse en cosas que ya se sabían.
+- Se sacaron el texto de la imagen del auto y «Sin señales» del borrado de fallas: ahora va solo la cuenta.
+
+0.41.0
+- Peugeot, Citroën y DS: ahora la app dice qué quieren decir 1.447 fallas propias de la marca. El mismo número puede ser una cosa o la otra según qué computadora lo dio, así que primero reconoce la computadora. Si no la reconoce, lo dice solo cuando todas las listas dicen lo mismo, y avisa que no es seguro. Si no, no inventa.
+- Corregido: «Aprender con Claude» ya no busca computadoras llamando a todos los números. Algunos autos usan esos números para otra cosa. Ahora la app tiene una lista de los que no se tocan en cada marca, y antes de hablar por una línea nueva siempre escucha.
+- Corregido: en Peugeot y Citroën, el climatizador. El número estaba mal y se sacó.
+- Corregido: si elegiste mal la marca, manda la del chasis.
+- Peugeot y Citroën nuevos, a probar: si los frenos contestan pero no dicen sus fallas, se las pide de otra forma.
+- Onix, Onix Plus, Tracker y Montana nuevos: las fallas de la caja automática, y cuánto le queda al aceite según el auto.
+- Filtro de partículas: cada cuántos km se limpia solo, si el motor lo dice. Va el número solo: no hay una fuente que diga cuánto es mucho.
+- De las horas de motor, cuántas estuvo regulando, si el motor lo dice.
+- Jeep Wrangler de 2007 a 2018, Mazda CX-5 desde 2017 y Mercedes Clase A de 2012 a 2018, a probar: tienen las computadoras en otros números. La app los reconoce por el chasis.
+- Mazda, a probar: avisa si el ABS pide prender su luz. Solo escucha.
+
 0.40.0
 - Les pregunta a todas las computadoras del auto, con la misma regla en todas las marcas: motor, caja, frenos, dirección, tablero, carrocería y airbag, y ahora también freno de mano, 4x4, climatizador, neumáticos, suspensión, cámara, radar, luces, radio y otras. Si el auto no tiene alguna, no contesta: no es una falla.
 - Si una no contesta, prueba sola las otras formas que se conocen de esa marca. Con el motor apagado les hace además una pregunta a todas juntas, por si quedó alguna.

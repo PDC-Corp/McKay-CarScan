@@ -26,11 +26,11 @@ namespace McKayCarScan
         {
             Probar(r, "Listas de códigos", delegate
             {
-                if (CodigosDb.Cantidad < 9500 || CodigosDb.ConDetalle < 190 || CodigosDb.CantidadDeMarca < 700) return "falta una parte (" + CodigosDb.Cantidad + ", " + CodigosDb.ConDetalle + ", " + CodigosDb.CantidadDeMarca + ")";
+                if (CodigosDb.Cantidad < 9500 || CodigosDb.ConDetalle < 190 || CodigosDb.CantidadDeMarca < 700 || CodigosPsa.Cantidad < 1400) return "falta una parte (" + CodigosDb.Cantidad + ", " + CodigosDb.ConDetalle + ", " + CodigosDb.CantidadDeMarca + ")";
                 var i = CodigosDb.Buscar("P0420"); return i.Conocido && i.Titulo.IndexOf("catalizador", StringComparison.OrdinalIgnoreCase) >= 0 ? "" : "P0420 no dice lo que tiene que decir";
             });
             Probar(r, "De dónde sale cada código", delegate { return Fichas.CantidadFuentes >= 10 && Fichas.CantidadCodigos >= CodigosDb.Cantidad && Fichas.DeCodigo("P0420", "").Fuentes.Count >= 2 ? "" : "falta una parte"; });
-            Probar(r, "Computadoras de cada marca", delegate { return ModulosDb.Direcciones >= 40 && ModulosDb.DatosKm >= 25 ? "" : "falta una parte"; });
+            Probar(r, "Computadoras de cada marca", delegate { return ModulosDb.Direcciones >= 320 && ModulosDb.DatosKm >= 79 && MensajesDb.Cantidad >= 115 && DeMarca.Todos.Count >= 20 && PiezasPsa.Cantidad >= 12000 ? "" : "falta una parte (" + ModulosDb.Direcciones + ", " + ModulosDb.DatosKm + ", " + MensajesDb.Cantidad + ", " + DeMarca.Todos.Count + ", " + PiezasPsa.Cantidad + ")"; });
             Probar(r, "Modelos de autos", delegate { return Modelos.CantidadModelos > 40 ? "" : "falta una parte"; });
             Probar(r, "Imágenes de los autos", delegate { return Imagenes.Todas.Count >= 37 && Imagenes.Simbolo != null ? "" : "falta una parte (" + Imagenes.Todas.Count + ", " + (Imagenes.Simbolo != null) + ")"; });
             Probar(r, "Imágenes de las piezas", delegate

@@ -1,6 +1,6 @@
 ﻿// MCKAY CARSCAN - DeMarca: datos sueltos que solo dan algunos modelos. SOLO LEE.
 // Copyright (c) 2026 PDC. Licencia GPL-3.0 (ver LICENSE).
-// Ford: cuánto le queda al aceite. Toyota: cuántos km hizo desde que le desconectaron la batería. Se pregunta nada más que en los modelos y desde los años en que contestó
+// Ford y Chevrolet nuevos: cuánto le queda al aceite. Toyota: cuántos km hizo desde que le desconectaron la batería. Se pregunta nada más que en los modelos y desde los años en que contestó
 // un auto de verdad (app\datos\de-marca.tsv): en otro auto, el mismo número puede ser otra cosa. En un Volkswagen, el de Toyota lo es.
 
 using System;
@@ -11,7 +11,7 @@ using System.Text;
 
 namespace McKayCarScan
 {
-    public class DatoDeMarca { public string Marca = "", Modelo = "", Que = "", Pide = "", Contesta = "", Pedido = "", Vistos = ""; public int Desde, Largo; }
+    public class DatoDeMarca { public string Marca = "", Modelo = "", Que = "", Pide = "", Contesta = "", Pedido = "", Vistos = ""; public int Desde, Largo; public double Lleno; }
 
     public static class DeMarca
     {
@@ -23,20 +23,20 @@ namespace McKayCarScan
             var l = new List<DatoDeMarca>(); string f = Path.Combine(carpeta, "de-marca.tsv"); if (File.Exists(f)) foreach (var x in File.ReadAllLines(f, Encoding.UTF8))
             {
                 var p = x.Split('\t'); int d, n; if (x.StartsWith("#", StringComparison.Ordinal) || p.Length < 9 || !int.TryParse(p[2], out d) || !int.TryParse(p[7], out n) || !LectorModulos.SoloLee(p[6]) || !p[6].StartsWith("22", StringComparison.Ordinal)) continue;
-                l.Add(new DatoDeMarca { Marca = p[0], Modelo = p[1], Desde = d, Que = p[3], Pide = p[4], Contesta = p[5], Pedido = p[6], Largo = n, Vistos = p[8] });
+                l.Add(new DatoDeMarca { Marca = p[0], Modelo = p[1], Desde = d, Que = p[3], Pide = p[4], Contesta = p[5], Pedido = p[6], Largo = n, Vistos = p[8], Lleno = p.Length > 9 && p[9].Length > 0 ? double.Parse(p[9], CultureInfo.InvariantCulture) : 0 });
             }
             Todos = l;
         }
-        // Hace falta saber el modelo y el año. Sin eso no se pregunta
-        public static DatoDeMarca Para(AutoReconocido a, string anioDelChasis)
+        // Hace falta saber el modelo y el año. Sin eso no se pregunta. largos: el auto habla con números largos (29 bits)
+        public static DatoDeMarca Para(AutoReconocido a, string anioDelChasis, bool largos)
         {
-            int an; if (a == null || a.Modelo.Length == 0 || (!int.TryParse(a.Anio, out an) && !int.TryParse(anioDelChasis, out an))) return null;
-            return Todos.Find(delegate(DatoDeMarca x) { return string.Equals(x.Marca, a.Marca, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Modelo, a.Modelo, StringComparison.OrdinalIgnoreCase) && an >= x.Desde; });
+            int an; if (a == null || (!int.TryParse(a.Anio, out an) && !int.TryParse(anioDelChasis, out an))) return null;
+            return Todos.Find(delegate(DatoDeMarca x) { return string.Equals(x.Marca, a.Marca, StringComparison.OrdinalIgnoreCase) && (x.Modelo == "*" || (a.Modelo.Length > 0 && string.Equals(x.Modelo, a.Modelo, StringComparison.OrdinalIgnoreCase))) && an >= x.Desde && (x.Pide.Length == 8) == largos; });
         }
         // NaN: no es un número que se pueda creer
         public static double Valor(DatoDeMarca q, byte[] d)
         {
-            if (q == null || d == null || d.Length != q.Largo) return double.NaN; double v = 0; foreach (byte b in d) v = v * 256 + b; return q.Que == "aceite" && v > 100 ? double.NaN : v;
+            if (q == null || d == null || d.Length != q.Largo) return double.NaN; double v = 0; foreach (byte b in d) v = v * 256 + b; if (q.Lleno > 0) v = Math.Round(v * 100 / q.Lleno); return q.Que == "aceite" && v > 100 ? double.NaN : v;
         }
         // ¿Ese contador puede ser cierto? Lleno, con menos km en el tablero, no: está sin usar
         public static bool SirveCorte(double corte, double km) { return !double.IsNaN(corte) && !(corte >= Tope && km > 0 && km < Tope); }
@@ -56,7 +56,7 @@ namespace McKayCarScan
     {
         void LeerDeMarca(Revision rv)
         {
-            var q = DeMarca.Para(rv.Auto, rv.AnioModelo); if (q == null || !elm.EsCan || elm.Es29Bits) return;
+            if (!elm.EsCan) return; var q = DeMarca.Para(rv.Auto, rv.AnioModelo, elm.Es29Bits); if (q == null) return;
             var rep = elm.Canal as CanalRepetido; if (rep != null && !rep.SeGrabo(q.Pide + ">" + q.Pedido)) return;      // las lecturas de antes no lo preguntaban
             bool sabe; if (SeMueve(out sabe) || !sabe) return; var lector = new LectorModulos(this);
             try

@@ -47,6 +47,7 @@ for f in glob.glob(B+'/opendbc/opendbc/car/*/fingerprints.py'):
 
 # ---- 2. Computadoras que la app sabe buscar ---------------------------------------------------------------
 # familia, tipo, pide, contesta, fuentes que la nombran además de las contadas. Si hay más de una para lo mismo, se prueban en este orden hasta que conteste una
+# Tampoco está el climatizador de Peugeot y Citroën (76D): en los de antes, por los contactos 6 y 14, ese número es el que usa el ABS para avisar sus fallas (ver app/core/NoTocar.cs).
 # Las de la llave y el inmovilizador se saben, pero no están a propósito: la app no les habla. Jeep, RAM y Dodge con números cortos contestan 280 más abajo (opendbc, CHRYSLER_RX_OFFSET)
 C=[tuple(x.split()[:4])+(' '.join(x.split()[4:]),) for x in """
 ford frenos 760 768
@@ -54,17 +55,17 @@ ford direccion 730 738
 ford tablero 720 728
 ford carroceria 726 72E
 ford caja 7E1 7E9 iso15765
-ford airbag 737 73F caruspex obd2-reader
+ford airbag 737 73F wtfault caruspex obd2-reader lecturas
 ford climatizador 733 73B caruspex
 ford traccion 703 70B caruspex
-ford estacionamiento 736 73E caruspex
+ford estacionamiento 736 73E caruspex lecturas
 ford enlace 716 71E caruspex
 ford palanca 732 73A caruspex
 ford volante 724 72C caruspex
 ford camara 706 70E caruspex
 ford radar 764 76C caruspex
 ford luces 734 73C caruspex
-ford puertas 740 748 caruspex
+ford puertas 740 748 caruspex lecturas
 ford porton 775 77D caruspex
 ford asientos 744 74C caruspex
 ford radio 7D0 7D8 caruspex
@@ -186,7 +187,6 @@ psa radar 6B6 696 psa-diag caruspex
 psa luces 6B7 697 psa-diag
 psa adblue 6A1 681 psa-diag caruspex
 psa tablero 75F 65F psa-diag
-psa climatizador 76D 66D psa-diag
 psa estacionamiento 75D 65D psa-diag
 psa volante 742 642 psa-diag
 psa puertas 74B 64B psa-diag
@@ -224,6 +224,7 @@ fiat neumaticos 740 4C0 caruspex
 fiat radar 753 4D3 opendbc
 gm caja 7E2 7EA
 gm caja 14DA18F1 142AF118 caruspex
+gm caja 18DA18F1 18DAF118 obd2-scanner
 gm frenos 14DA28F1 142AF128 caruspex
 gm carroceria 18DA40F1 18DAF140 caruspex
 gm palanca 7E3 7EB caruspex
@@ -345,14 +346,56 @@ mg tablero 760 768
 def tabla(n): 
     f=os.path.join(R,n); return [l.split('\t') for l in open(f,encoding='utf-8-sig').read().split('\n') if l and l[0]!='#'] if os.path.exists(f) else []
 antes={tuple(x[:4]):x for x in tabla('app/datos/computadoras.tsv')}
-filas=[]; DESDE_VERSION='0.40'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
+# Contestaron ahí, pero no están en lo grabado con ese pedido: la caja de un Onix 2022 (obd2-scanner) y la de un Onix 2021 (OBDb, a la pregunta para todas)
+# El airbag de Ford: una F-250 2019 (wtfault-scanner), un Fusion 2018 (nepeat) y una Ranger 2013 (esta app). En esa Ranger también contestaron la ayuda para estacionar y las puertas
+VISTOS={('gm','caja','18DA18F1','18DAF118'):2,('ford','airbag','737','73F'):3,('ford','estacionamiento','736','73E'):1,('ford','puertas','740','748'):1}
+filas=[]; DESDE_VERSION='0.42'      # lo que se suma ahora lleva la versión: a las lecturas guardadas de antes no se les puede pedir
 for fam,tipo,p,c,otras in C:
-    v=antes.get((fam,tipo,p,c)); a=max(len(obdb.get((fam,p,c),())),int(v[5]) if v else 0); o=max(len(odbc.get((fam,p),())),int(v[6]) if v else 0)
+    v=antes.get((fam,tipo,p,c)); a=max(len(obdb.get((fam,p,c),())),int(v[5]) if v else 0,VISTOS.get((fam,tipo,p,c),0)); o=max(len(odbc.get((fam,p),())),int(v[6]) if v else 0)
     cert='probable' if a+o>=3 else 'dudoso'
-    fu=[x for x,n in (('obdb',a),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
+    fu=[x for x,n in (('obdb',a if fam!='ford' or (fam,tipo,p,c) not in VISTOS else 0),('opendbc',o)) if n]; fu+=[x for x in otras.split() if x not in fu]
     assert fu,(fam,tipo)
     filas.append('\t'.join([fam,tipo,p,c,cert,str(a),str(o),' '.join(fu),(v[8] if len(v)>8 else '') if v else DESDE_VERSION]).rstrip('\t'))
-cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# familia\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\n'
+# ---- Los modelos que tienen las suyas en otros números: valen solo para los chasis que empiezan así. «!»: y en esos no vale ninguna otra de la marca -----------------
+# Jeep Wrangler JK, 2007 a 2018 (IfritisZ/openOBD, MIT: contestaron en uno de 2012). Afuera: 600, que es la llave, y 622, que dice quién es pero no da fallas. El chasis, de las tablas de
+# Chrysler: de 2012 en adelante 1C4 con JW; antes, 1J4 o 1J8. El modelo que sigue (JL, 1C4 con JX) usa los números de los demás Jeep
+# Mazda CX-5 desde 2017 (openOBD: una de 2022 leída con un vLinker FS). Afuera: 731, que es la del botón de arranque
+# Mercedes Clase A W176, 2012 a 2018 (Mearman/obd, MIT, que lo tomó de lo que otro programa leyó en uno). Afuera: 612 y 68B, que son la llave, y las cuatro que no se sabe bien qué son
+DEL_CHASIS=[(r'!^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])','openobd-ifritisz',1,'''
+fiat frenos 784 785
+fiat electrica 620 504
+fiat tablero 6A0 514
+fiat airbag 6E0 51C
+fiat palanca 788 789
+fiat climatizador 688 511
+fiat radio 6B0 516'''),(r'^JM.KF','openobd-ifritisz',1,'''
+mazda frenomano 756 75E
+mazda carroceria2 7B7 7BF
+mazda puntociego 7C4 7CC
+mazda puntociego2 7C6 7CE
+mazda radio 784 78C'''),(r'^(WDD|W1K)176','mearman',1,'''
+mercedes frenos 632 486
+mercedes direccion 6B2 496
+mercedes tablero 60A 481
+mercedes airbag 64A 489
+mercedes frenomano 732 4A6
+mercedes neumaticos 642 488
+mercedes climatizador 6A3 4D4
+mercedes volante 622 484
+mercedes estacionamiento 78A 4B1
+mercedes radar 65A 48B
+mercedes puertaizq 703 4E0
+mercedes puertader 70B 4E1
+mercedes faroizq 76A 4AD
+mercedes faroder 772 4AE
+mercedes radio 652 48A
+mercedes telematica 60B 58B''')]
+for ch,fu,n,t in DEL_CHASIS:
+    re.compile(ch.lstrip('!'))
+    for l in t.split('\n'):
+        # el chasis va adelante, al lado de la marca: si la tabla queda cortada, el renglón se pierde entero y nunca pasa a valer para todos
+        if l: q=l.split(); filas.append('\t'.join([q[0]+' '+ch]+q[1:]+['dudoso',str(n),'0',fu,'0.41']))
+cab='# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).\n# Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.\n# Si al lado de la marca hay un chasis, vale nada más que para los que empiezan así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).\n# familia [chasis]\ttipo\tpide\tcontesta\tcerteza\tautos_obdb\tautos_opendbc\tfuentes\tdesde qué versión\n'
 def esc(n,t): open(os.path.join(R,n),'wb').write(t.encode('utf-8-sig'))
 esc('app/datos/computadoras.tsv',cab+'\n'.join(filas)+'\n')
 
@@ -451,6 +494,10 @@ ED={
 }
 # Los que no están en OBDb. Van con la misma forma, más la certeza, los autos donde se vio y las fuentes
 X=[
+ # El tablero de Ford, con el mismo pedido que las demás: lo contestaron siete años de Fiesta (OBDb, 720.728.22DD01.yaml; está la respuesta, sin el número calculado) y una Ranger 2013 leída con la app
+ (('ford','tablero','720','728','22DD01',0,'3','normal',1,1,'km','',''),'probable','Fiesta:2011,2013,2014,2015,2016,2017,2019;Ranger:2013','obdb lecturas'),
+ # Las puertas de Ford: una Ranger 2013 leída con la app dio el mismo número que el tablero, el motor y la carrocería
+ (('ford','puertas','740','748','22DD01',0,'3','normal',1,1,'km','','Se vio en un solo auto'),'dudoso','Ranger:2013','lecturas'),
  # Fiat con el motor por la línea vieja. Dos motores Bosch contestaron así (fiatforum, hilo 127308); Multiecuscan le lee los km al de un Palio 1.4 2010
  (('fiat','motor','8110F1','10','2103',0,'3','normal',1,10,'km','','En otros Fiat este número no coincidía con el tablero aunque nadie lo hubiera tocado: sirve si marca bastante más'),'dudoso','Fiat con motor Bosch ME7','fiatforum multiecuscan'),
  # El tablero de los Fiat con el motor en la línea vieja, por la red de 50 (contactos 6 y 14). Palio 2017 leído con la app: 156.666, igual que lo que mostraba. Es el mismo pedido que da PSA-RE para el Ducato (FIAT.full/CMB/CLUSTER_CAN_FIAT)

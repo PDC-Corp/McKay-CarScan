@@ -2,11 +2,32 @@
 
 **La app solo lee.** La regla es la misma en todas las marcas (`app/core/LasDemas.cs`, `Obd.PreguntarModulos`). Las direcciones están en `app/datos/computadoras.tsv`, cada una con su fuente; los idiomas de cada marca, en `app/datos/idiomas.tsv` (`app/core/Idiomas.cs`). Pruebas: `ci/PruebaMarcas.cs` y `ci/PruebaIdiomas.cs`.
 
+## Los números que no se tocan
+
+Algunos autos usan para hablar entre ellos números que en otras marcas son para preguntar. En un Peugeot, llamar al `7C0` puede entenderse como «calibrá el sensor del volante». Por eso hay una lista por marca (`app/core/NoTocar.cs`), sacada de PSA-RE y de opendbc:
+
+| Marca | Números | Para qué los usa el auto |
+|---|---|---|
+| Peugeot, Citroën, DS | `762` `766` a `76A` `76D` `76F` a `778` `77B` a `77D` | Cada computadora le avisa a la carrocería la falla que acaba de guardar |
+| Peugeot, Citroën, DS | `7C0` | Calibrar el sensor del volante |
+| Peugeot, Citroën, DS | `60F` `612` `633` `652` `705` `71E` `72B` `782` `787` a `78A` `78C` `78D` `78F` a `793` `795` a `798` `79B` `79D` `7A0` `7E2` `7F2` | Hablar entre ellas. El `7E2` se oyó en un C3 de verdad |
+| Hyundai, Kia | `7C0` | Calibrar el sensor del volante |
+| Volkswagen, Audi, Seat | `7C0` `7C2` | Calibrar el sensor del volante |
+| Volkswagen, Audi, Seat | `700` `704` | Hablar entre ellas |
+| Chevrolet | `77B` `780` a `78A` | Avisar fallas |
+| Chevrolet | `741` `743` `778` `7F0` `7F2` | Hablar entre ellas |
+| Fiat y las de su familia | `73E` `749` | Hablar entre ellas |
+
+- **No hay ninguna búsqueda.** Hasta la 0.40, «Aprender con Claude» podía llamar a 256 números seguidos. Eso ya no existe: se le habla solo a una dirección que esté en la tabla.
+- **Antes de hablar por una línea nueva, se escucha.** Si ese número ya lo está usando el auto, no se le habla.
+- **Si no se sabe la marca,** valen las listas de todas juntas.
+- Todo pasa por una sola puerta (`LectorModulos.Entrar`). Lo controlan `PruebaMarcas`, función 13, y `PruebaPuente`.
+
 ## La regla
 
 1. **A cada una, donde más autos contestaron.** Primero las de siempre: caja, frenos, dirección, tablero, carrocería. El airbag, con el motor apagado.
 2. **Si no contesta, las otras direcciones** que se conocen de esa marca. En Renault, Nissan, Mitsubishi, Mercedes y Volvo, que mezclan, también con números cortos o largos.
-3. **Si contesta pero no entiende la pregunta,** se le piden las fallas como decía la norma de antes (18 y 17), y a los Toyota, como lo hace su programa oficial (13 81).
+3. **Si contesta pero no entiende la pregunta,** se le piden las fallas como decía la norma de antes (18 y 17), y a los Toyota, como lo hace su programa oficial (13 81). Si un Peugeot o Citroën nuevo dice quién es pero de las fallas no dice nada, se le piden con `19 02 09`, como hace el programa de la marca (PSA-RE y PyPSADiag).
 4. **Las demás** (freno de mano, 4x4, climatizador...), con una pregunta corta: muchos autos no las tienen. Si ninguna de las de siempre contestó, ese auto no las muestra por ahí y no se insiste.
 5. **Una sola pregunta a todas juntas** (`19 01 FF`), por si quedó alguna fuera de la lista. Solo con el motor apagado, porque entre ellas puede estar el airbag. En las marcas sin lista es lo único que hay.
 6. **Ford y Mazda por los contactos 3 y 11:** primero se escucha, y se habla a la velocidad que se oyó. Si no se oye nada, no se habla.
@@ -23,7 +44,7 @@ A la llave, al inmovilizador y a la alarma no se les habla, aunque se sepa dónd
 | Nissan | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, diferencial, suspensión, neumáticos, climatizador, palanca de cambios, distribución eléctrica, enlace entre computadoras, ayuda para estacionar, cámara, radar, luces, radio, batería híbrida |
 | Renault | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, 4x4, diferencial, suspensión, neumáticos, climatizador, palanca de cambios, distribución eléctrica, enlace entre computadoras, ayuda para estacionar, cámara, radar, luces, radio, batería híbrida |
 | Smart | frenos, dirección, tablero, carrocería, caja, airbag, neumáticos, climatizador, batería híbrida |
-| Peugeot, Citroën, DS | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, suspensión, neumáticos, climatizador, columna del volante, AdBlue, ayuda para estacionar, radar, luces, puertas, portón, radio, batería híbrida |
+| Peugeot, Citroën, DS | frenos, dirección, tablero, carrocería, caja, airbag, freno de mano, suspensión, neumáticos, columna del volante, AdBlue, ayuda para estacionar, radar, luces, puertas, portón, radio, batería híbrida |
 | Honda | frenos, dirección, tablero, caja, airbag, servofreno, neumáticos, palanca de cambios, enlace entre computadoras, cámara, radar, batería híbrida |
 | Fiat, Alfa Romeo, Jeep, Ram, Dodge, Chrysler | frenos, dirección, tablero, carrocería, caja, airbag, neumáticos, radar |
 | Chevrolet, Opel | frenos, carrocería, caja, servofreno, palanca de cambios. En los que hablan el idioma GM, también dirección, tablero y airbag |
@@ -41,6 +62,18 @@ A la llave, al inmovilizador y a la alarma no se les habla, aunque se sepa dónd
 | Isuzu, Daewoo, Rover, SsangYong | No hay ninguna lista con fuente: solo la pregunta a todas juntas |
 
 Un auto nunca tiene todas. Que estén en la tabla quiere decir que se sabe dónde preguntarles, no que ese auto las tenga.
+
+**Manda la marca del chasis.** Si la persona eligió otra, se usa la del chasis (`ModulosDb.MarcaPara`).
+
+## Los modelos que las tienen en otros números
+
+Los reconoce el chasis, que en `computadoras.tsv` va al lado de la marca (`ModulosDb.De(familia, vin)`). Los tres están a probar.
+
+| Modelo | Chasis | Qué cambia |
+|---|---|---|
+| Jeep Wrangler de 2007 a 2018 | `1C4?JW`, `1J4` y `1J8` | Frenos, tablero, airbag, distribución eléctrica, palanca, climatizador y radio. Valen solo esas: las de los otros Jeep y Fiat ahí no son nada |
+| Mazda CX-5 desde 2017 | `JM?KF` | Se suman el freno de mano, los dos radares de punto ciego, la segunda de la carrocería y la radio |
+| Mercedes Clase A de 2012 a 2018 | `WDD176` | Dieciséis: antes se llegaba solo a los frenos y la caja. La de la llave no se pregunta |
 
 **La conexión vieja (contacto 7):** por ahí solo se llega al motor, y a más en Volkswagen, Renault y Fiat. En las demás marcas no hay una fuente que diga cómo preguntarles. En Toyota se sabe que los frenos están en la 29 y el airbag en la 58, pero no en qué forma contestan.
 
@@ -79,6 +112,9 @@ Son los que no siguen la norma. Los que ya se vieron en un auto lo dicen en la t
 
 - **Fiesta, EcoSport y Ka viejos** (frenos y airbag por el contacto 7): se sabe en qué dirección están (28 y 58), pero no está publicado cómo hay que armarles la pregunta.
 - **Peugeot, Citroën (3 y 8), Fiat (1 y 9), Chevrolet (1)**: van por contactos que el adaptador no toca.
+- **El climatizador de Peugeot y Citroën (`76D`):** estuvo en la 0.40 y estaba mal. Con ese número el auto avisa fallas.
+- **Los km de los Peugeot 208 y 2008 nuevos:** en un Opel Mokka hecho sobre la misma base, esas computadoras no contestaron.
+- **Las luces de falla de Hyundai, Kia, Ford y Volkswagen por la red:** en Hyundai y Kia la fuente no dice qué número es «prendida»; en Ford cambia según el año, y en Volkswagen el enchufe no deja escuchar eso. Quedó solo la del ABS en los Mazda.
 
 ## Cómo reconocerlo en una lectura guardada
 

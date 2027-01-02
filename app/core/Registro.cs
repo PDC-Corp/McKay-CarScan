@@ -399,6 +399,7 @@ namespace McKayCarScan
         static readonly Regex CanCualquiera = new Regex("^ *([0-9A-F]{3}|18 ?DA ?F1 ?[0-9A-F]{2})((?: ?[0-9A-F]{2}){1,8}) *$");
         public static bool DeModulo(string cmd, string texto) { return cmd.StartsWith("22F190", StringComparison.Ordinal) || Compacto(texto).IndexOf("62F190", StringComparison.Ordinal) >= 0; }
 
+        static bool Relleno(string d) { for (int i = 2; i + 1 < d.Length; i += 2) { int b = Byte(d, i); if (b != 0 && b != 0xFF && b != 0xAA && b != 0x55 && b != 0x20) return false; } return true; }
         static readonly int[] DePsa = { 0x80, 0xFE, 0xCF, 0xA0, 0x87 };
         // Queda lo mismo que en el otro caso: los 10 primeros lugares, y solo si llegó entero y en orden. Lo demás se tapa.
         public static string TaparModulo(string texto, out bool completo)
@@ -425,9 +426,12 @@ namespace McKayCarScan
                 if (largo > 7 && !raro && sigue == 0 && (Byte(d, 4) == 0x57 ? (largo - 2) % 3 == 0 : Byte(d, 4) == 0x61 && Array.IndexOf(DePsa, Byte(d, 6)) >= 0)) { otros[ecu] = new[] { 1, largo - 6 }; continue; }
                 int[] o;
                 if (nb >= 2 && !raro && d[0] == '2' && otros.TryGetValue(ecu, out o) && o[1] > 0 && (Byte(d, 0) & 15) == (o[0] & 15)) { o[0]++; o[1] -= 7; continue; }
-                if (nb == 8 && !raro && sigue == 0 && d.StartsWith("101462F190", StringComparison.Ordinal)) { va[ecu] = 1; continue; }
+                // En Ford viene con ceros de relleno: 27 lugares en vez de 20. El chasis son los primeros 17; del relleno no se ve nada raro porque también se controla
+                int l9 = nb == 8 && d[0] == '1' && d.IndexOf("62F190", StringComparison.Ordinal) == 4 ? (Byte(d, 0) & 15) * 256 + Byte(d, 2) : 0;
+                if (!raro && sigue == 0 && l9 >= 20 && l9 <= 32) { va[ecu] = 1; continue; }
                 if (nb == 8 && !raro && sigue == 1 && Byte(d, 0) == 0x21) { va[ecu] = 2; continue; }
                 if (nb == 8 && !raro && sigue == 2 && Byte(d, 0) == 0x22) { va[ecu] = 3; enteros++; ls[i] = TaparHex(ls[i], desde, 1); continue; }
+                if (!raro && sigue == 3 && nb >= 2 && (Byte(d, 0) == 0x23 || Byte(d, 0) == 0x24) && Relleno(d)) continue;      // solo relleno
                 raro = true;
                 var c = ls[i].ToCharArray();
                 int n = 0, quedan = m.Success ? ecu.Length : 0;
@@ -691,7 +695,9 @@ namespace McKayCarScan
         public bool TieneModulos { get; private set; }     // se les preguntó también a las otras computadoras
         public bool TieneEscucha { get; private set; }     // se escuchó la red
         public bool HayOtroIdioma { get; private set; }    // la persona pidió probar otro idioma (ver Idiomas.cs)
+        public string EnVivo = "", Dijo = "";              // el resumen de «Datos en vivo» (ver EnVivo.cs) · lo que la persona contestó del auto, charlando con Claude
         public string Minuto = "";                         // lo que se grabó del motor quieto y regulando (ver Minuto.cs)
+        public DateTime Dia = DateTime.MinValue;           // cuándo se guardó. MinValue: no lo dice
         public string Llegada = "", Arranque = "";         // el agua y el aire al enchufarlo, y lo que se grabó al arrancar (ver AlArrancar.cs)
         public bool TieneEscuchaEntera { get; private set; }     // y entera, no solo los mensajes de los km
 
@@ -748,6 +754,7 @@ namespace McKayCarScan
             if (ls.Length == 0 || !ls[0].StartsWith("# McKay CarScan - registro del adaptador", StringComparison.Ordinal))
                 throw new Exception("Ese archivo no es una lectura de McKay CarScan.");
             if (!ls[0].Contains("(formato 1)")) throw new Exception("Esa lectura es de una versión más nueva de la app. Actualizala para poder abrirla.");
+            for (int i = 1; i < ls.Length && i < 8; i++) { DateTime d; if (ls[i].StartsWith("# Guardado: ", StringComparison.Ordinal) && DateTime.TryParseExact(ls[i].Substring(12).Trim(), "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) Dia = d; }
             Cargar(ElegirConexion(ls));
             if (porPedido.Count == 0) throw new Exception("Esa lectura no tiene ninguna conversación con el adaptador para repetir.");
         }
@@ -830,6 +837,7 @@ namespace McKayCarScan
             {
                 string signo, texto; double seg;
                 Completo |= l.Contains("# Revisión terminada"); TieneEscuchaEntera |= l.Contains("# ESCUCHAR: empieza"); HayOtroIdioma |= l.Contains("# Se probó otro idioma: "); int im = l.IndexOf("# MINUTO: ", StringComparison.Ordinal); if (im >= 0) Minuto = l.Substring(im + 10);
+                im = l.IndexOf("# EN VIVO: ", StringComparison.Ordinal); if (im >= 0) EnVivo = l.Substring(im + 11).Trim(); im = l.IndexOf("# DIJO: ", StringComparison.Ordinal); if (im >= 0) Dijo = (Dijo.Length > 0 ? Dijo + ";" : "") + l.Substring(im + 8).Trim();
                 im = l.IndexOf("# LLEGADA: ", StringComparison.Ordinal); if (im >= 0 && Llegada.Length == 0) Llegada = l.Substring(im + 11); im = l.IndexOf("# ARRANQUE: ", StringComparison.Ordinal); if (im >= 0) Arranque = l.Substring(im + 12);      // de la llegada vale la primera: después ya lo pudieron usar
                 if (l.Contains(Arrancada.Empieza)) { arranca = true; r = null; } else if (l.Contains(Arrancada.Termina) || l.Contains(Registrador.MarcaConexion)) { arranca = false; r = null; }
                 if (!Partir(l, out seg, out signo, out texto)) continue;

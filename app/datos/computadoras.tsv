@@ -1,22 +1,23 @@
 ﻿# McKay CarScan - en qué dirección contesta cada computadora del auto, por marca. Armado con herramientas/modulos/armar_modulos.py (no editar a mano).
 # Solo se usan para LEER. autos_obdb y autos_opendbc: en cuántos modelos y años de autos reales grabados contestó ahí. Fuentes: fuentes.tsv.
-# familia	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes	desde qué versión
+# Si al lado de la marca hay un chasis, vale nada más que para los que empiezan así. Con «!», en ese modelo no vale ninguna otra de la marca (solo las que fija la norma).
+# familia [chasis]	tipo	pide	contesta	certeza	autos_obdb	autos_opendbc	fuentes	desde qué versión
 ford	frenos	760	768	probable	149	11	obdb opendbc
 ford	direccion	730	738	probable	33	11	obdb opendbc
 ford	tablero	720	728	probable	96	0	obdb
 ford	carroceria	726	72E	probable	235	0	obdb
 ford	caja	7E1	7E9	probable	23	0	obdb iso15765
-ford	airbag	737	73F	dudoso	0	0	caruspex obd2-reader
+ford	airbag	737	73F	probable	3	0	wtfault caruspex obd2-reader lecturas
 ford	climatizador	733	73B	dudoso	0	0	caruspex	0.40
 ford	traccion	703	70B	probable	11	0	obdb caruspex	0.40
-ford	estacionamiento	736	73E	dudoso	0	0	caruspex	0.40
+ford	estacionamiento	736	73E	dudoso	1	0	caruspex lecturas	0.40
 ford	enlace	716	71E	dudoso	0	0	caruspex	0.40
 ford	palanca	732	73A	dudoso	0	0	caruspex	0.40
 ford	volante	724	72C	dudoso	0	0	caruspex	0.40
 ford	camara	706	70E	probable	0	11	opendbc caruspex	0.40
 ford	radar	764	76C	probable	42	11	obdb opendbc caruspex	0.40
 ford	luces	734	73C	dudoso	0	0	caruspex	0.40
-ford	puertas	740	748	dudoso	0	0	caruspex	0.40
+ford	puertas	740	748	dudoso	1	0	caruspex lecturas	0.40
 ford	porton	775	77D	dudoso	0	0	caruspex	0.40
 ford	asientos	744	74C	dudoso	0	0	caruspex	0.40
 ford	radio	7D0	7D8	probable	34	0	obdb caruspex	0.40
@@ -138,7 +139,6 @@ psa	radar	6B6	696	dudoso	0	0	psa-diag caruspex	0.40
 psa	luces	6B7	697	dudoso	0	0	psa-diag	0.40
 psa	adblue	6A1	681	dudoso	0	0	psa-diag caruspex	0.40
 psa	tablero	75F	65F	dudoso	0	0	psa-diag	0.40
-psa	climatizador	76D	66D	dudoso	0	0	psa-diag	0.40
 psa	estacionamiento	75D	65D	dudoso	0	0	psa-diag	0.40
 psa	volante	742	642	dudoso	0	0	psa-diag	0.40
 psa	puertas	74B	64B	dudoso	0	0	psa-diag	0.40
@@ -176,6 +176,7 @@ fiat	neumaticos	740	4C0	probable	47	0	obdb caruspex	0.40
 fiat	radar	753	4D3	probable	0	9	opendbc	0.40
 gm	caja	7E2	7EA	probable	92	0	obdb
 gm	caja	14DA18F1	142AF118	probable	31	0	obdb caruspex	0.40
+gm	caja	18DA18F1	18DAF118	dudoso	2	0	obdb obd2-scanner	0.41
 gm	frenos	14DA28F1	142AF128	probable	28	0	obdb caruspex	0.40
 gm	carroceria	18DA40F1	18DAF140	probable	20	0	obdb caruspex	0.40
 gm	palanca	7E3	7EB	probable	3	0	obdb caruspex	0.40
@@ -293,3 +294,31 @@ daihatsu	tablero	7C0	7C8	dudoso	2	0	obdb caruspex	0.40
 daihatsu	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 chery	caja	7E1	7E9	dudoso	0	0	iso15765	0.40
 mg	tablero	760	768	probable	5	0	obdb
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	frenos	784	785	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	electrica	620	504	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	tablero	6A0	514	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	airbag	6E0	51C	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	palanca	788	789	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	climatizador	688	511	dudoso	1	0	openobd-ifritisz	0.41
+fiat !^(1C4.JW[A-HJ-M]..[C-HJ]|1J[48].[ABEZ].[4D9H]..[789AB])	radio	6B0	516	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	frenomano	756	75E	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	carroceria2	7B7	7BF	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	puntociego	7C4	7CC	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	puntociego2	7C6	7CE	dudoso	1	0	openobd-ifritisz	0.41
+mazda ^JM.KF	radio	784	78C	dudoso	1	0	openobd-ifritisz	0.41
+mercedes ^(WDD|W1K)176	frenos	632	486	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	direccion	6B2	496	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	tablero	60A	481	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	airbag	64A	489	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	frenomano	732	4A6	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	neumaticos	642	488	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	climatizador	6A3	4D4	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	volante	622	484	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	estacionamiento	78A	4B1	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	radar	65A	48B	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	puertaizq	703	4E0	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	puertader	70B	4E1	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	faroizq	76A	4AD	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	faroder	772	4AE	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	radio	652	48A	dudoso	1	0	mearman	0.41
+mercedes ^(WDD|W1K)176	telematica	60B	58B	dudoso	1	0	mearman	0.41
