@@ -337,6 +337,14 @@ for c,m in (('C0061','cuánto se inclina el auto hacia los costados en las curva
     pon(c,f'Falla en el sensor que mide {m}.',f'El control de estabilidad usa un sensor que mide {m}. Ese sensor falla, y el sistema se desconecta. El freno común anda.',['Sensor dañado, flojo o mal fijado','Falta calibrarlo',FICHA,CABLE],['Luz de estabilidad encendida','Sin control de estabilidad'],'Que revise la fijación y la ficha de ese sensor, y que lo calibre con el escáner.')
 pon('C0077','Una cubierta tiene poca presión.','El sistema que controla la presión de las cubiertas detectó que al menos una está baja.',['Cubierta desinflada o pinchada','Cambio de temperatura (con frío baja la presión)','Falta reiniciar el sistema después de inflar','Sensor de la rueda sin pila'],['Luz de presión de cubiertas'],'Medí la presión de las cuatro cubiertas, inflá a lo que dice el auto y reiniciá el aviso. Si vuelve, que busque una pinchadura.')
 
+# ---- Bujías de precalentamiento (diésel). El 02/01/2027, para la Ranger de 5 cilindros
+# P0675 a P0678: gemelos del cilindro 1. Contrastado con yourmechanic.com y carparts.com: bujía, cable o módulo.
+# P064C: el manual de taller del Opel/Vauxhall Astra J diésel (workshop-manuals.com) lo da como falla del módulo o de su circuito (masa, alimentación, cable de mando), y por último la computadora del motor. repairpal.com dice lo mismo.
+for n in (5,6,7,8): gemelo(f'P067{n}','P0671',f'Falla en la bujía que calienta el cilindro {n} (diésel).',('cilindro 1',f'cilindro {n}'))
+pon('P064C','Falla en el módulo que calienta el motor diésel para arrancar.','Los motores diésel tienen una bujía en cada cilindro que lo calienta para arrancar en frío, y un módulo que las prende. Este código indica que la computadora del motor encontró una falla en ese módulo o en sus cables. No dice cuál de las dos cosas es.',
+    ['Cable o ficha del módulo de precalentamiento cortado, flojo o sulfatado','Módulo sin alimentación o sin masa (fusible)','Módulo de precalentamiento dañado',ECM],
+    ['Cuesta más arrancar en frío',T],'Que mida la alimentación, la masa y el cable de mando del módulo de precalentamiento antes de cambiarlo')
+
 if __name__=='__main__':
     for n,dat in (('detalle.tsv',{c:'\t'.join([c]+v) for c,v in N.items()}),('frases.tsv',{c:c+'\t'+F[c] for c in N})):
         bom,crlf,l=leer(n); l=[x for x in l if x and x.split('\t')[0] not in dat]; cab=[x for x in l if x[0]=='#']; cu=sorted([x for x in l if x[0]!='#']+list(dat.values()),key=lambda x:({'P':0,'U':1,'C':2,'B':3}[x[0]],x.split('\t')[0])) if n=='detalle.tsv' else [x for x in l if x[0]!='#']+[dat[c] for c in sorted(dat)]

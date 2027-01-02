@@ -160,7 +160,7 @@ namespace McKayCarScan
                 }
             }
             catch (Exception ex) { ch.Mal = "No se pudo usar la carpeta de la charla: " + ex.Message; }
-            finally { st.Prendido = false; st.Trabajando = false; st.Pide = ""; ch.Espera = ch.ConElAuto = false; ch.Abierta = false; st.Vuelta++; try { latir(true); guarda.Mirar(this, true); } catch (Exception) { } }
+            finally { if (System.Threading.Monitor.TryEnter(this)) try { CharlaALaCopia(true); } finally { System.Threading.Monitor.Exit(this); } /* si la app está copiando, lo escribe la copia al terminar */ st.Prendido = false; st.Trabajando = false; st.Pide = ""; ch.Espera = ch.ConElAuto = false; ch.Abierta = false; st.Vuelta++; try { latir(true); guarda.Mirar(this, true); } catch (Exception) { } }
         }
 
         // Espera su turno, le pregunta al auto y devuelve el adaptador. Nunca al mismo tiempo que otra cosa de la app
@@ -187,10 +187,10 @@ namespace McKayCarScan
                     // Con el mismo auto sigue el mismo: así cuenta los minutos con el motor apagado
                     if (c == null || !ReferenceEquals(de, Obd)) { c = NuevoCorredor(st, Ultima); de = Obd; } else PrepararCorredor(c, Ultima);
                     c.Siempre = true; c.PorQueCorto = delegate { return ch.Corta ? "lo cortó la persona" : ch.Cede && !ch.Cerrar ? EmpezoOtra : "se cerró la charla"; }; c.Escribir = escribir; c.Avisar = avisar; c.Cortar = delegate { latir(false); return ch.Cerrar || ch.Cede || ch.Corta; };
-                    Registrador.Nota("CHARLA CON CLAUDE: " + n); string corte = c.Correr(g); 
+                    Registrador.Nota("CHARLA CON CLAUDE: " + n); string corte; try { corte = c.Correr(g); } finally { Registrador.Nota("CHARLA CON CLAUDE: contestó"); }
                     if (st.Corte.Length > 0) { st.Hablar("App", SinEmpezar(st.Corte)); st.Corte = ""; }
                     if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
-                    SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); return corte;
+                    SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); CharlaALaCopia(false); return corte;
                 }
                 finally { if (virt != null) virt.Auto.Quieto = quieto; }
             }

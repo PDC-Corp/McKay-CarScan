@@ -21,7 +21,7 @@ namespace McKayCarScan
             var r = new Ordenado(); if (!Directory.Exists(Memoria.Carpeta)) return r; bool antes = Modelos.SinRecientes; Modelos.SinRecientes = true;
             try
             {
-                r.Preguntas = Preguntas(); Programas();
+                r.Preguntas = Preguntas(); Programas(); CharlaACopia.Traer(cortar);      // lo que se charló con Claude antes de la 0.43, a su copia
                 foreach (var l in PorAuto()) { if (cortar != null && cortar()) break; Informes(l, r, cortar); }
                 if (r.Preguntas + r.Informes + r.Copias > 0) Memoria.Indice();
             }

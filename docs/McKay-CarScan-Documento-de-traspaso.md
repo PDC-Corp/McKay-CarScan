@@ -95,6 +95,7 @@ McKay CarScan es una app para Windows 10 y 11 que lee un auto por el enchufe OBD
 |---|---|
 | `Lecturas.cs`, `Completa.cs` | Las lecturas en Documentos |
 | `Copiar.cs`, `Copias.cs` | Copiar un auto entero y usarlo después como auto virtual |
+| `CharlaACopia.cs` | Lo que se le pregunta charlando con Claude se suma a la copia del mismo auto |
 | `Memoria.cs`, `Ordenar.cs` | Todo lo que se hizo con cada auto, y ponerlo al día con cada versión |
 | `Respaldo.cs` | La copia de seguridad |
 | `Charla.cs`, `Puente.cs`, `Pasos.cs`, `DibujoPaso.cs` | «Preguntarle a Claude» y «Aprender con Claude» |
@@ -131,7 +132,7 @@ Corren en Windows con cada push sin `[skip ci]` y tardan una hora y media. `ci/P
 
 ## Qué falta
 
-**Ver en un auto de verdad:** lo de la 0.42 en otro Ford (los km de cada falla, los del tablero y los de las puertas: hasta ahora, una sola Ranger), lo de la 0.41 (los códigos de Peugeot y Citroën, las fallas del ABS de los nuevos, la caja y el aceite del Onix, el filtro de partículas, las horas regulando, la luz del ABS en un Mazda y los tres modelos que se reconocen por el chasis), todo lo de la 0.40 (las computadoras que no son de siempre, la pregunta a todas juntas, los números mezclados, Ford y Mazda por los contactos 3 y 11, Toyota con `13 81`, el código del motor de Volkswagen y las marcas nuevas), los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
+**Ver en un auto de verdad:** lo de la 0.43 (que la charla entre sola en la copia), lo de la 0.42 en otro Ford (los km de cada falla, los del tablero y los de las puertas: hasta ahora, una sola Ranger), lo de la 0.41 (los códigos de Peugeot y Citroën, las fallas del ABS de los nuevos, la caja y el aceite del Onix, el filtro de partículas, las horas regulando, la luz del ABS en un Mazda y los tres modelos que se reconocen por el chasis), todo lo de la 0.40 (las computadoras que no son de siempre, la pregunta a todas juntas, los números mezclados, Ford y Mazda por los contactos 3 y 11, Toyota con `13 81`, el código del motor de Volkswagen y las marcas nuevas), los idiomas nuevos (el de los Volkswagen viejos, con cualquier Gol, Fox, Suran o Bora), «Un minuto del motor», el arranque que se graba solo, si venía caliente, la vida del aceite de Ford y los km sin corte de batería de Toyota, cortar mientras busca, poner el contacto tarde y buscar el chasis solo.
 
 **Afuera por ahora:** las demás computadoras de los autos con conexión vieja, salvo Volkswagen, Renault y Fiat: no hay fuente. Los Ford viejos (Fiesta, EcoSport, Ka) por el contacto 7: no está publicado cómo preguntarles. Borrar fallas: no está autorizado.
 

@@ -1201,7 +1201,7 @@ namespace McKayCarScan
                             anotar(); sb.Append("# terminó | " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " | " + (corte.Length == 0 ? "bien" : corte) + " | " + (st.Hechas - antes) + " preguntas en " + (int)reloj.Elapsed.TotalSeconds + " s\r\n");
                             string dijo = sb.ToString(); st.Ultima = bz.Responder(n, dijo); PreguntasAMemoria(n, texto, dijo); ultimo = n; ahora = ""; sb = null; st.Respuestas++; ultima = DateTime.UtcNow; st.Dice = ""; st.Contestada = DateTime.UtcNow; st.Vuelta++;
                             if (c.Escucha != null && c.Escucha != Escucha) { Escucha = c.Escucha; AnotarOido(Escucha); }
-                            SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); latir(true);
+                            SumarDeLaCharla(c, st.Empezo.ToLocalTime()); CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); CharlaALaCopia(false); latir(true);
                             if (st.Corte.Length > 0) throw new FrenoPuente(st.Corte);
                             if (st.Cerrar) break;
                         }
@@ -1212,7 +1212,7 @@ namespace McKayCarScan
                         st.Prendido = false; st.Trabajando = false; st.Haciendo = ""; st.Pide = ""; Registrador.Nota("PUENTE: cerrado" + (st.Corte.Length > 0 ? " · " + st.Corte : ""));
                         try { latir(true); } catch (Exception) { }
                         if (virt != null) virt.Auto.Quieto = quieto;
-                        CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); guarda.Mirar(this, true);
+                        CopiarRegistro(); GuardarLectura(Ultima); GuardarSola(); CharlaALaCopia(true); guarda.Mirar(this, true);
                     }
                     return st;
                 }

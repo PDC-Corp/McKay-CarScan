@@ -730,16 +730,23 @@ function ConvertTo-RenglonCompu($f, $rv) {
 }
 function ConvertTo-Grupo($g) { [pscustomobject]@{ Titulo = $g.Titulo; Pie = $g.Pie; VerPie = $(if ($g.Pie) { 'Visible' } else { 'Collapsed' }); Filas = @(foreach ($f in $g.Filas) { ConvertTo-Renglon $f $f.Ficha }) } }
 # Una falla que tiene el auto: dónde está, cómo quedó guardada, con cuántos km y, si se anotó un arreglo, si es de antes o de después
-function ConvertTo-FilaFalla($c, $rv) { $f = ConvertTo-FilaCodigo $c.Info "$($c.DondeTexto) · $($c.ComoTexto.ToLower())$($c.MasTexto($(if ($rv) { $rv.KmArreglo } else { [double]::NaN })))" $true; if ($c.Clases.Count) { $f.Titulo = $c.Titulo }; $f.DeGrupo = $c.Grupo; $f }
-function Show-DeAntes([bool]$Si) { $n = @($ui.icFallas3.ItemsSource).Count; $script:InfAntes = $Si; Set-Ver $ui.icFallas3 $Si; $ui.btnFallasAntes.Content = if ($Si) { 'Ocultarlas' } elseif ($n -eq 1) { 'Verla' } else { "Ver las $n" } }
+function ConvertTo-FilaFalla($c, $rv) { $f = ConvertTo-FilaCodigo $c.Info "$($c.DondeTexto) · $($c.ComoTexto.ToLower())$($c.MasTexto($(if ($rv) { $rv.KmArreglo } else { [double]::NaN })))" $true; if ($c.Clases.Count) { $f.Titulo = $c.Titulo }; $f.DeGrupo = $c.Grupo; $f.Parte = [McKayCarScan.Grupos]::Parte($c); $f }
+# Las de un grupo, repartidas por parte y primero las del motor. Varias: hay de más de una parte, y entonces cada una lleva su título
+function Get-Partes($filas, [bool]$Varias) {
+    $l = @($filas); $nombres = @($l | ForEach-Object { $_.Parte } | Select-Object -Unique)
+    foreach ($lugar in 0..6) { foreach ($p in $nombres) { if ([McKayCarScan.Grupos]::LugarDe($p) -ne $lugar) { continue }
+        $suyas = @($l | Where-Object { $_.Parte -eq $p }); [pscustomobject]@{ Filas = $suyas; TituloParte = [McKayCarScan.Grupos]::DeParte($p, $suyas.Count); VerParte = $(if ($Varias) { 'Visible' } else { 'Collapsed' }) } } }
+}
+function Show-DeAntes([bool]$Si) { $n = @($ui.icFallas3.ItemsSource | ForEach-Object { $_.Filas }).Count; $script:InfAntes = $Si; Set-Ver $ui.icFallas3 $Si; $ui.btnFallasAntes.Content = if ($Si) { 'Ocultarlas' } elseif ($n -eq 1) { 'Verla' } else { "Ver las $n" } }
 $ui.btnFallasAntes.Add_Click({ Show-DeAntes (-not $script:InfAntes) })
 function Show-Informe($rv) {
     # Fallas: cada una una sola vez, con todos los lugares donde apareció. Tocarla lleva a la explicación
     $fallas = @(foreach ($c in $rv.Juntos()) { $f = ConvertTo-FilaFalla $c $rv; $f | Add-Member NoteProperty Fuerza $c.Fuerza; $f | Add-Member NoteProperty Ir "cod|$($c.Codigo)" -PassThru })
     # Primero las rojas, y entre iguales la que el auto tiene más firme (permanente, después guardada, después vista una vez)
     $orden = @{ problema = 0; atencion = 1 }; $fallas = @($fallas | Sort-Object { if ($orden.ContainsKey([string]$_.Nivel)) { $orden[[string]$_.Nivel] } else { 2 } }, { -$_.Fuerza }, Codigo)
+    $varias = @($fallas | ForEach-Object { $_.Parte } | Select-Object -Unique).Count -gt 1
     foreach ($g in [McKayCarScan.Grupos]::Orden) {
-        $l = @($fallas | Where-Object { $_.DeGrupo -eq $g }); $ui[$(if ($g -eq 1) { 'icFallas' } else { "icFallas$g" })].ItemsSource = $l; Set-Ver $ui["spFallas$g"] ([bool]$l.Count)
+        $l = @(Get-Partes @($fallas | Where-Object { $_.DeGrupo -eq $g }) $varias); $ui[$(if ($g -eq 1) { 'icFallas' } else { "icFallas$g" })].ItemsSource = $l; Set-Ver $ui["spFallas$g"] ([bool]$l.Count)
         $ui["txtFallas$g"].Text = [McKayCarScan.Grupos]::Titulo($g); $ui["txtFallasPie$g"].Text = [McKayCarScan.Grupos]::Pie($g)
     }
     if (-not [object]::ReferenceEquals($script:InfDe, $rv)) { $script:InfDe = $rv; $script:InfAntes = $false }; Show-DeAntes $script:InfAntes      # las de antes, cerradas al entrar
@@ -1871,7 +1878,7 @@ $script:NivelesCodigos = $null
 function Get-NivelCodigo($info, [bool]$DelAuto) { $x = ''; if ($DelAuto -and $script:NivelesCodigos -and $script:NivelesCodigos.TryGetValue($info.Codigo, [ref]$x)) { $x } else { 'dato' } }
 function ConvertTo-FilaCodigo($info, [string]$sub, [bool]$DelAuto) {
     $cual = Get-NivelCodigo $info $DelAuto; $n = Get-Nivel $cual
-    [pscustomobject]@{ DelAuto = $DelAuto; Nivel = $cual; Codigo = $info.Codigo; Titulo = $info.Titulo; Frase = $info.Frase; VerFrase = $(if ($info.Frase) { 'Visible' } else { 'Collapsed' }); Sub = $sub; Fondo = $n.Fondo; Tinta = $n.Tinta; Info = $info; DeGrupo = 0; Grupo = ''; VerGrupo = 'Collapsed' }
+    [pscustomobject]@{ DelAuto = $DelAuto; Nivel = $cual; Codigo = $info.Codigo; Titulo = $info.Titulo; Frase = $info.Frase; VerFrase = $(if ($info.Frase) { 'Visible' } else { 'Collapsed' }); Sub = $sub; Fondo = $n.Fondo; Tinta = $n.Tinta; Info = $info; DeGrupo = 0; Grupo = ''; VerGrupo = 'Collapsed'; Parte = ''; TituloParte = ''; VerParte = 'Collapsed' }
 }
 function Set-Codigos($codigos) {
     $script:CodigosLeidos = @($codigos)
@@ -1886,7 +1893,8 @@ function Set-Codigos($codigos) {
     $todas = @(foreach ($c in $juntos) { ConvertTo-FilaFalla $c $rv }); $script:CodigosTodos = $todas
     # En grupos, como en el informe. Las que quedaron guardadas de antes van al final y cerradas, salvo que no haya otras
     $antes = @($todas | Where-Object { $_.DeGrupo -eq 3 }); $cerradas = $antes.Count -and $antes.Count -lt $todas.Count -and -not $script:VerDeAntes
-    $filas = @(foreach ($g in [McKayCarScan.Grupos]::Orden) { if ($g -eq 3 -and $cerradas) { continue }; $primera = $true; foreach ($f in $todas) { if ($f.DeGrupo -eq $g) { if ($primera) { $f.Grupo = [McKayCarScan.Grupos]::Titulo($g); $f.VerGrupo = 'Visible'; $primera = $false }; $f } } })
+    $varias = @($todas | ForEach-Object { $_.Parte } | Select-Object -Unique).Count -gt 1
+    $filas = @(foreach ($g in [McKayCarScan.Grupos]::Orden) { if ($g -eq 3 -and $cerradas) { continue }; $primera = $true; foreach ($p in @(Get-Partes @($todas | Where-Object { $_.DeGrupo -eq $g }) $varias)) { $f = $p.Filas[0]; $f.TituloParte = $p.TituloParte; $f.VerParte = $p.VerParte; if ($primera) { $f.Grupo = [McKayCarScan.Grupos]::Titulo($g); $f.VerGrupo = 'Visible'; $primera = $false }; $p.Filas } })
     $ui.lstCodigos.ItemsSource = $filas
     Set-Ver $ui.btnErrAntes ([bool]($antes.Count -and $antes.Count -lt $todas.Count)); $ui.btnErrAntes.Content = if (-not $cerradas) { 'Ocultar las guardadas de antes' } elseif ($antes.Count -eq 1) { 'Ver una guardada de antes' } else { "Ver las $($antes.Count) guardadas de antes" }
     # En el menú, cuántas cosas hay para mirar antes de comprar: las viejas no suman
@@ -2819,6 +2827,7 @@ function Show-Virtual([string]$Id) {
             Fila 'A probar' $a.CuentaTexto
             Fila 'Batería' $(if (-not [double]::IsNaN($u.Antes)) { "$($u.Antes.ToString('0.0', $Es)) V al empezar$(if (-not [double]::IsNaN($u.Despues)) { " y $($u.Despues.ToString('0.0', $Es)) V al terminar" })" })
             Fila 'Al copiar' $u.Errores
+            Fila 'Con Claude' ([McKayCarScan.CharlaACopia]::Texto($a))
         } else { Fila 'Estado' 'Todavía no se copió. Enchufalo y tocá «Copiarlo».' })
     $h = [McKayCarScan.Reporte]::DeCopia($a); Set-Ver $ui.cdViHistoria ([bool]$h); $ui.icViHistoria.ItemsSource = @(if ($h) { foreach ($g in [McKayCarScan.Reporte]::Historia($h)) { ConvertTo-Grupo $g } })
     $p = @($a.Pendientes); $ui.txtViPendientes.Text = if (-not $a.Copias.Count) { 'Todavía no se copió nada.' } elseif ($p.Count) { (@($p | ForEach-Object { "• $_" }) -join "`n") } else { 'Nada: con este adaptador ya se copió todo lo que la app sabe pedirle.' }

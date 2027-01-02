@@ -23,6 +23,7 @@ namespace McKayCarScan
         public string Motor = "";        // apagado · marcha · "": todavía no se sabía
         public bool EnMarcha { get { return Motor == "marcha"; } }
         public bool Tapado;              // contestó, y acá no se ve qué: la app lo tapó porque es el chasis, o venía pegado a él
+        public bool DeCharla;            // se le preguntó charlando con Claude, y no al copiarlo
         public bool Despierta;           // se quedó callada, pero antes y después contestó otras cosas: es así como dice que eso no lo tiene
         public string Clave { get { return Contesta + "|" + Pedido; } }
         // ¿Se sabe qué contesta a esto? Es lo que hace falta para poder repetirlo
@@ -76,9 +77,10 @@ namespace McKayCarScan
         }
         static bool Hexa(string s) { if (s.Length < 2 || s.Length % 2 == 1) return false; foreach (char c in s) if (!Uri.IsHexDigit(c)) return false; return true; }
 
+        public static bool EsDeCharla(string l) { return l.StartsWith("# PUENTE: ", StringComparison.Ordinal) || l.StartsWith("# CHARLA CON CLAUDE: ", StringComparison.Ordinal); }
         public static Cinta DeTexto(string texto, string archivo)
         {
-            var g = new Cinta { Archivo = archivo }; var e = new Estado(); bool real = false; DateTime hora = DateTime.MinValue; double base0 = double.NaN; string motor = "", principal = "";
+            var g = new Cinta { Archivo = archivo }; var e = new Estado(); bool real = false; DateTime hora = DateTime.MinValue; double base0 = double.NaN; string motor = "", principal = ""; bool charla = false;
             Intercambio va = null; var crudo = new StringBuilder(); bool termino = false; string cmd = ""; double desde = 0, fin = 0; int renglon = 0;
             var elm = new Elm(null); var antes = new List<Intercambio>(); bool arranca = false;
             Action cerrar = delegate
@@ -96,6 +98,7 @@ namespace McKayCarScan
                 {
                     if (l.StartsWith("# Versión de la app:", StringComparison.Ordinal)) g.Version = l.Substring(20).Trim().Split(' ')[0];
                     if (l.StartsWith("# Revisión terminada", StringComparison.Ordinal)) g.Revisada = true;
+                    if (EsDeCharla(l)) { cerrar(); va = null; charla = !l.StartsWith("# PUENTE: cerrado", StringComparison.Ordinal) && l != "# CHARLA CON CLAUDE: contestó"; } else if (l.StartsWith("# COPIAR: ", StringComparison.Ordinal) || l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) charla = false;
                     if (l.StartsWith(Arrancada.Empieza, StringComparison.Ordinal)) { cerrar(); va = null; arranca = true; } else if (l.StartsWith(Arrancada.Termina, StringComparison.Ordinal) || l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) { if (arranca) { cerrar(); va = null; } arranca = false; }
                     if (!l.StartsWith(Registrador.MarcaConexion, StringComparison.Ordinal)) continue;
                     cerrar(); va = null; e = new Estado(); real |= l.Contains("=== REAL"); g.Simulada |= l.Contains("=== SIMULADA"); motor = ""; base0 = double.NaN;
@@ -114,7 +117,7 @@ namespace McKayCarScan
                 if (e.Suelto && Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal)) { cmd = ""; continue; }      // tramas sueltas de un idioma nuevo (ver Idiomas.cs): no son una pregunta como las demás
                 bool saludo = cual == "ATFI" || cual == "ATSI";
                 if (saludo ? e.Cab.Length > 0 : Hexa(cual) && !cual.StartsWith("AT", StringComparison.Ordinal))
-                    va = new Intercambio { Archivo = archivo, Renglon = renglon, Seg = seg, Hora = ahora, Linea = e.Linea.Length > 0 ? e.Linea : NombreLinea(e.Prot), Pide = e.Pide, Contesta = e.Espera, Pedido = saludo ? "saludo" : cual, Motor = motor };
+                    va = new Intercambio { DeCharla = charla, Archivo = archivo, Renglon = renglon, Seg = seg, Hora = ahora, Linea = e.Linea.Length > 0 ? e.Linea : NombreLinea(e.Prot), Pide = e.Pide, Contesta = e.Espera, Pedido = saludo ? "saludo" : cual, Motor = motor };
                 else Orden(cual, e);
             }
             cerrar(); g.Despiertas(); if (real) g.Simulada = false;
@@ -181,7 +184,7 @@ namespace McKayCarScan
             bool callo = termino && !rara && ls.Count > 0; foreach (var s in ls) callo &= Array.Exists(NoContesta, delegate(string n) { return s.StartsWith(n, StringComparison.OrdinalIgnoreCase); });
             x.Caso = callo ? Caso.Callo : Caso.Adaptador; Todo.Add(x);
         }
-        static object Copia(Intercambio x) { return new Intercambio { Archivo = x.Archivo, Renglon = x.Renglon, Seg = x.Seg, Hora = x.Hora, Tardo = x.Tardo, Linea = x.Linea, Pide = x.Pide, Pedido = x.Pedido, Crudo = x.Crudo, Motor = x.Motor }; }
+        static object Copia(Intercambio x) { return new Intercambio { DeCharla = x.DeCharla, Archivo = x.Archivo, Renglon = x.Renglon, Seg = x.Seg, Hora = x.Hora, Tardo = x.Tardo, Linea = x.Linea, Pide = x.Pide, Pedido = x.Pedido, Crudo = x.Crudo, Motor = x.Motor }; }
 
         // Hay computadoras que a lo que no tienen no contestan nada. Si justo antes y justo después contestaron otra cosa, estaban ahí
         const int Cerca = 14;

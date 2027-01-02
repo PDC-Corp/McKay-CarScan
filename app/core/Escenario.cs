@@ -106,9 +106,10 @@ namespace McKayCarScan
             if (t.Cosas.Count == 0) cosa = null; else cosa = t == elegida && cosa != null ? t.Cosas[(t.Cosas.IndexOf(cosa) + 1) % t.Cosas.Count] : t.Cosas[0];
             bool otra = t != elegida; elegida = t; Listo(otra || t.Cosas.Count > 1);
         }
+        // Las flechas recorren la parte elegida y nada más: no pasan solas del motor a las luces
         public void Mover(int cuanto)
         {
-            if (datos.Cosas.Count == 0) return; int i = cosa == null ? (cuanto > 0 ? -1 : 0) : datos.Cosas.IndexOf(cosa); cosa = datos.Cosas[(i + cuanto + datos.Cosas.Count) % datos.Cosas.Count]; elegida = cosa.De; Listo(true);
+            if (elegida == null || elegida.Cosas.Count < 2) return; var l = elegida.Cosas; int i = cosa == null ? (cuanto > 0 ? -1 : 0) : l.IndexOf(cosa); cosa = l[(i + cuanto + l.Count) % l.Count]; Listo(true);
         }
         void Listo(bool dibujar)
         {
@@ -187,7 +188,7 @@ namespace McKayCarScan
             var top = new DockPanel { LastChildFill = false, MinHeight = lado ? 32 : 0 }; cabeza = top;
             if (i >= 0) { var q = T(datos.Donde(cosa), 14, Paleta.Mudo, false); q.VerticalAlignment = VerticalAlignment.Center; top.Children.Add(q); }
             else if (datos.Modo == "resultado" && lado) { var q = T(elegida.Nombre, 14, Paleta.Mudo, false); q.VerticalAlignment = VerticalAlignment.Center; top.Children.Add(q); }
-            if (i >= 0 && datos.Cosas.Count > 1 || i < 0 && datos.Cosas.Count > 0)
+            if (i >= 0 && elegida.Cosas.Count > 1)
             {
                 var f = new StackPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(f, Dock.Right); var a = Boton("‹", null, "BtnSm"); a.Click += delegate { Mover(-1); }; AutomationProperties.SetName(a, "La anterior"); var b = Boton("›", null, "BtnSm"); b.Click += delegate { Mover(1); }; b.Margin = new Thickness(6, 0, 0, 0); AutomationProperties.SetName(b, "La que sigue"); f.Children.Add(a); f.Children.Add(b); top.Children.Add(f);
             }

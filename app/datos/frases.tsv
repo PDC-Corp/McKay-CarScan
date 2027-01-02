@@ -375,6 +375,7 @@ P0643	La corriente que alimenta a varios sensores es muy alta.
 P0645	Falla eléctrica en el relé del aire acondicionado.
 P0646	El relé del aire acondicionado da una señal muy baja.
 P0647	El relé del aire acondicionado da una señal muy alta.
+P064C	Falla en el módulo que calienta el motor diésel para arrancar.
 P0651	Falla en la corriente que alimenta a otro grupo de sensores.
 P0652	La corriente que alimenta a otro grupo de sensores es muy baja.
 P0653	La corriente que alimenta a otro grupo de sensores es muy alta.
@@ -382,6 +383,10 @@ P0657	Falla en la corriente que alimenta a varias válvulas y motores.
 P0672	Falla en la bujía que calienta el cilindro 2 (diésel).
 P0673	Falla en la bujía que calienta el cilindro 3 (diésel).
 P0674	Falla en la bujía que calienta el cilindro 4 (diésel).
+P0675	Falla en la bujía que calienta el cilindro 5 (diésel).
+P0676	Falla en la bujía que calienta el cilindro 6 (diésel).
+P0677	Falla en la bujía que calienta el cilindro 7 (diésel).
+P0678	Falla en la bujía que calienta el cilindro 8 (diésel).
 P0683	El módulo de las bujías que calientan el motor no se comunica (diésel).
 P0685	Falla eléctrica en el relé que alimenta la computadora del motor.
 P0686	El relé que alimenta la computadora del motor da una señal muy baja.

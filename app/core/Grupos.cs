@@ -39,41 +39,50 @@ namespace McKayCarScan
             return !info ? SinExplicar : sigue ? Arreglar : DeAntes;
         }
 
-        // Varias fallas de lo mismo se cuentan y se muestran juntas. "": va sola
-        static readonly string[][] temas = {
-            new[] { "precalentamiento", "Bujías de arranque en frío" }, new[] { "luz de freno", "Luces de freno" }, new[] { "^luz baja", "Luces bajas" }, new[] { "^luz alta", "Luces altas" }, new[] { "^sensor de estacionar", "Sensores de estacionar" } };
-        public static string Tema(CodigoJunto j)
-        {
-            if (Regex.IsMatch(j.Codigo, "^P03(0\\d|1[0-2])$")) return "Fallas de encendido"; if (j.Info == null || !j.Info.Conocido) return "";
-            foreach (var t in temas) if (Regex.IsMatch(j.Info.Titulo, t[0], RegexOptions.IgnoreCase)) return t[1]; return "";
-        }
-        // Cuántas cosas son, contando una sola vez las que hablan de lo mismo
-        public static int Cosas(List<CodigoJunto> l, int grupo) { var v = new HashSet<string>(); foreach (var j in l) if (De(j) == grupo) { string t = Tema(j); v.Add(t.Length > 0 ? t : j.Codigo); } return v.Count; }
         public static int Cuantas(List<CodigoJunto> l, int grupo) { int n = 0; foreach (var j in l) if (De(j) == grupo) n++; return n; }
 
+        // De qué parte es: la computadora que la guardó. Si la guardaron varias, la primera; en el renglón van todas
+        public static string Parte(CodigoJunto j) { return j.Donde.Count > 0 ? j.Donde[0] : "Motor"; }
+        static readonly string[] Partes = { "Motor", "Caja", "Frenos", "Dirección", "Airbag", "Carrocería" };
+        public static int LugarDe(string parte) { for (int i = 0; i < Partes.Length; i++) if (parte.StartsWith(Partes[i], StringComparison.OrdinalIgnoreCase)) return i; return Partes.Length; }
+        // En el orden en que se muestran: por grupo y, adentro, las de cada parte juntas, primero el motor. Lo demás queda como vino
+        public static List<CodigoJunto> EnOrden(List<CodigoJunto> l)
+        {
+            var r = new List<CodigoJunto>();
+            foreach (int g in Orden)
+            {
+                var suyas = l.FindAll(delegate(CodigoJunto j) { return De(j) == g; }); var partes = new List<string>(); foreach (var j in suyas) if (!partes.Contains(Parte(j))) partes.Add(Parte(j));
+                for (int i = 0; i <= Partes.Length; i++) foreach (var p in partes) if (LugarDe(p) == i) foreach (var j in suyas) if (Parte(j) == p) r.Add(j);
+            }
+            return r;
+        }
+
+        // El título de cada parte dentro de un grupo: «Motor: 3 fallas»
+        public static string DeParte(string parte, int cuantas) { return parte + ": " + N(cuantas); }
+
+        // En todos lados se cuenta cada falla, también cuando dos son de lo mismo: así el número es el de la lista
+        static string N(int n) { return n == 1 ? "1 falla" : n + " fallas"; }
         // En pocas palabras, para un cuadro o un renglón: lo que conviene mirar primero. El número solo cuando todas son del mismo grupo
         public static string Corto(List<CodigoJunto> j)
         {
-            int mirar = Cuantas(j, Mirar), sin = Cuantas(j, SinExplicar), arreglar = Cosas(j, Arreglar); if (j.Count == 0) return "Sin fallas";
-            if (mirar == j.Count || sin == j.Count) return j.Count == 1 ? "1 falla" : j.Count + " fallas";
-            return mirar > 0 ? Cosas(j, Mirar) + " para mirar" : sin > 0 ? sin + " sin explicar" : arreglar > 0 ? arreglar + " para arreglar" : Cuantas(j, DeAntes) + " de antes";
+            int mirar = Cuantas(j, Mirar), sin = Cuantas(j, SinExplicar), arreglar = Cuantas(j, Arreglar); if (j.Count == 0) return "Sin fallas";
+            if (mirar == j.Count || sin == j.Count) return N(j.Count);
+            return mirar > 0 ? mirar + " para mirar" : sin > 0 ? sin + " sin explicar" : arreglar > 0 ? arreglar + " para arreglar" : Cuantas(j, DeAntes) + " de antes";
         }
         // El número del menú: lo que hay que mirar o, si no hay nada de eso, lo que no se sabe explicar
-        public static int ParaElMenu(List<CodigoJunto> j) { int n = Cosas(j, Mirar); return n > 0 ? n : Cuantas(j, SinExplicar); }
+        public static int ParaElMenu(List<CodigoJunto> j) { int n = Cuantas(j, Mirar); return n > 0 ? n : Cuantas(j, SinExplicar); }
         // Arriba de la lista de «Fallas»
         public static string Frase(List<CodigoJunto> j)
         {
-            int n = Cosas(j, Mirar); string r = Resto(j, n > 0 ? Mirar : 0); if (n == 0) return j.Count == 0 ? "" : r.Replace("Además hay", "Hay");
-            return (n == 1 ? "1 cosa" : n + " cosas") + " para mirar antes de comprar." + (r.Length > 0 ? " " + r : "");
+            int n = Cuantas(j, Mirar); string r = Resto(j, n > 0 ? Mirar : 0); if (n == 0) return j.Count == 0 ? "" : r.Replace("Además hay", "Hay");
+            return N(n) + " para mirar antes de comprar." + (r.Length > 0 ? " " + r : "");
         }
 
-        // «Además hay 2 cosas para arreglar con menos apuro y 6 fallas guardadas de antes.» menos: el grupo que ya está en el título
+        // «Además hay 6 fallas para arreglar con menos apuro y 6 guardadas de antes.» menos: el grupo que ya está en el título
         public static string Resto(List<CodigoJunto> l, int menos)
         {
-            var p = new List<string>(); int s = Cosas(l, SinExplicar), a = Cosas(l, Arreglar), v = Cuantas(l, DeAntes);
-            if (s > 0 && menos != SinExplicar) p.Add(s == 1 ? "una falla que la app no sabe explicar" : s + " fallas que la app no sabe explicar");
-            if (a > 0 && menos != Arreglar) p.Add(a == 1 ? "una cosa para arreglar con menos apuro" : a + " cosas para arreglar con menos apuro");
-            if (v > 0 && menos != DeAntes) p.Add(v == 1 ? "una falla guardada de antes" : v + " fallas guardadas de antes");
+            var p = new List<string>(); Action<int, string> mas = delegate(int g, string que) { int n = Cuantas(l, g); if (n == 0 || g == menos) return; p.Add((n == 1 ? "una" : n.ToString()) + (p.Count == 0 ? n == 1 ? " falla" : " fallas" : "") + (g == DeAntes ? n == 1 ? " guardada de antes" : " guardadas de antes" : que)); };
+            mas(SinExplicar, " que la app no sabe explicar"); mas(Arreglar, " para arreglar con menos apuro"); mas(DeAntes, "");
             return p.Count == 0 ? "" : "Además hay " + (p.Count == 1 ? p[0] : string.Join(", ", p.GetRange(0, p.Count - 1).ToArray()) + " y " + p[p.Count - 1]) + ".";
         }
 

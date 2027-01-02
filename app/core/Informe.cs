@@ -222,8 +222,8 @@ namespace McKayCarScan
         // Las fallas para el informe: primero las más graves, que si no entran todas no puede faltar una de esas
         static List<CodigoJunto> Fallas(Revision rv, Dictionary<string, string> nivel)
         {
-            var r = new List<CodigoJunto>(); foreach (int g in Grupos.Orden) foreach (var n in new[] { "problema", "atencion", "" }) foreach (var c in rv.Juntos()) if (c.Grupo == g) { string x; if (!nivel.TryGetValue(c.Codigo, out x)) x = ""; if (x == n) r.Add(c); }
-            return r;
+            var r = new List<CodigoJunto>(); foreach (var n in new[] { "problema", "atencion", "" }) foreach (var c in rv.Juntos()) { string x; if (!nivel.TryGetValue(c.Codigo, out x)) x = ""; if (x == n) r.Add(c); }
+            return Grupos.EnOrden(r);
         }
         static string OtrasDeAntes(List<CodigoJunto> j, int desde) { int n = 0; for (int i = desde; i < j.Count; i++) if (j[i].Grupo == Grupos.DeAntes) n++; return n == 0 || n == j.Count - desde && desde == 0 ? "" : n == j.Count - desde ? ", de las guardadas de antes" : " (" + n + (n == 1 ? " guardada" : " guardadas") + " de antes)"; }
         // Cuánto entra en la hoja, contado en renglones. La hoja mide 1486 de alto cuando el ancho es 1000 (son las medidas de la imagen del auto)

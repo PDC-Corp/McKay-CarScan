@@ -306,20 +306,22 @@
     <!-- Fila de un código de falla -->
     <DataTemplate x:Key="TplCodigo">
       <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions><ColumnDefinition Width="13"/><ColumnDefinition Width="66"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding TituloParte}" Foreground="{{ACC}}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding VerParte}"/>
         <TextBlock Grid.ColumnSpan="3" Text="{Binding Grupo}" Foreground="{{INK2}}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,9" Visibility="{Binding VerGrupo}"/>
-        <Border Grid.Row="1" Width="3" CornerRadius="1.5" Background="{Binding Tinta}" HorizontalAlignment="Left" Margin="0,2"/>
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Codigo}" Foreground="{Binding Tinta}" FontWeight="SemiBold"/>
-        <StackPanel Grid.Row="1" Grid.Column="2">
+        <Border Grid.Row="2" Width="3" CornerRadius="1.5" Background="{Binding Tinta}" HorizontalAlignment="Left" Margin="0,2"/>
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Codigo}" Foreground="{Binding Tinta}" FontWeight="SemiBold"/>
+        <StackPanel Grid.Row="2" Grid.Column="2">
           <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap"/>
           <TextBlock Text="{Binding Frase}" Foreground="{{INK2}}" FontSize="14" TextWrapping="Wrap" Margin="0,1,0,0" Visibility="{Binding VerFrase}"/>
           <TextBlock Text="{Binding Sub}" Foreground="{{MUTE}}" FontSize="13.5" TextWrapping="Wrap" Margin="0,1,0,0"/>
         </StackPanel>
       </Grid>
     </DataTemplate>
-    <DataTemplate x:Key="TplFallaInf"><Button Style="{StaticResource Plano}" Tag="{Binding Ir}" ToolTip="Ver qué es y qué decirle al mecánico" HorizontalContentAlignment="Stretch"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource TplCodigo}" Focusable="False"/></Button></DataTemplate>
+    <DataTemplate x:Key="TplFallaInf"><Button Style="{StaticResource Plano}" VerticalAlignment="Top" Tag="{Binding Ir}" ToolTip="Ver qué es y qué decirle al mecánico" HorizontalContentAlignment="Stretch"><ContentControl Content="{Binding}" ContentTemplate="{StaticResource TplCodigo}" Focusable="False"/></Button></DataTemplate>
     <ItemsPanelTemplate x:Key="DeADos"><c:Rejilla Minimo="350" Aire="34" AireV="14" Maximo="2"/></ItemsPanelTemplate>
+    <DataTemplate x:Key="TplParteInf"><StackPanel Margin="0,0,0,16"><TextBlock Text="{Binding TituloParte}" Foreground="{{ACC}}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,9" Visibility="{Binding VerParte}"/><ItemsControl ItemsSource="{Binding Filas}" ItemTemplate="{StaticResource TplFallaInf}" ItemsPanel="{StaticResource DeADos}" Focusable="False"/></StackPanel></DataTemplate>
   </Window.Resources>
 
   <Grid Background="{{SUR}}">
@@ -774,10 +776,10 @@
                 <DockPanel><Button x:Name="btnFallasVer" DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Content="Verlas en el auto" Tag="ir|navErrores" Margin="0,0,-6,0"/><TextBlock Text="Fallas" Style="{StaticResource H2}"/></DockPanel>
                 <TextBlock x:Name="txtFallas" Style="{StaticResource Mute}" Margin="0,3,0,0"/>
                 <!-- En grupos: lo que conviene mirar antes de comprar, lo que no se sabe explicar, lo que se arregla con menos apuro y, cerradas, las que quedaron guardadas de antes (ver Grupos.cs) -->
-                <StackPanel x:Name="spFallas1" Margin="0,16,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas1" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie1" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas" ItemTemplate="{StaticResource TplFallaInf}" ItemsPanel="{StaticResource DeADos}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
-                <StackPanel x:Name="spFallas4" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas4" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie4" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas4" ItemTemplate="{StaticResource TplFallaInf}" ItemsPanel="{StaticResource DeADos}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
-                <StackPanel x:Name="spFallas2" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas2" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie2" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas2" ItemTemplate="{StaticResource TplFallaInf}" ItemsPanel="{StaticResource DeADos}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
-                <StackPanel x:Name="spFallas3" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas3" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie3" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><Button x:Name="btnFallasAntes" Style="{StaticResource BtnLink}" HorizontalAlignment="Left" Margin="-6,4,0,0"/><ItemsControl x:Name="icFallas3" ItemTemplate="{StaticResource TplFallaInf}" ItemsPanel="{StaticResource DeADos}" Focusable="False" Margin="0,8,0,0" Visibility="Collapsed"/></StackPanel>
+                <StackPanel x:Name="spFallas1" Margin="0,16,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas1" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie1" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas" ItemTemplate="{StaticResource TplParteInf}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
+                <StackPanel x:Name="spFallas4" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas4" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie4" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas4" ItemTemplate="{StaticResource TplParteInf}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
+                <StackPanel x:Name="spFallas2" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas2" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie2" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><ItemsControl x:Name="icFallas2" ItemTemplate="{StaticResource TplParteInf}" Focusable="False" Margin="0,12,0,0"/></StackPanel>
+                <StackPanel x:Name="spFallas3" Margin="0,24,0,0" Visibility="Collapsed"><TextBlock x:Name="txtFallas3" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="txtFallasPie3" Style="{StaticResource Mute}" FontSize="13.5" Margin="0,2,0,0"/><Button x:Name="btnFallasAntes" Style="{StaticResource BtnLink}" HorizontalAlignment="Left" Margin="-6,4,0,0"/><ItemsControl x:Name="icFallas3" ItemTemplate="{StaticResource TplParteInf}" Focusable="False" Margin="0,8,0,0" Visibility="Collapsed"/></StackPanel>
                 <ItemsControl x:Name="icFallasLuz" ItemTemplate="{StaticResource TplRenglon}" Focusable="False" Margin="0,24,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:Rejilla Minimo="350" Aire="44" AireV="2" Maximo="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>

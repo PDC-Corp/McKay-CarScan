@@ -1,3 +1,13 @@
+0.43.0
+- El número de fallas es el mismo en todos lados: en el título, en el cuadro, en el menú y en la lista se cuenta cada una.
+- Las fallas van separadas por parte: primero las del motor, después las demás, cada una con su título.
+- Las flechas del costado recorren solo la parte que elegiste («Motor · 1 de 3»). Para pasar a otra, tocala.
+- Lo que se le pregunta al auto charlando con Claude se suma solo a su copia, a medida que contesta. Si es otro día también, mientras sea el mismo chasis. En la lista de datos dice si salió al copiarlo o charlando.
+- Lo que ya se había charlado antes de esta versión pasa solo a la copia, si fue con la misma conexión.
+- Explica cinco fallas más, de las bujías que calientan los diésel para arrancar.
+- Corregido: la tarjeta de los frenos podía mostrar menos fallas guardadas de antes que el cuadro.
+- Corregido: en la ficha de un auto copiado, algunos Ford mostraban como fallas códigos que nunca fallaron.
+
 0.42.0
 - Las fallas van en grupos: «Para mirar antes de comprar», «Para arreglar, con menos apuro» y «Guardadas de antes», que entran cerradas. El número de arriba cuenta solo las primeras. Las que la app no sabe explicar van aparte.
 - Cada falla dice si está pasando ahora, si volvió a aparecer hace poco o si quedó guardada. En los Ford también dice a qué km apareció. Si el auto no lo guardó, lo dice.

@@ -515,3 +515,11 @@ Va de la más vieja a la más nueva.
   - **De quién son los km** (`Kilometros.DeQuien`): las mismas palabras en toda la app. En los renglones viejos del Historial, donde no se guardaba, no se dice nada.
   - **Lo que se anota:** arreglo, km del arreglo y número de motor van al Historial, en columnas nuevas al final. El número de motor no va a la Memoria ni a lo que se comparte, como el chasis.
   - **Pruebas:** `PruebaFallas.cs` y un tramo nuevo en `Pantallas.ps1`, con una Ranger inventada. Los datos de la de verdad no están en el repositorio.
+- **0.43.0 — Que el número coincida y que la charla entre en la copia (rama `correcciones-0.43`, sale de `main`):** lo que el dueño marcó al usar la 0.42.
+  - **Se cuenta cada falla** (`Grupos.Cuantas`), no las «cosas» juntadas por tema: el título decía 3 y en la lista había 5. Lo que no es una falla guardada se dice aparte.
+  - **Por parte** (`Grupos.Parte`, `EnOrden`): la computadora que la guardó, primero el motor. Las guardadas de antes se cuentan en la tarjeta de esa computadora: antes una se iba a otra tarjeta.
+  - **Las flechas** (`Escenario.Mover`) no salen de la parte elegida.
+  - **P0675 a P0678 y P064C**, con su fuente en `herramientas/codigos_mas.py`. P064C va sin dibujo de la bujía: el código habla del módulo.
+  - **La charla a la copia** (`CharlaACopia.cs`): en la misma conexión, la lectura de la copia es la misma grabación y sigue creciendo. Otro día queda en `charla.txt`, al lado: suma a la lista de datos y no a lo que se ve al abrir la copia, porque los km de ese día pueden ser otros y parecería que no coinciden. Solo con el mismo chasis entero. Lo charlado antes se trae de la Memoria si la grabación empieza exactamente igual, renglón por renglón.
+  - **Los códigos que un Ford solo conoce:** a `19 02 FF` contesta todos, con un número que dice cómo está cada uno. La revisión ya los separaba; la ficha de la copia, no.
+  - **Pruebas:** los conteos y las partes en `PruebaFallas.cs`, la charla en `PruebaCopia.cs` (`Charla`) y las flechas en `Pantallas.ps1`. Se rompieron a propósito.
