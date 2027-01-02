@@ -106,7 +106,7 @@ namespace McKayCarScan
             }
             return r;
         }
-        // De lo que se charló otro día, solo lo que la copia no tenía
+        // De lo que se charló en otra fecha, solo lo que la copia no tenía
         public static Dictionary<string, Intercambio> ConCharlas(Dictionary<string, Intercambio> ya, List<Cinta> charlas)
         {
             if (charlas.Count > 0) foreach (var x in Mejores(charlas)) { Intercambio y; if (x.Value.DeCharla && (!ya.TryGetValue(x.Key, out y) || !y.Copiada && x.Value.Copiada)) ya[x.Key] = x.Value; } return ya;
@@ -197,7 +197,7 @@ namespace McKayCarScan
             get { return Archivos("lectura*.txt"); }
         }
         List<string> Archivos(string cuales) { var r = new List<string>(); if (Directory.Exists(Carpeta)) foreach (var f in Directory.GetFiles(Carpeta, cuales)) r.Add(f); r.Sort(StringComparer.OrdinalIgnoreCase); return r; }
-        // Lo que se le preguntó charlando con Claude otro día (ver CharlaACopia.cs). Aparte: no es de cuando se copió, y los km pueden ser otros
+        // Lo que se le preguntó charlando con Claude en otra fecha (ver CharlaACopia.cs). Aparte: no es de cuando se copió, y los km pueden ser otros
         public List<string> ArchivosDeCharla { get { return Archivos("charla*.txt"); } }
         public List<Cinta> Charlas { get { return Leer(ArchivosDeCharla); } }
         static readonly Dictionary<string, Cinta> cintas = new Dictionary<string, Cinta>();
@@ -681,7 +681,7 @@ namespace McKayCarScan
             {
                 bool otroDia = x.Archivo.IndexOf("\\charla", StringComparison.Ordinal) >= 0, serie = sinSeries && EsSerie(x); if (x.Pedido == "saludo" && x.Caso != Caso.Contesto && NombreDe(x.Contesta) == x.Contesta) continue;
                 s.Append(NombreDe(x.Contesta)).Append('\t').Append(x.Contesta).Append('\t').Append(x.Linea).Append('\t').Append(x.Pedido).Append('\t').Append(Intercambio.Nombre(x.Caso, x.Despierta)).Append(x.Motivo > 0 ? " (" + x.Motivo.ToString("X2") + ")" : "").Append('\t').Append(serie ? "(número de serie: no va)" : x.Caso == Caso.Contesto ? x.Hexa : "")
-                    .Append('\t').Append(veces[x.Clave]).Append('\t').Append(serie ? 0 : valores[x.Clave].Count).Append('\t').Append(x.Motor).Append('\t').Append(x.Hora == DateTime.MinValue ? "" : x.Hora.ToString("yyyy-MM-dd HH:mm:ss", Inv)).Append('\t').Append(x.Archivo).Append('\t').Append(x.Renglon).Append('\t').Append(serie || !andando.ContainsKey(x.Clave) ? "" : EnMarcha(andando[x.Clave])).Append('\t').Append(serie || x.Caso != Caso.Contesto ? "" : Pista(x, otroDia ? double.NaN : km, iguales).Replace('\t', ' ')).Append('\t').Append(otroDia ? "charla con Claude, otro día" : alCopiar.Contains(x.Clave) || !x.DeCharla ? "copia" : "charla con Claude").Append("\r\n");
+                    .Append('\t').Append(veces[x.Clave]).Append('\t').Append(serie ? 0 : valores[x.Clave].Count).Append('\t').Append(x.Motor).Append('\t').Append(x.Hora == DateTime.MinValue ? "" : x.Hora.ToString("yyyy-MM-dd HH:mm:ss", Inv)).Append('\t').Append(x.Archivo).Append('\t').Append(x.Renglon).Append('\t').Append(serie || !andando.ContainsKey(x.Clave) ? "" : EnMarcha(andando[x.Clave])).Append('\t').Append(serie || x.Caso != Caso.Contesto ? "" : Pista(x, otroDia ? double.NaN : km, iguales).Replace('\t', ' ')).Append('\t').Append(otroDia ? "charla con Claude, en otra fecha" : alCopiar.Contains(x.Clave) || !x.DeCharla ? "copia" : "charla con Claude").Append("\r\n");
             }
             return s.ToString();
         }
