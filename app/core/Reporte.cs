@@ -79,7 +79,7 @@ namespace McKayCarScan
         // Lo que se vio en «Datos en vivo»: entre qué valores anduvo cada uno. Sin opinar
         static GrupoInforme EnVivo(ResumenVivo v)
         {
-            var g = new GrupoInforme { Id = "vivo", Titulo = "Datos en vivo", Pie = "Lo que se midió en " + v.Dura + "." }; foreach (var u in v.Datos.Values) if (u.Veces >= 3) Poner(g, Vivo.Nombre(u.Pid), ResumenVivo.Valor(u), ResumenVivo.Nota(u), "dato"); return g;
+            var g = new GrupoInforme { Id = "vivo", Titulo = "Datos en vivo", Pie = "Lo que se midió en " + v.Dura + "." }; foreach (var u in v.Lista) Poner(g, Vivo.Nombre(u.Pid), ResumenVivo.Valor(u), ResumenVivo.Nota(u), "dato"); return g;
         }
         // Lo que las computadoras se cuentan entre ellas. Solo lo que se comprobó en un auto como este, y los avisos solo si alguno está prendido
         static readonly string[] SeMuestra = { "fuel_level", "fuel_level_display", "fuel_low", "engine_oil_temperature", "outside_air_temperature" };

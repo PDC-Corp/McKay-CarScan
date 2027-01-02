@@ -348,7 +348,7 @@ try {
     Test-Que (@($script:PiezasBuenas | Where-Object { $_.Id -eq 'motor' -and $_.Imagen -eq 'motor-l4-diesel' }).Count -eq 1 -and @($script:PiezasBuenas | Where-Object { $_.Id -eq 'escape' }).Count -eq 0) "Lo que dio por bueno la Hilux: $(@($script:PiezasBuenas | ForEach-Object { "$($_.Titulo) [$($_.Imagen)]" }) -join ', ')"
     Test-Que ([McKayCarScan.Resumen]::Carroceria($rv, '') -eq 'pickup') 'La Hilux se dibuja como pickup'
     $ci = [bool]@([McKayCarScan.Imagenes]::Todas | Where-Object { $_.Aparte }).Count
-    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2019' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2019*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' }) -and $ui.txtImagenDe.Visibility -eq 'Collapsed') "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
+    Test-Que ($(if ($ci) { (Get-Forma $rv) -eq 'ci-toyota-hilux-2019' -and $ui.txtCualEs.Text -like 'Es este modelo: Toyota Hilux 2019*' } else { (Get-Forma $rv) -eq 'pickup-mediana-doble' -and $ui.txtCualEs.Text -like 'Es el mismo modelo, pero otra versión: *Hilux 2021*' })) "La Hilux lleva su imagen: $($ui.txtCualEs.Text)"
     $ui.pgRevisar.ScrollToVerticalOffset(0)
     Save-Captura '6b-hilux-elegida'
     Invoke-Clic $ui.btnElegirModelo
@@ -403,7 +403,7 @@ try {
     # Con un chasis que no conoce
     $rv.Vin = '9BD99940T95301234'; [void]$Ses.Completar('', '', ''); Show-Revision $rv; Wait-Ui 200
     Test-Que (-not $rv.Auto.Reconocido -and $ui.bxParece.Visibility -ne 'Visible' -and $ui.btnElegirModelo.Content -eq 'Elegir el modelo') "Un chasis que no conoce: pide elegir el modelo ($($ui.txtModeloComo.Text))"
-    Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $ui.ccAuto.Content.Lineas -eq 0 -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
+    Test-Que ((Get-Forma $rv) -eq 'sin-modelo' -and $ui.ccAuto.Content.Lineas -eq 0 -and $ui.txtCualEs.Text -like 'Todavía no sé*') "Sin saber qué auto es no muestra uno de otra marca: $($ui.txtCualEs.Text)"
     $ui.ccAuto.BringIntoView(); Save-Captura '6f1-simbolo'; $ui.pgRevisar.ScrollToHome()
     $so = @($ui.icPiezas.ItemsSource)[0]
     Test-Que ($so.Titulo -like 'Sonda*' -and $so.VerDibujo -eq 'Visible' -and @([McKayCarScan.Piezas]::Ver($rv))[0].Imagen -eq 'sonda') "Si el auto no dice cuántas sondas tiene, la sonda va sola: $($so.Titulo)"
@@ -413,7 +413,7 @@ try {
     foreach ($c in $sinFotoPropia) {
         $m = @([McKayCarScan.Modelos]::MotoresDe($c[0], $c[1]))[0]; Save-Modelo $c[0] $c[1] $m; Wait-Tarea 40; Wait-Ui 200
         $f = Get-Forma $script:Revision
-        Test-Que ($f -eq 'sin-modelo' -and $ui.txtCualEs.Text -eq 'Todavía no tengo la imagen de este modelo' -and $ui.txtImagenDe.Text -like 'Los colores*' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
+        Test-Que ($f -eq 'sin-modelo' -and $ui.txtCualEs.Text -eq 'Todavía no tengo la imagen de este modelo' -and $null -ne [McKayCarScan.Imagenes]::Foto($f)) "$($c[0]) $($c[1]): $f. $($ui.txtCualEs.Text)"
         if ($c[1] -in 'Pulse', 'Maverick') { $ui.ccAuto.BringIntoView(); Save-Captura "6f3-simbolo-$($c[1])" }
     }
     Invoke-Clic $ui.btnElegirModelo; $ui.cbMarca.SelectedItem = 'Ford'; Wait-Ui 200; Test-Que ($null -eq $ui.cbModelo.SelectedItem -and -not $ui.btnGuardarModelo.IsEnabled) 'No propone un modelo: hasta que no se elige uno, no se puede guardar'

@@ -150,7 +150,7 @@ namespace McKayCarScan
                 { "B1017", "" }, { "B1019", "" }, { "B101A", "" }, { "B101D", "" }, { "B1025", "" }, { "B1010", "" }, { "B0260", "" }, { "B0240", "" }, { "B1006", "tanque" }, { "B1020", "alternador" }, { "B1029", "puerta" } };
             foreach (var kv in de)
             {
-                rv = new Revision { Familia = "fiat" }; var m = new ModuloLeido { Tipo = "carroceria", Estado = "ok" }; m.Errores.Add(new ErrorModulo { Codigo = kv.Key, Info = CodigosDb.Buscar(kv.Key, kv.Key[1] == '0' ? "" : "fiat50") }); rv.Modulos.Add(m); r = Repaso.De(rv);
+                rv = new Revision { Familia = "fiat" }; var m = new ModuloLeido { Tipo = "carroceria", Estado = "ok" }; m.Errores.Add(new ErrorModulo { Codigo = kv.Key, Estado = 0x0D, Info = CodigosDb.Buscar(kv.Key, kv.Key[1] == '0' ? "" : "fiat50") }); rv.Modulos.Add(m); r = Repaso.De(rv);
                 var t = r.Tarjetas.Find(delegate(Tarjeta x) { return x.Cosas.Exists(delegate(Cosa c) { return c.Codigo == kv.Key; }); }); string ti = t == null ? "nada" : t.Id, im = t == null ? "" : t.Cosas[0].Imagen; bool luz = kv.Value == "optica" || kv.Value == "farotrasero" || kv.Value == "antiniebla" || kv.Value == "luzpatente";
                 Que((ti == "luces") == luz && (kv.Value.Length == 0 ? ti == "carroceria" && im == "ecu" : im == kv.Value), kv.Key + " va en " + ti + " con " + im);
             }

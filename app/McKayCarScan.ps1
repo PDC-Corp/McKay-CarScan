@@ -1027,7 +1027,6 @@ function Show-Forma($rv) {
     $q = Get-CualEs $id $rv.Auto.Marca $rv.Auto.Modelo $anio $rv.Auto.Carroceria
     $ui.bxCualEs.Visibility = if ($q -and $q.Nivel -ne 'ok') { 'Visible' } else { 'Collapsed' }      # si es ese modelo, no hace falta decirlo otra vez
     if ($q) { $n = Get-Nivel $q.Nivel; $ui.txtCualEsIco.Foreground = New-Pincel $n.Tinta; $ui.txtCualEsIco.Text = $q.Icono; $ui.txtCualEs.Text = $q.Texto }
-    Set-Texto $ui.txtImagenDe $(if ([McKayCarScan.Imagenes]::EsSimbolo($id) -or -not $im) { 'Los colores salen de lo que informó el auto; lo que no se pudo leer va en gris.' } else { '' })
 }
 # Modelo reconocido: qué auto es, qué motor tiene y cómo se supo
 function Show-Modelo($rv) {

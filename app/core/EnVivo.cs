@@ -18,6 +18,8 @@ namespace McKayCarScan
             if (double.IsNaN(v) || double.IsInfinity(v)) return; Uno u; if (!Datos.TryGetValue(pid, out u)) Datos[pid] = u = new Uno { Pid = pid, Min = v, Max = v };
             u.Veces++; u.Suma += v; if (v < u.Min) u.Min = v; if (v > u.Max) u.Max = v;
         }
+        // De lo que se midió una o dos veces no hay resumen
+        public List<Uno> Lista { get { var l = new List<Uno>(); foreach (var u in Datos.Values) if (u.Veces >= 3) l.Add(u); return l; } }
         // Con una o dos medidas no hay nada que resumir
         public bool Sirve { get { foreach (var u in Datos.Values) if (u.Veces >= 3) return true; return false; } }
 
@@ -46,6 +48,13 @@ namespace McKayCarScan
         public static string Valor(Uno u) { string a = Numero(u.Pid, u.Min), b = Numero(u.Pid, u.Max), q = Unidad(u.Pid); return a == b ? a + q : "De " + a + " a " + b + q; }
         public static string Nota(Uno u) { return "Promedio " + Numero(u.Pid, u.Promedio) + Unidad(u.Pid) + ", en " + u.Veces.ToString("N0", Es) + " medidas."; }
         public string Dura { get { return Segundos < 2 ? "un momento" : Segundos >= 90 ? Math.Round(Segundos / 60).ToString("N0", Es) + " minutos" : Segundos.ToString("N0", Es) + " segundos"; } }
-        public string Resumen { get { var l = new List<string>(); foreach (var u in Datos.Values) if (u.Veces >= 3) { string v = Valor(u); l.Add(Vivo.Nombre(u.Pid) + ": " + char.ToLower(v[0], Es) + v.Substring(1) + ", promedio " + Numero(u.Pid, u.Promedio)); } return string.Join(" · ", l.ToArray()); } }
+        static string Linea(Uno u) { string v = Valor(u); return Vivo.Nombre(u.Pid) + ": " + char.ToLower(v[0], Es) + v.Substring(1) + ", promedio " + Numero(u.Pid, u.Promedio); }
+        public string Resumen { get { var l = new List<string>(); foreach (var u in Lista) l.Add(Linea(u)); return string.Join(" · ", l.ToArray()); } }
+        // Para la hoja, que son dos carillas: los que más se miran. Los demás están en la app
+        static readonly int[] Primero = { 0x05, Vivo.Bateria, 0x0C, 0x07 };
+        public string Corto
+        {
+            get { var l = new List<string>(); var todos = Lista; int n = todos.Count; foreach (int p in Primero) { var u = todos.Find(delegate(Uno x) { return x.Pid == p; }); if (u != null) l.Add(Linea(u)); } return string.Join(" · ", l.ToArray()) + (l.Count > 0 ? ". " : "") + (n > l.Count ? l.Count == 0 ? "Los " + n + " datos están en la app." : "Y " + (n - l.Count) + " más, en la app." : ""); }
+        }
     }
 }
